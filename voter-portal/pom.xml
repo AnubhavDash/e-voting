@@ -1,18 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voter-portal</artifactId>
-	<version>0.13.0.0</version>
+	<version>0.13.0.1</version>
 	<name>SwissPost Voting Portal Frontend</name>
 
 	<properties>
@@ -50,10 +49,10 @@
 				<executions>
 					<execution>
 						<id>copy-ov-api</id>
-						<phase>process-resources</phase>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
+						<phase>process-resources</phase>
 						<configuration>
 							<outputDirectory>${basedir}/ov-api-lib</outputDirectory>
 							<resources>
@@ -65,10 +64,10 @@
 					</execution>
 					<execution>
 						<id>copy-resources</id>
-						<phase>package</phase>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
+						<phase>package</phase>
 						<configuration>
 							<outputDirectory>${basedir}/target/dist</outputDirectory>
 							<resources>
@@ -80,10 +79,10 @@
 					</execution>
 					<execution>
 						<id>copy-doc</id>
-						<phase>package</phase>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
+						<phase>package</phase>
 						<configuration>
 							<outputDirectory>${basedir}/target/doc</outputDirectory>
 							<resources>
@@ -106,10 +105,10 @@
 				<executions>
 					<execution>
 						<id>create-archive</id>
-						<phase>package</phase>
 						<goals>
 							<goal>single</goal>
 						</goals>
+						<phase>package</phase>
 					</execution>
 				</executions>
 			</plugin>
