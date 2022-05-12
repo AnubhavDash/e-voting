@@ -30,8 +30,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
-import ch.post.it.evoting.domain.election.model.messaging.InvalidSignatureException;
 import ch.post.it.evoting.securedatamanager.commons.domain.VcIdCombinedReturnCodesGenerationValues;
 
 /**
@@ -86,8 +86,7 @@ public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContr
 				.allMatch(cid -> cid.equals(chunkId)), "All node contributions must be have the same chunk id.");
 	}
 
-	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributions)
-			throws InvalidSignatureException {
+	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributions) {
 
 		for (final ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload> returnCodeNoteContribution : nodeContributions) {
 			final ReturnCodeGenerationResponsePayload responsePayload = returnCodeNoteContribution.getPayload();
@@ -109,9 +108,8 @@ public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContr
 			}
 
 			if (!isSignatureValid) {
-				throw new InvalidSignatureException(
-						String.format(
-								"The signature of the Return Code generation payload is invalid. [nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
+				throw new InvalidPayloadSignatureException(ReturnCodeGenerationResponsePayload.class,
+						String.format("[nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
 								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()));
 			}
 		}
