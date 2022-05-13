@@ -3,17 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.task;
 
-public class FileCreationTask {
+public class ExecutionTask {
 
 	private String id;
 
 	private String description;
 
-	private FileCreationTaskStatus status;
+	private ExecutionTaskStatus status;
 
-	private FileCreationTask(final FileCreationTaskType fileType, final String businessId, final String description,
-			final FileCreationTaskStatus status) {
-		this.id = String.format("%s-%s", fileType.toString(), businessId);
+	private ExecutionTask(final ExecutionTaskType type, final String businessId, final String description, final ExecutionTaskStatus status) {
+		this.id = String.format("%s-%s", type.toString(), businessId);
 		this.description = description;
 		this.status = status;
 	}
@@ -34,22 +33,22 @@ public class FileCreationTask {
 		this.description = description;
 	}
 
-	public FileCreationTaskStatus getStatus() {
+	public ExecutionTaskStatus getStatus() {
 		return status;
 	}
 
-	public void setStatus(final FileCreationTaskStatus status) {
+	public void setStatus(final ExecutionTaskStatus status) {
 		this.status = status;
 	}
 
 	public static class Builder {
-		private FileCreationTaskType fileType;
+		private ExecutionTaskType type;
 		private String businessId;
 		private String description;
-		private FileCreationTaskStatus status;
+		private ExecutionTaskStatus status;
 
-		public Builder setFileType(FileCreationTaskType fileType) {
-			this.fileType = fileType;
+		public Builder setType(ExecutionTaskType type) {
+			this.type = type;
 			return this;
 		}
 
@@ -63,13 +62,13 @@ public class FileCreationTask {
 			return this;
 		}
 
-		public Builder setStatus(FileCreationTaskStatus status) {
+		public Builder setStatus(ExecutionTaskStatus status) {
 			this.status = status;
 			return this;
 		}
 
-		public FileCreationTask build() {
-			return new FileCreationTask(fileType, businessId, description, status);
+		public ExecutionTask build() {
+			return new ExecutionTask(type, businessId, description, status);
 		}
 	}
 }

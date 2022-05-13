@@ -3,6 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.task;
 
-public enum FileCreationTaskType {
-	CM_TABLE
+public enum ExecutionTaskType {
+	RETURN_CODES_PAYLOADS
 }

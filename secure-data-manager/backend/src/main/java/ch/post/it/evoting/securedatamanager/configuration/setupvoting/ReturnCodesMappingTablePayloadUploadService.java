@@ -17,19 +17,19 @@ import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
  * Service which uploads return codes mapping table payload files to the voter portal.
  */
 @Service
-public class ReturnCodesMappingTableUploadService {
+public class ReturnCodesMappingTablePayloadUploadService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTableUploadService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTablePayloadUploadService.class);
 
 	private final ReturnCodesMappingTablePayloadService returnCodesMappingTablePayloadService;
-	private final ReturnCodesMappingTableUploadRepository returnCodesMappingTableUploadRepository;
+	private final ReturnCodesMappingTablePayloadUploadRepository returnCodesMappingTablePayloadUploadRepository;
 
-	public ReturnCodesMappingTableUploadService(
+	public ReturnCodesMappingTablePayloadUploadService(
 			final ReturnCodesMappingTablePayloadService returnCodesMappingTablePayloadService,
-			final ReturnCodesMappingTableUploadRepository returnCodesMappingTableUploadRepository
+			final ReturnCodesMappingTablePayloadUploadRepository returnCodesMappingTablePayloadUploadRepository
 	) {
 		this.returnCodesMappingTablePayloadService = returnCodesMappingTablePayloadService;
-		this.returnCodesMappingTableUploadRepository = returnCodesMappingTableUploadRepository;
+		this.returnCodesMappingTablePayloadUploadRepository = returnCodesMappingTablePayloadUploadRepository;
 	}
 
 	/**
@@ -53,7 +53,8 @@ public class ReturnCodesMappingTableUploadService {
 		final ReturnCodesMappingTablePayload returnCodesMappingTablePayload = returnCodesMappingTablePayloadService.load(electionEventId,
 				verificationCardSetId);
 
-		returnCodesMappingTableUploadRepository.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId, returnCodesMappingTablePayload);
+		returnCodesMappingTablePayloadUploadRepository.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId,
+				returnCodesMappingTablePayload);
 		LOGGER.info("Successfully uploaded return codes mapping table payloads. [electionEventId: {}]", electionEventId);
 	}
 

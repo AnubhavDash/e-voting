@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -14,6 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
@@ -22,19 +24,16 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.Vote
 import okhttp3.ResponseBody;
 import retrofit2.Retrofit;
 
-/**
- * Implements the repository for electoral authority uploadDataInContext.
- */
 @Repository
-public class ReturnCodesMappingTableUploadRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTableUploadRepository.class);
+public class ReturnCodesMappingTablePayloadUploadRepository {
+	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTablePayloadUploadRepository.class);
 
 	private final KeyStoreService keystoreService;
 
 	@Value("${VV_URL}")
 	private String voteVerificationUrl;
 
-	public ReturnCodesMappingTableUploadRepository(final KeyStoreService keystoreService) {
+	public ReturnCodesMappingTablePayloadUploadRepository(final KeyStoreService keystoreService) {
 		this.keystoreService = keystoreService;
 	}
 
@@ -44,10 +43,13 @@ public class ReturnCodesMappingTableUploadRepository {
 	 * @param electionEventId                the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId          the verification card set id. Must be non-null and a valid UUID.
 	 * @param returnCodesMappingTablePayload the {@link ReturnCodesMappingTablePayload} to upload. Must be non-null.
-	 * @throws NullPointerException if the list ot return codes mapping table payloads is null.
+	 * @throws NullPointerException      if any of the inputs is null.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
 	public void uploadReturnCodesMappingTable(final String electionEventId, final String verificationCardSetId,
 			final ReturnCodesMappingTablePayload returnCodesMappingTablePayload) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
 		checkNotNull(returnCodesMappingTablePayload);
 
 		final retrofit2.Response<ResponseBody> response;

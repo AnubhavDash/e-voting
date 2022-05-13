@@ -11,9 +11,9 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEnti
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 
 @Repository
-public class FileCreationTaskRepository extends AbstractEntityRepository {
+public class ExecutionTaskRepository extends AbstractEntityRepository {
 
-	public FileCreationTaskRepository(final DatabaseManager manager) {
+	public ExecutionTaskRepository(final DatabaseManager manager) {
 		super(manager);
 	}
 
@@ -25,6 +25,6 @@ public class FileCreationTaskRepository extends AbstractEntityRepository {
 
 	@Override
 	protected String entityName() {
-		return FileCreationTask.class.getSimpleName();
+		return ExecutionTask.class.getSimpleName();
 	}
 }

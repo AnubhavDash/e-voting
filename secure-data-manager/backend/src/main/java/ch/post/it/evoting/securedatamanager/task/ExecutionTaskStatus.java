@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.task;
 
-public enum FileCreationTaskStatus {
+public enum ExecutionTaskStatus {
 	STARTED,
 	COMPLETED,
 	UNKNOWN

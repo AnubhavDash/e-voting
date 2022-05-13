@@ -18,34 +18,33 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 
 @Service
-public class FileCreationTaskService {
+public class ExecutionTaskService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(FileCreationTaskService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ExecutionTaskService.class);
 
 	private final ObjectMapper objectMapper;
 	private final ExecutorService executorService;
-	private final FileCreationTaskRepository fileCreationTaskRepository;
+	private final ExecutionTaskRepository executionTaskRepository;
 
-	public FileCreationTaskService(
+	public ExecutionTaskService(
 			final ObjectMapper objectMapper,
 			final ExecutorService executorService,
-			final FileCreationTaskRepository fileCreationTaskRepository) {
+			final ExecutionTaskRepository executionTaskRepository) {
 		this.objectMapper = objectMapper;
 		this.executorService = executorService;
-		this.fileCreationTaskRepository = fileCreationTaskRepository;
+		this.executionTaskRepository = executionTaskRepository;
 	}
 
-	public void executeFileCreationTask(final String businessId, final FileCreationTaskType fileType, final String taskDescription,
-			final Runnable fn) {
-		final FileCreationTask task = new FileCreationTask.Builder()
-				.setFileType(fileType)
+	public void executeTask(final String businessId, final ExecutionTaskType type, final String description, final Runnable fn) {
+		final ExecutionTask task = new ExecutionTask.Builder()
+				.setType(type)
 				.setBusinessId(businessId)
-				.setDescription(taskDescription)
-				.setStatus(FileCreationTaskStatus.STARTED)
+				.setDescription(description)
+				.setStatus(ExecutionTaskStatus.STARTED)
 				.build();
 
 		// Check if task already exists
-		final Optional<FileCreationTask> taskExists = findById(task.getId());
+		final Optional<ExecutionTask> taskExists = findById(task.getId());
 		if (taskExists.isPresent()) {
 			LOGGER.warn("{} already exists. [taskId: {}]", task.getDescription(), task.getId());
 			return;
@@ -59,51 +58,51 @@ public class FileCreationTaskService {
 		LOGGER.info("{} submitted to executor service. taskId: {}]", task.getDescription(), task.getId());
 	}
 
-	private void taskExecution(final Runnable fn, final FileCreationTask task) {
+	private void taskExecution(final Runnable fn, final ExecutionTask task) {
 		// Execute the task function.
 		fn.run();
 
 		// Change status and update task
-		task.setStatus(FileCreationTaskStatus.COMPLETED);
+		task.setStatus(ExecutionTaskStatus.COMPLETED);
 		update(task);
 		LOGGER.info("{} finished. [taskId: {}]", task.getDescription(), task.getId());
 	}
 
-	public FileCreationTaskStatus getStatus(final String taskId) {
+	public ExecutionTaskStatus getStatus(final String taskId) {
 		// Check if task exists
-		final Optional<FileCreationTask> taskExists = findById(taskId);
+		final Optional<ExecutionTask> taskExists = findById(taskId);
 		if (taskExists.isPresent()) {
 			return taskExists.get().getStatus();
 		}
-		return FileCreationTaskStatus.UNKNOWN;
+		return ExecutionTaskStatus.UNKNOWN;
 	}
 
-	private Optional<FileCreationTask> findById(final String entityId) {
-		final String fileCreationTask = fileCreationTaskRepository.find(entityId);
-		if (StringUtils.isEmpty(fileCreationTask) || JsonConstants.EMPTY_OBJECT.equals(fileCreationTask)) {
+	private Optional<ExecutionTask> findById(final String entityId) {
+		final String executionTaskJson = executionTaskRepository.find(entityId);
+		if (StringUtils.isEmpty(executionTaskJson) || JsonConstants.EMPTY_OBJECT.equals(executionTaskJson)) {
 			return Optional.empty();
 		}
 
 		try {
-			return Optional.of(objectMapper.readValue(fileCreationTask, FileCreationTask.class));
+			return Optional.of(objectMapper.readValue(executionTaskJson, ExecutionTask.class));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	private void save(final FileCreationTask fileCreationTask) {
+	private void save(final ExecutionTask executionTask) {
 		try {
-			final String json = objectMapper.writeValueAsString(fileCreationTask);
-			fileCreationTaskRepository.save(json);
+			final String executionTaskJson = objectMapper.writeValueAsString(executionTask);
+			executionTaskRepository.save(executionTaskJson);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	private void update(final FileCreationTask fileCreationTask) {
+	private void update(final ExecutionTask executionTask) {
 		try {
-			final String json = objectMapper.writeValueAsString(fileCreationTask);
-			fileCreationTaskRepository.update(json);
+			final String executionTaskJson = objectMapper.writeValueAsString(executionTask);
+			executionTaskRepository.update(executionTaskJson);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
