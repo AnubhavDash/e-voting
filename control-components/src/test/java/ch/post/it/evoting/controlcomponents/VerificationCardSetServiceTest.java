@@ -3,13 +3,14 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -18,12 +19,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowList;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
@@ -32,13 +34,10 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A verificationCardSetService")
 class VerificationCardSetServiceTest extends WithKeyStoreTest {
-	private static final RandomService randomService = new RandomService();
-	private static final int ID_LENGTH = 32;
-
-	private static final List<String> verificationCardSetIds = IntStream.range(0, 5)
-			.mapToObj(index -> randomService.genRandomBase16String(ID_LENGTH).toLowerCase())
-			.collect(Collectors.toList());
-	private static final String verificationCardSetId = randomService.genRandomBase16String(ID_LENGTH).toLowerCase();
+	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private static final String ELECTION_EVENT_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -54,31 +53,25 @@ class VerificationCardSetServiceTest extends WithKeyStoreTest {
 			final VerificationCardSetRepository verificationCardSetRepository) {
 		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 
-		final String electionEventId = randomService.genRandomBase16String(ID_LENGTH).toLowerCase();
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 
 		// Save election event.
-		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 
-		// Save verification card sets
-		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetIds.stream().map(verificationCardSetId -> {
-			final VerificationCardSetEntity verificationCardSetEntity =
-					new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity);
-			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.singletonList(verificationCardSetId));
-			verificationCardSetEntity.setCombinedCorrectnessInformation(
-					new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation(verificationCardSetId, 1, 1))));
-			return verificationCardSetEntity;
-		}).collect(Collectors.toList());
+		// Create and save verification card sets
+		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity);
+		verificationCardSet1.setPartialChoiceReturnCodesAllowList(Collections.singletonList("PartialChoiceReturnCodesAllowList"));
+		verificationCardSet1.setCombinedCorrectnessInformation(
+				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("correctnessId", 1, 1))));
 
-		final VerificationCardSetEntity verificationCardSetEntity =
-				new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity);
-		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.singletonList(verificationCardSetId));
-		verificationCardSetEntity.setCombinedCorrectnessInformation(
-				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation(verificationCardSetId, 1, 1))));
-		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntities.add(verificationCardSetEntity);
+		final VerificationCardSetEntity verificationCardSet2 =
+				new VerificationCardSetEntity(ALREADY_SET_VERIFICATION_CARD_SET_ID, savedElectionEventEntity);
+		verificationCardSet2.setPartialChoiceReturnCodesAllowList(Collections.singletonList("PartialChoiceReturnCodesAllowList"));
+		verificationCardSet2.setCombinedCorrectnessInformation(
+				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("correctnessId", 1, 1))));
+		verificationCardSet2.setLongVoteCastReturnCodesAllowList(Collections.emptyList());
 
-		verificationCardSetRepository.saveAll(verificationCardSetEntities);
+		verificationCardSetRepository.saveAll(Arrays.asList(verificationCardSet1, verificationCardSet2));
 	}
 
 	@AfterAll
@@ -89,40 +82,44 @@ class VerificationCardSetServiceTest extends WithKeyStoreTest {
 		testDatabaseCleanUpService.cleanUp();
 	}
 
-	@DisplayName("setting a long vote cast return codes allow lists behaves as expected.")
+	@DisplayName("setting a long vote cast return codes allow list behaves as expected.")
 	@Test
 	void happyPathTest() {
-		final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists = verificationCardSetIds.stream()
-				.map(verificationCardSetId -> new LongVoteCastReturnCodesAllowList(verificationCardSetId,
-						Collections.singletonList(verificationCardSetId)))
-				.collect(Collectors.toList());
+		final List<String> longVoteCastReturnCodesAllowList = Arrays.asList("A", "B", "C");
 
-		verificationCardSetService.setLongVoteCastReturnCodesAllowLists(longVoteCastReturnCodesAllowLists);
+		assertDoesNotThrow(
+				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList));
 
-		for (final String verificationCardSetId : verificationCardSetIds) {
-			assertEquals(Collections.singletonList(verificationCardSetId),
-					verificationCardSetService.getVerificationCardSet(verificationCardSetId).getLongVoteCastReturnCodesAllowList());
-		}
+		assertEquals(longVoteCastReturnCodesAllowList,
+				verificationCardSetService.getVerificationCardSet(VERIFICATION_CARD_SET_ID).getLongVoteCastReturnCodesAllowList());
 	}
 
-	@DisplayName("setting a null long vote cast return codes allow lists throws.")
+	@DisplayName("setting with an invalid input throws.")
 	@Test
-	void nullInputValidationTest() {
-		assertThrows(NullPointerException.class, () -> verificationCardSetService.setLongVoteCastReturnCodesAllowLists(null));
+	void invalidInputValidationTest() {
+		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
+
+		assertAll(
+				() -> assertThrows(NullPointerException.class,
+						() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(null, longVoteCastReturnCodesAllowList)),
+				() -> assertThrows(FailedValidationException.class,
+						() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList("invalidVerificationCardSetId",
+								longVoteCastReturnCodesAllowList)),
+				() -> assertThrows(NullPointerException.class,
+						() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(VERIFICATION_CARD_SET_ID, null))
+		);
 	}
 
 	@DisplayName("setting a long vote cast return codes allow list with non-matching verification card set ids throws.")
 	@Test
 	void nonMatchingVerificationCardSetThrows() {
-		final String verificationCardSetId = randomService.genRandomBase16String(ID_LENGTH).toLowerCase();
-
-		final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists = Collections.singletonList(
-				new LongVoteCastReturnCodesAllowList(verificationCardSetId, Collections.emptyList()));
+		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowLists(longVoteCastReturnCodesAllowLists));
+				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, longVoteCastReturnCodesAllowList));
 
-		assertEquals(String.format("Found non-matching verification card set ids. [difference: [%s]]", verificationCardSetId),
+		assertEquals(String.format("Could not find any matching verification card set [verificationCardSetId: %s]", verificationCardSetId),
 				illegalStateException.getMessage());
 
 	}
@@ -130,14 +127,13 @@ class VerificationCardSetServiceTest extends WithKeyStoreTest {
 	@DisplayName("setting a long vote cast return codes allow list on a verification card set already containing throws.")
 	@Test
 	void alreadyExistsInputValidationTest() {
-		final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists = Collections.singletonList(
-				new LongVoteCastReturnCodesAllowList(verificationCardSetId, Collections.emptyList()));
+		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowLists(longVoteCastReturnCodesAllowLists));
+				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList));
 
 		assertEquals(String.format("Long vote cast return codes allow list already exists for verification card set. [verificationCardSetId: %s]",
-				verificationCardSetId), illegalStateException.getMessage());
+				ALREADY_SET_VERIFICATION_CARD_SET_ID), illegalStateException.getMessage());
 	}
 
 }

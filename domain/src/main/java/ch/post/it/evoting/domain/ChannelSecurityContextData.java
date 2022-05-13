@@ -57,12 +57,15 @@ public final class ChannelSecurityContextData {
 
 	/**
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message LlVCC.
 	 */
-	public static Hashable longVoteCastReturnCodesAllowLists(final String electionEventId) {
+	public static Hashable longVoteCastReturnCodesAllowList(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
 
-		return HashableList.of(HashableString.from("lvcc allow list"), HashableString.from(electionEventId));
+		return HashableList.of(HashableString.from("lvcc allow list"), HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId));
 	}
 
 	/**

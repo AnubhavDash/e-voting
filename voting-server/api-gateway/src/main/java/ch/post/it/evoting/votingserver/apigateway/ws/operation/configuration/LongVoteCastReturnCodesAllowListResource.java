@@ -37,59 +37,62 @@ import okhttp3.RequestBody;
 import retrofit2.http.Body;
 
 /**
- * * API to upload the long vote cast return codes allow lists to the control components.
+ * * API to upload the long vote cast return codes allow list to the control components.
  */
-@Stateless(name = "ag-LongVoteCastReturnCodesAllowListsResource")
+@Stateless(name = "ag-LongVoteCastReturnCodesAllowListResource")
 @Path("/mo")
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
-public class LongVoteCastReturnCodesAllowListsResource {
+public class LongVoteCastReturnCodesAllowListResource {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListsResource.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListResource.class);
 
-	static final String LONG_VOTE_ALLOW_LIST_PATH = "api/v1/configuration/setupvoting/longvotecastreturncodesallowlists/electionevent/{electionEventId}";
+	static final String LONG_VOTE_ALLOW_LIST_PATH = "api/v1/configuration/setupvoting/longvotecastreturncodesallowlist/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}";
 
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 
 	@Inject
-	public LongVoteCastReturnCodesAllowListsResource(final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
+	public LongVoteCastReturnCodesAllowListResource(final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 	}
 
 	/**
-	 * Uploads the long vote cast return codes allow lists to the message broker orchestrator.
+	 * Uploads the long vote cast return codes allow list to the message broker orchestrator.
 	 *
-	 * @param electionEventId the identifier of the election event
-	 * @param originator      the originator
-	 * @param signature       the signature
+	 * @param electionEventId       the election event id
+	 * @param verificationCardSetId the verification card set id
+	 * @param originator            the originator
+	 * @param signature             the signature
 	 * @return the status of the request
 	 */
 	@POST
 	@Path(LONG_VOTE_ALLOW_LIST_PATH)
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response uploadLongVoteCastReturnCodesAllowLists(
+	public Response uploadLongVoteCastReturnCodesAllowList(
 			@PathParam(RestApplication.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
+			@PathParam(RestApplication.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
 			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
 			final String originator,
 			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
 			final String signature,
 			@NotNull
 			@Body
-			final InputStream longVoteCastReturnCodesAllowListsRequestPayload,
+			final InputStream longVoteCastReturnCodesAllowListRequestPayload,
 			@Context
 			final HttpServletRequest request) {
 		validateUUID(electionEventId);
 
-		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, longVoteCastReturnCodesAllowListsRequestPayload);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, longVoteCastReturnCodesAllowListRequestPayload);
 
 		try {
 			RetrofitConsumer.processResponse(
-					messageBrokerOrchestratorClient.uploadLongVoteCastReturnCodesAllowLists(electionEventId, body));
+					messageBrokerOrchestratorClient.uploadLongVoteCastReturnCodesAllowList(electionEventId, verificationCardSetId, body));
 
 			return Response.ok().build();
 		} catch (final RetrofitException e) {
-			LOGGER.error("Error trying to upload long vote cast return codes allow lists.", e);
+			LOGGER.error("Error trying to upload long vote cast return codes allow list.", e);
 
 			return Response.status(e.getHttpCode()).build();
 		}

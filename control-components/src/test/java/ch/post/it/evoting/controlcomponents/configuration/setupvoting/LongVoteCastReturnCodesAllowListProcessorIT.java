@@ -15,7 +15,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -47,20 +46,18 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowList;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListsPayload;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListsResponsePayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 
-@DisplayName("A LongVoteCastReturnCodesAllowListsProcessor consuming")
+@DisplayName("A LongVoteCastReturnCodesAllowListProcessor consuming")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class LongVoteCastReturnCodesAllowListsProcessorIT extends VotingIntegrationTestBase {
+class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestBase {
 
-	private static final List<String> verificationCardSetIds = Arrays.asList(CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase(),
-			CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase(),
-			CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase());
+	private static final String VERIFICATION_CARD_SET_ID = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
+	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList("A", "B");
 
-	private static LongVoteCastReturnCodesAllowListsPayload signedLongVoteCastReturnCodesAllowListsPayload;
+	private static LongVoteCastReturnCodesAllowListPayload signedLongVoteCastReturnCodesAllowListPayload;
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -69,7 +66,7 @@ class LongVoteCastReturnCodesAllowListsProcessorIT extends VotingIntegrationTest
 	private ObjectMapper objectMapper;
 
 	@SpyBean
-	private LongVoteCastReturnCodesAllowListsProcessor longVoteCastReturnCodesAllowListsProcessor;
+	private LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor;
 
 	@SpyBean
 	private VerificationCardSetService verificationCardSetService;
@@ -89,24 +86,19 @@ class LongVoteCastReturnCodesAllowListsProcessorIT extends VotingIntegrationTest
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
 
 		// Save verification card sets.
-		for (final String verificationCardSetId : verificationCardSetIds) {
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-			verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
-			verificationCardSetService.save(verificationCardSetEntity);
-		}
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, electionEventEntity);
+		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
+		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Request payload.
-		final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists = verificationCardSetIds.stream()
-				.map(e -> new LongVoteCastReturnCodesAllowList(e, Collections.singletonList("singleElement")))
-				.collect(Collectors.toList());
-		signedLongVoteCastReturnCodesAllowListsPayload =
-				new LongVoteCastReturnCodesAllowListsPayload(electionEventId, longVoteCastReturnCodesAllowLists);
+		signedLongVoteCastReturnCodesAllowListPayload =
+				new LongVoteCastReturnCodesAllowListPayload(electionEventId, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
 		final SignatureKeystoreService<Alias> sdmSignatureKeystoreService = new SignatureKeystoreService<>(repository.getKeyStore(), "JKS",
 				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG, hashService);
-		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedLongVoteCastReturnCodesAllowListsPayload,
-				ChannelSecurityContextData.longVoteCastReturnCodesAllowLists(electionEventId));
-		signedLongVoteCastReturnCodesAllowListsPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedLongVoteCastReturnCodesAllowListPayload,
+				ChannelSecurityContextData.longVoteCastReturnCodesAllowList(electionEventId, VERIFICATION_CARD_SET_ID));
+		signedLongVoteCastReturnCodesAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 	}
 
 	@AfterAll
@@ -118,17 +110,17 @@ class LongVoteCastReturnCodesAllowListsProcessorIT extends VotingIntegrationTest
 	}
 
 	@Test
-	@DisplayName("a longVoteCastReturnCodesAllowListsPayload saves the lists in the database and returns a response.")
+	@DisplayName("a longVoteCastReturnCodesAllowListPayload saves the lists in the database and returns a response.")
 	void request() throws IOException {
 
-		final byte[] longVoteCastReturnCodesAllowListsPayloadBytes = objectMapper.writeValueAsBytes(signedLongVoteCastReturnCodesAllowListsPayload);
+		final byte[] longVoteCastReturnCodesAllowListPayloadBytes = objectMapper.writeValueAsBytes(signedLongVoteCastReturnCodesAllowListPayload);
 
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
 
 		// Sends a request to the processor.
-		final Message message = new Message(longVoteCastReturnCodesAllowListsPayloadBytes, messageProperties);
+		final Message message = new Message(longVoteCastReturnCodesAllowListPayloadBytes, messageProperties);
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, LONG_VOTE_CAST_RETURN_CODES_LIST_REQUEST_QUEUE, message);
 
 		// Collects the response of the processor.
@@ -137,16 +129,15 @@ class LongVoteCastReturnCodesAllowListsProcessorIT extends VotingIntegrationTest
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
 
-		verify(longVoteCastReturnCodesAllowListsProcessor, after(5000).times(1)).onMessage(any());
+		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onMessage(any());
 
-		for (final String verificationCardSetId : verificationCardSetIds) {
-			assertNotNull(verificationCardSetService.getVerificationCardSet(verificationCardSetId).getLongVoteCastReturnCodesAllowList());
-		}
+		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST,
+				verificationCardSetService.getVerificationCardSet(VERIFICATION_CARD_SET_ID).getLongVoteCastReturnCodesAllowList());
 
-		final LongVoteCastReturnCodesAllowListsResponsePayload longVoteCastReturnCodesAllowListsResponsePayload =
-				objectMapper.readValue(responseMessage.getBody(), LongVoteCastReturnCodesAllowListsResponsePayload.class);
+		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =
+				objectMapper.readValue(responseMessage.getBody(), LongVoteCastReturnCodesAllowListResponsePayload.class);
 
-		assertEquals(1, longVoteCastReturnCodesAllowListsResponsePayload.getNodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesAllowListsResponsePayload.getElectionEventId());
+		assertEquals(1, longVoteCastReturnCodesAllowListResponsePayload.getNodeId());
+		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.getElectionEventId());
 	}
 }

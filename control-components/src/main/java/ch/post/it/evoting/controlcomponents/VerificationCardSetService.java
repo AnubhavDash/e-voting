@@ -8,14 +8,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.Lock;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,16 +19,12 @@ import org.springframework.integration.support.locks.LockRegistry;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Sets;
 
 import ch.post.it.evoting.controlcomponents.keymanagement.LockKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowList;
 
 @Service
 public class VerificationCardSetService {
@@ -138,40 +130,30 @@ public class VerificationCardSetService {
 		}
 	}
 
-	@Transactional(isolation = Isolation.SERIALIZABLE)
-	public void setLongVoteCastReturnCodesAllowLists(final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists) {
-		LOGGER.info("Updating verification card sets with long vote cast return codes allow lists...");
+	/**
+	 * Sets the given long vote cast return codes allow list into the verification card set corresponding to the given verification card set id.
+	 *
+	 * @param verificationCardSetId            the verification card set id. Must be non-null and a valid UUID.
+	 * @param longVoteCastReturnCodesAllowList the long vote cast return codes allow list. Must be non-null.
+	 */
+	@Transactional
+	public void setLongVoteCastReturnCodesAllowList(final String verificationCardSetId, final List<String> longVoteCastReturnCodesAllowList) {
+		LOGGER.info("Updating verification card set with long vote cast return codes allow list... [verificationCardSetId: {}]",
+				verificationCardSetId);
 
-		final ImmutableList<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowListsCopy =
-				ImmutableList.copyOf(checkNotNull(longVoteCastReturnCodesAllowLists));
+		validateUUID(verificationCardSetId);
+		final ImmutableList<String> longVoteCastReturnCodesAllowListImmutableCopy =
+				ImmutableList.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
 
-		final Set<String> verificationCardSetIds = longVoteCastReturnCodesAllowListsCopy.stream()
-				.map(LongVoteCastReturnCodesAllowList::getVerificationCardSetId)
-				.map(UUIDValidations::validateUUID)
-				.collect(Collectors.toSet());
+		final VerificationCardSetEntity verificationCardSetEntity =
+				verificationCardSetRepository.findByVerificationCardSetId(verificationCardSetId)
+						.orElseThrow(() -> new IllegalStateException(
+								String.format("Could not find any matching verification card set [verificationCardSetId: %s]",
+										verificationCardSetId)));
 
-		final List<VerificationCardSetEntity> verificationCardSetEntities =
-				verificationCardSetRepository.findAllByVerificationCardSetIdIn(verificationCardSetIds);
+		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowListImmutableCopy);
 
-		final Map<String, VerificationCardSetEntity> verificationCardSetEntitiesMap = verificationCardSetEntities.stream()
-				.collect(Collectors.toMap(VerificationCardSetEntity::getVerificationCardSetId, Function.identity()));
-
-		checkIdsConsistency(verificationCardSetEntitiesMap.keySet(), verificationCardSetIds);
-
-		longVoteCastReturnCodesAllowListsCopy.forEach(longVoteCastReturnCodesAllowList -> {
-			final String verificationCardSetId = longVoteCastReturnCodesAllowList.getVerificationCardSetId();
-			final List<String> allowList = longVoteCastReturnCodesAllowList.getAllowList();
-
-			verificationCardSetEntitiesMap.get(verificationCardSetId).setLongVoteCastReturnCodesAllowList(allowList);
-		});
-
-		LOGGER.info("Successfully updated verification card sets with long vote cast return codes allow lists.");
-	}
-
-	private void checkIdsConsistency(final Set<String> verificationCardSetEntitiesIds, final Set<String> verificationCardSetIds) {
-		final Sets.SetView<String> difference = Sets.symmetricDifference(verificationCardSetEntitiesIds, verificationCardSetIds);
-		if (!difference.isEmpty()) {
-			throw new IllegalStateException(String.format("Found non-matching verification card set ids. [difference: %s]", difference));
-		}
+		LOGGER.info("Successfully updated verification card set with long vote cast return codes allow list. [verificationCardSetId: {}]",
+				verificationCardSetId);
 	}
 }

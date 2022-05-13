@@ -10,11 +10,9 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-@JsonDeserialize(using = LongVoteCastReturnCodesAllowListsResponsePayloadDeserializer.class)
-@JsonPropertyOrder({ "nodeId", "electionEventId" })
-public class LongVoteCastReturnCodesAllowListsResponsePayload {
+@JsonPropertyOrder({ "nodeId", "electionEventId", "verificationCardSetId" })
+public class LongVoteCastReturnCodesAllowListResponsePayload {
 
 	@JsonProperty
 	private final int nodeId;
@@ -22,15 +20,22 @@ public class LongVoteCastReturnCodesAllowListsResponsePayload {
 	@JsonProperty
 	private final String electionEventId;
 
+	@JsonProperty
+	private final String verificationCardSetId;
+
 	@JsonCreator
-	public LongVoteCastReturnCodesAllowListsResponsePayload(
+	public LongVoteCastReturnCodesAllowListResponsePayload(
 			@JsonProperty("nodeId")
 			final int nodeId,
+
 			@JsonProperty("electionEventId")
-			final String electionEventId
-	) {
+			final String electionEventId,
+
+			@JsonProperty("verificationCardSetId")
+			final String verificationCardSetId) {
 		this.nodeId = nodeId;
 		this.electionEventId = validateUUID(electionEventId);
+		this.verificationCardSetId = validateUUID(verificationCardSetId);
 	}
 
 	public int getNodeId() {
@@ -41,6 +46,10 @@ public class LongVoteCastReturnCodesAllowListsResponsePayload {
 		return electionEventId;
 	}
 
+	public String getVerificationCardSetId() {
+		return verificationCardSetId;
+	}
+
 	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {
@@ -49,12 +58,14 @@ public class LongVoteCastReturnCodesAllowListsResponsePayload {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		final LongVoteCastReturnCodesAllowListsResponsePayload that = (LongVoteCastReturnCodesAllowListsResponsePayload) o;
-		return nodeId == that.nodeId && electionEventId.equals(that.electionEventId);
+		final LongVoteCastReturnCodesAllowListResponsePayload that = (LongVoteCastReturnCodesAllowListResponsePayload) o;
+		return nodeId == that.nodeId &&
+				electionEventId.equals(that.electionEventId) &&
+				verificationCardSetId.equals(that.verificationCardSetId);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(nodeId, electionEventId);
+		return Objects.hash(nodeId, electionEventId, verificationCardSetId);
 	}
 }

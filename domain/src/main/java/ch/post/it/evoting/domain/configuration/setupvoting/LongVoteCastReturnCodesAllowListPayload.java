@@ -6,7 +6,6 @@ package ch.post.it.evoting.domain.configuration.setupvoting;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -22,47 +21,58 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-@JsonPropertyOrder({ "electionEventId", "longVoteCastReturnCodesAllowLists", "signature" })
-public class LongVoteCastReturnCodesAllowListsPayload implements SignedPayload {
+@JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "longVoteCastReturnCodesAllowList", "signature" })
+public class LongVoteCastReturnCodesAllowListPayload implements SignedPayload {
 
 	@JsonProperty
 	private final String electionEventId;
 
 	@JsonProperty
-	private final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists;
+	private final String verificationCardSetId;
+
+	@JsonProperty
+	private final List<String> longVoteCastReturnCodesAllowList;
 
 	@JsonProperty
 	private CryptoPrimitivesPayloadSignature signature;
 
 	@JsonCreator
-	public LongVoteCastReturnCodesAllowListsPayload(
+	public LongVoteCastReturnCodesAllowListPayload(
 			@JsonProperty("electionEventId")
 			final String electionEventId,
 
-			@JsonProperty("longVoteCastReturnCodesAllowLists")
-			final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists,
+			@JsonProperty("verificationCardSetId")
+			final String verificationCardSetId,
+
+			@JsonProperty("longVoteCastReturnCodesAllowList")
+			final List<String> longVoteCastReturnCodesAllowList,
 
 			@JsonProperty("signature")
-			final CryptoPrimitivesPayloadSignature signature
-	) {
+			final CryptoPrimitivesPayloadSignature signature) {
 
 		this.electionEventId = validateUUID(electionEventId);
-		this.longVoteCastReturnCodesAllowLists = checkNotNull(longVoteCastReturnCodesAllowLists);
+		this.verificationCardSetId = validateUUID(verificationCardSetId);
+		this.longVoteCastReturnCodesAllowList = checkNotNull(longVoteCastReturnCodesAllowList);
 		this.signature = checkNotNull(signature);
 	}
 
-	public LongVoteCastReturnCodesAllowListsPayload(final String electionEventId,
-			final List<LongVoteCastReturnCodesAllowList> longVoteCastReturnCodesAllowLists) {
+	public LongVoteCastReturnCodesAllowListPayload(final String electionEventId, final String verificationCardSetId,
+			final List<String> longVoteCastReturnCodesAllowList) {
 		this.electionEventId = validateUUID(electionEventId);
-		this.longVoteCastReturnCodesAllowLists = checkNotNull(longVoteCastReturnCodesAllowLists);
+		this.verificationCardSetId = validateUUID(verificationCardSetId);
+		this.longVoteCastReturnCodesAllowList = checkNotNull(longVoteCastReturnCodesAllowList);
 	}
 
 	public String getElectionEventId() {
 		return electionEventId;
 	}
 
-	public List<LongVoteCastReturnCodesAllowList> getLongVoteCastReturnCodesAllowLists() {
-		return longVoteCastReturnCodesAllowLists;
+	public String getVerificationCardSetId() {
+		return verificationCardSetId;
+	}
+
+	public List<String> getLongVoteCastReturnCodesAllowList() {
+		return longVoteCastReturnCodesAllowList;
 	}
 
 	public CryptoPrimitivesPayloadSignature getSignature() {
@@ -75,13 +85,12 @@ public class LongVoteCastReturnCodesAllowListsPayload implements SignedPayload {
 
 	@Override
 	public ImmutableList<? extends Hashable> toHashableForm() {
-		final List<HashableString> hashableLongVoteCastReturnCodesAllowListElements = longVoteCastReturnCodesAllowLists.stream()
-				.map(LongVoteCastReturnCodesAllowList::getAllowList)
-				.flatMap(Collection::stream)
+		final List<HashableString> hashableLongVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
 				.map(HashableString::from)
 				.collect(Collectors.toList());
 
-		return ImmutableList.of(HashableString.from(electionEventId), HashableList.from(hashableLongVoteCastReturnCodesAllowListElements));
+		return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
+				HashableList.from(hashableLongVoteCastReturnCodesAllowList));
 	}
 
 	@Override
@@ -92,14 +101,15 @@ public class LongVoteCastReturnCodesAllowListsPayload implements SignedPayload {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		final LongVoteCastReturnCodesAllowListsPayload that = (LongVoteCastReturnCodesAllowListsPayload) o;
+		final LongVoteCastReturnCodesAllowListPayload that = (LongVoteCastReturnCodesAllowListPayload) o;
 		return electionEventId.equals(that.electionEventId) &&
-				longVoteCastReturnCodesAllowLists.equals(that.longVoteCastReturnCodesAllowLists)
+				verificationCardSetId.equals(that.verificationCardSetId) &&
+				longVoteCastReturnCodesAllowList.equals(that.longVoteCastReturnCodesAllowList)
 				&& Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, longVoteCastReturnCodesAllowLists, signature);
+		return Objects.hash(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList, signature);
 	}
 }

@@ -39,13 +39,15 @@ public interface MessageBrokerOrchestratorClient {
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId);
 
-	@POST("api/v1/configuration/setupvoting/longvotecastreturncodesallowlists/electionevent/{electionEventId}")
+	@POST("api/v1/configuration/setupvoting/longvotecastreturncodesallowlist/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<Void> uploadLongVoteCastReturnCodesAllowLists(
+	Call<Void> uploadLongVoteCastReturnCodesAllowList(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
 			@Body
-			final RequestBody longVoteCastReturnCodesAllowListsPayload);
+			final RequestBody longVoteCastReturnCodesAllowListPayload);
 
 	@PUT("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mix")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
