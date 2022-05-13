@@ -7,7 +7,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.SortedMap;
@@ -105,6 +104,7 @@ public class ChoiceReturnCodesService {
 	 * @return the Short Choice Return Codes.
 	 * @throws IOException               if any deserialization error occurs.
 	 * @throws ResourceNotFoundException if an error occurs while accessing the database or calling the orchestrator.
+	 * @throws IllegalStateException     if an error occurs signing the encrypted verifiable vote payload.
 	 */
 	@SuppressWarnings("java:S117")
 	public ShortChoiceReturnCodeAndComputeResults retrieveShortChoiceReturnCodes(final String tenantId, final String electionEventId,
@@ -142,9 +142,14 @@ public class ChoiceReturnCodesService {
 			final String requestId = CryptoPrimitivesService.get().genRandomBase32String(32);
 			final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload = new EncryptedVerifiableVotePayload(gqGroup, encryptedVerifiableVote,
 					requestId);
-			// Currently, we do not have a signing key in the vote-verification.
-			final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(new byte[] {}, new X509Certificate[] {});
-			encryptedVerifiableVotePayload.setSignature(signature);
+			final byte[] signature;
+			try {
+				signature = signatureKeystoreService.generateSignature(encryptedVerifiableVotePayload,
+						ChannelSecurityContextData.encryptedVote(electionEventId, verificationCardSetId, verificationCardId));
+			} catch (final SignatureException e) {
+				throw new IllegalStateException(String.format("Could not sign encrypted verifiable vote payload. [contextIds: %s]", contextIds));
+			}
+			encryptedVerifiableVotePayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
 			// Ask the control components to partially decrypt the pCC.
 			final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = decryptEncryptedPartialChoiceReturnCodes(
@@ -274,12 +279,9 @@ public class ChoiceReturnCodesService {
 	 * Verifies the signatures of the received {@link LongReturnCodesSharePayload}s.
 	 */
 	private void verifySharesPayloadSignatures(final ContextIds contextIds, final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads) {
-
 		for (final LongReturnCodesSharePayload payload : longReturnCodesSharePayloads) {
-
 			final int nodeId = payload.getLongReturnCodesShare().getNodeId();
 			final boolean signatureValid;
-
 			try {
 				signatureValid = signatureKeystoreService.verifySignature(
 						Alias.getControlComponentByNodeId(nodeId),
@@ -290,13 +292,14 @@ public class ChoiceReturnCodesService {
 								contextIds.getVerificationCardSetId(),
 								contextIds.getVerificationCardId()),
 						payload.getSignature().getSignatureContents());
-
 			} catch (final SignatureException e) {
-				throw new InvalidPayloadSignatureException(LongReturnCodesSharePayload.class);
+				throw new IllegalStateException(
+						String.format("Could not verify the signature of the long return codes share payload. [nodeId: %s, contextIds: %s]",
+								nodeId, contextIds));
 			}
-
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(LongReturnCodesSharePayload.class, String.format("[contextIds: %s]", contextIds));
+				throw new InvalidPayloadSignatureException(LongReturnCodesSharePayload.class,
+						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
 		}
 	}

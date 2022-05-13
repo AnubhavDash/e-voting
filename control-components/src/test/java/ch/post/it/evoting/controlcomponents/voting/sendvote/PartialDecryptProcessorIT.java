@@ -6,7 +6,9 @@ package ch.post.it.evoting.controlcomponents.voting.sendvote;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.times;
@@ -17,11 +19,10 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyManagementException;
-import java.security.NoSuchAlgorithmException;
 import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -57,8 +58,10 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.distributedprocessing.commands.Command;
 import ch.post.it.evoting.distributedprocessing.commands.CommandId;
@@ -92,6 +95,9 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 	@MockBean
 	private PartialDecryptService partialDecryptService;
+
+	@MockBean
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	@BeforeAll
 	static void setUpAll(
@@ -149,9 +155,11 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Test
 	@Order(0)
 	@DisplayName("a request for the first time perform calculation")
-	void firstTimeCommand() throws KeyManagementException, NoSuchAlgorithmException, SignatureException {
+	void firstTimeCommand() throws SignatureException {
 		when(partialDecryptService.performPartialDecrypt(any())).thenReturn(
 				partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC());
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		// Send to request queue the EncryptedVerifiableVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
@@ -169,6 +177,7 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		verify(commandService, times(1)).saveRequest(any(), any());
 		verify(commandService, times(1)).saveResponse(any(), any());
 		verify(partialDecryptService, times(1)).performPartialDecrypt(any());
+		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 		final CommandId commandId =
@@ -186,7 +195,10 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Test
 	@Order(1)
 	@DisplayName("an identical command does not save request/response and sends previous response")
-	void sendPreviousResponseWithIdenticalCommand() {
+	void sendPreviousResponseWithIdenticalCommand() throws SignatureException {
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
+
 		// Send to request queue the EncryptedVerifiableVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(firstRequestUUID);
@@ -207,7 +219,8 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Order(2)
 	@DisplayName("an identical command but different payload is rejected")
 	void rejectIdenticalCommandDifferentPayload() throws IOException, URISyntaxException, SignatureException {
-		//		doReturn(encryptionParameters).when(electionEventService).getEncryptionGroup(electionEventId);
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		// Payload with same ids but a different encrypted vote.
 		final Path encryptedVotePayloadPath = Paths.get(
@@ -224,6 +237,50 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		//This will wait that the queue empties once
 		await().until(() -> queueIsEmpty(PARTIAL_DECRYPT_REQUEST_QUEUE));
 
+		verify(commandService, times(0)).saveRequest(any(), any());
+		verify(commandService, times(0)).saveResponse(any(), any());
+		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
+	}
+
+	@Test
+	@Order(3)
+	@DisplayName("problem verifying EncryptedVerifiableVotePayload signature sends null message")
+	void problemVerifyingPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
+
+		// Send to request queue the EncryptedVerifiableVotePayload.
+		final MessageProperties messageProperties = new MessageProperties();
+		messageProperties.setCorrelationId(UUID.randomUUID().toString());
+
+		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+
+		// There should not be any response.
+		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000));
+
+		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
+		verify(commandService, times(0)).saveRequest(any(), any());
+		verify(commandService, times(0)).saveResponse(any(), any());
+		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
+	}
+
+	@Test
+	@Order(4)
+	@DisplayName("invalid EncryptedVerifiableVotePayload signature sends null message")
+	void invalidPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
+
+		// Send to request queue the EncryptedVerifiableVotePayload.
+		final MessageProperties messageProperties = new MessageProperties();
+		messageProperties.setCorrelationId(UUID.randomUUID().toString());
+
+		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+
+		// There should not be any response.
+		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000));
+
+		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
 		verify(commandService, times(0)).saveRequest(any(), any());
 		verify(commandService, times(0)).saveResponse(any(), any());
 		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());

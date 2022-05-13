@@ -39,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
@@ -130,13 +131,20 @@ public class PartialDecryptProcessor {
 
 		final ContextIds contextIds = encryptedVerifiableVotePayload.getEncryptedVerifiableVote().getContextIds();
 		final String electionEventId = contextIds.getElectionEventId();
+		final String verificationCardSetId = contextIds.getVerificationCardSetId();
+		final String verificationCardId = contextIds.getVerificationCardId();
 
 		// Verify signature.
-		// Currently, the EncryptedVerifiableVote is not signed (empty signature) because the voting-server does not have a signing key.
-		final CryptoPrimitivesPayloadSignature signature = encryptedVerifiableVotePayload.getSignature();
-		if (signature == null) {
-			throw new IllegalArgumentException(
-					String.format("The EncryptedVerifiableVotePayload signature is invalid. [contextIds: %s]", contextIds));
+		try {
+			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, encryptedVerifiableVotePayload,
+					ChannelSecurityContextData.encryptedVote(electionEventId, verificationCardSetId, verificationCardId),
+					encryptedVerifiableVotePayload.getSignature().getSignatureContents());
+			if (!signatureValid) {
+				throw new InvalidPayloadSignatureException(EncryptedVerifiableVotePayload.class, String.format("[contextIds: %s]", contextIds));
+			}
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the encrypted verifiable vote payload. [contextIds: %s]", contextIds));
 		}
 
 		// Verify consistency.

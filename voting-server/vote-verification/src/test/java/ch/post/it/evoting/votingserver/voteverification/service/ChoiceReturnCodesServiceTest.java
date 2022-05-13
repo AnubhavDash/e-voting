@@ -11,17 +11,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -42,7 +39,6 @@ import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
 import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.domain.model.platform.PlatformCAEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationRepository;
@@ -73,8 +69,8 @@ class ChoiceReturnCodesServiceTest {
 	static void setUpAll() {
 		mockExtractCRCService = mock(ExtractCRCService.class);
 		mockVerificationRepository = mock(VerificationRepository.class);
-		mockElectionEventService = mock(ElectionEventService.class);
 		mockSignatureKeystoreService = mock(SignatureKeystoreService.class);
+		mockElectionEventService = mock(ElectionEventService.class);
 		ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		mockMessageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 
@@ -106,7 +102,6 @@ class ChoiceReturnCodesServiceTest {
 				BigInteger.valueOf(3));
 
 		final Verification verification = new Verification();
-		final PlatformCAEntity platformCAEntity = new PlatformCAEntity();
 		final ElectionEventEntity electionEventEncryptionParametersEntity = new ElectionEventEntity();
 		electionEventEncryptionParametersEntity.setElectionEventId(electionEventId);
 		electionEventEncryptionParametersEntity.setEncryptionGroup(objectMapper.writeValueAsBytes(gqGroup));
@@ -114,7 +109,6 @@ class ChoiceReturnCodesServiceTest {
 		final String voteAndComputeResultsJson = "voteAndComputeResults.json";
 		final String partiallyDecryptedEncryptedPCCPayloadsJson = "partiallyDecryptedEncryptedPCCPayloads.json";
 		final String longReturnCodesSharePayloadsJson = "longReturnCodesSharePayloads.json";
-		final String platformCACertificatePem = "platformCACertificate.pem";
 
 		// Convert json to object.
 		InputStream is = getResourceAsStream(voteAndComputeResultsJson);
@@ -128,13 +122,6 @@ class ChoiceReturnCodesServiceTest {
 		final List<LongReturnCodesSharePayload> longReturnCodesSharePayload = Arrays.asList(
 				objectMapper.readValue(is, LongReturnCodesSharePayload[].class));
 
-		is = getResourceAsStream(platformCACertificatePem);
-		final String pem = new BufferedReader(
-				new InputStreamReader(is, StandardCharsets.UTF_8))
-				.lines()
-				.collect(Collectors.joining("\n"));
-
-		platformCAEntity.setCertificateContent(pem);
 		verification.setVerificationCardSetId(verificationCardSetId);
 
 		/* Expectations */
@@ -144,8 +131,8 @@ class ChoiceReturnCodesServiceTest {
 		when(mockElectionEventService.retrieveElectionEventEncryptionParameters(electionEventId))
 				.thenReturn(electionEventEncryptionParametersEntity);
 
-		when(mockSignatureKeystoreService.verifySignature(any(), any(), any(), any()))
-				.thenReturn(true);
+		when(mockSignatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(mockSignatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		final Call<List<PartiallyDecryptedEncryptedPCCPayload>> callMockPartiallyDecryptedEncryptedPCCPayload = (Call<List<PartiallyDecryptedEncryptedPCCPayload>>) mock(
 				Call.class);
@@ -176,6 +163,7 @@ class ChoiceReturnCodesServiceTest {
 		/* Verification */
 		verify(mockVerificationRepository).findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId, verificationCardId);
 		verify(mockSignatureKeystoreService, atLeast(1)).verifySignature(any(), any(), any(), any());
+		verify(mockSignatureKeystoreService).generateSignature(any(), any());
 
 		assertNotNull(shortChoiceReturnCodeAndComputeResultsResponse);
 		assertNotNull(shortChoiceReturnCodeAndComputeResultsResponse.getComputationResults());
