@@ -93,7 +93,7 @@ public class AuthenticationTokenServiceTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(AuthenticationTokenServiceTest.class);
+		MockitoAnnotations.openMocks(AuthenticationTokenServiceTest.class);
 	}
 
 	@Test

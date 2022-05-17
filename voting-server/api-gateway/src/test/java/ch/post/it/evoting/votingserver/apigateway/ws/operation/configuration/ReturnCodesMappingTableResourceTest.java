@@ -20,12 +20,8 @@ import org.glassfish.jersey.internal.inject.AbstractBinder;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.test.JerseyTest;
 import org.glassfish.jersey.test.TestProperties;
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.contrib.java.lang.system.EnvironmentVariables;
-import org.junit.contrib.java.lang.system.RestoreSystemProperties;
-import org.junit.rules.TestRule;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -38,14 +34,16 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import retrofit2.Call;
 import retrofit2.Response;
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
+@ExtendWith(SystemStubsExtension.class)
 public class ReturnCodesMappingTableResourceTest extends JerseyTest {
 
-	@ClassRule
-	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
-
-	@Rule
-	public TestRule restoreSystemProperties = new RestoreSystemProperties();
+	@SystemStub
+	private final EnvironmentVariables environmentVariables = new EnvironmentVariables()
+			.set("VERIFICATION_CONTEXT_URL", "localhost");
 
 	@Mock
 	Logger logger;
@@ -93,7 +91,6 @@ public class ReturnCodesMappingTableResourceTest extends JerseyTest {
 
 	@Override
 	protected Application configure() {
-		environmentVariables.set("VERIFICATION_CONTEXT_URL", "localhost");
 		MockitoAnnotations.openMocks(this);
 
 		final AbstractBinder binder = new AbstractBinder() {

@@ -11,7 +11,6 @@ import java.io.Reader;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -34,6 +33,8 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.util.ValidationUtils;
 import ch.post.it.evoting.votingserver.voteverification.service.ChoiceReturnCodesService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service for retrieving the short Choice Return Codes (in collaboration with the control components).

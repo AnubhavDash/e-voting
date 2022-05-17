@@ -20,12 +20,8 @@ import org.glassfish.jersey.internal.inject.AbstractBinder;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.test.JerseyTest;
 import org.glassfish.jersey.test.TestProperties;
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.contrib.java.lang.system.EnvironmentVariables;
-import org.junit.contrib.java.lang.system.RestoreSystemProperties;
-import org.junit.rules.TestRule;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -38,14 +34,16 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import retrofit2.Call;
 import retrofit2.Response;
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-public class ElectionEventContextResourceTest extends JerseyTest {
+@ExtendWith(SystemStubsExtension.class)
+class ElectionEventContextResourceTest extends JerseyTest {
 
-	@ClassRule
-	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
-
-	@Rule
-	public TestRule restoreSystemProperties = new RestoreSystemProperties();
+	@SystemStub
+	private final uk.org.webcompere.systemstubs.environment.EnvironmentVariables environmentVariables = new EnvironmentVariables()
+			.set("VERIFICATION_CONTEXT_URL", "localhost");
 
 	@Mock
 	Logger logger;
@@ -63,7 +61,7 @@ public class ElectionEventContextResourceTest extends JerseyTest {
 	ElectionEventContextResource electionEventContextResource;
 
 	@Test
-	public void saveElectionEventContextWithValidParameters() throws IOException {
+	void saveElectionEventContextWithValidParameters() throws IOException {
 		final String electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
 		final String trackId = "trackId";
 		final String X_FORWARDER_VALUE = "localhost,";
@@ -88,7 +86,6 @@ public class ElectionEventContextResourceTest extends JerseyTest {
 
 	@Override
 	protected Application configure() {
-		environmentVariables.set("VERIFICATION_CONTEXT_URL", "localhost");
 		MockitoAnnotations.openMocks(this);
 
 		AbstractBinder binder = new AbstractBinder() {

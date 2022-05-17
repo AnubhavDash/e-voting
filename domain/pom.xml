@@ -16,19 +16,6 @@
 	<packaging>jar</packaging>
 	<name>Domain</name>
 
-	<properties>
-		<jakarta.validation-api.version>3.0.0</jakarta.validation-api.version>
-	</properties>
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>jakarta.validation</groupId>
-				<artifactId>jakarta.validation-api</artifactId>
-				<version>${jakarta.validation-api.version}</version>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 	<dependencies>
 		<!-- Internal dependencies -->
 		<dependency>
@@ -56,10 +43,6 @@
 		<dependency>
 			<groupId>org.glassfish</groupId>
 			<artifactId>javax.json</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>javax.validation</groupId>
-			<artifactId>validation-api</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>commons-io</groupId>

@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.clients;
 
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MediaType;
-
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
