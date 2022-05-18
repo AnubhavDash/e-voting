@@ -45,6 +45,7 @@ import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncry
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
@@ -155,6 +156,8 @@ public class ChoiceReturnCodesService {
 			final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = decryptEncryptedPartialChoiceReturnCodes(
 					contextIds, encryptedVerifiableVotePayload);
 
+			verifyPCCPayloads(partiallyDecryptedEncryptedPCCPayloads);
+
 			// Combine response payloads.
 			final CombinedPartiallyDecryptedEncryptedPCCPayload combinedPCCPayloads = new CombinedPartiallyDecryptedEncryptedPCCPayload(
 					partiallyDecryptedEncryptedPCCPayloads);
@@ -183,6 +186,28 @@ public class ChoiceReturnCodesService {
 		LOGGER.info("Short Choice Return Codes successfully retrieved. [contextIds: {}]", contextIds);
 
 		return createResponse(shortChoiceReturnCodesOutput.getShortChoiceReturnCodes(), longChoiceReturnCodesSharePayloads);
+	}
+
+	private void verifyPCCPayloads(List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads) {
+
+		boolean isGqGroupEquals = partiallyDecryptedEncryptedPCCPayloads.stream()
+				.map(PartiallyDecryptedEncryptedPCCPayload::getEncryptionGroup)
+				.distinct()
+				.count() == 1;
+
+		if (!isGqGroupEquals) {
+			throw new IllegalStateException("GqGroup is not identical for all the payloads.");
+		}
+
+		boolean isContextIdsEquals = partiallyDecryptedEncryptedPCCPayloads.stream()
+				.map(PartiallyDecryptedEncryptedPCCPayload::getPartiallyDecryptedEncryptedPCC)
+				.map(PartiallyDecryptedEncryptedPCC::getContextIds)
+				.distinct()
+				.count() == 1;
+
+		if (!isContextIdsEquals) {
+			throw new IllegalStateException("ContextIds are not identical for all the payloads.");
+		}
 	}
 
 	/**
