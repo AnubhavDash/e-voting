@@ -36,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
@@ -65,8 +66,8 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final ControlComponentPublicKeysService controlComponentPublicKeysServiceMock = mock(ControlComponentPublicKeysService.class);
 	private static final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService =
 			new GenerateVerificationCardSetKeysService(new ElGamalService());
-	private static final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(new RandomService(), new ElGamalService(),
-			new ZeroKnowledgeProofService());
+	private static final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(HashService.getInstance(), new RandomService(),
+			new ElGamalService(), new ZeroKnowledgeProofService());
 
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
@@ -124,7 +125,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 		final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService = new ElectoralBoardKeyPairPayloadService(
 				electoralBoardKeyPairPayloadFileRepository, signatureKeystoreServiceSdmConfigMock, signatureKeystoreServiceSdmTallyMock);
-		when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenReturn(new byte[]{1, 2});
+		when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2 });
 
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(votingCardSetRepositoryMock,
 				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, electoralBoardKeyPairPayloadService);

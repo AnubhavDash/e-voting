@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Collections;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -16,10 +17,13 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
+import com.google.common.collect.ImmutableList;
+
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
@@ -35,8 +39,10 @@ class SetupTallyEBServiceTest {
 	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 1;
 	private static final int DELTA = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS + 1;
+	private static final ImmutableList<char[]> PW = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
+			.collect(ImmutableList.toImmutableList());
 
-	private static final String electionEventId = "1";
+	private static final String electionEventId = "b5f8fddd30234a12bb3b544af46d4fc4";
 	private static SetupTallyEBService setupTallyEBService;
 	private static GqGroup gqGroup;
 	private static GqGroupGenerator gqGroupGenerator;
@@ -48,7 +54,8 @@ class SetupTallyEBServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		setupTallyEBService = new SetupTallyEBService(new RandomService(), new ElGamalService(), new ZeroKnowledgeProofService());
+		setupTallyEBService = new SetupTallyEBService(HashService.getInstance(), new RandomService(), new ElGamalService(),
+				new ZeroKnowledgeProofService());
 		gqGroup = GroupTestData.getLargeGqGroup();
 		gqGroupGenerator = new GqGroupGenerator(gqGroup);
 
@@ -80,8 +87,7 @@ class SetupTallyEBServiceTest {
 	void validParamDoesNotThrow() {
 
 		final SetupTallyEBService.SetupTallyEBInput input =
-				new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
-						MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS);
+				new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, PW);
 
 		assertDoesNotThrow(() -> setupTallyEBService.setupTallyEB(input, electionEventId));
 	}
@@ -90,8 +96,7 @@ class SetupTallyEBServiceTest {
 	@DisplayName("a valid SetupTallyEBInput returns a non-null SetupTallyEBOutput with expected content.")
 	void nonNullOutput() {
 		final SetupTallyEBService.SetupTallyEBInput input =
-				new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
-						MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS);
+				new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, PW);
 
 		final SetupTallyEBService.SetupTallyEBOutput output = setupTallyEBService.setupTallyEB(input, electionEventId);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = output.getElectionPublicKey();
@@ -118,8 +123,7 @@ class SetupTallyEBServiceTest {
 		@DisplayName("null election public keys throws a NullPointerException.")
 		void nullEPKThrowsANullPointer() {
 			assertThrows(NullPointerException.class,
-					() -> new SetupTallyEBService.SetupTallyEBInput(null, schnorrProofs,
-							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS));
+					() -> new SetupTallyEBService.SetupTallyEBInput(null, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, PW));
 		}
 
 		@Test
@@ -137,12 +141,12 @@ class SetupTallyEBServiceTest {
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeysOtherSize, schnorrProofs,
-							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS));
+							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, PW));
 		}
 
 		@Test
 		@DisplayName("a number election public keys different than 4 throws an IllegalArgumentException.")
-		void nonValidNumberOfEPKThrowsAnIllegalArgumentr() {
+		void nonValidNumberOfEPKThrowsAnIllegalArgument() {
 
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey1 =
 					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(MU));
@@ -155,7 +159,7 @@ class SetupTallyEBServiceTest {
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBService.SetupTallyEBInput(smallCcmElectionPublicKeys, schnorrProofs,
-							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS));
+							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, PW));
 
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4 =
 					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(MU));
@@ -167,18 +171,71 @@ class SetupTallyEBServiceTest {
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBService.SetupTallyEBInput(bigCcmElectionPublicKeys, schnorrProofs,
-							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS));
+							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, PW));
 		}
 
 		@Test
 		@DisplayName("a negative maximum number of write-ins in all verification card sets throws an IllegalArgumentException.")
-		void nonValidMaxThrowsANullPointer() {
+		void nonValidMaxThrowsAnIllegalArgument() {
 
 			final int nonValidMaxWriteInsInAllVerificationCardSets = -1;
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
-							nonValidMaxWriteInsInAllVerificationCardSets));
+							nonValidMaxWriteInsInAllVerificationCardSets, PW));
+		}
+
+		@Test
+		@DisplayName("a null list of passwords of k electoral board members throws a NullPointerException.")
+		void nullPasswordsThrowsANullPointer() {
+			assertThrows(NullPointerException.class,
+					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
+							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, null));
+		}
+
+		@Test
+		@DisplayName("less than 2 electoral board members throws an IllegalArgumentException.")
+		void nonValidNumberOfElectoralBoardMembersThrowsAnIllegalArgument() {
+			final ImmutableList<char[]> nonValidK = ImmutableList.builder().add("Password_EB1_2".toCharArray()).build()
+					.stream().map(char[].class::cast).collect(ImmutableList.toImmutableList());
+
+			assertThrows(IllegalArgumentException.class,
+					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
+							MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, nonValidK));
+		}
+
+		@Test
+		@DisplayName("a null list of passwords of k electoral board members throws an IllegalArgumentException.")
+		void nonValidPasswordsThrowsAnIllegalArgument() {
+			final ImmutableList<char[]> smallSizePW = Stream.of("PW1_small".toCharArray(), "Password_EB2_2".toCharArray())
+					.collect(ImmutableList.toImmutableList());
+			assertThrows(IllegalArgumentException.class,
+					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+							smallSizePW));
+
+			final ImmutableList<char[]> noUpperCasePW = Stream.of("password_eb1_nouppercase".toCharArray(), "Password_EB2_2".toCharArray())
+					.collect(ImmutableList.toImmutableList());
+			assertThrows(IllegalArgumentException.class,
+					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+							noUpperCasePW));
+
+			final ImmutableList<char[]> noLowerPW = Stream.of("PASSWORD_EB1_NOLOWERCASE".toCharArray(), "Password_EB2_2".toCharArray())
+					.collect(ImmutableList.toImmutableList());
+			assertThrows(IllegalArgumentException.class,
+					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+							noLowerPW));
+
+			final ImmutableList<char[]> noSpecialCharPW = Stream.of("PasswordEB1NoSpecialChar".toCharArray(), "Password_EB2_2".toCharArray())
+					.collect(ImmutableList.toImmutableList());
+			assertThrows(IllegalArgumentException.class,
+					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+							noSpecialCharPW));
+
+			final ImmutableList<char[]> noDigitPW = Stream.of("Password_EB_NoDigit".toCharArray(), "Password_EB2_2".toCharArray())
+					.collect(ImmutableList.toImmutableList());
+			assertThrows(IllegalArgumentException.class,
+					() -> new SetupTallyEBService.SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+							noDigitPW));
 		}
 	}
 

@@ -6,10 +6,13 @@ package ch.post.it.evoting.securedatamanager.configuration;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -69,9 +72,13 @@ public class ElectoralBoardConstitutionService {
 				.map(ControlComponentPublicKeys::getSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 
+		// Hard-coded passwords for now
+		final ImmutableList<char[]> passwords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
+				.collect(ImmutableList.toImmutableList());
 		final SetupTallyEBOutput setupTallyEBOutput =
 				setupTallyEBService.setupTallyEB(
-						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS), electionEventId);
+						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords),
+						electionEventId);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientKeyPair electoralBoardKeyPair = setupTallyEBOutput.getElectoralBoardKeyPair();
