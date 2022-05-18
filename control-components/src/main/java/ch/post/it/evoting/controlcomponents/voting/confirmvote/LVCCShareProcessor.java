@@ -10,9 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.security.KeyManagementException;
-import java.security.PrivateKey;
-import java.security.cert.X509Certificate;
+import java.security.SignatureException;
 import java.util.Arrays;
 
 import javax.annotation.PostConstruct;
@@ -29,19 +27,18 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
-import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
-import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
-import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
@@ -59,9 +56,8 @@ public class LVCCShareProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final LVCCShareService lvccShareService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final ElectionSigningKeysService electionSigningKeysService;
 	private final ElectionEventService electionEventService;
-	private final CryptolibPayloadSignatureService payloadSignatureService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
@@ -72,17 +68,15 @@ public class LVCCShareProcessor {
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
 			final LVCCShareService lvccShareService,
-			final ElectionSigningKeysService electionSigningKeysService,
 			final ElectionEventService electionEventService,
-			final CryptolibPayloadSignatureService payloadSignatureService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.lvccShareService = lvccShareService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
-		this.electionSigningKeysService = electionSigningKeysService;
 		this.electionEventService = electionEventService;
-		this.payloadSignatureService = payloadSignatureService;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@PostConstruct
@@ -163,25 +157,19 @@ public class LVCCShareProcessor {
 
 		final LongReturnCodesSharePayload payload = new LongReturnCodesSharePayload(gqGroup, longVoteCastReturnCodesShare);
 
-		final ElectionSigningKeys electionSigningKeys;
 		try {
-			electionSigningKeys = electionSigningKeysService.getElectionSigningKeys(electionEventId);
-		} catch (final KeyManagementException e) {
-			throw new IllegalStateException(String.format("Could not retrieve election signing keys. [contextIds: %s]", electionEventId));
-		}
-		final PrivateKey signingKey = electionSigningKeys.privateKey();
-		final X509Certificate[] certificateChain = electionSigningKeys.certificateChain();
+			final byte[] signature = signatureKeystoreService.generateSignature(payload,
+					ChannelSecurityContextData.lvccShare(nodeId, electionEventId, longVoteCastReturnCodesShare.getVerificationCardSetId(),
+							longVoteCastReturnCodesShare.getVerificationCardId()));
+			payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
-		final LongReturnCodesSharePayload signedPayload;
-		try {
-			signedPayload = payloadSignatureService.sign(payload, signingKey, certificateChain);
-		} catch (final PayloadSignatureException e) {
+			LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
+
+			return objectMapper.writeValueAsBytes(payload);
+
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign payload. [contextIds: %s]", contextIds), e);
-		}
-		LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
 
-		try {
-			return objectMapper.writeValueAsBytes(signedPayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Could not serialize long return codes share payload", e);
 		}

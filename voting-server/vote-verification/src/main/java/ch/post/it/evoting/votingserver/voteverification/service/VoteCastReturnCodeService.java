@@ -8,6 +8,7 @@ import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactor
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
+import java.security.SignatureException;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.List;
@@ -22,27 +23,24 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.confirmation.TraceableConfirmationMessage;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 import ch.post.it.evoting.domain.returncodes.ShortVoteCastReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.domain.model.platform.PlatformCARepository;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.platform.VvPlatformCARepository;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationRepository;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
@@ -61,37 +59,30 @@ public class VoteCastReturnCodeService {
 
 	private static final int REQUEST_ID_LENGTH = 32;
 
-	private final HashService hashService;
 	private final ObjectMapper objectMapper;
 	private final ExtractVCCService extractVCCService;
-	private final PlatformCARepository platformCARepository;
 	private final VerificationRepository verificationRepository;
-	private final CryptolibPayloadSignatureService payloadSignatureService;
 	private final ElectionEventService electionEventEncryptionParametersService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	@Inject
 	public VoteCastReturnCodeService(
-			final HashService hashService,
 			final ObjectMapper objectMapper,
 			final ExtractVCCService extractVCCService,
-			@VvPlatformCARepository
-			final PlatformCARepository platformCARepository,
 			final VerificationRepository verificationRepository,
-			final CryptolibPayloadSignatureService payloadSignatureService,
 			final ElectionEventService electionEventEncryptionParametersService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
-		this.hashService = hashService;
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.extractVCCService = extractVCCService;
-		this.platformCARepository = platformCARepository;
 		this.verificationRepository = verificationRepository;
-		this.payloadSignatureService = payloadSignatureService;
 		this.electionEventEncryptionParametersService = electionEventEncryptionParametersService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -201,27 +192,27 @@ public class VoteCastReturnCodeService {
 	}
 
 	private void verifyPayloadSignatures(final ContextIds contextIds, final List<LongReturnCodesSharePayload> choiceCodesVerificationResults) {
-
-		final X509Certificate rootCertificate;
-		try {
-			rootCertificate = (X509Certificate) PemUtils
-					.certificateFromPem(platformCARepository.getRootCACertificate().getCertificateContent());
-		} catch (GeneralCryptoLibException | ResourceNotFoundException e) {
-			throw new IllegalArgumentException("Failed to retrieve root certificate to verify payload signature.", e);
-		}
-
 		for (final LongReturnCodesSharePayload payload : choiceCodesVerificationResults) {
-			final byte[] payloadHash = hashService.recursiveHash(payload);
-
+			final int nodeId = payload.getLongReturnCodesShare().getNodeId();
 			final boolean signatureValid;
 			try {
-				signatureValid = payloadSignatureService.verify(payload.getSignature(), rootCertificate, payloadHash);
-			} catch (PayloadVerificationException e) {
-				throw new IllegalArgumentException("Failed to verify payload signature.", e);
+				signatureValid = signatureKeystoreService.verifySignature(
+						Alias.getControlComponentByNodeId(nodeId),
+						payload,
+						ChannelSecurityContextData.lvccShare(
+								nodeId,
+								contextIds.getElectionEventId(),
+								contextIds.getVerificationCardSetId(),
+								contextIds.getVerificationCardId()),
+						payload.getSignature().getSignatureContents());
+			} catch (SignatureException e) {
+				throw new IllegalStateException(
+						String.format("Could not verify the signature of the long return codes share payload. [nodeId: %s, contextIds: %s]",
+								nodeId, contextIds));
 			}
-
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(LongReturnCodesSharePayload.class, String.format("[contextIds: %s", contextIds));
+				throw new InvalidPayloadSignatureException(LongReturnCodesSharePayload.class,
+						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
 		}
 	}
