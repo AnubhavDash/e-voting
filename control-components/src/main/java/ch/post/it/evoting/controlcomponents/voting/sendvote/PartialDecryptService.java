@@ -9,9 +9,6 @@ import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryp
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInput;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInputBuilder;
 
-import java.math.BigInteger;
-import java.util.Collections;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -88,8 +85,7 @@ public class PartialDecryptService {
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = electionContextService.getChoiceReturnCodesEncryptionPublicKey(
 				electionEventId);
 
-		final GqElement identityGqElement = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
-		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(Collections.singletonList(identityGqElement));
+		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
 
 		final VerifyBallotCCRInput input = new VerifyBallotCCRInputBuilder()
 				.setVerificationCardId(verificationCardId)

@@ -83,7 +83,7 @@ class MixnetInitialPayloadServiceTest {
 	void setup() throws JsonProcessingException {
 		electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 2;
+		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 1;
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final String verificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);

@@ -8,13 +8,11 @@ import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATT
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
 import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -27,6 +25,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
@@ -37,11 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 
@@ -55,6 +50,7 @@ public class MixDecryptMessageConsumer {
 	private final MixDecryptOnlineService mixDecryptOnlineService;
 	private final ElectionSigningKeysService electionSigningKeysService;
 	private final CryptolibPayloadSignatureService signatureService;
+	private final CcmjElectionKeysService ccmjElectionKeysService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -64,12 +60,14 @@ public class MixDecryptMessageConsumer {
 			final RabbitTemplate rabbitTemplate,
 			final MixDecryptOnlineService mixDecryptOnlineService,
 			final ElectionSigningKeysService electionSigningKeysService,
-			final CryptolibPayloadSignatureService signatureService) {
+			final CryptolibPayloadSignatureService signatureService,
+			final CcmjElectionKeysService ccmjElectionKeysService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.mixDecryptOnlineService = mixDecryptOnlineService;
 		this.electionSigningKeysService = electionSigningKeysService;
 		this.signatureService = signatureService;
+		this.ccmjElectionKeysService = ccmjElectionKeysService;
 	}
 
 	private static boolean containsNullFields(final MixnetPayload mixnetPayload) {
@@ -109,11 +107,7 @@ public class MixDecryptMessageConsumer {
 
 		LOGGER.info("Received ballot box {} for election event {} from {} for mixing and decrypting", ballotBoxId, electionEventId, message);
 
-		final GqGroup gqGroup = remainingPublicKey.getGroup();
-		final ZqElement zeroZqElement = ZqElement.create(BigInteger.ZERO, ZqGroup.sameOrderAs(gqGroup));
-		final ElGamalMultiRecipientPrivateKey zeroPrivateKey = new ElGamalMultiRecipientPrivateKey(Collections.singletonList(zeroZqElement));
-
-		final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair = ElGamalMultiRecipientKeyPair.from(zeroPrivateKey, gqGroup.getGenerator());
+		final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair = ccmjElectionKeysService.getCcmjElectionKeyPair(electionEventId);
 
 		LOGGER.info("Mixing and decryption of {} from control component node {} finished, sending results to {}{}.", ballotBoxId,
 				mixnetState.getNodeToVisit(), MIX_DEC_ONLINE_RESPONSE_PATTERN, nodeId);

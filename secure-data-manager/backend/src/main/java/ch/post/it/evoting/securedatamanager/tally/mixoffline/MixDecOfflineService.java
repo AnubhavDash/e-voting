@@ -28,13 +28,13 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
 @Service
-public class NewMixDecOfflineService {
+public class MixDecOfflineService {
 
 	private static final String MIX_DEC_OFFLINE = "MixDecOffline";
 	private final Mixnet mixnet;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 
-	public NewMixDecOfflineService(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof) {
+	public MixDecOfflineService(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof) {
 		this.mixnet = mixnet;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 	}

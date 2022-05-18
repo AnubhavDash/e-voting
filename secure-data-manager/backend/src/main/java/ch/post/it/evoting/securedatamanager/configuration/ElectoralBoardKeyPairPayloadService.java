@@ -115,7 +115,7 @@ public class ElectoralBoardKeyPairPayloadService {
 
 		final boolean signatureValid;
 		try {
-			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_TALLY, electoralBoardKeyPairPayload,
+			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electoralBoardKeyPairPayload,
 					ChannelSecurityContextData.ebKeypair(electionEventId), electoralBoardKeyPairPayload.getSignature().getSignatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

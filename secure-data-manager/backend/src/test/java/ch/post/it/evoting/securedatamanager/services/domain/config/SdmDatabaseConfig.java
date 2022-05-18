@@ -20,7 +20,6 @@ import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGenerationService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.SignatureService;
@@ -69,11 +68,6 @@ public class SdmDatabaseConfig {
 	@Bean
 	public PublicKeyLoader getPublicKeyLoader() {
 		return new PublicKeyLoader();
-	}
-
-	@Bean
-	public BallotBoxService getBallotBoxService() {
-		return new BallotBoxService();
 	}
 
 	@Bean

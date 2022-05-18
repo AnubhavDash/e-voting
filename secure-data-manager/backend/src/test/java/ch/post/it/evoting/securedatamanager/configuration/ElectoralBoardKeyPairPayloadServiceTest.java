@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -205,7 +206,7 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 			final ElGamalMultiRecipientKeyPair electoralBoardKeyPair = electoralBoardKeyPairPayloadService.load(ELECTION_EVENT_ID);
 
 			// only the SDM Tally should load the electoral board key pair
-			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(any(), any(), any(), any());
+			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
 			verify(signatureKeystoreServiceSdmConfigMock, times(0)).verifySignature(any(), any(), any(), any());
 
 			assertNotNull(electoralBoardKeyPair);
@@ -220,7 +221,7 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 					() -> electoralBoardKeyPairPayloadService.load(ELECTION_EVENT_ID));
 
 			// only the SDM Tally should load the electoral board key pair
-			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(any(), any(), any(), any());
+			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
 			verify(signatureKeystoreServiceSdmConfigMock, times(0)).verifySignature(any(), any(), any(), any());
 
 			final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s]",

@@ -3,14 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.api;
 
-import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,27 +14,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.commons.validations.Validate;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxDownloadException;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxDownloadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxMixingService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
-import ch.post.it.evoting.securedatamanager.services.domain.common.IdleState;
 import ch.post.it.evoting.securedatamanager.services.domain.model.ballotbox.BallotBoxSignInputData;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -56,38 +44,10 @@ public class BallotBoxController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxController.class);
 
-	private final IdleStatusService idleStatusService;
-	private final BallotBoxRepository ballotBoxRepository;
-	private final BallotBoxDownloadService ballotBoxDownloadService;
 	private final BallotBoxService ballotBoxService;
-	private final BallotBoxMixingService ballotBoxMixingService;
 
-	public BallotBoxController(final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
-			final BallotBoxDownloadService ballotBoxDownloadService, final BallotBoxService ballotBoxService,
-			final BallotBoxMixingService ballotBoxMixingService) {
-		this.idleStatusService = idleStatusService;
-		this.ballotBoxRepository = ballotBoxRepository;
-		this.ballotBoxDownloadService = ballotBoxDownloadService;
+	public BallotBoxController(final BallotBoxService ballotBoxService) {
 		this.ballotBoxService = ballotBoxService;
-		this.ballotBoxMixingService = ballotBoxMixingService;
-	}
-
-	/**
-	 * Check if ballot boxes are ready to be downloaded (mixed)
-	 *
-	 * @param electionEventId the election event id.
-	 */
-	@PostMapping(value = "/electionevent/{electionEventId}/status", produces = "application/json")
-	@ResponseStatus(value = HttpStatus.OK)
-	@ApiOperation(value = "Check if ballot boxes are ready to be downloaded (mixed)")
-	public void updateBallotBoxesMixingStatus(
-			@ApiParam(value = "String", required = true)
-			@PathVariable
-			final String electionEventId) throws IOException {
-
-		validateUUID(electionEventId);
-
-		ballotBoxMixingService.updateBallotBoxesMixingStatus(electionEventId);
 	}
 
 	/**
@@ -111,14 +71,12 @@ public class BallotBoxController {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		final Map<String, Object> attributeValueMap = new HashMap<>();
-		attributeValueMap.put(JsonConstants.ID, ballotBoxId);
-		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
-		final String result = ballotBoxRepository.find(attributeValueMap);
-		final JsonObject jsonObject = JsonUtils.getJsonObject(result);
-		if (!jsonObject.isEmpty()) {
-			return new ResponseEntity<>(result, HttpStatus.OK);
+		final JsonNode ballotBox = ballotBoxService.getBallotBox(ballotBoxId);
+
+		if (!ballotBox.isEmpty()) {
+			return new ResponseEntity<>(ballotBox.toString(), HttpStatus.OK);
 		}
+
 		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 	}
 
@@ -135,56 +93,10 @@ public class BallotBoxController {
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
-		final Map<String, Object> attributeValueMap = new HashMap<>();
-		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
 		validateUUID(electionEventId);
 
-		return ballotBoxRepository.list(attributeValueMap);
-	}
-
-	/**
-	 * Download a ballot box identified by the corresponding election event and its id.
-	 *
-	 * @param electionEventId the election event id.
-	 * @param ballotBoxId     the ballot box id.
-	 * @return
-	 */
-	@PostMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}")
-	@ApiOperation(value = "Download ballot box", notes = "Service to download a given ballot box.")
-	@ApiResponses(value = { @ApiResponse(code = 403, message = "Forbidden") })
-	public ResponseEntity<IdleState> downloadBallotBox(
-			@ApiParam(value = "String", required = true)
-			@PathVariable
-			final String electionEventId,
-			@ApiParam(value = "String", required = true)
-			@PathVariable
-			final String ballotBoxId) {
-
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
-
-		// checks firstly if the ballot box id is already doing an operation
-		final IdleState idleState = new IdleState();
-		if (idleStatusService.getIdLock(ballotBoxId)) {
-			try {
-				// Download the mixing payloads.
-				ballotBoxDownloadService.downloadPayloads(electionEventId, ballotBoxId);
-				// Download the raw ballot box.
-				ballotBoxDownloadService.download(electionEventId, ballotBoxId);
-				// Mark the ballot box as downloaded.
-				ballotBoxDownloadService.updateBallotBoxStatus(ballotBoxId);
-				return new ResponseEntity<>(idleState, HttpStatus.OK);
-			} catch (final BallotBoxDownloadException e) {
-				LOGGER.error("Error downloading ballot box ", e);
-				return new ResponseEntity<>(idleState, HttpStatus.FORBIDDEN);
-			} finally {
-				idleStatusService.freeIdLock(ballotBoxId);
-			}
-		} else {
-			idleState.setIdle(true);
-			return new ResponseEntity<>(idleState, HttpStatus.OK);
-		}
+		return ballotBoxService.getBallotBoxes(electionEventId);
 	}
 
 	/**
@@ -228,24 +140,69 @@ public class BallotBoxController {
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
-	@PostMapping(value = "/electionevent/{electionEventId}/mix")
-	@ApiOperation(value = "Mix ballot box", notes = "Service to mix a given ballot box.")
-	@ApiResponses(value = { @ApiResponse(code = 403, message = "Forbidden") })
-	public ResponseEntity<String> mixBallotBox(
-			@ApiParam(value = "String", required = true)
+	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status/{status}/update", produces = "application/json")
+	@ResponseBody
+	public ResponseEntity<BallotBoxStatus> updateBallotBoxStatus(
+			@ApiParam(
+					name = "electionEventId",
+					type = "String",
+					value = "Unique identifier for election event",
+					example = "bf731ed5b4f24cf8a926d744015118ae",
+					required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
-			@RequestBody
-			final List<String> ballotBoxesIds) {
+			@ApiParam(
+					name = "ballotBoxId",
+					type = "String",
+					value = "Unique identifier for ballot box",
+					example = "51a21bbc884749fca630b8037cd29424",
+					required = true)
+			@PathVariable
+			final String ballotBoxId,
+			@ApiParam(
+					name = "status",
+					type = "String",
+					value = "New status for ballot box",
+					example = "MIXED",
+					required = true)
+			@PathVariable
+			final BallotBoxStatus status) {
 
 		validateUUID(electionEventId);
-		ballotBoxesIds.forEach(Validate::validateUUID);
+		validateUUID(ballotBoxId);
+		checkNotNull(status);
 
-		LOGGER.info("Received ids to mix: {}.", ballotBoxesIds);
-		final String response = ballotBoxMixingService.mixBallotBoxes(electionEventId, ballotBoxesIds);
+		final BallotBoxStatus ballotBoxStatus = ballotBoxService.updateBallotBoxStatus(ballotBoxId, status);
 
-		return new ResponseEntity<>(response, HttpStatus.OK);
+		return new ResponseEntity<>(ballotBoxStatus, HttpStatus.OK);
+	}
+
+	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status", produces = "application/json")
+	@ResponseBody
+	public ResponseEntity<BallotBoxStatus> getBallotBoxStatus(
+			@ApiParam(
+					name = "electionEventId",
+					type = "String",
+					value = "Unique identifier for election event",
+					example = "bf731ed5b4f24cf8a926d744015118ae",
+					required = true)
+			@PathVariable
+			final String electionEventId,
+			@ApiParam(
+					name = "ballotBoxId",
+					type = "String",
+					value = "Unique identifier for ballot box",
+					example = "51a21bbc884749fca630b8037cd29424",
+					required = true)
+			@PathVariable
+			final String ballotBoxId) {
+
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
+		final BallotBoxStatus ballotBoxStatus = ballotBoxService.getBallotBoxStatus(ballotBoxId);
+
+		return new ResponseEntity<>(ballotBoxStatus, HttpStatus.OK);
 	}
 
 }

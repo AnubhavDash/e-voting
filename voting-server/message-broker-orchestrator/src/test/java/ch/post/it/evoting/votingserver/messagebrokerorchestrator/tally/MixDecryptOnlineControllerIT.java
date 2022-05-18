@@ -46,6 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.domain.SharedQueue;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
@@ -139,19 +140,19 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 		// Wait till the status is MIXED
 		await()
-			.atMost(3, TimeUnit.SECONDS)
-			.pollDelay(100, TimeUnit.MILLISECONDS)
-			.until(() -> Objects.equals(webTestClient.get()
-											.uri(uriBuilder -> uriBuilder
-													.path(STATUS_URL)
-													.build(electionEventId, ballotBoxId))
-											.accept(MediaType.APPLICATION_JSON)
-											.exchange()
-											.expectBody(MixDecryptOnlineStatus.class)
-											.returnResult()
-											.getResponseBody(),
-					MixDecryptOnlineStatus.MIXED)
-			);
+				.atMost(3, TimeUnit.SECONDS)
+				.pollDelay(100, TimeUnit.MILLISECONDS)
+				.until(() -> Objects.equals((webTestClient.get()
+								.uri(uriBuilder -> uriBuilder
+										.path(STATUS_URL)
+										.build(electionEventId, ballotBoxId))
+								.accept(MediaType.APPLICATION_JSON)
+								.exchange()
+								.expectBody(BallotBoxStatus.class)
+								.returnResult()
+								.getResponseBody()
+						), BallotBoxStatus.MIXED)
+				);
 
 		// Download the processed MixDecryptOnlineRequestPayload
 		final WebTestClient.ResponseSpec responseSpec = webTestClient.get()
@@ -199,7 +200,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
 							MixDecryptOnlineRequestPayload.class);
 
-					assert(payload.getShufflePayloads().isEmpty());
+					assert (payload.getShufflePayloads().isEmpty());
 
 					final MixnetShufflePayload shuffle1 = mixnetShufflePayloads.get(0);
 
@@ -224,7 +225,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
 							MixDecryptOnlineRequestPayload.class);
 
-					assert(payload.getShufflePayloads().size() == 1);
+					assert (payload.getShufflePayloads().size() == 1);
 
 					final MixnetShufflePayload shuffle_2 = mixnetShufflePayloads.get(nodeId - 1);
 
@@ -232,7 +233,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					LOGGER.debug("         response: {}", shuffle_2);
 
 					final byte[] byteContent = domainMapper.writeValueAsBytes(
-							new MixDecryptOnlineResponsePayload(null,shuffle_2));
+							new MixDecryptOnlineResponsePayload(null, shuffle_2));
 
 					responseMessage = MessageBuilder
 							.withBody(byteContent)
@@ -249,7 +250,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
 							MixDecryptOnlineRequestPayload.class);
 
-					assert(payload.getShufflePayloads().size() == 2);
+					assert (payload.getShufflePayloads().size() == 2);
 
 					final MixnetShufflePayload shuffle_3 = mixnetShufflePayloads.get(nodeId - 1);
 
@@ -274,7 +275,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
 							MixDecryptOnlineRequestPayload.class);
 
-					assert(payload.getShufflePayloads().size() == 3);
+					assert (payload.getShufflePayloads().size() == 3);
 
 					final MixnetShufflePayload shuffle_4 = mixnetShufflePayloads.get(nodeId - 1);
 
@@ -329,17 +330,17 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 	void checkStatusWhenNotStarted() {
 
 		//Send the HTTP request in a separate thread and wait for the results.
-		final MixDecryptOnlineStatus result = webTestClient.get()
+		final BallotBoxStatus result = webTestClient.get()
 				.uri(uriBuilder -> uriBuilder
 						.path(STATUS_URL)
 						.build(electionEventId, ballotBoxId))
 				.accept(MediaType.APPLICATION_JSON)
 				.exchange()
-				.expectBody(MixDecryptOnlineStatus.class)
+				.expectBody(BallotBoxStatus.class)
 				.returnResult()
 				.getResponseBody();
 
-		assertEquals(MixDecryptOnlineStatus.NOT_STARTED, result);
+		assertEquals(BallotBoxStatus.MIXING_NOT_STARTED, result);
 	}
 
 	@Test
@@ -354,17 +355,17 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 		);
 
 		//Send the HTTP request in a separate thread and wait for the results.
-		final MixDecryptOnlineStatus result = webTestClient.get()
+		final BallotBoxStatus result = webTestClient.get()
 				.uri(uriBuilder -> uriBuilder
 						.path(STATUS_URL)
 						.build(electionEventId, ballotBoxId))
 				.accept(MediaType.APPLICATION_JSON)
 				.exchange()
-				.expectBody(MixDecryptOnlineStatus.class)
+				.expectBody(BallotBoxStatus.class)
 				.returnResult()
 				.getResponseBody();
 
-		assertEquals(MixDecryptOnlineStatus.PROCESSING, result);
+		assertEquals(BallotBoxStatus.MIXING, result);
 	}
 
 	@Test
@@ -379,17 +380,17 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 		);
 
 		//Send the HTTP request in a separate thread and wait for the results.
-		final MixDecryptOnlineStatus result = webTestClient.get()
+		final BallotBoxStatus result = webTestClient.get()
 				.uri(uriBuilder -> uriBuilder
 						.path(STATUS_URL)
 						.build(electionEventId, ballotBoxId))
 				.accept(MediaType.APPLICATION_JSON)
 				.exchange()
-				.expectBody(MixDecryptOnlineStatus.class)
+				.expectBody(BallotBoxStatus.class)
 				.returnResult()
 				.getResponseBody();
 
-		assertEquals(MixDecryptOnlineStatus.MIXED, result);
+		assertEquals(BallotBoxStatus.MIXED, result);
 	}
 
 	@Test

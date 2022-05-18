@@ -8,7 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -16,10 +18,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,14 +33,12 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
-import org.springframework.core.env.AbstractEnvironment;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.MapPropertySource;
-import org.springframework.core.env.PropertySource;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.controlcomponents.WithKeyStoreTest;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
@@ -51,8 +49,12 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 
@@ -70,29 +72,23 @@ class MixDecryptMessageConsumerTest extends WithKeyStoreTest {
 	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 
 	private static ElGamalMultiRecipientPublicKey electionPublicKey;
-
-	private MixnetInitialPayload payload;
-
-	@Autowired
-	private KeysManager keysManager;
-
-	@Autowired
-	private ObjectMapper objectMapper;
-
-	@Autowired
-	private MixDecryptMessageConsumer mixDecryptMessageConsumer;
-
-	@Autowired
-	private CryptolibPayloadSignatureService cryptolibPayloadSignatureService;
-
-	@MockBean
-	private RabbitTemplate rabbitTemplate;
-
-	@Autowired
-	private ElectionSigningKeysService electionSigningKeysService;
-
 	@Autowired
 	Environment env;
+	private MixnetInitialPayload payload;
+	@Autowired
+	private KeysManager keysManager;
+	@Autowired
+	private ObjectMapper objectMapper;
+	@Autowired
+	private MixDecryptMessageConsumer mixDecryptMessageConsumer;
+	@Autowired
+	private CryptolibPayloadSignatureService cryptolibPayloadSignatureService;
+	@MockBean
+	private RabbitTemplate rabbitTemplate;
+	@Autowired
+	private ElectionSigningKeysService electionSigningKeysService;
+	@Autowired
+	private CcmjElectionKeysService ccmjElectionKeysService;
 
 	@BeforeEach
 	void setup() throws PayloadSignatureException, KeyManagementException {
@@ -232,6 +228,17 @@ class MixDecryptMessageConsumerTest extends WithKeyStoreTest {
 		@Primary
 		public ElectionSigningKeysService getMockElectionSigningKeysService() throws KeyManagementException {
 			return KEY_SERVICES_MOCK.electionSigningKeysService();
+		}
+
+		@Bean
+		@Primary
+		public CcmjElectionKeysService getMockCcmjElectionKeysService() {
+			final CcmjElectionKeysService ccmjElectionKeysService = mock(CcmjElectionKeysService.class);
+			final ZqElement zeroZqElement = ZqElement.create(BigInteger.ZERO, ZqGroup.sameOrderAs(gqGroup));
+			final ElGamalMultiRecipientPrivateKey zeroPrivateKey = new ElGamalMultiRecipientPrivateKey(Collections.singletonList(zeroZqElement));
+			final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair = ElGamalMultiRecipientKeyPair.from(zeroPrivateKey, gqGroup.getGenerator());
+			when(ccmjElectionKeysService.getCcmjElectionKeyPair(any())).thenReturn(ccmjElectionKeyPair);
+			return ccmjElectionKeysService;
 		}
 	}
 }

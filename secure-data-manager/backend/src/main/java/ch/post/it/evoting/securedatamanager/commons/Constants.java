@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.commons;
 
-import com.google.common.collect.ImmutableList;
+import java.util.SortedSet;
+
+import com.google.common.collect.ImmutableSortedSet;
 
 public final class Constants {
 
@@ -337,7 +339,7 @@ public final class Constants {
 
 	public static final String NULL_ELECTION_EVENT_ID = "";
 
-	public static final ImmutableList<Integer> NODE_IDS = ImmutableList.of(1, 2, 3, 4);
+	public static final SortedSet<Integer> NODE_IDS = ImmutableSortedSet.of(1, 2, 3, 4);
 
 	// ////////////////////////////////////
 	//

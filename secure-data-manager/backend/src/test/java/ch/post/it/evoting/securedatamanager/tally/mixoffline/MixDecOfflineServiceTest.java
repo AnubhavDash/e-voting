@@ -39,15 +39,15 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
-import ch.post.it.evoting.securedatamanager.tally.mixoffline.NewMixDecOfflineService.MixDecOfflineOutput;
+import ch.post.it.evoting.securedatamanager.tally.mixoffline.MixDecOfflineService.MixDecOfflineOutput;
 
-class NewMixDecOfflineServiceTest {
+class MixDecOfflineServiceTest {
 
 	private static final RandomService RANDOM_SERVICE = new RandomService();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final int ID_LENGTH = 32;
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
-	private static NewMixDecOfflineService mixDecOfflineService;
+	private static MixDecOfflineService mixDecOfflineService;
 
 	private String electionEventId;
 	private String ballotBoxId;
@@ -57,7 +57,7 @@ class NewMixDecOfflineServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		mixDecOfflineService = new NewMixDecOfflineService(new MixnetService(), new ZeroKnowledgeProofService());
+		mixDecOfflineService = new MixDecOfflineService(new MixnetService(), new ZeroKnowledgeProofService());
 	}
 
 	@BeforeEach
