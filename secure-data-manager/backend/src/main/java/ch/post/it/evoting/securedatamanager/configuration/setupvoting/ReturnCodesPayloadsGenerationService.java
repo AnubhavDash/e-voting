@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
+import java.security.SignatureException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,10 +16,16 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
@@ -39,6 +46,7 @@ public class ReturnCodesPayloadsGenerationService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ReturnCodesGenerationService returnCodesGenerationService;
 	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	public ReturnCodesPayloadsGenerationService(
 			final BallotService ballotService,
@@ -46,13 +54,16 @@ public class ReturnCodesPayloadsGenerationService {
 			final ExecutionTaskService executionTaskService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ReturnCodesGenerationService returnCodesGenerationService,
-			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService) {
+			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
+			@Qualifier("keystoreServiceSdmConfig")
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.ballotService = ballotService;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.executionTaskService = executionTaskService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.returnCodesGenerationService = returnCodesGenerationService;
 		this.returnCodesPayloadsPersistenceService = returnCodesPayloadsPersistenceService;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -91,6 +102,14 @@ public class ReturnCodesPayloadsGenerationService {
 				.setReturnCodesMappingTable(returnCodesGenerationOutput.getReturnCodesMappingTable())
 				.build();
 
+		final CryptoPrimitivesPayloadSignature signature =
+				signPayload(returnCodesMappingTablePayload, electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
+
+		returnCodesMappingTablePayload.setSignature(signature);
+
+		LOGGER.info("Successfully signed return codes mapping table payload [electionEventId: {}, verificationCardSetId: {}]",
+				electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
+
 		// Voter Return Codes payload
 		final Ballot ballot = getBallot(electionEventId, votingCardSetId);
 		final List<BigInteger> encodedVotingOptions = ballot.getEncodedVotingOptions();
@@ -126,6 +145,23 @@ public class ReturnCodesPayloadsGenerationService {
 
 		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
 				votingCardSetId);
+	}
+
+	private CryptoPrimitivesPayloadSignature signPayload(final ReturnCodesMappingTablePayload payload, final String electionEventId,
+			final String verificationCardSetId) {
+		final Hashable additionalContextData = ChannelSecurityContextData.cmTable(electionEventId, verificationCardSetId);
+
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+
+			return new CryptoPrimitivesPayloadSignature(signature, null);
+
+		} catch (final SignatureException se) {
+			final String message = String.format(
+					"Failed to sign the return codes mapping table payload [electionEventId: %s, verificationCardSetId: %s]",
+					electionEventId, verificationCardSetId);
+			throw new IllegalStateException(message, se);
+		}
 	}
 
 	private Ballot getBallot(final String electionEventId, final String votingCardSetId) {
