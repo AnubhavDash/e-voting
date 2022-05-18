@@ -33,6 +33,7 @@ import org.apache.commons.io.output.FileWriterWithEncoding;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -44,6 +45,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
@@ -107,6 +110,13 @@ public class PreconfigurationRepository {
 	@Autowired
 	private KeyStoreService keystoreService;
 
+	@Autowired
+	private ObjectReader jsonReader;
+
+	@Autowired
+	@Qualifier("keystoreServiceSdmConfig")
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
+
 	@Value("${tenantID}")
 	private String tenantId;
 
@@ -115,9 +125,6 @@ public class PreconfigurationRepository {
 
 	@Value("${admin.portal.enabled:true}")
 	private boolean isAdminPortalEnabled;
-
-	@Autowired
-	private ObjectReader jsonReader;
 
 	/**
 	 * Reads a json of configuration from a file and save the data related with each contests.
@@ -184,7 +191,8 @@ public class PreconfigurationRepository {
 
 	// save admin boards
 	private void saveAdminBoards(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ADMINISTRATION_AUTHORITIES), administrationAuthorityRepository);
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ADMINISTRATION_AUTHORITIES),
+				administrationAuthorityRepository);
 		jsonBuilderResult.add(JsonConstants.ADMINISTRATION_AUTHORITIES, jsonArraySaved);
 	}
 
@@ -253,7 +261,8 @@ public class PreconfigurationRepository {
 				if (electionEventId.equals(settingNode.get(JsonConstants.ELECTION_EVENT).get(JsonConstants.ID).asText())) {
 					final JsonObject electionEvent = JsonUtils.getJsonObject(electionEventNode.toString());
 					final JsonObject setting = JsonUtils.getJsonObject(settingNode.toString());
-					final JsonObject electionEventWithSettings = JsonUtils.jsonObjectToBuilder(electionEvent).add(JsonConstants.SETTINGS, setting).build();
+					final JsonObject electionEventWithSettings = JsonUtils.jsonObjectToBuilder(electionEvent).add(JsonConstants.SETTINGS, setting)
+							.build();
 					jsonArrayProcessed.add(electionEventWithSettings);
 				}
 			}
@@ -498,8 +507,8 @@ public class PreconfigurationRepository {
 	}
 
 	/**
-	 * Saves the voter options representations files and the encryption parameters file under election event output directory {@link
-	 * PathResolver#resolveOutputPath}
+	 * Saves the voter options representations files and the encryption parameters file under election event output directory
+	 * {@link PathResolver#resolveOutputPath}
 	 *
 	 * @param electionEvent           JsonNode that contains the files to save
 	 * @param electionEventOutputPath the path where to save the files
