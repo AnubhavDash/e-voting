@@ -876,11 +876,11 @@
 			<properties>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk-17.0.2+8-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk-17.0.3+7-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.2%2B8/OpenJDK17U-jre_x64_windows_hotspot_17.0.2_8.zip
+					https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.3%2B7/OpenJDK17U-jre_x64_windows_hotspot_17.0.3_7.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>c3204a19aede95ed02ad0f427210855a951d845ab7f806fb56b774daf2572454</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>d77745fdb57b51116f7b8fabd7d251067edbe3c94ea18fa224f64d9584b41a97</openjdk-jre.win64.sha256>
 
 				<!-- docker registry for failsafe testContainers -->
 				<docker.registry/>
