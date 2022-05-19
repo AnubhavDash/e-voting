@@ -71,8 +71,7 @@ public class MixDecryptMessageConsumer {
 	}
 
 	private static boolean containsNullFields(final MixnetPayload mixnetPayload) {
-		if (mixnetPayload instanceof MixnetInitialPayload) {
-			final MixnetInitialPayload mixnetInitialPayload = (MixnetInitialPayload) mixnetPayload;
+		if (mixnetPayload instanceof final MixnetInitialPayload mixnetInitialPayload) {
 			return mixnetInitialPayload.getElectionEventId() == null || mixnetInitialPayload.getBallotBoxId() == null
 					|| mixnetInitialPayload.getEncryptionGroup() == null || mixnetInitialPayload.getEncryptedVotes() == null
 					|| mixnetInitialPayload.getElectionPublicKey() == null;

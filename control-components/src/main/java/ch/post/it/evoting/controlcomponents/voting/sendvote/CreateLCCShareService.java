@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;

@@ -54,7 +54,7 @@ public class LVCCShareProcessor {
 
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
-	private final LVCCShareService lvccShareService;
+	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
@@ -67,13 +67,13 @@ public class LVCCShareProcessor {
 	LVCCShareProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final LVCCShareService lvccShareService,
+			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
 			final ElectionEventService electionEventService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
-		this.lvccShareService = lvccShareService;
+		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -151,7 +151,7 @@ public class LVCCShareProcessor {
 		final GqGroup gqGroup = confirmationKey.getElement().getGroup();
 
 		// Compute the LVCC shares.
-		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = lvccShareService.computeLVCCShares(confirmationKey,
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = longVoteCastReturnCodesShareService.computeLVCCShare(confirmationKey,
 				confirmationKeyPayload.getRequestId());
 		LOGGER.info("Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 

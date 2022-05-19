@@ -27,7 +27,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("CcrjReturnCodesKeysService")
-class CcrjReturnCodesKeysServiceTest extends WithKeyStoreTest {
+class CcrjReturnCodesKeysServiceTest extends WithTestKeyStore {
 
 	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
 

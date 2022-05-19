@@ -32,7 +32,7 @@ import ch.post.it.evoting.distributedprocessing.commands.CommandId;
 import ch.post.it.evoting.distributedprocessing.commands.CommandService;
 
 @DisplayName("ExactlyOnceCommandExecutor calling")
-class ExactlyOnceCommandExecutorTest extends WithKeyStoreTest {
+class ExactlyOnceCommandExecutorTest extends WithTestKeyStore {
 
 	private static final String BAD_INPUT_ID = "Bad input";
 	private static final RandomService randomService = new RandomService();

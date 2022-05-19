@@ -6,6 +6,7 @@ package ch.post.it.evoting.domain.voting.confirmvote;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.ContextIds;
 
 class LongVoteCastReturnCodesShareHashResponsePayloadTest {
@@ -25,8 +27,10 @@ class LongVoteCastReturnCodesShareHashResponsePayloadTest {
 	void serialisationDeserialisationCycleWorks() throws IOException {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final int nodeId = 1;
+		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
+				"randomSignatureContents".getBytes(StandardCharsets.UTF_8), null);
 		final LongVoteCastReturnCodesShareHashResponsePayload responsePayload = new LongVoteCastReturnCodesShareHashResponsePayload(contextIds,
-				nodeId, "randomHash");
+				nodeId, "randomHash", signature);
 		ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final LongVoteCastReturnCodesShareHashResponsePayload responsePayloadCycled = objectMapper.readValue(
 				objectMapper.writeValueAsBytes(responsePayload), LongVoteCastReturnCodesShareHashResponsePayload.class);

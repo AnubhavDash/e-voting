@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
-import ch.post.it.evoting.controlcomponents.voting.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;

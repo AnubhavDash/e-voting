@@ -40,7 +40,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
-import ch.post.it.evoting.controlcomponents.WithKeyStoreTest;
+import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
 import ch.post.it.evoting.controlcomponents.keymanagement.KeyServicesMock;
@@ -59,7 +59,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 
 @Import(MixDecryptMessageConsumerTest.TestConfig.class)
-class MixDecryptMessageConsumerTest extends WithKeyStoreTest {
+class MixDecryptMessageConsumerTest extends WithTestKeyStore {
 
 	private static final String BALLOT_BOX_ID = "f0dd956605bb47d589f1bd7b195d6f38";
 	private static final String ELECTION_EVENT_ID = "0b88257ec32142bb8ee0ed1bb70f362e";
@@ -87,8 +87,6 @@ class MixDecryptMessageConsumerTest extends WithKeyStoreTest {
 	private RabbitTemplate rabbitTemplate;
 	@Autowired
 	private ElectionSigningKeysService electionSigningKeysService;
-	@Autowired
-	private CcmjElectionKeysService ccmjElectionKeysService;
 
 	@BeforeEach
 	void setup() throws PayloadSignatureException, KeyManagementException {

@@ -103,7 +103,9 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 	@NotNull
 	private LongVoteCastReturnCodesShareHashResponsePayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		return new LongVoteCastReturnCodesShareHashResponsePayload(contextIds, nodeId, "randomHash");
+		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
+				"randomSignatureContents".getBytes(StandardCharsets.UTF_8), null);
+		return new LongVoteCastReturnCodesShareHashResponsePayload(contextIds, nodeId, "randomHash", signature);
 	}
 
 	@NotNull

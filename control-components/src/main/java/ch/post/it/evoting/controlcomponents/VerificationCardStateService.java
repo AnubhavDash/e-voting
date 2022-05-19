@@ -1,15 +1,19 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponents.voting;
+package ch.post.it.evoting.controlcomponents;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class VerificationCardStateService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardStateService.class);
 
 	private final VerificationCardStateRepository verificationCardStateRepository;
 
@@ -44,6 +48,7 @@ public class VerificationCardStateService {
 		verificationCardStateEntity.setPartiallyDecrypted(true);
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
+		LOGGER.info("Set verification card state to partially decrypted [verificationCardId: {}]", verificationCardId);
 	}
 
 	@Transactional
@@ -72,6 +77,7 @@ public class VerificationCardStateService {
 		verificationCardStateEntity.setLccShareCreated(true);
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
+		LOGGER.info("Set verification card state to LCC created [verificationCardId: {}]", verificationCardId);
 	}
 
 	@Transactional
@@ -91,6 +97,7 @@ public class VerificationCardStateService {
 		verificationCardStateEntity.setConfirmed(true);
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
+		LOGGER.info("Set verification card state to confirmed [verificationCardId: {}]", verificationCardId);
 	}
 
 	@Transactional
@@ -118,6 +125,7 @@ public class VerificationCardStateService {
 		validateUUID(verificationCardId);
 
 		return verificationCardStateRepository.findByVerificationCardId(verificationCardId)
-				.orElseThrow(() -> new IllegalStateException("No verification card state found. [verificationCardId: %s]"));
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("No verification card state found. [verificationCardId: %s]", verificationCardId)));
 	}
 }

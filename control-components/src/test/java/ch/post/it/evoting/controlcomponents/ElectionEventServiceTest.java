@@ -32,7 +32,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("ElectionEventService")
-class ElectionEventServiceTest extends WithKeyStoreTest {
+class ElectionEventServiceTest extends WithTestKeyStore {
 
 	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
 

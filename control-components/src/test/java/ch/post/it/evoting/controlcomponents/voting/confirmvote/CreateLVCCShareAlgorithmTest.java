@@ -3,8 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.confirmvote.CreateLVCCShareService.CreateLVCCShareOutput;
-import static ch.post.it.evoting.controlcomponents.voting.confirmvote.CreateLVCCShareService.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.controlcomponents.voting.confirmvote.CreateLVCCShareAlgorithm.MAX_CONFIRMATION_ATTEMPTS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,7 +21,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -39,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 
 @DisplayName("CreateLVCCShareService")
-class CreateLVCCShareServiceTest extends TestGroupSetup {
+class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
 	private static final int l_ID = 32;
@@ -48,11 +47,11 @@ class CreateLVCCShareServiceTest extends TestGroupSetup {
 	private static final KDFService kdfService = spy(KDFService.getInstance());
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
 
-	private static CreateLVCCShareService createLVCCShareService;
+	private static CreateLVCCShareAlgorithm createLVCCShareAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		createLVCCShareService = new CreateLVCCShareService(NODE_ID, kdfService, hashService, zeroKnowledgeProofService,
+		createLVCCShareAlgorithm = new CreateLVCCShareAlgorithm(NODE_ID, kdfService, hashService, zeroKnowledgeProofService,
 				verificationCardStateService);
 	}
 
@@ -96,7 +95,7 @@ class CreateLVCCShareServiceTest extends TestGroupSetup {
 					zqGroupGenerator.genRandomZqElementMember());
 			doReturn(exponentiationProof).when(zeroKnowledgeProofService).genExponentiationProof(any(), any(), any(), any());
 
-			final CreateLVCCShareOutput output = createLVCCShareService.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey,
+			final CreateLVCCShareAlgorithmOutput output = createLVCCShareAlgorithm.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey,
 					verificationCardId, returnCodesNodeContext);
 
 			assertEquals(0, output.getConfirmationAttempts());
@@ -111,15 +110,15 @@ class CreateLVCCShareServiceTest extends TestGroupSetup {
 		void nullParameters() {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
-							() -> createLVCCShareService.createLVCCShare(null, ccrjReturnCodesGenerationSecretKey, verificationCardId,
+							() -> createLVCCShareAlgorithm.createLVCCShare(null, ccrjReturnCodesGenerationSecretKey, verificationCardId,
 									returnCodesNodeContext)),
 					() -> assertThrows(NullPointerException.class,
-							() -> createLVCCShareService.createLVCCShare(confirmationKey, null, verificationCardId, returnCodesNodeContext)),
+							() -> createLVCCShareAlgorithm.createLVCCShare(confirmationKey, null, verificationCardId, returnCodesNodeContext)),
 					() -> assertThrows(NullPointerException.class,
-							() -> createLVCCShareService.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, null,
+							() -> createLVCCShareAlgorithm.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, null,
 									returnCodesNodeContext)),
 					() -> assertThrows(NullPointerException.class,
-							() -> createLVCCShareService.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
+							() -> createLVCCShareAlgorithm.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
 									null))
 			);
 		}
@@ -130,7 +129,7 @@ class CreateLVCCShareServiceTest extends TestGroupSetup {
 			final GqElement otherGroupConfirmationKey = otherGqGroupGenerator.genMember();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> createLVCCShareService.createLVCCShare(otherGroupConfirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
+					() -> createLVCCShareAlgorithm.createLVCCShare(otherGroupConfirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
 							returnCodesNodeContext));
 			assertEquals("Confirmation key and CCR_j Return Codes Generation secret key must have the same group order.", exception.getMessage());
 		}
@@ -141,7 +140,7 @@ class CreateLVCCShareServiceTest extends TestGroupSetup {
 			when(verificationCardStateService.isLCCShareCreated(verificationCardId)).thenReturn(false);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> createLVCCShareService.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
+					() -> createLVCCShareAlgorithm.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
 							returnCodesNodeContext));
 			final String message = String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.",
 					verificationCardId);
@@ -156,7 +155,7 @@ class CreateLVCCShareServiceTest extends TestGroupSetup {
 			when(verificationCardStateService.getConfirmationAttempts(verificationCardId)).thenReturn(MAX_CONFIRMATION_ATTEMPTS);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> createLVCCShareService.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
+					() -> createLVCCShareAlgorithm.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId,
 							returnCodesNodeContext));
 			assertEquals(String.format("Max confirmation attempts of %s exceeded.", MAX_CONFIRMATION_ATTEMPTS), exception.getMessage());
 		}

@@ -27,7 +27,7 @@ import com.google.common.collect.ImmutableList;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -36,7 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 @DisplayName("VerifyLVCCHashServiceTest calling")
-class VerifyLVCCHashServiceTest {
+class VerifyLVCCHashAlgorithmTest {
 
 	private static final RandomService randomService = new RandomService();
 	private static final int HLVCC_LENGTH = 10;
@@ -47,7 +47,7 @@ class VerifyLVCCHashServiceTest {
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 
-	private static VerifyLVCCHashService verifyLVCCHashService;
+	private static VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm;
 
 	private String hlVCC1;
 	private List<String> otherCCRhlVCC;
@@ -56,7 +56,7 @@ class VerifyLVCCHashServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		verifyLVCCHashService = new VerifyLVCCHashService(NODE_ID, hashService, verificationCardSetServiceMock, verificationCardStateServiceMock);
+		verifyLVCCHashAlgorithm = new VerifyLVCCHashAlgorithm(NODE_ID, hashService, verificationCardSetServiceMock, verificationCardStateServiceMock);
 	}
 
 	@BeforeEach
@@ -73,10 +73,10 @@ class VerifyLVCCHashServiceTest {
 	@Test
 	@DisplayName("verifyLVCCHash with null parameters throws a NullPointerException")
 	void verifyLVCCHashWithNullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashService.verifyLVCCHash(null, otherCCRhlVCC, verificationCardId, context));
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashService.verifyLVCCHash(hlVCC1, null, verificationCardId, context));
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, null, context));
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, null));
+		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(null, otherCCRhlVCC, verificationCardId, context));
+		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, null, verificationCardId, context));
+		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, null, context));
+		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, null));
 	}
 
 	@Test
@@ -84,7 +84,7 @@ class VerifyLVCCHashServiceTest {
 	void verifyLVCCHashWithTooFewOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> randomService.genRandomBase64String(HLVCC_LENGTH)).limit(2).collect(Collectors.toList());
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
 		assertEquals("There must be exactly 3 other CCRs hashed long vote cast return codes.", exception.getMessage());
 	}
 
@@ -93,7 +93,7 @@ class VerifyLVCCHashServiceTest {
 	void verifyLVCCHashWithTooManyOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> randomService.genRandomBase64String(HLVCC_LENGTH)).limit(4).collect(Collectors.toList());
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
 		assertEquals("There must be exactly 3 other CCRs hashed long vote cast return codes.", exception.getMessage());
 	}
 
@@ -111,7 +111,7 @@ class VerifyLVCCHashServiceTest {
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
 		assertEquals(String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.", verificationCardId),
 				exception.getMessage());
 	}
@@ -130,7 +130,7 @@ class VerifyLVCCHashServiceTest {
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
 		assertEquals(String.format("The CCR_j did already confirm the long Choice Return Code shares for verification card %s.", verificationCardId),
 				exception.getMessage());
 	}
@@ -158,7 +158,7 @@ class VerifyLVCCHashServiceTest {
 		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-		assertTrue(verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+		assertTrue(verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
 	}
 
 	@Test
@@ -174,6 +174,6 @@ class VerifyLVCCHashServiceTest {
 		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-		assertFalse(verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+		assertFalse(verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
 	}
 }

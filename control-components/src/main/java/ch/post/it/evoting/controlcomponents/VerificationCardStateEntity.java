@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponents.voting;
+package ch.post.it.evoting.controlcomponents;
 
 import javax.persistence.Convert;
 import javax.persistence.Entity;
@@ -12,9 +12,6 @@ import javax.persistence.MapsId;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
-
-import ch.post.it.evoting.controlcomponents.BooleanConverter;
-import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_STATE")

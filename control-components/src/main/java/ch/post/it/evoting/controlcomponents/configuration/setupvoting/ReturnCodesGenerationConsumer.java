@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponents.service;
+package ch.post.it.evoting.controlcomponents.configuration.setupvoting;
 
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
@@ -35,11 +35,6 @@ import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenEncLongCodeSharesContext;
-import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenEncLongCodeSharesInput;
-import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenEncLongCodeSharesOutput;
-import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenEncLongCodeSharesService;
-import ch.post.it.evoting.controlcomponents.service.exception.MissingSignatureException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationInput;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationOutput;
@@ -147,8 +142,6 @@ public class ReturnCodesGenerationConsumer {
 
 		} catch (final MessagingException e) {
 			LOGGER.error("Failed to handle the return code generation request.", e);
-		} catch (final MissingSignatureException e) {
-			LOGGER.error("Failed to find a signature in the received request.", e);
 		}
 	}
 
@@ -222,8 +215,7 @@ public class ReturnCodesGenerationConsumer {
 				.collect(GroupVector.toGroupVector());
 	}
 
-	private void validateSignature(final ReturnCodeGenerationRequestPayload payload)
-			throws MissingSignatureException {
+	private void validateSignature(final ReturnCodeGenerationRequestPayload payload) {
 
 		final String payloadId = String.format("[electionEventId:%s, verificationCardSetId:%s, chunkID:%s, nodeId:%s]", payload.getElectionEventId(),
 				payload.getVerificationCardSetId(), payload.getChunkId(), nodeId);
@@ -232,7 +224,7 @@ public class ReturnCodesGenerationConsumer {
 
 		if (payload.getSignature() == null) {
 			LOGGER.warn("REJECTED payload {} because it is not signed", payloadId);
-			throw new MissingSignatureException(payloadId);
+			throw new InvalidPayloadSignatureException(ReturnCodeGenerationRequestPayload.class, payloadId);
 		}
 
 		final boolean isPayloadSignatureValid;

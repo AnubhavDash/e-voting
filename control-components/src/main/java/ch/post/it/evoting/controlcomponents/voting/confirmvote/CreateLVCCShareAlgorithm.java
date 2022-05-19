@@ -21,7 +21,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
  * Implements the CreateLVCCShare_j algorithm.
  */
 @Service
-public class CreateLVCCShareService {
+public class CreateLVCCShareAlgorithm {
 
 	@VisibleForTesting
 	static final int MAX_CONFIRMATION_ATTEMPTS = 5;
@@ -48,7 +48,7 @@ public class CreateLVCCShareService {
 	private final ZeroKnowledgeProof zeroKnowledgeProofService;
 	private final VerificationCardStateService verificationCardStateService;
 
-	public CreateLVCCShareService(
+	public CreateLVCCShareAlgorithm(
 			@Value("${nodeID}")
 			final int nodeId,
 			final KDFService kdfService,
@@ -71,7 +71,7 @@ public class CreateLVCCShareService {
 	 * @param context                            the control component context, wrapping the election event id, verification card set id and control
 	 *                                           component id. Not null.
 	 * @return the long vote cast return code share, voter vote cast return code generation public key and exponentiation proof encapsulated in a
-	 * {@link CreateLVCCShareOutput}.
+	 * {@link CreateLVCCShareAlgorithmOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
@@ -80,7 +80,7 @@ public class CreateLVCCShareService {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public CreateLVCCShareOutput createLVCCShare(final GqElement confirmationKey, final ZqElement ccrjReturnCodesGenerationSecretKey,
+	public CreateLVCCShareAlgorithmOutput createLVCCShare(final GqElement confirmationKey, final ZqElement ccrjReturnCodesGenerationSecretKey,
 			final String verificationCardId, final ReturnCodesNodeContext context) {
 
 		checkNotNull(confirmationKey);
@@ -132,69 +132,6 @@ public class CreateLVCCShareService {
 
 		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 
-		return new CreateLVCCShareOutput(attempts_id, hCK_id, lVCC_id_j, hlVCC_id_j, Kc_j_id, pi_expLVCC_j_id);
-	}
-
-	public static class CreateLVCCShareOutput {
-
-		private final int confirmationAttempts;
-		private final GqElement hashedSquaredConfirmationKey;
-		private final GqElement longVoteCastReturnCodeShare;
-		private final String hashedLongVoteCasteReturnCodeShare;
-		private final GqElement voterVoteCastReturnCodeGenerationPublicKey;
-		private final ExponentiationProof exponentiationProof;
-
-		CreateLVCCShareOutput(final int confirmationAttempts, final GqElement hashedSquaredConfirmationKey,
-				final GqElement longVoteCastReturnCodeShare, final String hashedLongVoteCastReturnCodeShare,
-				final GqElement voterVoteCastReturnCodeGenerationPublicKey,
-				final ExponentiationProof exponentiationProof) {
-
-			checkArgument(confirmationAttempts >= 0);
-			checkArgument(confirmationAttempts < MAX_CONFIRMATION_ATTEMPTS);
-			checkNotNull(hashedSquaredConfirmationKey);
-			checkNotNull(longVoteCastReturnCodeShare);
-			checkNotNull(hashedLongVoteCastReturnCodeShare);
-			checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
-			checkNotNull(exponentiationProof);
-
-			// Cross group checks.
-			checkArgument(hashedSquaredConfirmationKey.getGroup().equals(longVoteCastReturnCodeShare.getGroup()),
-					"Confirmation key and long vote cast return code share must have the same group.");
-			checkArgument(hashedSquaredConfirmationKey.getGroup().equals(voterVoteCastReturnCodeGenerationPublicKey.getGroup()),
-					"Confirmation key and Voter Vote Cast Return Code Generation public key must have the same group.");
-			checkArgument(hashedSquaredConfirmationKey.getGroup().hasSameOrderAs(exponentiationProof.getGroup()),
-					"Confirmation key and exponentiation proof must have the same group order.");
-
-			this.confirmationAttempts = confirmationAttempts;
-			this.hashedSquaredConfirmationKey = hashedSquaredConfirmationKey;
-			this.longVoteCastReturnCodeShare = longVoteCastReturnCodeShare;
-			this.hashedLongVoteCasteReturnCodeShare = hashedLongVoteCastReturnCodeShare;
-			this.voterVoteCastReturnCodeGenerationPublicKey = voterVoteCastReturnCodeGenerationPublicKey;
-			this.exponentiationProof = exponentiationProof;
-		}
-
-		public int getConfirmationAttempts() {
-			return confirmationAttempts;
-		}
-
-		public GqElement getHashedSquaredConfirmationKey() {
-			return hashedSquaredConfirmationKey;
-		}
-
-		public GqElement getLongVoteCastReturnCodeShare() {
-			return longVoteCastReturnCodeShare;
-		}
-
-		public String getHashedLongVoteCasteReturnCodeShare() {
-			return hashedLongVoteCasteReturnCodeShare;
-		}
-
-		public GqElement getVoterVoteCastReturnCodeGenerationPublicKey() {
-			return voterVoteCastReturnCodeGenerationPublicKey;
-		}
-
-		public ExponentiationProof getExponentiationProof() {
-			return exponentiationProof;
-		}
+		return new CreateLVCCShareAlgorithmOutput(attempts_id, hCK_id, lVCC_id_j, hlVCC_id_j, Kc_j_id, pi_expLVCC_j_id);
 	}
 }

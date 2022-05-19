@@ -20,20 +20,20 @@ import com.google.common.collect.ImmutableList;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 @Service
-public class VerifyLVCCHashService {
+public class VerifyLVCCHashAlgorithm {
 
 	private final int nodeId;
 	private final HashService hashService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 
-	public VerifyLVCCHashService(
+	public VerifyLVCCHashAlgorithm(
 			@Value("${nodeID}")
 			final int nodeId,
 			final HashService hashService,

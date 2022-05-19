@@ -33,7 +33,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A verificationCardSetService")
-class VerificationCardSetServiceTest extends WithKeyStoreTest {
+class VerificationCardSetServiceTest extends WithTestKeyStore {
 	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
 	private static final String ELECTION_EVENT_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
