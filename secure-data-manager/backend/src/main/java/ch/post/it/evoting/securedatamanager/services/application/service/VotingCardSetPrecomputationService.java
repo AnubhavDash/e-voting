@@ -15,7 +15,6 @@ import java.nio.file.Path;
 import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
@@ -42,13 +41,13 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatService;
@@ -72,11 +71,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	private final BallotService ballotService;
 	private final GenVerDatService genVerDatService;
-	private final AdminBoardService adminBoardService;
 	private final IdleStatusService idleStatusService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final EncryptionParametersService encryptionParametersService;
-	private final CryptolibPayloadSignatureService payloadSignatureService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
@@ -91,8 +88,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	@Autowired
 	public VotingCardSetPrecomputationService(final BallotService ballotService, final GenVerDatService genVerDatService,
-			final AdminBoardService adminBoardService, final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
-			final EncryptionParametersService encryptionParametersService, final CryptolibPayloadSignatureService payloadSignatureService,
+			final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
+			final EncryptionParametersService encryptionParametersService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository,
 			@Qualifier("keystoreServiceSdmConfig")
@@ -100,10 +97,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 		this.ballotService = ballotService;
 		this.genVerDatService = genVerDatService;
-		this.adminBoardService = adminBoardService;
 		this.idleStatusService = idleStatusService;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.payloadSignatureService = payloadSignatureService;
 		this.encryptionParametersService = encryptionParametersService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.returnCodeGenerationRequestPayloadRepository = returnCodeGenerationRequestPayloadRepository;
@@ -163,7 +158,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		returnCodeGenerationRequestPayloadRepository.remove(precomputeContext.getElectionEventId(), precomputeContext.getVerificationCardSetId());
 
 		// Retrieve the prime numbers representing the voting options.
-		final List<GqElement> encodedVotingOptions = getEncodedVotingOptionsForBallotBox(precomputeContext, electionGqGroup);
+		final GroupVector<GqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallotBox(precomputeContext, electionGqGroup);
 
 		// Build payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
 
@@ -190,8 +185,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	/**
 	 * Generates the verification data with genVerData and creates the ReturnCodeGenerationRequestPayload.
 	 */
-	private void generateRequestPayload(final VerificationCardSet precomputeContext, final List<GqElement> encodedVotingOptions, final int chunkId,
-			final int chunkSize) throws PayloadSignatureException, PayloadStorageException {
+	private void generateRequestPayload(final VerificationCardSet precomputeContext, final GroupVector<GqElement, GqGroup> encodedVotingOptions,
+			final int chunkId, final int chunkSize) throws PayloadSignatureException, PayloadStorageException {
 
 		// Generate verification data. Since we chunk the payloads, we are not directly working with the number of eligible voters (N_E),
 		// but rather with the chunk size as input of the algorithm.
@@ -347,9 +342,10 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * @param group             the election event group.
 	 * @return a stream of encrypted representations
 	 */
-	private List<GqElement> getEncodedVotingOptionsForBallotBox(final VerificationCardSet precomputeContext, final GqGroup group) {
-		return getBallot(precomputeContext).getEncodedVotingOptions().stream().map(value -> GqElementFactory.fromValue(value, group))
-				.collect(Collectors.toList());
+	private GroupVector<GqElement, GqGroup> getEncodedVotingOptionsForBallotBox(final VerificationCardSet precomputeContext, final GqGroup group) {
+		return getBallot(precomputeContext).getEncodedVotingOptions().stream()
+				.map(value -> GqElementFactory.fromValue(value, group))
+				.collect(GroupVector.toGroupVector());
 	}
 
 	/**

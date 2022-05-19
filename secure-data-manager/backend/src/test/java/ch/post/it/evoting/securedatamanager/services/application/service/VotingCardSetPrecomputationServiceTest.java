@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -24,13 +24,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.Security;
 import java.security.SignatureException;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -53,14 +51,12 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
@@ -99,7 +95,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private static final BigInteger G = new BigInteger("2");
 	private static final int CHUNK_SIZE = 3;
 
-	private static String administrationBoardPrivateKeyPEM;
 	private static GqGroup gqGroup;
 
 	@Spy
@@ -109,8 +104,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private BallotService ballotService;
 	@Mock
 	private GenVerDatService genVerDatService;
-	@Mock
-	private AdminBoardService adminBoardService;
 	@Mock
 	private IdleStatusService idleStatusService;
 	@Mock
@@ -132,9 +125,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
 
-	@Mock
-	private HashService hashService;
-
 	@BeforeAll
 	static void setUp() throws NoSuchAlgorithmException, NoSuchProviderException, GeneralCryptoLibException {
 		Security.addProvider(new BouncyCastleProvider());
@@ -144,11 +134,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		// Generate the signing key pair.
 		final KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA", BouncyCastleProvider.PROVIDER_NAME);
 		generator.initialize(SIGNING_KEY_SIZE);
-
-		final KeyPair signingKeyPair = generator.generateKeyPair();
-
-		// Store the private key PEM.
-		administrationBoardPrivateKeyPEM = PemUtils.privateKeyToPem(signingKeyPair.getPrivate());
 	}
 
 	@BeforeEach
@@ -163,11 +148,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		setUpService();
 
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
-		// Put strings of size 44 in the allowList to make the GenVerDatOutput checks pass.
-		final byte[] decodedPcc = Base64.getDecoder().decode("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=");
-		//		when(hashService.recursiveHash(any())).thenReturn(decodedPcc);
-		//		when(hashService.hashAndSquare(any(), any())).thenReturn(GqElement.GqElementFactory.fromSquareRoot(new BigInteger(1, decodedPcc), gqGroup));
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(new byte[] {});
+		doReturn(null).when(configurationEntityStatusService).update(any(), any(), any());
 
 		when(encryptionParametersService.load(any())).thenReturn(gqGroup);
 
@@ -177,7 +159,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				Constants.SETUP_SECRET_KEY_FILE_NAME)).thenReturn(setupKeyPath);
 
 		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
-		when(genVerDatService.genVerDat(anyInt(), anyList(), any(), any())).thenReturn(genVerDatOutput);
+		when(genVerDatService.genVerDat(anyInt(), any(), any(), any())).thenReturn(genVerDatOutput);
 		assertDoesNotThrow(
 				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,
 						ADMIN_BOARD_ID));

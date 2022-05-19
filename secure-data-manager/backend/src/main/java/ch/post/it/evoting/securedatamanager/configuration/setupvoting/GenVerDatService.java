@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -29,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -68,7 +68,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	 * Initialize the control components' computation of the return codes.
 	 *
 	 * @param eligibleVoters       N<sub>E</sub>, the number of eligible voters. Must be strictly greater than 0.
-	 * @param encodedVotingOptions p&#771;, the encoded voting options as prime numbers. Must no contain any null.
+	 * @param encodedVotingOptions p&#771;, the encoded voting options as prime numbers.
 	 * @param verificationCardSet  the corresponding verification card set.
 	 * @return the generated verification data as a {@link GenVerDatOutput}.
 	 * @throws NullPointerException     if {@code encodedVotingOptions} is null.
@@ -80,12 +80,18 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public GenVerDatOutput genVerDat(final int eligibleVoters, final List<GqElement> encodedVotingOptions,
+	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<GqElement, GqGroup> encodedVotingOptions,
 			final VerificationCardSet verificationCardSet, final ElGamalMultiRecipientPublicKey setupPublicKey) {
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(verificationCardSet);
 		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
-		checkArgument(encodedVotingOptions.stream().allMatch(Objects::nonNull), "The encoded voting options must not contain any null elements.");
+
+		checkArgument(encodedVotingOptions.stream()
+				.map(GqElement::getValue)
+				.allMatch(BigIntegerOperationsService::isSmallPrime), "The encoded voting options must contain only prime elements.");
+
+		final GqGroup gqGroup = setupPublicKey.getGroup();
+		checkArgument(!encodedVotingOptions.contains(gqGroup.getGenerator()), "The encoded voting options must not contain the group generator.");
 
 		final int N_E = eligibleVoters;
 		final String ee = verificationCardSet.getElectionEventId();
@@ -96,7 +102,6 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		final int omega = pk_setup.size();
 		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup secret key length.");
 
-		final GqGroup gqGroup = pk_setup.getGroup();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final RandomService randomService = new RandomService();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(verificationCardSet));
