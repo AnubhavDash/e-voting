@@ -19,6 +19,15 @@ public class VerificationCardStateService {
 	}
 
 	@Transactional
+	public boolean isPartiallyDecrypted(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+
+		return verificationCardStateEntity.isPartiallyDecrypted();
+	}
+
+	@Transactional
 	public boolean isNotPartiallyDecrypted(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -44,6 +53,15 @@ public class VerificationCardStateService {
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
 
 		return verificationCardStateEntity.isLccShareCreated();
+	}
+
+	@Transactional
+	public boolean isLCCShareNotCreated(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+
+		return !verificationCardStateEntity.isLccShareCreated();
 	}
 
 	@Transactional

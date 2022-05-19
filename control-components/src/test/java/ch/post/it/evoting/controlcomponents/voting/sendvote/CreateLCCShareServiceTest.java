@@ -126,7 +126,8 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-			when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(false);
+			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
+			when(verificationCardStateServiceMock.isLCCShareNotCreated(verificationCardId)).thenReturn(true);
 
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
@@ -197,6 +198,27 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 		}
 
 		@Test
+		@DisplayName("not yet partially decrypted codes throws IllegalArgumentException")
+		void didNotYetPartiallyDecrypt() {
+			final String verificationCardSetId = context.getVerificationCardSetId();
+
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI)));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+
+			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(false);
+			when(verificationCardStateServiceMock.isLCCShareNotCreated(verificationCardId)).thenReturn(true);
+
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareService
+					.createLCCShare(partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId, context));
+			assertEquals(
+					String.format("The partial Choice Return Codes have not yet been partially decrypted. [vc_id: %s].",
+							verificationCardId), exception.getMessage());
+		}
+
+		@Test
 		@DisplayName("long choice return codes share already generated throws IllegalArgumentException")
 		void alreadyGeneratedLongChoiceReturnCodesShare() {
 			final String verificationCardSetId = context.getVerificationCardSetId();
@@ -207,7 +229,8 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-			when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(true);
+			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
+			when(verificationCardStateServiceMock.isLCCShareNotCreated(verificationCardId)).thenReturn(false);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareService
 					.createLCCShare(partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId, context));
@@ -234,7 +257,8 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-			when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(false);
+			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
+			when(verificationCardStateServiceMock.isLCCShareNotCreated(verificationCardId)).thenReturn(true);
 
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
@@ -267,7 +291,8 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-			when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(false);
+			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
+			when(verificationCardStateServiceMock.isLCCShareNotCreated(verificationCardId)).thenReturn(true);
 
 			doReturn(0).when(hashService).getHashLength();
 			doReturn(new byte[] { 0x4 }).when(hashService).recursiveHash(any());

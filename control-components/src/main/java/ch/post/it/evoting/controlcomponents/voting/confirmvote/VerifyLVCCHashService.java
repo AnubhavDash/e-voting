@@ -60,10 +60,12 @@ public class VerifyLVCCHashService {
 		final List<String> hlVCC = createHashedLongVoteCastReturnCodesList(hashedLongVoteCastReturnCode, otherCCRsHashedLongVoteCastReturnCodes);
 		final List<String> L_lVCC = getlVCCAllowList(vcs);
 
+		// Ensure vc_id ∈ L_sentVotes,j.
 		checkArgument(verificationCardStateService.isLCCShareCreated(vc_id),
-				String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.", verificationCardId));
+				"The CCR_j did not compute the long Choice Return Code shares for verification card %s.", verificationCardId);
+		// Ensure vc_id ∉ L_confirmedVotes,j
 		checkArgument(verificationCardStateService.isNotConfirmed(vc_id),
-				String.format("The CCR_j did already confirm the long Choice Return Code shares for verification card %s.", verificationCardId));
+				"The CCR_j did already confirm the long Choice Return Code shares for verification card %s.", verificationCardId);
 
 		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", ee, vcs, vc_id)
 				.map(HashableString::from)
