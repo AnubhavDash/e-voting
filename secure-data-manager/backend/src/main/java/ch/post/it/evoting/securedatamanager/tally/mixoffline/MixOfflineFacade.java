@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,7 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -42,7 +42,6 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.FactorizedVotesPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardKeyPairPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
@@ -66,7 +65,6 @@ public class MixOfflineFacade {
 	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
 	private final BallotService ballotService;
 	private final MixDecOfflineService mixDecryptService;
-	private final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService;
 	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 
 	@Autowired
@@ -74,7 +72,6 @@ public class MixOfflineFacade {
 			final MixnetFinalPayloadFileRepository finalPayloadFileRepository, final FactorizeService factorizeService,
 			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository, final BallotService ballotService,
 			final MixDecOfflineService mixDecryptService,
-			final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService,
 			final FactorizedVotesService factorizedVotesService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
@@ -86,7 +83,6 @@ public class MixOfflineFacade {
 		this.factorizedVotesService = factorizedVotesService;
 		this.ballotService = ballotService;
 		this.mixDecryptService = mixDecryptService;
-		this.electoralBoardKeyPairPayloadService = electoralBoardKeyPairPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 	}
 
@@ -201,13 +197,15 @@ public class MixOfflineFacade {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = GroupVector.from(lastPayload.getEncryptedVotes());
 		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastPayload.getRemainingElectionPublicKey();
 
-		final ElGamalMultiRecipientKeyPair electoralBoardKeyPair = electoralBoardKeyPairPayloadService.load(electionEventId);
+		// Hard-coded passwords for now
+		final ImmutableList<char[]> passwords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
+				.collect(ImmutableList.toImmutableList());
 
 		final Instant start = Instant.now();
 
 		final int NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE = 1;
-		MixDecOfflineService.MixDecOfflineOutput mixDecOfflineOutput = mixDecryptService
-				.mixDecOffline(electionEventId, ballotId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE, ciphertexts, electoralBoardKeyPair);
+		MixDecOfflineOutput mixDecOfflineOutput = mixDecryptService
+				.mixDecOffline(electionEventId, ballotId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE, ciphertexts, passwords);
 		LOGGER.info("Mixing duration was {}", Duration.between(start, Instant.now()));
 		return new MixnetFinalPayload(encryptionGroup, mixDecOfflineOutput.getVerifiableShuffle(),
 				mixDecOfflineOutput.getVerifiablePlaintextDecryption(), remainingElectionPublicKey);

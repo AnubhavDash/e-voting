@@ -1,0 +1,128 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.securedatamanager.configuration.setuptally;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.nio.CharBuffer;
+
+import com.google.common.collect.ImmutableList;
+
+import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+
+/**
+ * Regroups the inputs needed by the SetupTallyEB algorithm. The inputs are :
+ * <ul>
+ * <li>EL<sub>pk,1</sub>, EL<sub>pk,2</sub> and EL<sub>pk,3</sub>, the CCM election public keys.</li>
+ * <li>π<sub>EL<sub>pk, j</sub></sub>, the schnorr proofs.</li>
+ * <li>δ - 1, the maximum number of write-ins in all verification card sets.</li>
+ * <li>(PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members.</li>
+ * </ul>
+ */
+public class SetupTallyEBInput {
+
+	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+
+	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey1;
+	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey2;
+	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey3;
+	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4;
+	private final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
+	private final int maxWriteInsInAllVerificationCardSets;
+	private final ImmutableList<char[]> electoralBoardMembersPasswords;
+
+	/**
+	 * Constructor for a SetupTallyEBInput.
+	 *
+	 * @param ccmElectionPublicKeys                (EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election
+	 *                                             public keys as a {@link GroupVector}. Non-null.
+	 * @param schnorrProofs                        π<sub>EL<sub>pk, j</sub></sub> , the schnorr proofs as a {@link GroupVector}. Non-null.
+	 * @param maxWriteInsInAllVerificationCardSets δ - 1, the maximum number of write-ins in all verification card sets. Non-negative.
+	 * @param electoralBoardMembersPasswords       (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members. Non-null.
+	 *                                             Each password must be at least 12 characters long, must contain at least one upper case letter, one
+	 *                                             lower case letter, one special character and one digit.
+	 * @throws NullPointerException     if any of the input parameters is null.
+	 * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>there are not exactly 4 CCM election public keys provided in the ccmElectionPublicKeys vector.</li>
+	 *                                      <li>there are not exactly 4 schnorr proofs provided.</li>
+	 *                                      <li>EL<sub>pk,1</sub>, EL<sub>pk,2</sub> and EL<sub>pk,3</sub> are not of size μ.</li>
+	 *                                      <li>δ - 1 is strictly negative.</li>
+	 *                                      <li>k is strictly smaller than 2.</li>
+	 *                                      <li>the passwords do not fulfill the policy.</li>
+	 *                                  </ul>
+	 */
+	public SetupTallyEBInput(final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
+			final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs,
+			final int maxWriteInsInAllVerificationCardSets,
+			final ImmutableList<char[]> electoralBoardMembersPasswords) {
+		checkNotNull(ccmElectionPublicKeys);
+		checkNotNull(schnorrProofs);
+		checkNotNull(electoralBoardMembersPasswords);
+		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
+		checkArgument(schnorrProofs.size() == 4, "There must be exactly 4 Schnorr proofs.");
+		checkArgument(ccmElectionPublicKeys.getElementSize() == MU, "The CCM election public keys must all be of size mu.");
+		checkArgument(maxWriteInsInAllVerificationCardSets >= 0,
+				"The maximum number of write-ins in all verification card sets must be a non-negative number.");
+		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least 2 electoral board members.");
+		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
+		checkArgument(electoralBoardMembersPasswords.stream()
+						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c))),
+				"Each password must contain at least one upper case letter.");
+		checkArgument(electoralBoardMembersPasswords.stream()
+						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c))),
+				"Each password must contain at least one lower case letter.");
+		checkArgument(electoralBoardMembersPasswords.stream()
+						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> String.valueOf((char) c).matches("[^A-Za-z0-9]"))),
+				"Each password must contain at least one special character.");
+		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
+				"Each password must contain at least one digit.");
+
+		this.ccmElectionPublicKey1 = ccmElectionPublicKeys.get(0);
+		this.ccmElectionPublicKey2 = ccmElectionPublicKeys.get(1);
+		this.ccmElectionPublicKey3 = ccmElectionPublicKeys.get(2);
+		this.ccmElectionPublicKey4 = ccmElectionPublicKeys.get(3);
+		this.schnorrProofs = schnorrProofs;
+		this.maxWriteInsInAllVerificationCardSets = maxWriteInsInAllVerificationCardSets;
+		this.electoralBoardMembersPasswords = electoralBoardMembersPasswords;
+	}
+
+	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey1() {
+		return this.ccmElectionPublicKey1;
+	}
+
+	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey2() {
+		return this.ccmElectionPublicKey2;
+	}
+
+	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey3() {
+		return this.ccmElectionPublicKey3;
+	}
+
+	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey4() {
+		return ccmElectionPublicKey4;
+	}
+
+	public final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> getSchnorrProofs() {
+		return schnorrProofs;
+	}
+
+	public int getMaxWriteInsInAllVerificationCardSets() {
+		return this.maxWriteInsInAllVerificationCardSets;
+	}
+
+	public GqGroup getGroup() {
+		return this.ccmElectionPublicKey1.getGroup();
+	}
+
+	public ImmutableList<char[]> getElectoralBoardMembersPasswords() {
+		return this.electoralBoardMembersPasswords;
+	}
+}

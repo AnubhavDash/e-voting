@@ -17,7 +17,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
-import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardKeyPairPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
@@ -38,7 +37,6 @@ class MixOfflineFacadeTest {
 	private BallotService ballotService;
 	private MixOfflineFacade mixFacade;
 	private MixDecOfflineService mixDecryptService;
-	private ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService;
 	private FactorizedVotesService factorizedVotesService;
 	private SignatureKeystoreService<Alias> signatureKeystoreSdmTallyService;
 
@@ -57,12 +55,11 @@ class MixOfflineFacadeTest {
 		votePrimeFactorsFileRepository = mock(VotePrimeFactorsFileRepository.class);
 		ballotService = mock(BallotService.class);
 		mixDecryptService = mock(MixDecOfflineService.class);
-		electoralBoardKeyPairPayloadService = mock(ElectoralBoardKeyPairPayloadService.class);
 		factorizedVotesService = mock(FactorizedVotesService.class);
 		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
 
 		mixFacade = new MixOfflineFacade(ballotBoxService, shufflepayloadFileRepository, finalPayloadFileRepository,
-				factorizeService, votePrimeFactorsFileRepository, ballotService, mixDecryptService, electoralBoardKeyPairPayloadService,
+				factorizeService, votePrimeFactorsFileRepository, ballotService, mixDecryptService,
 				factorizedVotesService, signatureKeystoreSdmTallyService);
 	}
 

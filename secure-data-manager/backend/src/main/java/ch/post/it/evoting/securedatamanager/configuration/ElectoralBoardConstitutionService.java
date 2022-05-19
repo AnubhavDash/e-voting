@@ -15,16 +15,15 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
+import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBInput;
+import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService;
-import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService.SetupTallyEBInput;
-import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
 
 @Service
@@ -81,10 +80,10 @@ public class ElectoralBoardConstitutionService {
 						electionEventId);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
-		final ElGamalMultiRecipientKeyPair electoralBoardKeyPair = setupTallyEBOutput.getElectoralBoardKeyPair();
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();
 
 		electoralBoardPersistenceService.persist(electionEventId, controlComponentPublicKeys, choiceReturnCodesEncryptionPublicKey, electionPublicKey,
-				electoralBoardKeyPair);
+				electoralBoardPublicKey);
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
 	}

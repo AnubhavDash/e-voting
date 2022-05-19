@@ -7,19 +7,30 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.math.BigInteger;
+import java.nio.CharBuffer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
+
 import org.springframework.stereotype.Service;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
@@ -33,10 +44,12 @@ public class MixDecOfflineService {
 	private static final String MIX_DEC_OFFLINE = "MixDecOffline";
 	private final Mixnet mixnet;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
+	private final HashService hashService;
 
-	public MixDecOfflineService(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof) {
+	public MixDecOfflineService(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof, final HashService hashService) {
 		this.mixnet = mixnet;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
+		this.hashService = hashService;
 	}
 
 	/**
@@ -44,7 +57,7 @@ public class MixDecOfflineService {
 	 * @param ballotBoxId                    bb, the ballot box identifier. Must be non-null and a valid UUID.
 	 * @param numberOfAllowedWriteInsPlusOne delta_hat. Must be strictly positive.
 	 * @param partiallyDecryptedVotes        c<sub>dec,4</sub>, a vector of ciphertexts. Must be non-null.
-	 * @param electoralBoardKeyPair          (EB<sub>pk</sub>, EB<sub>sk</sub>), the key pair of the electoral board. Must be non-null.
+	 * @param electoralBoardMembersPasswords (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members. Must be non-null.
 	 * @return the result of the computations containing a verifiable shuffle and a verifiable plaintext decryption.
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
@@ -53,14 +66,32 @@ public class MixDecOfflineService {
 	 *                                       <li>there are less than 2 votes.</li>
 	 *                                       <li>the partially encrypted votes do not have exactly number of allowed write-ins + 1 elements</li>
 	 *                                       <li>the partially encrypted votes have more elements than the electoral board keys</li>
+	 *                                       <li>the passwords of the electoral board members are not valid.</li>
+	 *                                       <li>there is less than 2 electoral board members.</li>
 	 *                                   </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
-			final ElGamalMultiRecipientKeyPair electoralBoardKeyPair) {
+			final ImmutableList<char[]> electoralBoardMembersPasswords) {
+		checkNotNull(partiallyDecryptedVotes);
+		checkNotNull(electoralBoardMembersPasswords);
+		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
+		checkArgument(electoralBoardMembersPasswords.stream()
+						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c))),
+				"Each password must contain at least one upper case letter.");
+		checkArgument(electoralBoardMembersPasswords.stream()
+						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c))),
+				"Each password must contain at least one lower case letter.");
+		checkArgument(electoralBoardMembersPasswords.stream()
+						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> String.valueOf((char) c).matches("[^A-Za-z0-9]"))),
+				"Each password must contain at least one special character.");
+		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
+				"Each password must contain at least one digit.");
 
 		// Context
+		final GqGroup group = partiallyDecryptedVotes.getGroup();
+		final BigInteger q = group.getQ();
 		final String ee = validateUUID(electionEventId);
 		final String bb = validateUUID(ballotBoxId);
 		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
@@ -68,24 +99,36 @@ public class MixDecOfflineService {
 		final int delta_hat = numberOfAllowedWriteInsPlusOne;
 
 		// Input
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = checkNotNull(partiallyDecryptedVotes);
-		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = checkNotNull(electoralBoardKeyPair);
-
-		final ElGamalMultiRecipientPublicKey EB_pk = EB_pk_EB_sk.getPublicKey();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = partiallyDecryptedVotes;
+		final HashableList PW = electoralBoardMembersPasswords.stream()
+				.map(PW_i -> HashableString.from(Arrays.toString(PW_i)))
+				.collect(HashableList.toHashableList());
 
 		// Requires
 		final int N_c_hat = c_dec_4.size();
 		final int l = c_dec_4.getElementSize();
-		final int delta = EB_pk.size();
+		final int k = PW.toHashableForm().size();
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
 		checkArgument(l == delta_hat,
 				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
 				l, delta_hat);
-		checkArgument(l <= delta, "The partially decrypted votes must not have more elements than the electoral board keys. [l: %s, delta: %s]", l,
-				delta);
+		// l <= delta is obtained because the electoral board keys have delta_hat elements.
+		checkArgument(k >= 2, "There must be at least 2 electoral board members. [k: %s]", k);
 
 		// Operation
-		final ImmutableList<String> i_aux = ImmutableList.of(ee, bb, MIX_DEC_OFFLINE);
+		final List<ZqElement> secretKeyElements = new ArrayList<>();
+		for (int i = 0; i < delta_hat; i++) {
+			final ZqElement EB_sk_i = hashService.recursiveHashToZq(q,
+					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
+							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
+			secretKeyElements.add(EB_sk_i);
+			// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
+		}
+		final ElGamalMultiRecipientPrivateKey EB_sk = new ElGamalMultiRecipientPrivateKey(secretKeyElements);
+		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = ElGamalMultiRecipientKeyPair.from(EB_sk, group.getGenerator());
+		final ElGamalMultiRecipientPublicKey EB_pk = EB_pk_EB_sk.getPublicKey();
+
+		final ImmutableList<String> i_aux = Stream.of(ee, bb, MIX_DEC_OFFLINE).collect(ImmutableList.toImmutableList());
 		final VerifiableShuffle c_mix_5_pi_mix_5 = mixnet.genVerifiableShuffle(c_dec_4, EB_pk);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_5 = c_mix_5_pi_mix_5.getShuffledCiphertexts();
 		final VerifiableDecryptions c_dec_5_pi_dec_5 = zeroKnowledgeProof.genVerifiableDecryptions(c_mix_5, EB_pk_EB_sk, i_aux);
@@ -96,52 +139,5 @@ public class MixDecOfflineService {
 				.collect(GroupVector.toGroupVector());
 
 		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);
-	}
-
-	/**
-	 * Value class containing the result of a re-encrypting shuffle and decryption.
-	 * <p>
-	 * It is composed of:
-	 * <ul>
-	 * 		<li>a verifiable shuffle.</li>
-	 * 		<li>a verifiable plaintext decryption.</li>
-	 * </ul>
-	 * </p>
-	 */
-	static class MixDecOfflineOutput {
-
-		private final VerifiableShuffle verifiableShuffle;
-		private final VerifiablePlaintextDecryption verifiablePlaintextDecryption;
-
-		@VisibleForTesting
-		MixDecOfflineOutput(final VerifiableShuffle verifiableShuffle, final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes,
-				final GroupVector<DecryptionProof, ZqGroup> decryptionProofs) {
-			checkNotNull(verifiableShuffle);
-			checkNotNull(decryptedVotes);
-			checkNotNull(decryptionProofs);
-
-			// Cross-group checks
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> shuffledCiphertexts = verifiableShuffle.getShuffledCiphertexts();
-			checkArgument(shuffledCiphertexts.getGroup().equals(decryptedVotes.getGroup()),
-					"The shuffled votes must have the same group as the decrypted votes.");
-			checkArgument(decryptedVotes.getGroup().hasSameOrderAs(decryptionProofs.getGroup()),
-					"The decrypted votes and the decryption proofs must have the same group order.");
-
-			// Cross-dimension check
-			checkArgument(shuffledCiphertexts.size() == decryptedVotes.size(), "The shuffled votes and the decrypted votes must have the same vector size.");
-			checkArgument(shuffledCiphertexts.getElementSize() == decryptedVotes.getElementSize(), "The shuffled votes and the decrypted votes must have the same element size.");
-			checkArgument(decryptedVotes.size() == decryptionProofs.size(), "The decrypted votes and the decryption proofs must have the same vector size.");
-
-			this.verifiableShuffle = verifiableShuffle;
-			this.verifiablePlaintextDecryption = new VerifiablePlaintextDecryption(decryptedVotes, decryptionProofs);
-		}
-
-		public VerifiableShuffle getVerifiableShuffle() {
-			return verifiableShuffle;
-		}
-
-		public VerifiablePlaintextDecryption getVerifiablePlaintextDecryption() {
-			return verifiablePlaintextDecryption;
-		}
 	}
 }

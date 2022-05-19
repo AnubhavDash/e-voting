@@ -34,11 +34,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
@@ -66,14 +63,12 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final ControlComponentPublicKeysService controlComponentPublicKeysServiceMock = mock(ControlComponentPublicKeysService.class);
 	private static final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService =
 			new GenerateVerificationCardSetKeysService(new ElGamalService());
-	private static final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(HashService.getInstance(), new RandomService(),
-			new ElGamalService(), new ZeroKnowledgeProofService());
+	private static final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(HashService.getInstance(), new ElGamalService(),
+			new ZeroKnowledgeProofService());
 
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigMock = mock(SignatureKeystoreService.class);
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTallyMock = mock(SignatureKeystoreService.class);
 
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
@@ -117,18 +112,12 @@ class ElectoralBoardConstitutionServiceTest {
 		pathResolver = new PathResolver(tempDir.toString());
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
-		final ElectoralBoardKeyPairPayloadFileRepository electoralBoardKeyPairPayloadFileRepository = new ElectoralBoardKeyPairPayloadFileRepository(
-				objectMapper, pathResolver);
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = new ElectionEventContextPayloadService(
 				electionEventContextPayloadFileRepository);
 
-		final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService = new ElectoralBoardKeyPairPayloadService(
-				electoralBoardKeyPairPayloadFileRepository, signatureKeystoreServiceSdmConfigMock, signatureKeystoreServiceSdmTallyMock);
-		when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2 });
-
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, electoralBoardKeyPairPayloadService);
+				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock);
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(
 				controlComponentPublicKeysServiceMock, generateVerificationCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService);
@@ -142,10 +131,6 @@ class ElectoralBoardConstitutionServiceTest {
 		assertTrue(Files.exists(
 				pathResolver.resolveElectionEventPath(ELECTION_EVENT_ID)
 						.resolve(ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME)));
-
-		assertTrue(Files.exists(
-				pathResolver.resolveOfflinePath(ELECTION_EVENT_ID)
-						.resolve(ElectoralBoardKeyPairPayloadFileRepository.PAYLOAD_FILE_NAME)));
 	}
 
 	@DisplayName("provided with non-valid election event id throws.")

@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
@@ -35,16 +34,13 @@ public class ElectoralBoardPersistenceService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ElectionEventService electionEventService;
-	private final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService;
 
 	public ElectoralBoardPersistenceService(final VotingCardSetRepository votingCardSetRepository, final BallotBoxRepository ballotBoxRepository,
-			final ElectionEventContextPayloadService electionEventContextPayloadService, final ElectionEventService electionEventService,
-			final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService, final ElectionEventService electionEventService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.electionEventService = electionEventService;
-		this.electoralBoardKeyPairPayloadService = electoralBoardKeyPairPayloadService;
 	}
 
 	/**
@@ -55,23 +51,19 @@ public class ElectoralBoardPersistenceService {
 	 * @param controlComponentPublicKeys           the control component public keys. Must be non-null.
 	 * @param choiceReturnCodesEncryptionPublicKey the choice return codes encryption public key. Must be non-null.
 	 * @param electionPublicKey                    the election public key. Must be non-null.
-	 * @param electoralBoardKeyPair                the electoral key pair. Must be non-null.
+	 * @param electoralBoardPublicKey              the electoral board public key. Must be non-null.
 	 * @throws FailedValidationException if the election event id is invalid.
 	 * @throws NullPointerException      if any of the inputs is null.
 	 */
 	public void persist(final String electionEventId, final List<ControlComponentPublicKeys> controlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientKeyPair electoralBoardKeyPair) {
+			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
 
 		validateUUID(electionEventId);
 		checkNotNull(controlComponentPublicKeys);
 		checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		checkNotNull(electionPublicKey);
-		checkNotNull(electoralBoardKeyPair);
-
-		electoralBoardKeyPairPayloadService.save(electionEventId, electoralBoardKeyPair);
-
-		LOGGER.info("Electoral board key pair payload successfully persisted. [electionEventId: {}]", electionEventId);
+		checkNotNull(electoralBoardPublicKey);
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId);
 
@@ -79,7 +71,7 @@ public class ElectoralBoardPersistenceService {
 		final LocalDateTime finishTime = electionEventService.getDateTo(electionEventId);
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, verificationCardSetContexts,
-				controlComponentPublicKeys, electoralBoardKeyPair.getPublicKey(), electionPublicKey, choiceReturnCodesEncryptionPublicKey, startTime,
+				controlComponentPublicKeys, electoralBoardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey, startTime,
 				finishTime);
 
 		// Sign election event context payload.
