@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -97,7 +96,7 @@ public class NewMixDecOnlineService {
 		// Operations
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = EL_pk.stream()
 				.map(EL_pk_k -> new ElGamalMultiRecipientPublicKey(EL_pk_k.getKeyElements().subList(0, delta)))
-				.collect(Collectors.toList());
+				.toList();
 		final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(
 				Streams.concat(EL_pk_prime.subList(j - 1, EL_pk_prime.size()).stream(), Stream.of(EB_pk)).collect(GroupVector.toGroupVector()));
 		final List<String> i_aux = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(j));

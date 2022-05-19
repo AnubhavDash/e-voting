@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -109,7 +108,7 @@ class VerifyMixDecOnlineService {
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = ccmElectionPublicKeys.stream()
 				.map(ccmElectionPublicKey -> ccmElectionPublicKey.getKeyElements().subList(0, delta))
 				.map(ElGamalMultiRecipientPublicKey::new)
-				.collect(Collectors.toList());
+				.toList();
 
 		final boolean shuffleVerif_1 = mixnetService.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
 

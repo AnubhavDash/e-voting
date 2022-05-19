@@ -11,7 +11,6 @@ import java.security.SignatureException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -132,7 +131,7 @@ public class ReturnCodesPayloadsGenerationService {
 							.setVoteCastReturnCode(shortVoteCastReturnCodes.get(i))
 							.setChoiceReturnCodesToEncodedVotingOptions(choiceReturnCodesToEncodedVotingOptions)
 							.build();
-				}).collect(Collectors.toList());
+				}).toList();
 
 		final VoterReturnCodesPayload voterReturnCodesPayload = new VoterReturnCodesPayload.Builder()
 				.setElectionEventId(electionEventId)

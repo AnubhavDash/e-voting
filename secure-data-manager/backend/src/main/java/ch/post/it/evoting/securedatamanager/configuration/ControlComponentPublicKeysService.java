@@ -98,7 +98,7 @@ public class ControlComponentPublicKeysService {
 		// Ensure we received all payloads corresponds to the node ids.
 		final List<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys).map(ControlComponentPublicKeys::getNodeId)
-				.collect(Collectors.toList());
+				.toList();
 		if (NODE_IDS.size() != payloadsNodeIds.size() || !payloadsNodeIds.containsAll(NODE_IDS)) {
 			throw new IllegalStateException(
 					String.format("Wrong number of control component public keys payloads. [required node ids: %s, found: %s]", NODE_IDS,

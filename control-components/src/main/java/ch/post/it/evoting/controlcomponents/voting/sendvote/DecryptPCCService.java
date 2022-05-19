@@ -13,7 +13,6 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -115,7 +114,7 @@ public class DecryptPCCService {
 					Stream.of(integerToString(gamma_1.getValue())),
 					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(phi_1_0_k_id.getValue())),
 					Stream.of(integerToString(phi_1_0.getValue()), PARTIAL_DECRYPT_PCC, integerToString(BigInteger.valueOf(k)))
-			).collect(Collectors.toList());
+			).toList();
 
 			final ElGamalMultiRecipientPublicKey pk_CCR_k = pk_CCR_j_hat.get(index);
 			final GroupVector<GqElement, GqGroup> d_k = d_j_hat.get(index);
@@ -148,7 +147,7 @@ public class DecryptPCCService {
 		return IntStream.rangeClosed(1, 4)
 				.boxed()
 				.filter(i -> !i.equals(j))
-				.collect(Collectors.toList());
+				.toList();
 	}
 
 	private int getPsi(final String verificationCardSetId) {

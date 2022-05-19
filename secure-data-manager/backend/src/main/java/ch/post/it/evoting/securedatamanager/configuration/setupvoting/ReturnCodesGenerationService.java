@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkState;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import javax.json.JsonObject;
 
@@ -149,12 +148,12 @@ public class ReturnCodesGenerationService {
 		final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues = encryptedNodeLongReturnCodeShares.getNodeReturnCodesValues();
 
 		final List<List<ElGamalMultiRecipientCiphertext>> partialChoiceReturnCodesColumns = nodeReturnCodesValues.stream()
-				.map(EncryptedSingleNodeLongReturnCodeShares::getExponentiatedEncryptedPartialChoiceReturnCodes).collect(Collectors.toList());
+				.map(EncryptedSingleNodeLongReturnCodeShares::getExponentiatedEncryptedPartialChoiceReturnCodes).toList();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> partialChoiceReturnCodesMatrix = GroupMatrix.fromColumns(
 				partialChoiceReturnCodesColumns);
 
 		final List<List<ElGamalMultiRecipientCiphertext>> confirmationKeysColumns = nodeReturnCodesValues.stream()
-				.map(EncryptedSingleNodeLongReturnCodeShares::getExponentiatedEncryptedConfirmationKeys).collect(Collectors.toList());
+				.map(EncryptedSingleNodeLongReturnCodeShares::getExponentiatedEncryptedConfirmationKeys).toList();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKeysMatrix = GroupMatrix.fromColumns(confirmationKeysColumns);
 
 		return new CombineEncLongCodeSharesInput.Builder()

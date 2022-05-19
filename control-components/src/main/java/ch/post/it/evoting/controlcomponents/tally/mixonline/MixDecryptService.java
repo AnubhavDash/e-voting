@@ -10,7 +10,6 @@ import java.math.BigInteger;
 import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -88,7 +87,7 @@ class MixDecryptService {
 				electionEventId);
 		final List<VerifiableDecryptions> precedingVerifiableDecryptions = shufflePayloads.stream()
 				.map(MixnetShufflePayload::getVerifiableDecryptions)
-				.collect(Collectors.toList());
+				.toList();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = GroupVector.from(
 				mixnetInitialPayload.getEncryptedVotes());
 
@@ -99,7 +98,7 @@ class MixDecryptService {
 
 			final List<VerifiableShuffle> precedingVerifiableShuffledVotes = shufflePayloads.stream()
 					.map(MixnetShufflePayload::getVerifiableShuffle)
-					.collect(Collectors.toList());
+					.toList();
 			final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
 					precedingVerifiableDecryptions, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
 
