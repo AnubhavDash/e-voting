@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
@@ -37,34 +38,37 @@ import ch.post.it.evoting.securedatamanager.task.ExecutionTaskService;
 import ch.post.it.evoting.securedatamanager.task.ExecutionTaskType;
 
 @Service
-public class ReturnCodesPayloadsGenerationService {
+public class ReturnCodesPayloadsGeneratedService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesPayloadsGenerationService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesPayloadsGeneratedService.class);
 
 	private final BallotService ballotService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ExecutionTaskService executionTaskService;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final ReturnCodesGenerationService returnCodesGenerationService;
+	private final VotingCardSetDataGenerationService votingCardSetDataGenerationService;
 	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
+	private final ApplicationEventPublisher applicationEventPublisher;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
-	public ReturnCodesPayloadsGenerationService(
+	public ReturnCodesPayloadsGeneratedService(
 			final BallotService ballotService,
 			final BallotBoxRepository ballotBoxRepository,
 			final ExecutionTaskService executionTaskService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final ReturnCodesGenerationService returnCodesGenerationService,
+			final VotingCardSetDataGenerationService votingCardSetDataGenerationService,
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
+			final ApplicationEventPublisher applicationEventPublisher,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.ballotService = ballotService;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.executionTaskService = executionTaskService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.returnCodesGenerationService = returnCodesGenerationService;
+		this.votingCardSetDataGenerationService = votingCardSetDataGenerationService;
 		this.returnCodesPayloadsPersistenceService = returnCodesPayloadsPersistenceService;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.applicationEventPublisher = applicationEventPublisher;
 	}
 
 	/**
@@ -95,7 +99,7 @@ public class ReturnCodesPayloadsGenerationService {
 		LOGGER.info("Generating return codes payloads... [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 
 		// ReturnCodesGenerationOutput
-		final ReturnCodesGenerationOutput returnCodesGenerationOutput = returnCodesGenerationService.generate(electionEventId, votingCardSetId);
+		final ReturnCodesGenerationOutput returnCodesGenerationOutput = votingCardSetDataGenerationService.generate(electionEventId, votingCardSetId);
 
 		// Return Codes Mapping Table payload
 		final ReturnCodesMappingTablePayload returnCodesMappingTablePayload = new ReturnCodesMappingTablePayload.Builder()
@@ -122,6 +126,12 @@ public class ReturnCodesPayloadsGenerationService {
 		// Persist the payloads
 		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId, returnCodesMappingTablePayload,
 				voterReturnCodesPayload, longVoteCastReturnCodesAllowListPayload);
+
+		final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent(votingCardSetId,
+				GenerationType.EXECUTION_TASK);
+		applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
+		LOGGER.debug("ExecutionTask generation event is published. [votingCardSetId: {}]", votingCardSetId);
+
 
 		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
 				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);

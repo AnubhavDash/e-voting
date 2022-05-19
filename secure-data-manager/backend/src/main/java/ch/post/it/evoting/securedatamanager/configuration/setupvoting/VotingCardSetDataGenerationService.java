@@ -30,9 +30,9 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.Ba
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
-public class ReturnCodesGenerationService {
+public class VotingCardSetDataGenerationService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesGenerationService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDataGenerationService.class);
 
 	private final GenCMTableService genCMTableService;
 	private final BallotBoxRepository ballotBoxRepository;
@@ -42,7 +42,7 @@ public class ReturnCodesGenerationService {
 	private final CombineEncLongCodeSharesService combineEncLongCodeSharesService;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
-	public ReturnCodesGenerationService(
+	public VotingCardSetDataGenerationService(
 			final GenCMTableService genCMTableService,
 			final BallotBoxRepository ballotBoxRepository,
 			final SetupKeyPairService setupKeyPairService,

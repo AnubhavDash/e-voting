@@ -31,6 +31,8 @@ import org.springframework.integration.util.CallerBlocksPolicy;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.certificates.CertificatesServiceAPI;
@@ -76,6 +78,7 @@ import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
 import ch.post.it.evoting.domain.returncodes.safestream.StreamSerializableObjectWriterImpl;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerationStatus;
 import ch.post.it.evoting.securedatamanager.services.application.config.SmartCardConfig;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
@@ -344,15 +347,15 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository, HashService hashService) throws IOException {
-		Alias sdmConfig = Alias.SDM_CONFIG;
+	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository, final HashService hashService) throws IOException {
+		final Alias sdmConfig = Alias.SDM_CONFIG;
 		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
 				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig, hashService);
 	}
 
 	@Bean
-	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository, HashService hashService) throws IOException {
-		Alias sdmTally = Alias.SDM_TALLY;
+	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository, final HashService hashService) throws IOException {
+		final Alias sdmTally = Alias.SDM_TALLY;
 		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
 				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally, hashService);
 	}
@@ -361,10 +364,17 @@ public class SecureDataManagerConfig {
 	MessageBrokerOrchestratorClient getMessageBrokerOrchestratorClient(
 			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService sdmKeyStoreService,
 			@Value("${MO_URL}")
-			String orchestratorUrl) {
+			final String orchestratorUrl) {
 		final PrivateKey privateKey = sdmKeyStoreService.getPrivateKey();
 		final Retrofit restAdapter = RestClientService.getInstance()
 				.getRestClientWithInterceptorAndJacksonConverter(orchestratorUrl, privateKey, "SECURE_DATA_MANAGER");
 		return restAdapter.create(MessageBrokerOrchestratorClient.class);
 	}
+
+	@Bean
+	public Cache<String, GenerationStatus> createGenerationStatusCache() {
+		return Caffeine.newBuilder()
+				.build();
+	}
+
 }
