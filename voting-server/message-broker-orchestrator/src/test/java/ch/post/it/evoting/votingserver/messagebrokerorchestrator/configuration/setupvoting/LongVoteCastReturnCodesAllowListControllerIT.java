@@ -35,7 +35,7 @@ import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTest
 class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSupport {
 
 	@Autowired
-	BroadcastIntegrationTestService broadcastIntegrationTestService;
+	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -67,7 +67,8 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 			webClientCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, electionEventId, 10, SECONDS);
+		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 10, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(
 				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN,

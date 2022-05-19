@@ -151,7 +151,7 @@ class LongVoteCastReturnCodesAllowListPayloadFileRepositoryTest {
 			final Path longVoteCastReturnCodesAllowListPath = pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)
 					.resolve(PAYLOAD_FILE_NAME);
 			final String errorMessage = String.format(
-					"Failed to serialize vote cast return codes allow list payload. [electionEventId: %s, path: %s]", ELECTION_EVENT_ID,
+					"Failed to serialize long vote cast return codes allow list payload. [electionEventId: %s, path: %s]", ELECTION_EVENT_ID,
 					longVoteCastReturnCodesAllowListPath);
 
 			assertEquals(errorMessage, exception.getMessage());
@@ -228,7 +228,7 @@ class LongVoteCastReturnCodesAllowListPayloadFileRepositoryTest {
 			final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID);
 			final Path longVoteCastReturnCodesAllowListPath = verificationCardSetPath.resolve(PAYLOAD_FILE_NAME);
 			final String errorMessage = String.format(
-					"Failed to deserialize vote cast return codes allow list payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
+					"Failed to deserialize long vote cast return codes allow list payload. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
 					ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowListPath);
 
 			assertEquals(errorMessage, exception.getMessage());

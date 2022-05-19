@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 import java.math.BigInteger;
 import java.security.SignatureException;
@@ -28,6 +29,7 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -70,6 +72,7 @@ public class ReturnCodesPayloadsGenerationService {
 	 * <ul>
 	 *     <li>Return Codes Mapping Table payload</li>
 	 *     <li>Voter Return Codes payload</li>
+	 *     <li>Long vote cast return codes allow list payload</li>
 	 * </ul>
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
@@ -96,7 +99,7 @@ public class ReturnCodesPayloadsGenerationService {
 
 		// Return Codes Mapping Table payload
 		final ReturnCodesMappingTablePayload returnCodesMappingTablePayload = new ReturnCodesMappingTablePayload.Builder()
-				.setElectionEventId(electionEventId)
+				.setElectionEventId(returnCodesGenerationOutput.getElectionEventId())
 				.setVerificationCardSetId(returnCodesGenerationOutput.getVerificationCardSetId())
 				.setReturnCodesMappingTable(returnCodesGenerationOutput.getReturnCodesMappingTable())
 				.build();
@@ -110,6 +113,24 @@ public class ReturnCodesPayloadsGenerationService {
 				electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
 
 		// Voter Return Codes payload
+		final VoterReturnCodesPayload voterReturnCodesPayload = generateVoterReturnCodesPayload(votingCardSetId, returnCodesGenerationOutput);
+
+		// Long vote cast return codes allow list payload
+		final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload =
+				generateLongVoteCastReturnCodesAllowListPayload(returnCodesGenerationOutput);
+
+		// Persist the payloads
+		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId, returnCodesMappingTablePayload,
+				voterReturnCodesPayload, longVoteCastReturnCodesAllowListPayload);
+
+		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
+				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
+	}
+
+	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final String votingCardSetId,
+			final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
+		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
+		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
 		final Ballot ballot = getBallot(electionEventId, votingCardSetId);
 		final List<BigInteger> encodedVotingOptions = ballot.getEncodedVotingOptions();
 		final List<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
@@ -133,17 +154,36 @@ public class ReturnCodesPayloadsGenerationService {
 							.build();
 				}).toList();
 
-		final VoterReturnCodesPayload voterReturnCodesPayload = new VoterReturnCodesPayload.Builder()
+		return new VoterReturnCodesPayload.Builder()
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(returnCodesGenerationOutput.getVerificationCardSetId())
+				.setVerificationCardSetId(verificationCardSetId)
 				.setVoterReturnCodes(voterReturnCodes)
 				.build();
+	}
 
-		// Persist the payloads
-		returnCodesPayloadsPersistenceService.save(electionEventId, votingCardSetId, returnCodesMappingTablePayload, voterReturnCodesPayload);
+	private LongVoteCastReturnCodesAllowListPayload generateLongVoteCastReturnCodesAllowListPayload(
+			final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
 
-		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
-				votingCardSetId);
+		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
+		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
+		final List<String> longVoteCastReturnCodesAllowList = returnCodesGenerationOutput.getLongVoteCastReturnCodesAllowList();
+
+		final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload =
+				new LongVoteCastReturnCodesAllowListPayload(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList);
+		final Hashable additionalContextData = ChannelSecurityContextData.longVoteCastReturnCodesAllowList(electionEventId, verificationCardSetId);
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(longVoteCastReturnCodesAllowListPayload, additionalContextData);
+			longVoteCastReturnCodesAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(String.format(
+					"Failed to sign long vote cast return codes allow list payload. [electionEventId: %s, verificationCardSetId: %s]",
+					electionEventId, verificationCardSetId), e);
+		}
+
+		LOGGER.debug("Successfully signed long vote cast return codes allow list payload. [electionEventId: {}, verificationCardSetId: {}]",
+				electionEventId, verificationCardSetId);
+
+		return longVoteCastReturnCodesAllowListPayload;
 	}
 
 	private CryptoPrimitivesPayloadSignature signPayload(final ReturnCodesMappingTablePayload payload, final String electionEventId,
@@ -164,11 +204,16 @@ public class ReturnCodesPayloadsGenerationService {
 	}
 
 	private Ballot getBallot(final String electionEventId, final String votingCardSetId) {
+
 		final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
-		checkState(ballotBoxId != null, "No ballot box found for voting card set. [votingCardSetId: %s]", votingCardSetId);
+		checkState(isNotBlank(ballotBoxId), "No ballot box found for voting card set. [votingCardSetId: %s]", votingCardSetId);
+
 		final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
-		checkState(ballotId != null, "No ballot found for ballot box. [ballotBoxId: %s]", ballotBoxId);
+		checkState(isNotBlank(ballotId), "No ballot found for ballot box. [ballotBoxId: %s]", ballotBoxId);
+
 		return ballotService.getBallot(electionEventId, ballotId);
 	}
+
+
 
 }

@@ -37,7 +37,7 @@ public interface MessageBrokerOrchestratorClient {
 	Call<Void> uploadLongVoteCastReturnCodesAllowList(
 			@Path(Constants.ELECTION_EVENT_ID)
 			final String electionEventId,
-			@Path(Constants.VERIFICATION_CARD_SET_ID)
+			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
 			final String verificationCardSetId,
 			@Body
 			final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload);
