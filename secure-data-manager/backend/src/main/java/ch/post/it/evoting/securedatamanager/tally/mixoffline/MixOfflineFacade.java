@@ -9,14 +9,17 @@ import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.math.BigInteger;
+import java.security.SignatureException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
@@ -25,6 +28,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -32,7 +37,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.domain.tally.FactorizedVotesPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardKeyPairPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
@@ -54,25 +62,32 @@ public class MixOfflineFacade {
 	private final MixnetShufflePayloadFileRepository shufflePayloadFileRepository;
 	private final MixnetFinalPayloadFileRepository finalPayloadFileRepository;
 	private final FactorizeService factorizeService;
+	private final FactorizedVotesService factorizedVotesService;
 	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
 	private final BallotService ballotService;
 	private final MixDecOfflineService mixDecryptService;
 	private final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 
 	@Autowired
 	MixOfflineFacade(final BallotBoxService ballotBoxService, final MixnetShufflePayloadFileRepository shufflePayloadFileRepository,
 			final MixnetFinalPayloadFileRepository finalPayloadFileRepository, final FactorizeService factorizeService,
 			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository, final BallotService ballotService,
 			final MixDecOfflineService mixDecryptService,
-			final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService) {
+			final ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService,
+			final FactorizedVotesService factorizedVotesService,
+			@Qualifier("keystoreServiceSdmTally")
+			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
 		this.ballotBoxService = ballotBoxService;
 		this.shufflePayloadFileRepository = shufflePayloadFileRepository;
 		this.finalPayloadFileRepository = finalPayloadFileRepository;
 		this.factorizeService = factorizeService;
 		this.votePrimeFactorsFileRepository = votePrimeFactorsFileRepository;
+		this.factorizedVotesService = factorizedVotesService;
 		this.ballotService = ballotService;
 		this.mixDecryptService = mixDecryptService;
 		this.electoralBoardKeyPairPayloadService = electoralBoardKeyPairPayloadService;
+		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 	}
 
 	/**
@@ -115,9 +130,34 @@ public class MixOfflineFacade {
 		votePrimeFactorsFileRepository.saveDecompressedVotes(voterSelections, electionEventId, ballotId, ballotBoxId);
 		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
+		LOGGER.info("Persisting factorized votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
+				ballotBoxId);
+		List<List<BigInteger>> votes = voterSelections == null ?
+				Collections.emptyList() :
+				voterSelections.stream().map(vs -> vs.getFactors().stream().map(GqElement::getValue).toList()).toList();
+
+		final FactorizedVotesPayload factorizedVotesPayload = createFactorizedVotesPayload(electionEventId, ballotBoxId, ballotId, votes);
+		factorizedVotesService.save(factorizedVotesPayload);
+
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTED);
 		LOGGER.info("Updated ballot box status to decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
 				ballotBoxId);
+	}
+
+	private FactorizedVotesPayload createFactorizedVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
+			final List<List<BigInteger>> votes) {
+		FactorizedVotesPayload factorizedVotesPayload = new FactorizedVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+		try {
+			CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
+					signatureKeystoreServiceSdmTally.generateSignature(factorizedVotesPayload,
+							ChannelSecurityContextData.decodedVotes(electionEventId, ballotBoxId)), null);
+			factorizedVotesPayload.setSignature(signature);
+		} catch (SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not sign factorized votes payload. [electionEventId: %s, ballotId: %s, ballotboxId: %s]", electionEventId,
+							ballotId, ballotBoxId));
+		}
+		return factorizedVotesPayload;
 	}
 
 	private GroupVector<GqElement, GqGroup> extractEncodedVoterSelection(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes) {
