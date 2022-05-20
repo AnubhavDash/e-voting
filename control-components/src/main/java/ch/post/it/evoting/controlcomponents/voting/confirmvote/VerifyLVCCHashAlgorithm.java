@@ -19,8 +19,8 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -53,8 +53,8 @@ public class VerifyLVCCHashAlgorithm {
 		checkNotNull(verificationCardId);
 		checkNotNull(context);
 
-		final String ee = context.getElectionEventId();
-		final String vcs = context.getVerificationCardSetId();
+		final String ee = context.electionEventId();
+		final String vcs = context.verificationCardSetId();
 		final String vc_id = verificationCardId;
 		checkArgument(otherCCRsHashedLongVoteCastReturnCodes.size() == 3, "There must be exactly 3 other CCRs hashed long vote cast return codes.");
 		final List<String> hlVCC = createHashedLongVoteCastReturnCodesList(hashedLongVoteCastReturnCode, otherCCRsHashedLongVoteCastReturnCodes);

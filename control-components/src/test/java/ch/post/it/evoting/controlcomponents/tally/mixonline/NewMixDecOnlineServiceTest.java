@@ -137,7 +137,7 @@ class NewMixDecOnlineServiceTest {
 	@Test
 	@DisplayName("valid input does not throw")
 	void mixDecryptOnlineWithValidInput() {
-		final String ballotBoxId = mixDecryptContext.getBallotBoxId();
+		final String ballotBoxId = mixDecryptContext.ballotBoxId();
 		when(ballotBoxService.isMixed(ballotBoxId)).thenReturn(false, true);
 		mixDecOnlineService.mixDecOnline(mixDecryptContext, mixDecryptInput);
 		verify(ballotBoxService).setMixed(ballotBoxId);

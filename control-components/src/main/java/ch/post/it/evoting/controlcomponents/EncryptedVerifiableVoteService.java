@@ -47,7 +47,7 @@ public class EncryptedVerifiableVoteService {
 	public void save(final EncryptedVerifiableVote encryptedVerifiableVote) {
 		checkNotNull(encryptedVerifiableVote);
 
-		final ContextIds contextIds = encryptedVerifiableVote.getContextIds();
+		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 
 		byte[] serializedEncodeEncryptedVote;
 		byte[] serializedExponentiatedEncryptedVote;
@@ -57,18 +57,18 @@ public class EncryptedVerifiableVoteService {
 		byte[] serializedContextIds;
 		try {
 			serializedContextIds = objectMapper.writeValueAsBytes(contextIds);
-			serializedEncodeEncryptedVote = objectMapper.writeValueAsBytes(encryptedVerifiableVote.getEncryptedVote());
-			serializedExponentiatedEncryptedVote = objectMapper.writeValueAsBytes(encryptedVerifiableVote.getExponentiatedEncryptedVote());
+			serializedEncodeEncryptedVote = objectMapper.writeValueAsBytes(encryptedVerifiableVote.encryptedVote());
+			serializedExponentiatedEncryptedVote = objectMapper.writeValueAsBytes(encryptedVerifiableVote.exponentiatedEncryptedVote());
 			serializedEncryptedPartialChoiceReturnCodes = objectMapper.writeValueAsBytes(
-					encryptedVerifiableVote.getEncryptedPartialChoiceReturnCodes());
-			serializedExponentiationProof = objectMapper.writeValueAsBytes(encryptedVerifiableVote.getExponentiationProof());
-			serializedPlaintextEqualityProof = objectMapper.writeValueAsBytes(encryptedVerifiableVote.getPlaintextEqualityProof());
+					encryptedVerifiableVote.encryptedPartialChoiceReturnCodes());
+			serializedExponentiationProof = objectMapper.writeValueAsBytes(encryptedVerifiableVote.exponentiationProof());
+			serializedPlaintextEqualityProof = objectMapper.writeValueAsBytes(encryptedVerifiableVote.plaintextEqualityProof());
 
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize encrypted verifiable vote.", e);
 		}
 
-		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.getVerificationCardId());
+		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
 		final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = new EncryptedVerifiableVoteEntity.Builder()
 				.setContextIds(serializedContextIds)

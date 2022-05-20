@@ -78,8 +78,8 @@ class MixDecryptProcessor {
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = objectMapper.readValue(messageBytes,
 				MixDecryptOnlineRequestPayload.class);
 
-		final String electionEventId = mixDecryptOnlineRequestPayload.getElectionEventId();
-		final String ballotBoxId = mixDecryptOnlineRequestPayload.getBallotBoxId();
+		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
+		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
@@ -101,15 +101,15 @@ class MixDecryptProcessor {
 	}
 
 	private byte[] generateMixDecryptOnlineResponsePayload(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
-		final String electionEventId = mixDecryptOnlineRequestPayload.getElectionEventId();
-		final String ballotBoxId = mixDecryptOnlineRequestPayload.getBallotBoxId();
+		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
+		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
-		final List<MixnetShufflePayload> shufflePayloads = mixDecryptOnlineRequestPayload.getShufflePayloads();
+		final List<MixnetShufflePayload> shufflePayloads = mixDecryptOnlineRequestPayload.shufflePayloads();
 
 		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId, shufflePayloads);
 
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(
-				mixDecryptServiceOutput.getMixnetInitialPayload(), mixDecryptServiceOutput.getMixnetShufflePayload());
+				mixDecryptServiceOutput.mixnetInitialPayload(), mixDecryptServiceOutput.mixnetShufflePayload());
 
 		try {
 			return objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload);

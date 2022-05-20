@@ -102,10 +102,10 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		verifyPayloadSignature(confirmationKeyPayload);
 		verifyPayloadConsistency(confirmationKeyPayload);
 
-		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
+		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, correlationId));
 
@@ -129,14 +129,14 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 	private void verifyPayloadSignature(final ConfirmationKeyPayload confirmationKeyPayload) {
 		final CryptoPrimitivesPayloadSignature signature = confirmationKeyPayload.getSignature();
-		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().getContextIds();
+		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
 
 		if (signature == null) {
 			throw new InvalidPayloadSignatureException(ConfirmationKeyPayload.class, String.format("[contextIds: %s]", contextIds));
 		}
 
-		final Hashable additionalContextData = ChannelSecurityContextData.confirmationKey(contextIds.getElectionEventId(),
-				contextIds.getVerificationCardSetId(), contextIds.getVerificationCardId());
+		final Hashable additionalContextData = ChannelSecurityContextData.confirmationKey(contextIds.electionEventId(),
+				contextIds.verificationCardSetId(), contextIds.verificationCardId());
 		try {
 			signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, confirmationKeyPayload, additionalContextData,
 					signature.getSignatureContents());
@@ -147,9 +147,9 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	}
 
 	private void verifyPayloadConsistency(final ConfirmationKeyPayload confirmationKeyPayload) {
-		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
+		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
 
 		final GqGroup ccGqGroup = electionEventService.getEncryptionGroup(electionEventId);
 
@@ -162,18 +162,18 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 	private byte[] generateLongVoteCastReturnCodesShareHashPayload(final ConfirmationKeyPayload confirmationKeyPayload) {
 		final ConfirmationKey confirmationKey = confirmationKeyPayload.getConfirmationKey();
-		final ContextIds contextIds = confirmationKey.getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
-		final GqGroup gqGroup = confirmationKey.getElement().getGroup();
+		final ContextIds contextIds = confirmationKey.contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+		final GqGroup gqGroup = confirmationKey.element().getGroup();
 
 		// Compute the LVCC share hash.
-		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).getCcrjReturnCodesGenerationSecretKey();
+		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).ccrjReturnCodesGenerationSecretKey();
 
 		// Long Vote Cast Return Code share computation.
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, gqGroup);
-		final CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput = createLVCCShareAlgorithm.createLVCCShare(confirmationKey.getElement(),
+		final CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput = createLVCCShareAlgorithm.createLVCCShare(confirmationKey.element(),
 				secretKey, verificationCardId, context);
 
 		LOGGER.info("Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
@@ -197,8 +197,8 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 	private void sign(final LongVoteCastReturnCodesShareHashResponsePayload payload) {
 		final ContextIds contextIds = payload.getContextIds();
-		final Hashable additionalContextData = ChannelSecurityContextData.hlvcc(nodeId, contextIds.getElectionEventId(),
-				contextIds.getVerificationCardSetId(), contextIds.getVerificationCardId());
+		final Hashable additionalContextData = ChannelSecurityContextData.hlvcc(nodeId, contextIds.electionEventId(),
+				contextIds.verificationCardSetId(), contextIds.verificationCardId());
 
 		final byte[] signature;
 		try {

@@ -226,25 +226,23 @@ class ExactlyOnceCommandExecutorTest extends WithTestKeyStore {
 	}
 
 	private byte[] getTestPayloadBytes(final TestPayload testPayload) throws JsonProcessingException {
-		if (testPayload.getId().equals(BAD_INPUT_ID)) {
+		if (testPayload.id().equals(BAD_INPUT_ID)) {
 			throw new IllegalStateException(BAD_INPUT_ID);
 		}
 		return objectMapper.writeValueAsBytes(testPayload);
 	}
 
-	static class TestPayload {
-
-		@JsonProperty
-		private final String id;
+	record TestPayload(@JsonProperty String id) {
 
 		@JsonCreator
-		public TestPayload(
+		TestPayload(
 				@JsonProperty("id")
 				final String id) {
 			this.id = id;
 		}
 
-		public String getId() {
+		@Override
+		public String id() {
 			return this.id;
 		}
 	}

@@ -168,9 +168,9 @@ class ElectionEventContextServiceTest {
 					() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
 		}
 		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).findByElectionEventId(any());
-		assertEquals(expected.getEncryptionParameters(), result.getEncryptionParameters());
-		assertEquals(expected.getElectionPublicKey().getKeyElements(), result.getElectionPublicKey().getKeyElements());
-		assertEquals(expected.getChoiceReturnCodesEncryptionPublicKey().getKeyElements(),
-				result.getChoiceReturnCodesEncryptionPublicKey().getKeyElements());
+		assertEquals(expected.encryptionParameters(), result.encryptionParameters());
+		assertEquals(expected.electionPublicKey().getKeyElements(), result.electionPublicKey().getKeyElements());
+		assertEquals(expected.choiceReturnCodesEncryptionPublicKey().getKeyElements(),
+				result.choiceReturnCodesEncryptionPublicKey().getKeyElements());
 	}
 }

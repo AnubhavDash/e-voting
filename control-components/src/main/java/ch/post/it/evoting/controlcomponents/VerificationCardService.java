@@ -106,12 +106,12 @@ public class VerificationCardService {
 	}
 
 	private VerificationCardEntity verificationCardToEntity(final VerificationCard verificationCard) {
-		final String verificationCardId = verificationCard.getVerificationCardId();
-		final String verificationCardSetId = verificationCard.getVerificationCardSetId();
+		final String verificationCardId = verificationCard.verificationCardId();
+		final String verificationCardSetId = verificationCard.verificationCardSetId();
 
 		final byte[] publicKeyBytes;
 		try {
-			publicKeyBytes = objectMapper.writeValueAsBytes(verificationCard.getVerificationCardPublicKey());
+			publicKeyBytes = objectMapper.writeValueAsBytes(verificationCard.verificationCardPublicKey());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to serialize verification card public key. [verificationCardId: %s]", verificationCardId), e);

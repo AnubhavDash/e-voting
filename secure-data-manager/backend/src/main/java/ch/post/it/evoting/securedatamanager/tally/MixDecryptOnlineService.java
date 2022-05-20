@@ -124,12 +124,12 @@ public class MixDecryptOnlineService {
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 		checkState(response.isSuccessful() && response.body() != null, "Download unsuccessful. [ballotBoxId: {}]", ballotBoxId);
 
-		final MixnetInitialPayload initialPayload = response.body().getInitialPayload();
+		final MixnetInitialPayload initialPayload = response.body().initialPayload();
 		mixnetInitialPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, initialPayload);
 		LOGGER.info("Mixnet initial payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
 				ballotBoxId);
 
-		final List<MixnetShufflePayload> shufflePayloads = response.body().getShufflePayloads();
+		final List<MixnetShufflePayload> shufflePayloads = response.body().shufflePayloads();
 
 		for (final MixnetShufflePayload shufflePayload : shufflePayloads) {
 			mixnetShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, shufflePayload);

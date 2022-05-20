@@ -96,10 +96,10 @@ public class LVCCShareProcessor {
 		verifyPayloadSignature(confirmationKeyPayload);
 		verifyPayloadConsistency(confirmationKeyPayload);
 
-		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
+		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, correlationId));
 
@@ -125,15 +125,15 @@ public class LVCCShareProcessor {
 		// Currently, we do not have a signing key in the vote-verification.
 		final CryptoPrimitivesPayloadSignature signature = confirmationKeyPayload.getSignature();
 		if (signature == null) {
-			final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().getContextIds();
+			final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
 			throw new InvalidPayloadSignatureException(ConfirmationKeyPayload.class, String.format("[contextIds: %s]", contextIds));
 		}
 	}
 
 	private void verifyPayloadConsistency(final ConfirmationKeyPayload confirmationKeyPayload) {
-		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
+		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
 
 		final GqGroup ccGqGroup = electionEventService.getEncryptionGroup(electionEventId);
 
@@ -146,9 +146,9 @@ public class LVCCShareProcessor {
 
 	private byte[] generateLongVoteCastReturnCodesSharePayload(final ConfirmationKeyPayload confirmationKeyPayload) {
 		final ConfirmationKey confirmationKey = confirmationKeyPayload.getConfirmationKey();
-		final ContextIds contextIds = confirmationKey.getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final GqGroup gqGroup = confirmationKey.getElement().getGroup();
+		final ContextIds contextIds = confirmationKey.contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final GqGroup gqGroup = confirmationKey.element().getGroup();
 
 		// Compute the LVCC shares.
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = longVoteCastReturnCodesShareService.computeLVCCShare(confirmationKey,

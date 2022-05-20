@@ -20,8 +20,8 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -89,9 +89,9 @@ public class CreateLCCShareService {
 		checkNotNull(verificationCardId);
 		checkNotNull(context);
 
-		final String electionEventId = context.getElectionEventId();
-		final String verificationCardSetId = context.getVerificationCardSetId();
-		final int nodeId = context.getNodeId();
+		final String electionEventId = context.electionEventId();
+		final String verificationCardSetId = context.verificationCardSetId();
+		final int nodeId = context.nodeId();
 
 		// Cross group check.
 		checkArgument(partialChoiceReturnCodes.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
@@ -122,7 +122,7 @@ public class CreateLCCShareService {
 		// Variables.
 		final GqElement g = partialChoiceReturnCodes.getGroup().getGenerator();
 		final String ee = electionEventId;
-		final String vcs = context.getVerificationCardSetId();
+		final String vcs = context.verificationCardSetId();
 		final GroupVector<GqElement, GqGroup> pCC_id = partialChoiceReturnCodes;
 		final ZqElement k_prime_j = ccrjReturnCodesGenerationSecretKey;
 		final String vc_id = verificationCardId;

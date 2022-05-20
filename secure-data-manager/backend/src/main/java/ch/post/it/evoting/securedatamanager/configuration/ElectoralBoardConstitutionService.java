@@ -57,18 +57,18 @@ public class ElectoralBoardConstitutionService {
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysService.load(electionEventId);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKeys = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcrChoiceReturnCodesEncryptionPublicKey)
+				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey =
 				generateVerificationCardSetKeysService.genVerCardSetKeys(ccrjChoiceReturnCodesEncryptionPublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getSchnorrProofs)
+				.map(ControlComponentPublicKeys::schnorrProofs)
 				.collect(GroupVector.toGroupVector());
 
 		// Hard-coded passwords for now

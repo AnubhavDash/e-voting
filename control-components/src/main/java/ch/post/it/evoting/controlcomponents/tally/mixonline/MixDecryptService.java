@@ -126,8 +126,8 @@ class MixDecryptService {
 		LOGGER.info("Ballot box successfully mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final GqGroup encryptionGroup = electionPublicKey.getGroup();
-		final VerifiableDecryptions verifiableDecryptions = mixDecryptOutput.getVerifiableDecryptions();
-		final VerifiableShuffle verifiableShuffle = mixDecryptOutput.getVerifiableShuffle();
+		final VerifiableDecryptions verifiableDecryptions = mixDecryptOutput.verifiableDecryptions();
+		final VerifiableShuffle verifiableShuffle = mixDecryptOutput.verifiableShuffle();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
 		final ElGamalMultiRecipientPublicKey dummyKey = new ElGamalMultiRecipientPublicKey(Collections.singletonList(identity));
 		final MixnetShufflePayload mixnetShufflePayload = new MixnetShufflePayload(electionEventId, ballotBoxId, encryptionGroup,
@@ -137,23 +137,13 @@ class MixDecryptService {
 		return new MixDecryptServiceOutput(mixnetInitialPayload, mixnetShufflePayload);
 	}
 
-	static class MixDecryptServiceOutput {
-
-		private final MixnetInitialPayload mixnetInitialPayload;
-		private final MixnetShufflePayload mixnetShufflePayload;
+	record MixDecryptServiceOutput(MixnetInitialPayload mixnetInitialPayload, MixnetShufflePayload mixnetShufflePayload) {
 
 		MixDecryptServiceOutput(final MixnetInitialPayload mixnetInitialPayload, final MixnetShufflePayload mixnetShufflePayload) {
 			this.mixnetInitialPayload = checkNotNull(mixnetInitialPayload);
 			this.mixnetShufflePayload = checkNotNull(mixnetShufflePayload);
 		}
 
-		public MixnetInitialPayload getMixnetInitialPayload() {
-			return mixnetInitialPayload;
-		}
-
-		public MixnetShufflePayload getMixnetShufflePayload() {
-			return mixnetShufflePayload;
-		}
 	}
 
 }

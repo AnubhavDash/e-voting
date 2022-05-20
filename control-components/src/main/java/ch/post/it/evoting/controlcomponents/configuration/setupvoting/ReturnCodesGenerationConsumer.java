@@ -110,7 +110,7 @@ public class ReturnCodesGenerationConsumer {
 			final String electionEventId = payload.getElectionEventId();
 			final String verificationCardSetId = payload.getVerificationCardSetId();
 			final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
-			final GqGroup gqGroup = ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionKeyPair().getGroup();
+			final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
 
 			// Sanity check the partial Choice Return Codes allow list before saving.
 			final List<String> payloadAllowList = validateAllowList(payload);
@@ -126,7 +126,7 @@ public class ReturnCodesGenerationConsumer {
 					.build();
 
 			final GenEncLongCodeSharesInput input = new GenEncLongCodeSharesInput.Builder()
-					.returnCodesGenerationSecretKey(ccrjReturnCodesKeys.getCcrjReturnCodesGenerationSecretKey())
+					.returnCodesGenerationSecretKey(ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey())
 					.verificationCardIDs(getVerificationCardIDs(payload))
 					.verificationCardPublicKeys(getVerificationCardPublicKeys(payload))
 					.encryptedHashedPartialChoiceReturnCodes(getEncryptedHashedPartialChoiceReturnCodes(payload))

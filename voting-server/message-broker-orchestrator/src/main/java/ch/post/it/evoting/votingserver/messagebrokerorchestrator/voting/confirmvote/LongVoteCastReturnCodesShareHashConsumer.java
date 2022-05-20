@@ -52,7 +52,7 @@ public class LongVoteCastReturnCodesShareHashConsumer {
 		LOGGER.info("Received LVCC share hash response for [contextIds : {}, nodeId : {}].", contextIds, nodeId);
 
 		final String contextId = String.join("-",
-				Arrays.asList(contextIds.getElectionEventId(), contextIds.getVerificationCardSetId(), contextIds.getVerificationCardId()));
+				Arrays.asList(contextIds.electionEventId(), contextIds.verificationCardSetId(), contextIds.verificationCardId()));
 
 		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH, nodeId);
 

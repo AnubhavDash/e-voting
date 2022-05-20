@@ -64,14 +64,14 @@ class ElectionEventContextPayloadTest {
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalService elGamalService = new ElGamalService();
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::getCcmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
@@ -113,15 +113,15 @@ class ElectionEventContextPayloadTest {
 
 		for (final ControlComponentPublicKeys combinedControlComponentPublicKey : combinedControlComponentPublicKeys) {
 			final ObjectNode combinedControlComponentPublicKeyNode = mapper.createObjectNode();
-			combinedControlComponentPublicKeyNode.put("nodeId", combinedControlComponentPublicKey.getNodeId());
+			combinedControlComponentPublicKeyNode.put("nodeId", combinedControlComponentPublicKey.nodeId());
 
-			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = combinedControlComponentPublicKey.getCcrChoiceReturnCodesEncryptionPublicKey();
+			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = combinedControlComponentPublicKey.ccrChoiceReturnCodesEncryptionPublicKey();
 			final ArrayNode ccrChoiceReturnCodesEncryptionPublicKeyElements = mapper.createArrayNode();
 			for (final GqElement element : ccrChoiceReturnCodesEncryptionPublicKey.getKeyElements()) {
 				ccrChoiceReturnCodesEncryptionPublicKeyElements.add("0x" + element.toHashableForm());
 			}
 
-			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = combinedControlComponentPublicKey.getCcmElectionPublicKey();
+			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = combinedControlComponentPublicKey.ccmElectionPublicKey();
 			final ArrayNode ccmElectionPublicKeyElements = mapper.createArrayNode();
 			for (final GqElement element : ccmElectionPublicKey.getKeyElements()) {
 				ccmElectionPublicKeyElements.add("0x" + element.toHashableForm());

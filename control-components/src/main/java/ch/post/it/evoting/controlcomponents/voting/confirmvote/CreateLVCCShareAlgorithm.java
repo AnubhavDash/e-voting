@@ -20,8 +20,8 @@ import org.springframework.stereotype.Service;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -92,8 +92,8 @@ public class CreateLVCCShareAlgorithm {
 		checkArgument(confirmationKey.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
 				"Confirmation key and CCR_j Return Codes Generation secret key must have the same group order.");
 
-		final String electionEventId = context.getElectionEventId();
-		final String verificationCardSetId = context.getVerificationCardSetId();
+		final String electionEventId = context.electionEventId();
+		final String verificationCardSetId = context.verificationCardSetId();
 
 		// Ensure vc_id ∈ L_sentVotes,j.
 		checkArgument(verificationCardStateService.isLCCShareCreated(verificationCardId),

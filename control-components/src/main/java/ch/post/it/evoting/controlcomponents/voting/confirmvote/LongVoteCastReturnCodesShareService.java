@@ -52,17 +52,18 @@ public class LongVoteCastReturnCodesShareService {
 
 	LongVoteCastReturnCodesShare computeLVCCShare(final ConfirmationKey confirmationKey, final String requestId) {
 
-		final ContextIds contextIds = confirmationKey.getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
+		final ContextIds contextIds = confirmationKey.contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
 
-		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).getCcrjReturnCodesGenerationSecretKey();
+		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).ccrjReturnCodesGenerationSecretKey();
 
 		// Long Vote Cast Return Code share computation.
-		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, confirmationKey.getElement()
+		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, confirmationKey.element()
 				.getGroup());
-		final CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput = createLVCCShareAlgorithm.createLVCCShare(confirmationKey.getElement(), secretKey,
+		final CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput = createLVCCShareAlgorithm.createLVCCShare(confirmationKey.element(),
+				secretKey,
 				verificationCardId, context);
 
 		return new LongVoteCastReturnCodesShare(UUID.randomUUID(), electionEventId, verificationCardSetId, verificationCardId, requestId, nodeId,
@@ -74,7 +75,7 @@ public class LongVoteCastReturnCodesShareService {
 		checkNotNull(contextIds);
 		checkNotNull(createLVCCShareAlgorithmOutput);
 
-		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.getVerificationCardId());
+		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
 		final byte[] longVoteCastReturnCodeShareSerialised;
 		final byte[] voterVoteCastReturnCodeGenerationPublicKeySerialised;

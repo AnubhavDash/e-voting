@@ -89,7 +89,7 @@ public class ElectionContextService {
 
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = getCombinedControlComponentPublicKeys(electionEventId);
 		return controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 	}
 

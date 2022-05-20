@@ -26,8 +26,8 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -100,7 +100,7 @@ class VerifyLVCCHashAlgorithmTest {
 	@Test
 	@DisplayName("verifyLVCCHash with LCC Share not created throws an IllegalArgumentException")
 	void verifyLVCCHashWithLCCSharesNotCreated() {
-		final String verificationCardSetId = context.getVerificationCardSetId();
+		final String verificationCardSetId = context.verificationCardSetId();
 
 		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(false);
 		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(true);
@@ -119,7 +119,7 @@ class VerifyLVCCHashAlgorithmTest {
 	@Test
 	@DisplayName("verifyLVCCHash with vote confirmed throws an IllegalArgumentException")
 	void verifyLVCCHashWithVoteConfirmed() {
-		final String verificationCardSetId = context.getVerificationCardSetId();
+		final String verificationCardSetId = context.verificationCardSetId();
 
 		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(true);
 		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(false);
@@ -138,8 +138,8 @@ class VerifyLVCCHashAlgorithmTest {
 	@Test
 	@DisplayName("verifyLVCCHash with hash present in list returns true")
 	void verifyLVCCHashWithHashsPresentInAllowList() {
-		final String electionEventId = context.getElectionEventId();
-		final String verificationCardSetId = context.getVerificationCardSetId();
+		final String electionEventId = context.electionEventId();
+		final String verificationCardSetId = context.verificationCardSetId();
 
 		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(true);
 		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(true);
@@ -164,7 +164,7 @@ class VerifyLVCCHashAlgorithmTest {
 	@Test
 	@DisplayName("verifyLVCCHash with hash not present in list returns false")
 	void verifyLVCCHashWithHashsNotPresentInAllowList() {
-		final String verificationCardSetId = context.getVerificationCardSetId();
+		final String verificationCardSetId = context.verificationCardSetId();
 
 		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(true);
 		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(true);

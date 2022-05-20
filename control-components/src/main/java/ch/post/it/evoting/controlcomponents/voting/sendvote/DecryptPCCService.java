@@ -74,16 +74,16 @@ public class DecryptPCCService {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
-		final int psi = getPsi(context.getVerificationCardSetId());
+		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		final int psi = getPsi(context.verificationCardSetId());
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
 
 		// Context.
-		final GqElement g = context.getEncryptionGroup().getGenerator();
+		final GqElement g = context.encryptionGroup().getGenerator();
 		final int j = nodeID;
 		final List<Integer> j_hat = getOtherCcrIndexes(j);
-		final String ee = context.getElectionEventId();
+		final String ee = context.electionEventId();
 
 		// Input variables.
 		final String vc_id = input.getVerificationCardId();

@@ -59,9 +59,9 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 		final LongVoteCastReturnCodesAllowListResponsePayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				LongVoteCastReturnCodesAllowListResponsePayload.class);
 		assertEquals(longVoteCastReturnCodesAllowListResponsePayload, deserializedPayload);
-		assertEquals(NODE_ID, longVoteCastReturnCodesAllowListResponsePayload.getNodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.getElectionEventId());
-		assertEquals(verificationCardSetId, longVoteCastReturnCodesAllowListResponsePayload.getVerificationCardSetId());
+		assertEquals(NODE_ID, longVoteCastReturnCodesAllowListResponsePayload.nodeId());
+		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
+		assertEquals(verificationCardSetId, longVoteCastReturnCodesAllowListResponsePayload.verificationCardSetId());
 	}
 
 	@Test

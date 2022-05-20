@@ -35,8 +35,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -130,10 +130,10 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 			doReturn(exponentiationProof).when(zeroKnowledgeProofService).genExponentiationProof(any(), any(), any(), any());
 
 			final PartialDecryptPCCOutput output = partialDecryptPCCService.partialDecryptPCC(context, input);
-			assertEquals(PSI, output.getExponentiatedGammas().size());
-			assertEquals(PSI, output.getExponentiationProofs().size());
-			assertEquals(gqGroup, output.getExponentiatedGammas().getGroup());
-			assertTrue(gqGroup.hasSameOrderAs(output.getExponentiationProofs().getGroup()));
+			assertEquals(PSI, output.exponentiatedGammas().size());
+			assertEquals(PSI, output.exponentiationProofs().size());
+			assertEquals(gqGroup, output.exponentiatedGammas().getGroup());
+			assertTrue(gqGroup.hasSameOrderAs(output.exponentiationProofs().getGroup()));
 		}
 
 		@Test

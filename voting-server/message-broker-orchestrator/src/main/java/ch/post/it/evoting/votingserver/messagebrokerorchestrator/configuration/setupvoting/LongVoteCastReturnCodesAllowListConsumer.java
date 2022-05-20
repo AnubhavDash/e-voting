@@ -47,9 +47,9 @@ public class LongVoteCastReturnCodesAllowListConsumer {
 		final LongVoteCastReturnCodesAllowListResponsePayload payload = objectMapper.readValue(encodedResponse,
 				LongVoteCastReturnCodesAllowListResponsePayload.class);
 
-		final int nodeId = payload.getNodeId();
-		final String electionEventId = payload.getElectionEventId();
-		final String verificationCardSetId = payload.getVerificationCardSetId();
+		final int nodeId = payload.nodeId();
+		final String electionEventId = payload.electionEventId();
+		final String verificationCardSetId = payload.verificationCardSetId();
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
 
 		LOGGER.info("Received long vote cast return codes allow list response. [contextId: {}, correlationId: {}, nodeId: {}]", contextId,

@@ -22,8 +22,8 @@ import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -78,16 +78,16 @@ public class PartialDecryptPCCService {
 		checkNotNull(input);
 
 		// Cross group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
-		final String vcs_id = context.getVerificationCardSetId();
+		final String vcs_id = context.verificationCardSetId();
 		final int psi = getPsi(vcs_id);
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
 
 		// Variables.
-		final int j = context.getNodeId();
-		final String ee = context.getElectionEventId();
+		final int j = context.nodeId();
+		final String ee = context.electionEventId();
 		final String vc_id = input.getVerificationCardId();
 		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
@@ -99,7 +99,7 @@ public class PartialDecryptPCCService {
 		final GqElement gamma_2 = E2.getGamma();
 		final ElGamalMultiRecipientPrivateKey sk_CCR_j = input.getCcrjChoiceReturnCodesEncryptionSecretKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR_j = input.getCcrjChoiceReturnCodesEncryptionPublicKey();
-		final GqElement g = context.getEncryptionGroup().getGenerator();
+		final GqElement g = context.encryptionGroup().getGenerator();
 
 		// Ensure vc_id ∉ L_decPCC,j.
 		checkArgument(verificationCardStateService.isNotPartiallyDecrypted(vc_id),
@@ -294,13 +294,10 @@ public class PartialDecryptPCCService {
 	/**
 	 * Holds the output of the PartialDecryptPCC_j algorithm.
 	 */
-	public static class PartialDecryptPCCOutput {
+	public record PartialDecryptPCCOutput(GroupVector<GqElement, GqGroup> exponentiatedGammas,
+										  GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) {
 
-		private final GroupVector<GqElement, GqGroup> exponentiatedGammas;
-		private final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs;
-
-		public PartialDecryptPCCOutput(final GroupVector<GqElement, GqGroup> exponentiatedGammas,
-				final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) {
+		public PartialDecryptPCCOutput {
 
 			checkNotNull(exponentiatedGammas);
 			checkNotNull(exponentiationProofs);
@@ -313,16 +310,7 @@ public class PartialDecryptPCCService {
 			checkArgument(exponentiatedGammas.getGroup().hasSameOrderAs(exponentiationProofs.getGroup()),
 					"The exponentiated gammas and exponentiation proofs do not have the same group order.");
 
-			this.exponentiatedGammas = exponentiatedGammas;
-			this.exponentiationProofs = exponentiationProofs;
 		}
 
-		public GroupVector<GqElement, GqGroup> getExponentiatedGammas() {
-			return exponentiatedGammas;
-		}
-
-		public GroupVector<ExponentiationProof, ZqGroup> getExponentiationProofs() {
-			return exponentiationProofs;
-		}
 	}
 }

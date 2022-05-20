@@ -139,7 +139,7 @@ public class ChoiceReturnCodesService {
 					verificationCardId, vote);
 
 			// Create and sign EncryptedVerifiableVotePayload with secret signing key.
-			final GqGroup gqGroup = encryptedVerifiableVote.getEncryptedVote().getGroup();
+			final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 			final String requestId = CryptoPrimitivesService.get().genRandomBase32String(32);
 			final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload = new EncryptedVerifiableVotePayload(gqGroup, encryptedVerifiableVote,
 					requestId);
@@ -254,9 +254,9 @@ public class ChoiceReturnCodesService {
 	private List<PartiallyDecryptedEncryptedPCCPayload> decryptEncryptedPartialChoiceReturnCodes(final ContextIds contextIds,
 			final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload) throws RetrofitException {
 
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
 
 		// Call orchestrator.
 		final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = RetrofitConsumer.processResponse(
@@ -285,9 +285,9 @@ public class ChoiceReturnCodesService {
 	private List<LongReturnCodesSharePayload> retrieveLongChoiceReturnCodesShares(final ContextIds contextIds,
 			final CombinedPartiallyDecryptedEncryptedPCCPayload combinedPartiallyDecryptedEncryptedPCCPayload) throws ResourceNotFoundException {
 
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
 
 		final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
 				messageBrokerOrchestratorClient.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId,
@@ -313,9 +313,9 @@ public class ChoiceReturnCodesService {
 						payload,
 						ChannelSecurityContextData.lccShare(
 								nodeId,
-								contextIds.getElectionEventId(),
-								contextIds.getVerificationCardSetId(),
-								contextIds.getVerificationCardId()),
+								contextIds.electionEventId(),
+								contextIds.verificationCardSetId(),
+								contextIds.verificationCardId()),
 						payload.getSignature().getSignatureContents());
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(

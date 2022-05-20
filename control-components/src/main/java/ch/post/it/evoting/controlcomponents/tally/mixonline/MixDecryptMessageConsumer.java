@@ -128,9 +128,9 @@ public class MixDecryptMessageConsumer {
 
 		// Pack result back into a MixnetState
 		final MixnetShufflePayload payload = new MixnetShufflePayload(electionEventId, ballotBoxId, ccmjElectionKeyPair.getGroup(),
-				mixDecryptOutput.getVerifiableDecryptions(),
-				mixDecryptOutput.getVerifiableShuffle(),
-				mixDecryptOutput.getRemainingElectionPublicKey(),
+				mixDecryptOutput.verifiableDecryptions(),
+				mixDecryptOutput.verifiableShuffle(),
+				mixDecryptOutput.remainingElectionPublicKey(),
 				remainingPublicKey,
 				ccmjElectionKeyPair.getPublicKey(),
 				mixnetState.getNodeToVisit());

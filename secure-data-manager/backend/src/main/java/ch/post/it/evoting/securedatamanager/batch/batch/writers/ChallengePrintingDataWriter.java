@@ -59,7 +59,7 @@ public class ChallengePrintingDataWriter extends FlatFileItemWriter<GeneratedVot
 
 			final ExtendedAuthChallenge extendedAuthChallenge = extAuthChallengeOptional.get();
 
-			final Optional<String> aliasOptional = extendedAuthChallenge.getAlias();
+			final Optional<String> aliasOptional = extendedAuthChallenge.alias();
 
 			if (!aliasOptional.isPresent()) {
 				throw new CreateVotingCardSetException("Alias for the voter extended authentication information is not present.");

@@ -55,13 +55,10 @@ public class GenKeysCCRService {
 	/**
 	 * Holds the output of the GenKeysCCR algorithm.
 	 */
-	public static class GenKeysCCROutput {
+	public record GenKeysCCROutput(ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair,
+								   ZqElement ccrjReturnCodesGenerationSecretKey) {
 
-		private final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair;
-		private final ZqElement ccrjReturnCodesGenerationSecretKey;
-
-		public GenKeysCCROutput(final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair,
-				final ZqElement ccrjReturnCodesGenerationSecretKey) {
+		public GenKeysCCROutput {
 
 			checkNotNull(ccrjChoiceReturnCodesEncryptionKeyPair);
 			checkNotNull(ccrjReturnCodesGenerationSecretKey);
@@ -74,17 +71,8 @@ public class GenKeysCCRService {
 			checkArgument(ccrjChoiceReturnCodesEncryptionKeyPair.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
 					"The ccrj Return Codes generation secret key must have the same order than the ccr Choice Return Codes encryption key pair.");
 
-			this.ccrjChoiceReturnCodesEncryptionKeyPair = ccrjChoiceReturnCodesEncryptionKeyPair;
-			this.ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesGenerationSecretKey;
 		}
 
-		public ElGamalMultiRecipientKeyPair getCcrjChoiceReturnCodesEncryptionKeyPair() {
-			return ccrjChoiceReturnCodesEncryptionKeyPair;
-		}
-
-		public ZqElement getCcrjReturnCodesGenerationSecretKey() {
-			return ccrjReturnCodesGenerationSecretKey;
-		}
 	}
 
 }

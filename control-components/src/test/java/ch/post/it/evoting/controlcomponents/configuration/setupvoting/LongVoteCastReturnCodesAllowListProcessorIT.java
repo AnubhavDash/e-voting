@@ -137,7 +137,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =
 				objectMapper.readValue(responseMessage.getBody(), LongVoteCastReturnCodesAllowListResponsePayload.class);
 
-		assertEquals(1, longVoteCastReturnCodesAllowListResponsePayload.getNodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.getElectionEventId());
+		assertEquals(1, longVoteCastReturnCodesAllowListResponsePayload.nodeId());
+		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
 	}
 }

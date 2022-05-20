@@ -29,8 +29,8 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -108,8 +108,8 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 			final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 
-			final String electionEventId = context.getElectionEventId();
-			final String verificationCardSetId = context.getVerificationCardSetId();
+			final String electionEventId = context.electionEventId();
+			final String verificationCardSetId = context.verificationCardSetId();
 
 			doReturn(new byte[] { 0x4 }).when(hashService).recursiveHash(any());
 
@@ -181,7 +181,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("partial codes not all distinct throws IllegalArgumentException")
 		void notDistinctCodes() {
-			final String verificationCardSetId = context.getVerificationCardSetId();
+			final String verificationCardSetId = context.verificationCardSetId();
 
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
@@ -200,7 +200,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("not yet partially decrypted codes throws IllegalArgumentException")
 		void didNotYetPartiallyDecrypt() {
-			final String verificationCardSetId = context.getVerificationCardSetId();
+			final String verificationCardSetId = context.verificationCardSetId();
 
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI)));
@@ -221,7 +221,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("long choice return codes share already generated throws IllegalArgumentException")
 		void alreadyGeneratedLongChoiceReturnCodesShare() {
-			final String verificationCardSetId = context.getVerificationCardSetId();
+			final String verificationCardSetId = context.verificationCardSetId();
 
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI)));
@@ -247,7 +247,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 			final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 
-			final String verificationCardSetId = context.getVerificationCardSetId();
+			final String verificationCardSetId = context.verificationCardSetId();
 
 			final List<String> allowList = Collections.singletonList("asdasd");
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
@@ -282,7 +282,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("allow list not found throws IllegalArgumentException")
 		void allowListNotFound() {
-			final String verificationCardSetId = context.getVerificationCardSetId();
+			final String verificationCardSetId = context.verificationCardSetId();
 
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
@@ -299,7 +299,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 
 			final String errorMessage = String.format(
 					"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",
-					context.getVerificationCardSetId());
+					context.verificationCardSetId());
 			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareService
 					.createLCCShare(partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId, context));
 			assertEquals(errorMessage, exception.getMessage());

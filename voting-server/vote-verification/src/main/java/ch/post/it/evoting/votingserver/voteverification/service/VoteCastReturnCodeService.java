@@ -132,7 +132,7 @@ public class VoteCastReturnCodeService {
 
 		// Prepare response.
 		final ShortVoteCastReturnCodeAndComputeResults shortVoteCastReturnCodeComputeResults = new ShortVoteCastReturnCodeAndComputeResults();
-		shortVoteCastReturnCodeComputeResults.setShortVoteCastReturnCode(voteCastReturnCodeOutput.getShortVoteCastReturnCode());
+		shortVoteCastReturnCodeComputeResults.setShortVoteCastReturnCode(voteCastReturnCodeOutput.shortVoteCastReturnCode());
 		shortVoteCastReturnCodeComputeResults.setComputationResults(objectMapper.writeValueAsString(longVoteCastReturnCodesShares));
 
 		return shortVoteCastReturnCodeComputeResults;
@@ -142,7 +142,7 @@ public class VoteCastReturnCodeService {
 			final ContextIds contextIds)
 			throws ResourceNotFoundException, IOException {
 
-		final String electionEventId = contextIds.getElectionEventId();
+		final String electionEventId = contextIds.electionEventId();
 
 		// Retrieve group.
 		final ElectionEventEntity electionEventEntity = electionEventEncryptionParametersService.retrieveElectionEventEncryptionParameters(
@@ -171,9 +171,9 @@ public class VoteCastReturnCodeService {
 			final ConfirmationKeyPayload confirmationKeyPayload)
 			throws ResourceNotFoundException {
 
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
 
 		final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
 				messageBrokerOrchestratorClient.getLongVoteCastReturnCodeContributions(electionEventId, verificationCardSetId, verificationCardId,
@@ -201,9 +201,9 @@ public class VoteCastReturnCodeService {
 						payload,
 						ChannelSecurityContextData.lvccShare(
 								nodeId,
-								contextIds.getElectionEventId(),
-								contextIds.getVerificationCardSetId(),
-								contextIds.getVerificationCardId()),
+								contextIds.electionEventId(),
+								contextIds.verificationCardSetId(),
+								contextIds.verificationCardId()),
 						payload.getSignature().getSignatureContents());
 			} catch (SignatureException e) {
 				throw new IllegalStateException(

@@ -132,7 +132,7 @@ class ConfirmationKeyPayloadTest extends MapperSetUp {
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final GqElement element1 = gqGroupGenerator.genMember();
-		final ContextIds contextIds = confirmationKey.getContextIds();
+		final ContextIds contextIds = confirmationKey.contextIds();
 		final ConfirmationKey confirmationKey1 = new ConfirmationKey(contextIds, element1);
 		final String requestId1 = "requestId1";
 

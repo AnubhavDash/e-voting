@@ -94,7 +94,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		checkArgument(!encodedVotingOptions.contains(gqGroup.getGenerator()), "The encoded voting options must not contain the group generator.");
 
 		final int N_E = eligibleVoters;
-		final String ee = verificationCardSet.getElectionEventId();
+		final String ee = verificationCardSet.electionEventId();
 		final int l_ID = Constants.BASE16_ID_LENGTH;
 		final ImmutableList<GqElement> p_tilde = ImmutableList.copyOf(encodedVotingOptions);
 		final ElGamalMultiRecipientPublicKey pk_setup = setupPublicKey;
@@ -190,8 +190,8 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	}
 
 	private Ballot getBallot(final VerificationCardSet precomputeContext) {
-		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.getBallotBoxId());
-		return ballotService.getBallot(precomputeContext.getElectionEventId(), ballotId);
+		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.ballotBoxId());
+		return ballotService.getBallot(precomputeContext.electionEventId(), ballotId);
 	}
 
 }

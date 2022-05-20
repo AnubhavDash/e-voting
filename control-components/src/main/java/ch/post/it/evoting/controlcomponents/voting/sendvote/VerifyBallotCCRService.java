@@ -71,16 +71,16 @@ public class VerifyBallotCCRService {
 		checkNotNull(input);
 
 		// Cross group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Size check.
-		final int psi = getPsi(context.getVerificationCardSetId());
+		final int psi = getPsi(context.verificationCardSetId());
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
 
 		// Variables.
-		final String ee = context.getElectionEventId();
-		final GqGroup gqGroup = context.getEncryptionGroup();
+		final String ee = context.electionEventId();
+		final GqGroup gqGroup = context.encryptionGroup();
 		final String vc_id = input.getVerificationCardId();
 		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();

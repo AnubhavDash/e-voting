@@ -194,7 +194,7 @@ class ControlComponentPublicKeysServiceTest {
 			final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysService.load(ELECTION_EVENT_ID);
 
 			final List<Integer> payloadsNodeIds = controlComponentPublicKeys.stream()
-					.map(ControlComponentPublicKeys::getNodeId)
+					.map(ControlComponentPublicKeys::nodeId)
 					.collect(Collectors.toList());
 
 			assertEquals(NODE_IDS.size(), controlComponentPublicKeys.size());

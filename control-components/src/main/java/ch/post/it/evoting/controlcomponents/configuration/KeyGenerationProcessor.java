@@ -89,7 +89,7 @@ public class KeyGenerationProcessor {
 		final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload = objectMapper.readValue(messageBytes,
 				ControlComponentKeyGenerationRequestPayload.class);
 
-		final String electionEventId = controlComponentKeyGenerationRequestPayload.getElectionEventId();
+		final String electionEventId = controlComponentKeyGenerationRequestPayload.electionEventId();
 		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}, nodeId {}]", electionEventId, correlationId, nodeId);
 
 		// Process key generation payload.
@@ -109,11 +109,11 @@ public class KeyGenerationProcessor {
 	}
 
 	private byte[] generateKeysPayload(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
-		final String electionEventId = controlComponentKeyGenerationRequestPayload.getElectionEventId();
-		final GqGroup encryptionParameters = controlComponentKeyGenerationRequestPayload.getEncryptionParameters();
+		final String electionEventId = controlComponentKeyGenerationRequestPayload.electionEventId();
+		final GqGroup encryptionParameters = controlComponentKeyGenerationRequestPayload.encryptionParameters();
 
 		// Save the encryption parameters.
-		electionEventService.save(electionEventId, controlComponentKeyGenerationRequestPayload.getEncryptionParameters());
+		electionEventService.save(electionEventId, controlComponentKeyGenerationRequestPayload.encryptionParameters());
 		LOGGER.info("Saved encryption parameters. [electionEventId: {}]", electionEventId);
 
 		// Generate ccrj and ccmj keys.

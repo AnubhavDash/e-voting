@@ -68,7 +68,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final ElectionEventContext electionEventContext = verifyMixDecOnlineHelper.createElectionEventContext(electionEventId, ballotBoxId, l);
 		electionPublicKey = electionEventContext.getElectionPublicKey();
 		ccmElectionPublicKeys = electionEventContext.getCombinedControlComponentPublicKeys().stream()
-				.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
 	}
@@ -81,11 +81,11 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				ccmElectionPublicKeys, electoralBoardPublicKey);
 
 		final List<GqGroup> gqGroups = Arrays.asList(initialCiphertexts.getGroup(),
-				verifyMixDecInput.getPrecedingVerifiableShuffledVotes().get(0).getShuffleArgument().getGroup(),
-				verifyMixDecInput.getPrecedingVerifiableDecryptedVotes().get(0).getGroup(),
-				verifyMixDecInput.getElectionPublicKey().getGroup(),
-				verifyMixDecInput.getCcmElectionPublicKeys().getGroup(),
-				verifyMixDecInput.getElectoralBoardPublicKey().getGroup());
+				verifyMixDecInput.precedingVerifiableShuffledVotes().get(0).getShuffleArgument().getGroup(),
+				verifyMixDecInput.precedingVerifiableDecryptedVotes().get(0).getGroup(),
+				verifyMixDecInput.electionPublicKey().getGroup(),
+				verifyMixDecInput.ccmElectionPublicKeys().getGroup(),
+				verifyMixDecInput.electoralBoardPublicKey().getGroup());
 		assertTrue(Validations.allEqual(gqGroups.stream(), Function.identity()));
 	}
 

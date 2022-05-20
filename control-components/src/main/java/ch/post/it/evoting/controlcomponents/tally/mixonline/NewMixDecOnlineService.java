@@ -66,17 +66,17 @@ public class NewMixDecOnlineService {
 		checkNotNull(input);
 
 		// Context
-		final String ee = context.getElectionEventId();
-		final String bb = context.getBallotBoxId();
+		final String ee = context.electionEventId();
+		final String bb = context.ballotBoxId();
 		final int j = nodeId;
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
+		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
 
 		// Input
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_j_minus_one = input.getPartiallyDecryptedVotes();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk = input.getCcmElectionPublicKeys();
-		final ElGamalMultiRecipientPublicKey EB_pk = input.getElectoralBoardPublicKey();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_j_minus_one = input.partiallyDecryptedVotes();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk = input.ccmElectionPublicKeys();
+		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk.get(j - 1);
-		final ElGamalMultiRecipientPrivateKey EL_sk_j = input.getCcmjElectionSecretKey();
+		final ElGamalMultiRecipientPrivateKey EL_sk_j = input.ccmjElectionSecretKey();
 		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = ElGamalMultiRecipientKeyPair.from(EL_sk_j, EL_pk_j.getGroup().getGenerator());
 		checkArgument(EL_pk_j.equals(EL_pk_j_EL_sk_j.getPublicKey()),
 				"The public key of the reconstituted CCMj election public key pair does not correspond to the given CCMj election public key.");

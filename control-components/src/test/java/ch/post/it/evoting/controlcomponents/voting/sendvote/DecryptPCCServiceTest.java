@@ -311,7 +311,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 
 			doReturn(true).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
@@ -326,7 +326,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		@DisplayName("context and input having different groups throws an IllegalArgumentException")
 		void decryptPCCWithContextAndInputFromDifferentGroupsThrows() {
 			final ReturnCodesNodeContext returnCodesNodeContextSpy = spy(DecryptPCCServiceTest.this.returnCodesNodeContext);
-			doReturn(otherGqGroup).when(returnCodesNodeContextSpy).getEncryptionGroup();
+			doReturn(otherGqGroup).when(returnCodesNodeContextSpy).encryptionGroup();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> decryptPCCService.decryptPCC(returnCodesNodeContextSpy, decryptPCCInput));
 			assertEquals("The context and input must have the same group.", Throwables.getRootCause(exception).getMessage());
@@ -339,7 +339,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 
 			// Encrypted partial choice return codes of size psi - 1
@@ -367,7 +367,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 
 			doReturn(false).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
