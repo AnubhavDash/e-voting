@@ -1,7 +1,5 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import java.util.concurrent.ExecutionException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
@@ -16,51 +14,51 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 @Component
 public class VotingCardSetGenerationStatusEventListener {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(
-			VotingCardSetGenerationStatusEventListener.class);
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
+	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerationStatusEventListener.class);
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final Cache<String, GenerationStatus> generationStatusCache;
+	private final PrintingDataGenerationService printingDataGenerationService;
+	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
-	public VotingCardSetGenerationStatusEventListener(final ConfigurationEntityStatusService configurationEntityStatusService,
+	public VotingCardSetGenerationStatusEventListener(
 			final VotingCardSetRepository votingCardSetRepository,
-			final Cache<String, GenerationStatus> generationStatusCache) {
-		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.votingCardSetRepository = votingCardSetRepository;
+			final Cache<String, GenerationStatus> generationStatusCache,
+			final PrintingDataGenerationService printingDataGenerationService,
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		this.generationStatusCache = generationStatusCache;
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.printingDataGenerationService = printingDataGenerationService;
+		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
 	@EventListener()
-	public void listen(final VotingCardSetGenerationStatusEvent event) throws ExecutionException, InterruptedException {
-		final String verificationCardSetId = event.getVerificationCardSetId();
+	public void listen(final VotingCardSetGenerationStatusEvent event) {
+		final String electionEventId = event.getElectionEventId();
+		final String votingCardSetId = event.getVotingCardSetId();
 		final GenerationType processingEventType = event.getType();
 
-		LOGGER.debug("Received spring generation event. [verificationCardSetId: {}, generationStatusType: {}]", verificationCardSetId,
-				processingEventType);
+		LOGGER.debug("Received spring generation event. [votingCardSetId: {}, generationStatusType: {}]", votingCardSetId, processingEventType);
 
-		final GenerationStatus status = generationStatusCache.getIfPresent(verificationCardSetId);
+		GenerationStatus status = generationStatusCache.getIfPresent(votingCardSetId);
 		if (status != null) {
-			updateStatus(event);
+			status.updateStatus(event);
 		} else {
-			addStatus(event);
+			status = addStatus(event);
 		}
 
 		if (status.isAllCompleted()) {
-			configurationEntityStatusService.update(Status.GENERATED.name(), verificationCardSetId, votingCardSetRepository);
-			LOGGER.info("Voting card set is generated. [verificationCardSetId: {}]", verificationCardSetId);
+			printingDataGenerationService.generate(electionEventId, votingCardSetId);
+			configurationEntityStatusService.update(Status.GENERATED.name(), votingCardSetId, votingCardSetRepository);
+			LOGGER.info("Voting card set is generated. [votingCardSetId: {}]", votingCardSetId);
 		}
 
 	}
 
-	private void addStatus(final VotingCardSetGenerationStatusEvent event) {
+	private GenerationStatus addStatus(final VotingCardSetGenerationStatusEvent event) {
 		final GenerationStatus newStatus = new GenerationStatus();
 		newStatus.updateStatus(event);
-		generationStatusCache.put(event.getVerificationCardSetId(), newStatus);
-	}
-
-	private void updateStatus(final VotingCardSetGenerationStatusEvent event) throws ExecutionException, InterruptedException {
-		final GenerationStatus generationStatus = generationStatusCache.getIfPresent(event.getVerificationCardSetId());
-		generationStatus.updateStatus(event);
+		generationStatusCache.put(event.getVotingCardSetId(), newStatus);
+		return newStatus;
 	}
 
 }

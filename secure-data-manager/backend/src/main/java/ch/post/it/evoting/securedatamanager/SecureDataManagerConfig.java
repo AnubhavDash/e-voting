@@ -53,8 +53,6 @@ import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreSer
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.keystore.KeyStoreReader;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesServiceFactoryHelper;
-import ch.post.it.evoting.cryptolib.returncode.VoterCodesService;
-import ch.post.it.evoting.cryptolib.returncode.VoterCodesServiceImpl;
 import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptolib.symmetric.service.SymmetricServiceFactoryHelper;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
@@ -291,11 +289,6 @@ public class SecureDataManagerConfig {
 	public SymmetricServiceAPI symmetricServiceAPI(final ServiceFactory<SymmetricServiceAPI> symmetricServiceAPIServiceFactory)
 			throws GeneralCryptoLibException {
 		return symmetricServiceAPIServiceFactory.create();
-	}
-
-	@Bean
-	public VoterCodesService voterCodesService(final PrimitivesServiceAPI primitivesService, final SymmetricServiceAPI symmetricService) {
-		return new VoterCodesServiceImpl(primitivesService, symmetricService);
 	}
 
 	@Bean

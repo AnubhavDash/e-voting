@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.ConfigurationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.PrintingDataGenerationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTablePayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
@@ -200,6 +201,11 @@ public class VotingCardSetServiceTestSpringConfig {
 			final ExtendedAuthenticationService extendedAuthenticationService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		return new VotingCardSetSignService(signatureService, extendedAuthenticationService, configurationEntityStatusService);
+	}
+
+	@Bean
+	public PrintingDataGenerationService printingDataGenerationService() {
+		return mock(PrintingDataGenerationService.class);
 	}
 
 	@Bean

@@ -19,6 +19,7 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.PrintingDataGenerationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
@@ -106,6 +107,11 @@ public class SdmDatabaseConfig {
 			final ExtendedAuthenticationService extendedAuthenticationService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		return new VotingCardSetSignService(signatureService, extendedAuthenticationService, configurationEntityStatusService);
+	}
+
+	@Bean
+	public PrintingDataGenerationService printingDataGenerationService() {
+		return mock(PrintingDataGenerationService.class);
 	}
 
 	@Bean

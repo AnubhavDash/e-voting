@@ -75,7 +75,7 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 			returnCodesPayloadsGeneratedService.generate(electionEventId, votingCardSetId);
 
 			// Generate voting card set data (via spring batch)
-			return votingCardSetDataGeneratorService.generate(votingCardSetId, electionEventId);
+			return votingCardSetDataGeneratorService.generate(electionEventId, votingCardSetId);
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);
 		}

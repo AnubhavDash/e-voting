@@ -225,8 +225,6 @@ public final class Constants {
 
 	public static final String CHOICE_CODES_GENERATION_REQUEST_FILENAME = "choiceCodeGenerationRequestPayload";
 
-	public static final String CONFIG_FILE_NAME_CODES_MAPPING = "codesMappingTablesContextData";
-
 	public static final String CONFIG_FILE_NAME_CREDENTIAL_DATA = "credentialData";
 
 	public static final String CONFIG_FILE_NAME_NODE_CONTRIBUTIONS = "nodeContributions";
@@ -284,6 +282,8 @@ public final class Constants {
 	public static final String NUMBER_VOTING_CARDS = "numberVotingCards";
 
 	public static final String PLATFORM_ROOT_CA_CERTIFICATE = "platformRootCACertificate";
+
+	public static final String PARTIAL_PRINTING_DATA = "partialPrintingData";
 
 	public static final String PRINTING_DATA = "printingData";
 

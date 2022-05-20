@@ -98,18 +98,18 @@ public class VotingCardSetDataGeneratorService {
 		jobCompletionExecutor = Executors.newCachedThreadPool();
 	}
 
-	public DataGeneratorResponse generate(final String id, final String electionEventId) {
+	public DataGeneratorResponse generate(final String electionEventId, final String votingCardSetId) {
 		final DataGeneratorResponse result = new DataGeneratorResponse();
 
 		try {
 
 			// basic validation of the input
-			if (id == null || id.isEmpty()) {
+			if (votingCardSetId == null || votingCardSetId.isEmpty()) {
 				result.setSuccessful(false);
 				return result;
 			}
 
-			final String votingCardSetAsJson = votingCardSetRepository.find(id);
+			final String votingCardSetAsJson = votingCardSetRepository.find(votingCardSetId);
 			// simple check if there is a voting card set data returned
 			if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
 				result.setSuccessful(false);
@@ -144,7 +144,7 @@ public class VotingCardSetDataGeneratorService {
 			createVotingCardSetInput.setEeID(electionEventId);
 			createVotingCardSetInput.setNumberVotingCards(votingCardSet.getInt(JSON_PARAM_NAME_NR_OF_VC_TO_GENERATE));
 			createVotingCardSetInput.setVerificationCardSetID(verificationCardSetId);
-			createVotingCardSetInput.setVotingCardSetID(id);
+			createVotingCardSetInput.setVotingCardSetID(votingCardSetId);
 			createVotingCardSetInput.setVotingCardSetAlias(votingCardSet.getString(JsonConstants.ALIAS, ""));
 			createVotingCardSetInput.setPlatformRootCACertificate(PemUtils.certificateToPem(platformRootCAService.load()));
 			createVotingCardSetInput.setCreateVotingCardSetCertificateProperties(getCertificateProperties());
@@ -164,7 +164,7 @@ public class VotingCardSetDataGeneratorService {
 			final Future<VotingCardGenerationJobStatus> future = votingCardSetProgressManagerService.registerJob(jobId);
 
 			// wait for job to complete to update the verification card set id and make it possible to sign the voting card set.
-			waitForJobCompletion(id, jobId, future);
+			waitForJobCompletion(electionEventId, votingCardSetId, jobId, future);
 			result.setResult(jobId);
 			result.setSuccessful(true);
 
@@ -205,7 +205,8 @@ public class VotingCardSetDataGeneratorService {
 		return props;
 	}
 
-	private void waitForJobCompletion(final String votingCardSetId, final String jobId, final Future<VotingCardGenerationJobStatus> future) {
+	private void waitForJobCompletion(final String electionEventId, final String votingCardSetId, final String jobId,
+			final Future<VotingCardGenerationJobStatus> future) {
 		jobCompletionExecutor.submit(() -> {
 			final VotingCardGenerationJobStatus votingCardGenerationJobStatus;
 			try {
@@ -213,8 +214,11 @@ public class VotingCardSetDataGeneratorService {
 				if (BatchStatus.COMPLETED.equals(votingCardGenerationJobStatus.getStatus())) {
 					// update the status of the voting card set
 					configurationEntityStatusService.update(Status.GENERATED.name(), votingCardSetId, votingCardSetRepository);
-					final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent(
-							votingCardSetId, GenerationType.SPRING_BATCH);
+					final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
+							.setElectionEventId(electionEventId)
+							.setVotingCardSetId(votingCardSetId)
+							.setGenerationType(GenerationType.SPRING_BATCH)
+							.build();
 					applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
 					LOGGER.debug("SpringBatch generation event is published. [votingCardSetId: {}]", votingCardSetId);
 					LOGGER.info("VotingCardSet generation job '{}' has completed successfully. Final status: {}", jobId,

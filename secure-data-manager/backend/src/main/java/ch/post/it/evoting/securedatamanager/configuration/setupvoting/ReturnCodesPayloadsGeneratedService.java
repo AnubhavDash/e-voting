@@ -127,11 +127,12 @@ public class ReturnCodesPayloadsGeneratedService {
 		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId, returnCodesMappingTablePayload,
 				voterReturnCodesPayload, longVoteCastReturnCodesAllowListPayload);
 
-		final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent(votingCardSetId,
-				GenerationType.EXECUTION_TASK);
+		final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
+				.setElectionEventId(electionEventId)
+				.setVotingCardSetId(votingCardSetId)
+				.setGenerationType(GenerationType.EXECUTION_TASK).build();
 		applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
 		LOGGER.debug("ExecutionTask generation event is published. [votingCardSetId: {}]", votingCardSetId);
-
 
 		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
 				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
@@ -223,7 +224,5 @@ public class ReturnCodesPayloadsGeneratedService {
 
 		return ballotService.getBallot(electionEventId, ballotId);
 	}
-
-
 
 }

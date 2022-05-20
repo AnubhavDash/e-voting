@@ -23,7 +23,6 @@ import ch.post.it.evoting.votingserver.commons.util.CryptoUtils;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.health.HealthCheckRegistryProducer;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.VvRemoteCertificateServiceImpl;
 import ch.post.it.evoting.votingserver.voteverification.service.VoteCastReturnCodeService;
-import ch.post.it.evoting.votingserver.voteverification.service.crypto.PrimitivesServiceProducer;
 
 @ArquillianSuiteDeployment
 public class VoteVerificationArquillianDeployment {
@@ -38,8 +37,7 @@ public class VoteVerificationArquillianDeployment {
 	public static WebArchive deploy() throws ArchiveExportException, IllegalArgumentException {
 
 		return ShrinkWrap.create(WebArchive.class, "vv-ws-rest.war")
-				.addPackages(true, Filters.exclude(VoteCastReturnCodeService.class, PrimitivesServiceProducer.class),
-						"ch.post.it.evoting.votingserver.voteverification")
+				.addPackages(true, Filters.exclude(VoteCastReturnCodeService.class), "ch.post.it.evoting.votingserver.voteverification")
 				.addPackages(true, "org.h2")
 				.addPackages(true,
 						Filters.exclude(ResourceNotFoundExceptionHandler.class, GlobalExceptionHandler.class, ValidationExceptionHandler.class,
@@ -47,7 +45,6 @@ public class VoteVerificationArquillianDeployment {
 								ExtendedKeyStoreService.class), "ch.post.it.evoting.votingserver.commons")
 				.deleteClass(VvRemoteCertificateServiceImpl.class)
 				.addClass(HideVvRemoteCertificateServiceImpl.class)
-				.addClass(VoteVerificationArquillianTest.PrimitivesServiceMock.class)
 				.deleteClass(HealthCheckRegistryProducer.class)
 				.addPackages(true, "com.fasterxml.jackson.jaxrs")
 				.addPackages(true, "org.bouncycastle.jce")
