@@ -81,7 +81,11 @@ class PreconfigurationRepositoryTest extends WithKeyStoreTest {
 
 	@Autowired
 	@Qualifier("keystoreServiceSdmConfig")
-	private SignatureKeystoreService<Alias> sdmSignatureKeystoreService;
+	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmConfig;
+
+	@Autowired
+	@Qualifier("keystoreServiceSdmTally")
+	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmTally;
 
 	@AfterEach
 	void tearDown() throws IOException {
@@ -149,7 +153,7 @@ class PreconfigurationRepositoryTest extends WithKeyStoreTest {
 		final PrimesMappingPayload payload = new PrimesMappingPayload(primesMapping);
 		final Hashable additionalContextData = ChannelSecurityContextData.mappingTable(electionEventId);
 
-		final byte[] signature = sdmSignatureKeystoreService.generateSignature(payload, additionalContextData);
+		final byte[] signature = sdmSignatureKeystoreServiceSdmConfig.generateSignature(payload, additionalContextData);
 
 		payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 

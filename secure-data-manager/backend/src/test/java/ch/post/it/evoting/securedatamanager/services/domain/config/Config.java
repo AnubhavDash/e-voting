@@ -131,4 +131,11 @@ public class Config {
 		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
 				Objects::nonNull, Alias.SDM_CONFIG, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
 	}
+
+	@Bean
+	@Qualifier("keystoreServiceSdmTally")
+	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
+		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				Objects::nonNull, Alias.SDM_TALLY, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
+	}
 }

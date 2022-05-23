@@ -19,7 +19,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import javax.json.Json;
 import javax.json.JsonArray;
@@ -115,7 +114,11 @@ public class PreconfigurationRepository {
 
 	@Autowired
 	@Qualifier("keystoreServiceSdmConfig")
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfig;
+
+	@Autowired
+	@Qualifier("keystoreServiceSdmTally")
+	private SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 
 	@Value("${tenantID}")
 	private String tenantId;
@@ -377,22 +380,22 @@ public class PreconfigurationRepository {
 	}
 
 	private void updateBallots(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).collect(Collectors.toList());
+		final List<String> list = ids.stream().map(JsonString::getString).toList();
 		ballotRepository.updateRelatedBallotBox(list);
 	}
 
 	private void updateVotingCardSets(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).collect(Collectors.toList());
+		final List<String> list = ids.stream().map(JsonString::getString).toList();
 		votingCardSetRepository.updateRelatedBallot(list);
 	}
 
 	private void updateBallotBoxes(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).collect(Collectors.toList());
+		final List<String> list = ids.stream().map(JsonString::getString).toList();
 		ballotBoxRepository.updateRelatedBallotAlias(list);
 	}
 
 	private void updateElectoralAuthorities(final List<JsonString> ids) {
-		final List<String> list = ids.stream().map(JsonString::getString).collect(Collectors.toList());
+		final List<String> list = ids.stream().map(JsonString::getString).toList();
 		electoralAuthorityRepository.updateRelatedBallotBox(list);
 	}
 

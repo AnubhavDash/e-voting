@@ -62,7 +62,9 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 	private static final String INVALID_SIGNATURE_ELECTION_EVENT_ID = "b771a92fa3849d3d414bd34dcf6e4de4";
 	private static final String INVALID_ID = "invalidId";
 
+	@SuppressWarnings("unchecked")
 	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigMock = mock(SignatureKeystoreService.class);
+	@SuppressWarnings("unchecked")
 	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTallyMock = mock(SignatureKeystoreService.class);
 
 	private static ObjectMapper objectMapper;
