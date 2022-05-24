@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
@@ -119,10 +119,10 @@ class ChoiceReturnCodesServiceTest {
 		// given
 		setupMockMessageBrokerOrchestratorClient("partiallyDecryptedEncryptedPCCPayloads/happyPath.json");
 
-		final Call<List<LongReturnCodesSharePayload>> callMockLongReturnCodesSharePayload = mock(Call.class);
-		final List<LongReturnCodesSharePayload> longReturnCodesSharePayload = Arrays.asList(
-				objectMapper.readValue(getResourceAsStream("longReturnCodesSharePayloads.json"), LongReturnCodesSharePayload[].class));
-		final Response<List<LongReturnCodesSharePayload>> longReturnCodesSuccess = Response.success(longReturnCodesSharePayload);
+		final Call<List<LongChoiceReturnCodesSharePayload>> callMockLongReturnCodesSharePayload = mock(Call.class);
+		final List<LongChoiceReturnCodesSharePayload> longReturnCodesSharePayload = Arrays.asList(
+				objectMapper.readValue(getResourceAsStream("longReturnCodesSharePayloads.json"), LongChoiceReturnCodesSharePayload[].class));
+		final Response<List<LongChoiceReturnCodesSharePayload>> longReturnCodesSuccess = Response.success(longReturnCodesSharePayload);
 		when(callMockLongReturnCodesSharePayload.execute()).thenReturn(longReturnCodesSuccess);
 		final List<GroupVector<GqElement, GqGroup>> lccShares = choiceReturnCodesService.getLCCShares(longReturnCodesSharePayload);
 		when(mockExtractCRCService.extractCRC(any(), any())).thenReturn(getExtractCRCOutput(lccShares.get(0).size()));

@@ -43,9 +43,9 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.voting.LongReturnCodesShare;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 
@@ -192,18 +192,19 @@ public class LCCShareProcessor {
 		final ContextIds contextIds = partiallyDecryptedEncryptedPCCPayloads.get(0).getPartiallyDecryptedEncryptedPCC().getContextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final GqGroup gqGroup = partiallyDecryptedEncryptedPCCPayloads.get(0).getEncryptionGroup();
+		final String requestId = partiallyDecryptedEncryptedPCCPayloads.get(0).getRequestId();
 
 		// Perform LCC share computation.
-		final LongReturnCodesShare longReturnCodesShare = lccShareService.computeLCCShares(partiallyDecryptedEncryptedPCCPayloads);
+		final LongChoiceReturnCodesShare longReturnCodesShare = lccShareService.computeLCCShares(partiallyDecryptedEncryptedPCCPayloads);
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.
-		final LongReturnCodesSharePayload payload = new LongReturnCodesSharePayload(gqGroup, longReturnCodesShare);
+		final LongChoiceReturnCodesSharePayload payload = new LongChoiceReturnCodesSharePayload(gqGroup, longReturnCodesShare, requestId);
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload,
-					ChannelSecurityContextData.lccShare(nodeId, electionEventId, longReturnCodesShare.getVerificationCardSetId(),
-							longReturnCodesShare.getVerificationCardId()));
+					ChannelSecurityContextData.lccShare(nodeId, electionEventId, longReturnCodesShare.verificationCardSetId(),
+							longReturnCodesShare.verificationCardId()));
 			payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
 			LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);

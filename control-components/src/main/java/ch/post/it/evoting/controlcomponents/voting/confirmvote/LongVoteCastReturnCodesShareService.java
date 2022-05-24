@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
-import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,7 +49,7 @@ public class LongVoteCastReturnCodesShareService {
 		this.objectMapper = objectMapper;
 	}
 
-	LongVoteCastReturnCodesShare computeLVCCShare(final ConfirmationKey confirmationKey, final String requestId) {
+	LongVoteCastReturnCodesShare computeLVCCShare(final ConfirmationKey confirmationKey) {
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
@@ -63,11 +62,11 @@ public class LongVoteCastReturnCodesShareService {
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, confirmationKey.element()
 				.getGroup());
 		final CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput = createLVCCShareAlgorithm.createLVCCShare(confirmationKey.element(),
-				secretKey,
-				verificationCardId, context);
+				secretKey, verificationCardId, context);
 
-		return new LongVoteCastReturnCodesShare(UUID.randomUUID(), electionEventId, verificationCardSetId, verificationCardId, requestId, nodeId,
-				createLVCCShareAlgorithmOutput.getLongVoteCastReturnCodeShare(), createLVCCShareAlgorithmOutput.getVoterVoteCastReturnCodeGenerationPublicKey(),
+		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
+				createLVCCShareAlgorithmOutput.getLongVoteCastReturnCodeShare(),
+				createLVCCShareAlgorithmOutput.getVoterVoteCastReturnCodeGenerationPublicKey(),
 				createLVCCShareAlgorithmOutput.getExponentiationProof());
 	}
 
@@ -82,7 +81,8 @@ public class LongVoteCastReturnCodesShareService {
 		final byte[] exponentiationProofSerialised;
 		try {
 			longVoteCastReturnCodeShareSerialised = objectMapper.writeValueAsBytes(createLVCCShareAlgorithmOutput.getLongVoteCastReturnCodeShare());
-			voterVoteCastReturnCodeGenerationPublicKeySerialised = objectMapper.writeValueAsBytes(createLVCCShareAlgorithmOutput.getVoterVoteCastReturnCodeGenerationPublicKey());
+			voterVoteCastReturnCodeGenerationPublicKeySerialised = objectMapper.writeValueAsBytes(
+					createLVCCShareAlgorithmOutput.getVoterVoteCastReturnCodeGenerationPublicKey());
 			exponentiationProofSerialised = objectMapper.writeValueAsBytes(createLVCCShareAlgorithmOutput.getExponentiationProof());
 		} catch (JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize long Vote Cast Return Code Share.", e);

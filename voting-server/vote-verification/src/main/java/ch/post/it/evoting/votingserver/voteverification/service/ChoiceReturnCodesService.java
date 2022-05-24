@@ -10,7 +10,6 @@ import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.SortedMap;
-import java.util.stream.Collectors;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -40,11 +39,11 @@ import ch.post.it.evoting.domain.election.model.vote.Vote;
 import ch.post.it.evoting.domain.returncodes.ComputeResults;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
@@ -122,7 +121,7 @@ public class ChoiceReturnCodesService {
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
-		final List<LongReturnCodesSharePayload> longChoiceReturnCodesSharePayloads;
+		final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads;
 
 		final ComputeResults computeResults = voteAndComputeResults.getComputeResults();
 		if (computeResults != null && computeResults.getComputationResults() != null && !computeResults.getComputationResults().isEmpty()) {
@@ -130,7 +129,8 @@ public class ChoiceReturnCodesService {
 
 			// The long Choice Return Codes have been previously computed. This can happen during a re-login event.
 			final String computationResultsString = computeResults.getComputationResults();
-			longChoiceReturnCodesSharePayloads = Arrays.asList(objectMapper.readValue(computationResultsString, LongReturnCodesSharePayload[].class));
+			longChoiceReturnCodesSharePayloads = Arrays.asList(
+					objectMapper.readValue(computationResultsString, LongChoiceReturnCodesSharePayload[].class));
 		} else {
 			LOGGER.info("Long Choice Return Codes not previously computed, requesting control components. [contextIds: {}]", contextIds);
 
@@ -271,41 +271,41 @@ public class ChoiceReturnCodesService {
 	 * Extracts the lCC shares from the contributions.
 	 */
 	@VisibleForTesting
-	List<GroupVector<GqElement, GqGroup>> getLCCShares(final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads) {
+	List<GroupVector<GqElement, GqGroup>> getLCCShares(final List<LongChoiceReturnCodesSharePayload> longReturnCodesSharePayloads) {
 		return longReturnCodesSharePayloads.stream()
-				.map(LongReturnCodesSharePayload::getLongReturnCodesShare)
-				.map(LongChoiceReturnCodesShare.class::cast)
-				.map(LongChoiceReturnCodesShare::getLongChoiceReturnCodeShare)
-				.collect(Collectors.toList());
+				.map(LongChoiceReturnCodesSharePayload::getLongChoiceReturnCodesShare)
+				.map(LongChoiceReturnCodesShare::longChoiceReturnCodeShare)
+				.toList();
 	}
 
 	/**
 	 * Asks the control components to compute the Long Choice Return Codes.
 	 */
-	private List<LongReturnCodesSharePayload> retrieveLongChoiceReturnCodesShares(final ContextIds contextIds,
+	private List<LongChoiceReturnCodesSharePayload> retrieveLongChoiceReturnCodesShares(final ContextIds contextIds,
 			final CombinedPartiallyDecryptedEncryptedPCCPayload combinedPartiallyDecryptedEncryptedPCCPayload) throws ResourceNotFoundException {
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
+		final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads = RetrofitConsumer.processResponse(
 				messageBrokerOrchestratorClient.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId,
 						combinedPartiallyDecryptedEncryptedPCCPayload));
 
 		// Choice Return Codes computation response correctly received.
 		LOGGER.info("Retrieved the long Choice Return Code shares payloads. [contextIds: {}]", contextIds);
-		verifySharesPayloadSignatures(contextIds, longReturnCodesSharePayloads);
+		verifySharesPayloadSignatures(contextIds, longChoiceReturnCodesSharePayloads);
 
-		return longReturnCodesSharePayloads;
+		return longChoiceReturnCodesSharePayloads;
 	}
 
 	/**
-	 * Verifies the signatures of the received {@link LongReturnCodesSharePayload}s.
+	 * Verifies the signatures of the received {@link LongChoiceReturnCodesSharePayload}s.
 	 */
-	private void verifySharesPayloadSignatures(final ContextIds contextIds, final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads) {
-		for (final LongReturnCodesSharePayload payload : longReturnCodesSharePayloads) {
-			final int nodeId = payload.getLongReturnCodesShare().getNodeId();
+	private void verifySharesPayloadSignatures(final ContextIds contextIds,
+			final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads) {
+		for (final LongChoiceReturnCodesSharePayload payload : longChoiceReturnCodesSharePayloads) {
+			final int nodeId = payload.getLongChoiceReturnCodesShare().nodeId();
 			final boolean signatureValid;
 			try {
 				signatureValid = signatureKeystoreService.verifySignature(
@@ -323,7 +323,7 @@ public class ChoiceReturnCodesService {
 								nodeId, contextIds));
 			}
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(LongReturnCodesSharePayload.class,
+				throw new InvalidPayloadSignatureException(LongChoiceReturnCodesSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
 		}
@@ -333,10 +333,10 @@ public class ChoiceReturnCodesService {
 	 * Creates response containing the computed Short Choice Return Codes.
 	 */
 	private ShortChoiceReturnCodeAndComputeResults createResponse(final List<String> shortChoiceReturnCodes,
-			final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads) throws JsonProcessingException {
+			final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads) throws JsonProcessingException {
 
 		final ShortChoiceReturnCodeAndComputeResults shortChoiceReturnCodesComputeResults = new ShortChoiceReturnCodeAndComputeResults();
-		shortChoiceReturnCodesComputeResults.setComputationResults(objectMapper.writeValueAsString(longReturnCodesSharePayloads));
+		shortChoiceReturnCodesComputeResults.setComputationResults(objectMapper.writeValueAsString(longChoiceReturnCodesSharePayloads));
 
 		final String serializedShortChoiceReturnCodes = StringUtils.join(shortChoiceReturnCodes, ';');
 		shortChoiceReturnCodesComputeResults.setShortChoiceReturnCodes(serializedShortChoiceReturnCodes);

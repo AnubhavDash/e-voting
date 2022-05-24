@@ -39,10 +39,10 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
 
 /**
  * Consumes the messages asking for the Long Vote Cast Return Codes Share.
@@ -149,18 +149,18 @@ public class LVCCShareProcessor {
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final GqGroup gqGroup = confirmationKey.element().getGroup();
+		final String requestId = confirmationKeyPayload.getRequestId();
 
 		// Compute the LVCC shares.
-		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = longVoteCastReturnCodesShareService.computeLVCCShare(confirmationKey,
-				confirmationKeyPayload.getRequestId());
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = longVoteCastReturnCodesShareService.computeLVCCShare(confirmationKey);
 		LOGGER.info("Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 
-		final LongReturnCodesSharePayload payload = new LongReturnCodesSharePayload(gqGroup, longVoteCastReturnCodesShare);
+		final LongVoteCastReturnCodesSharePayload payload = new LongVoteCastReturnCodesSharePayload(gqGroup, longVoteCastReturnCodesShare, requestId);
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload,
-					ChannelSecurityContextData.lvccShare(nodeId, electionEventId, longVoteCastReturnCodesShare.getVerificationCardSetId(),
-							longVoteCastReturnCodesShare.getVerificationCardId()));
+					ChannelSecurityContextData.lvccShare(nodeId, electionEventId, longVoteCastReturnCodesShare.verificationCardSetId(),
+							longVoteCastReturnCodesShare.verificationCardId()));
 			payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
 			LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);

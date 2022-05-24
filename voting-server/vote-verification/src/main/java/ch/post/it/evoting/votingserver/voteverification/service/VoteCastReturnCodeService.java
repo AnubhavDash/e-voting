@@ -13,7 +13,6 @@ import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.List;
 import java.util.SortedMap;
-import java.util.stream.Collectors;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -34,10 +33,10 @@ import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.confirmation.TraceableConfirmationMessage;
 import ch.post.it.evoting.domain.returncodes.ShortVoteCastReturnCodeAndComputeResults;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
@@ -117,8 +116,8 @@ public class VoteCastReturnCodeService {
 
 		// Retrieve short codes by combining CCR shares and looking up the CMTable.
 		final List<GqElement> lVCCShares = longVoteCastReturnCodesShares.stream()
-				.map(LongVoteCastReturnCodesShare::getLongVoteCastReturnCodeShare)
-				.collect(Collectors.toList());
+				.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
+				.toList();
 
 		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(confirmationKeyPayload.getEncryptionGroup(), electionEventId);
 
@@ -175,7 +174,7 @@ public class VoteCastReturnCodeService {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final List<LongReturnCodesSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
+		final List<LongVoteCastReturnCodesSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
 				messageBrokerOrchestratorClient.getLongVoteCastReturnCodeContributions(electionEventId, verificationCardSetId, verificationCardId,
 						confirmationKeyPayload));
 
@@ -185,15 +184,15 @@ public class VoteCastReturnCodeService {
 		verifyPayloadSignatures(contextIds, longReturnCodesSharePayloads);
 
 		return longReturnCodesSharePayloads.stream()
-				.map(LongReturnCodesSharePayload::getLongReturnCodesShare)
-				.map(LongVoteCastReturnCodesShare.class::cast)
-				.collect(Collectors.toList());
+				.map(LongVoteCastReturnCodesSharePayload::getLongVoteCastReturnCodesShare)
+				.toList();
 
 	}
 
-	private void verifyPayloadSignatures(final ContextIds contextIds, final List<LongReturnCodesSharePayload> choiceCodesVerificationResults) {
-		for (final LongReturnCodesSharePayload payload : choiceCodesVerificationResults) {
-			final int nodeId = payload.getLongReturnCodesShare().getNodeId();
+	private void verifyPayloadSignatures(final ContextIds contextIds,
+			final List<LongVoteCastReturnCodesSharePayload> longVoteCastReturnCodesSharePayloads) {
+		for (final LongVoteCastReturnCodesSharePayload payload : longVoteCastReturnCodesSharePayloads) {
+			final int nodeId = payload.getLongVoteCastReturnCodesShare().nodeId();
 			final boolean signatureValid;
 			try {
 				signatureValid = signatureKeystoreService.verifySignature(
@@ -207,11 +206,11 @@ public class VoteCastReturnCodeService {
 						payload.getSignature().getSignatureContents());
 			} catch (SignatureException e) {
 				throw new IllegalStateException(
-						String.format("Could not verify the signature of the long return codes share payload. [nodeId: %s, contextIds: %s]",
+						String.format("Could not verify the signature of the long vote cast return codes share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
 			}
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(LongReturnCodesSharePayload.class,
+				throw new InvalidPayloadSignatureException(LongVoteCastReturnCodesSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
 		}
