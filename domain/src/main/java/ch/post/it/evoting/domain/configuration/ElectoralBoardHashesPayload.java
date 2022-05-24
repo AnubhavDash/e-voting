@@ -4,77 +4,70 @@
 package ch.post.it.evoting.domain.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Base64;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
-@JsonDeserialize(using = ElectoralBoardKeyPairPayloadDeserializer.class)
-@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "electoralBoardKeyPair", "signature" })
-public class ElectoralBoardKeyPairPayload implements SignedPayload {
-
-	@JsonProperty
-	private final GqGroup encryptionGroup;
+@JsonPropertyOrder({ "electionEventId", "electoralBoardHashes", "signature" })
+public class ElectoralBoardHashesPayload implements SignedPayload {
 
 	@JsonProperty
 	private final String electionEventId;
 
 	@JsonProperty
-	private final ElGamalMultiRecipientKeyPair electoralBoardKeyPair;
+	private final List<String> electoralBoardHashes;
 
 	@JsonProperty
 	private CryptoPrimitivesPayloadSignature signature;
 
 	@JsonCreator
-	public ElectoralBoardKeyPairPayload(
-			@JsonProperty("encryptionGroup")
-			final GqGroup encryptionGroup,
-
+	public ElectoralBoardHashesPayload(
 			@JsonProperty("electionEventId")
 			final String electionEventId,
 
-			@JsonProperty("electoralBoardKeyPair")
-			final ElGamalMultiRecipientKeyPair electoralBoardKeyPair,
+			@JsonProperty("electoralBoardHashes")
+			final List<String> electoralBoardHashes,
 
 			@JsonProperty("signature")
 			final CryptoPrimitivesPayloadSignature signature
 	) {
-
-		this.encryptionGroup = checkNotNull(encryptionGroup);
+		final ImmutableList<String> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardHashes));
+		immutableHashes.forEach(Preconditions::checkNotNull);
+		checkArgument(immutableHashes.size() >= 2);
 		this.electionEventId = validateUUID(electionEventId);
-		this.electoralBoardKeyPair = checkNotNull(electoralBoardKeyPair);
+		this.electoralBoardHashes = immutableHashes;
 		this.signature = checkNotNull(signature);
 	}
 
-	public ElectoralBoardKeyPairPayload(final GqGroup encryptionGroup, final String electionEventId,
-			final ElGamalMultiRecipientKeyPair electoralBoardKeyPair) {
-		this.encryptionGroup = checkNotNull(encryptionGroup);
+	public ElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> electoralBoardHashes) {
+		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardHashes));
+		immutableHashes.forEach(Preconditions::checkNotNull);
+		checkArgument(immutableHashes.size() >= 2);
 		this.electionEventId = validateUUID(electionEventId);
-		this.electoralBoardKeyPair = checkNotNull(electoralBoardKeyPair);
-	}
-
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
+		this.electoralBoardHashes = immutableHashes.stream().map(hash -> Base64.getEncoder().encodeToString(hash)).toList();
 	}
 
 	public String getElectionEventId() {
 		return electionEventId;
 	}
 
-	public ElGamalMultiRecipientKeyPair getElectoralBoardKeyPair() {
-		return electoralBoardKeyPair;
+	public ImmutableList<byte[]> getElectoralBoardHashes() {
+		return ImmutableList.copyOf(electoralBoardHashes.stream().map(hash -> Base64.getDecoder().decode(hash)).toList());
 	}
 
 	public CryptoPrimitivesPayloadSignature getSignature() {
@@ -87,7 +80,8 @@ public class ElectoralBoardKeyPairPayload implements SignedPayload {
 
 	@Override
 	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(encryptionGroup, HashableString.from(electionEventId), electoralBoardKeyPair);
+		return ImmutableList.of(HashableString.from(electionEventId),
+				HashableList.from(electoralBoardHashes.stream().map(HashableString::from).toList()));
 	}
 
 	@Override
@@ -98,15 +92,14 @@ public class ElectoralBoardKeyPairPayload implements SignedPayload {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		final ElectoralBoardKeyPairPayload that = (ElectoralBoardKeyPairPayload) o;
-		return encryptionGroup.equals(that.encryptionGroup) &&
-				electionEventId.equals(that.electionEventId) &&
-				electoralBoardKeyPair.equals(that.electoralBoardKeyPair) &&
+		final ElectoralBoardHashesPayload that = (ElectoralBoardHashesPayload) o;
+		return electionEventId.equals(that.electionEventId) &&
+				electoralBoardHashes.equals(that.electoralBoardHashes) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, electoralBoardKeyPair, signature);
+		return Objects.hash(electionEventId, electoralBoardHashes, signature);
 	}
 }

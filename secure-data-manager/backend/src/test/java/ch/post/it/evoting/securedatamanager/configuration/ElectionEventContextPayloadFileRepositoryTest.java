@@ -18,6 +18,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -67,7 +68,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final Path path = Paths.get(
-				ElectionEventContextPayloadFileRepositoryTest.class.getClassLoader().getResource("ElectionEventContextPayloadFileRepositoryTest/")
+				Objects.requireNonNull(ElectionEventContextPayloadFileRepositoryTest.class.getClassLoader()
+								.getResource("ElectionEventContextPayloadFileRepositoryTest/"))
 						.toURI());
 		pathResolver = new PathResolver(path.toString());
 		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);

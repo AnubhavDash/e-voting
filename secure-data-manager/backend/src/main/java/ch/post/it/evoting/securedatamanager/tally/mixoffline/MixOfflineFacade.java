@@ -15,7 +15,6 @@ import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -186,7 +185,6 @@ public class MixOfflineFacade {
 	 * @param electionEventId identifier of the election event.
 	 * @param ballotBoxId     identifier of the ballot box to mix and decrypt.
 	 * @return the result of the mixing and decryption as a MixnetPayload object.
-	 * @throws IllegalStateException if the electoral board key pair does not exist for the given election.
 	 */
 	private MixnetFinalPayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId) {
 
@@ -198,8 +196,7 @@ public class MixOfflineFacade {
 		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastPayload.getRemainingElectionPublicKey();
 
 		// Hard-coded passwords for now
-		final ImmutableList<char[]> passwords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
-				.collect(ImmutableList.toImmutableList());
+		final ImmutableList<char[]> passwords = ImmutableList.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
 
 		final Instant start = Instant.now();
 

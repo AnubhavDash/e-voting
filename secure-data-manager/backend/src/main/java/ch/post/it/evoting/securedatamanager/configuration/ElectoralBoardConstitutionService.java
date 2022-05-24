@@ -4,14 +4,17 @@
 package ch.post.it.evoting.securedatamanager.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -48,11 +51,21 @@ public class ElectoralBoardConstitutionService {
 	/**
 	 * Constitutes the electoral board.
 	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param electionEventId                the election event id. Must be non-null and a valid UUID.
+	 * @param electoralBoardMembersPasswords the passwords of the electoral board members. Must be non-null and a valid EBPassword.
+	 * @param electoralBoardMembersHashes    the hashes of the electoral board members' passwords. Must be non-null.
 	 * @throws FailedValidationException if the election event id is invalid.
+	 * @throws NullPointerException      if any of the inputs is null.
+	 * @throws IllegalStateException     if any hash is empty.
 	 */
-	public void constitute(final String electionEventId) {
+	public void constitute(final String electionEventId, final List<char[]> electoralBoardMembersPasswords,
+			final List<byte[]> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
+		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords));
+		immutablePasswords.forEach(Preconditions::checkNotNull);
+		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes));
+		immutableHashes.forEach(Preconditions::checkNotNull);
+		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
 
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysService.load(electionEventId);
 
@@ -71,19 +84,17 @@ public class ElectoralBoardConstitutionService {
 				.map(ControlComponentPublicKeys::schnorrProofs)
 				.collect(GroupVector.toGroupVector());
 
-		// Hard-coded passwords for now
-		final ImmutableList<char[]> passwords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
-				.collect(ImmutableList.toImmutableList());
 		final SetupTallyEBOutput setupTallyEBOutput =
 				setupTallyEBService.setupTallyEB(
-						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords),
-						electionEventId);
+						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+								immutablePasswords), electionEventId);
+		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();
 
 		electoralBoardPersistenceService.persist(electionEventId, controlComponentPublicKeys, choiceReturnCodesEncryptionPublicKey, electionPublicKey,
-				electoralBoardPublicKey);
+				electoralBoardPublicKey, immutableHashes);
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
 	}

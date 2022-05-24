@@ -9,6 +9,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.nio.CharBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -19,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -53,7 +56,7 @@ public class SetupTallyEBService {
 	 *
 	 * @param input           the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
 	 * @param electionEventId ee, the identifier of the election event. Must be non-null and a valid UUID.
-	 * @return the election public key and the electoral board key pair encapsulated in a {@link SetupTallyEBOutput}.
+	 * @return the election public key and the electoral board public key encapsulated in a {@link SetupTallyEBOutput}.
 	 * @throws NullPointerException     if the input parameter or the {@code electionEventId} is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
@@ -78,7 +81,7 @@ public class SetupTallyEBService {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_EL_pk = input.getSchnorrProofs();
 		final int delta = input.getMaxWriteInsInAllVerificationCardSets() + 1;
 		final HashableList PW = input.getElectoralBoardMembersPasswords().stream()
-				.map(PW_i -> HashableString.from(Arrays.toString(PW_i)))
+				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
 				.collect(HashableList.toHashableList());
 		final int k = PW.toHashableForm().size();
 		final int mu = EL_pk_1.getKeyElements().size();
@@ -118,9 +121,13 @@ public class SetupTallyEBService {
 		}
 
 		final ElGamalMultiRecipientPublicKey EB_pk = new ElGamalMultiRecipientPublicKey(publicKeyElements);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_1_prime, EL_pk_2_prime, EL_pk_3_prime,
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_1_prime, EL_pk_2_prime,
+				EL_pk_3_prime,
 				EL_pk_4_prime, EB_pk);
 		final ElGamalMultiRecipientPublicKey EL_pk = elGamalService.combinePublicKeys(EL_pk_prime_vector_EB_pk);
+
+		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
+		input.getElectoralBoardMembersPasswords().forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		// Output.
 		return new SetupTallyEBOutput(EL_pk, EB_pk);

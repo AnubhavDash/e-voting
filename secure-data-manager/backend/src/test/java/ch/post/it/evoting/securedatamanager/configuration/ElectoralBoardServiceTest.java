@@ -12,10 +12,10 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 
 import javax.json.JsonObject;
 
@@ -55,26 +55,25 @@ class ElectoralBoardServiceTest {
 			"        \"Peter\"" +
 			"    ]" +
 			"}";
-
-	private static JsonObject electoralAuthorityRepositoryReadyJson;
-	private static JsonObject electoralAuthorityRepositoryLockedJson;
-
 	private static final ElectoralAuthorityRepository electoralAuthorityRepositoryMock = mock(ElectoralAuthorityRepository.class);
 	private static final ConfigurationEntityStatusService statusService = mock(ConfigurationEntityStatusService.class);
 	private static final PathResolver pathResolver = mock(PathResolver.class);
 	private static final ConfigObjectMapper configObjectMapper = new ConfigObjectMapper();
 	private static final ElectoralBoardConstitutionService constituteService = mock(ElectoralBoardConstitutionService.class);
-
+	private static JsonObject electoralAuthorityRepositoryReadyJson;
+	private static JsonObject electoralAuthorityRepositoryLockedJson;
 	private static ElectoralBoardService electoralBoardService;
 
 	@BeforeAll
 	static void setUp() throws IOException, URISyntaxException {
 
-		final Path pathReady = Paths.get(ElectoralBoardServiceTest.class.getClassLoader().getResource(ELECTORAL_AUTHORITY_READY_JSON).toURI());
-		electoralAuthorityRepositoryReadyJson = JsonUtils.getJsonObject(new String(Files.readAllBytes(pathReady), StandardCharsets.UTF_8));
+		final Path pathReady = Paths.get(
+				Objects.requireNonNull(ElectoralBoardServiceTest.class.getClassLoader().getResource(ELECTORAL_AUTHORITY_READY_JSON)).toURI());
+		electoralAuthorityRepositoryReadyJson = JsonUtils.getJsonObject(Files.readString(pathReady));
 
-		final Path pathLocked = Paths.get(ElectoralBoardServiceTest.class.getClassLoader().getResource(ELECTORAL_AUTHORITY_LOCKED_JSON).toURI());
-		electoralAuthorityRepositoryLockedJson = JsonUtils.getJsonObject(new String(Files.readAllBytes(pathLocked), StandardCharsets.UTF_8));
+		final Path pathLocked = Paths.get(
+				Objects.requireNonNull(ElectoralBoardServiceTest.class.getClassLoader().getResource(ELECTORAL_AUTHORITY_LOCKED_JSON)).toURI());
+		electoralAuthorityRepositoryLockedJson = JsonUtils.getJsonObject(Files.readString(pathLocked));
 
 		electoralBoardService = new ElectoralBoardService(electoralAuthorityRepositoryMock, statusService, pathResolver, configObjectMapper,
 				constituteService);

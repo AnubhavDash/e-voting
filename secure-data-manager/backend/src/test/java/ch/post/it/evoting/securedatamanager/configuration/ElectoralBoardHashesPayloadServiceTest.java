@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -18,12 +19,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.SignatureException;
-import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,26 +35,22 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
+import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.SerializationUtils;
-import ch.post.it.evoting.domain.configuration.ElectoralBoardKeyPairPayload;
+import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
-@DisplayName("An ElectoralBoardKeyPairPayloadService")
-class ElectoralBoardKeyPairPayloadServiceTest {
+@DisplayName("An ElectoralBoardHashesPayloadService")
+class ElectoralBoardHashesPayloadServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
 	private static final String MISSING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
@@ -69,33 +64,43 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
-	private static ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadService;
-	private static ElectoralBoardKeyPairPayload electoralBoardKeyPairPayload;
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
+	private static ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
+	private static ElectoralBoardHashesPayload electoralBoardHashesPayload;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException, SignatureException {
-
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-
+	static void setUpAll(
+			@TempDir
+			final Path tempDir) throws SignatureException, IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
-		final Path path = Paths.get(
-				Objects.requireNonNull(ElectoralBoardKeyPairPayloadServiceTest.class.getResource("/ElectoralBoardKeyPairPayloadServiceTest/"))
-						.toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString());
 
-		final ElectoralBoardKeyPairPayloadFileRepository electoralBoardKeyPairPayloadFileRepository =
-				new ElectoralBoardKeyPairPayloadFileRepository(objectMapper, pathResolver);
+		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
 
-		assert (electoralBoardKeyPairPayloadFileRepository.findById(ELECTION_EVENT_ID).isPresent());
-		electoralBoardKeyPairPayload = electoralBoardKeyPairPayloadFileRepository.findById(ELECTION_EVENT_ID).get();
-		final byte[] savedPayloadSignature = electoralBoardKeyPairPayload.getSignature().getSignatureContents();
+		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+
+		final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepository =
+				new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
+
+		electoralBoardHashesPayload = validElectoralBoardHashesPayload();
+		electoralBoardHashesPayloadFileRepository.save(electoralBoardHashesPayload);
+
+		final byte[] savedPayloadSignature = electoralBoardHashesPayload.getSignature().getSignatureContents();
 		when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenReturn(savedPayloadSignature);
 
-		electoralBoardKeyPairPayloadService = new ElectoralBoardKeyPairPayloadService(electoralBoardKeyPairPayloadFileRepository,
+		electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(electoralBoardHashesPayloadFileRepository,
 				signatureKeystoreServiceSdmConfigMock, signatureKeystoreServiceSdmTallyMock);
+	}
+
+	private static ElectoralBoardHashesPayload validElectoralBoardHashesPayload() {
+		final ImmutableList<byte[]> electoralBoardHashes = ImmutableList.of("Password_EB1_2".getBytes(StandardCharsets.UTF_8),
+				"Password_EB2_2".getBytes(StandardCharsets.UTF_8));
+		final ElectoralBoardHashesPayload electoralBoardHashesPayload =
+				new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
+
+		final byte[] signature = new byte[] { 1, 2 };
+		final CryptoPrimitivesPayloadSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesPayloadSignature(signature, null);
+		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
+
+		return electoralBoardHashesPayload;
 	}
 
 	@Nested
@@ -103,9 +108,9 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class SaveTest {
 
-		private ElGamalMultiRecipientKeyPair electoralBoarKeyPair;
+		private ImmutableList<byte[]> electoralBoardHashes;
 
-		private ElectoralBoardKeyPairPayloadService electoralBoardKeyPairPayloadServiceTemp;
+		private ElectoralBoardHashesPayloadService electoralBoardHashesPayloadServiceTemp;
 
 		@BeforeAll
 		void setUpAll(
@@ -115,31 +120,29 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
 
 			pathResolver = new PathResolver(tempDir.toString());
-			final ElectoralBoardKeyPairPayloadFileRepository electoralBoardKeyPairPayloadFileRepositoryTemp = new ElectoralBoardKeyPairPayloadFileRepository(
+			final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(
 					objectMapper, pathResolver);
 
-			electoralBoardKeyPairPayloadServiceTemp = new ElectoralBoardKeyPairPayloadService(electoralBoardKeyPairPayloadFileRepositoryTemp,
+			electoralBoardHashesPayloadServiceTemp = new ElectoralBoardHashesPayloadService(electoralBoardHashesPayloadFileRepositoryTemp,
 					signatureKeystoreServiceSdmConfigMock, signatureKeystoreServiceSdmTallyMock);
 		}
 
 		@BeforeEach
 		void setUp() {
-			final ElGamalMultiRecipientPrivateKey electoralBoardPrivateKey = SerializationUtils.getPrivateKey();
-			final GqElement generator = SerializationUtils.getGqGroup().getGenerator();
-			electoralBoarKeyPair = ElGamalMultiRecipientKeyPair.from(electoralBoardPrivateKey, generator);
+			electoralBoardHashes = ImmutableList.of(new byte[] { 9 }, new byte[] { 2 });
 		}
 
 		@Test
 		@DisplayName("a valid payload does not throw")
 		void saveValidPayload() throws SignatureException {
-			assertDoesNotThrow(() -> electoralBoardKeyPairPayloadServiceTemp.save(ELECTION_EVENT_ID, electoralBoarKeyPair));
+			assertDoesNotThrow(() -> electoralBoardHashesPayloadServiceTemp.save(ELECTION_EVENT_ID, electoralBoardHashes));
 
-			// only the SDM Config should save the electoral board key pair
+			// only the SDM Config should save the electoral board hashes
 			verify(signatureKeystoreServiceSdmConfigMock, atLeast(1)).generateSignature(any(), any());
 			verify(signatureKeystoreServiceSdmTallyMock, times(0)).generateSignature(any(), any());
 
 			assertTrue(Files.exists(
-					pathResolver.resolveOfflinePath(ELECTION_EVENT_ID).resolve(ElectoralBoardKeyPairPayloadFileRepository.PAYLOAD_FILE_NAME)));
+					pathResolver.resolveOfflinePath(ELECTION_EVENT_ID).resolve(ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME)));
 		}
 
 		@Test
@@ -147,27 +150,26 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 		void saveInvalidSignature() throws SignatureException {
 			when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenThrow(SignatureException.class);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> electoralBoardKeyPairPayloadServiceTemp.save(INVALID_SIGNATURE_ELECTION_EVENT_ID, electoralBoarKeyPair));
+					() -> electoralBoardHashesPayloadServiceTemp.save(INVALID_SIGNATURE_ELECTION_EVENT_ID, electoralBoardHashes));
 
-			// only the SDM Config should save the electoral board key pair
+			// only the SDM Config should save the electoral board hashes
 			verify(signatureKeystoreServiceSdmConfigMock, atLeast(1)).generateSignature(any(), any());
 			verify(signatureKeystoreServiceSdmTallyMock, times(0)).generateSignature(any(), any());
 
-
-			final String errorMessage = String.format("Could not sign electoral board key pair payload. [electionEventId: %s]",
+			final String errorMessage = String.format("Could not sign electoral board hashes payload. [electionEventId: %s]",
 					INVALID_SIGNATURE_ELECTION_EVENT_ID);
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 
 			assertTrue(Files.notExists(pathResolver.resolveOfflinePath(INVALID_SIGNATURE_ELECTION_EVENT_ID)
-					.resolve(ElectoralBoardKeyPairPayloadFileRepository.PAYLOAD_FILE_NAME)));
+					.resolve(ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME)));
 		}
 
 		@Test
-		@DisplayName("a invalid election event id or electoral board key pair throws")
+		@DisplayName("a invalid election event id or electoral board hashes throws")
 		void saveNullPayload() {
-			assertThrows(NullPointerException.class, () -> electoralBoardKeyPairPayloadServiceTemp.save(null, electoralBoarKeyPair));
-			assertThrows(NullPointerException.class, () -> electoralBoardKeyPairPayloadServiceTemp.save(ELECTION_EVENT_ID, null));
-			assertThrows(FailedValidationException.class, () -> electoralBoardKeyPairPayloadServiceTemp.save(INVALID_ID, electoralBoarKeyPair));
+			assertThrows(NullPointerException.class, () -> electoralBoardHashesPayloadServiceTemp.save(null, electoralBoardHashes));
+			assertThrows(NullPointerException.class, () -> electoralBoardHashesPayloadServiceTemp.save(ELECTION_EVENT_ID, null));
+			assertThrows(FailedValidationException.class, () -> electoralBoardHashesPayloadServiceTemp.save(INVALID_ID, electoralBoardHashes));
 		}
 	}
 
@@ -179,19 +181,19 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 		@Test
 		@DisplayName("for valid election event returns true")
 		void existValidElectionEvent() {
-			assertTrue(electoralBoardKeyPairPayloadService.exist(ELECTION_EVENT_ID));
+			assertTrue(electoralBoardHashesPayloadService.exist(ELECTION_EVENT_ID));
 		}
 
 		@Test
 		@DisplayName("for invalid election event id throws FailedValidationException")
 		void existInvalidElectionEvent() {
-			assertThrows(FailedValidationException.class, () -> electoralBoardKeyPairPayloadService.exist(INVALID_ID));
+			assertThrows(FailedValidationException.class, () -> electoralBoardHashesPayloadService.exist(INVALID_ID));
 		}
 
 		@Test
 		@DisplayName("for non existing election event returns false")
 		void existNonExistingElectionEvent() {
-			assertFalse(electoralBoardKeyPairPayloadService.exist(MISSING_ELECTION_EVENT_ID));
+			assertFalse(electoralBoardHashesPayloadService.exist(MISSING_ELECTION_EVENT_ID));
 		}
 
 	}
@@ -202,17 +204,18 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 	class LoadTest {
 
 		@Test
-		@DisplayName("existing election event with valid signature returns expected electoral board key pair")
+		@DisplayName("existing election event with valid signature returns expected electoral board hashes")
 		void loadExistingElectionEventValidSignature() throws SignatureException {
 			when(signatureKeystoreServiceSdmTallyMock.verifySignature(any(), any(), any(), any())).thenReturn(true);
-			final ElGamalMultiRecipientKeyPair electoralBoardKeyPair = electoralBoardKeyPairPayloadService.load(ELECTION_EVENT_ID);
+			final ImmutableList<byte[]> electoralBoardHashes = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
 
-			// only the SDM Tally should load the electoral board key pair
+			// only the SDM Tally should load the electoral board hashes
 			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
 			verify(signatureKeystoreServiceSdmConfigMock, times(0)).verifySignature(any(), any(), any(), any());
 
-			assertNotNull(electoralBoardKeyPair);
-			assertEquals(electoralBoardKeyPairPayload.getElectoralBoardKeyPair(), electoralBoardKeyPair);
+			assertNotNull(electoralBoardHashes);
+			assertArrayEquals(electoralBoardHashesPayload.getElectoralBoardHashes().get(0), electoralBoardHashes.get(0));
+			assertArrayEquals(electoralBoardHashesPayload.getElectoralBoardHashes().get(1), electoralBoardHashes.get(1));
 		}
 
 		@Test
@@ -220,31 +223,31 @@ class ElectoralBoardKeyPairPayloadServiceTest {
 		void loadInvalidSignatureThrows() throws SignatureException {
 			when(signatureKeystoreServiceSdmTallyMock.verifySignature(any(), any(), any(), any())).thenReturn(false);
 			final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
-					() -> electoralBoardKeyPairPayloadService.load(ELECTION_EVENT_ID));
+					() -> electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID));
 
-			// only the SDM Tally should load the electoral board key pair
+			// only the SDM Tally should load the electoral board hashes
 			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
 			verify(signatureKeystoreServiceSdmConfigMock, times(0)).verifySignature(any(), any(), any(), any());
 
 			final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s]",
-					ElectoralBoardKeyPairPayload.class.getSimpleName(), ELECTION_EVENT_ID);
+					ElectoralBoardHashesPayload.class.getSimpleName(), ELECTION_EVENT_ID);
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test
 		@DisplayName("invalid election event id throws FailedValidationException")
 		void loadInvalidElectionEventId() {
-			assertThrows(NullPointerException.class, () -> electoralBoardKeyPairPayloadService.load(null));
-			assertThrows(FailedValidationException.class, () -> electoralBoardKeyPairPayloadService.load(INVALID_ID));
+			assertThrows(NullPointerException.class, () -> electoralBoardHashesPayloadService.load(null));
+			assertThrows(FailedValidationException.class, () -> electoralBoardHashesPayloadService.load(INVALID_ID));
 		}
 
 		@Test
 		@DisplayName("existing election event with missing payload throws IllegalStateException")
 		void loadMissingPayload() {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> electoralBoardKeyPairPayloadService.load(MISSING_ELECTION_EVENT_ID));
+					() -> electoralBoardHashesPayloadService.load(MISSING_ELECTION_EVENT_ID));
 
-			final String errorMessage = String.format("Requested electoral board key pair payload is not present. [electionEventId: %s]",
+			final String errorMessage = String.format("Requested electoral board hashes payload is not present. [electionEventId: %s]",
 					MISSING_ELECTION_EVENT_ID);
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}

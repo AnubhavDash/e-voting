@@ -18,6 +18,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -67,7 +68,8 @@ class ElectionEventContextPayloadServiceTest {
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
 		objectMapper = DomainObjectMapper.getNewInstance();
-		final Path path = Paths.get(ElectionEventContextPayloadServiceTest.class.getResource("/ElectionEventContextServiceTest/").toURI());
+		final Path path = Paths.get(
+				Objects.requireNonNull(ElectionEventContextPayloadServiceTest.class.getResource("/ElectionEventContextServiceTest/")).toURI());
 		final PathResolver pathResolver = new PathResolver(path.toString());
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(

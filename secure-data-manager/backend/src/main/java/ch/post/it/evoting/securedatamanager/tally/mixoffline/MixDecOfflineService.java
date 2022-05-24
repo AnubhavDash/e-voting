@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.nio.CharBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -26,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -72,21 +75,21 @@ public class MixDecOfflineService {
 	 */
 	@SuppressWarnings("java:S117")
 	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
-			final ImmutableList<char[]> electoralBoardMembersPasswords) {
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes, final List<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(partiallyDecryptedVotes);
-		checkNotNull(electoralBoardMembersPasswords);
-		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
-		checkArgument(electoralBoardMembersPasswords.stream()
+		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords));
+		immutablePasswords.forEach(Preconditions::checkNotNull);
+		checkArgument(immutablePasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
+		checkArgument(immutablePasswords.stream()
 						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c))),
 				"Each password must contain at least one upper case letter.");
-		checkArgument(electoralBoardMembersPasswords.stream()
+		checkArgument(immutablePasswords.stream()
 						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c))),
 				"Each password must contain at least one lower case letter.");
-		checkArgument(electoralBoardMembersPasswords.stream()
+		checkArgument(immutablePasswords.stream()
 						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> String.valueOf((char) c).matches("[^A-Za-z0-9]"))),
 				"Each password must contain at least one special character.");
-		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
+		checkArgument(immutablePasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
 				"Each password must contain at least one digit.");
 
 		// Context
@@ -100,8 +103,8 @@ public class MixDecOfflineService {
 
 		// Input
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = partiallyDecryptedVotes;
-		final HashableList PW = electoralBoardMembersPasswords.stream()
-				.map(PW_i -> HashableString.from(Arrays.toString(PW_i)))
+		final HashableList PW = immutablePasswords.stream()
+				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
 				.collect(HashableList.toHashableList());
 
 		// Requires
@@ -137,6 +140,9 @@ public class MixDecOfflineService {
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = c_dec_5.stream()
 				.map(c_dec_5_i -> new ElGamalMultiRecipientMessage(c_dec_5_i.getPhi()))
 				.collect(GroupVector.toGroupVector());
+
+		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
+		immutablePasswords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);
 	}

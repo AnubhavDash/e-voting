@@ -7,7 +7,9 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.CharBuffer;
+import java.util.List;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
@@ -60,29 +62,29 @@ public class SetupTallyEBInput {
 	 *                                  </ul>
 	 */
 	public SetupTallyEBInput(final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
-			final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs,
-			final int maxWriteInsInAllVerificationCardSets,
-			final ImmutableList<char[]> electoralBoardMembersPasswords) {
+			final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs, final int maxWriteInsInAllVerificationCardSets,
+			final List<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(schnorrProofs);
-		checkNotNull(electoralBoardMembersPasswords);
+		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords));
+		immutablePasswords.forEach(Preconditions::checkNotNull);
 		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
 		checkArgument(schnorrProofs.size() == 4, "There must be exactly 4 Schnorr proofs.");
 		checkArgument(ccmElectionPublicKeys.getElementSize() == MU, "The CCM election public keys must all be of size mu.");
 		checkArgument(maxWriteInsInAllVerificationCardSets >= 0,
 				"The maximum number of write-ins in all verification card sets must be a non-negative number.");
-		checkArgument(electoralBoardMembersPasswords.size() >= 2, "There must be at least 2 electoral board members.");
-		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
-		checkArgument(electoralBoardMembersPasswords.stream()
+		checkArgument(immutablePasswords.size() >= 2, "There must be at least 2 electoral board members.");
+		checkArgument(immutablePasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
+		checkArgument(immutablePasswords.stream()
 						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c))),
 				"Each password must contain at least one upper case letter.");
-		checkArgument(electoralBoardMembersPasswords.stream()
+		checkArgument(immutablePasswords.stream()
 						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c))),
 				"Each password must contain at least one lower case letter.");
-		checkArgument(electoralBoardMembersPasswords.stream()
+		checkArgument(immutablePasswords.stream()
 						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> String.valueOf((char) c).matches("[^A-Za-z0-9]"))),
 				"Each password must contain at least one special character.");
-		checkArgument(electoralBoardMembersPasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
+		checkArgument(immutablePasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
 				"Each password must contain at least one digit.");
 
 		this.ccmElectionPublicKey1 = ccmElectionPublicKeys.get(0);
@@ -91,7 +93,7 @@ public class SetupTallyEBInput {
 		this.ccmElectionPublicKey4 = ccmElectionPublicKeys.get(3);
 		this.schnorrProofs = schnorrProofs;
 		this.maxWriteInsInAllVerificationCardSets = maxWriteInsInAllVerificationCardSets;
-		this.electoralBoardMembersPasswords = electoralBoardMembersPasswords;
+		this.electoralBoardMembersPasswords = immutablePasswords;
 	}
 
 	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey1() {
