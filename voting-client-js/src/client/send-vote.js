@@ -7,6 +7,8 @@
 
 const createVote = require('../protocol/create-vote');
 const {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaintextEqualityProof} = require("../model/primitives-serializer");
+const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
+const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 
 module.exports = (function () {
 	'use strict';
@@ -30,6 +32,7 @@ module.exports = (function () {
 
 	const createVoteRequest = function (
 		encodedVotingOptionsInt,
+		encodedWriteIns,
 		correctness
 	) {
 
@@ -40,9 +43,16 @@ module.exports = (function () {
 			return parseInt(o, 10);
 		});
 
+		const writeInsList = encodedWriteIns.map(function (o) {
+			return GqElement.fromValue(parseInt(o, 10), primitivesParams.electionPublicKey.group());
+		});
+
+		const writeIns = GroupVector.from(writeInsList);
+
 		const createVoteOutput = createVote(
 			session('verificationCardId'),
 			votersSelections,
+			writeIns,
 			primitivesParams.electionPublicKey,
 			primitivesParams.choiceReturnCodesEncryptionPublicKey,
 			primitivesParams.verificationCardSecretKey,
@@ -103,12 +113,14 @@ module.exports = (function () {
 
 	const sendVote = function (
 		options,
+		writeIns,
 		correctness
 	) {
 		const deferred = Q.defer();
 
 		const voteRequestData = createVoteRequest(
 			options,
+			writeIns,
 			correctness
 		);
 

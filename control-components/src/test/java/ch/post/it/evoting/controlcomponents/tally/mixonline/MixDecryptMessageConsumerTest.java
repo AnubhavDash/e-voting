@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -40,12 +41,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
+import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
 import ch.post.it.evoting.controlcomponents.keymanagement.KeyServicesMock;
 import ch.post.it.evoting.controlcomponents.keymanagement.KeysManager;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -55,26 +62,38 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 
 @Import(MixDecryptMessageConsumerTest.TestConfig.class)
 class MixDecryptMessageConsumerTest extends WithTestKeyStore {
 
-	private static final String BALLOT_BOX_ID = "f0dd956605bb47d589f1bd7b195d6f38";
-	private static final String ELECTION_EVENT_ID = "0b88257ec32142bb8ee0ed1bb70f362e";
+	private static final int ID_LENGTH = 32;
 	private static final GqGroup gqGroup = new GqGroup(new BigInteger(
 			"16370518994319586760319791526293535327576438646782139419846004180837103527129035954742043590609421369665944746587885814920851694546456891767644945459124422553763416586515339978014154452159687109161090635367600349264934924141746082060353483306855352192358732451955232000593777554431798981574529854314651092086488426390776811367125009551346089319315111509277347117467107914073639456805159094562593954195960531136052208019343392906816001017488051366518122404819967204601427304267380238263913892658950281593755894747339126531018026798982785331079065126375455293409065540731646939808640273393855256230820509217411510058759"),
 			new BigInteger(
 					"8185259497159793380159895763146767663788219323391069709923002090418551763564517977371021795304710684832972373293942907460425847273228445883822472729562211276881708293257669989007077226079843554580545317683800174632467462070873041030176741653427676096179366225977616000296888777215899490787264927157325546043244213195388405683562504775673044659657555754638673558733553957036819728402579547281296977097980265568026104009671696453408000508744025683259061202409983602300713652133690119131956946329475140796877947373669563265509013399491392665539532563187727646704532770365823469904320136696927628115410254608705755029379"),
 			BigInteger.valueOf(2));
+	private static final RandomService RANDOM_SERVICE = new RandomService();
 
 	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 
 	private static ElGamalMultiRecipientPublicKey electionPublicKey;
+
+	private String ballotBoxId;
+	private String electionEventId;
 	@Autowired
 	Environment env;
 	private MixnetInitialPayload payload;
+
+	@Autowired
+	private ElectionEventService electionEventService;
+	@Autowired
+	private VerificationCardSetService verificationCardSetService;
+	@Autowired
+	private BallotBoxService ballotBoxService;
+
 	@Autowired
 	private KeysManager keysManager;
 	@Autowired
@@ -94,11 +113,23 @@ class MixDecryptMessageConsumerTest extends WithTestKeyStore {
 		final List<ElGamalMultiRecipientCiphertext> encryptedVotes = new ArrayList<>(elGamalGenerator.genRandomCiphertextVector(2, 1));
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(1);
 
-		payload = new MixnetInitialPayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, gqGroup, encryptedVotes, electionPublicKey);
+		electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
+		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
+		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
+		payload = new MixnetInitialPayload(electionEventId, ballotBoxId, gqGroup, encryptedVotes, electionPublicKey);
 		final X509Certificate[] certificateChain = new X509Certificate[1];
 		certificateChain[0] = keysManager.getPlatformCACertificate();
-		final ElectionSigningKeys electionSigningKeys = electionSigningKeysService.getElectionSigningKeys(ELECTION_EVENT_ID);
+		final ElectionSigningKeys electionSigningKeys = electionSigningKeysService.getElectionSigningKeys(electionEventId);
 		payload = cryptolibPayloadSignatureService.sign(payload, electionSigningKeys.privateKey(), certificateChain);
+		setUpElection(verificationCardSetId);
+	}
+
+	@AfterAll
+	static void cleanUpAll(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+
+		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test
@@ -143,12 +174,12 @@ class MixDecryptMessageConsumerTest extends WithTestKeyStore {
 	void onMessageWithIncompatibleArguments() throws IOException, KeyManagementException, PayloadSignatureException {
 
 		final List<ElGamalMultiRecipientCiphertext> otherEncryptedVotes = new ArrayList<>(elGamalGenerator.genRandomCiphertextVector(2, 2));
-		final MixnetInitialPayload otherPayload = new MixnetInitialPayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, gqGroup, otherEncryptedVotes,
+		final MixnetInitialPayload otherPayload = new MixnetInitialPayload(electionEventId, ballotBoxId, gqGroup, otherEncryptedVotes,
 				electionPublicKey);
 		final X509Certificate[] certificateChain = new X509Certificate[1];
 		certificateChain[0] = keysManager.getPlatformCACertificate();
 		final MixnetInitialPayload otherSignedPayload = cryptolibPayloadSignatureService.sign(otherPayload,
-				electionSigningKeysService.getElectionSigningKeys(ELECTION_EVENT_ID).privateKey(), certificateChain);
+				electionSigningKeysService.getElectionSigningKeys(electionEventId).privateKey(), certificateChain);
 
 		final MixnetState mixnetState = new MixnetState(1, otherSignedPayload, 5, null);
 		final Message message = createMessage(mixnetState);
@@ -238,5 +269,18 @@ class MixDecryptMessageConsumerTest extends WithTestKeyStore {
 			when(ccmjElectionKeysService.getCcmjElectionKeyPair(any())).thenReturn(ccmjElectionKeyPair);
 			return ccmjElectionKeysService;
 		}
+	}
+
+	private void setUpElection(final String verificationCardSetId) {
+		// Save election event.
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, gqGroup);
+		// Save verification card set.
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+				savedElectionEventEntity);
+		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
+		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetService.save(verificationCardSetEntity);
+
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1);
 	}
 }

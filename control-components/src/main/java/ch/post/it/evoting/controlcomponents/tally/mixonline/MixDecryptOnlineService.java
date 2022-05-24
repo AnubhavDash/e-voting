@@ -31,13 +31,16 @@ public class MixDecryptOnlineService {
 
 	private final Mixnet mixnet;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
+	private final BallotBoxService ballotBoxService;
 	private final Integer nodeID;
 
 	public MixDecryptOnlineService(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof,
+			final BallotBoxService ballotBoxService,
 			@Value("${nodeID}")
 			final Integer nodeID) {
 		this.mixnet = mixnet;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
+		this.ballotBoxService = ballotBoxService;
 		this.nodeID = nodeID;
 	}
 
@@ -59,11 +62,11 @@ public class MixDecryptOnlineService {
 
 		final int Nc = cDec.size();
 		final int l = cDec.getElementSize();
-		final int deltaHat = 1; // Currently, we do not support write-ins.
+		final int delta_hat = ballotBoxService.getBallotBox(balloBoxID).getNumberOfWriteInsPlusOne();
 		final int delta = ELbarPk.size();
 		final int mu = ELsk.size();
 		checkArgument(Nc >= 1, "There must be at least one ciphertext.");
-		checkArgument(l == deltaHat, "The ciphertexts size must be equal to the number of allowed write-ins + 1.");
+		checkArgument(l == delta_hat, "The ciphertexts size must be equal to the number of allowed write-ins + 1.");
 		checkArgument(l <= delta, "The ciphertexts must not be longer than the remaining election public key.");
 		checkArgument(delta <= mu, "The remaining election public key must not be longer than the control component public key.");
 		checkArgument(cDec.getGroup().equals(ELbarPk.getGroup()),

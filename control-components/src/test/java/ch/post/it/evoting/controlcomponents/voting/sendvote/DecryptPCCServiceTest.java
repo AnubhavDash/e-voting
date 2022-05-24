@@ -32,6 +32,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -59,6 +61,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 	private static final RandomService randomService = new RandomService();
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProofService.class);
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
+	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static DecryptPCCService decryptPCCService;
 	private static ElGamalGenerator elGamalGenerator;
@@ -68,7 +71,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void init() {
-		decryptPCCService = new DecryptPCCService(NODE_ID, zeroKnowledgeProofMock, verificationCardSetServiceMock);
+		decryptPCCService = new DecryptPCCService(NODE_ID, zeroKnowledgeProofMock, verificationCardSetServiceMock, ballotBoxService);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 	}
 
@@ -313,6 +316,9 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
+					verificationCardSetEntity, false, 1);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			doReturn(true).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
 
@@ -369,6 +375,9 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
+					verificationCardSetEntity, false, 1);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			doReturn(false).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
 

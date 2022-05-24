@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -22,6 +21,8 @@ import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
@@ -47,14 +48,17 @@ public class PartialDecryptPCCService {
 	private final ZeroKnowledgeProof zeroKnowledgeProofService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
+	private final BallotBoxService ballotBoxService;
 
 	public PartialDecryptPCCService(
 			final ZeroKnowledgeProof zeroKnowledgeProofService,
 			final VerificationCardSetService verificationCardSetService,
-			final VerificationCardStateService verificationCardStateService) {
+			final VerificationCardStateService verificationCardStateService,
+			final BallotBoxService ballotBoxService) {
 		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
@@ -83,7 +87,9 @@ public class PartialDecryptPCCService {
 		final String vcs_id = context.verificationCardSetId();
 		final int psi = getPsi(vcs_id);
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
-				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
+				"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi);
+		final int delta_hat = getDeltaHat(vcs_id);
+		checkArgument(input.getEncryptedVote().size() == delta_hat, "There must be delta_hat encrypted vote elements. [delta_hat: %s]", delta_hat);
 
 		// Variables.
 		final int j = context.nodeId();
@@ -93,7 +99,6 @@ public class PartialDecryptPCCService {
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E2 = input.getEncryptedPartialChoiceReturnCodes();
 		final GqElement gamma_1 = E1.getGamma();
-		final GqElement Phi_1_0 = E1.get(0);
 		final GqElement gamma_1_k_id = E1_tilde.getGamma();
 		final GqElement Phi_1_0_k_id = E1_tilde.get(0);
 		final GqElement gamma_2 = E2.getGamma();
@@ -103,16 +108,16 @@ public class PartialDecryptPCCService {
 
 		// Ensure vc_id ∉ L_decPCC,j.
 		checkArgument(verificationCardStateService.isNotPartiallyDecrypted(vc_id),
-				"The partial Choice Return Code has already been partially decrypted.");
+				"The partial Choice Return Codes have already been partially decrypted.");
 
 		// Operation.
 		final List<String> i_aux = Streams.concat(
-				Stream.of(ee, vc_id),
-				E2.getPhi().stream().map(phi_2_k -> integerToString(phi_2_k.getValue())),
-				Stream.of(integerToString(gamma_1.getValue())),
-				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
-				Stream.of(integerToString(Phi_1_0.getValue()), PARTIAL_DECRYPT_PCC, integerToString(BigInteger.valueOf(j)))
-		).collect(Collectors.toList());
+				Stream.of(PARTIAL_DECRYPT_PCC, ee, vc_id),
+				E2.getPhi().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
+				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue()), integerToString(gamma_1.getValue())),
+				E1.getPhi().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
+				Stream.of(integerToString(BigInteger.valueOf(j)))
+		).toList();
 
 		final List<GqElement> d_j = new ArrayList<>();
 		final List<ExponentiationProof> pi_decPCC_j = new ArrayList<>();
@@ -136,6 +141,12 @@ public class PartialDecryptPCCService {
 	private int getPsi(final String verificationCardSetId) {
 		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
 		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
+	}
+
+	private int getDeltaHat(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSet);
+		return ballotBox.getNumberOfWriteInsPlusOne();
 	}
 
 	/**
@@ -246,8 +257,7 @@ public class PartialDecryptPCCService {
 		 * @throws NullPointerException     if any of the fields is null.
 		 * @throws IllegalArgumentException if
 		 *                                  <ul>
-		 *                                      <li>The encrypted vote does not have exactly one phi.</li>
-		 *                                      <li>The exponentiated encrypted vote does not have exactly one phi.</li>
+		 *                                      <li>The encrypted vote and the exponentiated encrypted vote do not have the same size.</li>
 		 *                                      <li>The secret key does not have phi elements.</li>
 		 *                                      <li>The public key does not have phi elements.</li>
 		 *                                      <li>Not all inputs have the same Gq group.</li>
@@ -264,14 +274,12 @@ public class PartialDecryptPCCService {
 			checkNotNull(ccrjChoiceReturnCodesEncryptionPublicKey);
 
 			// Size checks.
-			checkArgument(encryptedVote.size() == 1, "The encrypted vote must have exactly 1 phi.");
-			checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted vote must have exactly 1 phi.");
+			checkArgument(encryptedVote.size() == exponentiatedEncryptedVote.size(),
+					"The encrypted vote must have the same size as the exponentiated encrypted vote.");
 
 			final int phi = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-			checkArgument(ccrjChoiceReturnCodesEncryptionSecretKey.size() == phi,
-					String.format("The secret key must be of size phi. [phi: %s]", phi));
-			checkArgument(ccrjChoiceReturnCodesEncryptionPublicKey.size() == phi,
-					String.format("The public key must be of size phi. [phi: %s]", phi));
+			checkArgument(ccrjChoiceReturnCodesEncryptionSecretKey.size() == phi, "The secret key must be of size phi. [phi: %s]", phi);
+			checkArgument(ccrjChoiceReturnCodesEncryptionPublicKey.size() == phi, "The public key must be of size phi. [phi: %s]", phi);
 
 			// Cross group checks.
 			final List<GqGroup> gqGroups = Arrays.asList(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),

@@ -76,6 +76,14 @@ public class BallotBoxService {
 	}
 
 	@Transactional
+	public BallotBoxEntity getBallotBox(final VerificationCardSetEntity verificationCardSetEntity) {
+		checkNotNull(verificationCardSetEntity);
+		return ballotBoxRepository.findByVerificationCardSetEntity(verificationCardSetEntity)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("Ballot box not found. [verificationCardSetId: %s]", verificationCardSetEntity.getVerificationCardSetId())));
+	}
+
+	@Transactional
 	public boolean isMixed(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 

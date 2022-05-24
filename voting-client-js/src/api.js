@@ -357,16 +357,19 @@ if (isWorker) {
              to show to the user.
              @memberof! OvApi
              @param {string[]} voteOptions The vote options: BigIntegers as strings
+			 @param {string[]} writeIns The write-ins: BigIntegers as strings
              @param {Object} correctness correctness id map as found in ballot
              @returns {promise|string[]} The choice codes
 			 */
 			sendVote: function (
 				voteOptions,
+				writeIns,
 				correctness
 			) {
 				return workers.main.invoke(
 					'sendVote',
 					voteOptions,
+					writeIns,
 					correctness
 				);
 			},

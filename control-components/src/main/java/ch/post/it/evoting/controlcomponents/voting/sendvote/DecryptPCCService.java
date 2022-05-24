@@ -19,11 +19,12 @@ import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -44,15 +45,18 @@ public class DecryptPCCService {
 	private final int nodeID;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardSetService verificationCardSetService;
+	private final BallotBoxService ballotBoxService;
 
 	public DecryptPCCService(
 			@Value("${nodeID}")
 			final Integer nodeID,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final VerificationCardSetService verificationCardSetService) {
+			final VerificationCardSetService verificationCardSetService,
+			final BallotBoxService ballotBoxService) {
 		this.nodeID = nodeID;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardSetService = verificationCardSetService;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
@@ -77,7 +81,10 @@ public class DecryptPCCService {
 		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 		final int psi = getPsi(context.verificationCardSetId());
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
-				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
+				"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi);
+		final int delta_hat = getDeltaHat(context.verificationCardSetId());
+		checkArgument(input.encryptedVote.getPhi().size() == delta_hat, "There must be delta_hat encrypted vote elements. [delta_hat: %s]",
+				delta_hat);
 
 		// Context.
 		final GqElement g = context.encryptionGroup().getGenerator();
@@ -95,11 +102,10 @@ public class DecryptPCCService {
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E2 = input.getEncryptedPartialChoiceReturnCodes();
 		final GqElement gamma_1 = E1.getGamma();
-		final GqElement phi_1_0 = E1.get(0);
 		final GqElement gamma_1_k_id = E1_tilde.getGamma();
-		final GqElement phi_1_0_k_id = E1_tilde.get(0);
+		final GqElement Phi_1_0_k_id = E1_tilde.get(0);
 		final GqElement gamma_2 = E2.getGamma();
-		final GroupVector<GqElement, GqGroup> phi_2 = E2.getPhi();
+		final GroupVector<GqElement, GqGroup> Phi_2 = E2.getPhi();
 
 		// Operations.
 		for (int index = 0; index < j_hat.size(); index++) {
@@ -109,11 +115,12 @@ public class DecryptPCCService {
 			final int k = j_hat.get(index);
 
 			final List<String> i_aux = Streams.concat(
-					Stream.of(ee, vc_id),
-					phi_2.stream().map(phi_2_k -> integerToString(phi_2_k.getValue())),
-					Stream.of(integerToString(gamma_1.getValue())),
-					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(phi_1_0_k_id.getValue())),
-					Stream.of(integerToString(phi_1_0.getValue()), PARTIAL_DECRYPT_PCC, integerToString(BigInteger.valueOf(k)))
+					Stream.of(PARTIAL_DECRYPT_PCC, ee, vc_id),
+					E2.getPhi().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
+					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue()),
+							integerToString(gamma_1.getValue())),
+					E1.getPhi().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
+					Stream.of(integerToString(BigInteger.valueOf(k)))
 			).toList();
 
 			final ElGamalMultiRecipientPublicKey pk_CCR_k = pk_CCR_j_hat.get(index);
@@ -133,7 +140,7 @@ public class DecryptPCCService {
 				.collect(GroupVector.toGroupVector());
 
 		return IntStream.range(0, psi)
-				.mapToObj(i -> phi_2.get(i).multiply(d.get(i).invert()))
+				.mapToObj(i -> Phi_2.get(i).multiply(d.get(i).invert()))
 				.collect(GroupVector.toGroupVector());
 	}
 
@@ -153,6 +160,12 @@ public class DecryptPCCService {
 	private int getPsi(final String verificationCardSetId) {
 		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
 		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
+	}
+
+	private int getDeltaHat(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSet);
+		return ballotBox.getNumberOfWriteInsPlusOne();
 	}
 
 	public static class DecryptPPCInput {
@@ -282,7 +295,7 @@ public class DecryptPCCService {
 				checkNotNull(this.encryptedPartialChoiceReturnCodes);
 
 				// Check sizes
-				final ImmutableList<Integer> sizes = ImmutableList.of(exponentiatedGammaElements.size(),
+				final List<Integer> sizes = List.of(exponentiatedGammaElements.size(),
 						otherCcrExponentiatedGammaElements.get(0).size(), otherCcrExponentiationProofs.get(0).size());
 				checkArgument(allEqual(sizes.stream(), Function.identity()),
 						"The exponentiated gamma elements, the other CCR's exponentiated gamma elements and the other CCR's exponentiation proofs must have the same size");

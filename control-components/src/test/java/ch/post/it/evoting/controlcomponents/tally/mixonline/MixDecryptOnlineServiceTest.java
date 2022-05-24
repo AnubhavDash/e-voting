@@ -8,14 +8,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
+import java.util.Collections;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -26,9 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 class MixDecryptOnlineServiceTest extends WithTestKeyStore {
 
 	private static final int NUM_KEY_ELEMENTS = 5;
-	private static final int CIPHERTEXT_SIZE = 1; // Currently, we do not support write-ins.
-	private static final String BALLOT_BOX_ID = "f0dd956605bb47d589f1bd7b19F5d6f38";
-	private static final String ELECTION_EVENT_ID = "0b88257ec32142bb8ee0ed1bb70f362e";
+	private static final int ID_LENGTH = 32;
 
 	private final GqGroup gqGroup = new GqGroup(new BigInteger(
 			"22588801568735561413035633152679913053449200833478689904902877673687016391844561133376032309307885537704777240609087377993341380751697605235541131273868440070920362148431866829787784445019147999379498503693247429579480289226602748397335327890884464685051682703709742724121783217827040722415360103179289160056581759372475845985438977307323570530753362027145384124771826114651710264766437273044759690955051982839684910462609395741692689616014805965573558015387956017183286848440036954926101719205598449898400180082053755864070690174202432196678045052744337832802051787273056312757384654145455745603262082348042780103679"),
@@ -46,44 +52,67 @@ class MixDecryptOnlineServiceTest extends WithTestKeyStore {
 
 	private final RandomService randomService = new RandomService();
 
+	private String ballotBoxId;
+	private String verificationCardSetId;
+	private String electionEventId;
+	private int ciphertextSize;
 	private List<ElGamalMultiRecipientCiphertext> ciphertexts;
 	private ElGamalMultiRecipientPublicKey remainingElectionPublicKey;
 	private ElGamalMultiRecipientKeyPair ccmKeyPair;
-
+	@Autowired
+	private ElectionEventService electionEventService;
+	@Autowired
+	private VerificationCardSetService verificationCardSetService;
+	@Autowired
+	private BallotBoxService ballotBoxService;
 	@Autowired
 	private MixDecryptOnlineService mixDecryptOnlineService;
 
+
 	@BeforeEach
 	void setup() {
-		ciphertexts = new ElGamalGenerator(gqGroup).genRandomCiphertextVector(10, CIPHERTEXT_SIZE);
+		ciphertextSize = randomService.genRandomInteger(BigInteger.valueOf(5)).intValueExact() + 1;
+		ciphertexts = new ElGamalGenerator(gqGroup).genRandomCiphertextVector(10, ciphertextSize);
 		remainingElectionPublicKey = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, NUM_KEY_ELEMENTS, randomService).getPublicKey();
 		ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, NUM_KEY_ELEMENTS, randomService);
+		electionEventId = randomService.genRandomBase16String(ID_LENGTH).toLowerCase();
+		verificationCardSetId = randomService.genRandomBase16String(ID_LENGTH).toLowerCase();
+		ballotBoxId = randomService.genRandomBase16String(ID_LENGTH).toLowerCase();
+		setUpElection();
+	}
+
+	@AfterAll
+	static void cleanUpAll(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+
+		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test
 	@DisplayName("MixDecOnline with null arguments throws a NullPointerException")
 	void mixDecOnlineWithNullArguments() {
 		assertThrows(NullPointerException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, null, remainingElectionPublicKey, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, null, remainingElectionPublicKey, ccmKeyPair));
 		assertThrows(NullPointerException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, null, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, null, ccmKeyPair));
 		assertThrows(NullPointerException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, remainingElectionPublicKey, null));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, remainingElectionPublicKey, null));
 	}
 
 	@Test
 	@DisplayName("MixDecOnline with valid input does not throw")
 	void mixDecOnlineWithValidArguments() {
 		assertDoesNotThrow(
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
 	}
 
 	@Test
 	@DisplayName("MixDecOnline with ciphertexts that contain too many elements throws an IllegalArgumentException")
 	void mixDecOnlineWithCiphertextsTooManyElements() {
-		ciphertexts = new ElGamalGenerator(gqGroup).genRandomCiphertextVector(10, CIPHERTEXT_SIZE + 1);
+		ciphertexts = new ElGamalGenerator(gqGroup).genRandomCiphertextVector(10, ciphertextSize + 1);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
 		assertEquals("The ciphertexts size must be equal to the number of allowed write-ins + 1.", exception.getMessage());
 	}
 
@@ -92,16 +121,16 @@ class MixDecryptOnlineServiceTest extends WithTestKeyStore {
 	void mixDecOnlineWithCiphertextsTooLongRemainingElectionPublicKey() {
 		remainingElectionPublicKey = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, NUM_KEY_ELEMENTS + 1, randomService).getPublicKey();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
 		assertEquals("The remaining election public key must not be longer than the control component public key.", exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("MixDecOnline with ciphertext vector from other group throws an IllegalArgumentException")
 	void mixDecOnlineWithCiphertextsFromOtherGroup() {
-		ciphertexts = new ElGamalGenerator(otherGqGroup).genRandomCiphertextVector(10, CIPHERTEXT_SIZE);
+		ciphertexts = new ElGamalGenerator(otherGqGroup).genRandomCiphertextVector(10, ciphertextSize);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
 		assertEquals("The ciphertexts to be decrypted must have the same group as the remaining election public key.", exception.getMessage());
 	}
 
@@ -110,7 +139,7 @@ class MixDecryptOnlineServiceTest extends WithTestKeyStore {
 	void mixDecOnlineWithRemainingElectionPublicKeyFromOtherGroup() {
 		remainingElectionPublicKey = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, NUM_KEY_ELEMENTS, randomService).getPublicKey();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
 		assertEquals("The ciphertexts to be decrypted must have the same group as the remaining election public key.", exception.getMessage());
 	}
 
@@ -119,7 +148,20 @@ class MixDecryptOnlineServiceTest extends WithTestKeyStore {
 	void mixDecOnlineWithCCMElectionKeyPairFromOtherGroup() {
 		ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, NUM_KEY_ELEMENTS, randomService);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecryptOnlineService.mixDecOnline(ELECTION_EVENT_ID, BALLOT_BOX_ID, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
+				() -> mixDecryptOnlineService.mixDecOnline(electionEventId, ballotBoxId, ciphertexts, remainingElectionPublicKey, ccmKeyPair));
 		assertEquals("The remaining election public key and the ccm election key must have the same group.", exception.getMessage());
+	}
+
+	private void setUpElection() {
+		// Save election event.
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, gqGroup);
+		// Save verification card set.
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+				savedElectionEventEntity);
+		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
+		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetService.save(verificationCardSetEntity);
+
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, ciphertextSize);
 	}
 }
