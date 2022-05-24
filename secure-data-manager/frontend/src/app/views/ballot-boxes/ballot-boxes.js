@@ -911,12 +911,12 @@ export default angular
 				if (boxesSelected.length === 0) {
 					return true;
 				}
-				for (let i = 0; i < boxesSelected.length; ++i) {
+				for (const box of boxesSelected) {
 					if (
-						boxesSelected[i].status === 'LOCKED' ||
-						boxesSelected[i].status === 'READY' ||
-						boxesSelected[i].status === 'SIGNED' ||
-						boxesSelected[i].status === 'CLOSED'
+						box.status === 'LOCKED' ||
+						box.status === 'READY' ||
+						box.status === 'SIGNED' ||
+						box.status === 'CLOSED'
 					) {
 						return true;
 					}
