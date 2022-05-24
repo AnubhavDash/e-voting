@@ -23,13 +23,6 @@
 		<dependencies>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>arquillian-dependencies</artifactId>
-				<version>${project.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>votingserver-logging</artifactId>
 				<version>${project.version}</version>
 			</dependency>
@@ -146,25 +139,11 @@
 			<artifactId>jersey-hk2</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- This needs to be declared before arquillian because otherwise it is overridden by javaee-api one. -->
 		<dependency>
 			<groupId>javax.ws.rs</groupId>
 			<artifactId>javax.ws.rs-api</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>arquillian-dependencies</artifactId>
-			<version>${project.version}</version>
-			<scope>test</scope>
-			<exclusions>
-				<exclusion>
-					<groupId>org.jboss.resteasy</groupId>
-					<artifactId>resteasy-client</artifactId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 			<artifactId>commons-lib-persistence</artifactId>

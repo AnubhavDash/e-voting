@@ -17,18 +17,6 @@
 		<war.filename>ea-ws-rest</war.filename>
 	</properties>
 
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>arquillian-dependencies</artifactId>
-				<version>${project.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
-
 	<dependencies>
 		<!-- VOTING SERVER COMMONS -->
 		<dependency>
@@ -93,12 +81,6 @@
 			<artifactId>bcprov-jdk15on</artifactId>
 		</dependency>
 		<!--Preserve the position of this dependency -->
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>arquillian-dependencies</artifactId>
-			<version>${project.version}</version>
-			<scope>test</scope>
-		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 			<artifactId>commons-lib</artifactId>
