@@ -64,13 +64,13 @@ module.exports = (function () {
 		const serializedCorrectnessIds = JSON.stringify(correctnessIds);
 
 		return {
-			encryptedOptions: serializedEncryptedVote,
-			encryptedPartialChoiceCodes: serializedEncryptedPartialChoiceReturnCodes,
+			encryptedVote: serializedEncryptedVote,
+			encryptedPartialChoiceReturnCodes: serializedEncryptedPartialChoiceReturnCodes,
 			correctnessIds: serializedCorrectnessIds,
 			credentialId: session('credentials').credentialId,
 			exponentiationProof: serializedExponentiationProof,
 			plaintextEqualityProof: serializedPlaintextEqualityProof,
-			cipherTextExponentiations: serializedExponentiatedEncryptedVote
+			exponentiatedEncryptedVote: serializedExponentiatedEncryptedVote
 		};
 	};
 

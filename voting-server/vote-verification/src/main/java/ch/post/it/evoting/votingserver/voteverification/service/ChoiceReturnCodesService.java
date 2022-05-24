@@ -226,15 +226,15 @@ public class ChoiceReturnCodesService {
 
 		final ElGamalMultiRecipientCiphertext encryptedVote = objectMapper.reader()
 				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
-				.readValue(vote.getEncryptedOptions(), ElGamalMultiRecipientCiphertext.class);
+				.readValue(vote.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
 
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = objectMapper.reader()
 				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
-				.readValue(vote.getCipherTextExponentiations(), ElGamalMultiRecipientCiphertext.class);
+				.readValue(vote.getExponentiatedEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
 
 		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = objectMapper.reader()
 				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
-				.readValue(vote.getEncryptedPartialChoiceCodes(), ElGamalMultiRecipientCiphertext.class);
+				.readValue(vote.getEncryptedPartialChoiceReturnCodes(), ElGamalMultiRecipientCiphertext.class);
 
 		final ExponentiationProof exponentiationProof = objectMapper.reader()
 				.withAttribute(GROUP_ATTRIBUTE, gqGroup)

@@ -181,7 +181,7 @@ public class CleansedBallotBoxServiceImpl implements CleansedBallotBoxService {
 		cleansedBallotBox.setVotingCardId(vote.getVotingCardId());
 		cleansedBallotBox.setBallotId(vote.getBallotId());
 		cleansedBallotBox.setBallotBoxId(vote.getBallotBoxId());
-		final String encryptedVote = vote.getEncryptedOptions();
+		final String encryptedVote = vote.getEncryptedVote();
 
 		cleansedBallotBox.setEncryptedVote(encryptedVote);
 		cleansedBallotBoxAccess.save(cleansedBallotBox);
