@@ -68,14 +68,14 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 		});
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 10, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(
 				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN,
 				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN,
 				nodeId -> new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId));
 
-		assertTrue(webClientCountDownLatch.await(10, SECONDS));
+		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}
 
 	@NotNull

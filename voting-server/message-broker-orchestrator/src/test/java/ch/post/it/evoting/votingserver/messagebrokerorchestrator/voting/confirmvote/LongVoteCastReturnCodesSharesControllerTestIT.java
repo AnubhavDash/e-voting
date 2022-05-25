@@ -87,17 +87,17 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 			webClientCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(firstContext, contextId, 10, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(firstContext, contextId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN, CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN,
 				this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondContext, contextId, 10, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondContext, contextId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN, VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN,
 				this::generateLongVoteCastReturnCodesSharePayload);
 
-		assertTrue(webClientCountDownLatch.await(10, SECONDS));
+		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}
 
 	@NotNull
