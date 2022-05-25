@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.List;
 import java.util.SortedMap;
@@ -25,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -111,8 +111,8 @@ public class VoteCastReturnCodeService {
 		final ConfirmationKeyPayload confirmationKeyPayload = createConfirmationKeyPayload(confirmationMessage, contextIds);
 
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
-		final List<LongVoteCastReturnCodesShare> longVoteCastReturnCodesShares = collectLongVoteCastReturnCodeShares(contextIds,
-				confirmationKeyPayload);
+		final List<LongVoteCastReturnCodesShare> longVoteCastReturnCodesShares =
+				collectLongVoteCastReturnCodeShares(contextIds, confirmationKeyPayload);
 
 		// Retrieve short codes by combining CCR shares and looking up the CMTable.
 		final List<GqElement> lVCCShares = longVoteCastReturnCodesShares.stream()
@@ -158,12 +158,31 @@ public class VoteCastReturnCodeService {
 		final String requestId = CryptoPrimitivesService.get().genRandomBase32String(REQUEST_ID_LENGTH);
 
 		// Create and sign payload.
-		// Currently, we do not have a signing key in the vote-verification.
 		final ConfirmationKeyPayload confirmationKeyPayload = new ConfirmationKeyPayload(gqGroup, confirmationKey, requestId);
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(new byte[] {}, new X509Certificate[] {});
+		final CryptoPrimitivesPayloadSignature signature = generateSignature(confirmationKeyPayload, contextIds);
 		confirmationKeyPayload.setSignature(signature);
 
+		LOGGER.info("Successfully signed the confirmation key payload. [contextIds: {}]", contextIds);
+
 		return confirmationKeyPayload;
+	}
+
+	private CryptoPrimitivesPayloadSignature generateSignature(final ConfirmationKeyPayload confirmationKey, final ContextIds contextIds) {
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+
+		final Hashable additionalContextData = ChannelSecurityContextData.confirmationKey(electionEventId, verificationCardSetId, verificationCardId);
+
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(confirmationKey, additionalContextData);
+
+			return new CryptoPrimitivesPayloadSignature(signature, null);
+
+		} catch (final SignatureException se) {
+			final String message = String.format("Failed to sign the confirmation key payload [contextIds: %s]", contextIds);
+			throw new IllegalStateException(message, se);
+		}
 	}
 
 	private List<LongVoteCastReturnCodesShare> collectLongVoteCastReturnCodeShares(final ContextIds contextIds,
@@ -179,9 +198,10 @@ public class VoteCastReturnCodeService {
 						confirmationKeyPayload));
 
 		// Vote Cast Return Code computation response correctly received.
-		LOGGER.info("Successfully retrieved the Long Vote Cast Return Code shares. [contextIds: {}", contextIds);
+		LOGGER.info("Successfully retrieved the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
 		verifyPayloadSignatures(contextIds, longReturnCodesSharePayloads);
+		LOGGER.info("Successfully verified the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
 		return longReturnCodesSharePayloads.stream()
 				.map(LongVoteCastReturnCodesSharePayload::getLongVoteCastReturnCodesShare)

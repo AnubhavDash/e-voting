@@ -93,6 +93,8 @@ public class LVCCShareProcessor {
 		final byte[] messageBytes = message.getBody();
 		final ConfirmationKeyPayload confirmationKeyPayload = objectMapper.readValue(messageBytes, ConfirmationKeyPayload.class);
 
+		LOGGER.info("Received LVCC share request. [correlationId: {}, nodeId {}]", correlationId, nodeId);
+
 		verifyPayloadSignature(confirmationKeyPayload);
 		verifyPayloadConsistency(confirmationKeyPayload);
 
@@ -122,10 +124,27 @@ public class LVCCShareProcessor {
 	}
 
 	private void verifyPayloadSignature(final ConfirmationKeyPayload confirmationKeyPayload) {
-		// Currently, we do not have a signing key in the vote-verification.
-		final CryptoPrimitivesPayloadSignature signature = confirmationKeyPayload.getSignature();
-		if (signature == null) {
-			final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
+		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+		final boolean signatureValid;
+
+		LOGGER.info("Verifying payload signature [contextIds: {}]", contextIds);
+
+		try {
+			signatureValid = signatureKeystoreService.verifySignature(
+					Alias.VOTING_SERVER,
+					confirmationKeyPayload,
+					ChannelSecurityContextData.confirmationKey(electionEventId, verificationCardSetId, verificationCardId),
+					confirmationKeyPayload.getSignature().getSignatureContents());
+
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Couldn't verify the %s signature.", ConfirmationKeyPayload.class.getSimpleName()), e);
+		}
+
+		if (!signatureValid) {
 			throw new InvalidPayloadSignatureException(ConfirmationKeyPayload.class, String.format("[contextIds: %s]", contextIds));
 		}
 	}
