@@ -8,14 +8,22 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.security.SignatureException;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
@@ -33,16 +41,20 @@ public class MixDecryptOnlineService {
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository;
 	private final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository,
-			final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository) {
+			final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository,
+			@Qualifier("keystoreServiceSdmTally")
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.ballotBoxService = ballotBoxService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.mixnetInitialPayloadFileRepository = mixnetInitialPayloadFileRepository;
 		this.mixnetShufflePayloadFileRepository = mixnetShufflePayloadFileRepository;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -89,7 +101,7 @@ public class MixDecryptOnlineService {
 			throw new UncheckedIOException(COMMUNICATION_FAILURE_MESSAGE, e);
 		}
 
-		checkState(response.isSuccessful() && response.body() != null, "Get online status unsuccessful. [ballotBoxId: {}]", ballotBoxId);
+		checkState(response.isSuccessful() && response.body() != null, "Get online status unsuccessful. [ballotBoxId: %s]", ballotBoxId);
 
 		return response.body();
 	}
@@ -99,9 +111,10 @@ public class MixDecryptOnlineService {
 	 *
 	 * @param electionEventId the election event id.
 	 * @param ballotBoxId     the ballot box id.
-	 * @throws IllegalArgumentException if the ballot box is not {@link BallotBoxStatus#MIXED}.
-	 * @throws UncheckedIOException     if the communication with the orchestrator fails.
-	 * @throws IllegalStateException    if the response from the orchestrator was unsuccessful.
+	 * @throws IllegalArgumentException         if the ballot box is not {@link BallotBoxStatus#MIXED}.
+	 * @throws UncheckedIOException             if the communication with the orchestrator fails.
+	 * @throws IllegalStateException            if the response from the orchestrator was unsuccessful.
+	 * @throws InvalidPayloadSignatureException if the signature of the response's content is invalid.
 	 */
 	public void downloadOnlineMixnetPayloads(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
@@ -111,7 +124,7 @@ public class MixDecryptOnlineService {
 
 		// Check that the full ballot box has been mixed.
 		if (!ballotBoxService.hasStatus(ballotBoxId, BallotBoxStatus.MIXED)) {
-			throw new IllegalArgumentException(String.format("Ballot box is not mixed [ballotBoxId : %s] ", ballotBoxId));
+			throw new IllegalArgumentException(String.format("Ballot box is not mixed [ballotBoxId : %s]", ballotBoxId));
 		}
 
 		final Response<MixDecryptOnlinePayload> response;
@@ -125,6 +138,7 @@ public class MixDecryptOnlineService {
 		checkState(response.isSuccessful() && response.body() != null, "Download unsuccessful. [ballotBoxId: {}]", ballotBoxId);
 
 		final MixnetInitialPayload initialPayload = response.body().initialPayload();
+		verifySignature(initialPayload, ChannelSecurityContextData.ballotbox(electionEventId, ballotBoxId), electionEventId, ballotId, ballotBoxId);
 		mixnetInitialPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, initialPayload);
 		LOGGER.info("Mixnet initial payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
 				ballotBoxId);
@@ -140,5 +154,24 @@ public class MixDecryptOnlineService {
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
 		LOGGER.info("Ballot box status updated. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, status: {}]", BallotBoxStatus.DOWNLOADED,
 				electionEventId, ballotId, ballotBoxId);
+	}
+
+	private void verifySignature(final MixnetPayload payload, final Hashable additionalContextData, final String electionEventId,
+			final String ballotId, final String ballotBoxId) {
+		final boolean signatureValid;
+		final String contextMessage = String.format("[electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId, ballotId, ballotBoxId);
+		try {
+			signatureValid = signatureKeystoreService.verifySignature(
+					Alias.CONTROL_COMPONENT_1,
+					payload,
+					additionalContextData,
+					payload.getSignature().getSignatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
+		}
+		if (!signatureValid) {
+			throw new InvalidPayloadSignatureException(payload.getClass(), contextMessage);
+		}
 	}
 }

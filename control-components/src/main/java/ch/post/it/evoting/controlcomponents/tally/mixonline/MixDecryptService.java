@@ -7,7 +7,7 @@ import static ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecO
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.security.cert.X509Certificate;
+import java.security.SignatureException;
 import java.util.Collections;
 import java.util.List;
 
@@ -22,15 +22,19 @@ import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 
 @Service
@@ -45,6 +49,7 @@ class MixDecryptService {
 	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
 	private final MixnetInitialPayloadService mixnetInitialPayloadService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -56,7 +61,8 @@ class MixDecryptService {
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final VerifyMixDecOnlineService verifyMixDecOnlineService,
 			final MixnetInitialPayloadService mixnetInitialPayloadService,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
 		this.newMixDecOnlineService = newMixDecOnlineService;
@@ -64,6 +70,7 @@ class MixDecryptService {
 		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
 		this.mixnetInitialPayloadService = mixnetInitialPayloadService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@Transactional
@@ -78,7 +85,8 @@ class MixDecryptService {
 
 		final MixnetInitialPayload mixnetInitialPayload = mixnetInitialPayloadService.getMixnetInitialPayload(electionEventId, ballotBoxId,
 				numberOfWriteInsPlusOne, confirmedVotes, electionPublicKey);
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(new byte[] {}, new X509Certificate[] {});
+		final CryptoPrimitivesPayloadSignature signature =
+				generatePayloadSignature(mixnetInitialPayload, ChannelSecurityContextData.ballotbox(electionEventId, ballotBoxId));
 		mixnetInitialPayload.setSignature(signature);
 		LOGGER.info("Mixnet initial payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
@@ -135,6 +143,19 @@ class MixDecryptService {
 		mixnetShufflePayload.setSignature(signature);
 
 		return new MixDecryptServiceOutput(mixnetInitialPayload, mixnetShufflePayload);
+	}
+
+	private CryptoPrimitivesPayloadSignature generatePayloadSignature(final Hashable payload, final Hashable additionalContextData) {
+
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+
+			return new CryptoPrimitivesPayloadSignature(signature, null);
+
+		} catch (final SignatureException se) {
+			throw new IllegalStateException(
+					String.format("Failed to sign payload [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
+		}
 	}
 
 	record MixDecryptServiceOutput(MixnetInitialPayload mixnetInitialPayload, MixnetShufflePayload mixnetShufflePayload) {

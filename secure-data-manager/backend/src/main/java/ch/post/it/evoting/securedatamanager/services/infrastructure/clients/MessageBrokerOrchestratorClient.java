@@ -56,8 +56,7 @@ public interface MessageBrokerOrchestratorClient {
 			@Path(Constants.ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.BALLOT_BOX_ID)
-			final String ballotBoxId
-	);
+			final String ballotBoxId);
 
 	@GET("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
