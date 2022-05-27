@@ -108,10 +108,16 @@ public class SetupTallyEBService {
 
 		final List<GqElement> publicKeyElements = new ArrayList<>();
 		for (int i = 0; i < delta; i++) {
-			zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_1.get(i), EL_pk_1_prime.get(i), i_aux_1);
-			zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_2.get(i), EL_pk_2_prime.get(i), i_aux_2);
-			zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_3.get(i), EL_pk_3_prime.get(i), i_aux_3);
-			zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_4.get(i), EL_pk_4_prime.get(i), i_aux_4);
+			final boolean verifSch_1 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_1.get(i), EL_pk_1_prime.get(i), i_aux_1);
+			final boolean verifSch_2 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_2.get(i), EL_pk_2_prime.get(i), i_aux_2);
+			final boolean verifSch_3 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_3.get(i), EL_pk_3_prime.get(i), i_aux_3);
+			final boolean verifSch_4 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_4.get(i), EL_pk_4_prime.get(i), i_aux_4);
+
+			if (!(verifSch_1 && verifSch_2 && verifSch_3 && verifSch_4)) {
+				throw new IllegalStateException(String.format(
+						"Schnorr proofs verification failed. [electionEventId: %s, verifSch_1: %s, verifSch_2: %s, verifSch_3: %s, verifSch_4: %s]",
+						ee, verifSch_1, verifSch_2, verifSch_3, verifSch_4));
+			}
 
 			final ZqElement EB_sk_i = hashService.recursiveHashToZq(q,
 					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),

@@ -63,10 +63,13 @@ public class SetupTallyEBInput {
 	 */
 	public SetupTallyEBInput(final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 			final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs, final int maxWriteInsInAllVerificationCardSets,
-			final List<char[]> electoralBoardMembersPasswords) {
+			final ImmutableList<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(schnorrProofs);
-		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords));
+
+		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(
+				checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
+
 		immutablePasswords.forEach(Preconditions::checkNotNull);
 		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
 		checkArgument(schnorrProofs.size() == 4, "There must be exactly 4 Schnorr proofs.");
@@ -124,7 +127,7 @@ public class SetupTallyEBInput {
 		return this.ccmElectionPublicKey1.getGroup();
 	}
 
-	public ImmutableList<char[]> getElectoralBoardMembersPasswords() {
+	public List<char[]> getElectoralBoardMembersPasswords() {
 		return this.electoralBoardMembersPasswords;
 	}
 }

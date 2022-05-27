@@ -70,10 +70,11 @@ class ElectoralBoardConstitutionServiceTest {
 			.collect(ImmutableList.toImmutableList());
 
 	private static final ControlComponentPublicKeysService controlComponentPublicKeysServiceMock = mock(ControlComponentPublicKeysService.class);
+	private static final ZeroKnowledgeProofService zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProofService.class);
 	private static final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService =
 			new GenerateVerificationCardSetKeysService(new ElGamalService());
 	private static final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(HashService.getInstance(), new ElGamalService(),
-			new ZeroKnowledgeProofService());
+			zeroKnowledgeProofServiceMock);
 
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
@@ -125,6 +126,8 @@ class ElectoralBoardConstitutionServiceTest {
 		when(ballotBoxRepositoryMock.isTestBallotBox(any())).thenReturn(true);
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
+
+		when(zeroKnowledgeProofServiceMock.verifySchnorrProof(any(), any(), any())).thenReturn(true);
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
 
