@@ -119,4 +119,34 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 		assertEquals("The encoded voting options must not contain the group generator.", Throwables.getRootCause(exception).getMessage());
 	}
 
+	@Test
+	@DisplayName("calling genVerDat with encoded voting option greater than secret key size throws IllegalArgumentException")
+	void generatorEncodedVotingOptionGreaterSecretKesThrows() {
+		final BigInteger p = BigInteger.valueOf(59L);
+		final BigInteger q = BigInteger.valueOf(29L);
+		final BigInteger g = BigInteger.valueOf(3L);
+		final GqGroup gqGroup = new GqGroup(p, q, g);
+
+		final GqElement five = GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup);
+		final GqElement seven = GqElementFactory.fromValue(BigInteger.valueOf(7), gqGroup);
+		final GqElement seventeen = GqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup);
+		final GroupVector<GqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, seventeen);
+
+		final String adminBoardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String votingCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final VerificationCardSet verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
+				votingCardSetId);
+
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+		final ElGamalMultiRecipientPublicKey setupPublicKey = elGamalGenerator.genRandomPublicKey(2);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> genVerDatService.genVerDat(2, encodedVotingOptions, verificationCardSet, setupPublicKey));
+		assertEquals("The number of voting options must be smaller than or equal to the setup secret key length.",
+				Throwables.getRootCause(exception).getMessage());
+	}
+
 }

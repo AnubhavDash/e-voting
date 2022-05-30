@@ -20,7 +20,6 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -33,7 +32,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -50,7 +48,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
@@ -126,7 +123,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private VotingCardSetRepository votingCardSetRepository;
 
 	@BeforeAll
-	static void setUp() throws NoSuchAlgorithmException, NoSuchProviderException, GeneralCryptoLibException {
+	static void setUp() throws NoSuchAlgorithmException, NoSuchProviderException {
 		Security.addProvider(new BouncyCastleProvider());
 
 		gqGroup = new GqGroup(P, Q, G);
@@ -197,7 +194,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		when(pathResolver.resolve(any())).thenReturn(tempDir);
 
-		final Map<String, String> ballotCastingKeyPairs = new HashMap<String, String>() {{
+		final Map<String, String> ballotCastingKeyPairs = new HashMap<>() {{
 			put("verificationCardId1", "ballotCastingKey1");
 			put("verificationCardId2", "ballotCastingKey2");
 			put("verificationCardId3", "ballotCastingKey3");
@@ -212,11 +209,11 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		final Stream<Path> streamedFiles = Files.list(
 				tempDir.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_BALLOT_CASTING_KEYS_DIRECTORY)
 						.resolve("verificationCardSetId"));
-		final List<Path> filesList = streamedFiles.collect(Collectors.toList());
+		final List<Path> filesList = streamedFiles.toList();
 		streamedFiles.close();
 
 		for (final Path file : filesList) {
-			final String BCK = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+			final String BCK = Files.readString(file);
 			assertEquals(ballotCastingKeyPairs.get(file.getFileName().toString().split("\\.")[0]), BCK);
 		}
 
@@ -240,6 +237,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 	private GenVerDatOutput getGenVerDatOutput() {
 		final List<String> verificationCardIds = asList("verificationCardId1", "verificationCardId2", "verificationCardId3");
+		final List<String> startVotingKeys = asList("startVotingKey1", "startVotingKey2", "startVotingKey3");
 		final List<String> ballotCastingKeys = asList("ballotCastingKey1", "ballotCastingKey2", "ballotCastingKey3");
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 3, new RandomService());
 		final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);
@@ -253,9 +251,15 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> returnCodes = GroupVector.of(ciphertext, ciphertext, ciphertext);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKey = GroupVector.of(ciphertext, ciphertext, ciphertext);
 
-		return new GenVerDatOutput.Builder().setVerificationCardIds(verificationCardIds).setVerificationCardKeyPairs(keyPairs)
-				.setPartialChoiceReturnCodesAllowList(allowList).setBallotCastingKeys(ballotCastingKeys)
-				.setEncryptedHashedPartialChoiceReturnCodes(returnCodes).setEncryptedHashedConfirmationKeys(confirmationKey).build();
+		return new GenVerDatOutput.Builder()
+				.setVerificationCardIds(verificationCardIds)
+				.setStartVotingKeys(startVotingKeys)
+				.setVerificationCardKeyPairs(keyPairs)
+				.setPartialChoiceReturnCodesAllowList(allowList)
+				.setBallotCastingKeys(ballotCastingKeys)
+				.setEncryptedHashedPartialChoiceReturnCodes(returnCodes)
+				.setEncryptedHashedConfirmationKeys(confirmationKey)
+				.build();
 	}
 
 }

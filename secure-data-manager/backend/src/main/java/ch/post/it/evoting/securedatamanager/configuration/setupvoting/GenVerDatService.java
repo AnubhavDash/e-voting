@@ -96,6 +96,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		final int N_E = eligibleVoters;
 		final String ee = verificationCardSet.electionEventId();
 		final int l_ID = Constants.BASE16_ID_LENGTH;
+		final int l_SVK = 24;
 		final ImmutableList<GqElement> p_tilde = ImmutableList.copyOf(encodedVotingOptions);
 		final ElGamalMultiRecipientPublicKey pk_setup = setupPublicKey;
 		final int n = p_tilde.size();
@@ -108,6 +109,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 		// Output variables.
 		final List<String> vc = new ArrayList<>();
+		final List<String> SVK = new ArrayList<>();
 		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = new ArrayList<>();
 		final List<String> BCK = new ArrayList<>();
 		final List<ElGamalMultiRecipientCiphertext> c_pCC = new ArrayList<>();
@@ -118,6 +120,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		for (int i = 0; i < N_E; i++) {
 			final String vc_id = cryptoPrimitives.genRandomBase16String(l_ID).toLowerCase();
 			final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, randomService);
+			final String SVK_id = cryptoPrimitives.genRandomBase32String(l_SVK).toLowerCase();
 
 			// Compute hpCC_id.
 			final List<GqElement> hpCC_id_elements = new ArrayList<>();
@@ -159,6 +162,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 			// Outputs.
 			vc.add(vc_id);
+			SVK.add(SVK_id);
 			verificationCardKeyPairs.add(verificationCardKeyPair);
 			BCK.add(BCK_id);
 			c_pCC.add(c_pCC_id);
@@ -168,6 +172,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(vc)
+				.setStartVotingKeys(SVK)
 				.setVerificationCardKeyPairs(verificationCardKeyPairs)
 				.setPartialChoiceReturnCodesAllowList(L_pCC)
 				.setBallotCastingKeys(BCK)
