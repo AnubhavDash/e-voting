@@ -60,7 +60,7 @@ public class ElectoralBoardHashesPayloadService {
 	 */
 	public void save(final String electionEventId, final List<byte[]> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
-		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes));
+		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
 		immutableHashes.forEach(Preconditions::checkNotNull);
 		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
 

@@ -86,7 +86,7 @@ public class ElectoralBoardPersistenceService {
 		checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		checkNotNull(electionPublicKey);
 		checkNotNull(electoralBoardPublicKey);
-		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes));
+		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
 		immutableHashes.forEach(Preconditions::checkNotNull);
 		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
 

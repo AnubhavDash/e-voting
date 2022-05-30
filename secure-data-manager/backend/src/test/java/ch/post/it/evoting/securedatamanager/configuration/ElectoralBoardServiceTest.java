@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.configuration;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -15,6 +16,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.Objects;
 
 import javax.json.JsonObject;
@@ -24,6 +26,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
@@ -55,11 +59,18 @@ class ElectoralBoardServiceTest {
 			"        \"Peter\"" +
 			"    ]" +
 			"}";
+	private static final char[] ELECTORAL_BOARD_1_PASSWORD = "Password_EB1_2".toCharArray();
+	private static final char[] ELECTORAL_BOARD_2_PASSWORD = "Password_EB2_2".toCharArray();
+	private static final ImmutableList<char[]> ELECTORAL_BOARD_PASSWORDS = ImmutableList.of(ELECTORAL_BOARD_1_PASSWORD, ELECTORAL_BOARD_2_PASSWORD);
+	private static final ImmutableList<String> ELECTORAL_BOARD_HASHES = ImmutableList.of(
+			"JGFyZ29uMmlkJHY9MTkkbT0xNjM4NCx0PTIscD0xJC80ZWZXWWRzYzZUS1gvZndRODlrdWckRGczd1g1ZEUzZ2Q1UGY3cXV0VlNockpCMHdjeTQxM0RJL3J2OG4zWUJHTQ==",
+			"JGFyZ29uMmlkJHY9MTkkbT0xNjM4NCx0PTIscD0xJERuaDBkYVRQd1dTOWJMVjRyYU5DbVEkcGZnUmJ6MWR2RU1XdE50YnRTbHl1Zjk3RUwyeWpncHRpaThPZ2hJTkgrTQ==");
 	private static final ElectoralAuthorityRepository electoralAuthorityRepositoryMock = mock(ElectoralAuthorityRepository.class);
 	private static final ConfigurationEntityStatusService statusService = mock(ConfigurationEntityStatusService.class);
 	private static final PathResolver pathResolver = mock(PathResolver.class);
 	private static final ConfigObjectMapper configObjectMapper = new ConfigObjectMapper();
 	private static final ElectoralBoardConstitutionService constituteService = mock(ElectoralBoardConstitutionService.class);
+	private static final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = mock(ElectoralBoardHashesPayloadService.class);
 	private static JsonObject electoralAuthorityRepositoryReadyJson;
 	private static JsonObject electoralAuthorityRepositoryLockedJson;
 	private static ElectoralBoardService electoralBoardService;
@@ -76,7 +87,7 @@ class ElectoralBoardServiceTest {
 		electoralAuthorityRepositoryLockedJson = JsonUtils.getJsonObject(Files.readString(pathLocked));
 
 		electoralBoardService = new ElectoralBoardService(electoralAuthorityRepositoryMock, statusService, pathResolver, configObjectMapper,
-				constituteService);
+				constituteService, electoralBoardHashesPayloadService);
 	}
 
 	@Test
@@ -117,4 +128,38 @@ class ElectoralBoardServiceTest {
 		assertFalse(electoralBoardService.constitute(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID));
 	}
 
+	@Test
+	void verifyElectoralBoardMembersPasswordsHappyPath() {
+		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(
+				ImmutableList.copyOf(ELECTORAL_BOARD_HASHES.stream().map(hash -> Base64.getDecoder().decode(hash)).toList()));
+
+		assertTrue(electoralBoardService.verifyElectoralBoardMembersPasswords(ELECTION_EVENT_ID, 0, ELECTORAL_BOARD_PASSWORDS.get(0)));
+		assertTrue(electoralBoardService.verifyElectoralBoardMembersPasswords(ELECTION_EVENT_ID, 1, ELECTORAL_BOARD_PASSWORDS.get(1)));
+	}
+
+	@Test
+	void verifyElectoralBoardMembersPasswordsInvalidPassword() {
+		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(
+				ImmutableList.copyOf(ELECTORAL_BOARD_HASHES.stream().map(hash -> Base64.getDecoder().decode(hash)).toList()));
+
+		assertFalse(electoralBoardService.verifyElectoralBoardMembersPasswords(ELECTION_EVENT_ID, 0, "Not_EB1_password".toCharArray()));
+	}
+
+	@Test
+	void verifyElectoralBoardMembersPasswordsWithNullParam() {
+		assertThrows(NullPointerException.class,
+				() -> electoralBoardService.verifyElectoralBoardMembersPasswords(null, 0, ELECTORAL_BOARD_1_PASSWORD));
+		assertThrows(NullPointerException.class, () -> electoralBoardService.verifyElectoralBoardMembersPasswords(ELECTION_EVENT_ID, 0, null));
+	}
+
+	@Test
+	void verifyElectoralBoardMembersPasswordsInvalidParam() {
+		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(
+				ImmutableList.copyOf(ELECTORAL_BOARD_HASHES.stream().map(hash -> Base64.getDecoder().decode(hash)).toList()));
+
+		assertThrows(IllegalArgumentException.class,
+				() -> electoralBoardService.verifyElectoralBoardMembersPasswords(ELECTION_EVENT_ID, -1, ELECTORAL_BOARD_1_PASSWORD));
+		assertThrows(IllegalArgumentException.class,
+				() -> electoralBoardService.verifyElectoralBoardMembersPasswords(ELECTION_EVENT_ID, 5, ELECTORAL_BOARD_1_PASSWORD));
+	}
 }

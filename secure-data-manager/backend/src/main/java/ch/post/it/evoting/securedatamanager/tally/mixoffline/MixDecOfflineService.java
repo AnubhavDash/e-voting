@@ -77,7 +77,8 @@ public class MixDecOfflineService {
 	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes, final List<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(partiallyDecryptedVotes);
-		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords));
+		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(
+				checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
 		immutablePasswords.forEach(Preconditions::checkNotNull);
 		checkArgument(immutablePasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
 		checkArgument(immutablePasswords.stream()

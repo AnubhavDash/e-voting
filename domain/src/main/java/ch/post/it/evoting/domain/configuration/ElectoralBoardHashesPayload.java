@@ -55,7 +55,7 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 	}
 
 	public ElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> electoralBoardHashes) {
-		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardHashes));
+		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardHashes).stream().map(byte[]::clone).toList());
 		immutableHashes.forEach(Preconditions::checkNotNull);
 		checkArgument(immutableHashes.size() >= 2);
 		this.electionEventId = validateUUID(electionEventId);

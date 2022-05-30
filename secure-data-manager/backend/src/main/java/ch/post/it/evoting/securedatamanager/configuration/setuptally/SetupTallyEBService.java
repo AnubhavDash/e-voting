@@ -128,8 +128,7 @@ public class SetupTallyEBService {
 
 		final ElGamalMultiRecipientPublicKey EB_pk = new ElGamalMultiRecipientPublicKey(publicKeyElements);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_1_prime, EL_pk_2_prime,
-				EL_pk_3_prime,
-				EL_pk_4_prime, EB_pk);
+				EL_pk_3_prime, EL_pk_4_prime, EB_pk);
 		final ElGamalMultiRecipientPublicKey EL_pk = elGamalService.combinePublicKeys(EL_pk_prime_vector_EB_pk);
 
 		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));

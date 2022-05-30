@@ -11,6 +11,7 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_AUTH_VOTER_DATA;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_SIGNED_AUTH_CONTEXT_DATA;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_SIGNED_AUTH_VOTER_DATA;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.File;
@@ -35,6 +36,7 @@ import com.google.common.collect.ImmutableList;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.domain.election.AuthenticationContextData;
 import ch.post.it.evoting.domain.election.AuthenticationVoterData;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
@@ -64,16 +66,19 @@ public class ElectoralBoardService {
 	private final ConfigObjectMapper configObjectMapper;
 	private final ElectoralBoardConstitutionService electoralBoardConstitutionService;
 	private final Argon2PasswordEncoder argon2PasswordEncoder;
+	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 
 	public ElectoralBoardService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ConfigurationEntityStatusService statusService, final PathResolver pathResolver, final ConfigObjectMapper configObjectMapper,
-			final ElectoralBoardConstitutionService electoralBoardConstitutionService) {
+			final ElectoralBoardConstitutionService electoralBoardConstitutionService,
+			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.statusService = statusService;
 		this.pathResolver = pathResolver;
 		this.configObjectMapper = configObjectMapper;
 		this.electoralBoardConstitutionService = electoralBoardConstitutionService;
 		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, PARALLELISM, MEMORY, ITERATIONS);
+		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 	}
 
 	/**
@@ -118,7 +123,7 @@ public class ElectoralBoardService {
 		checkNotNull(electoralBoardMembersPasswords);
 		final List<byte[]> hashedPasswords = new ArrayList<>();
 		electoralBoardMembersPasswords.forEach(pw -> hashedPasswords.add(hashEBPassword(pw)));
-		return ImmutableList.copyOf(hashedPasswords);
+		return ImmutableList.copyOf(hashedPasswords.stream().map(byte[]::clone).toList());
 	}
 
 	/**
@@ -131,6 +136,32 @@ public class ElectoralBoardService {
 		checkNotNull(password);
 		final String hash = argon2PasswordEncoder.encode(CharBuffer.wrap(password));
 		return hash.getBytes(StandardCharsets.UTF_8);
+	}
+
+	/**
+	 * Verifies the given electoral board member's password.
+	 *
+	 * @param electionEventId              the identifier of the election. Must be non-null and a valid UUID.
+	 * @param electoralBoardMemberIdx      the index of the electoral board member. Must be positive and strictly smaller than the number of stored
+	 *                                     EBHashes.
+	 * @param electoralBoardMemberPassword the password of the electoral board member. Must be non-null and a valid EBPassword.
+	 * @return true if the given password matches the stored hash of the electoral board member, false otherwise.
+	 * @throws NullPointerException      if any input is null.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 * @throws IllegalArgumentException  if the {@code electoralBoardMemberIdx} is negative or greater than the number of stored EBHashes.
+	 */
+	public boolean verifyElectoralBoardMembersPasswords(final String electionEventId, final int electoralBoardMemberIdx,
+			final char[] electoralBoardMemberPassword) {
+		validateUUID(electionEventId);
+		checkArgument(electoralBoardMemberIdx >= 0);
+		checkNotNull(electoralBoardMemberPassword);
+
+		final ImmutableList<byte[]> electoralBoardMembersHashes = electoralBoardHashesPayloadService.load(electionEventId);
+		checkArgument(electoralBoardMemberIdx < electoralBoardMembersHashes.size());
+
+		final String electoralBoardMemberHash = new String(electoralBoardMembersHashes.get(electoralBoardMemberIdx), StandardCharsets.UTF_8);
+
+		return argon2PasswordEncoder.matches(CharBuffer.wrap(electoralBoardMemberPassword), electoralBoardMemberHash);
 	}
 
 	/**

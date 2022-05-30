@@ -61,9 +61,9 @@ public class ElectoralBoardConstitutionService {
 	public void constitute(final String electionEventId, final List<char[]> electoralBoardMembersPasswords,
 			final List<byte[]> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
-		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords));
+		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
 		immutablePasswords.forEach(Preconditions::checkNotNull);
-		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes));
+		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
 		immutableHashes.forEach(Preconditions::checkNotNull);
 		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
 
