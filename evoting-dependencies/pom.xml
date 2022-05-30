@@ -29,7 +29,7 @@
 		<ech-counter.version>${project.version}</ech-counter.version>
 		<ech-file-converter.version>${project.version}</ech-file-converter.version>
 		<integration-tools-packager.version>${project.version}</integration-tools-packager.version>
-		<online-voting-admin.version>${project.version}</online-voting-admin.version>
+		<admin-portal.version>${project.version}</admin-portal.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<spf-generator.version>${project.version}</spf-generator.version>
 		<tools-commons.version>${project.version}</tools-commons.version>

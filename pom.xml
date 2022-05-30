@@ -17,7 +17,6 @@
 		<module>voting-server</module>
 		<module>control-components</module>
 		<module>secure-data-manager</module>
-		<module>online-voting-admin</module>
 		<module>cryptolib-js</module>
 		<module>voting-client-js</module>
 		<module>voter-portal</module>
