@@ -46,8 +46,7 @@ export default angular
 		const BALLOT_BOX_MIX_MSG_ID = 'Ballot box mix';
 		const BALLOT_BOX_SELECT_MIX_MSG_ID = 'Please, select some ballot box(es) to be mixed from the list';
 		const BALLOT_BOX_MIXED_MSG_ID = 'Mixing started!';
-		const BALLOT_BOX_MIX_START_ERROR_MSG_ID = 'Failed to start mixing of ballot boxes';
-		const BALLOT_BOX_MIX_ERROR_MSG_ID = 'Failed to send ballot box(es) for mixing';
+		const BALLOT_BOX_MIX_ERROR_MSG_ID = 'Failed to send ballot box for mixing';
 		const BALLOT_BOX_MSG_ID = 'Ballot Box(es)';
 		const BALLOT_BOX_DECRYPTING_MSG_ID = 'Ballot Box decrypting';
 		const BALLOT_BOX_SELECT_DECRYPTING_MSG_ID = 'Please, select some ballot boxes to decrypt from the list';
@@ -68,7 +67,7 @@ export default angular
 		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 		const ERROR_CODE_MSG_ID = 'Error code';
 
-
+		$scope.ballotBoxMixStatuses = [];
 		$scope.isCollapsed = false;
 
 		// manage status filters
@@ -77,6 +76,7 @@ export default angular
 			configElectionConstants.STATUS_LOCKED,
 			configElectionConstants.STATUS_READY,
 			configElectionConstants.STATUS_SIGNED,
+			configElectionConstants.STATUS_MIXING,
 			configElectionConstants.STATUS_MIXED,
 			configElectionConstants.STATUS_BB_DOWNLOADED,
 			configElectionConstants.STATUS_DECRYPTED
@@ -169,6 +169,15 @@ export default angular
 					try {
 						sessionService.setBallotBoxes(data);
 						$scope.ballotBoxes = data;
+
+						// Keep ballot boxes with MIXING_ERROR in the MIXING tab.
+						$scope.ballotBoxes.result.forEach(function (ballotBox) {
+							if (ballotBox.status === 'MIXING_ERROR') {
+								ballotBox.status = 'MIXING';
+								$scope.ballotBoxMixStatuses[ballotBox.id] = 'ERROR';
+							}
+						});
+
 						$scope.statusCount = _.countBy(data.result, 'status');
 						$scope.typeCount = $scope.countTestInFilterActive(
 							activeFilters.getActiveFilter($scope.filterItem),
@@ -273,10 +282,10 @@ export default angular
 
 			$q.allSettled(
 				ballotBoxesToDownload.map(function (ballotBox) {
-					const url = (endpoints.host() + endpoints.ballotbox)
+					const url = (endpoints.host() + endpoints.downloadBallotBox)
 						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
 						.replace(ballotBoxIdPattern, ballotBox.id);
-					return $http.post(url);
+					return $http.get(url);
 				})
 			).then(function (responses) {
 				const settled = settler.settle(responses);
@@ -304,19 +313,39 @@ export default angular
 			});
 		};
 
+		function mixBallotBox(url, ballotBoxId) {
+			$http.put(url).then(function (response) {
+				$scope.mixingOnGoing = false;
+				$scope.ballotBoxMixStatuses[ballotBoxId] = 'PROCESSING';
+
+				$scope.listBallotBoxes();
+				$scope.unselectAll();
+			}, function () {
+				$scope.mixingOnGoing = false;
+				$scope.ballotBoxMixStatuses[ballotBoxId] = 'ERROR';
+				$mdToast.show(
+					toastCustom.topCenter(
+						gettextCatalog.getString(BALLOT_BOX_MIX_ERROR_MSG_ID),
+						'error',
+					),
+				);
+			});
+		}
+
 		$scope.mixBallotBoxes = function () {
-			$scope.errors.ballotBoxMixError = false;
 			$scope.mixingOnGoing = true;
 
 			// Collect ballot box to mix.
 			const ballotBoxesToMix = [];
 			const ballotBoxesSelected = [];
 			$scope.ballotBoxes.result.forEach(function (ballotBox) {
-				if (ballotBox.selected && ballotBox.status === 'SIGNED' && ballotBox.synchronized === 'true') {
-					ballotBoxesToMix.push(ballotBox.id);
-				}
-				if (ballotBox.selected) {
-					ballotBoxesSelected.push(ballotBox);
+				if ($scope.ballotBoxMixStatuses[ballotBox.id] !== 'MIXING') {
+					if (ballotBox.selected && ballotBox.status === 'SIGNED' && ballotBox.synchronized === 'true') {
+						ballotBoxesToMix.push(ballotBox.id);
+					}
+					if (ballotBox.selected) {
+						ballotBoxesSelected.push(ballotBox);
+					}
 				}
 			});
 
@@ -344,71 +373,36 @@ export default angular
 				return;
 			}
 
-			// Mix ballot boxes.
-			$scope.ballotBoxMixResults = [];
-			$scope.ballotBoxMixError = false;
+			ballotBoxesToMix.forEach(ballotBoxId => {
+				const url = (endpoints.host() + endpoints.mixingOnline)
+					.replace(electionEventIdPattern, $scope.selectedElectionEventId)
+					.replace(ballotBoxIdPattern, ballotBoxId);
 
-			const url = (endpoints.host() + endpoints.mixBallotBoxes).replace(electionEventIdPattern, $scope.selectedElectionEventId);
-
-			$http.post(url, ballotBoxesToMix).then(function (response) {
-				$scope.mixingOnGoing = false;
-				$scope.ballotBoxMixResults = response.data;
-
-				// Check if starting the mixing process for some ballot box failed.
-				let hasError = false;
-				$scope.ballotBoxMixResults.forEach(ballotBoxResult => {
-					if ($scope.getMixingStatus(ballotBoxResult.ballotBoxId) === 'ERROR') {
-						console.log("Mixing error: " + ballotBoxResult);
-						hasError = true;
-					}
-				});
-
-				if (hasError) {
-					new CustomDialog()
-						.title(gettextCatalog.getString(BALLOT_BOX_MIX_START_ERROR_MSG_ID))
-						.error()
-						.show();
-				} else {
-					// Mixing started successfully for all ballots.
-					$mdToast.show(
-						toastCustom.topCenter(
-							gettextCatalog.getString(BALLOT_BOX_MIXED_MSG_ID),
-							'success',
-						),
-					);
-				}
-
-				$scope.listBallotBoxes();
-				$scope.unselectAll();
-			}, function () {
-				$scope.mixingOnGoing = false;
-				$mdToast.show(
-					toastCustom.topCenter(
-						gettextCatalog.getString(BALLOT_BOX_MIX_ERROR_MSG_ID),
-						'error',
-					),
-				);
+				mixBallotBox(url, ballotBoxId);
 			});
+			$mdToast.show(
+				toastCustom.topCenter(
+					gettextCatalog.getString(BALLOT_BOX_MIXED_MSG_ID),
+					'success',
+				),
+			);
 		};
 
 		$scope.getMixingStatus = function (ballotBoxId) {
-			const found = $scope.getMixingResult(ballotBoxId);
-			return found ? found.processStatus : "";
+			return $scope.ballotBoxMixStatuses[ballotBoxId];
 		};
 
-		$scope.getMixingErrorMessage = function (ballotBoxId) {
-			const found = $scope.getMixingResult(ballotBoxId);
-			return found && found.errorMessage ? ": " + found.errorMessage : "";
-		};
-
-		$scope.getMixingResult = function (ballotBoxId) {
-			if ($scope.ballotBoxMixResults) {
-				return $scope.ballotBoxMixResults.find(function (ballotBox) {
-					return ballotBox.ballotBoxId === ballotBoxId;
-				});
-			}
-			return undefined;
-		};
+		$scope.dialogController = function () {
+			$scope.hide = function () {
+				$mdDialog.hide();
+			};
+			$scope.cancel = function () {
+				$mdDialog.cancel();
+			};
+			$scope.answer = function (answer) {
+				$mdDialog.hide(answer);
+			};
+		}
 
 		$scope.confirmMixing = function (ev) {
 			$scope.inputMixingConfirmationCode = '';
@@ -417,7 +411,7 @@ export default angular
 			$scope.expectedMixingConfirmationCode = (new Date().getMilliseconds().toString() + new Date().getSeconds().toString()).padStart(5, "0");
 
 			$mdDialog.show({
-				controller: DialogController,
+				controller: $scope.dialogController,
 				template: confirmMixingTemplate,
 				parent: angular.element(document.body),
 				targetEvent: ev,
@@ -433,6 +427,30 @@ export default angular
 				$scope.inputMixingConfirmationCode = '';
 			});
 		};
+
+		$scope.updateMixingStatuses = function () {
+			const ballotBoxesSelected = [];
+			$scope.ballotBoxes.result.forEach(function (ballotBox) {
+				if (ballotBox.selected) {
+					ballotBoxesSelected.push(ballotBox.id);
+				}
+			});
+
+			ballotBoxesSelected.forEach(ballotBoxId => {
+				const url = (endpoints.host() + endpoints.updateMixingStatus)
+					.replace(electionEventIdPattern, $scope.selectedElectionEventId)
+					.replace(ballotBoxIdPattern, ballotBoxId);
+
+				updateMixingStatus(url);
+			});
+		}
+
+		function updateMixingStatus(url) {
+			$http.put(url).then(function () {
+				$scope.listBallotBoxes();
+				$scope.unselectAll();
+			});
+		}
 
 		$scope.unselectAll = function () {
 			$scope.selectAll = false;
@@ -468,7 +486,7 @@ export default angular
 			const boxesSelected = [];
 
 			$scope.ballotBoxes.result.forEach(function (ballotBox) {
-				if (ballotBox.selected && ballotBox.status === 'BB_DOWNLOADED') {
+				if (ballotBox.selected && ballotBox.status === 'DOWNLOADED') {
 					boxesToDecrypt.push(ballotBox);
 				}
 				if (ballotBox.selected) {
@@ -567,10 +585,10 @@ export default angular
 					boxesToDecrypt.map(function (ballotBox) {
 						const url =
 							endpoints.host() +
-							endpoints.mixing
+							endpoints.mixingOffline
 								.replace(electionEventIdPattern, $scope.selectedElectionEventId)
 								.replace(ballotBoxIdPattern, ballotBox.id);
-						return $http.post(url);
+						return $http.put(url);
 					}),
 				).then(function (responses) {
 					const settled = settler.settle(responses);

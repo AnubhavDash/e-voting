@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.domain.common.IdleState;
 import ch.post.it.evoting.securedatamanager.tally.mixoffline.MixOfflineFacade;
@@ -39,14 +40,17 @@ public class MixDecryptController {
 	private final MixDecryptOnlineService mixDecryptOnlineService;
 	private final MixOfflineFacade mixOfflineFacade;
 	private final IdleStatusService idleStatusService;
+	private final BallotBoxService ballotBoxService;
 
 	public MixDecryptController(
 			final MixDecryptOnlineService mixDecryptOnlineService,
 			final MixOfflineFacade mixOfflineFacade,
-			final IdleStatusService idleStatusService) {
+			final IdleStatusService idleStatusService,
+			final BallotBoxService ballotBoxService) {
 		this.mixDecryptOnlineService = mixDecryptOnlineService;
 		this.mixOfflineFacade = mixOfflineFacade;
 		this.idleStatusService = idleStatusService;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixonline", produces = "application/json")
@@ -80,7 +84,7 @@ public class MixDecryptController {
 		return ResponseEntity.ok().build();
 	}
 
-	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status", produces = "application/json")
+	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/updateStatus", produces = "application/json")
 	@ResponseBody
 	public ResponseEntity<BallotBoxStatus> onlineMixingStatus(
 			@ApiParam(
@@ -103,9 +107,25 @@ public class MixDecryptController {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		final BallotBoxStatus status = mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId);
+		final BallotBoxStatus localStatus = ballotBoxService.getBallotBoxStatus(ballotBoxId);
+		if (BallotBoxStatus.MIXING.equals(localStatus) || BallotBoxStatus.MIXING_ERROR.equals(localStatus)) {
+			// Ask the status from the orchestrator.
+			final BallotBoxStatus onlineStatus = mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId);
 
-		return ResponseEntity.ok(status);
+			// The sdm already triggered the mixing and doesn't manage the MIXING_NOT_STARTED status.
+			if (BallotBoxStatus.MIXING_NOT_STARTED.equals(onlineStatus)) {
+				return ResponseEntity.ok(BallotBoxStatus.MIXING);
+			}
+
+			// Update status in the local database.
+			final BallotBoxStatus newStatus = ballotBoxService.updateBallotBoxStatus(ballotBoxId, onlineStatus);
+			LOGGER.info("Ballot box status updated. [ballotBoxId: {}, status: {}]", ballotBoxId, newStatus);
+
+			return ResponseEntity.ok(newStatus);
+		} else {
+			return ResponseEntity.ok(localStatus);
+		}
+
 	}
 
 	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download", produces = "application/json")

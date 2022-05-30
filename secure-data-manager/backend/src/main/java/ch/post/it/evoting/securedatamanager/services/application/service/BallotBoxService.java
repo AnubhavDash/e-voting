@@ -177,7 +177,7 @@ public class BallotBoxService {
 		try {
 			actualStatus = objectMapper.readValue(status.toString(), BallotBoxStatus.class);
 		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format("Can't deserialise the status [ballotBoxId: %s] ", ballotBoxId), e);
+			throw new UncheckedIOException(String.format("Can't deserialize the status [ballotBoxId: %s] ", ballotBoxId), e);
 		}
 
 		return actualStatus;

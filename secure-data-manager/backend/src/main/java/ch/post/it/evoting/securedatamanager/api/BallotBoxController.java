@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 
@@ -138,43 +137,6 @@ public class BallotBoxController {
 		}
 
 		return new ResponseEntity<>(HttpStatus.OK);
-	}
-
-	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status/{status}/update", produces = "application/json")
-	@ResponseBody
-	public ResponseEntity<BallotBoxStatus> updateBallotBoxStatus(
-			@ApiParam(
-					name = "electionEventId",
-					type = "String",
-					value = "Unique identifier for election event",
-					example = "bf731ed5b4f24cf8a926d744015118ae",
-					required = true)
-			@PathVariable
-			final String electionEventId,
-			@ApiParam(
-					name = "ballotBoxId",
-					type = "String",
-					value = "Unique identifier for ballot box",
-					example = "51a21bbc884749fca630b8037cd29424",
-					required = true)
-			@PathVariable
-			final String ballotBoxId,
-			@ApiParam(
-					name = "status",
-					type = "String",
-					value = "New status for ballot box",
-					example = "MIXED",
-					required = true)
-			@PathVariable
-			final BallotBoxStatus status) {
-
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
-		checkNotNull(status);
-
-		final BallotBoxStatus ballotBoxStatus = ballotBoxService.updateBallotBoxStatus(ballotBoxId, status);
-
-		return new ResponseEntity<>(ballotBoxStatus, HttpStatus.OK);
 	}
 
 	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status", produces = "application/json")
