@@ -5,11 +5,10 @@
 	"private": true,
 	"scripts": {
 		"format": "prettier-eslint --write \"src/app/**/*.js\"",
-		"postinstall": "electron-builder install-app-deps",
 		"build:dev": "webpack --mode=development",
 		"build:prod": "webpack --mode=production --node-env=production",
 		"build": "npm run build:prod",
-		"postbuild": "run-script-os",
+		"postbuild": "npm ci app/ && run-script-os",
 		"postbuild:darwin:linux": "USE_HARD_LINKS=false BUILD_NUMBER=0 electron-builder build -w --publish=never",
 		"postbuild:win32": "electron-builder build -w --publish=never",
 		"test:coverage": "karma start karma.conf.js"
