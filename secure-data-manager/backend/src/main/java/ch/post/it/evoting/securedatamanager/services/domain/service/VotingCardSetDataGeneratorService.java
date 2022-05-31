@@ -37,13 +37,11 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Datab
 import ch.post.it.evoting.securedatamanager.services.application.service.PlatformRootCAService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.config.VotingCardGenerationJobStatus;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.VotersParametersHolderAdapter;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.progress.VotingCardSetProgressManagerService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -61,7 +59,6 @@ public class VotingCardSetDataGeneratorService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ElectionEventRepository electionEventRepository;
 	private final PathResolver pathResolver;
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final VotingCardSetProgressManagerService votingCardSetProgressManagerService;
 	private final PlatformRootCAService platformRootCAService;
 	private final ConfigurationService configurationService;
@@ -77,7 +74,6 @@ public class VotingCardSetDataGeneratorService {
 
 	public VotingCardSetDataGeneratorService(final VotingCardSetRepository votingCardSetRepository, final BallotBoxRepository ballotBoxRepository,
 			final ElectionEventRepository electionEventRepository, final PathResolver pathResolver,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetProgressManagerService votingCardSetProgressManagerService, final PlatformRootCAService platformRootCAService,
 			final ConfigurationService configurationService, final VotersParametersHolderAdapter votersParametersHolderAdapter,
 			final ApplicationEventPublisher applicationEventPublisher) {
@@ -85,7 +81,6 @@ public class VotingCardSetDataGeneratorService {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventRepository = electionEventRepository;
 		this.pathResolver = pathResolver;
-		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetProgressManagerService = votingCardSetProgressManagerService;
 		this.platformRootCAService = platformRootCAService;
 		this.configurationService = configurationService;
@@ -212,8 +207,6 @@ public class VotingCardSetDataGeneratorService {
 			try {
 				votingCardGenerationJobStatus = future.get();
 				if (BatchStatus.COMPLETED.equals(votingCardGenerationJobStatus.getStatus())) {
-					// update the status of the voting card set
-					configurationEntityStatusService.update(Status.GENERATED.name(), votingCardSetId, votingCardSetRepository);
 					final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
 							.setElectionEventId(electionEventId)
 							.setVotingCardSetId(votingCardSetId)
