@@ -52,15 +52,15 @@ export default angular
             return gettextCatalog.getString(ELECTORAL_AUTH_SELECT_FIRST_MSG_ID);
         };
 
-        function DialogController($scope, $mdDialog) {
-            $scope.hide = function () {
-                $mdDialog.hide();
+        function DialogController(scope, mdDialog) {
+            scope.hide = function () {
+                mdDialog.hide();
             };
-            $scope.closeDialog = function () {
-                $mdDialog.cancel();
+            scope.closeDialog = function () {
+                mdDialog.cancel();
             };
-            $scope.answer = function (answer) {
-                $mdDialog.hide(answer);
+            scope.answer = function (answer) {
+                mdDialog.hide(answer);
             };
         }
 
@@ -237,7 +237,7 @@ export default angular
 					}),
 				);
 				p.then(
-                    function (success) {
+                    function () {
                         boardActivation.init('adminBoard');
                         boardActivation.adminBoardActivate().then(function (response) {
                             if (response && response.data && response.data.error != '') {
@@ -248,7 +248,7 @@ export default angular
                                     ),
                                 );
                             } else {
-                                boardActivation.openBoardAdmin().then(function (success) {
+                                boardActivation.openBoardAdmin().then(function () {
                                     $scope.sign();
                                 });
                             }

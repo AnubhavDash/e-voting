@@ -23,12 +23,12 @@ const FROM_PKCS12 = 'from PKCS12 key store;';
  *            keyStore The provided PKCS #12 key store as a DER encoded ASN.1
  *            structure <b>OR</b> such a structure Base64 encoded.
  * @param {string}
- *            password The password to load the PKCS #12 key store.
+ *            keyStorePassword The password to load the PKCS #12 key store.
  * @throws {Error}
  *             If the input data validation fails or the underlying key store
  *             could not be loaded.
  */
-function Pkcs12KeyStore(keyStore, password) {
+function Pkcs12KeyStore(keyStore, keyStorePassword) {
 	let pkcs12Der;
 	if (typeof keyStore !== 'string') {
         pkcs12Der = keyStore;
@@ -42,14 +42,14 @@ function Pkcs12KeyStore(keyStore, password) {
         'PKCS12 key store, DER encoded, to load');
 
     validator.checkIsType(
-        password, 'string', 'Password to load PKCS12 key store');
+        keyStorePassword, 'string', 'Password to load PKCS12 key store');
 
 	let _forgePkcs12Asn1;
 	let _forgePkcs12;
 	try {
         _forgePkcs12Asn1 = forge.asn1.fromDer(codec.binaryEncode(pkcs12Der), false);
         _forgePkcs12 =
-            forge.pkcs12.pkcs12FromAsn1(_forgePkcs12Asn1, false, password);
+            forge.pkcs12.pkcs12FromAsn1(_forgePkcs12Asn1, false, keyStorePassword);
     } catch (error) {
         throw new Error(`Could not load PKCS12 key store; ${error}`);
     }

@@ -366,19 +366,19 @@ export default angular
 			$scope.password = '';
 			$mdDialog
 				.show({
-					controller: function ($scope, $mdDialog) {
-						$scope.exportError = false;
-						$scope.exportCancel = function () {
-							$mdDialog.cancel();
+					controller: function (scope, mdDialog) {
+						scope.exportError = false;
+						scope.exportCancel = function () {
+							mdDialog.cancel();
 						};
-						$scope.exportDoExport = function (answer) {
-							$scope.errorInKeystore = false;
-							$scope.exportError =
-								!$scope.includeElectoralEvent &&
-								!$scope.includeVotingCards &&
-								!$scope.includeCustomerSpecific;
-							if (!$scope.exportError) {
-								$mdDialog.hide(true);
+						scope.exportDoExport = function (answer) {
+							scope.errorInKeystore = false;
+							scope.exportError =
+								!scope.includeElectoralEvent &&
+								!scope.includeVotingCards &&
+								!scope.includeCustomerSpecific;
+							if (!scope.exportError) {
+								mdDialog.hide(true);
 							}
 						};
 					},

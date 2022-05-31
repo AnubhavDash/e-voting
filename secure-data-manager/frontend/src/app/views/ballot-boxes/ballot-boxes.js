@@ -552,7 +552,7 @@ export default angular
 					}),
 				);
 				p.then(
-					function (success) {
+					function () {
 						boardActivation.init('adminBoard');
 						boardActivation.adminBoardActivate().then(function (response) {
 							if (response && response.data && response.data.error != '') {
@@ -563,7 +563,7 @@ export default angular
 									),
 								);
 							} else {
-								boardActivation.openBoardAdmin().then(function (success) {
+								boardActivation.openBoardAdmin().then(function () {
 									mix();
 								});
 							}
@@ -693,7 +693,7 @@ export default angular
 					}),
 				);
 				p.then(
-					function (success) {
+					function () {
 						boardActivation.init('adminBoard');
 						boardActivation.adminBoardActivate().then(function (response) {
 							if (response && response.data && response.data.error != '') {
@@ -704,7 +704,7 @@ export default angular
 									),
 								);
 							} else {
-								boardActivation.openBoardAdmin().then(function (success) {
+								boardActivation.openBoardAdmin().then(function () {
 									$scope.sign();
 								});
 							}
@@ -802,14 +802,14 @@ export default angular
 		$scope.generatePostVotingOutputs = function () {
 			const boxesSelected = _.filter($scope.ballotBoxes.result, 'selected');
 
-			function internalRequest(privateKeyBase64) {
+			function internalRequest(privateKeyInBase64) {
 				const url =
 					endpoints.host() +
 					endpoints.generatePostVotingOutputs
 						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
 						.replace(ballotBoxStatusPattern, boxesSelected[0].status.toLowerCase());
 				const body = {
-					privateKeyInBase64: privateKeyBase64,
+					privateKeyInBase64: privateKeyInBase64,
 				};
 
 				$http
@@ -867,7 +867,7 @@ export default angular
 					}),
 				);
 				adminBoardDialog.then(
-					function (success) {
+					function () {
 						boardActivation.init('adminBoard');
 						boardActivation.adminBoardActivate().then(function (response) {
 							if (response && response.data && response.data.error != '') {
@@ -875,7 +875,7 @@ export default angular
 									toastCustom.topCenter(gettextCatalog.getString(ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID), 'error'),
 								);
 							} else {
-								boardActivation.openBoardAdmin().then(function (success) {
+								boardActivation.openBoardAdmin().then(function () {
 									$scope.generatePostVotingOutputs();
 								});
 							}
