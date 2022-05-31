@@ -33,7 +33,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationInput;
@@ -90,8 +89,7 @@ public class ReturnCodesGenerationConsumer {
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
-	@RabbitListener(queues = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "${nodeID}", id =
-			ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX + ".generation.computation.request.queue", autoStartup = "false")
+	@RabbitListener(queues = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException, TimeoutException {
 		checkNotNull(message);
 
@@ -100,7 +98,7 @@ public class ReturnCodesGenerationConsumer {
 		System.arraycopy(messageBody, 1, dtoBytes, 0, messageBody.length - 1);
 
 		final ChoiceCodeGenerationDTO<ReturnCodeGenerationRequestPayload> choiceCodeGenerationDTO = objectMapper
-				.readValue(dtoBytes, new TypeReference<ChoiceCodeGenerationDTO<ReturnCodeGenerationRequestPayload>>() {
+				.readValue(dtoBytes, new TypeReference<>() {
 				});
 
 		final ReturnCodeGenerationRequestPayload payload = choiceCodeGenerationDTO.getPayload();

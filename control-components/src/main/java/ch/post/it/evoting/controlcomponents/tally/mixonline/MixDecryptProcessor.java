@@ -5,8 +5,8 @@ package ch.post.it.evoting.controlcomponents.tally.mixonline;
 
 import static ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
 import static ch.post.it.evoting.controlcomponents.tally.mixonline.MixDecryptService.MixDecryptServiceOutput;
-import static ch.post.it.evoting.domain.SharedQueue.NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -27,7 +27,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -64,11 +63,10 @@ class MixDecryptProcessor {
 
 	@PostConstruct
 	public void initQueue() {
-		responseQueue = String.format("%s%s", NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN, nodeId);
+		responseQueue = String.format("%s%s", MIX_DEC_ONLINE_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN + "${nodeID}", id =
-			ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX + ".new.mixing", autoStartup = "false", concurrency = "4")
+	@RabbitListener(queues = MIX_DEC_ONLINE_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId);

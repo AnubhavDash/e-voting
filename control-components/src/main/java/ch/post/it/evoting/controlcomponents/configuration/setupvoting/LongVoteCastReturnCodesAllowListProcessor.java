@@ -28,7 +28,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -74,9 +73,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		responseQueue = String.format("%s%s", LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN + "${nodeID}", id =
-			ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX
-					+ ".setup-voting.longVoteCastReturnCodesAllowList.request.queue", autoStartup = "false")
+	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());

@@ -26,7 +26,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
@@ -84,8 +83,7 @@ public class LVCCShareProcessor {
 		responseQueue = String.format("%s%s", CREATE_LVCC_SHARE_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = CREATE_LVCC_SHARE_REQUEST_PATTERN + "${nodeID}", id = ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX
-			+ ".verification.computation.request.queue", autoStartup = "false")
+	@RabbitListener(queues = CREATE_LVCC_SHARE_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId, "Correlation Id must not be null");

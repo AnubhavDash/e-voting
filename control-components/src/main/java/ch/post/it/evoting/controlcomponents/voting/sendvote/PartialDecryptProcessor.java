@@ -26,7 +26,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
@@ -88,8 +87,7 @@ public class PartialDecryptProcessor {
 		responseQueue = String.format("%s%s", PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "${nodeID}", id =
-			ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX + ".verification.decryption.request.queue", autoStartup = "false")
+	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();

@@ -35,7 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 
 @DisplayName("mixDecOnline with")
-class NewMixDecOnlineServiceTest {
+class MixDecOnlineServiceTest {
 
 	private static final int UUID_LENGTH = 32;
 	private static final SecureRandom RANDOM = new SecureRandom();
@@ -48,7 +48,7 @@ class NewMixDecOnlineServiceTest {
 	private int delta;
 	private int mu;
 	private int nodeId;
-	private NewMixDecOnlineService mixDecOnlineService;
+	private MixDecOnlineService mixDecOnlineService;
 	private MixDecryptContext mixDecryptContext;
 	private MixDecryptInput mixDecryptInput;
 
@@ -60,7 +60,7 @@ class NewMixDecOnlineServiceTest {
 		mu = delta + RANDOM.nextInt(5);
 		nodeId = RANDOM.nextInt(4) + 1;
 		ballotBoxService = mock(BallotBoxService.class);
-		mixDecOnlineService = new NewMixDecOnlineService(ballotBoxService, new MixnetService(), new ZeroKnowledgeProofService(),
+		mixDecOnlineService = new MixDecOnlineService(ballotBoxService, new MixnetService(), new ZeroKnowledgeProofService(),
 				new ElGamalService(), nodeId);
 		mixDecryptContext = generateMixDecryptContext(l);
 		mixDecryptInput = generateMixDecryptInput(n, l, mu, delta, nodeId);

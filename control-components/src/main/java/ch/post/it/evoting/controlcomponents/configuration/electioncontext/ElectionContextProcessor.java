@@ -25,7 +25,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
@@ -76,8 +75,7 @@ public class ElectionContextProcessor {
 		responseQueue = String.format("%s%s", ELECTION_CONTEXT_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = ELECTION_CONTEXT_REQUEST_PATTERN + "${nodeID}", id = ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX
-			+ ".electioncontext.request.queue", autoStartup = "false")
+	@RabbitListener(queues = ELECTION_CONTEXT_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId, "Correlation Id must not be null.");
@@ -110,7 +108,8 @@ public class ElectionContextProcessor {
 			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
 					ChannelSecurityContextData.publicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
+				throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
+						String.format("[electionEventId: %s]", electionEventId));
 			}
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

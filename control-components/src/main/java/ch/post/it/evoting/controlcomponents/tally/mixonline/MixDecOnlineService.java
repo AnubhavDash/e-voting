@@ -32,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
  * Implements the MixDecOnline_j algorithm.
  */
 @Service
-public class NewMixDecOnlineService {
+public class MixDecOnlineService {
 
 	private static final String MIX_DEC_ONLINE = "MixDecOnline";
 
@@ -42,7 +42,7 @@ public class NewMixDecOnlineService {
 	private final ElGamal elGamal;
 	private final int nodeId;
 
-	public NewMixDecOnlineService(final BallotBoxService ballotBoxService, final Mixnet mixnet,
+	public MixDecOnlineService(final BallotBoxService ballotBoxService, final Mixnet mixnet,
 			final ZeroKnowledgeProof zeroKnowledgeProof, final ElGamal elGamal,
 			@Value("${nodeID}")
 			final int nodeId) {

@@ -44,7 +44,7 @@ class MixDecryptService {
 
 	private final BallotBoxService ballotBoxService;
 	private final ElectionContextService electionContextService;
-	private final NewMixDecOnlineService newMixDecOnlineService;
+	private final MixDecOnlineService mixDecOnlineService;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
 	private final MixnetInitialPayloadService mixnetInitialPayloadService;
@@ -57,7 +57,7 @@ class MixDecryptService {
 	MixDecryptService(
 			final BallotBoxService ballotBoxService,
 			final ElectionContextService electionContextService,
-			final NewMixDecOnlineService newMixDecOnlineService,
+			final MixDecOnlineService mixDecOnlineService,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final VerifyMixDecOnlineService verifyMixDecOnlineService,
 			final MixnetInitialPayloadService mixnetInitialPayloadService,
@@ -65,7 +65,7 @@ class MixDecryptService {
 			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
-		this.newMixDecOnlineService = newMixDecOnlineService;
+		this.mixDecOnlineService = mixDecOnlineService;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
 		this.mixnetInitialPayloadService = mixnetInitialPayloadService;
@@ -130,7 +130,7 @@ class MixDecryptService {
 		final MixDecryptInput mixDecryptInput = new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, electoralBoardPublicKey,
 				ccmjElectionSecretKey);
 
-		final MixDecryptOutput mixDecryptOutput = newMixDecOnlineService.mixDecOnline(mixDecryptContext, mixDecryptInput);
+		final MixDecryptOutput mixDecryptOutput = mixDecOnlineService.mixDecOnline(mixDecryptContext, mixDecryptInput);
 		LOGGER.info("Ballot box successfully mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final GqGroup encryptionGroup = electionPublicKey.getGroup();

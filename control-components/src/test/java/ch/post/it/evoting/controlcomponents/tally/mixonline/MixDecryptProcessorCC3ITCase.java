@@ -95,10 +95,10 @@ class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 
 		// Sends a request to the processor.
 		final Message message = new Message(requestBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_QUEUE_3, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_QUEUE_3, message);
 
 		// Collects the response of the processor.
-		final Message responseMessage = rabbitTemplate.receive(NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_QUEUE_3, 5000);
+		final Message responseMessage = rabbitTemplate.receive(MIX_DEC_ONLINE_RESPONSE_QUEUE_3, 5000);
 
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());

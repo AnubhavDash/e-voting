@@ -16,7 +16,6 @@
 	<modules>
 		<module>orchestrator-commons</module>
 		<module>orchestrator-choice-codes</module>
-		<module>orchestrator-mixdec</module>
 		<module>orchestrator-main</module>
 	</modules>
 
