@@ -47,7 +47,7 @@ class SetupTallyEBServiceTest {
 	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 1;
 	private static final int DELTA = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS + 1;
-	private static final ImmutableList<char[]> PW =  ImmutableList.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
+	private static final ImmutableList<char[]> PW = ImmutableList.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
 
 	private static final String ELECTION_EVENT_ID = "b5f8fddd30234a12bb3b544af46d4fc4";
 	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
@@ -245,30 +245,6 @@ class SetupTallyEBServiceTest {
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, nonValidK));
-		}
-
-		@Test
-		@DisplayName("a null list of passwords of k electoral board members throws an IllegalArgumentException.")
-		void nonValidPasswordsThrowsAnIllegalArgument() {
-			final ImmutableList<char[]> smallSizePW = ImmutableList.of("PW1_small".toCharArray(), "Password_EB2_2".toCharArray());
-			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, smallSizePW));
-
-			final ImmutableList<char[]> noUpperCasePW = ImmutableList.of("password_eb1_nouppercase".toCharArray(), "Password_EB2_2".toCharArray());
-			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, noUpperCasePW));
-
-			final ImmutableList<char[]> noLowerPW = ImmutableList.of("PASSWORD_EB1_NOLOWERCASE".toCharArray(), "Password_EB2_2".toCharArray());
-			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, noLowerPW));
-
-			final ImmutableList<char[]> noSpecialCharPW = ImmutableList.of("PasswordEB1NoSpecialChar".toCharArray(), "Password_EB2_2".toCharArray());
-			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, noSpecialCharPW));
-
-			final ImmutableList<char[]> noDigitPW = ImmutableList.of("Password_EB_NoDigit".toCharArray(), "Password_EB2_2".toCharArray());
-			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, noDigitPW));
 		}
 	}
 }

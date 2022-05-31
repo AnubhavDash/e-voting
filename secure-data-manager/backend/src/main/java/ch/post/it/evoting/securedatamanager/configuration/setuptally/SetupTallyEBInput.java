@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.configuration.setuptally;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.nio.CharBuffer;
 import java.util.List;
 
 import com.google.common.base.Preconditions;
@@ -18,6 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
 
 /**
  * Regroups the inputs needed by the SetupTallyEB algorithm. The inputs are :
@@ -75,18 +75,7 @@ public class SetupTallyEBInput {
 		checkArgument(maxWriteInsInAllVerificationCardSets >= 0,
 				"The maximum number of write-ins in all verification card sets must be a non-negative number.");
 		checkArgument(immutablePasswords.size() >= 2, "There must be at least 2 electoral board members.");
-		checkArgument(immutablePasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
-		checkArgument(immutablePasswords.stream()
-						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c))),
-				"Each password must contain at least one upper case letter.");
-		checkArgument(immutablePasswords.stream()
-						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c))),
-				"Each password must contain at least one lower case letter.");
-		checkArgument(immutablePasswords.stream()
-						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> String.valueOf((char) c).matches("[^A-Za-z0-9]"))),
-				"Each password must contain at least one special character.");
-		checkArgument(immutablePasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
-				"Each password must contain at least one digit.");
+		immutablePasswords.forEach(ElectoralBoardPasswordValidation::validate);
 
 		this.ccmElectionPublicKey1 = ccmElectionPublicKeys.get(0);
 		this.ccmElectionPublicKey2 = ccmElectionPublicKeys.get(1);

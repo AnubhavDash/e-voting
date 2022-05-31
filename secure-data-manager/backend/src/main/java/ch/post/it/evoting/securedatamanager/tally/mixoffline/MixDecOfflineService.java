@@ -40,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
 
 @Service
 public class MixDecOfflineService {
@@ -80,18 +81,7 @@ public class MixDecOfflineService {
 		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(
 				checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
 		immutablePasswords.forEach(Preconditions::checkNotNull);
-		checkArgument(immutablePasswords.stream().allMatch(pw -> pw.length >= 12), "Each password must be at least of size 12.");
-		checkArgument(immutablePasswords.stream()
-						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c))),
-				"Each password must contain at least one upper case letter.");
-		checkArgument(immutablePasswords.stream()
-						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c))),
-				"Each password must contain at least one lower case letter.");
-		checkArgument(immutablePasswords.stream()
-						.allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(c -> String.valueOf((char) c).matches("[^A-Za-z0-9]"))),
-				"Each password must contain at least one special character.");
-		checkArgument(immutablePasswords.stream().allMatch(pw -> CharBuffer.wrap(pw).chars().anyMatch(Character::isDigit)),
-				"Each password must contain at least one digit.");
+		immutablePasswords.forEach(ElectoralBoardPasswordValidation::validate);
 
 		// Context
 		final GqGroup group = partiallyDecryptedVotes.getGroup();
