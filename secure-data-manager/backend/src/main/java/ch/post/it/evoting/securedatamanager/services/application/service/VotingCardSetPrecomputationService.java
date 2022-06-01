@@ -194,8 +194,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 				chunkId);
 		final GenVerDatOutput genVerDatOutput = genVerDatService.genVerDat(chunkSize, encodedVotingOptions, precomputeContext, setupPublicKey);
 
-		// Persist casting keys and verification card key pairs.
+		// Persist casting keys, start voting keys, and verification card key pairs.
 		persistBallotCastingKeys(precomputeContext, genVerDatOutput);
+		persistStartVotingKeys(precomputeContext, genVerDatOutput);
 		persistVerificationCardKeyPairs(precomputeContext, genVerDatOutput);
 
 		LOGGER.debug("Generation of verification data for verificationCardSet {} and chunk {} successful. Creating payload...",
@@ -253,7 +254,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private void signPayload(final VerificationCardSet precomputeContext, final ReturnCodeGenerationRequestPayload payload)
 			throws SignatureException {
 
-		byte[] signature = signatureKeystoreService.generateSignature(payload,
+		final byte[] signature = signatureKeystoreService.generateSignature(payload,
 				ChannelSecurityContextData.verificationData(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId()));
 		payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 	}
@@ -321,10 +322,40 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final String verificationCardId = genVerDatOutput.getVerificationCardIds().get(i);
 			final String BCK = genVerDatOutput.getBallotCastingKeys().get(i);
 			try {
-				Files.write(ballotCastingKeysDirPath.resolve(verificationCardId + Constants.KEY), BCK.getBytes(StandardCharsets.UTF_8));
+				Files.writeString(ballotCastingKeysDirPath.resolve(verificationCardId + Constants.KEY), BCK);
 			} catch (final IOException e) {
 				throw new IllegalStateException(String.format(
 						"An error occurred while saving ballot casting key for electionEventId %s, verificationCardSetId %s and verificationCardId %s.",
+						precomputeContext.electionEventId(), precomputeContext.verificationCardSetId(), verificationCardId), e);
+			}
+		}
+	}
+
+	@VisibleForTesting
+	void persistStartVotingKeys(final VerificationCardSet precomputeContext, final GenVerDatOutput genVerDatOutput) {
+		LOGGER.info("Persisting the start voting keys for for the electionEventId {} and verificationCardSetId {}.",
+				precomputeContext.electionEventId(), precomputeContext.verificationCardSetId());
+
+		final Path startVotingKeysDirPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(precomputeContext.electionEventId())
+				.resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)
+				.resolve(precomputeContext.verificationCardSetId());
+
+		final File startVotingKeyPairsFile = startVotingKeysDirPath.toFile();
+
+		if (!startVotingKeyPairsFile.exists() && !startVotingKeyPairsFile.mkdirs()) {
+			throw new IllegalStateException(String.format(
+					"An error occurred while creating the directory for saving the start voting keys for electionEventId %s and verificationCardSetId %s",
+					precomputeContext.electionEventId(), precomputeContext.verificationCardSetId()));
+		}
+
+		for (int i = 0; i < genVerDatOutput.size(); i++) {
+			final String verificationCardId = genVerDatOutput.getVerificationCardIds().get(i);
+			final String startVotingKey = genVerDatOutput.getStartVotingKeys().get(i);
+			try {
+				Files.writeString(startVotingKeysDirPath.resolve(verificationCardId + Constants.KEY), startVotingKey);
+			} catch (final IOException e) {
+				throw new IllegalStateException(String.format(
+						"An error occurred while saving start voting key for electionEventId %s, verificationCardSetId %s and verificationCardId %s.",
 						precomputeContext.electionEventId(), precomputeContext.verificationCardSetId(), verificationCardId), e);
 			}
 		}

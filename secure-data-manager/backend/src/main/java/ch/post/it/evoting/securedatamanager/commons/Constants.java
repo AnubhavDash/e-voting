@@ -111,6 +111,8 @@ public final class Constants {
 
 	public static final String CONFIG_BALLOT_CASTING_KEYS_DIRECTORY = "ballotCastingKeys";
 
+	public static final String CONFIG_START_VOTING_KEYS_DIRECTORY = "startVotingKeys";
+
 	public static final String CREDENTIAL_SIGNER_SKS_FILENAME = "credentialsca.sks";
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";

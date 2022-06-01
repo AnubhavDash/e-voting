@@ -219,6 +219,38 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 	}
 
+	@Test
+	void persistStartVotingKeysTest(
+			@TempDir
+			final Path tempDir) throws IOException {
+
+		when(pathResolver.resolve(any())).thenReturn(tempDir);
+
+		final Map<String, String> startVotingKeyPairs = new HashMap<>() {{
+			put("verificationCardId1", "startVotingKey1");
+			put("verificationCardId2", "startVotingKey2");
+			put("verificationCardId3", "startVotingKey3");
+		}};
+
+		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
+
+		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID, "verificationCardSetId",
+				ADMIN_BOARD_ID);
+		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistStartVotingKeys(precomputeContext, genVerDatOutput));
+
+		final Stream<Path> streamedFiles = Files.list(
+				tempDir.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)
+						.resolve("verificationCardSetId"));
+		final List<Path> filesList = streamedFiles.toList();
+		streamedFiles.close();
+
+		for (final Path file : filesList) {
+			final String startVotingKey = Files.readString(file);
+			assertEquals(startVotingKeyPairs.get(file.getFileName().toString().split("\\.")[0]), startVotingKey);
+		}
+
+	}
+
 	private void setUpService() throws URISyntaxException, ResourceNotFoundException, IOException {
 		setStatusForVotingCardSetFromRepository(Status.LOCKED.name(), votingCardSetRepository);
 
