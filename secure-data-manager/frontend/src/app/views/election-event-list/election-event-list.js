@@ -363,24 +363,20 @@ export default angular
 			$scope.includeVotingCards = false;
 			$scope.includeCustomerSpecific = false;
 			$scope.password = '';
+			$scope.exportError = false;
+			$scope.exportCancel = () => $mdDialog.cancel();
+			$scope.exportDoExport = () => {
+				$scope.errorInKeystore = false;
+				$scope.exportError =
+					!$scope.includeElectoralEvent &&
+					!$scope.includeVotingCards &&
+					!$scope.includeCustomerSpecific;
+				if (!$scope.exportError) {
+					$mdDialog.hide(true);
+				}
+			};
 			$mdDialog
 				.show({
-					controller: function (scope, mdDialog) {
-						scope.exportError = false;
-						scope.exportCancel = function () {
-							mdDialog.cancel();
-						};
-						scope.exportDoExport = function (answer) {
-							scope.errorInKeystore = false;
-							scope.exportError =
-								!scope.includeElectoralEvent &&
-								!scope.includeVotingCards &&
-								!scope.includeCustomerSpecific;
-							if (!scope.exportError) {
-								mdDialog.hide(true);
-							}
-						};
-					},
 					template: dialogExportElectionEventTemplate,
 					parent: angular.element(document.body),
 					scope: $scope,

@@ -368,7 +368,7 @@
                     $scope.numberOfSuccessfullyWrittenSmartCards ===
                     $scope.listOfMembers.length
                 ) {
-                    $mdDialog.hide($scope.dialogPromise);
+                    $mdDialog.hide();
                 } else {
 					const index = $scope.listOfMembers.indexOf($scope.selectedMember);
 
