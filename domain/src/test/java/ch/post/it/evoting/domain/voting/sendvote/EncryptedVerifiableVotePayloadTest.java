@@ -15,8 +15,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
@@ -34,10 +34,10 @@ import ch.post.it.evoting.domain.SerializationUtils;
 @DisplayName("An EncryptedVerifiableVotePayload")
 class EncryptedVerifiableVotePayloadTest extends MapperSetUp {
 
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
-	private static final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final Random random = new RandomService();
+	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String requestId = "4";
 	private static final HashService hashService = HashService.getInstance();
 

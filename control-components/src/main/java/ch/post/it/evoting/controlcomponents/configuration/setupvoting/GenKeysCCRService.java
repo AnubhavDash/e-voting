@@ -10,7 +10,6 @@ import java.math.BigInteger;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -47,7 +46,7 @@ public class GenKeysCCRService {
 
 		// Operation.
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, PHI, randomService);
-		final ZqElement k_prime_j = ZqElement.create(CryptoPrimitivesService.get().genRandomInteger(q), ZqGroup.sameOrderAs(group));
+		final ZqElement k_prime_j = ZqElement.create(randomService.genRandomInteger(q), ZqGroup.sameOrderAs(group));
 
 		return new GenKeysCCROutput(keyPair, k_prime_j);
 	}

@@ -31,7 +31,7 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
@@ -91,10 +91,10 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			while (!allDistinct);
 
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
-			verificationCardId = CryptoPrimitivesService.get().genRandomBase16String(l_ID).toLowerCase();
+			verificationCardId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
 
-			final String electionEventId = CryptoPrimitivesService.get().genRandomBase16String(l_ID).toLowerCase();
-			final String verificationCardSetId = CryptoPrimitivesService.get().genRandomBase16String(l_ID).toLowerCase();
+			final String electionEventId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
+			final String verificationCardSetId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
 			context = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
 
 			reset(verificationCardSetServiceMock);

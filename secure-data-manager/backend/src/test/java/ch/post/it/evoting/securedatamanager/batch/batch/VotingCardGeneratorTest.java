@@ -52,6 +52,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -90,7 +91,7 @@ class VotingCardGeneratorTest {
 	private ElGamalGenerator elGamalGenerator;
 
 	@Autowired
-	private RandomService randomService;
+	private Random random;
 
 	@Test
 	void generatesVotingCardOutput() throws Exception {
@@ -100,12 +101,12 @@ class VotingCardGeneratorTest {
 
 		final GqGroup group = new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G));
 		final GqElement powerOfPrime = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
-		final ZqElement r1 = ZqElement.create(randomService.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
+		final ZqElement r1 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		final ElGamalMultiRecipientCiphertext preChoiceReturnCodes = ElGamalMultiRecipientCiphertext.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(powerOfPrime)), r1, publicKey);
 		final GqElement computedBck = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
-		final ZqElement r2 = ZqElement.create(randomService.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
+		final ZqElement r2 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
 		final ElGamalMultiRecipientCiphertext castReturnCode = ElGamalMultiRecipientCiphertext.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(computedBck)), r2, publicKey);
 
@@ -282,9 +283,10 @@ class VotingCardGeneratorTest {
 				final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope,
 				final PrimitivesServiceAPI primitivesService,
 				final JobExecutionObjectContext objectContext,
-				final JobExecution jobExecution) {
+				final JobExecution jobExecution,
+				final Random random) {
 			return new VotingCardGenerator(extendedAuthenticationService, startVotingKeyService, votingCardCredentialDataPackGenerator,
-					verificationCardCredentialDataPackGeneratorWithJobScope, primitivesService, objectContext, jobExecution);
+					verificationCardCredentialDataPackGeneratorWithJobScope, primitivesService, objectContext, jobExecution, random);
 		}
 
 		@Bean
@@ -299,7 +301,7 @@ class VotingCardGeneratorTest {
 		}
 
 		@Bean
-		RandomService randomService() {
+		Random random() {
 			return new RandomService();
 		}
 	}

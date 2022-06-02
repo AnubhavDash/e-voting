@@ -29,8 +29,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -42,11 +42,11 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @DisplayName("A LongVoteCastReturnCodesAllowListPayloadFileRepository")
 class LongVoteCastReturnCodesAllowListPayloadFileRepositoryTest {
 
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
-	private static final String ELECTION_EVENT_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final Random random = new RandomService();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 
 	private static final HashService hashService = HashService.getInstance();
 

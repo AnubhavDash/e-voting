@@ -35,8 +35,7 @@ import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIDerivedKey;
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateCredentialIdException;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateSVKVotingCardIdPassKeystoreException;
@@ -64,7 +63,7 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardGenerator.class);
 
-	private final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private final Random random;
 	private final VotingCardGenerationJobExecutionContext jobExecutionContext;
 	private final String verificationCardSetId;
 	private final String votingCardSetId;
@@ -87,7 +86,8 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 			final PrimitivesServiceAPI primitivesService,
 			final JobExecutionObjectContext objectContext,
 			@Value("#{jobExecution}")
-			final JobExecution jobExecution) {
+			final JobExecution jobExecution,
+			final Random random) {
 		this.objectContext = objectContext;
 		this.extendedAuthenticationService = extendedAuthenticationService;
 		this.startVotingKeyService = startVotingKeyService;
@@ -95,6 +95,7 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 		this.verificationCardCredentialDataPackGeneratorWithJobScope = verificationCardCredentialDataPackGeneratorWithJobScope;
 		this.pbkdfDeriver = primitivesService.getPBKDFDeriver();
 		this.jobExecutionContext = new VotingCardGenerationJobExecutionContext(jobExecution.getExecutionContext());
+		this.random = random;
 		this.verificationCardSetId = jobExecutionContext.getVerificationCardSetId();
 		this.votingCardSetId = jobExecutionContext.getVotingCardSetId();
 		this.numberOfVotingCards = jobExecutionContext.getNumberOfVotingCards();
@@ -194,7 +195,7 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 		final String votingCardId;
 
 		try {
-			votingCardId = cryptoPrimitives.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+			votingCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
 			LOGGER.debug("{}. [electionEventId: {}, votingCardSetId: {}, votingCardId: {}]", GENSVPK_SUCCESS_VCIDS_GENERATED.getInfo(),
 					electionEventId, votingCardSetId, votingCardId);
 		} catch (final Exception e) {

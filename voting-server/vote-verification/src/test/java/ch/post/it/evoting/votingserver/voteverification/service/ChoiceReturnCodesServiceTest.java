@@ -34,6 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
@@ -87,7 +88,8 @@ class ChoiceReturnCodesServiceTest {
 				mockSignatureKeystoreService,
 				mockElectionEventService,
 				mockReturnCodesMappingTableService,
-				mockMessageBrokerOrchestratorClient
+				mockMessageBrokerOrchestratorClient,
+				new RandomService()
 		);
 
 		final String dummySignature = "dummySignature";

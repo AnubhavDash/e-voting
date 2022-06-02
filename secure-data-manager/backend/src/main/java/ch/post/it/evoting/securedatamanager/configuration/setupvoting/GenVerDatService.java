@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -49,18 +49,18 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 	private final HashService hashService;
 	private final BallotService ballotService;
-	private final CryptoPrimitives cryptoPrimitives;
+	private final Random random;
 	private final BallotBoxRepository ballotBoxRepository;
 
 	public GenVerDatService(
 			@Qualifier("cryptoPrimitivesHashService")
 			final HashService hashService,
 			final BallotService ballotService,
-			final CryptoPrimitives cryptoPrimitives,
+			final Random random,
 			final BallotBoxRepository ballotBoxRepository) {
 		this.hashService = hashService;
 		this.ballotService = ballotService;
-		this.cryptoPrimitives = cryptoPrimitives;
+		this.random = random;
 		this.ballotBoxRepository = ballotBoxRepository;
 	}
 
@@ -104,7 +104,6 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup secret key length.");
 
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
-		final RandomService randomService = new RandomService();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(verificationCardSet));
 
 		// Output variables.
@@ -118,9 +117,9 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		// Algorithm.
 		List<String> L_pCC = new ArrayList<>();
 		for (int i = 0; i < N_E; i++) {
-			final String vc_id = cryptoPrimitives.genRandomBase16String(l_ID).toLowerCase();
-			final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, randomService);
-			final String SVK_id = cryptoPrimitives.genRandomBase32String(l_SVK).toLowerCase();
+			final String vc_id = random.genRandomBase16String(l_ID).toLowerCase();
+			final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
+			final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase();
 
 			// Compute hpCC_id.
 			final List<GqElement> hpCC_id_elements = new ArrayList<>();
@@ -139,7 +138,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(hpCC_id_elements);
 
 			// Compute c_pCC_id.
-			final ZqElement hpCC_id_exponent = ZqElement.create(cryptoPrimitives.genRandomInteger(gqGroup.getQ()), zqGroup);
+			final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 			final ElGamalMultiRecipientCiphertext c_pCC_id = ElGamalMultiRecipientCiphertext.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
 
 			// Generate BCK_id.
@@ -147,7 +146,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			String BCK_id;
 
 			do {
-				BCK_id = cryptoPrimitives.genUniqueDecimalStrings(l_BCK, 1).get(0);
+				BCK_id = random.genUniqueDecimalStrings(l_BCK, 1).get(0);
 			} while (stringToInteger(BCK_id).equals(BigInteger.ZERO));
 
 			// Compute c_ck_id.
@@ -157,7 +156,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
 					Collections.singletonList(hashService.hashAndSquare(CK_id.getValue(), gqGroup)));
 
-			final ZqElement hCKExponent = ZqElement.create(cryptoPrimitives.genRandomInteger(gqGroup.getQ()), zqGroup);
+			final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 			final ElGamalMultiRecipientCiphertext c_ck_id = ElGamalMultiRecipientCiphertext.getCiphertext(hCK_id, hCKExponent, pk_setup);
 
 			// Outputs.

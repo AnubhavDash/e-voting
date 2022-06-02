@@ -22,13 +22,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
@@ -74,6 +74,7 @@ public class ChoiceReturnCodesService {
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final ElectionEventService electionEventEncryptionParametersService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+	private final Random random;
 
 	@Inject
 	ChoiceReturnCodesService(
@@ -83,7 +84,8 @@ public class ChoiceReturnCodesService {
 			final SignatureKeystoreService<Alias> signatureKeystoreService,
 			final ElectionEventService electionEventEncryptionParametersService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final Random random) {
 
 		this.objectMapper = objectMapper;
 		this.extractCRCService = extractCRCService;
@@ -92,6 +94,7 @@ public class ChoiceReturnCodesService {
 		this.electionEventEncryptionParametersService = electionEventEncryptionParametersService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.random = random;
 	}
 
 	/**
@@ -140,7 +143,7 @@ public class ChoiceReturnCodesService {
 
 			// Create and sign EncryptedVerifiableVotePayload with secret signing key.
 			final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
-			final String requestId = CryptoPrimitivesService.get().genRandomBase32String(32);
+			final String requestId = random.genRandomBase32String(32);
 			final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload = new EncryptedVerifiableVotePayload(gqGroup, encryptedVerifiableVote,
 					requestId);
 			final byte[] signature;

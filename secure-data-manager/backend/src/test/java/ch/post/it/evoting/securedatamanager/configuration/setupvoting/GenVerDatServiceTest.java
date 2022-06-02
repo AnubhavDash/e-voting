@@ -20,8 +20,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -41,7 +41,7 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
 
-	private final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private final Random random = new RandomService();
 
 	@InjectMocks
 	private GenVerDatService genVerDatService;
@@ -75,11 +75,11 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 		final GqElement twelve = GqElementFactory.fromValue(BigInteger.valueOf(12), gqGroup);
 		final GroupVector<GqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, twelve);
 
-		final String adminBoardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String votingCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase();
 		final VerificationCardSet verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
 				votingCardSetId);
 
@@ -103,11 +103,11 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 		final GqElement seven = GqElementFactory.fromValue(BigInteger.valueOf(7), gqGroup);
 		final GroupVector<GqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, gqGroup.getGenerator());
 
-		final String adminBoardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String votingCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase();
 		final VerificationCardSet verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
 				votingCardSetId);
 
@@ -132,11 +132,11 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 		final GqElement seventeen = GqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup);
 		final GroupVector<GqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, seventeen);
 
-		final String adminBoardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String votingCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase();
 		final VerificationCardSet verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
 				votingCardSetId);
 

@@ -23,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.tally.FactorizedVotesPayload;
@@ -45,9 +45,9 @@ class FactorizedVotesServiceTest {
 			)
 	);
 
-	private static final String electionEventId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
-	private static final String ballotId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
-	private static final String ballotBoxId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final String ballotId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final String ballotBoxId = new RandomService().genRandomBase16String(32).toLowerCase();
 
 	@BeforeAll
 	static void setUp(

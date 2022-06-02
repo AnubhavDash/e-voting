@@ -23,8 +23,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -41,10 +41,10 @@ import ch.post.it.evoting.domain.SerializationUtils;
 
 @DisplayName("A PartiallyDecryptedEncryptedPCCPayload")
 class CombinedPartiallyDecryptedEncryptedPCCPayloadTest extends MapperSetUp {
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
-	private static final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final Random random = new RandomService();
+	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String requestId = "4";
 	private static final HashService hashService = HashService.getInstance();
 
@@ -169,7 +169,7 @@ class CombinedPartiallyDecryptedEncryptedPCCPayloadTest extends MapperSetUp {
 		final List<PartiallyDecryptedEncryptedPCCPayload> payloads = IntStream.range(0, 3)
 				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup, certificate))
 				.collect(Collectors.toList());
-		final String otherVerificationCardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String otherVerificationCardId = random.genRandomBase16String(32).toLowerCase();
 		final ContextIds otherContextIds = new ContextIds(electionEventId, verificationCardSetId, otherVerificationCardId);
 		payloads.add(buildPayload(otherContextIds, 4, exponentiatedGammas, exponentiationProofs, gqGroup, certificate));
 

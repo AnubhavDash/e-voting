@@ -27,7 +27,7 @@ import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -119,8 +119,8 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 			final int l) {
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
-					final String verificationCardSetId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
-					final String ballotBoxId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
+					final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
+					final String ballotBoxId = new RandomService().genRandomBase16String(32).toLowerCase();
 					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1);
 				})
 				.limit(verificationCardSetContextNbr)

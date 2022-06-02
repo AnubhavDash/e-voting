@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -68,9 +68,9 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 		void setUp() {
 			confirmationKey = gqGroupGenerator.genMember();
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
-			final String electionEventId = CryptoPrimitivesService.get().genRandomBase16String(l_ID).toLowerCase();
-			final String verificationCardSetId = CryptoPrimitivesService.get().genRandomBase16String(l_ID).toLowerCase();
-			verificationCardId = CryptoPrimitivesService.get().genRandomBase16String(l_ID).toLowerCase();
+			final String electionEventId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
+			final String verificationCardSetId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
+			verificationCardId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
 
 			returnCodesNodeContext = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
 		}

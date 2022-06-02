@@ -22,8 +22,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineService.VerifyMixDecOnlineContext;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
@@ -52,7 +52,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	private static final int l_ID = 32;
 	private static VerifyMixDecOnlineService verifyMixDecOnlineService;
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final CryptoPrimitives cryptoPrimitivesService = CryptoPrimitivesService.get();
+	private final Random randomService = new RandomService();
 	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 	private VerifyMixDecOnlineContext context;
 	private VerifyMixDecInput input;
@@ -72,8 +72,8 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		final String electionEventId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
+		final String ballotBoxId = randomService.genRandomBase16String(l_ID).toLowerCase();
 		context = new VerifyMixDecOnlineContext(NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -103,8 +103,8 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters for node 3 does not throw")
 	void validParamsNode3() {
-		final String electionEventId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
+		final String ballotBoxId = randomService.genRandomBase16String(l_ID).toLowerCase();
 		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(3, electionEventId, ballotBoxId,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 

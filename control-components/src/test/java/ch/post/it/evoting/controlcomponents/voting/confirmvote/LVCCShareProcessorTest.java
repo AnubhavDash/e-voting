@@ -37,8 +37,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -66,11 +66,11 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 class LVCCShareProcessorTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LVCCShareProcessorTest.class);
 
-	private static final CryptoPrimitives CRYPTO_PRIMITIVES = CryptoPrimitivesService.get();
-	private static final String ELECTION_EVENT_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
-	private static final String REQUEST_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
+	private static final Random RANDOM = new RandomService();
+	private static final String ELECTION_EVENT_ID = RANDOM.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = RANDOM.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_ID = RANDOM.genRandomBase16String(32).toLowerCase();
+	private static final String REQUEST_ID = RANDOM.genRandomBase16String(32).toLowerCase();
 	private static final byte[] SIGNATURE_CONTENT = "04FGFBLUAbNuZg==".getBytes(StandardCharsets.UTF_8);
 	private static final UUID CORRELATION_ID = UUID.randomUUID();
 

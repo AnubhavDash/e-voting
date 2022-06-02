@@ -55,8 +55,8 @@ import ch.post.it.evoting.cryptolib.keystore.KeyStoreReader;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptolib.symmetric.service.SymmetricServiceFactoryHelper;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
@@ -292,8 +292,8 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	public CryptoPrimitives cryptoPrimitives() {
-		return CryptoPrimitivesService.get();
+	public Random random() {
+		return new RandomService();
 	}
 
 	@Bean
@@ -310,11 +310,6 @@ public class SecureDataManagerConfig {
 	@Qualifier("cryptoPrimitivesHashService")
 	public HashService cryptoPrimitivesHashService() {
 		return HashService.getInstance();
-	}
-
-	@Bean
-	RandomService randomService() {
-		return new RandomService();
 	}
 
 	@Bean

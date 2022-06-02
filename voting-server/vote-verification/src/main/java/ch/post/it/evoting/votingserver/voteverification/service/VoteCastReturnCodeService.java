@@ -21,7 +21,8 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -65,6 +66,7 @@ public class VoteCastReturnCodeService {
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final Random random;
 
 	@Inject
 	public VoteCastReturnCodeService(
@@ -74,7 +76,8 @@ public class VoteCastReturnCodeService {
 			final ElectionEventService electionEventEncryptionParametersService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final Random random) {
 		this.objectMapper = objectMapper;
 		this.extractVCCService = extractVCCService;
 		this.verificationRepository = verificationRepository;
@@ -82,6 +85,7 @@ public class VoteCastReturnCodeService {
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.random = random;
 	}
 
 	/**
@@ -155,7 +159,7 @@ public class VoteCastReturnCodeService {
 		final GqElement element = GqElementFactory.fromValue(confirmationCodeValue, gqGroup);
 
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, element);
-		final String requestId = CryptoPrimitivesService.get().genRandomBase32String(REQUEST_ID_LENGTH);
+		final String requestId = random.genRandomBase32String(REQUEST_ID_LENGTH);
 
 		// Create and sign payload.
 		final ConfirmationKeyPayload confirmationKeyPayload = new ConfirmationKeyPayload(gqGroup, confirmationKey, requestId);
