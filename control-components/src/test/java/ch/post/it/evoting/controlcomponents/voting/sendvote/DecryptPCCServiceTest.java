@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.DecryptPCCService.DecryptPPCInput;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.DecryptPCCService.DecryptPCCInput;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,7 +67,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 	private static ElGamalGenerator elGamalGenerator;
 
 	private ReturnCodesNodeContext returnCodesNodeContext;
-	private DecryptPPCInput decryptPCCInput;
+	private DecryptPCCInput decryptPCCInput;
 
 	@BeforeAll
 	static void init() {
@@ -151,7 +151,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 				final ElGamalMultiRecipientCiphertext encryptedVote, final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 				final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
 
-			final DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			final DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherExponentiatedGammaElements)
@@ -167,7 +167,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid arguments does not throw")
 		void buildWithValidArgumentsDoesNotThrow() {
-			final DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			final DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
@@ -185,7 +185,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		void buildWithExponentiatedGammaElementsSizeNotPhiThrows() {
 			final GroupVector<GqElement, GqGroup> tooShortExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PHI - 1);
 
-			DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(tooShortExponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
@@ -202,7 +202,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 
 			final GroupVector<GqElement, GqGroup> tooLongExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PHI + 1);
 
-			decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(tooLongExponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
@@ -224,7 +224,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooSmallOtherExponentiatedGammaElements = otherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 					PHI, NUM_OTHER_NODES - 1).columnStream().collect(GroupVector.toGroupVector());
 
-			DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(tooSmallOtherExponentiatedGammaElements)
@@ -241,7 +241,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooBigOtherExponentiatedGammaElements = otherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 					PHI, NUM_OTHER_NODES + 1).columnStream().collect(GroupVector.toGroupVector());
 
-			decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(tooBigOtherExponentiatedGammaElements)
@@ -289,7 +289,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 
 			returnCodesNodeContext = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
 
-			decryptPCCInput = new DecryptPPCInput.Builder().addVerificationCardId(verificationCardId)
+			decryptPCCInput = new DecryptPCCInput.Builder().addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherExponentiatedGammaElements)
 					.addOtherCcrExponentiationProofs(otherExponentiationProofs)
@@ -349,19 +349,19 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 					verificationCardSetEntity);
 
 			// Encrypted partial choice return codes of size psi - 1
-			final DecryptPPCInput decryptPPCInputSpy = spy(decryptPCCInput);
+			final DecryptPCCInput decryptPCCInputSpy = spy(decryptPCCInput);
 			final ElGamalMultiRecipientCiphertext tooShortEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI - 1);
-			doReturn(tooShortEncryptedPartialChoiceReturnCodes).when(decryptPPCInputSpy).getEncryptedPartialChoiceReturnCodes();
+			doReturn(tooShortEncryptedPartialChoiceReturnCodes).when(decryptPCCInputSpy).getEncryptedPartialChoiceReturnCodes();
 			IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPPCInputSpy));
+					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPCCInputSpy));
 			assertEquals(String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", PSI),
 					Throwables.getRootCause(exception).getMessage());
 
 			// Encrypted partial choice return codes of size psi + 1
 			final ElGamalMultiRecipientCiphertext tooLongEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI + 1);
-			doReturn(tooLongEncryptedPartialChoiceReturnCodes).when(decryptPPCInputSpy).getEncryptedPartialChoiceReturnCodes();
+			doReturn(tooLongEncryptedPartialChoiceReturnCodes).when(decryptPCCInputSpy).getEncryptedPartialChoiceReturnCodes();
 			exception = assertThrows(IllegalArgumentException.class,
-					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPPCInputSpy));
+					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPCCInputSpy));
 			assertEquals(String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", PSI),
 					Throwables.getRootCause(exception).getMessage());
 		}

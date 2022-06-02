@@ -226,7 +226,7 @@ public class VoteCastReturnCodeService {
 						payload.getSignature().getSignatureContents());
 			} catch (SignatureException e) {
 				throw new IllegalStateException(
-						String.format("Could not verify the signature of the long vote cast return codes share payload. [nodeId: %s, contextIds: %s]",
+						String.format("Could not verify the signature of the Long Vote Cast Return Codes Share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
 			}
 			if (!signatureValid) {

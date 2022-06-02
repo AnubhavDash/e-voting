@@ -15,6 +15,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
@@ -32,9 +34,10 @@ import ch.post.it.evoting.domain.SerializationUtils;
 @DisplayName("An EncryptedVerifiableVotePayload")
 class EncryptedVerifiableVotePayloadTest extends MapperSetUp {
 
-	private static final String electionEventId = "1";
-	private static final String verificationCardSetId = "2";
-	private static final String verificationCardId = "3";
+	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private static final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
 	private static final String requestId = "4";
 	private static final HashService hashService = HashService.getInstance();
 

@@ -20,10 +20,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.ContextIds;
@@ -34,34 +35,33 @@ import ch.post.it.evoting.domain.SerializationUtils;
 class ConfirmationKeyPayloadTest extends MapperSetUp {
 
 	private static final int ID_SIZE = 32;
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
 
 	private GqGroup encryptionGroup;
 	private ConfirmationKey confirmationKey;
 	private String requestId;
-	private CryptoPrimitivesPayloadSignature signature;
 	private ConfirmationKeyPayload confirmationKeyPayload;
 	private ObjectNode rootNode;
 
 	@BeforeEach
-	void setup() throws JsonProcessingException {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_SIZE);
-		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(ID_SIZE);
-		final String verificationCardId = RANDOM_SERVICE.genRandomBase16String(ID_SIZE);
+	void setup() {
+		final String electionEventId = cryptoPrimitives.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String verificationCardId = cryptoPrimitives.genRandomBase16String(ID_SIZE).toLowerCase();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement element = new GqGroupGenerator(encryptionGroup).genMember();
 
 		confirmationKey = new ConfirmationKey(contextIds, element);
-		requestId = RANDOM_SERVICE.genRandomBase16String(ID_SIZE);
+		requestId = cryptoPrimitives.genRandomBase16String(ID_SIZE);
 
 		// Generate random bytes for signature content and create payload signature.
 		SECURE_RANDOM.nextBytes(randomBytes);
 		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		signature = new CryptoPrimitivesPayloadSignature(randomBytes, new X509Certificate[] { certificate });
+		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(randomBytes, new X509Certificate[] { certificate });
 
 		confirmationKeyPayload = new ConfirmationKeyPayload(encryptionGroup, confirmationKey, requestId, signature);
 

@@ -63,7 +63,7 @@ public class DecryptPCCService {
 	 * Decrypts the partial choice return codes.
 	 *
 	 * @param context the {@link ReturnCodesNodeContext} containing necessary ids and group. Non-null.
-	 * @param input   the {@link DecryptPPCInput} containing all needed inputs. Non-null.
+	 * @param input   the {@link DecryptPCCInput} containing all needed inputs. Non-null.
 	 * @return the decrypted partial choice return codes.
 	 * @throws NullPointerException     if any of the parameters is null.
 	 * @throws IllegalStateException    if the verification of the other control component's exponentiation proof failed.
@@ -74,7 +74,7 @@ public class DecryptPCCService {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public GroupVector<GqElement, GqGroup> decryptPCC(final ReturnCodesNodeContext context, final DecryptPPCInput input) {
+	public GroupVector<GqElement, GqGroup> decryptPCC(final ReturnCodesNodeContext context, final DecryptPCCInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
@@ -168,7 +168,7 @@ public class DecryptPCCService {
 		return ballotBox.getNumberOfWriteInsPlusOne();
 	}
 
-	public static class DecryptPPCInput {
+	public static class DecryptPCCInput {
 		private final String verificationCardId;
 		private final GroupVector<GqElement, GqGroup> exponentiatedGammaElements;
 		private final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammaElements;
@@ -178,7 +178,7 @@ public class DecryptPCCService {
 		private final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 		private final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
 
-		private DecryptPPCInput(final String verificationCardId,
+		private DecryptPCCInput(final String verificationCardId,
 				final GroupVector<GqElement, GqGroup> exponentiatedGammaElements,
 				final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammaElements,
 				final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs,
@@ -284,7 +284,7 @@ public class DecryptPCCService {
 				return this;
 			}
 
-			public DecryptPPCInput build() {
+			public DecryptPCCInput build() {
 				checkNotNull(this.verificationCardId);
 				checkNotNull(this.exponentiatedGammaElements);
 				checkNotNull(this.otherCcrExponentiatedGammaElements);
@@ -329,7 +329,7 @@ public class DecryptPCCService {
 				checkArgument(otherCcrExponentiationProofs.getGroup().hasSameOrderAs(encryptedVote.getGroup()),
 						"The other CCR's exponentiation proofs' group must have the same order as the encrypted vote's group.");
 
-				return new DecryptPPCInput(this.verificationCardId, this.exponentiatedGammaElements,
+				return new DecryptPCCInput(this.verificationCardId, this.exponentiatedGammaElements,
 						this.otherCcrExponentiatedGammaElements, this.otherCcrExponentiationProofs, this.otherCcrChoiceReturnCodesEncryptionKeys,
 						this.encryptedVote, this.exponentiatedEncryptedVote, this.encryptedPartialChoiceReturnCodes);
 			}

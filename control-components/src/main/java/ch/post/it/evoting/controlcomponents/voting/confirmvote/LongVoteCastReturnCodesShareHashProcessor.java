@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponents.ControlComponentsApplicationB
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -44,7 +45,7 @@ import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashResponsePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
 
 @Service
 public class LongVoteCastReturnCodesShareHashProcessor {
@@ -128,15 +129,21 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final CryptoPrimitivesPayloadSignature signature = confirmationKeyPayload.getSignature();
 		final ContextIds contextIds = confirmationKeyPayload.getConfirmationKey().contextIds();
 
-		if (signature == null) {
-			throw new InvalidPayloadSignatureException(ConfirmationKeyPayload.class, String.format("[contextIds: %s]", contextIds));
-		}
+		checkState(signature != null, "The signature of confirmation key payload is null. [contextIds: %s]",
+				contextIds);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.confirmationKey(contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());
 		try {
-			signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, confirmationKeyPayload, additionalContextData,
-					signature.getSignatureContents());
+			final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, confirmationKeyPayload,
+					additionalContextData, signature.getSignatureContents());
+
+			if (!isSignatureValid) {
+				throw new InvalidPayloadSignatureException(ConfirmationKeyPayload.class,
+						String.format("The signature of Long Vote Cast Return Codes Share hash response payload is invalid. [contextIds: %s]",
+								contextIds));
+			}
+
 		} catch (SignatureException e) {
 			throw new IllegalStateException(String.format("Unable to verify signature [contextIds: %s]", contextIds), e);
 		}
@@ -159,6 +166,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 	private byte[] generateLongVoteCastReturnCodesShareHashPayload(final ConfirmationKeyPayload confirmationKeyPayload) {
 		final ConfirmationKey confirmationKey = confirmationKeyPayload.getConfirmationKey();
+		final String requestId = confirmationKeyPayload.getRequestId();
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -177,14 +185,14 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 		longVoteCastReturnCodesShareService.saveLVCCShare(contextIds, createLVCCShareAlgorithmOutput);
 
-		final LongVoteCastReturnCodesShareHashResponsePayload payload = new LongVoteCastReturnCodesShareHashResponsePayload(contextIds, nodeId,
-				createLVCCShareAlgorithmOutput.getHashedLongVoteCasteReturnCodeShare());
+		final LongVoteCastReturnCodesShareHashPayload payload = new LongVoteCastReturnCodesShareHashPayload(contextIds, nodeId,
+				createLVCCShareAlgorithmOutput.getHashedLongVoteCasteReturnCodeShare(), requestId);
 
 		sign(payload);
-		return serialise(payload);
+		return serialize(payload);
 	}
 
-	private byte[] serialise(final LongVoteCastReturnCodesShareHashResponsePayload payload) {
+	private byte[] serialize(final LongVoteCastReturnCodesShareHashPayload payload) {
 		try {
 			return objectMapper.writeValueAsBytes(payload);
 		} catch (final JsonProcessingException e) {
@@ -192,7 +200,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		}
 	}
 
-	private void sign(final LongVoteCastReturnCodesShareHashResponsePayload payload) {
+	private void sign(final LongVoteCastReturnCodesShareHashPayload payload) {
 		final ContextIds contextIds = payload.getContextIds();
 		final Hashable additionalContextData = ChannelSecurityContextData.hlvcc(nodeId, contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());

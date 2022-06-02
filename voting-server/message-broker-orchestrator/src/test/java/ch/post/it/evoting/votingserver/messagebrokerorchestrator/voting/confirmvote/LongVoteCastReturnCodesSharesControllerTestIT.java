@@ -39,15 +39,17 @@ import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashResponsePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTestSupport;
 
 class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSupport {
 
+	private static final String requestId = "random";
+
 	@Autowired
-	BroadcastIntegrationTestService broadcastIntegrationTestService;
+	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -101,11 +103,11 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 	}
 
 	@NotNull
-	private LongVoteCastReturnCodesShareHashResponsePayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
+	private LongVoteCastReturnCodesShareHashPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
 				"randomSignatureContents".getBytes(StandardCharsets.UTF_8), null);
-		return new LongVoteCastReturnCodesShareHashResponsePayload(contextIds, nodeId, "randomHash", signature);
+		return new LongVoteCastReturnCodesShareHashPayload(contextIds, nodeId, "randomHash", requestId, signature);
 	}
 
 	@NotNull
@@ -114,7 +116,6 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 		final GqElement randomGqElement = new GqGroupGenerator(gqGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(
 				new ContextIds(electionEventId, verificationCardSetId, verificationCardId), randomGqElement);
-		String requestId = "random";
 		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature("".getBytes(StandardCharsets.UTF_8), null);
 		return new ConfirmationKeyPayload(gqGroup, confirmationKey, requestId, signature);
 	}

@@ -37,6 +37,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
+import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -64,10 +66,11 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 class LVCCShareProcessorTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LVCCShareProcessorTest.class);
 
-	private static final String ELECTIONEVENT_ID = "C0EC5F734EEF2AA075D44703ACFEEC7B";
-	private static final String VERIFICATION_CARD_SET_ID = "3FE6494ADE7FAC64905D1C08CB2AF509";
-	private static final String VERIFICATION_CARD_ID = "EAA4C2D5BE26687A449D6004EBC907A6";
-	private static final String REQUEST_ID = "6036A0259BA0DB848741487744ADD555";
+	private static final CryptoPrimitives CRYPTO_PRIMITIVES = CryptoPrimitivesService.get();
+	private static final String ELECTION_EVENT_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
+	private static final String REQUEST_ID = CRYPTO_PRIMITIVES.genRandomBase16String(32).toLowerCase();
 	private static final byte[] SIGNATURE_CONTENT = "04FGFBLUAbNuZg==".getBytes(StandardCharsets.UTF_8);
 	private static final UUID CORRELATION_ID = UUID.randomUUID();
 
@@ -102,7 +105,7 @@ class LVCCShareProcessorTest {
 	@BeforeEach
 	void setup() throws IOException, SignatureException {
 		final GqGroup gq = new GqGroup(BigInteger.valueOf(23), BigInteger.valueOf(11), BigInteger.valueOf(2));
-		final ContextIds contextIds = new ContextIds(ELECTIONEVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
+		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 		final ConfirmationKey key = new ConfirmationKey(contextIds, GqElement.GqElementFactory.fromValue(BigInteger.valueOf(3), gq));
 		final CryptoPrimitivesPayloadSignature payloadSignature = new CryptoPrimitivesPayloadSignature(SIGNATURE_CONTENT, null);
 

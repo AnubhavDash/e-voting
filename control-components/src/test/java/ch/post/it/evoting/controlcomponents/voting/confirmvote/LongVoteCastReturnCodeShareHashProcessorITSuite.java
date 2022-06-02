@@ -24,12 +24,12 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
-import ch.post.it.evoting.controlcomponents.TestSigner;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponents.TestSigner;
 import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
@@ -52,7 +52,7 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashResponsePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationTestBase {
@@ -74,11 +74,11 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 			@Autowired
 			final VerificationCardSetService verificationCardSetService,
 			@Autowired
-			VerificationCardService verificationCardService,
+			final VerificationCardService verificationCardService,
 			@Autowired
-			CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
+			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			@Autowired
-			VerificationCardStateService verificationCardStateService) throws IOException, SignatureException {
+			final VerificationCardStateService verificationCardStateService) throws IOException, SignatureException {
 
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
@@ -113,7 +113,7 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		final GqElement confirmationKeyElement = new GqGroupGenerator(gqGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, confirmationKeyElement);
 
-		TestSigner votingServerSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
+		final TestSigner votingServerSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
 				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.VOTING_SERVER);
 
 		confirmationKeyPayload = new ConfirmationKeyPayload(gqGroup, confirmationKey, "randomRequestId");
@@ -122,7 +122,9 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 	}
 
 	@AfterAll
-	static void cleanUp(@Autowired final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+	static void cleanUp(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
 		testDatabaseCleanUpService.cleanUp();
 	}
 
@@ -136,9 +138,11 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, message);
 
 		final Message response = rabbitTemplate.receive(CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, 5000);
-		assert response != null;
-		final LongVoteCastReturnCodesShareHashResponsePayload responsePayload = objectMapper.readValue(response.getBody(),
-				LongVoteCastReturnCodesShareHashResponsePayload.class);
+
+		assertNotNull(response);
+
+		final LongVoteCastReturnCodesShareHashPayload responsePayload =
+				objectMapper.readValue(response.getBody(), LongVoteCastReturnCodesShareHashPayload.class);
 
 		assertEquals(contextIds, responsePayload.getContextIds());
 		assertNotNull(responsePayload.getHashLongVoteCastCodeShare());

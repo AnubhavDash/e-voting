@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.CreateLCCShareService.CreateLCCShareOutput;
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.DecryptPCCService.DecryptPPCInput;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.DecryptPCCService.DecryptPCCInput;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 
 import java.util.Comparator;
@@ -82,9 +82,9 @@ public class LCCShareService {
 
 		// Decrypt.
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, gqGroup);
-		final DecryptPPCInput decryptPPCInput = buildDecryptPPCInput(partiallyDecryptedEncryptedPCCPayloads, contextIds);
+		final DecryptPCCInput decryptPCCInput = buildDecryptPCCInput(partiallyDecryptedEncryptedPCCPayloads, contextIds);
 
-		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCService.decryptPCC(context, decryptPPCInput);
+		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCService.decryptPCC(context, decryptPCCInput);
 
 		// Create LCC shares.
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
@@ -97,7 +97,7 @@ public class LCCShareService {
 				createLCCShareOutput.getExponentiationProof());
 	}
 
-	private DecryptPPCInput buildDecryptPPCInput(final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads,
+	private DecryptPCCInput buildDecryptPCCInput(final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads,
 			final ContextIds contextIds) {
 
 		final String verificationCardId = contextIds.verificationCardId();
@@ -131,7 +131,7 @@ public class LCCShareService {
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
-		return new DecryptPPCInput.Builder()
+		return new DecryptPCCInput.Builder()
 				.addVerificationCardId(verificationCardId)
 				.addExponentiatedGammaElements(exponentiatedGammas)
 				.addOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammas)
