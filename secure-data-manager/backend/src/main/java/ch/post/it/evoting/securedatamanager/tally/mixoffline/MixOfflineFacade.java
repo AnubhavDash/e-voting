@@ -33,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -127,7 +128,7 @@ public class MixOfflineFacade {
 
 		LOGGER.info("Persisting factorized votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
 				ballotBoxId);
-		List<List<BigInteger>> votes = voterSelections == null ?
+		final List<List<BigInteger>> votes = voterSelections == null ?
 				Collections.emptyList() :
 				voterSelections.stream().map(vs -> vs.getFactors().stream().map(GqElement::getValue).toList()).toList();
 
@@ -141,9 +142,9 @@ public class MixOfflineFacade {
 
 	private FactorizedVotesPayload createFactorizedVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
 			final List<List<BigInteger>> votes) {
-		FactorizedVotesPayload factorizedVotesPayload = new FactorizedVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+		final FactorizedVotesPayload factorizedVotesPayload = new FactorizedVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
 		try {
-			CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
+			final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
 					signatureKeystoreServiceSdmTally.generateSignature(factorizedVotesPayload,
 							ChannelSecurityContextData.decodedVotes(electionEventId, ballotBoxId)), null);
 			factorizedVotesPayload.setSignature(signature);
@@ -201,10 +202,31 @@ public class MixOfflineFacade {
 		final Instant start = Instant.now();
 
 		final int NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE = 1;
-		MixDecOfflineOutput mixDecOfflineOutput = mixDecryptService
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecryptService
 				.mixDecOffline(electionEventId, ballotId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE, ciphertexts, passwords);
 		LOGGER.info("Mixing duration was {}", Duration.between(start, Instant.now()));
-		return new MixnetFinalPayload(encryptionGroup, mixDecOfflineOutput.getVerifiableShuffle(),
+
+		final MixnetFinalPayload payload = new MixnetFinalPayload(encryptionGroup, mixDecOfflineOutput.getVerifiableShuffle(),
 				mixDecOfflineOutput.getVerifiablePlaintextDecryption(), remainingElectionPublicKey);
+
+		payload.setSignature(signature(payload, electionEventId, ballotBoxId));
+
+		return payload;
 	}
+
+	private CryptoPrimitivesPayloadSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
+		final Hashable additionalContextData = ChannelSecurityContextData.shuffleOffline(electionEventId, ballotBoxId);
+
+		try {
+
+			final byte[] signature = signatureKeystoreServiceSdmTally.generateSignature(payload, additionalContextData);
+
+			return new CryptoPrimitivesPayloadSignature(signature, null);
+
+		} catch (final SignatureException se) {
+			throw new IllegalStateException(
+					String.format("Failed to sign payload [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
+		}
+	}
+
 }
