@@ -11,6 +11,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.List;
 
@@ -30,8 +31,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
@@ -44,6 +52,7 @@ class MixDecryptProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final MixDecryptService mixDecryptService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
@@ -54,11 +63,13 @@ class MixDecryptProcessor {
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
 			final MixDecryptService mixDecryptService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.mixDecryptService = mixDecryptService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@PostConstruct
@@ -78,6 +89,9 @@ class MixDecryptProcessor {
 
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
+
+		// Verify shufflePayloads signature
+		mixDecryptOnlineRequestPayload.shufflePayloads().forEach(this::verifySignature);
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
@@ -106,8 +120,17 @@ class MixDecryptProcessor {
 
 		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId, shufflePayloads);
 
+		final MixnetInitialPayload mixnetInitialPayload = mixDecryptServiceOutput.mixnetInitialPayload();
+		final MixnetShufflePayload mixnetShufflePayload = mixDecryptServiceOutput.mixnetShufflePayload();
+
+		mixnetInitialPayload.setSignature(
+				generatePayloadSignature(mixnetInitialPayload, ChannelSecurityContextData.ballotbox(electionEventId, ballotBoxId)));
+
+		mixnetShufflePayload.setSignature(
+				generatePayloadSignature(mixnetShufflePayload, ChannelSecurityContextData.shuffle(nodeId, electionEventId, ballotBoxId)));
+
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(
-				mixDecryptServiceOutput.mixnetInitialPayload(), mixDecryptServiceOutput.mixnetShufflePayload());
+				mixnetInitialPayload, mixnetShufflePayload);
 
 		try {
 			return objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload);
@@ -117,4 +140,39 @@ class MixDecryptProcessor {
 		}
 	}
 
+	private CryptoPrimitivesPayloadSignature generatePayloadSignature(final Hashable payload, final Hashable additionalContextData) {
+
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+
+			return new CryptoPrimitivesPayloadSignature(signature, null);
+
+		} catch (final SignatureException se) {
+			throw new IllegalStateException(
+					String.format("Failed to sign payload [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
+		}
+	}
+
+	private void verifySignature(final MixnetShufflePayload payload) {
+		final int payloadNodeId = payload.getNodeId();
+		final String electionEventId = payload.getElectionEventId();
+		final String ballotBoxId = payload.getBallotBoxId();
+		final String contextMessage = String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payloadNodeId, electionEventId,
+				ballotBoxId);
+
+		final boolean signatureValid;
+		try {
+			signatureValid = signatureKeystoreService.verifySignature(
+					Alias.getControlComponentByNodeId(payloadNodeId),
+					payload,
+					ChannelSecurityContextData.shuffle(payloadNodeId, electionEventId, ballotBoxId),
+					payload.getSignature().getSignatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
+		}
+		if (!signatureValid) {
+			throw new InvalidPayloadSignatureException(MixnetShufflePayload.class, contextMessage);
+		}
+	}
 }

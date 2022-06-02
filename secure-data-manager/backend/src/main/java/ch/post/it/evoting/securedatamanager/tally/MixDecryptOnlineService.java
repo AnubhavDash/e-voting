@@ -138,16 +138,25 @@ public class MixDecryptOnlineService {
 		checkState(response.isSuccessful() && response.body() != null, "Download unsuccessful. [ballotBoxId: {}]", ballotBoxId);
 
 		final MixnetInitialPayload initialPayload = response.body().initialPayload();
-		verifySignature(initialPayload, ChannelSecurityContextData.ballotbox(electionEventId, ballotBoxId), electionEventId, ballotId, ballotBoxId);
+		final List<MixnetShufflePayload> shufflePayloads = response.body().shufflePayloads();
+
+		// Verify initialPayload & shufflePayloads signatures
+
+		verifySignature(Alias.CONTROL_COMPONENT_1, initialPayload, ChannelSecurityContextData.ballotbox(electionEventId, ballotBoxId),
+				String.format("[electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId, ballotId, ballotBoxId));
+
+		shufflePayloads.forEach(payload ->
+				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
+						ChannelSecurityContextData.shuffle(payload.getNodeId(), electionEventId, ballotBoxId),
+						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
+								ballotId, ballotBoxId)));
+
+		// Save initialPayload & shufflePayloads
 		mixnetInitialPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, initialPayload);
 		LOGGER.info("Mixnet initial payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
 				ballotBoxId);
 
-		final List<MixnetShufflePayload> shufflePayloads = response.body().shufflePayloads();
-
-		for (final MixnetShufflePayload shufflePayload : shufflePayloads) {
-			mixnetShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, shufflePayload);
-		}
+		shufflePayloads.forEach(payload -> mixnetShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload));
 		LOGGER.info("Mixnet shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
 				ballotBoxId);
 
@@ -156,21 +165,15 @@ public class MixDecryptOnlineService {
 				electionEventId, ballotId, ballotBoxId);
 	}
 
-	private void verifySignature(final MixnetPayload payload, final Hashable additionalContextData, final String electionEventId,
-			final String ballotId, final String ballotBoxId) {
-		final boolean signatureValid;
-		final String contextMessage = String.format("[electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId, ballotId, ballotBoxId);
+	private void verifySignature(final Alias alias, final MixnetPayload payload, final Hashable additionalContext, final String contextMessage) {
+		final boolean isValid;
 		try {
-			signatureValid = signatureKeystoreService.verifySignature(
-					Alias.CONTROL_COMPONENT_1,
-					payload,
-					additionalContextData,
-					payload.getSignature().getSignatureContents());
+			isValid = signatureKeystoreService.verifySignature(alias, payload, additionalContext, payload.getSignature().getSignatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
 		}
-		if (!signatureValid) {
+		if (!isValid) {
 			throw new InvalidPayloadSignatureException(payload.getClass(), contextMessage);
 		}
 	}

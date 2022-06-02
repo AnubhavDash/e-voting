@@ -8,9 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
+import java.security.SignatureException;
 import java.util.Collections;
 import java.util.UUID;
 
@@ -27,6 +29,8 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 
 @SpringBootTest(properties = { "nodeID=1" })
@@ -50,6 +54,9 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 	@SpyBean
 	private VerifyMixDecOnlineService verifyMixDecOnlineService;
 
+	@SpyBean
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
+
 	@BeforeAll
 	static void setUpAll(
 			@Autowired
@@ -61,7 +68,7 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 
 	@Test
 	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
-	void request() throws IOException {
+	void request() throws IOException, SignatureException {
 		// Request payload.
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix,
 				NODE_ID_1, Collections.emptyList());
@@ -85,6 +92,7 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 		verify(mixDecryptProcessor, after(5000).times(1)).onMessage(any());
 		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
 		verify(verifyMixDecOnlineService, never()).verifyMixDecOnline(any(), any());
+		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
 		addResponseMessage(NODE_ID_1, electionEventId, ballotBoxIdToMix, responseMessage);
