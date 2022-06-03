@@ -131,7 +131,7 @@ public class KeyGenerationProcessor {
 					ChannelSecurityContextData.onlineCCKeys(nodeId, electionEventId));
 			controlComponentPublicKeysPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
-			LOGGER.info("Successfully signed control component public keys payload. [contextIds: {}]", electionEventId);
+			LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}]", electionEventId);
 
 			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
 
@@ -139,7 +139,7 @@ public class KeyGenerationProcessor {
 			throw new IllegalStateException(String.format("Could not sign control component public keys payload. [contextIds: %s]", electionEventId));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize control component public keys payload. [contextIds: %s]", electionEventId), e);
+					String.format("Could not serialize control component public keys payload. [electionEventId: %s]", electionEventId), e);
 		}
 	}
 

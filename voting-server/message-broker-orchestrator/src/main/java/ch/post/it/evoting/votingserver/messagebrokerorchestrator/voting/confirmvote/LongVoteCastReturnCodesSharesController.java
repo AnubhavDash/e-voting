@@ -45,6 +45,7 @@ public class LongVoteCastReturnCodesSharesController {
 		this.broadcastProducerService = broadcastProducerService;
 	}
 
+	@Deprecated
 	@PostMapping("/api/v1/voting/confirmvote/lvccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
 	public List<LongVoteCastReturnCodesSharePayload> getLongVoteCastReturnCodesContributions(
 			@PathVariable

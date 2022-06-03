@@ -200,6 +200,9 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
+		LOGGER.debug("This node's hashed LVCC [nodeId: {}, hashedLongVoteCastReturnCode: {}].", nodeId, hashedLongVoteCastReturnCode);
+		LOGGER.debug("Other nodes's hashed LVCC [otherCCRsHashedLongVoteCastReturnCodes: {}]", otherCCRsHashedLongVoteCastReturnCodes);
+
 		final boolean isVerified = verifyLVCCHashAlgorithm.verifyLVCCHash(
 				hashedLongVoteCastReturnCode,
 				otherCCRsHashedLongVoteCastReturnCodes,

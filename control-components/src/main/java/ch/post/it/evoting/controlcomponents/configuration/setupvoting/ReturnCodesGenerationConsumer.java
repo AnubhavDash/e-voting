@@ -239,7 +239,7 @@ public class ReturnCodesGenerationConsumer {
 			throw new InvalidPayloadSignatureException(ReturnCodeGenerationRequestPayload.class, payloadId);
 		}
 
-		LOGGER.info("Signature of payload {} accepted for generation.", payloadId);
+		LOGGER.info("Signature of payload accepted for generation [payloadId : {}].", payloadId);
 	}
 
 	private List<String> validateAllowList(final ReturnCodeGenerationRequestPayload payload) {

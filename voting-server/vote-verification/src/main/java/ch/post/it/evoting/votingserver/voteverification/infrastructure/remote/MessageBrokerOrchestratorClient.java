@@ -78,7 +78,29 @@ public interface MessageBrokerOrchestratorClient {
 	 */
 	@POST("api/v1/voting/confirmvote/lvccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	@Deprecated
 	Call<List<LongVoteCastReturnCodesSharePayload>> getLongVoteCastReturnCodeContributions(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
+			@Path(Constants.VERIFICATION_CARD_ID)
+			final String verificationCardId,
+			@Body
+			final ConfirmationKeyPayload confirmationKeyPayload);
+
+	/**
+	 * Requests the Control Components contributions for the computation of the Long Vote Cast Return Code.
+	 *
+	 * @param electionEventId        the election event id.
+	 * @param verificationCardSetId  the verification card set id.
+	 * @param verificationCardId     the verification card id.
+	 * @param confirmationKeyPayload the payload with the confirmation key.
+	 * @return the list of LongReturnCodesSharePayload (one per control component).
+	 */
+	@POST("api/v1.1/voting/confirmvote/longvotecastreturncodeshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<List<LongVoteCastReturnCodesSharePayload>> getLongVoteCastReturnCodesContributionsNew(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
