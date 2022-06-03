@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 /**
- * Regroups the input needed by the VerifyMixDecOnline_j algorithm.
+ * Regroups the input needed by the VerifyMixDecOnline_j and VerifyMixDecOffline algorithm.
  */
 public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
 								List<VerifiableShuffle> precedingVerifiableShuffledVotes,

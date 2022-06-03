@@ -3,6 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +26,30 @@ public class MixnetInitialPayloadFileRepository extends MixnetPayloadFileReposit
 			@Value("${shufflePayload.filePrefix:mixnetInitialPayload_}")
 			final String filePrefix, final ObjectMapper objectMapper, final PathResolver payloadResolver) {
 		super(filePrefix, objectMapper, payloadResolver);
+	}
+
+	/**
+	 * Gets the mixnet initial payload stored on the filesystem for the given election event, ballot and ballot box combination.
+	 *
+	 * @return the MixnetInitialPayload object read from the stored file.
+	 * @throws NullPointerException     if any of the inputs is null.
+	 * @throws IllegalArgumentException if any of the inputs is not valid.
+	 * @see PathResolver to get the resolved file Path.
+	 */
+	public MixnetInitialPayload getPayload(final String electionEventId, final String ballotId, final String ballotBoxId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+		validateUUID(ballotBoxId);
+
+		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, 0);
+
+		try {
+			return objectMapper.readValue(payloadPath.toFile(), MixnetInitialPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Unable to read the mixnet initial payload file [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+							electionEventId, ballotId, ballotBoxId), e);
+		}
 	}
 
 	/**

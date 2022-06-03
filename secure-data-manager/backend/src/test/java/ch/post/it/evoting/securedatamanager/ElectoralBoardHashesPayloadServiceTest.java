@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.configuration;
+package ch.post.it.evoting.securedatamanager;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -10,13 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -39,10 +32,7 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -57,11 +47,6 @@ class ElectoralBoardHashesPayloadServiceTest {
 	private static final String INVALID_SIGNATURE_ELECTION_EVENT_ID = "b771a92fa3849d3d414bd34dcf6e4de4";
 	private static final String INVALID_ID = "invalidId";
 
-	@SuppressWarnings("unchecked")
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigMock = mock(SignatureKeystoreService.class);
-	@SuppressWarnings("unchecked")
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTallyMock = mock(SignatureKeystoreService.class);
-
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
 	private static ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
@@ -70,7 +55,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
-			final Path tempDir) throws SignatureException, IOException {
+			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
@@ -83,11 +68,8 @@ class ElectoralBoardHashesPayloadServiceTest {
 		electoralBoardHashesPayload = validElectoralBoardHashesPayload();
 		electoralBoardHashesPayloadFileRepository.save(electoralBoardHashesPayload);
 
-		final byte[] savedPayloadSignature = electoralBoardHashesPayload.getSignature().getSignatureContents();
-		when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenReturn(savedPayloadSignature);
-
-		electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(electoralBoardHashesPayloadFileRepository,
-				signatureKeystoreServiceSdmConfigMock, signatureKeystoreServiceSdmTallyMock);
+		electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(electoralBoardHashesPayloadFileRepository
+		);
 	}
 
 	private static ElectoralBoardHashesPayload validElectoralBoardHashesPayload() {
@@ -109,6 +91,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 	class SaveTest {
 
 		private ImmutableList<byte[]> electoralBoardHashes;
+		private ElectoralBoardHashesPayload electoralBoardHashesPayload;
 
 		private ElectoralBoardHashesPayloadService electoralBoardHashesPayloadServiceTemp;
 
@@ -123,53 +106,29 @@ class ElectoralBoardHashesPayloadServiceTest {
 			final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(
 					objectMapper, pathResolver);
 
-			electoralBoardHashesPayloadServiceTemp = new ElectoralBoardHashesPayloadService(electoralBoardHashesPayloadFileRepositoryTemp,
-					signatureKeystoreServiceSdmConfigMock, signatureKeystoreServiceSdmTallyMock);
+			electoralBoardHashesPayloadServiceTemp = new ElectoralBoardHashesPayloadService(electoralBoardHashesPayloadFileRepositoryTemp
+			);
 		}
 
 		@BeforeEach
 		void setUp() {
 			electoralBoardHashes = ImmutableList.of(new byte[] { 9 }, new byte[] { 2 });
+			electoralBoardHashesPayload = new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
 		}
 
 		@Test
 		@DisplayName("a valid payload does not throw")
 		void saveValidPayload() throws SignatureException {
-			assertDoesNotThrow(() -> electoralBoardHashesPayloadServiceTemp.save(ELECTION_EVENT_ID, electoralBoardHashes));
-
-			// only the SDM Config should save the electoral board hashes
-			verify(signatureKeystoreServiceSdmConfigMock, atLeast(1)).generateSignature(any(), any());
-			verify(signatureKeystoreServiceSdmTallyMock, times(0)).generateSignature(any(), any());
+			assertDoesNotThrow(() -> electoralBoardHashesPayloadServiceTemp.save(electoralBoardHashesPayload));
 
 			assertTrue(Files.exists(
 					pathResolver.resolveOfflinePath(ELECTION_EVENT_ID).resolve(ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME)));
 		}
 
 		@Test
-		@DisplayName("invalid signature throws IllegalStateException and does not save")
-		void saveInvalidSignature() throws SignatureException {
-			when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenThrow(SignatureException.class);
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> electoralBoardHashesPayloadServiceTemp.save(INVALID_SIGNATURE_ELECTION_EVENT_ID, electoralBoardHashes));
-
-			// only the SDM Config should save the electoral board hashes
-			verify(signatureKeystoreServiceSdmConfigMock, atLeast(1)).generateSignature(any(), any());
-			verify(signatureKeystoreServiceSdmTallyMock, times(0)).generateSignature(any(), any());
-
-			final String errorMessage = String.format("Could not sign electoral board hashes payload. [electionEventId: %s]",
-					INVALID_SIGNATURE_ELECTION_EVENT_ID);
-			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
-
-			assertTrue(Files.notExists(pathResolver.resolveOfflinePath(INVALID_SIGNATURE_ELECTION_EVENT_ID)
-					.resolve(ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME)));
-		}
-
-		@Test
 		@DisplayName("a invalid election event id or electoral board hashes throws")
 		void saveNullPayload() {
-			assertThrows(NullPointerException.class, () -> electoralBoardHashesPayloadServiceTemp.save(null, electoralBoardHashes));
-			assertThrows(NullPointerException.class, () -> electoralBoardHashesPayloadServiceTemp.save(ELECTION_EVENT_ID, null));
-			assertThrows(FailedValidationException.class, () -> electoralBoardHashesPayloadServiceTemp.save(INVALID_ID, electoralBoardHashes));
+			assertThrows(NullPointerException.class, () -> electoralBoardHashesPayloadServiceTemp.save(null));
 		}
 	}
 
@@ -205,33 +164,13 @@ class ElectoralBoardHashesPayloadServiceTest {
 
 		@Test
 		@DisplayName("existing election event with valid signature returns expected electoral board hashes")
-		void loadExistingElectionEventValidSignature() throws SignatureException {
-			when(signatureKeystoreServiceSdmTallyMock.verifySignature(any(), any(), any(), any())).thenReturn(true);
-			final ImmutableList<byte[]> electoralBoardHashes = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
+		void loadExistingElectionEventValidSignature() {
+			final ElectoralBoardHashesPayload electoralBoardHashesPayload = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
+			final ImmutableList<byte[]> electoralBoardHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 
-			// only the SDM Tally should load the electoral board hashes
-			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
-			verify(signatureKeystoreServiceSdmConfigMock, times(0)).verifySignature(any(), any(), any(), any());
-
-			assertNotNull(electoralBoardHashes);
-			assertArrayEquals(electoralBoardHashesPayload.getElectoralBoardHashes().get(0), electoralBoardHashes.get(0));
-			assertArrayEquals(electoralBoardHashesPayload.getElectoralBoardHashes().get(1), electoralBoardHashes.get(1));
-		}
-
-		@Test
-		@DisplayName("invalidate signature throws IllegalStateException and does not load")
-		void loadInvalidSignatureThrows() throws SignatureException {
-			when(signatureKeystoreServiceSdmTallyMock.verifySignature(any(), any(), any(), any())).thenReturn(false);
-			final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
-					() -> electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID));
-
-			// only the SDM Tally should load the electoral board hashes
-			verify(signatureKeystoreServiceSdmTallyMock, atLeast(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
-			verify(signatureKeystoreServiceSdmConfigMock, times(0)).verifySignature(any(), any(), any(), any());
-
-			final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s]",
-					ElectoralBoardHashesPayload.class.getSimpleName(), ELECTION_EVENT_ID);
-			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+			assertNotNull(electoralBoardHashesPayload);
+			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(0), electoralBoardHashes.get(0));
+			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(1), electoralBoardHashes.get(1));
 		}
 
 		@Test

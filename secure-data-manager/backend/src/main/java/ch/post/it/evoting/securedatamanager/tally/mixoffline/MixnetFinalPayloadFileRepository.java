@@ -61,7 +61,9 @@ public class MixnetFinalPayloadFileRepository {
 		try {
 			return objectMapper.readValue(payloadPath.toFile(), MixnetFinalPayload.class);
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to read the mixnet payload file", e);
+			throw new UncheckedIOException(
+					String.format("Unable to read the mixnet final payload file. [electionEventID: %s, ballotId: %s, ballotBoxId: %s]",
+							electionEventId, ballotId, ballotBoxId), e);
 		}
 	}
 

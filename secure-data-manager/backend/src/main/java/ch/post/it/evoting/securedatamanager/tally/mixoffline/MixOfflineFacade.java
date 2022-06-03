@@ -10,8 +10,6 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.math.BigInteger;
 import java.security.SignatureException;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
@@ -30,24 +28,23 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.configuration.ElectionEventContext;
+import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.FactorizedVotesPayload;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
+import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
-import ch.post.it.evoting.securedatamanager.tally.MixnetShufflePayloadFileRepository;
 
 /**
  * Handles the offline mixing steps.
@@ -58,41 +55,42 @@ public class MixOfflineFacade {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixOfflineFacade.class);
 
 	private final BallotBoxService ballotBoxService;
-	private final MixnetShufflePayloadFileRepository shufflePayloadFileRepository;
-	private final MixnetFinalPayloadFileRepository finalPayloadFileRepository;
-	private final FactorizeService factorizeService;
-	private final FactorizedVotesService factorizedVotesService;
-	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
 	private final BallotService ballotService;
-	private final MixDecOfflineService mixDecryptService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final FactorizedVotesService factorizedVotesService;
+	private final FactorizeService factorizeService;
+	private final MixDecOfflineService mixDecOfflineService;
 	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
+	private final VerifyMixDecOfflineService verifyMixDecOfflineService;
+	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
 
 	@Autowired
-	MixOfflineFacade(final BallotBoxService ballotBoxService, final MixnetShufflePayloadFileRepository shufflePayloadFileRepository,
-			final MixnetFinalPayloadFileRepository finalPayloadFileRepository, final FactorizeService factorizeService,
-			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository, final BallotService ballotService,
-			final MixDecOfflineService mixDecryptService,
-			final FactorizedVotesService factorizedVotesService,
+	MixOfflineFacade(final BallotBoxService ballotBoxService, final BallotService ballotService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final FactorizedVotesService factorizedVotesService, final FactorizeService factorizeService,
+			final MixDecOfflineService mixDecOfflineService,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
+			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally,
+			final VerifyMixDecOfflineService verifyMixDecOfflineService,
+			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository) {
 		this.ballotBoxService = ballotBoxService;
-		this.shufflePayloadFileRepository = shufflePayloadFileRepository;
-		this.finalPayloadFileRepository = finalPayloadFileRepository;
-		this.factorizeService = factorizeService;
-		this.votePrimeFactorsFileRepository = votePrimeFactorsFileRepository;
-		this.factorizedVotesService = factorizedVotesService;
 		this.ballotService = ballotService;
-		this.mixDecryptService = mixDecryptService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.factorizeService = factorizeService;
+		this.factorizedVotesService = factorizedVotesService;
+		this.mixDecOfflineService = mixDecOfflineService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.verifyMixDecOfflineService = verifyMixDecOfflineService;
+		this.votePrimeFactorsFileRepository = votePrimeFactorsFileRepository;
 	}
 
 	/**
-	 * Coordinates the offline mixing: mixing, decryption, factorisation and persistence
+	 * Coordinates the offline mixing: mixing, decryption, factorisation and persistence.
 	 *
-	 * @param electionEventId the id of the election event for which we want to mix a ballot box. Not null
-	 * @param ballotBoxId     the id of the ballot box to mix. Not null
-	 * @throws ResourceNotFoundException    if no ballot can be found for this ballot box id
-	 * @throws CheckedIllegalStateException if the ballot box has not been downloaded prior
+	 * @param electionEventId the id of the election event for which we want to mix a ballot box. Must be non-null and a valid UUID.
+	 * @param ballotBoxId     the id of the ballot box to mix. Must be non-null and a valid UUID.
+	 * @throws ResourceNotFoundException    if no ballot can be found for this ballot box id.
+	 * @throws CheckedIllegalStateException if the ballot box has not been downloaded prior.
 	 */
 	public void mixOffline(final String electionEventId, final String ballotBoxId) throws ResourceNotFoundException, CheckedIllegalStateException {
 		validateUUID(electionEventId);
@@ -106,13 +104,33 @@ public class MixOfflineFacade {
 					electionEventId, ballotId, ballotBoxId));
 		}
 
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final boolean signatureValid;
+		try {
+			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					ChannelSecurityContextData.publicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
+		}
+		if (!signatureValid) {
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
+		}
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final int numberOfAllowedWriteInsPlusOne = electionEventContext.getMaxNumberOfWriteInFields() + 1;
+
+		final MixnetShufflePayload lastNodePayload = verifyMixDecOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
+				numberOfAllowedWriteInsPlusOne, electionEventContext);
+		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
+				electionEventId, ballotId, ballotBoxId);
+
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
-		final MixnetFinalPayload payload = mixDecrypt(electionEventId, ballotId, ballotBoxId);
-
-		finalPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload);
-		LOGGER.info("Final payload persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+		final MixnetFinalPayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
+				lastNodePayload);
+		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
+				electionEventId, ballotId, ballotBoxId);
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = payload.getVerifiablePlaintextDecryption().getDecryptedVotes();
 		final GroupVector<GqElement, GqGroup> encodedVoterSelections = extractEncodedVoterSelection(decryptedVotes);
@@ -148,9 +166,9 @@ public class MixOfflineFacade {
 					signatureKeystoreServiceSdmTally.generateSignature(factorizedVotesPayload,
 							ChannelSecurityContextData.decodedVotes(electionEventId, ballotBoxId)), null);
 			factorizedVotesPayload.setSignature(signature);
-		} catch (SignatureException e) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not sign factorized votes payload. [electionEventId: %s, ballotId: %s, ballotboxId: %s]", electionEventId,
+					String.format("Could not sign factorized votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
 							ballotId, ballotBoxId));
 		}
 		return factorizedVotesPayload;
@@ -179,54 +197,4 @@ public class MixOfflineFacade {
 		final List<BigInteger> encodedVotingOptions = ballot.getEncodedVotingOptions();
 		return encodedVotingOptions.stream().map(bigInteger -> GqElementFactory.fromValue(bigInteger, encryptionGroup)).collect(toImmutableList());
 	}
-
-	/**
-	 * Mixes and decrypts the votes in the specified ballot box.
-	 *
-	 * @param electionEventId identifier of the election event.
-	 * @param ballotBoxId     identifier of the ballot box to mix and decrypt.
-	 * @return the result of the mixing and decryption as a MixnetPayload object.
-	 */
-	private MixnetFinalPayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId) {
-
-		final int lastNodeId = Constants.NODE_IDS.last();
-		final MixnetShufflePayload lastPayload = shufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, lastNodeId);
-
-		final GqGroup encryptionGroup = lastPayload.getEncryptionGroup();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = GroupVector.from(lastPayload.getEncryptedVotes());
-		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastPayload.getRemainingElectionPublicKey();
-
-		// Hard-coded passwords for now
-		final List<char[]> passwords = List.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
-
-		final Instant start = Instant.now();
-
-		final int NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE = 1;
-		final MixDecOfflineOutput mixDecOfflineOutput = mixDecryptService
-				.mixDecOffline(electionEventId, ballotId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE, ciphertexts, passwords);
-		LOGGER.info("Mixing duration was {}", Duration.between(start, Instant.now()));
-
-		final MixnetFinalPayload payload = new MixnetFinalPayload(encryptionGroup, mixDecOfflineOutput.getVerifiableShuffle(),
-				mixDecOfflineOutput.getVerifiablePlaintextDecryption(), remainingElectionPublicKey);
-
-		payload.setSignature(signature(payload, electionEventId, ballotBoxId));
-
-		return payload;
-	}
-
-	private CryptoPrimitivesPayloadSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
-		final Hashable additionalContextData = ChannelSecurityContextData.shuffleOffline(electionEventId, ballotBoxId);
-
-		try {
-
-			final byte[] signature = signatureKeystoreServiceSdmTally.generateSignature(payload, additionalContextData);
-
-			return new CryptoPrimitivesPayloadSignature(signature, null);
-
-		} catch (final SignatureException se) {
-			throw new IllegalStateException(
-					String.format("Failed to sign payload [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
-		}
-	}
-
 }

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardService;
+import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.electoralauthority.ElectoralAuthoritySignInputData;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
@@ -42,12 +42,12 @@ public class ElectoralAuthorityController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthorityController.class);
 
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
-	private final ElectoralBoardService electoralBoardService;
+	private final ElectoralBoardConfigService electoralBoardConfigService;
 
 	public ElectoralAuthorityController(final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final ElectoralBoardService electoralBoardService) {
+			final ElectoralBoardConfigService electoralBoardConfigService) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
-		this.electoralBoardService = electoralBoardService;
+		this.electoralBoardConfigService = electoralBoardConfigService;
 	}
 
 	/**
@@ -88,7 +88,7 @@ public class ElectoralAuthorityController {
 		validateUUID(electionEventId);
 		validateUUID(electoralAuthorityId);
 
-		if (electoralBoardService.constitute(electionEventId, electoralAuthorityId)) {
+		if (electoralBoardConfigService.constitute(electionEventId, electoralAuthorityId)) {
 			return new ResponseEntity<>(HttpStatus.OK);
 		}
 
@@ -122,7 +122,7 @@ public class ElectoralAuthorityController {
 
 		try {
 
-			if (electoralBoardService.sign(electionEventId, electoralAuthorityId, inputData.getPrivateKeyPEM())) {
+			if (electoralBoardConfigService.sign(electionEventId, electoralAuthorityId, inputData.getPrivateKeyPEM())) {
 				return new ResponseEntity<>(HttpStatus.OK);
 			} else {
 				LOGGER.error("An error occurred while fetching the given electoral authority to sign");

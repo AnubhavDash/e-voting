@@ -1,9 +1,9 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.configuration;
+package ch.post.it.evoting.securedatamanager;
 
-import static ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME;
+import static ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;

@@ -45,6 +45,8 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
@@ -79,10 +81,6 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
-	@SuppressWarnings("unchecked")
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigMock = mock(SignatureKeystoreService.class);
-	@SuppressWarnings("unchecked")
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTallyMock = mock(SignatureKeystoreService.class);
 	@SuppressWarnings("unchecked")
 	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystoreService.class);
 
@@ -142,8 +140,7 @@ class ElectoralBoardConstitutionServiceTest {
 				electionEventContextPayloadFileRepository);
 
 		final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(
-				electoralBoardHashesPayloadFileRepository, signatureKeystoreServiceSdmConfigMock, signatureKeystoreServiceSdmTallyMock);
-		when(signatureKeystoreServiceSdmConfigMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2 });
+				electoralBoardHashesPayloadFileRepository);
 
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(votingCardSetRepositoryMock,
 				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, signatureKeystoreServiceSdmConfigEBMock,
@@ -165,7 +162,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 		assertTrue(Files.exists(
 				pathResolver.resolveOfflinePath(ELECTION_EVENT_ID)
-						.resolve(ElectoralBoardHashesPayloadFileRepository.PAYLOAD_FILE_NAME)));
+						.resolve("electoralBoardHashesPayload.json")));
 	}
 
 	@DisplayName("provided with non-valid election event id or null arguments throws.")

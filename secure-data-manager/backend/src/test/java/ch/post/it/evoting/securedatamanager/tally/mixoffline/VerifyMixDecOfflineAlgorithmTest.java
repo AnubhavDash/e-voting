@@ -40,7 +40,7 @@ import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 
 @DisplayName("VerifyMixDecOnline with")
-class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
+class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 
 	private static final RandomService RANDOM_SERVICE = new RandomService();
 	private static final SecureRandom RANDOM = new SecureRandom();
@@ -49,7 +49,7 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
-	private VerifyMixDecOfflineService verifyMixDecOfflineService;
+	private VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private VerifyMixDecOfflineContext context;
 	private VerifyMixDecInput input;
 
@@ -58,7 +58,7 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 		final ElGamalService elGamalService = new ElGamalService();
 		final MixnetService mixnetService = new MixnetService();
 		final ZeroKnowledgeProofService zeroKnowledgeProofService = new ZeroKnowledgeProofService();
-		verifyMixDecOfflineService = new VerifyMixDecOfflineService(elGamalService, mixnetService, zeroKnowledgeProofService);
+		verifyMixDecOfflineAlgorithm = new VerifyMixDecOfflineAlgorithm(elGamalService, mixnetService, zeroKnowledgeProofService);
 
 		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
 		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
@@ -86,8 +86,8 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("null parameters throws a NullPointerException")
 	void verifyMixDecOnlineWithNullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> verifyMixDecOfflineService.verifyMixDecOffline(null, input));
-		assertThrows(NullPointerException.class, () -> verifyMixDecOfflineService.verifyMixDecOffline(context, null));
+		assertThrows(NullPointerException.class, () -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(null, input));
+		assertThrows(NullPointerException.class, () -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, null));
 	}
 
 	@Test
@@ -98,7 +98,7 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 				context.numberOfAllowedWriteInsPlusOne() + 1);
 		doReturn(tooLongInitialCiphertexts).when(tooLongInitialCiphertextsInput).initialCiphertexts();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyMixDecOfflineService.verifyMixDecOffline(context, tooLongInitialCiphertextsInput));
+				() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, tooLongInitialCiphertextsInput));
 		assertEquals("The votes must have exactly the number of allowed write-ins + 1 elements.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -128,6 +128,6 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions), electionPublicKey,
 				ccmElectionPublicKeys, electoralBoardPublicKey);
 
-		assertDoesNotThrow(() -> verifyMixDecOfflineService.verifyMixDecOffline(context, input));
+		assertDoesNotThrow(() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, input));
 	}
 }

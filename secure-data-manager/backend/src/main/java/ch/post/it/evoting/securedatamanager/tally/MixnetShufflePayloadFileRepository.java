@@ -54,7 +54,9 @@ public class MixnetShufflePayloadFileRepository extends MixnetPayloadFileReposit
 		try {
 			return objectMapper.readValue(payloadPath.toFile(), MixnetShufflePayload.class);
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to read the mixnet payload file", e);
+			throw new UncheckedIOException(
+					String.format("Unable to read the mixnet shuffle payload file. [electionEventId: %s, ballotId: %s, ballotBoxId: %s, nodeId: %d]",
+							electionEventId, ballotId, ballotBoxId, controlComponentNodeId), e);
 		}
 	}
 
