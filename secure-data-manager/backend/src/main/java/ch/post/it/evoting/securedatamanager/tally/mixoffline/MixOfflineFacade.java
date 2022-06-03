@@ -138,7 +138,8 @@ public class MixOfflineFacade {
 		final List<GqElement> encodedVotingOptions = getVoteOptions(payload.getEncryptionGroup(), ballot);
 		final int numberOfSelections = getNumberOfSelections(ballot);
 
-		final List<PrimeFactors> voterSelections = factorizeService.factorize(encodedVoterSelections, encodedVotingOptions, numberOfSelections);
+		final List<PrimeFactors> voterSelections = encodedVoterSelections.stream()
+				.map(element -> factorizeService.factorize(element, encodedVotingOptions, numberOfSelections)).collect(toImmutableList());
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		votePrimeFactorsFileRepository.saveDecompressedVotes(voterSelections, electionEventId, ballotId, ballotBoxId);
@@ -175,7 +176,7 @@ public class MixOfflineFacade {
 	}
 
 	private GroupVector<GqElement, GqGroup> extractEncodedVoterSelection(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes) {
-		// Currently, we do not support the write-ins and we remove the dummy votes here until decodePlaintexts is implemented.
+		// Currently, we do not support the write-ins and we remove the dummy votes here until processPlaintexts is implemented.
 		final GqElement identity = GqElementFactory.fromValue(BigInteger.ONE, decryptedVotes.getGroup());
 		final Predicate<GqElement> isNotDummyVote = vote -> !vote.equals(identity);
 

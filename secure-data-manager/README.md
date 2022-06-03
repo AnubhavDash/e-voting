@@ -34,7 +34,7 @@ In the tally phase, the Secure Data Manager provides the following functionaliti
 
 - Implements the VerifyMixDecOffline algorithm
 - Implements the MixDecOffline algorithm
-- Implements the DecodePlaintexts algorithm
+- Implements the ProcessPlaintexts algorithm
 
 ## Usage
 
