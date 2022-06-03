@@ -33,9 +33,14 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 
 	@Override
 	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId), HashableString.from(integerToString(nodeId)), longVoteCastReturnCodeShare,
-				voterVoteCastReturnCodeGenerationPublicKey, exponentiationProof);
+		return ImmutableList.of(
+				HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId),
+				HashableString.from(verificationCardId),
+				HashableString.from(integerToString(nodeId)),
+				longVoteCastReturnCodeShare,
+				voterVoteCastReturnCodeGenerationPublicKey,
+				exponentiationProof);
 	}
 
 }

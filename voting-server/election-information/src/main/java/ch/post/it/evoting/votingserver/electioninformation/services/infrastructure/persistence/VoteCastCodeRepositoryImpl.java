@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
 import javax.ejb.Stateless;
-import javax.inject.Inject;
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 

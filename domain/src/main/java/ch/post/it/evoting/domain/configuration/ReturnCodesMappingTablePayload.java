@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.Objects;
 import java.util.SortedMap;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -87,9 +86,11 @@ public class ReturnCodesMappingTablePayload implements SignedPayload {
 
 		final List<HashableList> hashableReturnCodesMappingTable = returnCodesMappingTable.entrySet().stream()
 				.map(entry -> HashableList.of(HashableString.from(entry.getKey()), HashableString.from(entry.getValue())))
-				.collect(Collectors.toList());
+				.toList();
 
-		return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
+		return ImmutableList.of(
+				HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId),
 				HashableList.from(hashableReturnCodesMappingTable));
 
 	}

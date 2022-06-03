@@ -52,9 +52,6 @@ public class LongVoteCastReturnCodesSharePayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
-	/**
-	 * Creates an unsigned payload.
-	 */
 	public LongVoteCastReturnCodesSharePayload(final GqGroup encryptionGroup, final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare, final String requestId) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.longVoteCastReturnCodesShare = checkNotNull(longVoteCastReturnCodesShare);
@@ -85,7 +82,10 @@ public class LongVoteCastReturnCodesSharePayload implements SignedPayload {
 
 	@Override
 	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(encryptionGroup, longVoteCastReturnCodesShare, HashableString.from(requestId));
+		return ImmutableList.of(
+				encryptionGroup,
+				longVoteCastReturnCodesShare,
+				HashableString.from(requestId));
 	}
 
 	@Override

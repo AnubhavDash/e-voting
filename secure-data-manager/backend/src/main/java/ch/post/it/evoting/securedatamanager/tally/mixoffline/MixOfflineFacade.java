@@ -197,7 +197,7 @@ public class MixOfflineFacade {
 		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastPayload.getRemainingElectionPublicKey();
 
 		// Hard-coded passwords for now
-		final ImmutableList<char[]> passwords = ImmutableList.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
+		final List<char[]> passwords = List.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
 
 		final Instant start = Instant.now();
 

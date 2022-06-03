@@ -20,7 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.domain.ContextIds;
 
-@JsonPropertyOrder({ "contextIds", "nodeId", "hashLongVoteCastCodeShare", "requestId" })
+@JsonPropertyOrder({ "contextIds", "nodeId", "hashLongVoteCastCodeShare", "requestId", "signature" })
 public class LongVoteCastReturnCodesShareHashPayload implements SignedPayload {
 	@JsonProperty
 	private final ContextIds contextIds;

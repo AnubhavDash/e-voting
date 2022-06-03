@@ -38,7 +38,6 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 
 import jakarta.validation.constraints.NotNull;
-import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 
 /**

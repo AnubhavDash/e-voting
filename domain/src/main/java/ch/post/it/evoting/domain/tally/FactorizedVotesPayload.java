@@ -107,11 +107,16 @@ public class FactorizedVotesPayload implements SignedPayload {
 	public ImmutableList<? extends Hashable> toHashableForm() {
 
 		if (!votes.isEmpty()) {
-			return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(ballotId),
+			return ImmutableList.of(
+					HashableString.from(electionEventId),
+					HashableString.from(ballotId),
 					HashableString.from(ballotBoxId),
 					HashableList.from(votes.stream().flatMap(Collection::stream).map(HashableBigInteger::from).toList()));
 		} else {
-			return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(ballotId), HashableString.from(ballotBoxId));
+			return ImmutableList.of(
+					HashableString.from(electionEventId),
+					HashableString.from(ballotId),
+					HashableString.from(ballotBoxId));
 		}
 	}
 
