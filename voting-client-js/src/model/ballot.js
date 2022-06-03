@@ -32,7 +32,7 @@
 
         newBallotItem.prototype.getQualifiedId = function() {
             if (this.parent) {
-                return this.parent.getQualifiedId() + '_' + this.id;
+                return `${this.parent.getQualifiedId()}_${this.id}`;
             } else {
                 return this.id;
             }
