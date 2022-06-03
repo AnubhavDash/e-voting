@@ -47,7 +47,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final GqElement seven = GqElement.GqElementFactory.fromValue(BigInteger.valueOf(7), GQ_GROUP);
 		final GqElement eleven = GqElement.GqElementFactory.fromValue(BigInteger.valueOf(11), GQ_GROUP);
 		encodedVotingOptions = List.of(five, seven, eleven);
-		numberOfSelectableVotes = RANDOM.nextInt(120);
+		numberOfSelectableVotes = RANDOM.nextInt(120) + 1; // range [1, 120]
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		final int n = RANDOM.nextInt(4) + 2;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
