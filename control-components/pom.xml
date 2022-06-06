@@ -67,6 +67,12 @@
 			<artifactId>domain</artifactId>
 			<type>test-jar</type>
 			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<artifactId>cryptolib</artifactId>
+					<groupId>ch.post.it.evoting.cryptolib</groupId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptolib</groupId>
