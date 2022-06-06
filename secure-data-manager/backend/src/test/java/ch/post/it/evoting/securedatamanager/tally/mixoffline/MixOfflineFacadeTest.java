@@ -37,7 +37,6 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.tally.MixnetInitialPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.MixnetShufflePayloadFileRepository;
 
@@ -76,16 +75,14 @@ class MixOfflineFacadeTest {
 		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
 		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
 
-		final BallotService ballotService = mock(BallotService.class);
-		final FactorizeService factorizeService = mock(FactorizeService.class);
+		final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 		final FactorizedVotesService factorizedVotesService = mock(FactorizedVotesService.class);
 		final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
 		final VerifyMixDecOfflineService verifyMixDecOfflineService = new VerifyMixDecOfflineService(mixnetInitialPayloadFileRepository,
 				mixnetShufflePayloadFileRepository, verifyMixDecOfflineAlgorithm);
-		final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository = mock(VotePrimeFactorsFileRepository.class);
 
-		mixFacade = new MixOfflineFacade(ballotBoxService, ballotService, electionEventContextPayloadService, factorizedVotesService,
-				factorizeService, mixDecOfflineService, signatureKeystoreSdmTallyService, verifyMixDecOfflineService, votePrimeFactorsFileRepository);
+		mixFacade = new MixOfflineFacade(ballotBoxService, processPlaintextsService, electionEventContextPayloadService, factorizedVotesService,
+				mixDecOfflineService, signatureKeystoreSdmTallyService, verifyMixDecOfflineService);
 
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(

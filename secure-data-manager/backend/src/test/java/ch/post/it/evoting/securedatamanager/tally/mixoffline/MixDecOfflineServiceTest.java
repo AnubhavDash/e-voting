@@ -73,7 +73,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = Constants.NODE_IDS.last();
-		final String ballotId = genValidUUID();
 
 		final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);

@@ -4,15 +4,10 @@
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
-import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.math.BigInteger;
 import java.security.SignatureException;
-import java.util.Collections;
 import java.util.List;
-import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,18 +15,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
-
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -43,7 +31,6 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
 
 /**
@@ -55,33 +42,29 @@ public class MixOfflineFacade {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixOfflineFacade.class);
 
 	private final BallotBoxService ballotBoxService;
-	private final BallotService ballotService;
+	private final ProcessPlaintextsService processPlaintextsService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final FactorizedVotesService factorizedVotesService;
-	private final FactorizeService factorizeService;
 	private final MixDecOfflineService mixDecOfflineService;
 	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 	private final VerifyMixDecOfflineService verifyMixDecOfflineService;
-	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
 
 	@Autowired
-	MixOfflineFacade(final BallotBoxService ballotBoxService, final BallotService ballotService,
+	MixOfflineFacade(final BallotBoxService ballotBoxService,
+			final ProcessPlaintextsService processPlaintextsService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final FactorizedVotesService factorizedVotesService, final FactorizeService factorizeService,
+			final FactorizedVotesService factorizedVotesService,
 			final MixDecOfflineService mixDecOfflineService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally,
-			final VerifyMixDecOfflineService verifyMixDecOfflineService,
-			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository) {
+			final VerifyMixDecOfflineService verifyMixDecOfflineService) {
 		this.ballotBoxService = ballotBoxService;
-		this.ballotService = ballotService;
+		this.processPlaintextsService = processPlaintextsService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.factorizeService = factorizeService;
 		this.factorizedVotesService = factorizedVotesService;
 		this.mixDecOfflineService = mixDecOfflineService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 		this.verifyMixDecOfflineService = verifyMixDecOfflineService;
-		this.votePrimeFactorsFileRepository = votePrimeFactorsFileRepository;
 	}
 
 	/**
@@ -132,27 +115,18 @@ public class MixOfflineFacade {
 		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
 
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = payload.getVerifiablePlaintextDecryption().getDecryptedVotes();
-		final GroupVector<GqElement, GqGroup> encodedVoterSelections = extractEncodedVoterSelection(decryptedVotes);
-		final Ballot ballot = ballotService.getBallot(electionEventId, ballotId);
-		final List<GqElement> encodedVotingOptions = getVoteOptions(payload.getEncryptionGroup(), ballot);
-		final int numberOfSelections = getNumberOfSelections(ballot);
-
-		final List<PrimeFactors> voterSelections = encodedVoterSelections.stream()
-				.map(element -> factorizeService.factorize(element, encodedVotingOptions, numberOfSelections)).collect(toImmutableList());
+		final List<PrimeFactors> voterSelections = processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId,
+				numberOfAllowedWriteInsPlusOne, payload);
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
-		votePrimeFactorsFileRepository.saveDecompressedVotes(voterSelections, electionEventId, ballotId, ballotBoxId);
-		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
-
-		LOGGER.info("Persisting factorized votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
-				ballotBoxId);
-		final List<List<BigInteger>> votes = voterSelections == null ?
-				Collections.emptyList() :
-				voterSelections.stream().map(vs -> vs.getFactors().stream().map(GqElement::getValue).toList()).toList();
-
+		final List<List<BigInteger>> votes = voterSelections.stream()
+				.map(vs -> vs.getFactors().stream()
+						.map(GqElement::getValue)
+						.toList())
+				.toList();
 		final FactorizedVotesPayload factorizedVotesPayload = createFactorizedVotesPayload(electionEventId, ballotBoxId, ballotId, votes);
 		factorizedVotesService.save(factorizedVotesPayload);
+		LOGGER.info("Persisted factorized votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTED);
 		LOGGER.info("Updated ballot box status to decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
@@ -173,29 +147,5 @@ public class MixOfflineFacade {
 							ballotId, ballotBoxId));
 		}
 		return factorizedVotesPayload;
-	}
-
-	private GroupVector<GqElement, GqGroup> extractEncodedVoterSelection(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes) {
-		// Currently, we do not support the write-ins and we remove the dummy votes here until processPlaintexts is implemented.
-		final GqElement identity = GqElementFactory.fromValue(BigInteger.ONE, decryptedVotes.getGroup());
-		final Predicate<GqElement> isNotDummyVote = vote -> !vote.equals(identity);
-
-		return decryptedVotes.stream()
-				.map(message -> message.get(0))
-				.filter(isNotDummyVote)
-				.collect(toGroupVector());
-	}
-
-	/**
-	 * Computes the allowed number of selections
-	 */
-	private int getNumberOfSelections(final Ballot ballot) {
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
-		return combinedCorrectnessInformation.getTotalNumberOfSelections();
-	}
-
-	private ImmutableList<GqElement> getVoteOptions(final GqGroup encryptionGroup, final Ballot ballot) {
-		final List<BigInteger> encodedVotingOptions = ballot.getEncodedVotingOptions();
-		return encodedVotingOptions.stream().map(bigInteger -> GqElementFactory.fromValue(bigInteger, encryptionGroup)).collect(toImmutableList());
 	}
 }
