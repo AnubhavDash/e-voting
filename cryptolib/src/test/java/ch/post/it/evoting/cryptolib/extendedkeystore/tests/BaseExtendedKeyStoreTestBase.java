@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 
-public class BaseExtendedKeyStoreTests {
+public class BaseExtendedKeyStoreTestBase {
 
 	protected static ZpSubgroup group;
 
@@ -70,6 +70,6 @@ public class BaseExtendedKeyStoreTests {
 	}
 
 	private static InputStream getResourceAsStream(final String name) {
-		return BaseExtendedKeyStoreTests.class.getResourceAsStream('/' + name);
+		return BaseExtendedKeyStoreTestBase.class.getResourceAsStream('/' + name);
 	}
 }

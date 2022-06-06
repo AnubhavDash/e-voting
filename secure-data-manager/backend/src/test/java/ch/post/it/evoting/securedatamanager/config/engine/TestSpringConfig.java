@@ -31,7 +31,7 @@ import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.s
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.StartVotingKeyService;
 
 @Configuration
-public class SpringConfigTest {
+public class TestSpringConfig {
 
 	@Bean
 	SymmetricServiceAPI symmetricServiceAPI() {

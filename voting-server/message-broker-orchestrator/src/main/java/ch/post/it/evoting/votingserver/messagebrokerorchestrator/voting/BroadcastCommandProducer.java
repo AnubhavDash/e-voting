@@ -12,7 +12,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,7 +93,7 @@ public class BroadcastCommandProducer {
 		return allMessagesWithCorrelationId.stream()
 				.map(Command::getResponsePayload)
 				.map(command.getDeserialization())
-				.collect(Collectors.toList());
+				.toList();
 	}
 
 	/**

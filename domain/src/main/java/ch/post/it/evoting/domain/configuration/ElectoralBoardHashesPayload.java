@@ -79,8 +79,8 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(
 				HashableString.from(electionEventId),
 				HashableList.from(electoralBoardHashes.stream().map(HashableString::from).toList()));
 	}

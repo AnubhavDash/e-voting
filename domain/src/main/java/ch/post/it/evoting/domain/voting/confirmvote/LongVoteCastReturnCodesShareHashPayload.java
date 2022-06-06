@@ -6,12 +6,12 @@ package ch.post.it.evoting.domain.voting.confirmvote;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -112,8 +112,8 @@ public class LongVoteCastReturnCodesShareHashPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(contextIds,
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(contextIds,
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(hashLongVoteCastCodeShare),
 				HashableString.from(requestId));

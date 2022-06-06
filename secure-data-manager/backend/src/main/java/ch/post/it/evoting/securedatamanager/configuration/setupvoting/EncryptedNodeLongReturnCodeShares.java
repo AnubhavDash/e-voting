@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
@@ -100,7 +99,7 @@ public class EncryptedNodeLongReturnCodeShares {
 
 			final List<Integer> nodeReturnCodesValuesNodeIds = nodeReturnCodesValues.stream()
 					.map(EncryptedSingleNodeLongReturnCodeShares::getNodeId)
-					.collect(Collectors.toList());
+					.toList();
 			checkArgument(NODE_IDS.size() == nodeReturnCodesValuesNodeIds.size() && nodeReturnCodesValuesNodeIds.containsAll(NODE_IDS),
 					String.format("Wrong number or invalid values of return codes contributions node ids. [required node ids: %s, found: %s]",
 							NODE_IDS,

@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -64,7 +63,7 @@ public class CombinedPartiallyDecryptedEncryptedPCCPayload {
 		final List<Integer> nodeIds = partiallyDecryptedEncryptedPCCPayloads.stream()
 				.map(payload -> payload.getPartiallyDecryptedEncryptedPCC().getNodeId())
 				.distinct()
-				.collect(Collectors.toList());
+				.toList();
 		checkArgument(nodeIds.size() == 4, "There must be 4 different node ids.");
 	}
 

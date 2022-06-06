@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -65,7 +66,7 @@ public class MixnetInitialPayloadService {
 		final Stream<String> L_orderedVotes_j = order(L_confirmedVotes_j);
 		final List<ElGamalMultiRecipientCiphertext> c_init_j = L_orderedVotes_j
 				.map(encryptedVerifiableVoteService::getEncryptedVote)
-				.collect(Collectors.toList());
+				.collect(Collectors.toCollection(ArrayList::new));
 
 		if (N_C < 2) {
 			final ElGamalMultiRecipientMessage oneMessage = ElGamalMultiRecipientMessage.ones(gqGroup, delta_hat);
@@ -75,7 +76,7 @@ public class MixnetInitialPayloadService {
 			c_init_j.add(E_trivial);
 		}
 
-		return new MixnetInitialPayload(ee, bb, gqGroup, c_init_j, EL_pk);
+		return new MixnetInitialPayload(ee, bb, gqGroup, List.copyOf(c_init_j), EL_pk);
 	}
 
 	private Stream<String> order(final List<String> listOfConfirmedVotes) {

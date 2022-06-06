@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeoutException;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -188,13 +187,13 @@ public class ReturnCodesGenerationConsumer {
 	private List<String> getVerificationCardIDs(final ReturnCodeGenerationRequestPayload payload) {
 		final List<ReturnCodeGenerationInput> returnCodeGenerationInputs = payload.getReturnCodeGenerationInputs();
 
-		return returnCodeGenerationInputs.stream().map(ReturnCodeGenerationInput::getVerificationCardId).collect(Collectors.toList());
+		return returnCodeGenerationInputs.stream().map(ReturnCodeGenerationInput::getVerificationCardId).toList();
 	}
 
 	private List<ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys(final ReturnCodeGenerationRequestPayload payload) {
 		final List<ReturnCodeGenerationInput> returnCodeGenerationInputs = payload.getReturnCodeGenerationInputs();
 
-		return returnCodeGenerationInputs.stream().map(ReturnCodeGenerationInput::getVerificationCardPublicKey).collect(Collectors.toList());
+		return returnCodeGenerationInputs.stream().map(ReturnCodeGenerationInput::getVerificationCardPublicKey).toList();
 	}
 
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedHashedPartialChoiceReturnCodes(

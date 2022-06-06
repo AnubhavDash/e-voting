@@ -5,11 +5,10 @@
 package ch.post.it.evoting.domain.configuration;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
@@ -65,14 +64,14 @@ public class PrimesMappingPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 
-		return ImmutableList.
+		return List.
 				of(HashableList.from(primeMapping.entrySet()
 						.stream()
 						.map(entry -> HashableList.of(HashableString.from(entry.getKey()),
 								HashableBigInteger.from(BigInteger.valueOf(entry.getValue()))))
-						.collect(Collectors.toList())));
+						.toList()));
 
 	}
 }

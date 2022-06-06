@@ -6,7 +6,7 @@ package ch.post.it.evoting.domain.voting.confirmvote;
 import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -32,8 +32,8 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableString.from(verificationCardId),

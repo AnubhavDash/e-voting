@@ -21,7 +21,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
@@ -281,7 +280,7 @@ public class SerializationUtils {
 
 	public static ObjectNode createCiphertextNode(final ElGamalMultiRecipientCiphertext ciphertext) {
 		final GqElement gamma = ciphertext.getGamma();
-		final List<GqElement> phis = ciphertext.stream().skip(1).collect(Collectors.toList());
+		final List<GqElement> phis = ciphertext.stream().skip(1).toList();
 		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToHex(gamma.getValue()));
 		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
 		for (final GqElement phi : phis) {
@@ -309,7 +308,7 @@ public class SerializationUtils {
 			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
-		}).collect(Collectors.toList());
+		}).toList();
 
 		for (final JsonNode jsonNode : proofsNodes) {
 			decryptionProofsArrayNode.add(jsonNode);

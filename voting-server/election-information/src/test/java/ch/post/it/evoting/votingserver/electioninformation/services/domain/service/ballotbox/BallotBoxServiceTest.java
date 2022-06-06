@@ -62,9 +62,8 @@ public class BallotBoxServiceTest {
 		final String electionEventId = "2";
 		final String ballotBoxId = "3";
 		assertFalse(ballotBoxService.checkIfBallotBoxesAreEmpty(tenantId, electionEventId, ballotBoxId).isResult());
-		assertEquals(
-				ballotBoxService.checkIfBallotBoxesAreEmpty(tenantId, electionEventId, ballotBoxId).getValidationError().getValidationErrorType(),
-				ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED,
+				ballotBoxService.checkIfBallotBoxesAreEmpty(tenantId, electionEventId, ballotBoxId).getValidationError().getValidationErrorType());
 	}
 
 	@Test

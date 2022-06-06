@@ -9,7 +9,6 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.NODE_IDS;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,7 +69,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 							.map(returnCodeGenerationOutput -> new ReturnCodeGenerationOutput(returnCodeGenerationOutput.getVerificationCardId(),
 									returnCodeGenerationOutput.getExponentiatedEncryptedPartialChoiceReturnCodes(),
 									returnCodeGenerationOutput.getExponentiatedEncryptedConfirmationKey()))
-							.collect(Collectors.toList());
+							.toList();
 
 					final List<String> verificationCardIds = new ArrayList<>();
 					final List<ElGamalMultiRecipientCiphertext> partialChoiceReturnCodes = new ArrayList<>();
@@ -88,7 +87,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 							.setExponentiatedEncryptedPartialChoiceReturnCodes(partialChoiceReturnCodes)
 							.setExponentiatedEncryptedConfirmationKeys(confirmationKeys)
 							.build();
-				}).collect(Collectors.toList());
+				}).toList();
 
 		LOGGER.info("Node contributions successfully loaded. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);

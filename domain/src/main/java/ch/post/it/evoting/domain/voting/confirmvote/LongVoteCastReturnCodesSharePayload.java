@@ -5,13 +5,13 @@ package ch.post.it.evoting.domain.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -52,7 +52,8 @@ public class LongVoteCastReturnCodesSharePayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
-	public LongVoteCastReturnCodesSharePayload(final GqGroup encryptionGroup, final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare, final String requestId) {
+	public LongVoteCastReturnCodesSharePayload(final GqGroup encryptionGroup, final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare,
+			final String requestId) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.longVoteCastReturnCodesShare = checkNotNull(longVoteCastReturnCodesShare);
 		this.requestId = checkNotNull(requestId);
@@ -81,8 +82,8 @@ public class LongVoteCastReturnCodesSharePayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<Hashable> toHashableForm() {
+		return List.of(
 				encryptionGroup,
 				longVoteCastReturnCodesShare,
 				HashableString.from(requestId));

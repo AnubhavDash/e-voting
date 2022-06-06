@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.security.SignatureException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,8 +27,8 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
- * Allows saving, retrieving and finding existing control component public keys. The control components list is defined by
- * {@link Constants#NODE_IDS}.
+ * Allows saving, retrieving and finding existing control component public keys. The control components list is defined by {@link
+ * Constants#NODE_IDS}.
  */
 @Service
 public class ControlComponentPublicKeysService {
@@ -111,7 +110,7 @@ public class ControlComponentPublicKeysService {
 		LOGGER.info("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
 
 		return controlComponentPublicKeysPayloads.stream().map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
-				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::nodeId)).collect(Collectors.toList());
+				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::nodeId)).toList();
 	}
 
 	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {

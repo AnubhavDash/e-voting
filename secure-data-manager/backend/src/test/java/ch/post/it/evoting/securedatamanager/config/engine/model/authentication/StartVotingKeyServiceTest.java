@@ -14,14 +14,14 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.support.AnnotationConfigContextLoader;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.engine.SpringConfigTest;
+import ch.post.it.evoting.securedatamanager.config.engine.TestSpringConfig;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.StartVotingKeyService;
 
 /**
  * Test class for the StartVotingKeyService
  */
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = SpringConfigTest.class, loader = AnnotationConfigContextLoader.class)
+@ContextConfiguration(classes = TestSpringConfig.class, loader = AnnotationConfigContextLoader.class)
 class StartVotingKeyServiceTest {
 
 	@Autowired

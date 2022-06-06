@@ -14,7 +14,6 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -104,16 +103,16 @@ public class FactorizedVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
+	public List<? extends Hashable> toHashableForm() {
 
 		if (!votes.isEmpty()) {
-			return ImmutableList.of(
+			return List.of(
 					HashableString.from(electionEventId),
 					HashableString.from(ballotId),
 					HashableString.from(ballotBoxId),
 					HashableList.from(votes.stream().flatMap(Collection::stream).map(HashableBigInteger::from).toList()));
 		} else {
-			return ImmutableList.of(
+			return List.of(
 					HashableString.from(electionEventId),
 					HashableString.from(ballotId),
 					HashableString.from(ballotBoxId));

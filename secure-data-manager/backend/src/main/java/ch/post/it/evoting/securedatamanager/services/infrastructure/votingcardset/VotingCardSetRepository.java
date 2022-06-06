@@ -9,7 +9,6 @@ import static java.util.Collections.singletonMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
 import javax.json.JsonArray;
@@ -147,7 +146,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 				.map(JsonObject.class::cast)
 				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
 				.map(JsonString::getString)
-				.collect(Collectors.toList());
+				.toList();
 	}
 
 	/**

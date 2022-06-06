@@ -12,7 +12,6 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -83,12 +82,12 @@ public class LongVoteCastReturnCodesAllowListPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
+	public List<? extends Hashable> toHashableForm() {
 		final List<HashableString> hashableLongVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
 				.map(HashableString::from)
 				.toList();
 
-		return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
+		return List.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
 				HashableList.from(hashableLongVoteCastReturnCodesAllowList));
 	}
 

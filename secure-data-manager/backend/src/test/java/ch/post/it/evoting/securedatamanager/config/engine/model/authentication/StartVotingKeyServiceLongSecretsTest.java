@@ -19,7 +19,7 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationDerivedElement;
-import ch.post.it.evoting.securedatamanager.config.engine.SpringConfigTest;
+import ch.post.it.evoting.securedatamanager.config.engine.TestSpringConfig;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.AuthenticationKeyCryptoService;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.StartVotingKeyService;
 
@@ -27,7 +27,7 @@ import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.s
  * Test class for the StartVotingKeyService
  */
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = SpringConfigTest.class, loader = AnnotationConfigContextLoader.class)
+@ContextConfiguration(classes = TestSpringConfig.class, loader = AnnotationConfigContextLoader.class)
 class StartVotingKeyServiceLongSecretsTest {
 
 	private static final String ELECTION_EVENT_ID = "cfdee3c861e944a4bf505bd86e9c4b73";

@@ -14,7 +14,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -82,13 +81,13 @@ public class ReturnCodesMappingTablePayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 
 		final List<HashableList> hashableReturnCodesMappingTable = returnCodesMappingTable.entrySet().stream()
 				.map(entry -> HashableList.of(HashableString.from(entry.getKey()), HashableString.from(entry.getValue())))
 				.toList();
 
-		return ImmutableList.of(
+		return List.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableList.from(hashableReturnCodesMappingTable));

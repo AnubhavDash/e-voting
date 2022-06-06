@@ -11,7 +11,6 @@ import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,7 +49,8 @@ public class MixnetPayloadService {
 
 			final InitialPayloadEntity initialPayloadEntity =
 					initialPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId)
-							.orElseThrow(() -> new IllegalStateException("MixnetInitialPayload hasn't been saved before saving MixnetShufflePayload."));
+							.orElseThrow(
+									() -> new IllegalStateException("MixnetInitialPayload hasn't been saved before saving MixnetShufflePayload."));
 			final ShufflePayloadEntity shufflePayloadEntity =
 					new ShufflePayloadEntity(electionEventId, ballotBoxId, nodeId, payload, initialPayloadEntity);
 
@@ -89,7 +89,7 @@ public class MixnetPayloadService {
 		final Optional<InitialPayloadEntity> optionalInitialPayloadEntity =
 				initialPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId);
 
-		if (!optionalInitialPayloadEntity.isPresent()){
+		if (optionalInitialPayloadEntity.isEmpty()) {
 			return Optional.empty();
 		}
 
@@ -98,7 +98,7 @@ public class MixnetPayloadService {
 		final List<ShufflePayloadEntity> shufflePayloadEntities =
 				shufflePayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
 						.sorted(Comparator.comparingInt(ShufflePayloadEntity::getNodeId))
-						.collect(Collectors.toList());
+						.toList();
 
 		if (shufflePayloadEntities.size() != 4) {
 			return Optional.empty();
@@ -126,7 +126,7 @@ public class MixnetPayloadService {
 								throw new UncheckedIOException("Error deserialiazing MixnetShufflePayload", e);
 							}
 						})
-						.collect(Collectors.toList());
+						.toList();
 
 		final String electionEventId = initialPayloadEntity.getElectionEventId();
 		final String ballotBoxId = initialPayloadEntity.getBallotBoxId();
@@ -150,6 +150,6 @@ public class MixnetPayloadService {
 						throw new UncheckedIOException("Couldn't deserialize a MixnetShufflePayload", e);
 					}
 				})
-				.collect(Collectors.toList());
+				.toList();
 	}
 }
