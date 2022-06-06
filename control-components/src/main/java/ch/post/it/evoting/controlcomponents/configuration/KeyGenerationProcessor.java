@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.security.KeyManagementException;
 import java.security.SignatureException;
 
 import javax.annotation.PostConstruct;
@@ -118,12 +117,6 @@ public class KeyGenerationProcessor {
 		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionParameters);
 		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
 				electionEventId, controlComponentPublicKeys);
-
-		try {
-			keyGenerationService.generateElectionSigningKeys(electionEventId);
-		} catch (final KeyManagementException e) {
-			throw new IllegalStateException(String.format("Could not retrieve election signing keys. [contextIds: %s]", electionEventId));
-		}
 
 		// Create and sign payload.
 		try {
