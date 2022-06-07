@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.distributedprocessing.commands;
+package ch.post.it.evoting.commandmessaging;
 
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 

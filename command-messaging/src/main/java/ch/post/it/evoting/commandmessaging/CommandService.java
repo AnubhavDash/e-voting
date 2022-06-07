@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.distributedprocessing.commands;
+package ch.post.it.evoting.commandmessaging;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -32,10 +32,6 @@ public class CommandService {
 				.requestDateTime(LocalDateTime.now())
 				.build();
 		commandRepository.save(command);
-	}
-
-	public boolean existsByIdCommandId(CommandId commandId) {
-		return commandRepository.existsById(commandId);
 	}
 
 	public boolean isRequestForContextIdAndContextAlreadyPresent(final String contextId, final String context) {

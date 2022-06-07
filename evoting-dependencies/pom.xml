@@ -25,7 +25,7 @@
 		<cryptolib.version>${project.version}</cryptolib.version>
 		<cryptolib-js.version>${project.version}</cryptolib-js.version>
 		<domain.version>${project.version}</domain.version>
-		<distributed-processing.version>${project.version}</distributed-processing.version>
+		<command-messaging.version>${project.version}</command-messaging.version>
 		<ech-counter.version>${project.version}</ech-counter.version>
 		<ech-file-converter.version>${project.version}</ech-file-converter.version>
 		<integration-tools-packager.version>${project.version}</integration-tools-packager.version>
@@ -137,9 +137,9 @@
 				<version>${domain.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.distributedprocessing</groupId>
-				<artifactId>distributed-processing</artifactId>
-				<version>${distributed-processing.version}</version>
+				<groupId>ch.post.it.evoting.commandmessaging</groupId>
+				<artifactId>command-messaging</artifactId>
+				<version>${command-messaging.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>

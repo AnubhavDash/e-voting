@@ -13,7 +13,7 @@
 		<module>evoting-dependencies</module>
 		<module>cryptolib</module>
 		<module>domain</module>
-		<module>distributed-processing</module>
+		<module>command-messaging</module>
 		<module>voting-server</module>
 		<module>control-components</module>
 		<module>secure-data-manager</module>
