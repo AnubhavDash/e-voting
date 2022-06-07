@@ -47,8 +47,6 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricServiceFactoryH
 import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerator;
 import ch.post.it.evoting.cryptolib.certificates.factory.builders.CertificateDataBuilder;
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesServiceFactoryHelper;
-import ch.post.it.evoting.cryptolib.certificates.utils.CryptolibPayloadSigningCertificateValidator;
-import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.keystore.KeyStoreReader;
@@ -68,11 +66,6 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
 import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
-import ch.post.it.evoting.domain.election.payload.sign.CryptolibPayloadSigner;
-import ch.post.it.evoting.domain.election.payload.sign.PayloadSigner;
-import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
-import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
-import ch.post.it.evoting.domain.returncodes.safestream.StreamSerializableObjectWriterImpl;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerationStatus;
@@ -148,29 +141,8 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	public PayloadSigner payloadSigner(final AsymmetricServiceAPI asymmetricService) {
-		return new CryptolibPayloadSigner(asymmetricService);
-	}
-
-	@Bean
-	public PayloadSigningCertificateValidator certificateValidator() {
-		return new CryptolibPayloadSigningCertificateValidator();
-	}
-
-	@Bean
-	public PayloadVerifier payloadVerifier(final AsymmetricServiceAPI asymmetricService,
-			final PayloadSigningCertificateValidator certificateValidator) {
-		return new CryptolibPayloadVerifier(asymmetricService, certificateValidator);
-	}
-
-	@Bean
 	public StoresServiceAPI storesService() {
 		return new PollingStoresServiceFactory().create();
-	}
-
-	@Bean
-	public StreamSerializableObjectWriterImpl serializableObjectWriter() {
-		return new StreamSerializableObjectWriterImpl();
 	}
 
 	@Bean
