@@ -115,7 +115,7 @@ public class ReturnCodesPayloadsGeneratedService {
 
 		returnCodesMappingTablePayload.setSignature(signature);
 
-		LOGGER.info("Successfully signed return codes mapping table payload [electionEventId: {}, verificationCardSetId: {}]",
+		LOGGER.debug("Successfully signed return codes mapping table payload [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
 
 		// Voter Return Codes payload
@@ -129,15 +129,15 @@ public class ReturnCodesPayloadsGeneratedService {
 		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId, returnCodesMappingTablePayload,
 				voterReturnCodesPayload, longVoteCastReturnCodesAllowListPayload);
 
+		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
+				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
+
 		final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
 				.setElectionEventId(electionEventId)
 				.setVotingCardSetId(votingCardSetId)
 				.setGenerationType(GenerationType.EXECUTION_TASK).build();
 		applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
 		LOGGER.debug("ExecutionTask generation event is published. [votingCardSetId: {}]", votingCardSetId);
-
-		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
-				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
 	}
 
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final String votingCardSetId,

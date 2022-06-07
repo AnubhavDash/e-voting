@@ -78,10 +78,11 @@ public class MixDecOfflineAlgorithm {
 	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes, final List<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(partiallyDecryptedVotes);
-		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(
-				checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
-		immutablePasswords.forEach(Preconditions::checkNotNull);
-		immutablePasswords.forEach(ElectoralBoardPasswordValidation::validate);
+		checkNotNull(electoralBoardMembersPasswords);
+
+		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
+		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
+		passwords.forEach(ElectoralBoardPasswordValidation::validate);
 
 		// Context
 		final GqGroup group = partiallyDecryptedVotes.getGroup();
@@ -94,7 +95,7 @@ public class MixDecOfflineAlgorithm {
 
 		// Input
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = partiallyDecryptedVotes;
-		final HashableList PW = immutablePasswords.stream()
+		final HashableList PW = passwords.stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
 				.collect(HashableList.toHashableList());
 
@@ -133,7 +134,7 @@ public class MixDecOfflineAlgorithm {
 				.collect(GroupVector.toGroupVector());
 
 		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
-		immutablePasswords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
+		passwords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);
 	}

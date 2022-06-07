@@ -54,22 +54,22 @@ class ElectoralBoardTallyServiceTest {
 	void verifyElectoralBoardMembersPasswordsHappyPath() {
 		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(ELECTORAL_BOARD_HASHES_PAYLOAD);
 
-		assertTrue(electoralBoardTallyService.verifyElectoralBoardMembersPassword(ELECTION_EVENT_ID, 0, ELECTORAL_BOARD_PASSWORDS.get(0)));
-		assertTrue(electoralBoardTallyService.verifyElectoralBoardMembersPassword(ELECTION_EVENT_ID, 1, ELECTORAL_BOARD_PASSWORDS.get(1)));
+		assertTrue(electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 0, ELECTORAL_BOARD_PASSWORDS.get(0)));
+		assertTrue(electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 1, ELECTORAL_BOARD_PASSWORDS.get(1)));
 	}
 
 	@Test
 	void verifyElectoralBoardMembersPasswordsInvalidPassword() {
 		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(ELECTORAL_BOARD_HASHES_PAYLOAD);
 
-		assertFalse(electoralBoardTallyService.verifyElectoralBoardMembersPassword(ELECTION_EVENT_ID, 0, "Not_EB1_password".toCharArray()));
+		assertFalse(electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 0, "Not_EB1_password".toCharArray()));
 	}
 
 	@Test
 	void verifyElectoralBoardMembersPasswordsWithNullParam() {
 		assertThrows(NullPointerException.class,
-				() -> electoralBoardTallyService.verifyElectoralBoardMembersPassword(null, 0, ELECTORAL_BOARD_1_PASSWORD));
-		assertThrows(NullPointerException.class, () -> electoralBoardTallyService.verifyElectoralBoardMembersPassword(ELECTION_EVENT_ID, 0, null));
+				() -> electoralBoardTallyService.verifyElectoralBoardMemberPassword(null, 0, ELECTORAL_BOARD_1_PASSWORD));
+		assertThrows(NullPointerException.class, () -> electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 0, null));
 	}
 
 	@Test
@@ -77,8 +77,8 @@ class ElectoralBoardTallyServiceTest {
 		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(ELECTORAL_BOARD_HASHES_PAYLOAD);
 
 		assertThrows(IllegalArgumentException.class,
-				() -> electoralBoardTallyService.verifyElectoralBoardMembersPassword(ELECTION_EVENT_ID, -1, ELECTORAL_BOARD_1_PASSWORD));
+				() -> electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, -1, ELECTORAL_BOARD_1_PASSWORD));
 		assertThrows(IllegalArgumentException.class,
-				() -> electoralBoardTallyService.verifyElectoralBoardMembersPassword(ELECTION_EVENT_ID, 5, ELECTORAL_BOARD_1_PASSWORD));
+				() -> electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 5, ELECTORAL_BOARD_1_PASSWORD));
 	}
 }

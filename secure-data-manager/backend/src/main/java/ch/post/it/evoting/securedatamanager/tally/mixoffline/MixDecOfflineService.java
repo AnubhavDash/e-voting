@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.security.SignatureException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -17,6 +18,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+
+import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
@@ -67,24 +70,28 @@ public class MixDecOfflineService {
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
 	public MixnetFinalPayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final MixnetShufflePayload lastNodePayload) {
+			final int numberOfAllowedWriteInsPlusOne, final MixnetShufflePayload lastNodePayload, final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		checkNotNull(lastNodePayload);
 		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 
+		checkNotNull(electoralBoardMembersPasswords);
+		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
+		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
+		checkArgument(passwords.size() >= 2);
+		// Wipe the passwords after usage
+		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		final GqGroup encryptionGroup = lastNodePayload.getEncryptionGroup();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = GroupVector.from(lastNodePayload.getEncryptedVotes());
 		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastNodePayload.getRemainingElectionPublicKey();
 
-		// Hard-coded passwords for now
-		final List<char[]> passwords = List.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
-
 		final Instant start = Instant.now();
 
-		MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm
 				.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, ciphertexts, passwords);
 		LOGGER.info("Mixing duration was {}. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", Duration.between(start, Instant.now()),
 				electionEventId,

@@ -16,6 +16,7 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_AUTH_VOTER_DATA;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_SIGNED_AUTH_CONTEXT_DATA;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_SIGNED_AUTH_VOTER_DATA;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.File;
@@ -25,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.json.JsonObject;
@@ -36,7 +38,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
+import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
@@ -80,19 +82,25 @@ public class ElectoralBoardConfigService {
 	/**
 	 * Constitutes the electoral board and updates the electoral authority status.
 	 *
-	 * @param electionEventId      the election event id
-	 * @param electoralAuthorityId the electoral authority id
+	 * @param electionEventId                the election event id
+	 * @param electoralAuthorityId           the electoral authority id
+	 * @param electoralBoardMembersPasswords the electoral board members' passwords
 	 * @return true if constitution and update operations were successful, false otherwise.
 	 */
-	public boolean constitute(final String electionEventId, final String electoralAuthorityId) {
+	public boolean constitute(final String electionEventId, final String electoralAuthorityId, final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(electoralAuthorityId);
 
+		checkNotNull(electoralBoardMembersPasswords);
+		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
+		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
+		checkArgument(passwords.size() >= 2);
+		// Wipe the passwords after usage
+		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+
 		LOGGER.debug("Constituting electoral board... [electionEventId: {}, electoralAuthorityId: {}]", electionEventId, electoralAuthorityId);
 
-		// Hard-coded passwords for now
-		final ImmutableList<char[]> passwords = ImmutableList.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
-		final ImmutableList<byte[]> hashes = hashElectoralBoardMembersPasswords(passwords);
+		final List<byte[]> hashes = hashElectoralBoardMembersPasswords(passwords);
 
 		electoralBoardConstitutionService.constitute(electionEventId, passwords, hashes);
 
@@ -115,11 +123,11 @@ public class ElectoralBoardConfigService {
 	 * @throws NullPointerException  if the passwords are null.
 	 * @throws IllegalStateException if any password is invalid.
 	 */
-	private ImmutableList<byte[]> hashElectoralBoardMembersPasswords(final ImmutableList<char[]> electoralBoardMembersPasswords) {
+	private List<byte[]> hashElectoralBoardMembersPasswords(final List<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(electoralBoardMembersPasswords);
 		final List<byte[]> hashedPasswords = new ArrayList<>();
 		electoralBoardMembersPasswords.forEach(pw -> hashedPasswords.add(hashEBPassword(pw)));
-		return ImmutableList.copyOf(hashedPasswords.stream().map(byte[]::clone).toList());
+		return hashedPasswords.stream().map(byte[]::clone).toList();
 	}
 
 	/**

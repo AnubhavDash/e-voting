@@ -44,6 +44,7 @@ class MixOfflineFacadeTest {
 
 	private static final int UUID_LENGTH = 32;
 	private static final RandomService randomService = new RandomService();
+	private static final List<char[]> PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 	private static String electionEventId;
 	private static String ballotBoxId;
 	private static String ballotId;
@@ -101,14 +102,14 @@ class MixOfflineFacadeTest {
 
 	@Test
 	void mixFacadeThrowsForInvalidUUID() {
-		assertThrows(FailedValidationException.class, () -> mixFacade.mixOffline("", ballotBoxId));
-		assertThrows(FailedValidationException.class, () -> mixFacade.mixOffline(electionEventId, ""));
+		assertThrows(FailedValidationException.class, () -> mixFacade.mixOffline("", ballotBoxId, PASSWORDS));
+		assertThrows(FailedValidationException.class, () -> mixFacade.mixOffline(electionEventId, "", PASSWORDS));
 	}
 
 	@Test
 	void mixFacadeThrowsWhenBallotBoxIsNotDownloaded() throws ResourceNotFoundException {
 		when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(false);
-		assertThrows(CheckedIllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId));
+		assertThrows(CheckedIllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS));
 	}
 
 	@Test
@@ -122,7 +123,7 @@ class MixOfflineFacadeTest {
 				responseMixnetShufflePayloads.get(0));
 		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(false);
 
-		assertThrows(IllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId));
+		assertThrows(IllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS));
 	}
 
 	private static String genValidUUID() {

@@ -34,7 +34,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -67,9 +66,8 @@ class ElectoralBoardConstitutionServiceTest {
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.3.json";
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_4 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.4.json";
-	private static final ImmutableList<char[]> PASSWORDS = ImmutableList.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
-	private static final ImmutableList<byte[]> HASHES = PASSWORDS.stream().map(pw -> CharBuffer.wrap(pw).toString().getBytes(StandardCharsets.UTF_8))
-			.collect(ImmutableList.toImmutableList());
+	private static final List<char[]> PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+	private static final List<byte[]> HASHES = PASSWORDS.stream().map(pw -> CharBuffer.wrap(pw).toString().getBytes(StandardCharsets.UTF_8)).toList();
 
 	private static final ControlComponentPublicKeysService controlComponentPublicKeysServiceMock = mock(ControlComponentPublicKeysService.class);
 	private static final ZeroKnowledgeProofService zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProofService.class);

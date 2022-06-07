@@ -15,6 +15,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Objects;
 
 import javax.json.JsonObject;
@@ -65,6 +66,7 @@ class ElectoralBoardConfigServiceTest {
 	private static JsonObject electoralAuthorityRepositoryReadyJson;
 	private static JsonObject electoralAuthorityRepositoryLockedJson;
 	private static ElectoralBoardConfigService electoralBoardConfigService;
+	final List<char[]> ELECTORAL_AUTHORITY_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 
 	@BeforeAll
 	static void setUp() throws IOException, URISyntaxException {
@@ -103,20 +105,20 @@ class ElectoralBoardConfigServiceTest {
 	void constituteHappyPath() {
 		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(electoralAuthorityRepositoryLockedJson.toString());
 
-		assertTrue(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID));
+		assertTrue(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID, ELECTORAL_AUTHORITY_PASSWORDS));
 	}
 
 	@Test
 	void constituteElectoralAuthorityReady() {
 		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(electoralAuthorityRepositoryReadyJson.toString());
 
-		assertFalse(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID));
+		assertFalse(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID, ELECTORAL_AUTHORITY_PASSWORDS));
 	}
 
 	@Test
 	void constituteElectoralAuthorityNotfound() {
 		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(null);
 
-		assertFalse(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID));
+		assertFalse(electoralBoardConfigService.constitute(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID, ELECTORAL_AUTHORITY_PASSWORDS));
 	}
 }

@@ -4,6 +4,8 @@
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.security.SignatureException;
@@ -72,14 +74,18 @@ public class MixOfflineFacade {
 	/**
 	 * Coordinates the offline mixing: mixing, decryption, factorisation and persistence.
 	 *
-	 * @param electionEventId the id of the election event for which we want to mix a ballot box. Must be non-null and a valid UUID.
-	 * @param ballotBoxId     the id of the ballot box to mix. Must be non-null and a valid UUID.
+	 * @param electionEventId                the id of the election event for which we want to mix a ballot box. Must be non-null and a valid UUID.
+	 * @param ballotBoxId                    the id of the ballot box to mix. Must be non-null and a valid UUID.
+	 * @param electoralBoardMembersPasswords the list of electoral board members' password. Not null
 	 * @throws ResourceNotFoundException    if no ballot can be found for this ballot box id.
 	 * @throws CheckedIllegalStateException if the ballot box has not been downloaded prior.
 	 */
-	public void mixOffline(final String electionEventId, final String ballotBoxId) throws ResourceNotFoundException, CheckedIllegalStateException {
+	public void mixOffline(final String electionEventId, final String ballotBoxId, final List<char[]> electoralBoardMembersPasswords)
+			throws ResourceNotFoundException, CheckedIllegalStateException {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
+		checkNotNull(electoralBoardMembersPasswords);
+		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 
@@ -113,7 +119,7 @@ public class MixOfflineFacade {
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		final MixnetFinalPayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
-				lastNodePayload);
+				lastNodePayload, electoralBoardMembersPasswords);
 		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
 

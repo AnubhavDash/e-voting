@@ -64,7 +64,7 @@ public class ElectoralBoardTallyService {
 	 * @throws InvalidPayloadSignatureException if the signature of the electoral board hashes payload is invalid.
 	 * @throws IllegalStateException            if the signature verification of the electoral board hashes was not possible.
 	 */
-	public boolean verifyElectoralBoardMembersPassword(final String electionEventId, final int electoralBoardMemberIdx,
+	public boolean verifyElectoralBoardMemberPassword(final String electionEventId, final int electoralBoardMemberIdx,
 			final char[] electoralBoardMemberPassword) {
 		validateUUID(electionEventId);
 		checkArgument(electoralBoardMemberIdx >= 0);

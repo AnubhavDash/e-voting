@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
 import java.security.SignatureException;
+import java.util.List;
 import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -44,7 +45,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	private static String electionEventId;
 	private static String ballotId;
 	private static String ballotBoxId;
-
+	final List<char[]> ELECTORAL_AUTHORITY_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 	private MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private SignatureKeystoreService<Alias> signatureKeystoreSdmTallyService;
 	private MixDecOfflineService mixDecOfflineService;
@@ -58,7 +59,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		MixnetFinalPayloadFileRepository finalPayloadFileRepository = mock(MixnetFinalPayloadFileRepository.class);
+		final MixnetFinalPayloadFileRepository finalPayloadFileRepository = mock(MixnetFinalPayloadFileRepository.class);
 		mixDecOfflineAlgorithm = mock(MixDecOfflineAlgorithm.class);
 		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
 
@@ -95,7 +96,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		when(signatureKeystoreSdmTallyService.generateSignature(any(), any())).thenThrow(SignatureException.class);
 
 		IllegalStateException ex = assertThrows(IllegalStateException.class,
-				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, 1, lastPayload));
+				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, 1, lastPayload, ELECTORAL_AUTHORITY_PASSWORDS));
 
 		final String expectedMesage = "Failed to sign payload [MixnetFinalPayload, ch.post.it.evoting.cryptoprimitives.hashing.HashableList";
 		assertTrue(ex.getMessage().startsWith(expectedMesage));

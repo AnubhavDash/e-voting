@@ -4,6 +4,10 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -182,11 +187,16 @@ public class MixDecryptController {
 					example = "51a21bbc884749fca630b8037cd29424",
 					required = true)
 			@PathVariable
-			final String ballotBoxId) {
+			final String ballotBoxId,
+			@ApiParam(value = "electoralBoardPasswords", required = true)
+			@RequestBody
+			final List<char[]> electoralBoardPasswords) {
 
 		try {
 			validateUUID(electionEventId);
 			validateUUID(ballotBoxId);
+			checkNotNull(electoralBoardPasswords);
+			checkArgument(electoralBoardPasswords.size() >= 2);
 		} catch (final IllegalArgumentException e) {
 			LOGGER.warn("A malformed ID was requested to be mixed");
 			return ResponseEntity.badRequest().build();
@@ -200,7 +210,7 @@ public class MixDecryptController {
 		}
 
 		try {
-			mixOfflineFacade.mixOffline(electionEventId, ballotBoxId);
+			mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswords);
 		} catch (final ResourceNotFoundException e) {
 			LOGGER.error("This ballot box could not be found", e);
 			idleStatusService.freeIdLock(ballotBoxId);
