@@ -49,6 +49,7 @@ import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureExcept
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -77,6 +78,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final StartVotingKeyService startVotingKeyService;
 
 	@Value("${tenantID}")
 	private String tenantId;
@@ -93,7 +95,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository,
 			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystoreService<Alias> signatureKeystoreService, final StartVotingKeyService startVotingKeyService) {
 
 		this.ballotService = ballotService;
 		this.genVerDatService = genVerDatService;
@@ -103,6 +105,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.returnCodeGenerationRequestPayloadRepository = returnCodeGenerationRequestPayloadRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.startVotingKeyService = startVotingKeyService;
 	}
 
 	/**
@@ -351,13 +354,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		for (int i = 0; i < genVerDatOutput.size(); i++) {
 			final String verificationCardId = genVerDatOutput.getVerificationCardIds().get(i);
 			final String startVotingKey = genVerDatOutput.getStartVotingKeys().get(i);
-			try {
-				Files.writeString(startVotingKeysDirPath.resolve(verificationCardId + Constants.KEY), startVotingKey);
-			} catch (final IOException e) {
-				throw new IllegalStateException(String.format(
-						"An error occurred while saving start voting key for electionEventId %s, verificationCardSetId %s and verificationCardId %s.",
-						precomputeContext.electionEventId(), precomputeContext.verificationCardSetId(), verificationCardId), e);
-			}
+
+			startVotingKeyService.save(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId(), verificationCardId,
+					startVotingKey);
 		}
 	}
 

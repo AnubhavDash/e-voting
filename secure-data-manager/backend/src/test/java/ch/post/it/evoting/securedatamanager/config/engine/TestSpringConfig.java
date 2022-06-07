@@ -28,7 +28,6 @@ import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.s
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.ChallengeGeneratorFactory;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.ChallengeService;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.SequentialProvidedChallengeSource;
-import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.StartVotingKeyService;
 
 @Configuration
 public class TestSpringConfig {
@@ -98,22 +97,6 @@ public class TestSpringConfig {
 			@Qualifier("SIMPLE")
 			final AuthenticationKeyGenerator authenticationKeyGenerator, final ChallengeService challengeService) {
 		return new ExtendedAuthenticationService(authKeyService, authenticationKeyGenerator, challengeService);
-	}
-
-	@Bean
-	@Qualifier("LONGSECRETS")
-	StartVotingKeyService startVotingKeyServiceWithLongSecrets(
-			@Qualifier("LONGSECRETS")
-			final AuthenticationKeyGenerator authenticationKeyGenerator) {
-		return new StartVotingKeyService(authenticationKeyGenerator);
-	}
-
-	@Bean
-	@Qualifier("BEYONDLIMIT")
-	StartVotingKeyService startVotingKeyServiceBeyondLimit(
-			@Qualifier("BEYONDLIMIT")
-			final AuthenticationKeyGenerator authenticationKeyGenerator) {
-		return new StartVotingKeyService(authenticationKeyGenerator);
 	}
 
 	@Bean
