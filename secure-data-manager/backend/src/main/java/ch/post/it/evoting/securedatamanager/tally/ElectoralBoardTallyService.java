@@ -19,6 +19,7 @@ import java.security.SignatureException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +34,7 @@ import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 
 @Service
-@Qualifier("SDM Tally")
+@ConditionalOnProperty("role.isTally")
 public class ElectoralBoardTallyService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardTallyService.class);
 

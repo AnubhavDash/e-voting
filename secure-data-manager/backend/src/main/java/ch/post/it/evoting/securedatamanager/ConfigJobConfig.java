@@ -21,6 +21,7 @@ import org.springframework.batch.item.ItemWriter;
 import org.springframework.batch.item.support.CompositeItemWriter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.task.TaskExecutor;
 
@@ -136,6 +137,7 @@ public class ConfigJobConfig {
 	 * This step generates a list of verificationCardIds from the node contributions.
 	 */
 	@Bean
+	@ConditionalOnProperty("role.isConfig")
 	public Step readNodeContributionsStep(final ItemWriter<List<VerificationCardIdValues>> computedValuesWriter,
 			final CommonBatchInfrastructure commonBatchInfrastructure, final NodeContributionsReader nodeContributionsReader,
 			final NodeContributionsProcessor nodeContributionsProcessor, final StepExecutionListener nodeContributionsStepListener) {

@@ -169,8 +169,10 @@ class ElectoralBoardHashesPayloadServiceTest {
 			final ImmutableList<byte[]> electoralBoardHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 
 			assertNotNull(electoralBoardHashesPayload);
-			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(0), electoralBoardHashes.get(0));
-			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(1), electoralBoardHashes.get(1));
+			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(0),
+					electoralBoardHashes.get(0));
+			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(1),
+					electoralBoardHashes.get(1));
 		}
 
 		@Test

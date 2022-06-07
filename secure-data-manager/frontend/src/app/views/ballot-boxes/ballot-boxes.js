@@ -836,7 +836,7 @@ export default angular
 							$mdToast.show(
 								toastCustom.topCenter(
 									`${gettextCatalog.getString(CUSTOM_FILES_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: ${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`
-									,'error'
+									, 'error'
 								),
 							);
 						}

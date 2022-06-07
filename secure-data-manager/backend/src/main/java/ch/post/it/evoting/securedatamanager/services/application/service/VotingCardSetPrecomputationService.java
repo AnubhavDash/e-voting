@@ -22,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -66,6 +67,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
  * The service invokes the GenVerDat algorithm described in the cryptographic protocol.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class VotingCardSetPrecomputationService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationService.class);

@@ -15,6 +15,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
@@ -34,6 +35,7 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
  * Handles the mixing and decryption step of the offline mixing.
  */
 @Service
+@ConditionalOnProperty("role.isTally")
 public class MixDecOfflineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecOfflineService.class);

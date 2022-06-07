@@ -9,6 +9,7 @@ import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +39,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/electoralauthorities")
 @Api(value = "Electoral authorities REST API")
+@ConditionalOnProperty("role.isConfig")
 public class ElectoralAuthorityController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthorityController.class);
 

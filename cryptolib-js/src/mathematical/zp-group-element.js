@@ -152,6 +152,6 @@ function checkZpGroupElement(element, label, p, q) {
 
 	const qFound = element.q;
 	if (!qFound.equals(q)) {
-        throw new Error(`Expected ${label} to belong to Zp subgroup of order q: ${q}; Found q: ${qFound}`);
+		throw new Error(`Expected ${label} to belong to Zp subgroup of order q: ${q}; Found q: ${qFound}`);
     }
 }

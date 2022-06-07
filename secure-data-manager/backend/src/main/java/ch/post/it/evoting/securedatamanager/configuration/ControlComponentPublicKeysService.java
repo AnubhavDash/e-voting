@@ -14,6 +14,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +32,7 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
  * Constants#NODE_IDS}.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class ControlComponentPublicKeysService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysService.class);

@@ -39,8 +39,10 @@ class ElectoralBoardConfigServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
 	private static final String ELECTORAL_AUTHORITY_ID = "16e020d934594544a6e17d1e410da513";
-	private static final String ELECTORAL_AUTHORITY_LOCKED_JSON = ElectoralBoardConfigServiceTest.class.getSimpleName() + "/electoralAuthority_LOCKED.json";
-	private static final String ELECTORAL_AUTHORITY_READY_JSON = ElectoralBoardConfigServiceTest.class.getSimpleName() + "/electoralAuthority_READY.json";
+	private static final String ELECTORAL_AUTHORITY_LOCKED_JSON =
+			ElectoralBoardConfigServiceTest.class.getSimpleName() + "/electoralAuthority_LOCKED.json";
+	private static final String ELECTORAL_AUTHORITY_READY_JSON =
+			ElectoralBoardConfigServiceTest.class.getSimpleName() + "/electoralAuthority_READY.json";
 	private static final String ELECTORAL_AUTHORITY_JSON_WITHOUT_STATUS = "{" +
 			"    \"id\": \"16e020d934594544a6e17d1e410da513\"," +
 			"    \"defaultTitle\": \"Electoral authority\"," +
@@ -75,7 +77,8 @@ class ElectoralBoardConfigServiceTest {
 				Objects.requireNonNull(ElectoralBoardConfigServiceTest.class.getClassLoader().getResource(ELECTORAL_AUTHORITY_LOCKED_JSON)).toURI());
 		electoralAuthorityRepositoryLockedJson = JsonUtils.getJsonObject(Files.readString(pathLocked));
 
-		electoralBoardConfigService = new ElectoralBoardConfigService(electoralAuthorityRepositoryMock, statusService, pathResolver, configObjectMapper,
+		electoralBoardConfigService = new ElectoralBoardConfigService(electoralAuthorityRepositoryMock, statusService, pathResolver,
+				configObjectMapper,
 				constituteService);
 	}
 

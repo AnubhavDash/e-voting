@@ -14,6 +14,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
@@ -32,6 +33,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.Mess
 import retrofit2.Response;
 
 @Service
+@ConditionalOnProperty("role.isTally")
 public class MixDecryptOnlineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);

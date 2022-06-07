@@ -32,6 +32,7 @@ import javax.json.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -54,6 +55,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralaut
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class ElectoralBoardConfigService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConfigService.class);
 

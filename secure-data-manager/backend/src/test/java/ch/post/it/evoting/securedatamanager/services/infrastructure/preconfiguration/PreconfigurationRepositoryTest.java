@@ -83,10 +83,6 @@ class PreconfigurationRepositoryTest extends WithKeyStoreTest {
 	@Qualifier("keystoreServiceSdmConfig")
 	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmConfig;
 
-	@Autowired
-	@Qualifier("keystoreServiceSdmTally")
-	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmTally;
-
 	@AfterEach
 	void tearDown() throws IOException {
 		try (final ODatabaseDocument database = manager.openDatabase()) {

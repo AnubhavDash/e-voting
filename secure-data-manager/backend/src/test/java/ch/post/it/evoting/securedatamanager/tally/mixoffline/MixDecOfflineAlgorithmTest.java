@@ -82,7 +82,8 @@ class MixDecOfflineAlgorithmTest {
 	void mixDecOfflineWithElectionEventIdNotUUIDThrows() {
 		final String nonUUIDElectionEventId = "no UUID";
 		assertThrows(FailedValidationException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(nonUUIDElectionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
+				() -> mixDecOfflineAlgorithm.mixDecOffline(nonUUIDElectionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
+						partiallyDecryptedVotes,
 						electoralBoardMembersPasswords));
 	}
 
@@ -91,7 +92,8 @@ class MixDecOfflineAlgorithmTest {
 	void mixDecOfflineWithBallotBoxIdNotUUIDThrows() {
 		final String nonUUIDBallotBoxId = "no UUID";
 		assertThrows(FailedValidationException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, nonUUIDBallotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
+				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, nonUUIDBallotBoxId, numberOfAllowedWriteInsPlusOne,
+						partiallyDecryptedVotes,
 						electoralBoardMembersPasswords));
 	}
 
@@ -113,7 +115,8 @@ class MixDecOfflineAlgorithmTest {
 				GQ_GROUP).genRandomCiphertextVector(1,
 				partiallyDecryptedVotes.getElementSize());
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, tooFewPartiallyDecryptedVotes,
+				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
+						tooFewPartiallyDecryptedVotes,
 						electoralBoardMembersPasswords));
 		assertEquals(String.format("There must be at least 2 partially decrypted votes. [N_c_hat: %s]", tooFewPartiallyDecryptedVotes.size()),
 				Throwables.getRootCause(exception).getMessage());
@@ -124,7 +127,8 @@ class MixDecOfflineAlgorithmTest {
 	void mixDecOfflineWithPartiallyDecryptedVotesIncorrectNumberOfElementsThrows() {
 		final int biggerNumberOfAllowedWriteInsPlusOne = numberOfAllowedWriteInsPlusOne + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, biggerNumberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
+				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, biggerNumberOfAllowedWriteInsPlusOne,
+						partiallyDecryptedVotes,
 						electoralBoardMembersPasswords));
 		assertEquals(String.format(
 				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",

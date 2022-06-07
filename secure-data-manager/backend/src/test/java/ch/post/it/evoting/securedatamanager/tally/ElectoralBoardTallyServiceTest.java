@@ -35,7 +35,8 @@ class ElectoralBoardTallyServiceTest {
 	private static final ImmutableList<String> ELECTORAL_BOARD_HASHES = ImmutableList.of(
 			"JGFyZ29uMmlkJHY9MTkkbT0xNjM4NCx0PTIscD0xJC80ZWZXWWRzYzZUS1gvZndRODlrdWckRGczd1g1ZEUzZ2Q1UGY3cXV0VlNockpCMHdjeTQxM0RJL3J2OG4zWUJHTQ==",
 			"JGFyZ29uMmlkJHY9MTkkbT0xNjM4NCx0PTIscD0xJERuaDBkYVRQd1dTOWJMVjRyYU5DbVEkcGZnUmJ6MWR2RU1XdE50YnRTbHl1Zjk3RUwyeWpncHRpaThPZ2hJTkgrTQ==");
-	private static final CryptoPrimitivesPayloadSignature ELECTORAL_BOARD_HASHES_SIGNATURE = new CryptoPrimitivesPayloadSignature(new byte[] { 1, 2 }, null);
+	private static final CryptoPrimitivesPayloadSignature ELECTORAL_BOARD_HASHES_SIGNATURE = new CryptoPrimitivesPayloadSignature(new byte[] { 1, 2 },
+			null);
 	private static final ElectoralBoardHashesPayload ELECTORAL_BOARD_HASHES_PAYLOAD = new ElectoralBoardHashesPayload(ELECTION_EVENT_ID,
 			ELECTORAL_BOARD_HASHES, ELECTORAL_BOARD_HASHES_SIGNATURE);
 	private static final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = mock(ElectoralBoardHashesPayloadService.class);

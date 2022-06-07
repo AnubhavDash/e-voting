@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
@@ -30,6 +31,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyE
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
 
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class ElectoralBoardConstitutionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConstitutionService.class);
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 0;

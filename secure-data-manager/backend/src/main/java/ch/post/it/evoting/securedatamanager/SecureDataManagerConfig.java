@@ -333,17 +333,23 @@ public class SecureDataManagerConfig {
 		return new ThreadPoolExecutor(numberOfThreads, numberOfThreads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), policy);
 	}
 
-	@Bean
+	@Bean(name = "keystoreServiceSdmConfig")
+	@ConditionalOnProperty("role.isConfig")
 	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository, final HashService hashService) throws IOException {
+		LOGGER.info("Create a sdm config keystore service.");
+
 		final Alias sdmConfig = Alias.SDM_CONFIG;
-		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+		return new SignatureKeystoreService<>(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
 				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig, hashService);
 	}
 
-	@Bean
+	@Bean(name = "keystoreServiceSdmTally")
+	@ConditionalOnProperty("role.isTally")
 	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository, final HashService hashService) throws IOException {
+		LOGGER.info("Create a sdm tally keystore service.");
+
 		final Alias sdmTally = Alias.SDM_TALLY;
-		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+		return new SignatureKeystoreService<>(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
 				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally, hashService);
 	}
 
