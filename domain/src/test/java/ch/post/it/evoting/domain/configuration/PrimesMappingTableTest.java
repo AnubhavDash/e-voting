@@ -74,14 +74,18 @@ class PrimesMappingTableTest extends TestGroupSetup {
 	@Test
 	@DisplayName("calling copyOf with a null input, throws a NullPointerException.")
 	void copyOfBehavesAsExpected() {
-
+		final GqElement otherEncodedVotingOption = gqGroupGenerator.otherElement(encodedVotingOption);
 		primesMappingTable.add(primesMappingTableEntry);
-		primesMappingTable.add(new PrimesMappingTableEntry("otherActualVotingOption", gqGroupGenerator.genMember()));
+		primesMappingTable.add(new PrimesMappingTableEntry("otherActualVotingOption", otherEncodedVotingOption));
 
 		final PrimesMappingTable copyOfPrimesMappingTable = assertDoesNotThrow(() -> PrimesMappingTable.copyOf(primesMappingTable));
 		assertEquals(2, copyOfPrimesMappingTable.size());
 
-		primesMappingTable.add(new PrimesMappingTableEntry("otherActualVotingOption2", gqGroupGenerator.genMember()));
+		GqElement otherEncodedVotingOption2;
+		do {
+			otherEncodedVotingOption2 = gqGroupGenerator.otherElement(otherEncodedVotingOption);
+		} while (otherEncodedVotingOption2.equals(encodedVotingOption));
+		primesMappingTable.add(new PrimesMappingTableEntry("otherActualVotingOption2", otherEncodedVotingOption2));
 
 		assertEquals(3, primesMappingTable.size());
 		assertEquals(2, copyOfPrimesMappingTable.size());
