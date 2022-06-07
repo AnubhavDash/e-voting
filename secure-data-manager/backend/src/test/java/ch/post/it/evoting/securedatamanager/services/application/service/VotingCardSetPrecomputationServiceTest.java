@@ -29,6 +29,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.Security;
 import java.security.SignatureException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -59,6 +60,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
+import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -160,7 +164,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				Constants.SETUP_SECRET_KEY_FILE_NAME)).thenReturn(setupKeyPath);
 
 		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
-		when(genVerDatService.genVerDat(anyInt(), any(), any(), any())).thenReturn(genVerDatOutput);
+		when(genVerDatService.genVerDat(anyInt(), any(), any(), any(), any())).thenReturn(genVerDatOutput);
 		assertDoesNotThrow(
 				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,
 						ADMIN_BOARD_ID));
@@ -288,6 +292,12 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> returnCodes = GroupVector.of(ciphertext, ciphertext, ciphertext);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKey = GroupVector.of(ciphertext, ciphertext, ciphertext);
 
+		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
+		final PrimesMappingTable pTable = new PrimesMappingTable();
+		pTable.add(new PrimesMappingTableEntry("key1", gqGroupGenerator.genMember()));
+		pTable.add(new PrimesMappingTableEntry("key2", gqGroupGenerator.genMember()));
+		pTable.add(new PrimesMappingTableEntry("key3", gqGroupGenerator.genMember()));
+
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(verificationCardIds)
 				.setStartVotingKeys(startVotingKeys)
@@ -296,6 +306,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				.setBallotCastingKeys(ballotCastingKeys)
 				.setEncryptedHashedPartialChoiceReturnCodes(returnCodes)
 				.setEncryptedHashedConfirmationKeys(confirmationKey)
+				.setPTable(pTable)
 				.build();
 	}
 

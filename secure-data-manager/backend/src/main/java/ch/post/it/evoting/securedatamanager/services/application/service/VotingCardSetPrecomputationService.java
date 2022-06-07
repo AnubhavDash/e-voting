@@ -162,8 +162,13 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 		returnCodeGenerationRequestPayloadRepository.remove(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId());
 
+		final Ballot ballot = getBallot(precomputeContext);
+
 		// Retrieve the prime numbers representing the voting options.
-		final GroupVector<GqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallotBox(precomputeContext, electionGqGroup);
+		final GroupVector<GqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallot(ballot, electionGqGroup);
+
+		// Retrieve the actual voting options.
+		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
 
 		// Build payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
 
@@ -171,13 +176,13 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
 		for (int i = 0; i < fullChunkCount; i++) {
 			// Generate verification data for the chunk.
-			generateRequestPayload(precomputeContext, encodedVotingOptions, i, chunkSize);
+			generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, i, chunkSize);
 		}
 
 		// Build an eventual last chunk with the remaining elements.
 		final int lastChunkSize = numberOfVotingCardsToGenerate % chunkSize;
 		if (lastChunkSize > 0) {
-			generateRequestPayload(precomputeContext, encodedVotingOptions, fullChunkCount, lastChunkSize);
+			generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, fullChunkCount, lastChunkSize);
 		}
 
 		LOGGER.info("Generation of {} voting cards for votingCardSetId {} successful.", numberOfVotingCardsToGenerate,
@@ -191,13 +196,15 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * Generates the verification data with genVerData and creates the ReturnCodeGenerationRequestPayload.
 	 */
 	private void generateRequestPayload(final VerificationCardSet precomputeContext, final GroupVector<GqElement, GqGroup> encodedVotingOptions,
-			final int chunkId, final int chunkSize) throws PayloadSignatureException, PayloadStorageException {
+			final List<String> actualVotingOptions, final int chunkId, final int chunkSize)
+			throws PayloadSignatureException, PayloadStorageException {
 
 		// Generate verification data. Since we chunk the payloads, we are not directly working with the number of eligible voters (N_E),
 		// but rather with the chunk size as input of the algorithm.
 		LOGGER.debug("Generating verification data for verificationCardSet {} and chunk {}...", precomputeContext.verificationCardSetId(),
 				chunkId);
-		final GenVerDatOutput genVerDatOutput = genVerDatService.genVerDat(chunkSize, encodedVotingOptions, precomputeContext, setupPublicKey);
+		final GenVerDatOutput genVerDatOutput = genVerDatService.genVerDat(chunkSize, encodedVotingOptions, actualVotingOptions, precomputeContext,
+				setupPublicKey);
 
 		// Persist casting keys, start voting keys, and verification card key pairs.
 		persistBallotCastingKeys(precomputeContext, genVerDatOutput);
@@ -368,14 +375,14 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	/**
-	 * Gets a ballot box's encoded voting options (prime numbers) as {@link GqElement}s.
+	 * Gets the ballot's encoded voting options (prime numbers) as {@link GqElement}s.
 	 *
-	 * @param precomputeContext the request context.
-	 * @param group             the election event group.
+	 * @param ballot the ballot.
+	 * @param group  the election event group.
 	 * @return a stream of encrypted representations
 	 */
-	private GroupVector<GqElement, GqGroup> getEncodedVotingOptionsForBallotBox(final VerificationCardSet precomputeContext, final GqGroup group) {
-		return getBallot(precomputeContext).getEncodedVotingOptions().stream()
+	private GroupVector<GqElement, GqGroup> getEncodedVotingOptionsForBallot(final Ballot ballot, final GqGroup group) {
+		return ballot.getEncodedVotingOptions().stream()
 				.map(value -> GqElementFactory.fromValue(value, group))
 				.collect(GroupVector.toGroupVector());
 	}
