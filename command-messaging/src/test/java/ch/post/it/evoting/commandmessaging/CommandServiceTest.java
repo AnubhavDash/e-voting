@@ -12,19 +12,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ExtendWith(SpringExtension.class)
@@ -150,54 +145,4 @@ class CommandServiceTest {
 		final List<Command> allMessagesWithCorrelationId = commandService.findAllCommandsWithCorrelationId(CORRELATION_ID_ONE);
 		assertEquals(NODE_ID_2, allMessagesWithCorrelationId.size());
 	}
-
-	@Disabled
-	void testLocking() throws InterruptedException {
-
-		//Command all ready exists in database, populated by @BeforeAll
-		final CommandId commandID = CommandId.builder()
-				.correlationId(CORRELATION_ID_ONE)
-				.contextId(CONTEXT_ID_ONE)
-				.context(CONTEXT_KEY_GENERATION)
-				.nodeId(NODE_ID_ONE)
-				.build();
-
-		final CountDownLatch countDownLatch = new CountDownLatch(NODE_ID_2);
-
-		final ExecutorService executorService = Executors.newFixedThreadPool(NODE_ID_2, new CustomizableThreadFactory("lock-"));
-
-		executorService.execute(() ->
-		{
-			//TestTransaction.start(); I would have thought this should work as to my knowledge the threads are the transaction boundary (and this is a new thread).
-			commandService.findIdenticalCommand(commandID);
-			try {
-				Thread.sleep(2000);
-			} catch (final InterruptedException e) {
-			}
-			LOGGER.info("ONE");
-			countDownLatch.countDown();
-			//TestTransaction.end();
-
-		});
-
-		executorService.execute(() -> {
-			//TestTransaction.start();
-			final byte[] responsePayload = new byte[10];
-			secureRandom.nextBytes(responsePayload);
-
-			final Optional<Command> command = commandService.findIdenticalCommand(commandID);
-			assertTrue(command.isPresent());
-			final CommandId matchingCommandId = CommandId.builder()
-					.nodeId(command.get().getNodeId())
-					.context(command.get().getContext())
-					.contextId(command.get().getContextId())
-					.build();
-			commandService.saveResponse(matchingCommandId, responsePayload);
-			LOGGER.info("TWO");
-			countDownLatch.countDown();
-			//TestTransaction.end();
-		});
-		countDownLatch.await();
-	}
-
 }
