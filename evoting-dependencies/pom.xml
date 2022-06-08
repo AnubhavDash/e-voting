@@ -699,7 +699,7 @@
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${maven-surefire-plugin.version}</version>
 					<configuration>
-						<argLine>-Xmx256m -Dstorage.diskCache.bufferSize=7800</argLine>
+						<argLine>@{argLine} -Xmx256m -Dstorage.diskCache.bufferSize=7800</argLine>
 						<systemPropertyVariables>
 							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
 						</systemPropertyVariables>
