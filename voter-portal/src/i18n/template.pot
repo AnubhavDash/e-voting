@@ -180,7 +180,7 @@ msgstr ""
 
 #: views\modals\help.tpl.html:311
 msgid ""
-"Click on \"Choose\" or \"Change\". At the bottom, you will find the possibility to select a write-in option. By\n"
+"Click on \"Choose\" or \"Change\". At the bottom, you will find the possibility to select a write-in option. By\r\n"
 "\t\t\t\t\tselecting this option, you can enter your choice in a write-in field."
 msgstr ""
 
@@ -341,7 +341,7 @@ msgstr ""
 
 #: views\identification\ident-svk.tpl.html:156
 msgid ""
-"Enter the Start Voting Key provided in the Voting Card you received. Then press\n"
+"Enter the Start Voting Key provided in the Voting Card you received. Then press\r\n"
 "\t\t\t\tSTART."
 msgstr ""
 
@@ -355,7 +355,7 @@ msgstr ""
 
 #: views\modals\help.tpl.html:170
 msgid ""
-"For each question, you should check that the displayed code is the one that identifies your selection. This code\n"
+"For each question, you should check that the displayed code is the one that identifies your selection. This code\r\n"
 "\t\t\t\t\tconfirmation is compulsory for security purposes."
 msgstr ""
 
@@ -532,14 +532,14 @@ msgstr ""
 
 #: views\modals\help.tpl.html:193
 msgid ""
-"Once the displayed codes match the ‘Choice Codes’ you should type the ‘Ballot Casting Key’ (provided in the Voting card\n"
+"Once the displayed codes match the ‘Choice Codes’ you should type the ‘Ballot Casting Key’ (provided in the Voting card\r\n"
 "\t\t\t\t\tby traditional mail) to confirm your vote. This action will effectively cast your vote."
 msgstr ""
 
 #: views\modals\help.tpl.html:144
 msgid ""
-"Once you are in the review and seal screen, you can change your options by clicking on the link “change” If your\n"
-"\t\t\t\t\tselection is final, click on the “Seal” button to seal the ballot. You will not be able to change it electronically after this\n"
+"Once you are in the review and seal screen, you can change your options by clicking on the link “change” If your\r\n"
+"\t\t\t\t\tselection is final, click on the “Seal” button to seal the ballot. You will not be able to change it electronically after this\r\n"
 "\t\t\t\t\tpoint. This process may take a few seconds."
 msgstr ""
 
@@ -718,7 +718,7 @@ msgstr ""
 
 #: views\validate\validate.tpl.html:117
 msgid ""
-"See the generated Choice Codes below. To cast your ballot please check they match with those provided in your Voting\n"
+"See the generated Choice Codes below. To cast your ballot please check they match with those provided in your Voting\r\n"
 "\t\t\t\t\t\tCard."
 msgstr ""
 
@@ -880,9 +880,9 @@ msgstr ""
 
 #: views\modals\help.tpl.html:95
 msgid ""
-"The Start Voting Key (identified with a TRIANGLE), is a set of numbers or a combination of letters and numbers provided\n"
-"\t\t\t\t\tin your Voting Card via postal mail. You will have to type them in the first screen of the portal to identify yourself and to\n"
-"\t\t\t\t\tstart the voting process. Note: If you enter a wrong key or leave spaces in blank the system will inform you with an error\n"
+"The Start Voting Key (identified with a TRIANGLE), is a set of numbers or a combination of letters and numbers provided\r\n"
+"\t\t\t\t\tin your Voting Card via postal mail. You will have to type them in the first screen of the portal to identify yourself and to\r\n"
+"\t\t\t\t\tstart the voting process. Note: If you enter a wrong key or leave spaces in blank the system will inform you with an error\r\n"
 "\t\t\t\t\tmessage."
 msgstr ""
 
@@ -900,7 +900,7 @@ msgstr ""
 
 #: views\modals\help.tpl.html:317
 msgid ""
-"The typed text is validated, consists at least of a last name and first name, and can contain any of these valid\n"
+"The typed text is validated, consists at least of a last name and first name, and can contain any of these valid\r\n"
 "\t\t\t\t\tvalues:"
 msgstr ""
 
@@ -924,19 +924,19 @@ msgstr ""
 
 #: views\modals\help.tpl.html:44
 msgid ""
-"To start the voting process, please enter the Start Voting Key as well as your\n"
+"To start the voting process, please enter the Start Voting Key as well as your\r\n"
 "\t\t\t\t\tdate of birth. The Start Voting Key is on the printed Voting Card that you have received by mail."
 msgstr ""
 
 #: views\modals\help.tpl.html:42
 msgid ""
-"To start the voting process, please enter the Start Voting Key as well as your\n"
+"To start the voting process, please enter the Start Voting Key as well as your\r\n"
 "\t\t\t\t\tyear of birth. The Start Voting Key is on the printed Voting Card that you have received by mail."
 msgstr ""
 
 #: views\modals\help.tpl.html:40
 msgid ""
-"To start the voting process, please enter the Start Voting Key. The Start Voting\n"
+"To start the voting process, please enter the Start Voting Key. The Start Voting\r\n"
 "\t\t\t\t\tKey is on the printed Voting Card that you have received by mail."
 msgstr ""
 
@@ -976,26 +976,16 @@ msgid "Voter Portal"
 msgstr ""
 
 #: views\identification\ident-svk.tpl.html:92
-#: views\validate\validate.tpl.html:72
-msgid ""
-"We are experiencing an internal server error. Please try again later or contact the Support\n"
-"\t\t\t\t\t\t\tteam"
-msgstr ""
-
-#: views\identification\ident-svk.tpl.html:108
-#: views\validate\validate.tpl.html:88
-msgid ""
-"We are experiencing an internal server error. Please try again later or contact the Support\n"
-"\t\t\t\t\t\tteam"
-msgstr ""
-
 #: views\review\review.tpl.html:101
+#: views\validate\validate.tpl.html:72
 msgid ""
 "We are experiencing an internal server error. Please try again later or contact the Support\r\n"
 "\t\t\t\t\t\t\tteam"
 msgstr ""
 
+#: views\identification\ident-svk.tpl.html:108
 #: views\review\review.tpl.html:117
+#: views\validate\validate.tpl.html:88
 msgid ""
 "We are experiencing an internal server error. Please try again later or contact the Support\r\n"
 "\t\t\t\t\t\tteam"
@@ -1094,10 +1084,10 @@ msgstr ""
 
 #: views\modals\help.tpl.html:285
 msgid ""
-"You are able to leave the voting process at any time before casting your vote. Remember that in order to cast your vote\n"
-"\t\t\t\t\tand to complete the voting process you must enter the Ballot Casting Key, sealing your options is not enough. If you leave the\n"
-"\t\t\t\t\tprocess without sealing your vote your selection will be lost. If you leave the process after sealing your vote your selection\n"
-"\t\t\t\t\twill be saved. If you have sealed your options but you have not verified them by entering the Ballot Casting Key, your vote will\n"
+"You are able to leave the voting process at any time before casting your vote. Remember that in order to cast your vote\r\n"
+"\t\t\t\t\tand to complete the voting process you must enter the Ballot Casting Key, sealing your options is not enough. If you leave the\r\n"
+"\t\t\t\t\tprocess without sealing your vote your selection will be lost. If you leave the process after sealing your vote your selection\r\n"
+"\t\t\t\t\twill be saved. If you have sealed your options but you have not verified them by entering the Ballot Casting Key, your vote will\r\n"
 "\t\t\t\t\tnot be cast. You will have to return to the platform to confirm your vote with the Ballot Casting Key to make it effective."
 msgstr ""
 
@@ -1111,7 +1101,7 @@ msgstr ""
 
 #: views\modals\help.tpl.html:121
 msgid ""
-"You can select your options by clicking the checkboxes in the list. If you wish to change your choices deselect the\n"
+"You can select your options by clicking the checkboxes in the list. If you wish to change your choices deselect the\r\n"
 "\t\t\t\t\tcheckbox and click in the final option box."
 msgstr ""
 
@@ -1178,7 +1168,7 @@ msgstr ""
 
 #: views\modals\help.tpl.html:216
 msgid ""
-"You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card.\n"
+"You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card.\r\n"
 "\t\t\t\t\tIf they both match then the voting process has been completed successfully."
 msgstr ""
 
@@ -1227,7 +1217,7 @@ msgstr ""
 
 #: views\legal\legalTerms.tpl.html:17
 msgid ""
-"attempts to destroy, destroy, modify or alter ballot papers, registers or other materials used to determine the results\n"
+"attempts to destroy, destroy, modify or alter ballot papers, registers or other materials used to determine the results\r\n"
 "\t\t\t\t\tof votes, in whole or in part."
 msgstr ""
 
@@ -1283,9 +1273,9 @@ msgstr ""
 
 #: views\modals\help.tpl.html:260
 msgid ""
-"“Sealing” a vote means to include your choices into a virtual envelop. To complete the voting process you will need to\n"
-"\t\t\t\t\tcast it. If you leave the process at this stage you will be able to return later on but you will not be able to change your\n"
-"\t\t\t\t\toptions. To do so you will need to vote in paper through the traditional way. “Casting” a vote means to include this envelope with\n"
-"\t\t\t\t\tyour choices into a ballot, making your vote effective. However, whenever a vote is cast, it is considered a final submission and\n"
+"“Sealing” a vote means to include your choices into a virtual envelop. To complete the voting process you will need to\r\n"
+"\t\t\t\t\tcast it. If you leave the process at this stage you will be able to return later on but you will not be able to change your\r\n"
+"\t\t\t\t\toptions. To do so you will need to vote in paper through the traditional way. “Casting” a vote means to include this envelope with\r\n"
+"\t\t\t\t\tyour choices into a ballot, making your vote effective. However, whenever a vote is cast, it is considered a final submission and\r\n"
 "\t\t\t\t\ttherefore the voter is not able to vote again in the same election."
 msgstr ""

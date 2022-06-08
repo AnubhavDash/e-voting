@@ -151,17 +151,4 @@ public interface ElectionInformationAdminClient {
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId);
-
-	@GET("{pathTenantData}/activatetenant/tenant/{tenantId}")
-	Call<JsonObject> checkTenantActivation(
-			@Path(Constants.PARAMETER_PATH_TENANT_DATA)
-					String pathTenantData,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
 }
