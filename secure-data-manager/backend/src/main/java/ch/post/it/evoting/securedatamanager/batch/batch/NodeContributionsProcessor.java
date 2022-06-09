@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static org.msgpack.core.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import java.security.SignatureException;
 import java.util.ArrayList;
