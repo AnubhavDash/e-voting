@@ -6,51 +6,69 @@ package ch.post.it.evoting.domain.configuration;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 /**
  * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>),...,(v<sub>n-1</sub>, p&#771;<sub>n-1</sub>)) - an ordered
- * list of {@link PrimesMappingTableEntry} elements with
+ * table of {@link PrimesMappingTableEntry} elements with
  * <ul>
- *     <li>Encoded voting options p&#771; = (p&#771;<sub>0</sub>,...,p&#771;<sub>n-1</sub>)</li>
  *     <li>Actual voting options v&#771; = (v<sub>0</sub>,...,v<sub>n-1</sub>)</li>
+ *     <li>Encoded voting options p&#771; = (p&#771;<sub>0</sub>,...,p&#771;<sub>n-1</sub>)</li>
  * </ul>
+ * This class is immutable.
  */
-public class PrimesMappingTable {
+@JsonPropertyOrder({ "pTable" })
+public class PrimesMappingTable implements HashableList {
 
-	private final List<PrimesMappingTableEntry> pTable = new ArrayList<>();
+	@JsonDeserialize(using = PrimesMappingTableEntryGroupVectorDeserializer.class)
+	@JsonProperty
+	private GroupVector<PrimesMappingTableEntry, GqGroup> pTable;
 
-	/**
-	 * Adds the given primes mapping table entry to the primes mapping table.
-	 *
-	 * @param primesMappingTableEntry the primes mapping table entry to be added. Must be non-null and its encoded voting option must not be part of
-	 *                                the existing primes mapping table.
-	 * @return {@code true} (as specified by {@link Collection#add})
-	 * @throws NullPointerException     if the primes mapping table entry is null.
-	 * @throws IllegalArgumentException if the encoded voting option of the primes mapping table entry is already contained in the primes mapping
-	 *                                  table.
-	 */
-	public boolean add(final PrimesMappingTableEntry primesMappingTableEntry) {
-		checkNotNull(primesMappingTableEntry);
-
-		final Set<GqElement> existingEncodedVotingOptions = pTable.stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(Collectors.toSet());
-		final GqElement encodedVotingOption = primesMappingTableEntry.encodedVotingOption();
-		checkArgument(existingEncodedVotingOptions.add(encodedVotingOption),
-				"Encoded voting option already exists in the primes mapping table. [encoded voting option: %s]", encodedVotingOption);
-
-		return pTable.add(primesMappingTableEntry);
+	@JsonCreator
+	public PrimesMappingTable(
+			@JsonProperty("pTable")
+			final GroupVector<PrimesMappingTableEntry, GqGroup> pTable) {
+		this.pTable = checkNotNull(pTable);
 	}
 
 	/**
-	 * Returns the number of elements in this primes mapping table.  If this primes mapping table contains more than {@code Integer.MAX_VALUE}
+	 * Builds a primes mapping table based on the given primes mapping table entries.
+	 *
+	 * @param primesMappingTableEntries the primes mapping table entries to be built from. Must be non-null and its encoded voting options must not
+	 *                                  contain any duplicate.
+	 * @throws NullPointerException     if the primes mapping table entries is null.
+	 * @throws IllegalArgumentException if the encoded voting options of the primes mapping table entries contain duplicates.
+	 */
+	public static PrimesMappingTable from(final List<PrimesMappingTableEntry> primesMappingTableEntries) {
+		final List<PrimesMappingTableEntry> primesMappingTableEntriesCopy = List.copyOf(checkNotNull(primesMappingTableEntries));
+
+		final Set<GqElement> encodedVotingOptions = primesMappingTableEntriesCopy.stream()
+				.map(PrimesMappingTableEntry::encodedVotingOption)
+				.collect(Collectors.toSet());
+
+		checkArgument(encodedVotingOptions.size() == primesMappingTableEntriesCopy.size(),
+				"The primes mapping table entries contain duplicated encoded voting options.");
+
+		return new PrimesMappingTable(GroupVector.from(primesMappingTableEntriesCopy));
+	}
+
+	/**
+	 * Returns the number of elements in this primes mapping table. If this primes mapping table contains more than {@code Integer.MAX_VALUE}
 	 * elements, returns {@code Integer.MAX_VALUE}.
 	 *
 	 * @return the number of elements in this primes mapping table.
@@ -59,24 +77,32 @@ public class PrimesMappingTable {
 		return pTable.size();
 	}
 
-	public List<PrimesMappingTableEntry> getPTable() {
-		return List.copyOf(pTable);
+	@JsonIgnore
+	public GroupVector<PrimesMappingTableEntry, GqGroup> getPTable() {
+		return pTable;
 	}
 
-	/**
-	 * Returns a copy of the given primes mapping table containing the elements of the table, in its iteration order. If the given primes mapping
-	 * table is subsequently modified, the returned primes mapping table will not reflect such modifications.
-	 *
-	 * @param primesMappingTable the primes mapping table to copy. Must be non-null.
-	 * @return a copy of the given primes mapping table.
-	 * @throws NullPointerException if the given primes mapping table is null.
-	 */
-	public static PrimesMappingTable copyOf(final PrimesMappingTable primesMappingTable) {
-		checkNotNull(primesMappingTable);
+	@Override
+	public List<Hashable> toHashableForm() {
+		return List.of(pTable);
+	}
 
-		final PrimesMappingTable copyOfPrimesMappingTable = new PrimesMappingTable();
-		primesMappingTable.getPTable().forEach(copyOfPrimesMappingTable::add);
+	@Override
+	public boolean equals(final Object o) {
+		if (this == o) {
+			return true;
+		}
 
-		return copyOfPrimesMappingTable;
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
+
+		final PrimesMappingTable that = (PrimesMappingTable) o;
+		return pTable.equals(that.pTable);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(pTable);
 	}
 }

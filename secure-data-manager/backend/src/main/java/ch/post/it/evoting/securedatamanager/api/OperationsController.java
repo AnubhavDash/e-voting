@@ -233,7 +233,7 @@ public class OperationsController {
 			}
 
 			if (request.isPreComputedChoiceCodes()) {
-				exportImportService.exportPreComputedChoiceCodes(tempDirectory.toString(), electionEventId, eeAlias);
+				exportImportService.exportPreComputedChoiceCodesAndSetupComponentTallyData(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
 			if (request.isBallotBoxes()) {

@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.stringToInteger;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -93,8 +92,12 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			final ElGamalMultiRecipientPublicKey setupPublicKey) {
 
 		final int N_E = eligibleVoters;
-		final List<GqElement> p_tilde = List.copyOf(checkNotNull(encodedVotingOptions));
-		final List<String> v_tilde = List.copyOf(checkNotNull(actualVotingOptions));
+		checkNotNull(encodedVotingOptions);
+		checkNotNull(actualVotingOptions);
+		checkArgument(encodedVotingOptions.stream().allMatch(Objects::nonNull), "The encoded voting options must contains only non-null elements.");
+		checkArgument(actualVotingOptions.stream().allMatch(Objects::nonNull), "The actual voting options must contains only non-null elements.");
+		final List<GqElement> p_tilde = List.copyOf(encodedVotingOptions);
+		final List<String> v_tilde = List.copyOf(actualVotingOptions);
 		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
 		final GqGroup gqGroup = setupPublicKey.getGroup();
 		final String ee = checkNotNull(verificationCardSet).electionEventId();
@@ -104,17 +107,15 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		final int omega = pk_setup.size();
 
 		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
-		checkArgument(encodedVotingOptions.stream().allMatch(Objects::nonNull), "The encoded voting options must contains only non-null elements.");
-		checkArgument(actualVotingOptions.stream().allMatch(Objects::nonNull), "The actual voting options must contains only non-null elements.");
 
 		checkArgument(n == v_tilde.size(),
 				"The encoded voting options and the actual voting options must have the same size [p_tilde_size: %s, v_tilde_size: %s]", n,
 				v_tilde.size());
 
-		checkArgument(encodedVotingOptions.stream().map(GqElement::getValue).allMatch(BigIntegerOperationsService::isSmallPrime),
+		checkArgument(p_tilde.stream().map(GqElement::getValue).allMatch(BigIntegerOperationsService::isSmallPrime),
 				"The encoded voting options must contain only prime elements.");
 
-		checkArgument(!encodedVotingOptions.contains(gqGroup.getGenerator()), "The encoded voting options must not contain the group generator.");
+		checkArgument(!p_tilde.contains(gqGroup.getGenerator()), "The encoded voting options must not contain the group generator.");
 
 		// Require.
 		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup secret key length.");
@@ -129,7 +130,6 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		final List<String> BCK = new ArrayList<>();
 		final List<ElGamalMultiRecipientCiphertext> c_pCC = new ArrayList<>();
 		final List<ElGamalMultiRecipientCiphertext> c_ck = new ArrayList<>();
-		final PrimesMappingTable pTable = new PrimesMappingTable();
 
 		// Algorithm.
 		List<String> L_pCC = new ArrayList<>();
@@ -185,8 +185,9 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			c_ck.add(c_ck_id);
 		}
 		L_pCC = order(L_pCC);
-		IntStream.range(0, n).forEach(i -> checkState(pTable.add(new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i))),
-				"The primes mapping table entry for the given key could not be added to the primes mapping table. [key: %s]", v_tilde.get(i)));
+		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.rangeClosed(0, n - 1)
+				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i)))
+				.toList();
 
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(vc)
@@ -196,7 +197,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 				.setBallotCastingKeys(BCK)
 				.setEncryptedHashedPartialChoiceReturnCodes(GroupVector.from(c_pCC))
 				.setEncryptedHashedConfirmationKeys(GroupVector.from(c_ck))
-				.setPTable(pTable)
+				.setPTable(PrimesMappingTable.from(primesMappingTableEntries))
 				.build();
 	}
 

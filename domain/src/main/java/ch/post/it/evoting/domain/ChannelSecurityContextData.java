@@ -107,12 +107,13 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @param electionEventId ee, the election event ID.
-	 * @return The additional context data for the message pTable.
+	 * @param electionEventId       ee, the election event ID.
+	 * @param verificationCardSetId vcs, the verification card set ID.
+	 * @return The additional context data for the message ( vc, K, pTable ).
 	 */
-	public static Hashable setupComponentPTable(final String electionEventId) {
+	public static Hashable setupComponentTallyData(final String electionEventId, final String verificationCardSetId) {
 
-		return HashableList.of(HashableString.from("primes mapping table"), HashableString.from(electionEventId));
+		return HashableList.of(HashableString.from("tally data"), HashableString.from(electionEventId), HashableString.from(verificationCardSetId));
 	}
 
 	/**

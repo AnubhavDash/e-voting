@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,11 +28,13 @@ import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.Security;
 import java.security.SignatureException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -56,14 +57,16 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
@@ -81,14 +84,17 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBase {
-
+	private static final Random random = new RandomService();
 	private static final String RESOURCES_FOLDER_NAME = "GenerateVerificationDataTest";
 	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
 	private static final String BALLOT_ID = "BALLOT_ID";
 	private static final String BALLOT_JSON = "ballot.json";
 	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
-	private static final String VERIFICATION_CARD_SET_ID = "9a0";
+	private static final String VERIFICATION_CARD_SET_ID = "a9d790fd1ac543f9b0a05ca79a20c9e2";
 	private static final String VOTING_CARD_SET_ID = "74a4e530b24f4086b099d153321cf1b3";
+	private static final String VERIFICATION_CARD_ID_1 = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_ID_2 = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_ID_3 = random.genRandomBase16String(32).toLowerCase();
 
 	private static final int SIGNING_KEY_SIZE = 1024;
 	private static final BigInteger P = new BigInteger(
@@ -129,6 +135,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private PathResolver pathResolver;
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
+	@Mock
+	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	@BeforeAll
 	static void setUp() throws NoSuchAlgorithmException, NoSuchProviderException {
@@ -163,8 +171,25 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE,
 				Constants.SETUP_SECRET_KEY_FILE_NAME)).thenReturn(setupKeyPath);
 
-		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
-		when(genVerDatService.genVerDat(anyInt(), any(), any(), any(), any())).thenReturn(genVerDatOutput);
+		when(genVerDatService.genVerDat(anyInt(), any(), any(), any(), any()))
+				.thenReturn(getGenVerDatOutput(
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase()
+				)).thenReturn(getGenVerDatOutput(
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase()
+				)).thenReturn(getGenVerDatOutput(
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase()
+				)).thenReturn(getGenVerDatOutput(
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase(),
+						random.genRandomBase16String(32).toLowerCase()
+				));
+		doNothing().when(setupComponentTallyDataPayloadService).save(any());
 		assertDoesNotThrow(
 				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,
 						ADMIN_BOARD_ID));
@@ -203,12 +228,12 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(pathResolver.resolve(any())).thenReturn(tempDir);
 
 		final Map<String, String> ballotCastingKeyPairs = new HashMap<>() {{
-			put("verificationCardId1", "ballotCastingKey1");
-			put("verificationCardId2", "ballotCastingKey2");
-			put("verificationCardId3", "ballotCastingKey3");
+			put(VERIFICATION_CARD_ID_1, "ballotCastingKey1");
+			put(VERIFICATION_CARD_ID_2, "ballotCastingKey2");
+			put(VERIFICATION_CARD_ID_3, "ballotCastingKey3");
 		}};
 
-		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
+		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
 
 		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID, "verificationCardSetId",
 				ADMIN_BOARD_ID);
@@ -235,12 +260,12 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(pathResolver.resolve(any())).thenReturn(tempDir);
 
 		final Map<String, String> startVotingKeyPairs = new HashMap<>() {{
-			put("verificationCardId1", "startVotingKey1");
-			put("verificationCardId2", "startVotingKey2");
-			put("verificationCardId3", "startVotingKey3");
+			put(VERIFICATION_CARD_ID_1, "startVotingKey1");
+			put(VERIFICATION_CARD_ID_2, "startVotingKey2");
+			put(VERIFICATION_CARD_ID_3, "startVotingKey3");
 		}};
 
-		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
+		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
 
 		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID, "verificationCardSetId",
 				ADMIN_BOARD_ID);
@@ -276,13 +301,13 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				Ballot.class);
 	}
 
-	private GenVerDatOutput getGenVerDatOutput() {
-		final List<String> verificationCardIds = asList("verificationCardId1", "verificationCardId2", "verificationCardId3");
-		final List<String> startVotingKeys = asList("startVotingKey1", "startVotingKey2", "startVotingKey3");
-		final List<String> ballotCastingKeys = asList("ballotCastingKey1", "ballotCastingKey2", "ballotCastingKey3");
+	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {
+		final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
+		final List<String> startVotingKeys = List.of("startVotingKey1", "startVotingKey2", "startVotingKey3");
+		final List<String> ballotCastingKeys = List.of("ballotCastingKey1", "ballotCastingKey2", "ballotCastingKey3");
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 3, new RandomService());
 		final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);
-		final List<String> allowList = asList("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=", "+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
+		final List<String> allowList = List.of("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=", "+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
 				"/G9WM/QYtDypeTX145qZBSvu3d6n9xE6nqFzh1hCq80=", "/HJU7k/zhGihPP6izDvl3Xtax0Uhh9vNwH8JbCg9gWU=",
 				"/TJeRo+zUgxTYDkRuTAzUQ43OYS92ze/aCHfst8vmiA=", "/dzRBCJL3nmsjMtRmjlVRm0IS+bUSJEV3gJGOziZvtw=",
 				"/gjPZIPxnPFpZh/UrfK3mLs6RyMNq5WL9jVYCaRnW/M=", "/jLd+Zs5hJw7HXe3r8qCSVW/UTA1cSYr2krm+Bua1dU=",
@@ -291,12 +316,15 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.neutralElement(3, gqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> returnCodes = GroupVector.of(ciphertext, ciphertext, ciphertext);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKey = GroupVector.of(ciphertext, ciphertext, ciphertext);
-
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-		final PrimesMappingTable pTable = new PrimesMappingTable();
-		pTable.add(new PrimesMappingTableEntry("key1", gqGroupGenerator.genMember()));
-		pTable.add(new PrimesMappingTableEntry("key2", gqGroupGenerator.genMember()));
-		pTable.add(new PrimesMappingTableEntry("key3", gqGroupGenerator.genMember()));
+		GroupVector<GqElement, GqGroup> smallPrimeGroupMembers;
+		do {
+			smallPrimeGroupMembers = GqElement.GqElementFactory.getSmallPrimeGroupMembers(gqGroup, 3);
+		} while (smallPrimeGroupMembers.contains(gqGroup.getGenerator()) || // avoid generator g
+				new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
+		final GroupVector<GqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
+		final PrimesMappingTable pTable = IntStream.range(0, 3)
+				.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i)))
+				.collect(Collectors.collectingAndThen(Collectors.toList(), PrimesMappingTable::from));
 
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(verificationCardIds)

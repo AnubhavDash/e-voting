@@ -6,9 +6,11 @@ package ch.post.it.evoting.domain.configuration;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 
@@ -16,7 +18,15 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 class PrimesMappingTableEntryTest extends TestGroupSetup {
 
 	private static final String actualVotingOption = "actualVotingOption";
-	private static final GqElement encodedVotingOption = gqGroupGenerator.genMember();
+	private static GqElement encodedVotingOption;
+
+	@BeforeAll
+	static void setUpAll() {
+		do {
+			encodedVotingOption = gqGroupGenerator.genMember();
+		} while (encodedVotingOption.equals(gqGroup.getGenerator()) ||
+				!BigIntegerOperationsService.isSmallPrime(encodedVotingOption.getValue()));
+	}
 
 	@Test
 	@DisplayName("created with a null actual voting option, throws a NullPointerException.")
