@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -25,7 +25,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
@@ -47,7 +47,7 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	private VotingCardSetChoiceCodesService votingCardSetChoiceCodesService;
 
 	@Autowired
-	private ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
+	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
 	@Autowired
 	@Qualifier("keystoreServiceSdmConfig")
@@ -84,16 +84,16 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
-			final int chunkCount = returnCodeGenerationRequestPayloadRepository.getCount(electionEventId, verificationCardSetId);
+			final int chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
 			for (int i = 0; i < chunkCount; i++) {
 				// Retrieve the payload.
-				final ReturnCodeGenerationRequestPayload payload = returnCodeGenerationRequestPayloadRepository.retrieve(electionEventId,
+				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(electionEventId,
 						verificationCardSetId, i);
 
 				// Validate the signature.
 
 				final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
-						ChannelSecurityContextData.verificationData(electionEventId, verificationCardSetId),
+						ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId),
 						payload.getSignature().getSignatureContents());
 
 				if (isSignatureValid) {

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Iterables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -26,8 +26,8 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.tally.MixnetInitialPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.tally.MixnetShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 
 /**
  * Handles the verifying mixing and decryption step of the offline mixing.
@@ -35,14 +35,14 @@ import ch.post.it.evoting.securedatamanager.tally.MixnetShufflePayloadFileReposi
 @Service
 public class VerifyMixDecOfflineService {
 
-	private final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository;
-	private final MixnetShufflePayloadFileRepository shufflePayloadFileRepository;
+	private final ControlComponentBallotBoxPayloadFileRepository ballotBoxPayloadFileRepository;
+	private final ControlComponentShufflePayloadFileRepository shufflePayloadFileRepository;
 	private final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 
-	VerifyMixDecOfflineService(final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository,
-			final MixnetShufflePayloadFileRepository shufflePayloadFileRepository,
+	VerifyMixDecOfflineService(final ControlComponentBallotBoxPayloadFileRepository ballotBoxPayloadFileRepository,
+			final ControlComponentShufflePayloadFileRepository shufflePayloadFileRepository,
 			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm) {
-		this.mixnetInitialPayloadFileRepository = mixnetInitialPayloadFileRepository;
+		this.ballotBoxPayloadFileRepository = ballotBoxPayloadFileRepository;
 		this.shufflePayloadFileRepository = shufflePayloadFileRepository;
 		this.verifyMixDecOfflineAlgorithm = verifyMixDecOfflineAlgorithm;
 	}
@@ -55,12 +55,12 @@ public class VerifyMixDecOfflineService {
 	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
 	 * @param numberOfAllowedWriteInsPlusOne the number of write-ins + 1. Must be greater or equal to 1.
 	 * @param electionEventContext           the election event context. Must be non-null.
-	 * @return the mixnet shuffle payload of the last node.
+	 * @return the control component shuffle payload of the last node.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
-	public MixnetShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
+	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final int numberOfAllowedWriteInsPlusOne, final ElectionEventContext electionEventContext) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
@@ -69,15 +69,16 @@ public class VerifyMixDecOfflineService {
 		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = GroupVector.from(
-				mixnetInitialPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId).getEncryptedVotes());
+				ballotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId).getEncryptedVotes());
 
-		final List<MixnetShufflePayload> shufflePayloads = Constants.NODE_IDS.stream()
+		final List<ControlComponentShufflePayload> shufflePayloads = Constants.NODE_IDS.stream()
 				.map(nodeId -> shufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
 				.toList();
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = shufflePayloads.stream().map(MixnetShufflePayload::getVerifiableShuffle)
+		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = shufflePayloads.stream()
+				.map(ControlComponentShufflePayload::getVerifiableShuffle)
 				.toList();
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = shufflePayloads.stream()
-				.map(MixnetShufflePayload::getVerifiableDecryptions)
+				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
 				.toList();
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.getElectionPublicKey();

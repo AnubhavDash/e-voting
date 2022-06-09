@@ -158,7 +158,7 @@ public class ElectionEventContextResource {
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
 		try {
 			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					ChannelSecurityContextData.publicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
+					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
 			if (!signatureValid) {
 				throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
 						String.format("[electionEventId: %s]", electionEventId));

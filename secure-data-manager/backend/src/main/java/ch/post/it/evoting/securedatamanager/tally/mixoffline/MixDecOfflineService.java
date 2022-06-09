@@ -21,8 +21,8 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -43,34 +43,34 @@ public class MixDecOfflineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecOfflineService.class);
 
-	private final MixnetFinalPayloadFileRepository finalPayloadFileRepository;
+	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 
-	public MixDecOfflineService(final MixnetFinalPayloadFileRepository finalPayloadFileRepository,
+	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
 			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
-		this.finalPayloadFileRepository = finalPayloadFileRepository;
+		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 	}
 
 	/**
-	 * Mixes and decrypts the votes in the specified ballot box and saves the {@code MixnetFinalPayload} file.
+	 * Mixes and decrypts the votes in the specified ballot box and saves the {@code TallyComponentShufflePayload} file.
 	 *
 	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
 	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
 	 * @param numberOfAllowedWriteInsPlusOne the number of write-ins + 1. Must be greater or equal to 1.
-	 * @param lastNodePayload                the mixnet shuffle payload of the last node. Must be non-null.
-	 * @return the mixnet final payload containing the output of the algorithm MixDecOffline.
+	 * @param lastNodePayload                the control component shuffle payload of the last node. Must be non-null.
+	 * @return the tally component shuffle payload containing the output of the algorithm MixDecOffline.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
-	public MixnetFinalPayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final MixnetShufflePayload lastNodePayload, final List<char[]> electoralBoardMembersPasswords) {
+	public TallyComponentShufflePayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
+			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload lastNodePayload, final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
@@ -97,18 +97,19 @@ public class MixDecOfflineService {
 				electionEventId,
 				ballotId, ballotBoxId);
 
-		final MixnetFinalPayload finalPayload = new MixnetFinalPayload(encryptionGroup, mixDecOfflineOutput.getVerifiableShuffle(),
+		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup,
+				mixDecOfflineOutput.getVerifiableShuffle(),
 				mixDecOfflineOutput.getVerifiablePlaintextDecryption(), remainingElectionPublicKey);
 		finalPayload.setSignature(signature(finalPayload, electionEventId, ballotBoxId));
 
-		finalPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, finalPayload);
+		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, finalPayload);
 		LOGGER.info("Final payload persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		return finalPayload;
 	}
 
 	private CryptoPrimitivesPayloadSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
-		final Hashable additionalContextData = ChannelSecurityContextData.shuffleOffline(electionEventId, ballotBoxId);
+		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentShuffle(electionEventId, ballotBoxId);
 
 		try {
 

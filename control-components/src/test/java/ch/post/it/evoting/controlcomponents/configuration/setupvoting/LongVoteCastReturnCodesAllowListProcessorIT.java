@@ -46,7 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 
 @DisplayName("A LongVoteCastReturnCodesAllowListProcessor consuming")
@@ -57,7 +57,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 	private static final String VERIFICATION_CARD_SET_ID = new RandomService().genRandomBase16String(32).toLowerCase();
 	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList("A", "B");
 
-	private static LongVoteCastReturnCodesAllowListPayload signedLongVoteCastReturnCodesAllowListPayload;
+	private static SetupComponentLVCCAllowListPayload signedSetupComponentLVCCAllowListPayload;
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -92,13 +92,13 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Request payload.
-		signedLongVoteCastReturnCodesAllowListPayload =
-				new LongVoteCastReturnCodesAllowListPayload(electionEventId, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
+		signedSetupComponentLVCCAllowListPayload =
+				new SetupComponentLVCCAllowListPayload(electionEventId, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
 		final SignatureKeystoreService<Alias> sdmSignatureKeystoreService = new SignatureKeystoreService<>(repository.getKeyStore(), "JKS",
 				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG, hashService);
-		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedLongVoteCastReturnCodesAllowListPayload,
-				ChannelSecurityContextData.longVoteCastReturnCodesAllowList(electionEventId, VERIFICATION_CARD_SET_ID));
-		signedLongVoteCastReturnCodesAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
+				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, VERIFICATION_CARD_SET_ID));
+		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 	}
 
 	@AfterAll
@@ -113,7 +113,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 	@DisplayName("a longVoteCastReturnCodesAllowListPayload saves the lists in the database and returns a response.")
 	void request() throws IOException {
 
-		final byte[] longVoteCastReturnCodesAllowListPayloadBytes = objectMapper.writeValueAsBytes(signedLongVoteCastReturnCodesAllowListPayload);
+		final byte[] longVoteCastReturnCodesAllowListPayloadBytes = objectMapper.writeValueAsBytes(signedSetupComponentLVCCAllowListPayload);
 
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();

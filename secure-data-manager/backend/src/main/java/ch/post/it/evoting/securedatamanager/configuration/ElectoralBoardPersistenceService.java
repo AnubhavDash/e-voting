@@ -32,6 +32,7 @@ import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
+import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -69,7 +70,8 @@ public class ElectoralBoardPersistenceService {
 	}
 
 	/**
-	 * Persists the given inputs in the ElectoralBoardHashesPayload and {@value ElectionEventContextPayloadFileRepository#PAYLOAD_FILE_NAME} files.
+	 * Persists the given inputs in the {@value ElectoralBoardHashesPayloadFileRepository#PAYLOAD_FILE_NAME} and
+	 * {@value ElectionEventContextPayloadFileRepository#PAYLOAD_FILE_NAME} files.
 	 *
 	 * @param electionEventId                      the election event id. Must be non-null and a valid UUID.
 	 * @param controlComponentPublicKeys           the control component public keys. Must be non-null.
@@ -108,7 +110,6 @@ public class ElectoralBoardPersistenceService {
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, verificationCardSetContexts,
 				controlComponentPublicKeys, electoralBoardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey, startTime,
 				finishTime);
-
 		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(electionPublicKey.getGroup(),
 				electionEventContext);
 		electionEventContextPayloadService.save(electionEventContextPayload);
@@ -137,7 +138,7 @@ public class ElectoralBoardPersistenceService {
 		final byte[] signature;
 		try {
 			signature = signatureKeystoreServiceSdmConfig.generateSignature(electionEventContextPayload,
-					ChannelSecurityContextData.publicKeys(electionEventId));
+					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign election event context payload. [electionEventId: %s]", electionEventId));
 		}

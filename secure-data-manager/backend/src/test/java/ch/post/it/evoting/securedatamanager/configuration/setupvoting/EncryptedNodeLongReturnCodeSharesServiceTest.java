@@ -33,8 +33,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 	private static final String WRONG_ID = "0123456789abcdef0123456789abcdef";
-	private static final String ELECTION_EVENT_ID = "56257fa452e44cfeae51f0bdad868cda";
-	private static final String VERIFICATION_CARD_SET_ID = "5a5fdaa141d84113a64a58d839bede7f";
+	private static final String ELECTION_EVENT_ID = "970d20971abc4b1bb53e7d98c6e84dee";
+	private static final String VERIFICATION_CARD_SET_ID = "1c007cb1885f47daaaf264d266a1154b";
 
 	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 

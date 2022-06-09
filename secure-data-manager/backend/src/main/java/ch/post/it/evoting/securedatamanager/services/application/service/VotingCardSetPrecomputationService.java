@@ -32,8 +32,8 @@ import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationInput;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -58,7 +58,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.status.Invalid
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
@@ -78,7 +78,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final BallotBoxRepository ballotBoxRepository;
 	private final EncryptionParametersService encryptionParametersService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
+	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 	private final StartVotingKeyService startVotingKeyService;
 
@@ -95,7 +95,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
 			final EncryptionParametersService encryptionParametersService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository,
+			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystoreService<Alias> signatureKeystoreService, final StartVotingKeyService startVotingKeyService) {
 
@@ -105,7 +105,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.encryptionParametersService = encryptionParametersService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.returnCodeGenerationRequestPayloadRepository = returnCodeGenerationRequestPayloadRepository;
+		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.startVotingKeyService = startVotingKeyService;
 	}
@@ -160,7 +160,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		setupPublicKey = getSetupPublicKey(precomputeContext);
 		final GqGroup electionGqGroup = setupPublicKey.getGroup();
 
-		returnCodeGenerationRequestPayloadRepository.remove(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId());
+		setupComponentVerificationDataPayloadFileSystemRepository.remove(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId());
 
 		final Ballot ballot = getBallot(precomputeContext);
 
@@ -193,7 +193,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	/**
-	 * Generates the verification data with genVerData and creates the ReturnCodeGenerationRequestPayload.
+	 * Generates the verification data with genVerData and creates the SetupComponentVerificationDataPayload for the request.
 	 */
 	private void generateRequestPayload(final VerificationCardSet precomputeContext, final GroupVector<GqElement, GqGroup> encodedVotingOptions,
 			final List<String> actualVotingOptions, final int chunkId, final int chunkSize)
@@ -215,17 +215,17 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 				precomputeContext.verificationCardSetId(), chunkId);
 
 		// Create the payload.
-		final ReturnCodeGenerationRequestPayload payload = createRequestPayload(precomputeContext, chunkId, genVerDatOutput);
+		final SetupComponentVerificationDataPayload payload = createRequestPayload(precomputeContext, chunkId, genVerDatOutput);
 
 		// Store the payload.
-		returnCodeGenerationRequestPayloadRepository.store(payload);
+		setupComponentVerificationDataPayloadFileSystemRepository.store(payload);
 	}
 
-	private ReturnCodeGenerationRequestPayload createRequestPayload(final VerificationCardSet precomputeContext, final int chunkId,
+	private SetupComponentVerificationDataPayload createRequestPayload(final VerificationCardSet precomputeContext, final int chunkId,
 			final GenVerDatOutput genVerDatOutput) throws PayloadSignatureException {
 
 		// Create payload.
-		final List<ReturnCodeGenerationInput> returnCodeGenerationInputList = new ArrayList<>();
+		final List<SetupComponentVerificationData> returnCodeGenerationInputList = new ArrayList<>();
 		for (int j = 0; j < genVerDatOutput.size(); j++) {
 			final String verificationCardId = genVerDatOutput.getVerificationCardIds().get(j);
 			final ElGamalMultiRecipientCiphertext encryptedHashedConfirmationKey = genVerDatOutput.getEncryptedHashedConfirmationKeys().get(j);
@@ -234,11 +234,11 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final ElGamalMultiRecipientPublicKey verificationCardPublicKey = genVerDatOutput.getVerificationCardKeyPairs().get(j).getPublicKey();
 
 			returnCodeGenerationInputList.add(
-					new ReturnCodeGenerationInput(verificationCardId, encryptedHashedConfirmationKey, encryptedHashedPartialChoiceReturnCodes,
+					new SetupComponentVerificationData(verificationCardId, encryptedHashedConfirmationKey, encryptedHashedPartialChoiceReturnCodes,
 							verificationCardPublicKey));
 		}
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(precomputeContext));
-		final ReturnCodeGenerationRequestPayload payload = new ReturnCodeGenerationRequestPayload(tenantId, precomputeContext.electionEventId(),
+		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(tenantId, precomputeContext.electionEventId(),
 				precomputeContext.verificationCardSetId(), genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId,
 				genVerDatOutput.getGroup(), returnCodeGenerationInputList, combinedCorrectnessInformation);
 
@@ -257,17 +257,18 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	/**
-	 * Signs a return code generation request payload.
+	 * Signs a setup component verification data payload.
 	 *
 	 * @param precomputeContext the request context.
 	 * @param payload           the payload to sign.
 	 * @throws SignatureException If an error occurs while signing the payload.
 	 */
-	private void signPayload(final VerificationCardSet precomputeContext, final ReturnCodeGenerationRequestPayload payload)
+	private void signPayload(final VerificationCardSet precomputeContext, final SetupComponentVerificationDataPayload payload)
 			throws SignatureException {
 
 		final byte[] signature = signatureKeystoreService.generateSignature(payload,
-				ChannelSecurityContextData.verificationData(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId()));
+				ChannelSecurityContextData.setupComponentVerificationData(precomputeContext.electionEventId(),
+						precomputeContext.verificationCardSetId()));
 		payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 	}
 

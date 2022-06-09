@@ -52,7 +52,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -75,7 +75,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -118,7 +118,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
-	private ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
+	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 	@Mock
 	private StartVotingKeyService startVotingKeyService;
 
@@ -169,14 +169,14 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,
 						ADMIN_BOARD_ID));
 
-		final Path path = ReturnCodeGenerationRequestPayloadFileSystemRepository.getStoragePath(pathResolver, ELECTION_EVENT_ID,
+		final Path path = SetupComponentVerificationDataPayloadFileSystemRepository.getStoragePath(pathResolver, ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, 0);
 
-		final ReturnCodeGenerationRequestPayload payload = objectMapper.readValue(path.toFile(), ReturnCodeGenerationRequestPayload.class);
+		final SetupComponentVerificationDataPayload payload = objectMapper.readValue(path.toFile(), SetupComponentVerificationDataPayload.class);
 
 		assertAll(() -> assertEquals(ELECTION_EVENT_ID, payload.getElectionEventId()),
 				() -> assertEquals(VERIFICATION_CARD_SET_ID, payload.getVerificationCardSetId()),
-				() -> verify(returnCodeGenerationRequestPayloadRepository, times(4)).store(any()));
+				() -> verify(setupComponentVerificationDataPayloadFileSystemRepository, times(4)).store(any()));
 	}
 
 	@Test

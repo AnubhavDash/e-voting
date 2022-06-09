@@ -18,8 +18,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -29,7 +29,7 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.domain.tally.FactorizedVotesPayload;
+import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -48,7 +48,7 @@ public class MixOfflineFacade {
 	private final BallotBoxService ballotBoxService;
 	private final ProcessPlaintextsService processPlaintextsService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final FactorizedVotesService factorizedVotesService;
+	private final TallyComponentVotesService tallyComponentVotesService;
 	private final MixDecOfflineService mixDecOfflineService;
 	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 	private final VerifyMixDecOfflineService verifyMixDecOfflineService;
@@ -57,7 +57,7 @@ public class MixOfflineFacade {
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
 			final ProcessPlaintextsService processPlaintextsService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final FactorizedVotesService factorizedVotesService,
+			final TallyComponentVotesService tallyComponentVotesService,
 			final MixDecOfflineService mixDecOfflineService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally,
@@ -65,7 +65,7 @@ public class MixOfflineFacade {
 		this.ballotBoxService = ballotBoxService;
 		this.processPlaintextsService = processPlaintextsService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.factorizedVotesService = factorizedVotesService;
+		this.tallyComponentVotesService = tallyComponentVotesService;
 		this.mixDecOfflineService = mixDecOfflineService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 		this.verifyMixDecOfflineService = verifyMixDecOfflineService;
@@ -99,18 +99,20 @@ public class MixOfflineFacade {
 		final boolean signatureValid;
 		try {
 			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					ChannelSecurityContextData.publicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
+					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId),
+					electionEventContextPayload.getSignature().getSignatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
 		}
 		if (!signatureValid) {
-			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
+					String.format("[electionEventId: %s]", electionEventId));
 		}
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final int numberOfAllowedWriteInsPlusOne = electionEventContext.getMaxNumberOfWriteInFields() + 1;
 
-		final MixnetShufflePayload lastNodePayload = verifyMixDecOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
+		final ControlComponentShufflePayload lastNodePayload = verifyMixDecOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
 				numberOfAllowedWriteInsPlusOne, electionEventContext);
 		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
@@ -118,7 +120,7 @@ public class MixOfflineFacade {
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
-		final MixnetFinalPayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
+		final TallyComponentShufflePayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
 				lastNodePayload, electoralBoardMembersPasswords);
 		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
@@ -132,28 +134,28 @@ public class MixOfflineFacade {
 						.map(GqElement::getValue)
 						.toList())
 				.toList();
-		final FactorizedVotesPayload factorizedVotesPayload = createFactorizedVotesPayload(electionEventId, ballotBoxId, ballotId, votes);
-		factorizedVotesService.save(factorizedVotesPayload);
-		LOGGER.info("Persisted factorized votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotBoxId, ballotId, votes);
+		tallyComponentVotesService.save(tallyComponentVotesPayload);
+		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTED);
 		LOGGER.info("Updated ballot box status to decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
 				ballotBoxId);
 	}
 
-	private FactorizedVotesPayload createFactorizedVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
+	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
 			final List<List<BigInteger>> votes) {
-		final FactorizedVotesPayload factorizedVotesPayload = new FactorizedVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
 		try {
 			final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
-					signatureKeystoreServiceSdmTally.generateSignature(factorizedVotesPayload,
-							ChannelSecurityContextData.decodedVotes(electionEventId, ballotBoxId)), null);
-			factorizedVotesPayload.setSignature(signature);
+					signatureKeystoreServiceSdmTally.generateSignature(tallyComponentVotesPayload,
+							ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId)), null);
+			tallyComponentVotesPayload.setSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not sign factorized votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
+					String.format("Could not sign tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
 							ballotId, ballotBoxId));
 		}
-		return factorizedVotesPayload;
+		return tallyComponentVotesPayload;
 	}
 }

@@ -18,6 +18,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
+/**
+ * This payload represents the SetupComponentPublicKeys message
+ */
 @JsonDeserialize(using = ElectionEventContextPayloadDeserializer.class)
 @JsonPropertyOrder({ "encryptionGroup", "electionEventContext", "signature" })
 public class ElectionEventContextPayload implements SignedPayload {

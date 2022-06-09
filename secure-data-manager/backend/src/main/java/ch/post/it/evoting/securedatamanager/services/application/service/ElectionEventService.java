@@ -174,7 +174,7 @@ public class ElectionEventService {
 		try {
 
 			boolean signaturesValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
-					controlComponentPublicKeysPayload, ChannelSecurityContextData.onlineCCKeys(nodeId, electionEventId),
+					controlComponentPublicKeysPayload, ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId),
 					controlComponentPublicKeysPayload.getSignature().getSignatureContents());
 
 			if (!signaturesValid) {

@@ -6,18 +6,18 @@ package ch.post.it.evoting.domain.tally;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 
-public record MixDecryptOnlineResponsePayload(MixnetInitialPayload mixnetInitialPayload,
-											  MixnetShufflePayload mixnetShufflePayload) {
+public record MixDecryptOnlineResponsePayload(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
+											  ControlComponentShufflePayload controlComponentShufflePayload) {
 
 	public MixDecryptOnlineResponsePayload {
 
-		checkNotNull(mixnetShufflePayload);
-		if (mixnetInitialPayload != null) {
-			checkArgument(mixnetInitialPayload.getElectionEventId().equals(mixnetShufflePayload.getElectionEventId()));
-			checkArgument(mixnetInitialPayload.getBallotBoxId().equals(mixnetShufflePayload.getBallotBoxId()));
+		checkNotNull(controlComponentShufflePayload);
+		if (controlComponentBallotBoxPayload != null) {
+			checkArgument(controlComponentBallotBoxPayload.getElectionEventId().equals(controlComponentShufflePayload.getElectionEventId()));
+			checkArgument(controlComponentBallotBoxPayload.getBallotBoxId().equals(controlComponentShufflePayload.getBallotBoxId()));
 		}
 	}
 

@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -65,7 +65,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		LOGGER.info("Loading the node contributions. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		final List<List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>> nodeContributionsResponses =
+		final List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> nodeContributionsResponses =
 				nodeContributionsResponsesService.load(electionEventId, verificationCardSetId);
 
 		if (nodeContributionsResponses.isEmpty()) {
@@ -99,8 +99,8 @@ public class EncryptedNodeLongReturnCodeSharesService {
 					final List<ReturnCodeGenerationOutput> list = nodeContributionsResponses.stream()
 							.flatMap(Collection::stream)
 							.map(ChoiceCodeGenerationDTO::getPayload)
-							.filter(returnCodeGenerationResponsePayload -> returnCodeGenerationResponsePayload.getNodeId() == nodeId)
-							.map(ReturnCodeGenerationResponsePayload::getReturnCodeGenerationOutputs)
+							.filter(controlComponentCodeSharesPayload -> controlComponentCodeSharesPayload.getNodeId() == nodeId)
+							.map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
 							.flatMap(Collection::stream)
 							.map(returnCodeGenerationOutput -> new ReturnCodeGenerationOutput(returnCodeGenerationOutput.getVerificationCardId(),
 									returnCodeGenerationOutput.getExponentiatedEncryptedPartialChoiceReturnCodes(),
@@ -149,7 +149,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				.build();
 	}
 
-	private boolean verifySignature(final ReturnCodeGenerationResponsePayload payload) {
+	private boolean verifySignature(final ControlComponentCodeSharesPayload payload) {
 		final int nodeId = payload.getNodeId();
 		final String electionEventId = payload.getElectionEventId();
 		final String verificationCardSetId = payload.getVerificationCardSetId();
@@ -157,11 +157,11 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		try {
 			return signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload,
-					ChannelSecurityContextData.encryptedCodeShares(nodeId, electionEventId, verificationCardSetId),
+					ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId),
 					payload.getSignature().getSignatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
-					"Cannot verify the signature of the return code generation response payload. [nodeId: %s, electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+					"Cannot verify the signature of the control component code shares payload. [nodeId: %s, electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
 					nodeId, electionEventId, verificationCardSetId, chunkId), e);
 		}
 	}

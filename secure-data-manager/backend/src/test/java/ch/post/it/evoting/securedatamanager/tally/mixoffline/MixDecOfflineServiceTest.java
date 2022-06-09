@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -59,7 +59,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		final MixnetFinalPayloadFileRepository finalPayloadFileRepository = mock(MixnetFinalPayloadFileRepository.class);
+		final TallyComponentShufflePayloadFileRepository finalPayloadFileRepository = mock(TallyComponentShufflePayloadFileRepository.class);
 		mixDecOfflineAlgorithm = mock(MixDecOfflineAlgorithm.class);
 		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
 
@@ -88,7 +88,8 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = elGamalGenerator.genRandomMessageVector(N, l);
 		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = GroupVector.of(decryptionProof, decryptionProof);
 
-		final MixnetShufflePayload lastPayload = new MixnetShufflePayload(electionEventId, ballotBoxId, gqGroup, verifiableDecryptions,
+		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(electionEventId, ballotBoxId, gqGroup,
+				verifiableDecryptions,
 				verifiableShuffle, remainingElectionPublicKey, previousRemainingElectionPublicKey, nodeElectionPublicKey, nodeId);
 
 		final MixDecOfflineOutput mixDecOfflineOutput = new MixDecOfflineOutput(verifiableShuffle, decryptedVotes, decryptionProofs);
@@ -98,7 +99,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		IllegalStateException ex = assertThrows(IllegalStateException.class,
 				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, 1, lastPayload, ELECTORAL_AUTHORITY_PASSWORDS));
 
-		final String expectedMesage = "Failed to sign payload [MixnetFinalPayload, ch.post.it.evoting.cryptoprimitives.hashing.HashableList";
+		final String expectedMesage = "Failed to sign payload [TallyComponentShufflePayload, ch.post.it.evoting.cryptoprimitives.hashing.HashableList";
 		assertTrue(ex.getMessage().startsWith(expectedMesage));
 	}
 

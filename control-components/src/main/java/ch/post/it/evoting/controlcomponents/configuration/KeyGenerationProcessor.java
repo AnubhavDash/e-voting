@@ -36,8 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
-import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 
 @Service
 public class KeyGenerationProcessor {
@@ -121,7 +121,7 @@ public class KeyGenerationProcessor {
 		// Create and sign payload.
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentPublicKeysPayload,
-					ChannelSecurityContextData.onlineCCKeys(nodeId, electionEventId));
+					ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId));
 			controlComponentPublicKeysPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
 			LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}]", electionEventId);

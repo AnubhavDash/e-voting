@@ -26,8 +26,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
@@ -37,8 +37,8 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.tally.MixnetInitialPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.tally.MixnetShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 
 class MixOfflineFacadeTest {
 
@@ -49,12 +49,12 @@ class MixOfflineFacadeTest {
 	private static String ballotBoxId;
 	private static String ballotId;
 	private static ElectionEventContextPayload electionEventContextPayload;
-	private static MixnetInitialPayload responseMixnetInitialPayload;
-	private static List<MixnetShufflePayload> responseMixnetShufflePayloads;
+	private static ControlComponentBallotBoxPayload controlComponentBallotBoxPayload;
+	private static List<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
 
 	private BallotBoxService ballotBoxService;
-	private MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository;
-	private MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository;
+	private ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
+	private ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
 	private VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private SignatureKeystoreService<Alias> signatureKeystoreSdmTallyService;
@@ -71,18 +71,18 @@ class MixOfflineFacadeTest {
 	void setUp() throws IOException {
 		ballotBoxService = mock(BallotBoxService.class);
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		mixnetInitialPayloadFileRepository = mock(MixnetInitialPayloadFileRepository.class);
-		mixnetShufflePayloadFileRepository = mock(MixnetShufflePayloadFileRepository.class);
+		controlComponentBallotBoxPayloadFileRepository = mock(ControlComponentBallotBoxPayloadFileRepository.class);
+		controlComponentShufflePayloadFileRepository = mock(ControlComponentShufflePayloadFileRepository.class);
 		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
 		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
 
 		final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
-		final FactorizedVotesService factorizedVotesService = mock(FactorizedVotesService.class);
+		final TallyComponentVotesService tallyComponentVotesService = mock(TallyComponentVotesService.class);
 		final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
-		final VerifyMixDecOfflineService verifyMixDecOfflineService = new VerifyMixDecOfflineService(mixnetInitialPayloadFileRepository,
-				mixnetShufflePayloadFileRepository, verifyMixDecOfflineAlgorithm);
+		final VerifyMixDecOfflineService verifyMixDecOfflineService = new VerifyMixDecOfflineService(controlComponentBallotBoxPayloadFileRepository,
+				controlComponentShufflePayloadFileRepository, verifyMixDecOfflineAlgorithm);
 
-		mixFacade = new MixOfflineFacade(ballotBoxService, processPlaintextsService, electionEventContextPayloadService, factorizedVotesService,
+		mixFacade = new MixOfflineFacade(ballotBoxService, processPlaintextsService, electionEventContextPayloadService, tallyComponentVotesService,
 				mixDecOfflineService, signatureKeystoreSdmTallyService, verifyMixDecOfflineService);
 
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
@@ -91,12 +91,12 @@ class MixOfflineFacadeTest {
 		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 
 		final Resource initialPayloadsResource = new ClassPathResource(
-				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/mixnetInitialPayload.json");
-		responseMixnetInitialPayload = mapper.readValue(initialPayloadsResource.getFile(), MixnetInitialPayload.class);
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentBallotBoxPayload.json");
+		controlComponentBallotBoxPayload = mapper.readValue(initialPayloadsResource.getFile(), ControlComponentBallotBoxPayload.class);
 
 		final Resource shufflePayloadsResource = new ClassPathResource(
-				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/mixnetShufflePayloads.json");
-		responseMixnetShufflePayloads = mapper.readValue(shufflePayloadsResource.getFile(), new TypeReference<>() {
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentShufflePayloads.json");
+		responseControlComponentShufflePayloads = mapper.readValue(shufflePayloadsResource.getFile(), new TypeReference<>() {
 		});
 	}
 
@@ -118,9 +118,10 @@ class MixOfflineFacadeTest {
 		when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(true);
 		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
 		when(signatureKeystoreSdmTallyService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-		when(mixnetInitialPayloadFileRepository.getPayload(anyString(), anyString(), anyString())).thenReturn(responseMixnetInitialPayload);
-		when(mixnetShufflePayloadFileRepository.getPayload(anyString(), anyString(), anyString(), anyInt())).thenReturn(
-				responseMixnetShufflePayloads.get(0));
+		when(controlComponentBallotBoxPayloadFileRepository.getPayload(anyString(), anyString(), anyString())).thenReturn(
+				controlComponentBallotBoxPayload);
+		when(controlComponentShufflePayloadFileRepository.getPayload(anyString(), anyString(), anyString(), anyInt())).thenReturn(
+				responseControlComponentShufflePayloads.get(0));
 		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(false);
 
 		assertThrows(IllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS));

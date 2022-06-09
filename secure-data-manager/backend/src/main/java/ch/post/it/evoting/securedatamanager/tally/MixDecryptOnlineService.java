@@ -17,9 +17,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -41,21 +41,21 @@ public class MixDecryptOnlineService {
 
 	private final BallotBoxService ballotBoxService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-	private final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository;
-	private final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository;
+	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
+	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository,
-			final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository,
+			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
+			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.ballotBoxService = ballotBoxService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
-		this.mixnetInitialPayloadFileRepository = mixnetInitialPayloadFileRepository;
-		this.mixnetShufflePayloadFileRepository = mixnetShufflePayloadFileRepository;
+		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
+		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
@@ -139,27 +139,27 @@ public class MixDecryptOnlineService {
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 		checkState(response.isSuccessful() && response.body() != null, "Download unsuccessful. [ballotBoxId: {}]", ballotBoxId);
 
-		final MixnetInitialPayload initialPayload = response.body().initialPayload();
-		final List<MixnetShufflePayload> shufflePayloads = response.body().shufflePayloads();
+		final ControlComponentBallotBoxPayload ballotBoxPayload = response.body().ballotBoxPayload();
+		final List<ControlComponentShufflePayload> shufflePayloads = response.body().shufflePayloads();
 
-		// Verify initialPayload & shufflePayloads signatures
+		// Verify ballotBoxPayload & shufflePayloads signatures
 
-		verifySignature(Alias.CONTROL_COMPONENT_1, initialPayload, ChannelSecurityContextData.ballotbox(electionEventId, ballotBoxId),
+		verifySignature(Alias.CONTROL_COMPONENT_1, ballotBoxPayload, ChannelSecurityContextData.controlComponentBallotbox(electionEventId, ballotBoxId),
 				String.format("[electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId, ballotId, ballotBoxId));
 
 		shufflePayloads.forEach(payload ->
 				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
-						ChannelSecurityContextData.shuffle(payload.getNodeId(), electionEventId, ballotBoxId),
+						ChannelSecurityContextData.controlComponentShuffle(payload.getNodeId(), electionEventId, ballotBoxId),
 						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
 								ballotId, ballotBoxId)));
 
-		// Save initialPayload & shufflePayloads
-		mixnetInitialPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, initialPayload);
-		LOGGER.info("Mixnet initial payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
+		// Save ballotBoxPayload & shufflePayloads
+		controlComponentBallotBoxPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, ballotBoxPayload);
+		LOGGER.info("Control component ballot box payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
 				ballotBoxId);
 
-		shufflePayloads.forEach(payload -> mixnetShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload));
-		LOGGER.info("Mixnet shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
+		shufflePayloads.forEach(payload -> controlComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload));
+		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
 				ballotBoxId);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);

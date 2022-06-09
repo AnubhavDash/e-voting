@@ -147,7 +147,7 @@ class PreconfigurationRepositoryTest extends WithKeyStoreTest {
 		primes.forEach(v -> primesMapping.put(UUID.randomUUID().toString(), v));
 
 		final PrimesMappingPayload payload = new PrimesMappingPayload(primesMapping);
-		final Hashable additionalContextData = ChannelSecurityContextData.mappingTable(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPTable(electionEventId);
 
 		final byte[] signature = sdmSignatureKeystoreServiceSdmConfig.generateSignature(payload, additionalContextData);
 

@@ -75,7 +75,7 @@ public interface VoteVerificationAdminClient {
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
 			@Body
-			final RequestBody returnCodesMappingTablePayload,
+			final RequestBody setupComponentCMTablePayload,
 			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
 			final String originator,
 			@Header(RestClientInterceptor.HEADER_SIGNATURE)
