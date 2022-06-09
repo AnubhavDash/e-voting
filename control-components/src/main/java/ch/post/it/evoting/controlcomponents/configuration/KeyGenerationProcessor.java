@@ -115,10 +115,10 @@ public class KeyGenerationProcessor {
 
 		// Generate ccrj and ccmj keys.
 		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionParameters);
-		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
-				electionEventId, controlComponentPublicKeys);
 
 		// Create and sign payload.
+		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
+				electionEventId, controlComponentPublicKeys);
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentPublicKeysPayload,
 					ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId));

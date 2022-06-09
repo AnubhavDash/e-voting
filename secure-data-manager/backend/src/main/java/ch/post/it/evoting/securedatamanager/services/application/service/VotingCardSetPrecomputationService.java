@@ -48,7 +48,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -125,10 +124,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 *
 	 * @throws InvalidStatusTransitionException If the original status does not allow pre-computing
 	 * @throws PayloadStorageException          If an error occurs while storing the payload.
-	 * @throws PayloadSignatureException        If an error occurs while signing the payload.
 	 */
 	public void precompute(final String votingCardSetId, final String electionEventId, final String adminBoardId)
-			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException, PayloadSignatureException {
+			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException {
 
 		validateUUID(votingCardSetId);
 		validateUUID(electionEventId);
@@ -152,7 +150,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	private void performPrecompute(final VerificationCardSet precomputeContext)
-			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException, PayloadSignatureException {
+			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException {
 
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
@@ -214,7 +212,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private GenVerDatOutput generateRequestPayload(final VerificationCardSet precomputeContext,
 			final GroupVector<GqElement, GqGroup> encodedVotingOptions,
 			final List<String> actualVotingOptions, final int chunkId, final int chunkSize)
-			throws PayloadSignatureException, PayloadStorageException {
+			throws PayloadStorageException {
 
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 
@@ -242,9 +240,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	private SetupComponentVerificationDataPayload createRequestPayload(final VerificationCardSet precomputeContext, final int chunkId,
-			final GenVerDatOutput genVerDatOutput) throws PayloadSignatureException {
-
-		final String verificationCardSetId = precomputeContext.verificationCardSetId();
+			final GenVerDatOutput genVerDatOutput) {
 
 		// Create payload.
 		final List<SetupComponentVerificationData> returnCodeGenerationInputList = new ArrayList<>();
@@ -259,6 +255,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 					new SetupComponentVerificationData(verificationCardId, encryptedHashedConfirmationKey, encryptedHashedPartialChoiceReturnCodes,
 							verificationCardPublicKey));
 		}
+		final String electionEventId = precomputeContext.electionEventId();
+		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(precomputeContext));
 		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(tenantId, precomputeContext.electionEventId(),
 				verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, genVerDatOutput.getGroup(),
@@ -269,7 +267,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		try {
 			signPayload(precomputeContext, payload);
 		} catch (final SignatureException e) {
-			throw new PayloadSignatureException(e);
+			throw new IllegalStateException(
+					String.format("Could not sign setup component verification data payload. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId));
 		}
 
 		LOGGER.debug("Payload successfully created and signed for verificationCardSet {} and chunkId {}.",

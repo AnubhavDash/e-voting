@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.domain.election.payload.verify;
+package ch.post.it.evoting.domain.election.validation;
 
 import java.util.HashSet;
 import java.util.Set;
