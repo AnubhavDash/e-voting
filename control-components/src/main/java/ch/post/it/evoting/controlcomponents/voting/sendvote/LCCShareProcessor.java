@@ -31,6 +31,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -39,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
@@ -175,7 +175,7 @@ public class LCCShareProcessor {
 			signatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(otherNodeId), payload,
 					ChannelSecurityContextData.controlComponentPartialDecrypt(otherNodeId, contextIds.electionEventId(),
 							contextIds.verificationCardSetId(), contextIds.verificationCardId()),
-					payload.getSignature().getSignatureContents());
+					payload.getSignature().signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the control component partial decrypt payload. [contextIds: %s]", contextIds));

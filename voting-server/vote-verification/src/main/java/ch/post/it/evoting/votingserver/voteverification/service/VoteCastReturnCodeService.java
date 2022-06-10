@@ -227,8 +227,8 @@ public class VoteCastReturnCodeService {
 								contextIds.electionEventId(),
 								contextIds.verificationCardSetId(),
 								contextIds.verificationCardId()),
-						payload.getSignature().getSignatureContents());
-			} catch (SignatureException e) {
+						payload.getSignature().signatureContents());
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of the Control Component lVCC Share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));

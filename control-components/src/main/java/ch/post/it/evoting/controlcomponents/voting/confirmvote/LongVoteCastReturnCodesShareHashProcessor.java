@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
@@ -40,12 +41,11 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 
 @Service
 public class LongVoteCastReturnCodesShareHashProcessor {
@@ -134,20 +134,19 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 		final Hashable additionalContextData = ChannelSecurityContextData.votingServerConfirm(contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());
+		final boolean isSignatureValid;
 		try {
-			final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, votingServerConfirmPayload,
-					additionalContextData, signature.getSignatureContents());
-
-			if (!isSignatureValid) {
-				throw new InvalidPayloadSignatureException(VotingServerConfirmPayload.class,
-						String.format("The signature of Long Vote Cast Return Codes Share hash response payload is invalid. [contextIds: %s]",
-								contextIds));
-			}
-
-		} catch (SignatureException e) {
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, votingServerConfirmPayload,
+					additionalContextData, signature.signatureContents());
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Unable to verify signature [contextIds: %s]", contextIds), e);
 		}
 
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(VotingServerConfirmPayload.class,
+					String.format("The signature of Long Vote Cast Return Codes Share hash response payload is invalid. [contextIds: %s]",
+							contextIds));
+		}
 	}
 
 	private void verifyPayloadConsistency(final VotingServerConfirmPayload votingServerConfirmPayload) {
@@ -208,7 +207,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final byte[] signature;
 		try {
 			signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
-		} catch (SignatureException e) {
+		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Couldn't sign payload [contextIds: %s, nodeId: %s]", contextIds, nodeId), e);
 		}
 		LOGGER.info("Generated signature for Long Return Codes Share payload. [contextIds: {}]", contextIds);

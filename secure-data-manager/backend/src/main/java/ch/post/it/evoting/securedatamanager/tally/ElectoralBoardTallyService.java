@@ -11,6 +11,7 @@ import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.PAR
 import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.SALT_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
@@ -27,6 +28,7 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -71,11 +73,17 @@ public class ElectoralBoardTallyService {
 		checkNotNull(electoralBoardMemberPassword);
 
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = electoralBoardHashesPayloadService.load(electionEventId);
+
+		final CryptoPrimitivesPayloadSignature signature = electoralBoardHashesPayload.getSignature();
+
+		checkState(signature != null, "The signature of the electoral board hashes payload is null. [electionEventId: %s]",
+				electionEventId);
+
 		final boolean signatureValid;
 		try {
 			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electoralBoardHashesPayload,
 					ChannelSecurityContextData.electoralBoardHashes(electionEventId),
-					electoralBoardHashesPayload.getSignature().getSignatureContents());
+					signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the electoral board hashes payload. [electionEventId: %s]", electionEventId));

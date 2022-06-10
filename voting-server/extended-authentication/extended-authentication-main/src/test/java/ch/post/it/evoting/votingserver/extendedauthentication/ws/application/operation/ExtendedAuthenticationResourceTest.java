@@ -19,10 +19,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdate;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdateRequest;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.AuthTokenValidationException;

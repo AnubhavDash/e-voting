@@ -21,6 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotB
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -144,7 +145,8 @@ public class MixDecryptOnlineService {
 
 		// Verify ballotBoxPayload & shufflePayloads signatures
 
-		verifySignature(Alias.CONTROL_COMPONENT_1, ballotBoxPayload, ChannelSecurityContextData.controlComponentBallotbox(electionEventId, ballotBoxId),
+		verifySignature(Alias.CONTROL_COMPONENT_1, ballotBoxPayload,
+				ChannelSecurityContextData.controlComponentBallotbox(electionEventId, ballotBoxId),
 				String.format("[electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId, ballotId, ballotBoxId));
 
 		shufflePayloads.forEach(payload ->
@@ -155,11 +157,13 @@ public class MixDecryptOnlineService {
 
 		// Save ballotBoxPayload & shufflePayloads
 		controlComponentBallotBoxPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, ballotBoxPayload);
-		LOGGER.info("Control component ballot box payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
+		LOGGER.info("Control component ballot box payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
+				ballotId,
 				ballotBoxId);
 
 		shufflePayloads.forEach(payload -> controlComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload));
-		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId, ballotId,
+		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
+				ballotId,
 				ballotBoxId);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
@@ -168,14 +172,19 @@ public class MixDecryptOnlineService {
 	}
 
 	private void verifySignature(final Alias alias, final MixnetPayload payload, final Hashable additionalContext, final String contextMessage) {
-		final boolean isValid;
+
+		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
+
+		checkState(signature != null, "The signature of the mixnet payload is null. %s", contextMessage);
+
+		final boolean isSignatureValid;
 		try {
-			isValid = signatureKeystoreService.verifySignature(alias, payload, additionalContext, payload.getSignature().getSignatureContents());
+			isSignatureValid = signatureKeystoreService.verifySignature(alias, payload, additionalContext, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
 		}
-		if (!isValid) {
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(payload.getClass(), contextMessage);
 		}
 	}

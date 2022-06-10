@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -40,7 +40,7 @@ class MixDecOfflineAlgorithmTest {
 	private String ballotBoxId;
 	private int numberOfAllowedWriteInsPlusOne;
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private ImmutableList<char[]> electoralBoardMembersPasswords;
+	private List<char[]> electoralBoardMembersPasswords;
 
 	@BeforeAll
 	static void setupAll() {
@@ -53,11 +53,10 @@ class MixDecOfflineAlgorithmTest {
 		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		final int n = RANDOM.nextInt(4) + 2;
-		final int delta = numberOfAllowedWriteInsPlusOne + RANDOM.nextInt(3);
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
 		electoralBoardMembersPasswords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
-				.collect(ImmutableList.toImmutableList());
+				.toList();
 	}
 
 	@Test
@@ -142,8 +141,8 @@ class MixDecOfflineAlgorithmTest {
 				numberOfAllowedWriteInsPlusOne,
 				partiallyDecryptedVotes,
 				electoralBoardMembersPasswords);
-		assertEquals(numberOfAllowedWriteInsPlusOne, mixDecOfflineOutput.getVerifiableShuffle().getShuffledCiphertexts().getElementSize());
-		assertEquals(partiallyDecryptedVotes.size(), mixDecOfflineOutput.getVerifiableShuffle().getShuffledCiphertexts().size());
+		assertEquals(numberOfAllowedWriteInsPlusOne, mixDecOfflineOutput.getVerifiableShuffle().shuffledCiphertexts().getElementSize());
+		assertEquals(partiallyDecryptedVotes.size(), mixDecOfflineOutput.getVerifiableShuffle().shuffledCiphertexts().size());
 		assertEquals(numberOfAllowedWriteInsPlusOne, mixDecOfflineOutput.getVerifiablePlaintextDecryption().getDecryptedVotes().getElementSize());
 		assertEquals(partiallyDecryptedVotes.size(), mixDecOfflineOutput.getVerifiablePlaintextDecryption().getDecryptedVotes().size());
 	}

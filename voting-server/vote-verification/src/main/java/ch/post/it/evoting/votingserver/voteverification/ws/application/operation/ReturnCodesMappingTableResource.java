@@ -131,7 +131,7 @@ public class ReturnCodesMappingTableResource {
 					Alias.SDM_CONFIG,
 					setupComponentCMTablePayload,
 					ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId),
-					setupComponentCMTablePayload.getSignature().getSignatureContents());
+					setupComponentCMTablePayload.getSignature().signatureContents());
 
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

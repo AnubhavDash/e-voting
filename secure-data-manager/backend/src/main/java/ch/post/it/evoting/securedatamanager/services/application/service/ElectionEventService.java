@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -24,6 +25,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -167,23 +169,28 @@ public class ElectionEventService {
 		LOGGER.info("Successfully saved control component public keys payloads. [electionEventId: {}]", electionEventId);
 	}
 
-	private void validateSignature(ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, String electionEventId) {
+	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {
 
-		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
+		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
+		final CryptoPrimitivesPayloadSignature signature = controlComponentPublicKeysPayload.getSignature();
+
+		checkState(signature != null, "The signature of the control component public keys payload is null. [electionEventId: %s, nodeId: %s]",
+				electionEventId, nodeId);
+
+		final boolean isSignatureValid;
 		try {
-
-			boolean signaturesValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
 					controlComponentPublicKeysPayload, ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId),
-					controlComponentPublicKeysPayload.getSignature().getSignatureContents());
-
-			if (!signaturesValid) {
-				throw new IllegalStateException(
-						String.format("The signature of the control component public keys payload is invalid. [electionEventId: %s, nodeId: %s]",
-								electionEventId, nodeId));
-			}
-		} catch (SignatureException e) {
+					signature.signatureContents());
+		} catch (final SignatureException e) {
 			throw new IllegalStateException("Cannot verify the signature.", e);
+		}
+
+		if (!isSignatureValid) {
+			throw new IllegalStateException(
+					String.format("The signature of the control component public keys payload is invalid. [electionEventId: %s, nodeId: %s]",
+							electionEventId, nodeId));
 		}
 	}
 

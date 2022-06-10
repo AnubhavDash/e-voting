@@ -36,12 +36,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -271,7 +268,7 @@ public class SerializationUtils {
 	static ObjectNode createVerifiableShuffleNode(final VerifiableShuffle verifiableShuffle) {
 		final ObjectNode rootNode = mapper.createObjectNode();
 
-		final ArrayNode shuffledCiphertextsNode = SerializationUtils.createCiphertextsNode(verifiableShuffle.getShuffledCiphertexts());
+		final ArrayNode shuffledCiphertextsNode = SerializationUtils.createCiphertextsNode(verifiableShuffle.shuffledCiphertexts());
 		rootNode.set("shuffledCiphertexts", shuffledCiphertextsNode);
 
 		final JsonNode shuffleArgumentNode = createShuffleArgumentNode();

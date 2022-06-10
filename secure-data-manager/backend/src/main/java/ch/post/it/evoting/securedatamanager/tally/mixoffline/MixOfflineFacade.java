@@ -100,7 +100,7 @@ public class MixOfflineFacade {
 		try {
 			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
 					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId),
-					electionEventContextPayload.getSignature().getSignatureContents());
+					electionEventContextPayload.getSignature().signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));

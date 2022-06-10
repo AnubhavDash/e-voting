@@ -94,7 +94,7 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 				final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
 						ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId),
-						payload.getSignature().getSignatureContents());
+						payload.getSignature().signatureContents());
 
 				if (isSignatureValid) {
 					// The signature is valid, send chunk for processing.

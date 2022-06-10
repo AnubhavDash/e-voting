@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
@@ -36,13 +37,12 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
-import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 
 /**
  * Consumes the messages asking for the partial decryption of the encrypted Partial Choice Return Codes.
@@ -136,7 +136,7 @@ public class PartialDecryptProcessor {
 		try {
 			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, votingServerEncryptedVotePayload,
 					ChannelSecurityContextData.votingServerVote(electionEventId, verificationCardSetId, verificationCardId),
-					votingServerEncryptedVotePayload.getSignature().getSignatureContents());
+					votingServerEncryptedVotePayload.getSignature().signatureContents());
 			if (!signatureValid) {
 				throw new InvalidPayloadSignatureException(VotingServerEncryptedVotePayload.class, String.format("[contextIds: %s]", contextIds));
 			}

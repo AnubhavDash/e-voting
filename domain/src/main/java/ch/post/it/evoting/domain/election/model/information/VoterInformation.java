@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.domain.election.model.Information;
+package ch.post.it.evoting.domain.election.model.information;
 
 /**
  * Class representing a voter information.

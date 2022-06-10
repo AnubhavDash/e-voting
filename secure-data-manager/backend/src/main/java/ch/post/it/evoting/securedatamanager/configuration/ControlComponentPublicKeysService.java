@@ -23,8 +23,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
+import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
@@ -117,12 +117,12 @@ public class ControlComponentPublicKeysService {
 
 	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {
 
-		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
+		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
 		try {
 			final boolean signaturesValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
 					controlComponentPublicKeysPayload, ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId),
-					controlComponentPublicKeysPayload.getSignature().getSignatureContents());
+					controlComponentPublicKeysPayload.getSignature().signatureContents());
 
 			if (!signaturesValid) {
 				throw new InvalidPayloadSignatureException(ControlComponentPublicKeysPayload.class,

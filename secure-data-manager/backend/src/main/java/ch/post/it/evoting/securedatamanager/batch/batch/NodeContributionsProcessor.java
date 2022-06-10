@@ -79,14 +79,14 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(responsePayload.getNodeId(),
 					responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId());
 
-			final byte[] signature = responsePayload.getSignature().getSignatureContents();
+			final byte[] signature = responsePayload.getSignature().signatureContents();
 
 			final boolean isSignatureValid;
 			try {
 				isSignatureValid = signatureKeystoreService.verifySignature(
 						Alias.getControlComponentByNodeId(responsePayload.getNodeId()), responsePayload, additionalContextData,
 						signature);
-			} catch (SignatureException e) {
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Unable to verify signature [nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
 								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()), e);
@@ -109,7 +109,7 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 		for (int i = 0; i < chunkSize; i++) {
 			// The verification card id is the same for all nodes.
 			final String verificationCardId = nodeContributionResponse.get(0).getPayload().getControlComponentCodeShares().get(i)
-					.getVerificationCardId();
+					.verificationCardId();
 
 			response.add(new VerificationCardIdValues(verificationCardId));
 		}

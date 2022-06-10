@@ -32,7 +32,6 @@ import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
-import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -70,8 +69,7 @@ public class ElectoralBoardPersistenceService {
 	}
 
 	/**
-	 * Persists the given inputs in the {@value ElectoralBoardHashesPayloadFileRepository#PAYLOAD_FILE_NAME} and
-	 * {@value ElectionEventContextPayloadFileRepository#PAYLOAD_FILE_NAME} files.
+	 * Persists the given inputs in the electoral board and election event context json files.
 	 *
 	 * @param electionEventId                      the election event id. Must be non-null and a valid UUID.
 	 * @param controlComponentPublicKeys           the control component public keys. Must be non-null.

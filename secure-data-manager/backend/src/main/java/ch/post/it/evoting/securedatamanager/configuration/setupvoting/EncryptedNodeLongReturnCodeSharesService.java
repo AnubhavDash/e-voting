@@ -102,9 +102,9 @@ public class EncryptedNodeLongReturnCodeSharesService {
 							.filter(controlComponentCodeSharesPayload -> controlComponentCodeSharesPayload.getNodeId() == nodeId)
 							.map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
 							.flatMap(Collection::stream)
-							.map(returnCodeGenerationOutput -> new ReturnCodeGenerationOutput(returnCodeGenerationOutput.getVerificationCardId(),
-									returnCodeGenerationOutput.getExponentiatedEncryptedPartialChoiceReturnCodes(),
-									returnCodeGenerationOutput.getExponentiatedEncryptedConfirmationKey())).toList();
+							.map(returnCodeGenerationOutput -> new ReturnCodeGenerationOutput(returnCodeGenerationOutput.verificationCardId(),
+									returnCodeGenerationOutput.exponentiatedEncryptedPartialChoiceReturnCodes(),
+									returnCodeGenerationOutput.exponentiatedEncryptedConfirmationKey())).toList();
 
 					final List<String> verificationCardIds = new ArrayList<>();
 					final List<ElGamalMultiRecipientCiphertext> partialChoiceReturnCodes = new ArrayList<>();
@@ -158,7 +158,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 		try {
 			return signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload,
 					ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId),
-					payload.getSignature().getSignatureContents());
+					payload.getSignature().signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
 					"Cannot verify the signature of the control component code shares payload. [nodeId: %s, electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",

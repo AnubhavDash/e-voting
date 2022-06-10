@@ -8,6 +8,7 @@ import static ch.post.it.evoting.controlcomponents.tally.mixonline.MixDecryptSer
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -38,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
@@ -161,13 +162,18 @@ class MixDecryptProcessor {
 		final String contextMessage = String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payloadNodeId, electionEventId,
 				ballotBoxId);
 
+		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
+
+		checkState(signature != null, "The signature of the control component shuffle payload is null. [electionEventId: %s, ballotBoxId: %s]",
+				electionEventId, ballotBoxId);
+
 		final boolean signatureValid;
 		try {
 			signatureValid = signatureKeystoreService.verifySignature(
 					Alias.getControlComponentByNodeId(payloadNodeId),
 					payload,
 					ChannelSecurityContextData.controlComponentShuffle(payloadNodeId, electionEventId, ballotBoxId),
-					payload.getSignature().getSignatureContents());
+					signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));

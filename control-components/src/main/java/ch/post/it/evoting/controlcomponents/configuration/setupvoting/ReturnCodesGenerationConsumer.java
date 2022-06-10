@@ -187,20 +187,20 @@ public class ReturnCodesGenerationConsumer {
 	private List<String> getVerificationCardIDs(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::getVerificationCardId).toList();
+		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardId).toList();
 	}
 
 	private List<ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::getVerificationCardPublicKey).toList();
+		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardPublicKey).toList();
 	}
 
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedHashedPartialChoiceReturnCodes(
 			final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::getEncryptedHashedSquaredPartialChoiceReturnCodes)
+		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::encryptedHashedSquaredPartialChoiceReturnCodes)
 				.collect(GroupVector.toGroupVector());
 	}
 
@@ -208,7 +208,7 @@ public class ReturnCodesGenerationConsumer {
 			final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::getEncryptedHashedSquaredConfirmationKey)
+		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::encryptedHashedSquaredConfirmationKey)
 				.collect(GroupVector.toGroupVector());
 	}
 
@@ -228,7 +228,7 @@ public class ReturnCodesGenerationConsumer {
 		try {
 			isPayloadSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
 					ChannelSecurityContextData.setupComponentVerificationData(payload.getElectionEventId(), payload.getVerificationCardSetId()),
-					payload.getSignature().getSignatureContents());
+					payload.getSignature().signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Unable to verify signature %s", payloadId), e);
 		}

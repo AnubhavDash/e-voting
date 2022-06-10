@@ -32,6 +32,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
@@ -44,13 +45,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 
 @Service
 public class LongVoteCastReturnCodesShareVerifyProcessor {
@@ -144,19 +144,20 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 			final Hashable additionalContextData = ChannelSecurityContextData.controlComponenthlVCC(payloadNodeId, contextIds.electionEventId(),
 					contextIds.verificationCardSetId(), contextIds.verificationCardId());
+			final boolean isSignatureValid;
 			try {
-				final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId),
-						controlComponenthlVCCPayload, additionalContextData, signature.getSignatureContents());
-
-				if (!isSignatureValid) {
-					throw new InvalidPayloadSignatureException(SetupComponentLVCCAllowListPayload.class, String.format(
-							"The signature of Control Component hlVCC Payload is invalid. [contextIds: %s, payload nodeId: %s]",
-							contextIds, payloadNodeId));
-				}
-			} catch (SignatureException e) {
+				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId),
+						controlComponenthlVCCPayload, additionalContextData, signature.signatureContents());
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(String.format(
 						"Cannot verify the signature of Control Component hlVCC Payload. [contextIds: %s, payload nodeId: %s]",
 						contextIds, payloadNodeId), e);
+			}
+
+			if (!isSignatureValid) {
+				throw new InvalidPayloadSignatureException(SetupComponentLVCCAllowListPayload.class, String.format(
+						"The signature of Control Component hlVCC Payload is invalid. [contextIds: %s, payload nodeId: %s]",
+						contextIds, payloadNodeId));
 			}
 		}
 	}
@@ -283,7 +284,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			LOGGER.debug("Successfully serialized Control Component lVCC Share payload. [contextIds: {}]", contextIds);
 
 			return serializedPayload;
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
 					String.format("Could not serialize Control Component lVCC Share payload. [contextIds: %s]", contextIds), e);
 		}

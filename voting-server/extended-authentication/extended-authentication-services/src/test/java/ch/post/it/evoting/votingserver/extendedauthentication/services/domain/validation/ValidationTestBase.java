@@ -23,8 +23,8 @@ import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerato
 import ch.post.it.evoting.cryptolib.certificates.factory.builders.CertificateDataBuilder;
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.filter.SignedRequestKeyManager;
 import ch.post.it.evoting.votingserver.commons.util.DateUtils;
 

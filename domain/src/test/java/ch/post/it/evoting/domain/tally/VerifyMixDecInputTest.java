@@ -81,7 +81,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				ccmElectionPublicKeys, electoralBoardPublicKey);
 
 		final List<GqGroup> gqGroups = Arrays.asList(initialCiphertexts.getGroup(),
-				verifyMixDecInput.precedingVerifiableShuffledVotes().get(0).getShuffleArgument().getGroup(),
+				verifyMixDecInput.precedingVerifiableShuffledVotes().get(0).shuffleArgument().getGroup(),
 				verifyMixDecInput.precedingVerifiableDecryptedVotes().get(0).getGroup(),
 				verifyMixDecInput.electionPublicKey().getGroup(),
 				verifyMixDecInput.ccmElectionPublicKeys().getGroup(),

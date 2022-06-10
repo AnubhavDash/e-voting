@@ -286,7 +286,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
 			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
-					eq(controlComponentBallotBoxPayload.getSignature().getSignatureContents()));
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
 		}
 
 		@Test
@@ -319,7 +319,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
 			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
-					eq(controlComponentBallotBoxPayload.getSignature().getSignatureContents()));
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
 		}
 
 		@Test
@@ -352,7 +352,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
 			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
-					eq(controlComponentBallotBoxPayload.getSignature().getSignatureContents()));
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
 		}
 
 		@Test
@@ -386,7 +386,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
 			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
-					eq(controlComponentBallotBoxPayload.getSignature().getSignatureContents()));
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
 			verify(controlComponentBallotBoxPayloadFileRepository, times(1)).savePayload(any(), any(), any(), any());
 			verify(controlComponentShufflePayloadFileRepository, times(N_NODE_IDS)).savePayload(any(), any(), any(), any());
 			verify(ballotBoxService, times(1)).updateBallotBoxStatus(any(), any());

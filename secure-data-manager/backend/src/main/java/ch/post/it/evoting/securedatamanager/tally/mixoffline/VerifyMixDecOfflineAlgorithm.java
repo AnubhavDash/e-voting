@@ -16,7 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -68,10 +67,10 @@ public class VerifyMixDecOfflineAlgorithm {
 		// Input
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_1 = input.initialCiphertexts();
 		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> c_mix = input.precedingVerifiableShuffledVotes().stream()
-				.map(VerifiableShuffle::getShuffledCiphertexts)
+				.map(VerifiableShuffle::shuffledCiphertexts)
 				.collect(GroupVector.toGroupVector());
 		final GroupVector<ShuffleArgument, GqGroup> pi_mix = input.precedingVerifiableShuffledVotes().stream()
-				.map(VerifiableShuffle::getShuffleArgument)
+				.map(VerifiableShuffle::shuffleArgument)
 				.collect(GroupVector.toGroupVector());
 		final List<VerifiableDecryptions> cAndPi_dec = input.precedingVerifiableDecryptedVotes();
 		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
@@ -97,7 +96,7 @@ public class VerifyMixDecOfflineAlgorithm {
 				.collect(GroupVector.toGroupVector());
 		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);
 		shuffleVerif.add(shuffleVerif_1);
-		final ImmutableList<String> i_aux_1 = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(1));
+		final List<String> i_aux_1 = List.of(ee, bb, MIX_DEC_ONLINE, integerToString(1));
 		final VerificationResult decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix.get(0), EL_pk_1To4.get(0), cAndPi_dec.get(0), i_aux_1);
 		decryptVerif.add(decryptVerif_1);
 		// The specification uses 1 indexing, but we are bound to 0 indexing
@@ -110,7 +109,7 @@ public class VerifyMixDecOfflineAlgorithm {
 			final ShuffleArgument pi_mix_j = pi_mix.get(j);
 			final VerificationResult shuffleVerif_j = mixnet.verifyShuffle(c_dec_j_minus_1, c_mix_j, pi_mix_j, EL_pk_bar);
 			shuffleVerif.add(shuffleVerif_j);
-			final ImmutableList<String> i_aux_j = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(j + 1)); // 0-indexing
+			final List<String> i_aux_j = List.of(ee, bb, MIX_DEC_ONLINE, integerToString(j + 1)); // 0-indexing
 			final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_1To4.get(j);
 			final VerifiableDecryptions cAndPi_dec_j = cAndPi_dec.get(j);
 			final VerificationResult decryptVerif_j = zeroKnowledgeProof.verifyDecryptions(c_mix_j, EL_pk_j, cAndPi_dec_j, i_aux_j);
