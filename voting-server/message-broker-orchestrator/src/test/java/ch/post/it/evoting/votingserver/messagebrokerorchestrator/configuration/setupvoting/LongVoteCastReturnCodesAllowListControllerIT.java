@@ -24,10 +24,10 @@ import org.springframework.http.MediaType;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTestSupport;
 

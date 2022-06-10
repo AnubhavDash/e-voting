@@ -30,8 +30,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTestSupport;
 

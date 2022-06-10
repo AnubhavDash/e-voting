@@ -29,10 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
-import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 
 /**
  * Decrypts the partially decrypted encrypted Choice Return Codes and creates the CCR_j long Choice Return Code shares.
