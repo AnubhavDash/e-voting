@@ -22,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -127,11 +128,10 @@ public class EncryptedNodeLongReturnCodeSharesService {
 		try {
 			final String votingCardSetId = votingCardSetRepository.getVotingCardSetId(verificationCardSetId);
 			final int numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
-			encryptedSingleNodeLongReturnCodesGenerationValues.stream().parallel()
-					.forEach(e -> checkState(e.getVerificationCardIds().size() == numberOfVotingCards,
-							"The number of verification card ids does not match the expected number of voting cards for this verification card set ID. "
-									+ "[electionEventId: %s, verificationCardSetId: %s, actualVerificationCardSetIdsCount: %s, expectedVerificationCardSetIdsCount: %s",
-							electionEventId, verificationCardSetId, e.getVerificationCardIds().size(), numberOfVotingCards));
+			encryptedSingleNodeLongReturnCodesGenerationValues.forEach(e -> checkState(e.getVerificationCardIds().size() == numberOfVotingCards,
+					"The number of verification card ids does not match the expected number of voting cards for this verification card set ID. "
+							+ "[electionEventId: %s, verificationCardSetId: %s, actualVerificationCardSetIdsCount: %s, expectedVerificationCardSetIdsCount: %s]",
+					electionEventId, verificationCardSetId, e.getVerificationCardIds().size(), numberOfVotingCards));
 		} catch (final ResourceNotFoundException e) {
 			throw new IllegalStateException(String.format(
 					"Cannot get the voting card set id. [electionEventId: %s, verificationCardSetId: %s]",
@@ -155,10 +155,16 @@ public class EncryptedNodeLongReturnCodeSharesService {
 		final String verificationCardSetId = payload.getVerificationCardSetId();
 		final int chunkId = payload.getChunkId();
 
+		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
+
+		checkState(signature != null,
+				"The signature of the control component code shares payload is null. [nodeId: %s, electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+				nodeId, electionEventId, verificationCardSetId, chunkId);
+
 		try {
 			return signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload,
 					ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId),
-					payload.getSignature().signatureContents());
+					signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
 					"Cannot verify the signature of the control component code shares payload. [nodeId: %s, electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
