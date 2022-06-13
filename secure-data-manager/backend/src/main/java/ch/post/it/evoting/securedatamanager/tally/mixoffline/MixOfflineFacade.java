@@ -126,7 +126,7 @@ public class MixOfflineFacade {
 				electionEventId, ballotId, ballotBoxId);
 
 		final List<PrimeFactors> voterSelections = processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne, payload);
+				numberOfAllowedWriteInsPlusOne, payload, electionEventContext);
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		final List<List<BigInteger>> votes = voterSelections.stream()
