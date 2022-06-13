@@ -25,7 +25,7 @@
 		<!-- libs config -->
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
-			<artifactId>bcprov-jdk15on</artifactId>
+			<artifactId>bcprov-jdk18on</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<!-- other dependencies -->
