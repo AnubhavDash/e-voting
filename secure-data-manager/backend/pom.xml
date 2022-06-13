@@ -26,7 +26,6 @@
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
 		<zip4j.version>2.10.0</zip4j.version>
-		<commons-beanutils-core.version>1.8.3</commons-beanutils-core.version>
 	</properties>
 
 	<dependencyManagement>
@@ -52,8 +51,8 @@
 				<version>${orientdb.version}</version>
 				<exclusions>
 					<!-- since orientdb-graphdb still use a vulnerable commons-beanutils-core version
-							 we update that version manually. As soon orientdb-graphdb is updated we should
-							  be able to remove this exclusion and its related manually dependency definition above -->
+							 but we don't use any functionality needing it, therefore we removed it manually. As soon orientdb-graphdb
+							 is updated we should be able to remove this exclusion -->
 					<exclusion>
 						<groupId>commons-beanutils</groupId>
 						<artifactId>commons-beanutils-core</artifactId>
@@ -426,11 +425,6 @@
 			<groupId>com.github.ben-manes.caffeine</groupId>
 			<artifactId>caffeine</artifactId>
 			<version>${caffeine.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>commons-beanutils</groupId>
-			<artifactId>commons-beanutils-core</artifactId>
-			<version>${commons-beanutils-core.version}</version>
 		</dependency>
 	</dependencies>
 
