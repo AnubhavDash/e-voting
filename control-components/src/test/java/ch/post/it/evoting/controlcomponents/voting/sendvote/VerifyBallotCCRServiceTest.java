@@ -128,7 +128,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA);
+					verificationCardSetEntity, false, DELTA, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
@@ -147,7 +147,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
 					verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA);
+					verificationCardSetEntity, false, DELTA, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
@@ -205,7 +205,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA);
+					verificationCardSetEntity, false, DELTA, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PHI + 1);
@@ -227,7 +227,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA + 1);
+					verificationCardSetEntity, false, DELTA + 1, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

@@ -119,7 +119,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
 					final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
 					final String ballotBoxId = new RandomService().genRandomBase16String(32).toLowerCase();
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1);
+					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900);
 				})
 				.limit(verificationCardSetContextNbr)
 				.toList();

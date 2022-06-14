@@ -126,7 +126,7 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, 1);
+					verificationCardSetEntity, false, 1, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
@@ -186,7 +186,7 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, 2);
+					verificationCardSetEntity, false, 2, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -207,7 +207,7 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, 1);
+					verificationCardSetEntity, false, 1, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(false);

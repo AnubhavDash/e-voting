@@ -113,7 +113,10 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final String ballotBoxId = RANDOM.genRandomBase16String(32);
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
-		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
+		final int numberOfVotingCards = 10;
+		final int gracePeriod = 900;
+		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
+				gracePeriod);
 	}
 
 	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {

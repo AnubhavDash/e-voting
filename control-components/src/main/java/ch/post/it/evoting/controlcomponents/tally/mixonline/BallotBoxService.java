@@ -32,14 +32,17 @@ public class BallotBoxService {
 
 	@Transactional
 	public BallotBoxEntity save(final String ballotBoxId, final String verificationCardSetId, final boolean testBallotBox,
-			final int numberOfWriteInsPlusOne) {
+			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod) {
 		validateUUID(ballotBoxId);
 		validateUUID(verificationCardSetId);
 		checkArgument(numberOfWriteInsPlusOne > 0);
+		checkArgument(numberOfVotingCards > 0);
+		checkArgument(gracePeriod > 0);
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
 				verificationCardSetId);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, testBallotBox, numberOfWriteInsPlusOne);
+		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, testBallotBox, numberOfWriteInsPlusOne,
+				numberOfVotingCards, gracePeriod);
 		return ballotBoxRepository.save(ballotBoxEntity);
 	}
 
@@ -54,7 +57,8 @@ public class BallotBoxService {
 							verificationCardSetId);
 
 					return new BallotBoxEntity(verificationCardSetContext.getBallotBoxId(), verificationCardSetEntity,
-							verificationCardSetContext.getTestBallotBox(), verificationCardSetContext.getNumberOfWriteInFields() + 1);
+							verificationCardSetContext.getTestBallotBox(), verificationCardSetContext.getNumberOfWriteInFields() + 1,
+							verificationCardSetContext.getNumberOfVotingCards(), verificationCardSetContext.getGracePeriod());
 				}).toList();
 
 		return Lists.newArrayList(ballotBoxRepository.saveAll(ballotBoxEntities));

@@ -33,6 +33,7 @@ import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
+import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -153,7 +154,15 @@ public class ElectoralBoardPersistenceService {
 			final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
 			final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
 			final int numberOfWriteInFields = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS;
-			return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
+			final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
+			try {
+				final int numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+				return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
+						gracePeriod);
+			} catch (final ResourceNotFoundException e) {
+				LOGGER.error("Number of voting cards not found. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId, e);
+				return null;
+			}
 		}).toList();
 	}
 

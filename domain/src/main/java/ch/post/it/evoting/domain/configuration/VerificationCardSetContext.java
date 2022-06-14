@@ -18,7 +18,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-@JsonPropertyOrder({ "verificationCardSetId", "ballotBoxId", "testBallotBox", "numberOfWriteInFields" })
+@JsonPropertyOrder({ "verificationCardSetId", "ballotBoxId", "testBallotBox", "numberOfWriteInFields", "numberOfVotingCards", "gracePeriod" })
 public class VerificationCardSetContext implements HashableList {
 
 	@JsonProperty
@@ -33,6 +33,12 @@ public class VerificationCardSetContext implements HashableList {
 	@JsonProperty
 	private final int numberOfWriteInFields;
 
+	@JsonProperty
+	private final int numberOfVotingCards;
+
+	@JsonProperty
+	private final int gracePeriod;
+
 	@JsonCreator
 	public VerificationCardSetContext(
 
@@ -46,12 +52,20 @@ public class VerificationCardSetContext implements HashableList {
 					boolean testBallotBox,
 
 			@JsonProperty("numberOfWriteInFields")
-					int numberOfWriteInFields) {
+					int numberOfWriteInFields,
+
+			@JsonProperty("numberOfVotingCards")
+					int numberOfVotingCards,
+
+			@JsonProperty("gracePeriod")
+					int gracePeriod) {
 
 		this.verificationCardSetId = checkNotNull(verificationCardSetId);
 		this.ballotBoxId = checkNotNull(ballotBoxId);
 		this.testBallotBox = testBallotBox;
 		this.numberOfWriteInFields = numberOfWriteInFields;
+		this.numberOfVotingCards = numberOfVotingCards;
+		this.gracePeriod = gracePeriod;
 	}
 
 	public String getVerificationCardSetId() {
@@ -66,14 +80,23 @@ public class VerificationCardSetContext implements HashableList {
 		return testBallotBox;
 	}
 
-	public Integer getNumberOfWriteInFields() {
+	public int getNumberOfWriteInFields() {
 		return numberOfWriteInFields;
+	}
+
+	public int getNumberOfVotingCards() {
+		return numberOfVotingCards;
+	}
+
+	public int getGracePeriod() {
+		return gracePeriod;
 	}
 
 	@Override
 	public List<? extends Hashable> toHashableForm() {
 		return List.of(HashableString.from(verificationCardSetId), HashableString.from(ballotBoxId),
-				HashableString.from(String.valueOf(testBallotBox)), HashableBigInteger.from(BigInteger.valueOf(numberOfWriteInFields)));
+				HashableString.from(String.valueOf(testBallotBox)), HashableBigInteger.from(BigInteger.valueOf(numberOfWriteInFields)),
+				HashableBigInteger.from(BigInteger.valueOf(numberOfVotingCards)), HashableBigInteger.from(BigInteger.valueOf(gracePeriod)));
 	}
 
 	@Override
@@ -85,12 +108,13 @@ public class VerificationCardSetContext implements HashableList {
 			return false;
 		}
 		VerificationCardSetContext that = (VerificationCardSetContext) o;
-		return testBallotBox == that.testBallotBox && numberOfWriteInFields == that.numberOfWriteInFields && verificationCardSetId.equals(
+		return testBallotBox == that.testBallotBox && numberOfWriteInFields == that.numberOfWriteInFields
+				&& numberOfVotingCards == that.numberOfVotingCards && gracePeriod == that.gracePeriod && verificationCardSetId.equals(
 				that.verificationCardSetId) && ballotBoxId.equals(that.ballotBoxId);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
+		return Objects.hash(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards, gracePeriod);
 	}
 }

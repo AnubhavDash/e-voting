@@ -17,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -87,23 +88,28 @@ public class ElectionEventContext implements HashableList {
 
 		validateUUID(electionEventId);
 
-		final int verificationCardSetContextsSize = verificationCardSetContexts.size();
+		final List<VerificationCardSetContext> verificationCardSetContextCopy = List.copyOf(verificationCardSetContexts);
+		verificationCardSetContextCopy.forEach(Preconditions::checkNotNull);
+		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeysCopy = List.copyOf(combinedControlComponentPublicKeys);
+		combinedControlComponentPublicKeysCopy.forEach(Preconditions::checkNotNull);
+
+		final int verificationCardSetContextsSize = verificationCardSetContextCopy.size();
 		checkArgument(verificationCardSetContextsSize > 0, "VerificationCardSetContexts cannot be empty.");
-		checkArgument(verificationCardSetContexts.stream().map(VerificationCardSetContext::getBallotBoxId).distinct().count()
+		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::getBallotBoxId).distinct().count()
 				== verificationCardSetContextsSize, "VerificationCardSetContexts cannot contain duplicate BallotBoxIds.");
-		checkArgument(verificationCardSetContexts.stream().map(VerificationCardSetContext::getVerificationCardSetId).distinct().count()
+		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::getVerificationCardSetId).distinct().count()
 				== verificationCardSetContextsSize, "VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.");
-		checkArgument(verificationCardSetContexts.stream().map(VerificationCardSetContext::getNumberOfWriteInFields).allMatch(n -> n >= 0),
+		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::getNumberOfWriteInFields).allMatch(n -> n >= 0),
 				"VerificationCardSetContexts cannot contain negative numberOfWriteInFields.");
 
-		final int combinedControlComponentPublicKeysSize = combinedControlComponentPublicKeys.size();
+		final int combinedControlComponentPublicKeysSize = combinedControlComponentPublicKeysCopy.size();
 		checkArgument(combinedControlComponentPublicKeysSize > 0, "CombinedControlComponentPublicKeys cannot be empty.");
 		checkArgument(combinedControlComponentPublicKeysSize == 4,
 				"CombinedControlComponentPublicKeys must contain four ControlComponentPublicKeys.");
-		checkArgument(combinedControlComponentPublicKeys.stream().map(ControlComponentPublicKeys::nodeId).distinct().count() == 4,
+		checkArgument(combinedControlComponentPublicKeysCopy.stream().map(ControlComponentPublicKeys::nodeId).distinct().count() == 4,
 				"CombinedControlComponentPublicKeys must contain a key for each node [1..4].");
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeysCopy.stream()
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalService elGamalService = new ElGamalService();
@@ -112,7 +118,7 @@ public class ElectionEventContext implements HashableList {
 		checkArgument(choiceReturnCodesEncryptionPublicKey.equals(combinedCCrChoiceReturnCodesPublicKeys),
 				"Multiplication of the ccrChoiceReturnCodesPublicKeys must equal the choiceReturnCodesPublicKey");
 
-		this.maxNumberOfWriteInFields = verificationCardSetContexts.stream()
+		this.maxNumberOfWriteInFields = verificationCardSetContextCopy.stream()
 				.max(Comparator.comparingInt(VerificationCardSetContext::getNumberOfWriteInFields)).orElseThrow(IllegalArgumentException::new)
 				.getNumberOfWriteInFields();
 
@@ -120,7 +126,7 @@ public class ElectionEventContext implements HashableList {
 				"The size of the electoralBoardPublicKey must equal the maximum number of write-ins fields in all verification card sets + 1");
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
-				combinedControlComponentPublicKeys.stream()
+				combinedControlComponentPublicKeysCopy.stream()
 						.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 						.filter(ccmElectionPublicKey -> ccmElectionPublicKey.size() >= maxNumberOfWriteInFields + 1)
 						.map(ccmElectionPublicKey ->
@@ -131,8 +137,8 @@ public class ElectionEventContext implements HashableList {
 				"Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey must equal the electionPublicKey");
 
 		this.electionEventId = electionEventId;
-		this.verificationCardSetContexts = verificationCardSetContexts;
-		this.combinedControlComponentPublicKeys = combinedControlComponentPublicKeys;
+		this.verificationCardSetContexts = verificationCardSetContextCopy;
+		this.combinedControlComponentPublicKeys = combinedControlComponentPublicKeysCopy;
 		this.electoralBoardPublicKey = electoralBoardPublicKey;
 		this.electionPublicKey = electionPublicKey;
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;

@@ -95,8 +95,11 @@ class BallotBoxServiceTest {
 
 	@Test
 	void testSaveWithBadArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> ballotBoxService.save(null, verificationCardSetId, testBallotBox, 1));
-		assertThrows(NullPointerException.class, () -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 1));
+		assertThrows(NullPointerException.class, () -> ballotBoxService.save(null, verificationCardSetId, testBallotBox, 1, 10, 900));
+		assertThrows(NullPointerException.class, () -> ballotBoxService.save(ballotBoxId, null, testBallotBox, 1, 10, 900));
+		assertThrows(IllegalArgumentException.class, () -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, -1, 10, 900));
+		assertThrows(IllegalArgumentException.class, () -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, -1, 900));
+		assertThrows(IllegalArgumentException.class, () -> ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, -1));
 	}
 
 	@Test
@@ -163,6 +166,6 @@ class BallotBoxServiceTest {
 		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, testBallotBox, 1, 10, 900);
 	}
 }

@@ -103,6 +103,8 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.put("ballotBoxId", verificationCardSetContext.getBallotBoxId());
 			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.getTestBallotBox());
 			verificationCardSetContextNode.put("numberOfWriteInFields", verificationCardSetContext.getNumberOfWriteInFields());
+			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.getNumberOfVotingCards());
+			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}
 		electionEventContextNode.set("verificationCardSetContexts", verificationCardSetContextsNodes);
@@ -223,22 +225,25 @@ class ElectionEventContextPayloadTest {
 		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
-		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
+		final int numberOfVotingCards = 10;
+		final int gracePeriod = 900;
+		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
+				gracePeriod);
 	}
 
 	@Test
 	@DisplayName("test ElectionEventContext constructor validation")
 	void testInvalidElectionEventContext() {
 		final VerificationCardSetContext verificationCardSetContextOne = new VerificationCardSetContext("verificationCardSetId1", "ballotBoxId1",
-				false, 0);
+				false, 0, 10, 900);
 		final VerificationCardSetContext verificationCardSetContextTwo = new VerificationCardSetContext("verificationCardSetId1", "ballotBoxId2",
-				true, 0);
+				true, 0, 10, 900);
 		final VerificationCardSetContext verificationCardSetContextThree = new VerificationCardSetContext("verificationCardSetId2", "ballotBoxId1",
-				false, 2);
+				false, 2, 10, 900);
 		final VerificationCardSetContext verificationCardSetContextFour = new VerificationCardSetContext("verificationCardSetId2", "ballotBoxId4",
-				true, 2);
+				true, 2, 10, 900);
 		final VerificationCardSetContext verificationCardSetContextFive = new VerificationCardSetContext("verificationCardSetId2", "ballotBoxId4",
-				true, -2);
+				true, -2, 10, 900);
 
 		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 
