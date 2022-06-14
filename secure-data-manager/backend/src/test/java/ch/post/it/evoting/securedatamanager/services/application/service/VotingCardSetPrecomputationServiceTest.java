@@ -72,8 +72,9 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -112,7 +113,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private BallotService ballotService;
 	@Mock
-	private GenVerDatService genVerDatService;
+	private GenVerDatAlgorithm genVerDatAlgorithm;
 	@Mock
 	private IdleStatusService idleStatusService;
 	@Mock
@@ -127,6 +128,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 	@Mock
 	private StartVotingKeyService startVotingKeyService;
+	@Mock
+	private VerificationCardSecretKeyService verificationCardSecretKeyService;
 
 	@InjectMocks
 	private VotingCardSetPrecomputationService votingCardSetPrecomputationService;
@@ -171,7 +174,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE,
 				Constants.SETUP_SECRET_KEY_FILE_NAME)).thenReturn(setupKeyPath);
 
-		when(genVerDatService.genVerDat(anyInt(), any(), any(), any(), any()))
+		when(genVerDatAlgorithm.genVerDat(anyInt(), any(), any(), any(), any()))
 				.thenReturn(getGenVerDatOutput(
 						random.genRandomBase16String(32).toLowerCase(),
 						random.genRandomBase16String(32).toLowerCase(),
@@ -281,7 +284,22 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 			final String startVotingKey = Files.readString(file);
 			assertEquals(startVotingKeyPairs.get(file.getFileName().toString().split("\\.")[0]), startVotingKey);
 		}
+	}
 
+	@Test
+	void persistVerificationCardSecretKeys(
+			@TempDir
+			final Path tempDir) {
+
+		when(pathResolver.resolve(any())).thenReturn(tempDir);
+
+		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
+
+		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID,
+				random.genRandomBase16String(32).toLowerCase(), ADMIN_BOARD_ID);
+		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistVerificationCardSecretKeys(precomputeContext, genVerDatOutput));
+
+		verify(verificationCardSecretKeyService, times(genVerDatOutput.getVerificationCardKeyPairs().size())).save(any());
 	}
 
 	private void setUpService() throws URISyntaxException, ResourceNotFoundException, IOException {

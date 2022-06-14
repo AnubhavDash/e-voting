@@ -34,9 +34,9 @@ import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-@DisplayName("GenVerDatService")
+@DisplayName("GenVerDatAlgorithm")
 @ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
-class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
+class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 
 	private static final List<String> actualVotingOptions = List.of("actualVotingOption1", "actualVotingOption2", "actualVotingOption3");
 
@@ -46,7 +46,7 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 	private final Random random = new RandomService();
 
 	@InjectMocks
-	private GenVerDatService genVerDatService;
+	private GenVerDatAlgorithm genVerDatAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -58,7 +58,7 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 	void orderAllowList() {
 		final List<String> allowList = asList("fm9i32f", "9sdfjl==", "as2sdf", "77sdfk");
 
-		genVerDatService.order(allowList);
+		genVerDatAlgorithm.order(allowList);
 
 		final List<String> expectedOrder = asList("77sdfk", "9sdfjl==", "as2sdf", "fm9i32f");
 		assertEquals(expectedOrder, allowList);
@@ -89,7 +89,7 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 		final ElGamalMultiRecipientPublicKey setupPublicKey = elGamalGenerator.genRandomPublicKey(10);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(10, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
+				() -> genVerDatAlgorithm.genVerDat(10, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
 		assertEquals("The encoded voting options must contain only prime elements.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -117,7 +117,7 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 		final ElGamalMultiRecipientPublicKey setupPublicKey = elGamalGenerator.genRandomPublicKey(10);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(10, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
+				() -> genVerDatAlgorithm.genVerDat(10, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
 		assertEquals("The encoded voting options must not contain the group generator.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -146,7 +146,7 @@ class GenVerDatServiceTest extends VotingCardSetServiceTestBase {
 		final ElGamalMultiRecipientPublicKey setupPublicKey = elGamalGenerator.genRandomPublicKey(2);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatService.genVerDat(2, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
+				() -> genVerDatAlgorithm.genVerDat(2, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
 		assertEquals("The number of voting options must be smaller than or equal to the setup secret key length.",
 				Throwables.getRootCause(exception).getMessage());
 	}

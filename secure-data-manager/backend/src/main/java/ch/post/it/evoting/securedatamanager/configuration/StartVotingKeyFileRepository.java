@@ -26,22 +26,22 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
  * workspace.
  */
 @Service
-public class StartVotingKeyRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StartVotingKeyRepository.class);
+public class StartVotingKeyFileRepository {
+	private static final Logger LOGGER = LoggerFactory.getLogger(StartVotingKeyFileRepository.class);
 
 	final PathResolver pathResolver;
 
-	public StartVotingKeyRepository(final PathResolver pathResolver) {
+	public StartVotingKeyFileRepository(final PathResolver pathResolver) {
 		this.pathResolver = pathResolver;
 	}
 
 	/**
 	 * Saves a start voting key for the given {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId}.
 	 *
-	 * @param electionEventId       the election event id.
-	 * @param verificationCardSetId the verification card set id.
-	 * @param verificationCardId    the verification card id.
-	 * @param value                 the value of start voting key to save.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @param verificationCardId    the verification card id. Must be non-null and a valid UUID.
+	 * @param value                 the value of start voting key to save. Must be non-null.
 	 * @throws FailedValidationException if any of {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId} are invalid.
 	 * @throws NullPointerException      if any of {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId}, {@code value}
 	 *                                   is null.
@@ -52,7 +52,7 @@ public class StartVotingKeyRepository {
 		validateUUID(verificationCardId);
 		checkNotNull(value);
 
-		final Path startVotingKey = buildStartVotingKey(electionEventId, verificationCardSetId, verificationCardId);
+		final Path startVotingKey = getFilePath(electionEventId, verificationCardSetId, verificationCardId);
 
 		try {
 			Files.writeString(startVotingKey, value);
@@ -66,9 +66,9 @@ public class StartVotingKeyRepository {
 	/**
 	 * Checks if a start voting key exist for the given {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId}.
 	 *
-	 * @param electionEventId       the election event id.
-	 * @param verificationCardSetId the verification card set id.
-	 * @param verificationCardId    the verification card id.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @param verificationCardId    the verification card id. Must be non-null and a valid UUID.
 	 * @return {@code true} if the start voting key is present, {@code false} otherwise.
 	 * @throws FailedValidationException if any of {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId} are invalid.
 	 * @throws NullPointerException      if any of {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId} is null.
@@ -78,7 +78,7 @@ public class StartVotingKeyRepository {
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 
-		final Path startVotingKey = buildStartVotingKey(electionEventId, verificationCardSetId, verificationCardId);
+		final Path startVotingKey = getFilePath(electionEventId, verificationCardSetId, verificationCardId);
 
 		return Files.exists(startVotingKey);
 	}
@@ -86,9 +86,9 @@ public class StartVotingKeyRepository {
 	/**
 	 * Finds the start voting key by the given {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId}.
 	 *
-	 * @param electionEventId       the election event id.
-	 * @param verificationCardSetId the verification card set id.
-	 * @param verificationCardId    the verification card id.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @param verificationCardId    the verification card id. Must be non-null and a valid UUID.
 	 * @return the start voting key for this {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId}.
 	 * @throws FailedValidationException if any of {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId} are invalid.
 	 * @throws NullPointerException      if any of {@code electionEventId}, {@code verificationCardSetId}, {@code verificationCardId} is null.
@@ -98,7 +98,7 @@ public class StartVotingKeyRepository {
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 
-		final Path startVotingKey = buildStartVotingKey(electionEventId, verificationCardSetId, verificationCardId);
+		final Path startVotingKey = getFilePath(electionEventId, verificationCardSetId, verificationCardId);
 
 		if (!Files.exists(startVotingKey)) {
 			LOGGER.debug("Requested start voting key does not exist. [electionEventId {}, verificationCardSetId {}, verificationCardId {}]",
@@ -116,7 +116,7 @@ public class StartVotingKeyRepository {
 		}
 	}
 
-	private Path buildStartVotingKey(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
+	private Path getFilePath(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
 		return pathResolver
 				.resolveOfflinePath(electionEventId)
 				.resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)

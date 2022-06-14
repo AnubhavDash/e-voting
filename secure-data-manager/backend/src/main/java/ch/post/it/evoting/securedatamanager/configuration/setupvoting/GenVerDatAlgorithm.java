@@ -47,14 +47,14 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.Ba
  * Implements the GenVerDat algorithm described in the cryptographic protocol.
  */
 @Service
-public class GenVerDatService extends BaseVotingCardSetService {
+public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 
 	private final HashService hashService;
 	private final BallotService ballotService;
 	private final Random random;
 	private final BallotBoxRepository ballotBoxRepository;
 
-	public GenVerDatService(
+	public GenVerDatAlgorithm(
 			@Qualifier("cryptoPrimitivesHashService")
 			final HashService hashService,
 			final BallotService ballotService,

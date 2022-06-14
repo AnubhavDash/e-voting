@@ -16,17 +16,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@DisplayName("A StartVotingKeyRepository")
-class StartVotingKeyRepositoryTest {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StartVotingKeyRepositoryTest.class);
+@DisplayName("A StartVotingKeyFileRepository")
+class StartVotingKeyFileRepositoryTest {
 
 	private final Random random = new RandomService();
 
@@ -36,7 +33,7 @@ class StartVotingKeyRepositoryTest {
 
 	private Path storePath;
 
-	private StartVotingKeyRepository startVotingKeyRepository;
+	private StartVotingKeyFileRepository startVotingKeyFileRepository;
 
 	@BeforeEach
 	void setup(
@@ -48,61 +45,50 @@ class StartVotingKeyRepositoryTest {
 				.resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)
 				.resolve(VERIFICATION_CARD_SET_ID);
 
-		LOGGER.debug("storePath: {}", storePath);
-
 		if (!storePath.toFile().isDirectory()) {
 			storePath.toFile().mkdirs();
 		}
 
-		startVotingKeyRepository = new StartVotingKeyRepository(pathResolver);
+		startVotingKeyFileRepository = new StartVotingKeyFileRepository(pathResolver);
 	}
 
 	@Test
-	void saveStartVotingKeyTest() {
+	void saveStartVotingKeyTest() throws IOException {
 		final String KEY_VALUE = "key-value";
 		final Path startVotingKeyFile = storePath.resolve(VERIFICATION_CARD_ID + Constants.KEY);
 
-		startVotingKeyRepository.save(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, KEY_VALUE);
+		startVotingKeyFileRepository.save(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, KEY_VALUE);
 
 		assertTrue(storePath.toFile().isDirectory(), "storePath of StartVotingKey is not a directory");
 		assertTrue(startVotingKeyFile.toFile().isFile(), "file of saved StartVotingKey not a file");
 
-		final String value;
-		try {
-			value = Files.readString(startVotingKeyFile);
-		} catch (final IOException e) {
-			throw new IllegalStateException(
-					String.format("Error retrieving the start voting key for the path %s.", startVotingKeyFile), e);
-		}
+		final String value = Files.readString(startVotingKeyFile);
 
 		assertEquals(KEY_VALUE, value, "saved StartVotingKey is invalid");
 	}
 
 	@Test
-	void findStartVotingKeyTest() {
+	void findStartVotingKeyTest() throws IOException {
 		final String KEY_VALUE = "key-value";
 		final Path startVotingKeyFile = storePath.resolve(VERIFICATION_CARD_ID + Constants.KEY);
 
-		try {
-			storePath.toFile().mkdirs();
-			Files.writeString(startVotingKeyFile, KEY_VALUE);
-		} catch (final IOException e) {
-			throw new IllegalStateException(String.format("An error occurred while saving start voting key  for the path %s.", storePath), e);
-		}
+		storePath.toFile().mkdirs();
 
-		final Optional<String> key = startVotingKeyRepository.findById(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
+		Files.writeString(startVotingKeyFile, KEY_VALUE);
+
+		final Optional<String> key = startVotingKeyFileRepository.findById(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 
 		assertTrue(key.isPresent(), "No StartVotingKey found");
 		assertEquals(KEY_VALUE, key.get(), "Invalid saved StartVotingKey found");
 	}
 
 	@Test
-	void saveAndfindStartVotingKeyTest() {
+	void saveAndFindStartVotingKeyTest() {
 		final String KEY_VALUE = "key-value";
 
-		startVotingKeyRepository.save(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, KEY_VALUE);
+		startVotingKeyFileRepository.save(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, KEY_VALUE);
 
-		final Optional<String> key = startVotingKeyRepository.findById(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
+		final Optional<String> key = startVotingKeyFileRepository.findById(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 
 		assertTrue(key.isPresent(), "No StartVotingKey found");
 		assertEquals(KEY_VALUE, key.get(), "Invalid saved StartVotingKey found");

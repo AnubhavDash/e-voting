@@ -28,6 +28,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyE
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 
 @Service
 @ConditionalOnProperty("role.isConfig")
@@ -39,14 +40,17 @@ public class ElectoralBoardConstitutionService {
 	private final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService;
 	private final SetupTallyEBService setupTallyEBService;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
+	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
 
 	public ElectoralBoardConstitutionService(final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService, final SetupTallyEBService setupTallyEBService,
-			final ElectoralBoardPersistenceService electoralBoardPersistenceService) {
+			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
+			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService) {
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.generateVerificationCardSetKeysService = generateVerificationCardSetKeysService;
 		this.setupTallyEBService = setupTallyEBService;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
+		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
 	}
 
 	/**
@@ -99,6 +103,9 @@ public class ElectoralBoardConstitutionService {
 				setupTallyEBService.setupTallyEB(
 						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
 								passwords), electionEventId);
+
+		setupComponentVerificationCardKeystoresPayloadGenerationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey,
+				setupTallyEBOutput);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();

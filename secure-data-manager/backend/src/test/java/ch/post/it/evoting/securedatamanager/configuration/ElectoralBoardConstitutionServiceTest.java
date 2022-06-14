@@ -24,7 +24,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -40,6 +39,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
@@ -48,6 +49,7 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepos
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -57,7 +59,10 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardConstitutionServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
+	private static final Random random = new RandomService();
+
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
+
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_1 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.1.json";
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_2 =
@@ -81,6 +86,9 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	@SuppressWarnings("unchecked")
 	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystoreService.class);
+
+	private static final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
+			mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
 
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
@@ -112,7 +120,8 @@ class ElectoralBoardConstitutionServiceTest {
 				objectMapper.readValue(controlComponentPublicKeysPayload4.toFile(), ControlComponentPublicKeysPayload.class));
 
 		final List<ControlComponentPublicKeys> controlComponentPublicKeysList = controlComponentPublicKeysPayloadList.stream()
-				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys).collect(Collectors.toList());
+				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
+				.toList();
 
 		when(controlComponentPublicKeysServiceMock.load(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIds(any())).thenReturn(Collections.singletonList("1"));
@@ -146,7 +155,8 @@ class ElectoralBoardConstitutionServiceTest {
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(
-				controlComponentPublicKeysServiceMock, generateVerificationCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService);
+				controlComponentPublicKeysServiceMock, generateVerificationCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
+				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock);
 	}
 
 	@DisplayName("constitutes successfully and persists the payloads.")
