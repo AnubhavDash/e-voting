@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -104,7 +104,7 @@ public class ReturnCodesPayloadsGeneratedService {
 				.setReturnCodesMappingTable(returnCodesGenerationOutput.getReturnCodesMappingTable())
 				.build();
 
-		final CryptoPrimitivesPayloadSignature signature =
+		final CryptoPrimitivesSignature signature =
 				signPayload(setupComponentCMTablePayload, electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
 
 		setupComponentCMTablePayload.setSignature(signature);
@@ -183,7 +183,7 @@ public class ReturnCodesPayloadsGeneratedService {
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, verificationCardSetId);
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentLVCCAllowListPayload, additionalContextData);
-			setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(signature));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
 					"Failed to sign setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s]",
@@ -196,14 +196,14 @@ public class ReturnCodesPayloadsGeneratedService {
 		return setupComponentLVCCAllowListPayload;
 	}
 
-	private CryptoPrimitivesPayloadSignature signPayload(final SetupComponentCMTablePayload payload, final String electionEventId,
+	private CryptoPrimitivesSignature signPayload(final SetupComponentCMTablePayload payload, final String electionEventId,
 			final String verificationCardSetId) {
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId);
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			return new CryptoPrimitivesPayloadSignature(signature, null);
+			return new CryptoPrimitivesSignature(signature);
 
 		} catch (final SignatureException se) {
 			final String message = String.format(
@@ -217,7 +217,7 @@ public class ReturnCodesPayloadsGeneratedService {
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
 				setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId);
 
-		final CryptoPrimitivesPayloadSignature signature = setupComponentTallyDataPayload.getSignature();
+		final CryptoPrimitivesSignature signature = setupComponentTallyDataPayload.getSignature();
 
 		checkState(signature != null,
 				"The signature of the setup component tally data payload is null. [electionEventId: %s, verificationCardSetId: %s]",

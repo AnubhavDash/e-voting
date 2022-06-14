@@ -18,7 +18,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -70,7 +70,7 @@ class ConfirmedEncryptedVotesPayloadTest {
 		final ConfirmedEncryptedVotesPayload payload = new ConfirmedEncryptedVotesPayload(gqGroup, electionEventId, ballotBoxId, nodeId,
 				Collections.singletonList(encryptedVerifiableVote));
 		final byte[] payloadHash = hashService.recursiveHash(payload);
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(payloadHash, null);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 
 		confirmedEncryptedVotesPayload = payload;

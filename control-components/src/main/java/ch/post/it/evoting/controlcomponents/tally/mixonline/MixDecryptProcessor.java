@@ -36,7 +36,7 @@ import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -147,12 +147,12 @@ class MixDecryptProcessor {
 		}
 	}
 
-	private CryptoPrimitivesPayloadSignature generatePayloadSignature(final Hashable payload, final Hashable additionalContextData) {
+	private CryptoPrimitivesSignature generatePayloadSignature(final Hashable payload, final Hashable additionalContextData) {
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			return new CryptoPrimitivesPayloadSignature(signature, null);
+			return new CryptoPrimitivesSignature(signature);
 
 		} catch (final SignatureException se) {
 			throw new IllegalStateException(
@@ -167,7 +167,7 @@ class MixDecryptProcessor {
 		final String contextMessage = String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payloadNodeId, electionEventId,
 				ballotBoxId);
 
-		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
+		final CryptoPrimitivesSignature signature = payload.getSignature();
 
 		checkState(signature != null, "The signature of the control component shuffle payload is null. [electionEventId: %s, ballotBoxId: %s]",
 				electionEventId, ballotBoxId);

@@ -26,7 +26,7 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -105,8 +105,7 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 	@NotNull
 	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
-				"randomSignatureContents".getBytes(StandardCharsets.UTF_8), null);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
 		return new ControlComponenthlVCCPayload(contextIds, nodeId, "randomHash", requestId, signature);
 	}
 
@@ -116,7 +115,7 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 		final GqElement randomGqElement = new GqGroupGenerator(gqGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(
 				new ContextIds(electionEventId, verificationCardSetId, verificationCardId), randomGqElement);
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature("".getBytes(StandardCharsets.UTF_8), null);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
 		return new VotingServerConfirmPayload(gqGroup, confirmationKey, requestId, signature);
 	}
 
@@ -130,7 +129,7 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 				verificationCardId, nodeId, randomGqElement, randomGqElement, exponentiationProof);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(gqGroup,
 				longVoteCastReturnCodesShare, requestId);
-		CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(new byte[] {}, null);
+		CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}

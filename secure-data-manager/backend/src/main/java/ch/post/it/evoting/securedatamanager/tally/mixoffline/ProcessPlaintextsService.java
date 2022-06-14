@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessIn
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -117,7 +117,7 @@ public class ProcessPlaintextsService {
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
 				setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId);
 
-		final CryptoPrimitivesPayloadSignature signature = setupComponentTallyDataPayload.getSignature();
+		final CryptoPrimitivesSignature signature = setupComponentTallyDataPayload.getSignature();
 
 		checkState(signature != null,
 				"The signature of the setup component tally data payload is null. [electionEventId: %s, verificationCardSetId: %s]",

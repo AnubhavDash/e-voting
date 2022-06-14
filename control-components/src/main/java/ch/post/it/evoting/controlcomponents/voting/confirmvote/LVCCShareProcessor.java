@@ -32,7 +32,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -178,7 +178,7 @@ public class LVCCShareProcessor {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload,
 					ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, longVoteCastReturnCodesShare.verificationCardSetId(),
 							longVoteCastReturnCodesShare.verificationCardId()));
-			payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			payload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
 

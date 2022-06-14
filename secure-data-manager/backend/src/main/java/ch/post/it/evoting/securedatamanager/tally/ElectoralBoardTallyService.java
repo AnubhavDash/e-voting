@@ -28,7 +28,7 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -74,7 +74,7 @@ public class ElectoralBoardTallyService {
 
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = electoralBoardHashesPayloadService.load(electionEventId);
 
-		final CryptoPrimitivesPayloadSignature signature = electoralBoardHashesPayload.getSignature();
+		final CryptoPrimitivesSignature signature = electoralBoardHashesPayload.getSignature();
 
 		checkState(signature != null, "The signature of the electoral board hashes payload is null. [electionEventId: %s]",
 				electionEventId);

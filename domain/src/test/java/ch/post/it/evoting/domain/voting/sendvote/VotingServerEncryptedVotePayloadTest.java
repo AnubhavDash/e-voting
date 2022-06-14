@@ -5,8 +5,6 @@ package ch.post.it.evoting.domain.voting.sendvote;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.security.cert.X509Certificate;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,7 +13,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -66,8 +64,7 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 
 		final VotingServerEncryptedVotePayload payload = new VotingServerEncryptedVotePayload(gqGroup, encryptedVerifiableVote, requestId);
 		final byte[] payloadHash = hashService.recursiveHash(payload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate });
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 
 		votingServerEncryptedVotePayload = payload;

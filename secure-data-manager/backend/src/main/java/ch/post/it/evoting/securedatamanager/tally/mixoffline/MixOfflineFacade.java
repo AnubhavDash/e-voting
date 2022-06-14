@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -147,9 +147,9 @@ public class MixOfflineFacade {
 			final List<List<BigInteger>> votes) {
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
 		try {
-			final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
+			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
 					signatureKeystoreServiceSdmTally.generateSignature(tallyComponentVotesPayload,
-							ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId)), null);
+							ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId)));
 			tallyComponentVotesPayload.setSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

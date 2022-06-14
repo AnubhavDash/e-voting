@@ -18,7 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -152,8 +152,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							electionEventId, verificationCardSetId));
 		}
 
-		final CryptoPrimitivesPayloadSignature setupComponentVerificationCardKeystoresPayloadSignature =
-				new CryptoPrimitivesPayloadSignature(signature, null);
+		final CryptoPrimitivesSignature setupComponentVerificationCardKeystoresPayloadSignature = new CryptoPrimitivesSignature(signature);
 		setupComponentVerificationCardKeystoresPayload.setSignature(setupComponentVerificationCardKeystoresPayloadSignature);
 
 		return setupComponentVerificationCardKeystoresPayload;
@@ -163,7 +162,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
 				setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId);
 
-		final CryptoPrimitivesPayloadSignature signature = setupComponentTallyDataPayload.getSignature();
+		final CryptoPrimitivesSignature signature = setupComponentTallyDataPayload.getSignature();
 
 		checkState(signature != null,
 				"The signature of the setup component tally data payload is null. [electionEventId: %s, verificationCardSetId: %s]",

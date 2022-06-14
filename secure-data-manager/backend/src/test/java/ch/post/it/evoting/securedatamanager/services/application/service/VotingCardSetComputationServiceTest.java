@@ -33,7 +33,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
@@ -85,7 +85,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 			final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload("tenantId", ELECTION_EVENT_ID,
 					VERIFICATION_CARD_SET_ID, emptyList(), 0, new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3)),
 					emptyList(), new CombinedCorrectnessInformation(Collections.emptyList()));
-			payload.setSignature(new CryptoPrimitivesPayloadSignature(new byte[] {}, null));
+			payload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
 
 			when(votingCardSetRepositoryMock.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");

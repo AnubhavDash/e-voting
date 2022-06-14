@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -162,7 +162,7 @@ public class VoteCastReturnCodeService {
 
 		// Create and sign payload.
 		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey, requestId);
-		final CryptoPrimitivesPayloadSignature signature = generateSignature(votingServerConfirmPayload, contextIds);
+		final CryptoPrimitivesSignature signature = generateSignature(votingServerConfirmPayload, contextIds);
 		votingServerConfirmPayload.setSignature(signature);
 
 		LOGGER.info("Successfully signed the voting server confirm payload. [contextIds: {}]", contextIds);
@@ -170,7 +170,7 @@ public class VoteCastReturnCodeService {
 		return votingServerConfirmPayload;
 	}
 
-	private CryptoPrimitivesPayloadSignature generateSignature(final VotingServerConfirmPayload confirmationKey, final ContextIds contextIds) {
+	private CryptoPrimitivesSignature generateSignature(final VotingServerConfirmPayload confirmationKey, final ContextIds contextIds) {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -181,7 +181,7 @@ public class VoteCastReturnCodeService {
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(confirmationKey, additionalContextData);
 
-			return new CryptoPrimitivesPayloadSignature(signature, null);
+			return new CryptoPrimitivesSignature(signature);
 
 		} catch (final SignatureException se) {
 			final String message = String.format("Failed to sign the voting server confirm payload. [contextIds: %s]", contextIds);

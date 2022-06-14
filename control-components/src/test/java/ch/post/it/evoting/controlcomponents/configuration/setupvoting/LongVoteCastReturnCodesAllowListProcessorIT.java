@@ -40,7 +40,7 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -98,7 +98,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG, hashService);
 		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
 				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, VERIFICATION_CARD_SET_ID));
-		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(signature));
 	}
 
 	@AfterAll

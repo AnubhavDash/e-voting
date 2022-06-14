@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.domain.ContextIds;
 
 class ControlComponenthlVCCPayloadTest {
@@ -27,8 +27,7 @@ class ControlComponenthlVCCPayloadTest {
 	void serialisationDeserialisationCycleWorks() throws IOException {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final int nodeId = 1;
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
-				"randomSignatureContents".getBytes(StandardCharsets.UTF_8), null);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
 		final ControlComponenthlVCCPayload responsePayload = new ControlComponenthlVCCPayload(contextIds,
 				nodeId, "randomHash", requestId, signature);
 		ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();

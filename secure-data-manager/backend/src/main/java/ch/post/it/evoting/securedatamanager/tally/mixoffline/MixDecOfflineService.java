@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -106,14 +106,14 @@ public class MixDecOfflineService {
 		return finalPayload;
 	}
 
-	private CryptoPrimitivesPayloadSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
+	private CryptoPrimitivesSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentShuffle(electionEventId, ballotBoxId);
 
 		try {
 
 			final byte[] signature = signatureKeystoreServiceSdmTally.generateSignature(payload, additionalContextData);
 
-			return new CryptoPrimitivesPayloadSignature(signature, null);
+			return new CryptoPrimitivesSignature(signature);
 
 		} catch (final SignatureException se) {
 			throw new IllegalStateException(

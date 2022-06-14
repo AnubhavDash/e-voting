@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -56,7 +55,6 @@ class ControlComponentBallotBoxPayloadFileRepositoryTest {
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		new SecureRandom().nextBytes(randomBytes);
-		final X509Certificate certificate = SerializationTestData.generateTestCertificate();
 
 		controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(electionEventId, ballotBoxId, gqGroup, ciphertexts, electionPublicKey);
 

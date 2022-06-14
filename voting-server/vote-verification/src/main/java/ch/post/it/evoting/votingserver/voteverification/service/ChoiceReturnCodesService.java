@@ -23,7 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -154,7 +154,7 @@ public class ChoiceReturnCodesService {
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(String.format("Could not sign voting server encrypted vote payload. [contextIds: %s]", contextIds));
 			}
-			votingServerEncryptedVotePayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			votingServerEncryptedVotePayload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			// Ask the control components to partially decrypt the pCC.
 			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = decryptEncryptedPartialChoiceReturnCodes(

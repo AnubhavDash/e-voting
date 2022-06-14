@@ -38,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessIn
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -299,7 +299,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final byte[] signature = signatureKeystoreService.generateSignature(payload,
 				ChannelSecurityContextData.setupComponentVerificationData(precomputeContext.electionEventId(),
 						precomputeContext.verificationCardSetId()));
-		payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		payload.setSignature(new CryptoPrimitivesSignature(signature));
 	}
 
 	private void persistSetupComponentTallyDataPayload(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,
@@ -324,7 +324,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentTallyDataPayload,
 					ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId));
-			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(signature));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Couldn't sign the setup component tally data payload. [electionEventId: %s, verificationCardSetId: %s]",

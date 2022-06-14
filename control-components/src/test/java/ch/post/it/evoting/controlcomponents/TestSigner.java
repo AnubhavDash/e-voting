@@ -11,7 +11,7 @@ import java.security.SignatureException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -31,7 +31,7 @@ public class TestSigner {
 	}
 
 	public void sign(SignedPayload toSign, Hashable additionalContextData) throws SignatureException {
-		final byte[] bytes = signatureKeystoreService.generateSignature(toSign, additionalContextData);
-		toSign.setSignature(new CryptoPrimitivesPayloadSignature(bytes, null));
+		final byte[] signature = signatureKeystoreService.generateSignature(toSign, additionalContextData);
+		toSign.setSignature(new CryptoPrimitivesSignature(signature));
 	}
 }

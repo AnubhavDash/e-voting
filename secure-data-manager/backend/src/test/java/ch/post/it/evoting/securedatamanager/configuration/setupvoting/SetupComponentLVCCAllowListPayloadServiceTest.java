@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.cert.X509Certificate;
 import java.util.Collections;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -33,11 +32,10 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -205,10 +203,8 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList("singleElement"));
 
 		byte[] payloadHash = hashService.recursiveHash(setupComponentLVCCAllowListPayload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
 
-		setupComponentLVCCAllowListPayload.setSignature(
-				new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate }));
+		setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 
 		return setupComponentLVCCAllowListPayload;
 	}

@@ -17,7 +17,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -35,7 +35,7 @@ public class ConfirmedEncryptedVotesPayload implements SignedPayload {
 	private final String ballotBoxId;
 	private final int nodeId;
 	private final List<EncryptedVerifiableVote> confirmedEncryptedVotes;
-	private CryptoPrimitivesPayloadSignature signature;
+	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public ConfirmedEncryptedVotesPayload(
@@ -50,7 +50,7 @@ public class ConfirmedEncryptedVotesPayload implements SignedPayload {
 			@JsonProperty("confirmedEncryptedVotes")
 			final List<EncryptedVerifiableVote> confirmedEncryptedVotes,
 			@JsonProperty("signature")
-			final CryptoPrimitivesPayloadSignature signature) {
+			final CryptoPrimitivesSignature signature) {
 
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
@@ -98,12 +98,12 @@ public class ConfirmedEncryptedVotesPayload implements SignedPayload {
 		return confirmedEncryptedVotes;
 	}
 
-	public CryptoPrimitivesPayloadSignature getSignature() {
+	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
 
 	@Override
-	public void setSignature(final CryptoPrimitivesPayloadSignature cryptoPrimitivesPayloadSignature) {
+	public void setSignature(final CryptoPrimitivesSignature cryptoPrimitivesPayloadSignature) {
 		this.signature = checkNotNull(cryptoPrimitivesPayloadSignature);
 	}
 

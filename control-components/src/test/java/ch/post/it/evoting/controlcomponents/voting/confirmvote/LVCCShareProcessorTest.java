@@ -39,7 +39,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -107,7 +107,7 @@ class LVCCShareProcessorTest {
 		final GqGroup gq = new GqGroup(BigInteger.valueOf(23), BigInteger.valueOf(11), BigInteger.valueOf(2));
 		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 		final ConfirmationKey key = new ConfirmationKey(contextIds, GqElement.GqElementFactory.fromValue(BigInteger.valueOf(3), gq));
-		final CryptoPrimitivesPayloadSignature payloadSignature = new CryptoPrimitivesPayloadSignature(SIGNATURE_CONTENT, null);
+		final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(SIGNATURE_CONTENT);
 
 		votingServerConfirmPayload = new VotingServerConfirmPayload(gq, key, REQUEST_ID, payloadSignature);
 
@@ -140,7 +140,7 @@ class LVCCShareProcessorTest {
 				verificationCardSetId, verificationCardId, nodeId, longVoteCastCode, publicKey, exponentiationProof);
 
 		final ControlComponentlVCCSharePayload payload = new ControlComponentlVCCSharePayload(gqGroup, longVoteCastReturnCodesShare, requestId);
-		payload.setSignature(new CryptoPrimitivesPayloadSignature(SIGNATURE_CONTENT, null));
+		payload.setSignature(new CryptoPrimitivesSignature(SIGNATURE_CONTENT));
 
 		final byte[] responseBody = objectMapper.writeValueAsBytes(payload);
 

@@ -35,7 +35,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -126,7 +126,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	}
 
 	private void verifyPayloadSignature(final VotingServerConfirmPayload votingServerConfirmPayload) {
-		final CryptoPrimitivesPayloadSignature signature = votingServerConfirmPayload.getSignature();
+		final CryptoPrimitivesSignature signature = votingServerConfirmPayload.getSignature();
 		final ContextIds contextIds = votingServerConfirmPayload.getConfirmationKey().contextIds();
 
 		checkState(signature != null, "The signature of voting server confirm payload is null. [contextIds: %s]",
@@ -211,7 +211,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 			throw new IllegalStateException(String.format("Couldn't sign payload [contextIds: %s, nodeId: %s]", contextIds, nodeId), e);
 		}
 		LOGGER.info("Generated signature for Long Return Codes Share payload. [contextIds: {}]", contextIds);
-		payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		payload.setSignature(new CryptoPrimitivesSignature(signature));
 	}
 
 }

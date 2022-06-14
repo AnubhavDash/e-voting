@@ -837,7 +837,6 @@
 		]
 	},
 	"signature": {
-		"signatureContents": "",
-		"certificateChain": []
+		"signatureContents": ""
 	}
 }

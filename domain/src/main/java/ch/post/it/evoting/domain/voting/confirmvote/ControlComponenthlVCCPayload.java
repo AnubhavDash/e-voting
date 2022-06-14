@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -35,7 +35,7 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 	private final String requestId;
 
 	@JsonProperty
-	private CryptoPrimitivesPayloadSignature signature;
+	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public ControlComponenthlVCCPayload(
@@ -48,7 +48,7 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 			@JsonProperty("requestId")
 			final String requestId,
 			@JsonProperty("signature")
-			final CryptoPrimitivesPayloadSignature signature) {
+			final CryptoPrimitivesSignature signature) {
 		this.contextIds = checkNotNull(contextIds);
 		this.nodeId = checkNotNull(nodeId);
 		this.hashLongVoteCastCodeShare = checkNotNull(hashLongVoteCastCodeShare);
@@ -101,12 +101,12 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 	}
 
 	@Override
-	public CryptoPrimitivesPayloadSignature getSignature() {
+	public CryptoPrimitivesSignature getSignature() {
 		return this.signature;
 	}
 
 	@Override
-	public void setSignature(CryptoPrimitivesPayloadSignature signature) {
+	public void setSignature(CryptoPrimitivesSignature signature) {
 		this.signature = checkNotNull(signature);
 
 	}

@@ -25,7 +25,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -173,7 +173,7 @@ public class ElectionEventService {
 
 		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
-		final CryptoPrimitivesPayloadSignature signature = controlComponentPublicKeysPayload.getSignature();
+		final CryptoPrimitivesSignature signature = controlComponentPublicKeysPayload.getSignature();
 
 		checkState(signature != null, "The signature of the control component public keys payload is null. [electionEventId: %s, nodeId: %s]",
 				electionEventId, nodeId);

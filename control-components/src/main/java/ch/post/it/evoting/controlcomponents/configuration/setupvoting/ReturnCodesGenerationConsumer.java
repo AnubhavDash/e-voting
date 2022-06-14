@@ -39,7 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -289,7 +289,7 @@ public class ReturnCodesGenerationConsumer {
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			payload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			LOGGER.info("Successfully signed control component code shares payload [nodeId {}, electionEventId: {}, verificationCardSetId: {}]",
 					nodeId, electionEventId, verificationCardSetId);

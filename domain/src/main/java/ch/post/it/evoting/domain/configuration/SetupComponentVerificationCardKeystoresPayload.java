@@ -16,7 +16,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -30,7 +30,7 @@ public class SetupComponentVerificationCardKeystoresPayload implements SignedPay
 	@JsonProperty
 	private final List<VerificationCardKeystore> verificationCardKeystores;
 	@JsonProperty
-	private CryptoPrimitivesPayloadSignature signature;
+	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public SetupComponentVerificationCardKeystoresPayload(
@@ -41,7 +41,7 @@ public class SetupComponentVerificationCardKeystoresPayload implements SignedPay
 			@JsonProperty("verificationCardKeystores")
 			final List<VerificationCardKeystore> verificationCardKeystores,
 			@JsonProperty("signature")
-			final CryptoPrimitivesPayloadSignature signature) {
+			final CryptoPrimitivesSignature signature) {
 		this(electionEventId, verificationCardSetId, verificationCardKeystores);
 		this.signature = checkNotNull(signature);
 	}
@@ -67,12 +67,12 @@ public class SetupComponentVerificationCardKeystoresPayload implements SignedPay
 	}
 
 	@Override
-	public CryptoPrimitivesPayloadSignature getSignature() {
+	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
 
 	@Override
-	public void setSignature(final CryptoPrimitivesPayloadSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = checkNotNull(signature);
 
 	}

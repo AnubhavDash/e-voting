@@ -39,7 +39,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -135,7 +135,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		for (final ControlComponenthlVCCPayload controlComponenthlVCCPayload : controlComponenthlVCCPayloads) {
 
-			final CryptoPrimitivesPayloadSignature signature = controlComponenthlVCCPayload.getSignature();
+			final CryptoPrimitivesSignature signature = controlComponenthlVCCPayload.getSignature();
 			final ContextIds contextIds = controlComponenthlVCCPayload.getContextIds();
 			final Integer payloadNodeId = controlComponenthlVCCPayload.getNodeId();
 
@@ -257,7 +257,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload,
 					ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
-			controlComponentlVCCSharePayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			controlComponentlVCCSharePayload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			LOGGER.info("Successfully signed Control Component lVCC Share payload. [contextIds: {}]", contextIds);
 

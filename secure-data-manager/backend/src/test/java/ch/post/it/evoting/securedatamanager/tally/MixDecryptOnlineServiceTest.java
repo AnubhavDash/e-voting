@@ -36,7 +36,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -205,21 +205,21 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 				final ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload = new ConfirmedEncryptedVotesPayload(gqGroup, electionEventId,
 						ballotBoxId, nodeId, List.of());
 				confirmedEncryptedVotesPayload.setSignature(
-						new CryptoPrimitivesPayloadSignature("confirmedEncryptedVotesPayloads".getBytes(StandardCharsets.UTF_8), null));
+						new CryptoPrimitivesSignature("confirmedEncryptedVotesPayloads".getBytes(StandardCharsets.UTF_8)));
 				confirmedEncryptedVotesPayloads.add(confirmedEncryptedVotesPayload);
 			}
 
 			controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(electionEventId, ballotBoxId, gqGroup, encryptedVotes,
 					electionPublicKey);
 			controlComponentBallotBoxPayload.setSignature(
-					new CryptoPrimitivesPayloadSignature("controlComponentBallotBoxPayload".getBytes(StandardCharsets.UTF_8), null));
+					new CryptoPrimitivesSignature("controlComponentBallotBoxPayload".getBytes(StandardCharsets.UTF_8)));
 
 			controlComponentShufflePayloads = new ArrayList<>();
 			for (int nodeId = 1; nodeId <= N_NODE_IDS; nodeId++) {
 				final ControlComponentShufflePayload mixnetShufflePayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId,
 						nodeId, verifiableDecryptions, verifiableShuffle);
 				mixnetShufflePayload.setSignature(
-						new CryptoPrimitivesPayloadSignature("controlComponentShufflePayload".getBytes(StandardCharsets.UTF_8), null));
+						new CryptoPrimitivesSignature("controlComponentShufflePayload".getBytes(StandardCharsets.UTF_8)));
 				controlComponentShufflePayloads.add(mixnetShufflePayload);
 			}
 

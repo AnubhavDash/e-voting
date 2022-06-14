@@ -22,7 +22,7 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -125,7 +125,7 @@ public class ElectoralBoardPersistenceService {
 			throw new IllegalStateException(String.format("Could not sign electoral board hashes payload. [electionEventId: %s]", electionEventId));
 		}
 
-		final CryptoPrimitivesPayloadSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesPayloadSignature(signature, null);
+		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 		return electoralBoardHashesPayload;
 	}
@@ -140,7 +140,7 @@ public class ElectoralBoardPersistenceService {
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign election event context payload. [electionEventId: %s]", electionEventId));
 		}
-		final CryptoPrimitivesPayloadSignature electionEventContextPayloadSignature = new CryptoPrimitivesPayloadSignature(signature, null);
+		final CryptoPrimitivesSignature electionEventContextPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electionEventContextPayload.setSignature(electionEventContextPayloadSignature);
 		return electionEventContextPayload;
 	}

@@ -6,27 +6,12 @@ package ch.post.it.evoting.domain;
 import static ch.post.it.evoting.cryptoprimitives.domain.mixnet.ConversionUtils.bigIntegerToHex;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 
-import java.io.ByteArrayInputStream;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.SecureRandom;
-import java.security.cert.CertificateFactory;
-import java.security.cert.X509Certificate;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 
-import org.bouncycastle.asn1.x500.X500Name;
-import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
-import org.bouncycastle.cert.X509v3CertificateBuilder;
-import org.bouncycastle.operator.ContentSigner;
-import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -40,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -73,8 +58,10 @@ public class SerializationUtils {
 	private static final BigInteger FOUR = BigInteger.valueOf(4);
 	private static final BigInteger FIVE = BigInteger.valueOf(5);
 	private static final BigInteger NINE = BigInteger.valueOf(9);
+
 	private static final GqGroup gqGroup = getGqGroup();
 	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+
 	private static final ZqElement zZero = ZqElement.create(ZERO, zqGroup);
 	private static final ZqElement zOne = ZqElement.create(ONE, zqGroup);
 	private static final ZqElement zTwo = ZqElement.create(TWO, zqGroup);
@@ -85,6 +72,7 @@ public class SerializationUtils {
 	private static final GqElement gFour = GqElementFactory.fromValue(FOUR, gqGroup);
 	private static final GqElement gFive = GqElementFactory.fromValue(FIVE, gqGroup);
 	private static final GqElement gNine = GqElementFactory.fromValue(NINE, gqGroup);
+
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	private SerializationUtils() {
@@ -453,36 +441,11 @@ public class SerializationUtils {
 		return "{\"c_A\":[\"0x9\",\"0x5\"],\"c_B\":[\"0x9\",\"0x5\"],\"productArgument\":{\"c_b\":\"0x4\",\"hadamardArgument\":{\"c_b\":[\"0x9\",\"0x5\"],\"zeroArgument\":{\"c_A_0\":\"0x9\",\"c_B_m\":\"0x5\",\"c_d\":[\"0x5\",\"0x9\",\"0x4\",\"0x1\",\"0x4\"],\"a_prime\":[\"0x3\",\"0x2\"],\"b_prime\":[\"0x4\",\"0x3\"],\"r_prime\":\"0x1\",\"s_prime\":\"0x3\",\"t_prime\":\"0x1\"}},\"singleValueProductArgument\":{\"c_d\":\"0x4\",\"c_delta\":\"0x4\",\"c_Delta\":\"0x5\",\"a_tilde\":[\"0x2\",\"0x1\"],\"b_tilde\":[\"0x2\",\"0x3\"],\"r_tilde\":\"0x1\",\"s_tilde\":\"0x0\"}},\"multiExponentiationArgument\":{\"c_A_0\":\"0x3\",\"c_B\":[\"0x1\",\"0x9\",\"0x1\",\"0x1\"],\"E\":[{\"gamma\":\"0x5\",\"phis\":[\"0x5\",\"0x1\"]},{\"gamma\":\"0x4\",\"phis\":[\"0x1\",\"0x5\"]},{\"gamma\":\"0x5\",\"phis\":[\"0x5\",\"0x5\"]},{\"gamma\":\"0x5\",\"phis\":[\"0x3\",\"0x9\"]}],\"a\":[\"0x4\",\"0x4\"],\"r\":\"0x0\",\"b\":\"0x4\",\"s\":\"0x4\",\"tau\":\"0x0\"}}";
 	}
 
-	public static JsonNode createSignatureNode(final CryptoPrimitivesPayloadSignature signature) {
+	public static JsonNode createSignatureNode(final CryptoPrimitivesSignature signature) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(signature));
 		} catch (final JsonProcessingException e) {
 			throw new RuntimeException("Failed to serialize signature.");
-		}
-	}
-
-	public static X509Certificate generateTestCertificate() {
-		try {
-			final KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-			final KeyPair keyPair = keyPairGenerator.generateKeyPair();
-
-			final X500Name x500Name = new X500Name("CN=test.com, OU=test, O=test., L=test, ST=test, C=CA");
-			final Date start = new Date();
-			final Date until = Date.from(LocalDate.now().plus(365, ChronoUnit.DAYS).atStartOfDay().toInstant(ZoneOffset.UTC));
-			final SubjectPublicKeyInfo subjectPublicKeyInfo = SubjectPublicKeyInfo.getInstance(keyPair.getPublic().getEncoded());
-
-			final X509v3CertificateBuilder certificateBuilder = new X509v3CertificateBuilder(x500Name, new BigInteger(10, new SecureRandom()), start,
-					until, x500Name, subjectPublicKeyInfo);
-
-			final JcaContentSignerBuilder contentSignerBuilder = new JcaContentSignerBuilder("SHA256withRSA");
-			final ContentSigner signer = contentSignerBuilder.build(keyPair.getPrivate());
-			final byte[] certificateBytes = certificateBuilder.build(signer).getEncoded();
-
-			final CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
-
-			return (X509Certificate) certificateFactory.generateCertificate(new ByteArrayInputStream(certificateBytes));
-		} catch (final Exception e) {
-			throw new RuntimeException("Failed to generate X509Certificate.", e);
 		}
 	}
 

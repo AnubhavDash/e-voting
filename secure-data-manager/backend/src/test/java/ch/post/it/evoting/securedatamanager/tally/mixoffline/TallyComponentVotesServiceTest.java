@@ -24,7 +24,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -79,7 +79,7 @@ class TallyComponentVotesServiceTest {
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
 		TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
-		payload.setSignature(new CryptoPrimitivesPayloadSignature("".getBytes(StandardCharsets.UTF_8), null));
+		payload.setSignature(new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 
 		IllegalStateException ise1 = assertThrows(IllegalStateException.class,
 				() -> tallyComponentVotesService.load(electionEventId, ballotId, ballotBoxId));

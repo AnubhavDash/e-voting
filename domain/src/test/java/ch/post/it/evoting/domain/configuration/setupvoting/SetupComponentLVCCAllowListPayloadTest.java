@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.List;
 
@@ -23,10 +22,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.domain.SerializationUtils;
 
 @DisplayName("A setupComponentLVCCAllowListPayload")
 class SetupComponentLVCCAllowListPayloadTest {
@@ -37,7 +35,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 	private static final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
 	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList("singleElement");
 	private static SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
-	private static CryptoPrimitivesPayloadSignature signature;
+	private static CryptoPrimitivesSignature signature;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
@@ -48,8 +46,8 @@ class SetupComponentLVCCAllowListPayloadTest {
 				longVoteCastReturnCodesAllowList);
 
 		byte[] payloadHash = hashService.recursiveHash(setupComponentLVCCAllowListPayload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		signature = new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate });
+
+		signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentLVCCAllowListPayload.setSignature(signature);
 
 		// Create expected Json.

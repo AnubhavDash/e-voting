@@ -21,7 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotB
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -185,7 +185,7 @@ public class MixDecryptOnlineService {
 
 	private void verifySignature(final Alias alias, final SignedPayload payload, final Hashable additionalContext, final String contextMessage) {
 
-		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
+		final CryptoPrimitivesSignature signature = payload.getSignature();
 
 		checkState(signature != null, "The signature of the mixnet payload is null. %s", contextMessage);
 

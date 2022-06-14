@@ -33,7 +33,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -179,7 +179,7 @@ public class PartialDecryptProcessor {
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign control component public keys payload. [contextIds: %s]", contextIds));
 		}
-		controlComponentPartialDecryptPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		controlComponentPartialDecryptPayload.setSignature(new CryptoPrimitivesSignature(signature));
 
 		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}]", contextIds);
 
