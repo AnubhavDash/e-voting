@@ -93,7 +93,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			final String verificationCardId = randomService.genRandomBase16String(l_ID).toLowerCase();
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
-			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.exponentiate(k_id);
+			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			final GqElement verificationCardPublicKey = gqGroupGenerator.genMember();
 			final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
@@ -262,7 +262,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			verificationCardId = randomService.genRandomBase16String(l_ID).toLowerCase();
 			encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
-			exponentiatedEncryptedVote = encryptedVote.exponentiate(k_id);
+			exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			verificationCardPublicKey = gqGroupGenerator.genMember();
 			electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
@@ -410,7 +410,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 		private Stream<Arguments> differentGroupArgumentProvider() {
 			final ElGamalMultiRecipientCiphertext otherEncryptedVote = otherElGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = otherZqGroupGenerator.genRandomZqElementMember();
-			final ElGamalMultiRecipientCiphertext otherExponentiatedEncryptedVote = otherEncryptedVote.exponentiate(k_id);
+			final ElGamalMultiRecipientCiphertext otherExponentiatedEncryptedVote = otherEncryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext otherEncryptedPartialChoiceReturnCodes = otherElGamalGenerator.genRandomCiphertext(PSI);
 			final GqElement otherVerificationCardPublicKey = otherGqGroupGenerator.genMember();
 			final ElGamalMultiRecipientPublicKey otherElectionPublicKey = new ElGamalMultiRecipientPublicKey(

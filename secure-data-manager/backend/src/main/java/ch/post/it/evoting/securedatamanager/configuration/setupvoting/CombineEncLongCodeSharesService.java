@@ -87,7 +87,7 @@ public class CombineEncLongCodeSharesService {
 
 			// The specification uses 1 indexing, but we are bound to 0 indexing
 			for (int j = 0; j < 4; j++) {
-				c_pC_id = c_pC_id.multiply(C_expPCC.get(id, j));
+				c_pC_id = c_pC_id.getCiphertextProduct(C_expPCC.get(id, j));
 
 				final ElGamalMultiRecipientCiphertext C_expCK_j_id = C_expCK.get(id, j);
 

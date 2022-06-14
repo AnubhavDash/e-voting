@@ -92,7 +92,7 @@ module.exports = (function () {
 		const E2 = ElGamalMultiRecipientCiphertext.getCiphertext(pCC_id, r_prime, pk_CCR);
 
 		const gamma_1Andphi_1 = ElGamalMultiRecipientCiphertext.create(E1.gamma, [E1.get(0)]);
-		const E1_tilde = gamma_1Andphi_1.exponentiate(k_id);
+		const E1_tilde = gamma_1Andphi_1.getCiphertextExponentiation(k_id);
 
 		const E2_tilde_phis = E2.phis.elements.reduce(reducer, identity);
 		const E2_tilde = ElGamalMultiRecipientCiphertext.create(E2.gamma, [E2_tilde_phis]);

@@ -114,7 +114,7 @@ public class GenEncLongCodeSharesService {
 			final GqElement Kc_j_id = g.exponentiate(kc_j_id);
 
 			final ElGamalMultiRecipientCiphertext c_pCC_id = c_pCC.get(id);
-			final ElGamalMultiRecipientCiphertext c_expPCC_j_id = c_pCC_id.exponentiate(k_j_id);
+			final ElGamalMultiRecipientCiphertext c_expPCC_j_id = c_pCC_id.getCiphertextExponentiation(k_j_id);
 
 			final List<String> i_aux = Arrays.asList(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
@@ -124,7 +124,7 @@ public class GenEncLongCodeSharesService {
 			final ExponentiationProof pi_expPCC_j_id = zeroKnowledgeProofService.genExponentiationProof(basesPCC, k_j_id, exponentiationsPCC, i_aux);
 
 			final ElGamalMultiRecipientCiphertext c_ck_id = c_ck.get(id);
-			final ElGamalMultiRecipientCiphertext c_expCK_j_id = c_ck_id.exponentiate(kc_j_id);
+			final ElGamalMultiRecipientCiphertext c_expCK_j_id = c_ck_id.getCiphertextExponentiation(kc_j_id);
 
 			final GroupVector<GqElement, GqGroup> basesCK = Streams.concat(Stream.of(g), c_ck_id.stream()).collect(toGroupVector());
 			exponentiations = Streams.concat(Stream.of(Kc_j_id), c_expCK_j_id.stream()).toList();

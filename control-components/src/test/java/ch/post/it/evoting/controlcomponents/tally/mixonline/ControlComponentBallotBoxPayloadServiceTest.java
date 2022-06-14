@@ -180,7 +180,7 @@ class ControlComponentBallotBoxPayloadServiceTest {
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
 		final BigInteger exponentValue = new RandomService().genRandomInteger(encryptionGroup.getQ());
 		final ZqElement exponent = ZqElement.create(exponentValue, zqGroup);
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.exponentiate(exponent);
+		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(exponent);
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember());
