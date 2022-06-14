@@ -26,7 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
+import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 
 /**

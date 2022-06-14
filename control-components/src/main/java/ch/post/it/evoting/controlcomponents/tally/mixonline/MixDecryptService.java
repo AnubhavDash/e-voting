@@ -6,8 +6,6 @@ package ch.post.it.evoting.controlcomponents.tally.mixonline;
 import static ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineService.VerifyMixDecOnlineContext;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
-import java.util.Collections;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -24,11 +22,12 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.domain.EncryptedVerifiableVote;
+import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 
 @Service
@@ -72,11 +71,13 @@ class MixDecryptService {
 		final int numberOfWriteInsPlusOne = ballotBoxEntity.getNumberOfWriteInsPlusOne();
 		final String verificationCardSetId = ballotBoxEntity.getVerificationCardSetEntity().getVerificationCardSetId();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
-		final List<String> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
+		final List<EncryptedVerifiableVote> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
+		final List<String> confirmedVotesVerificationCardIds = confirmedVotes.stream()
+				.map(confirmedVote -> confirmedVote.contextIds().verificationCardId())
+				.toList();
 
 		final ControlComponentBallotBoxPayload mixnetInitialPayload = controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(
-				electionEventId, ballotBoxId,
-				numberOfWriteInsPlusOne, confirmedVotes, electionPublicKey);
+				electionEventId, ballotBoxId, numberOfWriteInsPlusOne, confirmedVotesVerificationCardIds, electionPublicKey);
 		LOGGER.info("Control component ballot box payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionContextService.getElectoralBoardPublicKey(electionEventId);
@@ -125,21 +126,24 @@ class MixDecryptService {
 		final GqGroup encryptionGroup = electionPublicKey.getGroup();
 		final VerifiableDecryptions verifiableDecryptions = mixDecryptOutput.verifiableDecryptions();
 		final VerifiableShuffle verifiableShuffle = mixDecryptOutput.verifiableShuffle();
-		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
-		final ElGamalMultiRecipientPublicKey dummyKey = new ElGamalMultiRecipientPublicKey(Collections.singletonList(identity));
-		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(electionEventId, ballotBoxId, encryptionGroup,
-				verifiableDecryptions, verifiableShuffle, dummyKey, dummyKey, dummyKey, nodeId);
+		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(encryptionGroup, electionEventId,
+				ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle);
 		LOGGER.info("Control component shuffle payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		return new MixDecryptServiceOutput(mixnetInitialPayload, controlComponentShufflePayload);
+		final ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload = new ConfirmedEncryptedVotesPayload(encryptionGroup, electionEventId,
+				ballotBoxId, nodeId, confirmedVotes);
+
+		return new MixDecryptServiceOutput(confirmedEncryptedVotesPayload, mixnetInitialPayload, controlComponentShufflePayload);
 	}
 
-	record MixDecryptServiceOutput(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload, ControlComponentShufflePayload controlComponentShufflePayload) {
+	record MixDecryptServiceOutput(ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload,
+								   ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
+								   ControlComponentShufflePayload controlComponentShufflePayload) {
 
-		MixDecryptServiceOutput(final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
-				final ControlComponentShufflePayload controlComponentShufflePayload) {
-			this.controlComponentBallotBoxPayload = checkNotNull(controlComponentBallotBoxPayload);
-			this.controlComponentShufflePayload = checkNotNull(controlComponentShufflePayload);
+		MixDecryptServiceOutput {
+			checkNotNull(confirmedEncryptedVotesPayload);
+			checkNotNull(controlComponentBallotBoxPayload);
+			checkNotNull(controlComponentShufflePayload);
 		}
 
 	}

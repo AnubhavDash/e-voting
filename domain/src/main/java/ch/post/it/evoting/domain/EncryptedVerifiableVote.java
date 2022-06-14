@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.domain.voting.sendvote;
+package ch.post.it.evoting.domain;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,7 +18,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
-import ch.post.it.evoting.domain.ContextIds;
 
 @JsonPropertyOrder({ "contextIds", "encryptedVote", "exponentiatedEncryptedVote", "encryptedPartialChoiceReturnCodes", "exponentiationProof",
 		"plaintextEqualityProof" })

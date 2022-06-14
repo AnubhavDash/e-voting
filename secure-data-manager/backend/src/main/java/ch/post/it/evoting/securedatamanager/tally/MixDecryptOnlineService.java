@@ -19,7 +19,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -27,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
@@ -45,6 +46,7 @@ public class MixDecryptOnlineService {
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final ConfirmedEncryptedVotesPayloadFileRepository confirmedEncryptedVotesPayloadFileRepository;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
@@ -52,12 +54,14 @@ public class MixDecryptOnlineService {
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final ConfirmedEncryptedVotesPayloadFileRepository confirmedEncryptedVotesPayloadFileRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.confirmedEncryptedVotesPayloadFileRepository = confirmedEncryptedVotesPayloadFileRepository;
 	}
 
 	/**
@@ -140,13 +144,19 @@ public class MixDecryptOnlineService {
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 		checkState(response.isSuccessful() && response.body() != null, "Download unsuccessful. [ballotBoxId: {}]", ballotBoxId);
 
-		final ControlComponentBallotBoxPayload ballotBoxPayload = response.body().ballotBoxPayload();
-		final List<ControlComponentShufflePayload> shufflePayloads = response.body().shufflePayloads();
+		final List<ConfirmedEncryptedVotesPayload> confirmedEncryptedVotesPayloads = response.body().confirmedEncryptedVotesPayloads();
+		final ControlComponentBallotBoxPayload ballotBoxPayload = response.body().controlComponentBallotBoxPayload();
+		final List<ControlComponentShufflePayload> shufflePayloads = response.body().controlComponentShufflePayloads();
 
-		// Verify ballotBoxPayload & shufflePayloads signatures
+		// Verify mixnet payloads signatures.
+		confirmedEncryptedVotesPayloads.forEach(payload ->
+				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
+						ChannelSecurityContextData.ballotBox(payload.getNodeId(), electionEventId, ballotBoxId),
+						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
+								ballotId, ballotBoxId)));
 
 		verifySignature(Alias.CONTROL_COMPONENT_1, ballotBoxPayload,
-				ChannelSecurityContextData.controlComponentBallotbox(electionEventId, ballotBoxId),
+				ChannelSecurityContextData.controlComponentBallotBox(electionEventId, ballotBoxId),
 				String.format("[electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId, ballotId, ballotBoxId));
 
 		shufflePayloads.forEach(payload ->
@@ -155,23 +165,25 @@ public class MixDecryptOnlineService {
 						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
 								ballotId, ballotBoxId)));
 
-		// Save ballotBoxPayload & shufflePayloads
+		// Save mixnet payloads.
+		confirmedEncryptedVotesPayloadFileRepository.saveAll(ballotId, confirmedEncryptedVotesPayloads);
+		LOGGER.info("Confirmed encrypted votes payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
+				ballotId, ballotBoxId);
+
 		controlComponentBallotBoxPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, ballotBoxPayload);
 		LOGGER.info("Control component ballot box payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
-				ballotId,
-				ballotBoxId);
+				ballotId, ballotBoxId);
 
 		shufflePayloads.forEach(payload -> controlComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload));
 		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
-				ballotId,
-				ballotBoxId);
+				ballotId, ballotBoxId);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
 		LOGGER.info("Ballot box status updated. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, status: {}]", BallotBoxStatus.DOWNLOADED,
 				electionEventId, ballotId, ballotBoxId);
 	}
 
-	private void verifySignature(final Alias alias, final MixnetPayload payload, final Hashable additionalContext, final String contextMessage) {
+	private void verifySignature(final Alias alias, final SignedPayload payload, final Hashable additionalContext, final String contextMessage) {
 
 		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
 
@@ -182,7 +194,8 @@ public class MixDecryptOnlineService {
 			isSignatureValid = signatureKeystoreService.verifySignature(alias, payload, additionalContext, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
+					String.format("Could not verify the signature of payload. [name: %s, context: %s]", payload.getClass().getSimpleName(),
+							contextMessage));
 		}
 		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(payload.getClass(), contextMessage);

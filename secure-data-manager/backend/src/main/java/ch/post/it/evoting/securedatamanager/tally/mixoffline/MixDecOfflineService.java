@@ -27,7 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -70,7 +69,8 @@ public class MixDecOfflineService {
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
 	public TallyComponentShufflePayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload lastNodePayload, final List<char[]> electoralBoardMembersPasswords) {
+			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload lastNodePayload,
+			final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
@@ -87,7 +87,6 @@ public class MixDecOfflineService {
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		final GqGroup encryptionGroup = lastNodePayload.getEncryptionGroup();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = GroupVector.from(lastNodePayload.getEncryptedVotes());
-		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastNodePayload.getRemainingElectionPublicKey();
 
 		final Instant start = Instant.now();
 
@@ -98,8 +97,7 @@ public class MixDecOfflineService {
 				ballotId, ballotBoxId);
 
 		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup,
-				mixDecOfflineOutput.getVerifiableShuffle(),
-				mixDecOfflineOutput.getVerifiablePlaintextDecryption(), remainingElectionPublicKey);
+				mixDecOfflineOutput.getVerifiableShuffle(), mixDecOfflineOutput.getVerifiablePlaintextDecryption());
 		finalPayload.setSignature(signature(finalPayload, electionEventId, ballotBoxId));
 
 		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, finalPayload);

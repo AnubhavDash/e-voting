@@ -47,7 +47,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
+import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 
 @DisplayName("A ControlComponentBallotBoxPayloadService calling")
 class ControlComponentBallotBoxPayloadServiceTest {

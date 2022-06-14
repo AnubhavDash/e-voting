@@ -10,7 +10,6 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.security.SecureRandom;
 import java.security.SignatureException;
 import java.util.List;
 import java.util.Locale;
@@ -23,7 +22,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
@@ -36,7 +34,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
@@ -67,10 +64,8 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	}
 
 	@Test
-	void mixFacadeThrowsIllegalStateExceptionWhenCannotSignePayload() throws ResourceNotFoundException, SignatureException {
-		final SecureRandom RANDOM = new SecureRandom();
+	void mixFacadeThrowsIllegalStateExceptionWhenCannotSignePayload() throws SignatureException {
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final int n = RANDOM.nextInt(4) + 2;
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = Constants.NODE_IDS.last();
@@ -81,16 +76,12 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
 		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
-		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = elGamalGenerator.genRandomPublicKey(n);
-		final ElGamalMultiRecipientPublicKey previousRemainingElectionPublicKey = elGamalGenerator.genRandomPublicKey(n);
-		final ElGamalMultiRecipientPublicKey nodeElectionPublicKey = elGamalGenerator.genRandomPublicKey(n);
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = elGamalGenerator.genRandomMessageVector(N, l);
 		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = GroupVector.of(decryptionProof, decryptionProof);
 
-		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(electionEventId, ballotBoxId, gqGroup,
-				verifiableDecryptions,
-				verifiableShuffle, remainingElectionPublicKey, previousRemainingElectionPublicKey, nodeElectionPublicKey, nodeId);
+		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId,
+				verifiableDecryptions, verifiableShuffle);
 
 		final MixDecOfflineOutput mixDecOfflineOutput = new MixDecOfflineOutput(verifiableShuffle, decryptedVotes, decryptionProofs);
 		when(mixDecOfflineAlgorithm.mixDecOffline(any(), any(), anyInt(), any(), any())).thenReturn(mixDecOfflineOutput);

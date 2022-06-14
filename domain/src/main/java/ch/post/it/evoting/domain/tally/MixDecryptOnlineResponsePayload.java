@@ -9,11 +9,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 
-public record MixDecryptOnlineResponsePayload(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
+public record MixDecryptOnlineResponsePayload(ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload,
+											  ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
 											  ControlComponentShufflePayload controlComponentShufflePayload) {
 
 	public MixDecryptOnlineResponsePayload {
-
+		checkNotNull(confirmedEncryptedVotesPayload);
 		checkNotNull(controlComponentShufflePayload);
 		if (controlComponentBallotBoxPayload != null) {
 			checkArgument(controlComponentBallotBoxPayload.getElectionEventId().equals(controlComponentShufflePayload.getElectionEventId()));

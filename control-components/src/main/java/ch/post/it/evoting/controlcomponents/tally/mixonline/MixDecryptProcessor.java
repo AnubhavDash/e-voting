@@ -41,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
@@ -121,17 +122,21 @@ class MixDecryptProcessor {
 
 		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId, shufflePayloads);
 
+		final ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload = mixDecryptServiceOutput.confirmedEncryptedVotesPayload();
 		final ControlComponentBallotBoxPayload ballotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
 		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
 
+		confirmedEncryptedVotesPayload.setSignature(generatePayloadSignature(confirmedEncryptedVotesPayload,
+				ChannelSecurityContextData.ballotBox(nodeId, electionEventId, ballotBoxId)));
+
 		ballotBoxPayload.setSignature(
-				generatePayloadSignature(ballotBoxPayload, ChannelSecurityContextData.controlComponentBallotbox(electionEventId, ballotBoxId)));
+				generatePayloadSignature(ballotBoxPayload, ChannelSecurityContextData.controlComponentBallotBox(electionEventId, ballotBoxId)));
 
 		shufflePayload.setSignature(
 				generatePayloadSignature(shufflePayload,
 						ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, ballotBoxId)));
 
-		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(confirmedEncryptedVotesPayload,
 				ballotBoxPayload, shufflePayload);
 
 		try {

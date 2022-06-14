@@ -24,6 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
@@ -106,8 +107,10 @@ public class MixDecryptOnlineConsumer {
 				mixnetPayloadService.saveControlComponentBallotBoxPayload(initialPayload);
 			}
 
-			final ControlComponentShufflePayload mixnetShufflePayload = payload.controlComponentShufflePayload();
+			final ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload = payload.confirmedEncryptedVotesPayload();
+			mixnetPayloadService.saveConfirmedEncryptedVotesPayload(confirmedEncryptedVotesPayload);
 
+			final ControlComponentShufflePayload mixnetShufflePayload = payload.controlComponentShufflePayload();
 			mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
 		}
 	}

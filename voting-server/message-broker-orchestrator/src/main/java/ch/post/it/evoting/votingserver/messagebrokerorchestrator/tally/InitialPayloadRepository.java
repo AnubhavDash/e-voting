@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.MANDATORY)
 public interface InitialPayloadRepository extends CrudRepository<InitialPayloadEntity, Long> {
 
-	InitialPayloadEntity save(final InitialPayloadEntity shufflePayloadEntity);
-
 	Optional<InitialPayloadEntity> findByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);
+
 }

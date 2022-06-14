@@ -115,18 +115,6 @@
 				}
 			}
 		},
-		"remainingElectionPublicKey": [
-			"0x3",
-			"0x3"
-		],
-		"previousRemainingElectionPublicKey": [
-			"0x1",
-			"0x3"
-		],
-		"nodeElectionPublicKey": [
-			"0x5",
-			"0x5"
-		],
 		"nodeId": 1,
 		"signature": {
 			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic=",
@@ -251,18 +239,6 @@
 				}
 			}
 		},
-		"remainingElectionPublicKey": [
-			"0x5",
-			"0x3"
-		],
-		"previousRemainingElectionPublicKey": [
-			"0x5",
-			"0x4"
-		],
-		"nodeElectionPublicKey": [
-			"0x1",
-			"0x1"
-		],
 		"nodeId": 2,
 		"signature": {
 			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic=",
@@ -387,18 +363,6 @@
 				}
 			}
 		},
-		"remainingElectionPublicKey": [
-			"0x3",
-			"0x5"
-		],
-		"previousRemainingElectionPublicKey": [
-			"0x4",
-			"0x9"
-		],
-		"nodeElectionPublicKey": [
-			"0x9",
-			"0x9"
-		],
 		"nodeId": 3,
 		"signature": {
 			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic=",
@@ -523,18 +487,6 @@
 				}
 			}
 		},
-		"remainingElectionPublicKey": [
-			"0x4",
-			"0x4"
-		],
-		"previousRemainingElectionPublicKey": [
-			"0x5",
-			"0x3"
-		],
-		"nodeElectionPublicKey": [
-			"0x9",
-			"0x1"
-		],
 		"nodeId": 4,
 		"signature": {
 			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic=",

@@ -18,6 +18,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 
 @JsonDeserialize(using = VotingServerEncryptedVotePayloadDeserializer.class)
 @JsonPropertyOrder({ "encryptionGroup", "encryptedVerifiableVote", "requestId", "signature" })

@@ -23,7 +23,7 @@ public class ControlComponentBallotBoxPayloadFileRepository extends MixnetPayloa
 
 	@Autowired
 	public ControlComponentBallotBoxPayloadFileRepository(
-			@Value("${shufflePayload.filePrefix:controlComponentBallotBoxPayload_}")
+			@Value("${initialPayload.filePrefix:controlComponentBallotBoxPayload_}")
 			final String filePrefix, final ObjectMapper objectMapper, final PathResolver payloadResolver) {
 		super(filePrefix, objectMapper, payloadResolver);
 	}
