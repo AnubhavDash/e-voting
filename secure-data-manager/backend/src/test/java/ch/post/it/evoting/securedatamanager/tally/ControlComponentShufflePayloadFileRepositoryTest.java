@@ -49,7 +49,7 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		final int numVotes = random.nextInt(10) + 1;
+		final int numVotes = random.nextInt(10) + 2; // Should be at least 2
 		final int voteSize = random.nextInt(10) + 1;
 		final GqGroup group = GroupTestData.getGqGroup();
 		expectedControlComponentShufflePayload = new ControlComponentShufflePayloadGenerator(group).genPayload(numVotes, voteSize, nodeId);
