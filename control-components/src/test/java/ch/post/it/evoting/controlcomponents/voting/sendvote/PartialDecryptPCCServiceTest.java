@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponents.voting.sendvote;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCInput;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCInputBuilder;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCOutput;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,7 +40,6 @@ import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -63,7 +63,7 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
-	private static final int PHI = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int l_ID = 32;
 	private static final String CORRECTNESS_ID = "1";
 	private static final ZeroKnowledgeProof zeroKnowledgeProofService = spy(ZeroKnowledgeProofService.class);

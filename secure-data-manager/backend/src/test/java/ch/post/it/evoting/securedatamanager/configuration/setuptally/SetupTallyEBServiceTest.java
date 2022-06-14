@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setuptally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair.genKeyPair;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
@@ -23,7 +24,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -43,7 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @DisplayName("A SetupTallyEBService calling setupTallyEB with")
 class SetupTallyEBServiceTest {
 
-	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+	private static final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 1;
 	private static final int DELTA = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS + 1;
 	private static final List<char[]> PW = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());

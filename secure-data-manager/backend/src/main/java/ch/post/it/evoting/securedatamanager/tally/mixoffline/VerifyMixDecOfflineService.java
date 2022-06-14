@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 
@@ -71,7 +71,7 @@ public class VerifyMixDecOfflineService {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = GroupVector.from(
 				ballotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId).getEncryptedVotes());
 
-		final List<ControlComponentShufflePayload> shufflePayloads = Constants.NODE_IDS.stream()
+		final List<ControlComponentShufflePayload> shufflePayloads = NODE_IDS.stream()
 				.map(nodeId -> shufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
 				.toList();
 		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = shufflePayloads.stream()

@@ -1,5 +1,6 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -21,7 +22,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @Repository
 class ConfirmedEncryptedVotesPayloadFileRepository {
 
-	// TODO rename
 	private static final String FILE_PREFIX = "confirmedEncryptedVotesPayload_";
 
 	private final ObjectMapper objectMapper;
@@ -45,7 +45,7 @@ class ConfirmedEncryptedVotesPayloadFileRepository {
 		checkNotNull(confirmedEncryptedVotesPayloads);
 
 		final int numberOfPayloads = confirmedEncryptedVotesPayloads.size();
-		final int expectedNumberOfPayloads = Constants.NODE_IDS.size();
+		final int expectedNumberOfPayloads = NODE_IDS.size();
 		checkArgument(numberOfPayloads == expectedNumberOfPayloads, "Wrong number of payload to save. [actual: %s, expected: %s]", numberOfPayloads,
 				expectedNumberOfPayloads);
 

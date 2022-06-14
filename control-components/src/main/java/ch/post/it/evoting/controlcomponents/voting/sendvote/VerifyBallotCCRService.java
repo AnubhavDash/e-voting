@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -24,7 +25,6 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -309,7 +309,7 @@ public class VerifyBallotCCRService {
 			checkArgument(encryptedVote.size() == exponentiatedEncryptedVote.size(),
 					"The encrypted vote must have the same size as the exponentiated encrypted vote.");
 
-			final int phi = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+			final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 			checkArgument(choiceReturnCodesEncryptionPublicKey.size() == phi,
 					"The choice return codes encryption public key must be of size phi. [phi: %s]", phi);
 

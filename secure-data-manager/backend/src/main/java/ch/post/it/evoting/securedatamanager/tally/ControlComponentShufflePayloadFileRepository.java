@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,7 +19,6 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
@@ -47,7 +47,7 @@ public class ControlComponentShufflePayloadFileRepository extends MixnetPayloadF
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
-		checkArgument(controlComponentNodeId >= Constants.NODE_IDS.first() && controlComponentNodeId <= Constants.NODE_IDS.last());
+		checkArgument(controlComponentNodeId >= NODE_IDS.first() && controlComponentNodeId <= NODE_IDS.last());
 
 		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, controlComponentNodeId);
 

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration.setuptally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -66,7 +66,7 @@ class SetupTallyCCMServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("with a valid parameter returns a non-null keypair with expected size.")
 	void nonNullOutput() {
-		final int mu = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+		final int mu = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 
 		final SetupTallyCCMOutput setupTallyCCMOutput = setupTallyCCMService.setupTallyCCM(context);
 

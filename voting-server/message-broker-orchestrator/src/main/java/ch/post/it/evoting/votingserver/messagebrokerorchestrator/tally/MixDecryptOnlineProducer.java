@@ -4,6 +4,7 @@
 
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -28,7 +29,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
 @Controller
@@ -66,7 +66,7 @@ public class MixDecryptOnlineProducer {
 		validateUUID(ballotBoxId); // Ballot Box Id should not be null
 		checkNotNull(correlationId, "correlationId should not be null");
 		checkNotNull(shufflePayloads, "shufflePayloads should not be null");
-		checkArgument(MessageBrokerOrchestratorApplication.NODE_IDS.contains(nodeId), "nodeId is not valid");
+		checkArgument(NODE_IDS.contains(nodeId), "nodeId is not valid");
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,7 +34,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
@@ -68,7 +68,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
-		final int nodeId = Constants.NODE_IDS.last();
+		final int nodeId = NODE_IDS.last();
 
 		final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);

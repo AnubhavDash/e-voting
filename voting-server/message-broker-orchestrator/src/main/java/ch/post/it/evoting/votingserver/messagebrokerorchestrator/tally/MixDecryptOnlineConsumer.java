@@ -4,6 +4,7 @@
 
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
@@ -26,7 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotB
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
 @Controller
@@ -77,7 +77,7 @@ public class MixDecryptOnlineConsumer {
 
 			new TransactionalCommandRepositorySave().save(correlationId, contextId, context, nodeId, payload, byteContent);
 
-			if (nodeId < MessageBrokerOrchestratorApplication.NODE_IDS.size()) {
+			if (nodeId < NODE_IDS.size()) {
 				sendNextRequest(correlationId, electionEventId, ballotBoxId, nodeId);
 			}
 

@@ -3,10 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.commons;
 
-import java.util.SortedSet;
-
-import com.google.common.collect.ImmutableSortedSet;
-
 public final class Constants {
 
 	public static final String HUNDRED = "100";
@@ -348,8 +344,6 @@ public final class Constants {
 	public static final String MIX_DEC_KEY_LABEL = "mixDecKey";
 
 	public static final String NULL_ELECTION_EVENT_ID = "";
-
-	public static final SortedSet<Integer> NODE_IDS = ImmutableSortedSet.of(1, 2, 3, 4);
 
 	// ////////////////////////////////////
 	//

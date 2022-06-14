@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
@@ -25,11 +25,9 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
- * Allows saving, retrieving and finding existing control component public keys. The control components list is defined by {@link
- * Constants#NODE_IDS}.
+ * Allows saving, retrieving and finding existing control component public keys.
  */
 @Service
 @ConditionalOnProperty("role.isConfig")
