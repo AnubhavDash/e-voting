@@ -104,7 +104,7 @@ class ChoiceReturnCodesServiceTest {
 		final ElectionEventEntity electionEventEncryptionParametersEntity = new ElectionEventEntity();
 		electionEventEncryptionParametersEntity.setElectionEventId(electionEventId);
 		electionEventEncryptionParametersEntity.setEncryptionGroup(objectMapper.writeValueAsBytes(gqGroup));
-		when(mockElectionEventService.retrieveElectionEventEncryptionParameters(electionEventId))
+		when(mockElectionEventService.retrieveElectionEventEntity(electionEventId))
 				.thenReturn(electionEventEncryptionParametersEntity);
 
 		final Verification verification = new Verification();

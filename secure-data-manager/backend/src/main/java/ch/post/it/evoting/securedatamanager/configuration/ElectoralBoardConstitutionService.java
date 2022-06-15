@@ -24,11 +24,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
+import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBInput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 
 @Service
 @ConditionalOnProperty("role.isConfig")
@@ -40,17 +41,17 @@ public class ElectoralBoardConstitutionService {
 	private final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService;
 	private final SetupTallyEBService setupTallyEBService;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
-	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
+	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
 	public ElectoralBoardConstitutionService(final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService, final SetupTallyEBService setupTallyEBService,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
-			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService) {
+			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.generateVerificationCardSetKeysService = generateVerificationCardSetKeysService;
 		this.setupTallyEBService = setupTallyEBService;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
-		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
+		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
 	}
 
 	/**
@@ -104,9 +105,6 @@ public class ElectoralBoardConstitutionService {
 						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
 								passwords), electionEventId);
 
-		setupComponentVerificationCardKeystoresPayloadGenerationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey,
-				setupTallyEBOutput);
-
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();
 
@@ -114,6 +112,15 @@ public class ElectoralBoardConstitutionService {
 				electoralBoardPublicKey, passwordHashes);
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
+
+		final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads =
+				setupComponentVerificationCardKeystoresPayloadService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey,
+						electionPublicKey);
+
+		setupComponentVerificationCardKeystoresPayloadService.upload(setupComponentVerificationCardKeystoresPayloads);
+
+		LOGGER.info("Successfully generated, persisted and uploaded setup component verification card keystores payloads. [electionEventId: {}]",
+				electionEventId);
 	}
 
 }

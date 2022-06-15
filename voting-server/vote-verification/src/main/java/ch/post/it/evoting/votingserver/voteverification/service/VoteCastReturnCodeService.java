@@ -61,7 +61,7 @@ public class VoteCastReturnCodeService {
 	private final ObjectMapper objectMapper;
 	private final ExtractVCCService extractVCCService;
 	private final VerificationRepository verificationRepository;
-	private final ElectionEventService electionEventEncryptionParametersService;
+	private final ElectionEventService electionEventService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
@@ -72,7 +72,7 @@ public class VoteCastReturnCodeService {
 			final ObjectMapper objectMapper,
 			final ExtractVCCService extractVCCService,
 			final VerificationRepository verificationRepository,
-			final ElectionEventService electionEventEncryptionParametersService,
+			final ElectionEventService electionEventService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final SignatureKeystoreService<Alias> signatureKeystoreService,
@@ -80,7 +80,7 @@ public class VoteCastReturnCodeService {
 		this.objectMapper = objectMapper;
 		this.extractVCCService = extractVCCService;
 		this.verificationRepository = verificationRepository;
-		this.electionEventEncryptionParametersService = electionEventEncryptionParametersService;
+		this.electionEventService = electionEventService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -141,14 +141,12 @@ public class VoteCastReturnCodeService {
 	}
 
 	private VotingServerConfirmPayload createVotingServerConfirmPayload(final TraceableConfirmationMessage confirmationMessage,
-			final ContextIds contextIds)
-			throws ResourceNotFoundException, IOException {
+			final ContextIds contextIds) throws ResourceNotFoundException, IOException {
 
 		final String electionEventId = contextIds.electionEventId();
 
 		// Retrieve group.
-		final ElectionEventEntity electionEventEntity = electionEventEncryptionParametersService.retrieveElectionEventEncryptionParameters(
-				electionEventId);
+		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
 		final GqGroup gqGroup = objectMapper.readValue(electionEventEntity.getEncryptionGroup(), GqGroup.class);
 
 		// Create confirmation key.

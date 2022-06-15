@@ -221,7 +221,7 @@ public class ChoiceReturnCodesService {
 			final String verificationCardId, final Vote vote) throws IOException, ResourceNotFoundException {
 
 		// Retrieve group.
-		final ElectionEventEntity electionEventEncryptionParametersEntity = electionEventEncryptionParametersService.retrieveElectionEventEncryptionParameters(
+		final ElectionEventEntity electionEventEncryptionParametersEntity = electionEventEncryptionParametersService.retrieveElectionEventEntity(
 				electionEventId);
 		final GqGroup gqGroup = objectMapper.readValue(electionEventEncryptionParametersEntity.getEncryptionGroup(), GqGroup.class);
 

@@ -85,9 +85,9 @@ class ElectionEventContextServiceTest {
 		electionEventContextEntity.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.getElectionPublicKey()));
 		electionEventContextEntity.setChoiceReturnCodesEncryptionPublicKey(
 				mapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey()));
-		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEventId(electionEventEntity)).thenReturn(electionEventContextEntity);
+		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(electionEventContextEntity);
 
-		when(ENCRYPTION_PARAMETERS_SERVICE.retrieveElectionEventEncryptionParameters(electionEventId)).thenReturn(electionEventEntity);
+		when(ENCRYPTION_PARAMETERS_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 	}
 
 	@Test
@@ -148,7 +148,7 @@ class ElectionEventContextServiceTest {
 	@Test
 	@DisplayName("Retrieving not saved election event context throws")
 	void retrievingNotSavedElectionEventContextThrows() throws ResourceNotFoundException {
-		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEventId(electionEventEntity)).thenThrow(ResourceNotFoundException.class);
+		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenThrow(ResourceNotFoundException.class);
 		assertThrows(ResourceNotFoundException.class,
 				() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
 	}
@@ -165,7 +165,7 @@ class ElectionEventContextServiceTest {
 			result = assertDoesNotThrow(
 					() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
 		}
-		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).findByElectionEventId(any());
+		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).findByElectionEvent(any());
 		assertEquals(expected.encryptionParameters(), result.encryptionParameters());
 		assertEquals(expected.electionPublicKey().getKeyElements(), result.electionPublicKey().getKeyElements());
 		assertEquals(expected.choiceReturnCodesEncryptionPublicKey().getKeyElements(),

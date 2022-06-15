@@ -49,7 +49,7 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepos
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -87,8 +87,8 @@ class ElectoralBoardConstitutionServiceTest {
 	@SuppressWarnings("unchecked")
 	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystoreService.class);
 
-	private static final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
-			mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
+	private static final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadServiceMock =
+			mock(SetupComponentVerificationCardKeystoresPayloadService.class);
 
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
@@ -156,7 +156,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(
 				controlComponentPublicKeysServiceMock, generateVerificationCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock);
+				setupComponentVerificationCardKeystoresPayloadServiceMock);
 	}
 
 	@DisplayName("constitutes successfully and persists the payloads.")
