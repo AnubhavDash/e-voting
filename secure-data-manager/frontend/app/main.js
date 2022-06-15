@@ -70,7 +70,8 @@ const prepareWindow = function () {
 		height: 800,
 		webPreferences: {
 			plugins: true
-		}
+		},
+		title: `Secure Data Manager (${app.getVersion()})`
 	});
 	const menu = Menu.buildFromTemplate([
 		{
