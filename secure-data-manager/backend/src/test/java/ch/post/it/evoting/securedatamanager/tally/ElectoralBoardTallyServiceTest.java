@@ -28,6 +28,8 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardTallyServiceTest {
 
+	public static final int PARALLELISM = 1;
+	public static final int MEMORY = 1 << 14;
 	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
 	private static final char[] ELECTORAL_BOARD_1_PASSWORD = "Password_EB1_2".toCharArray();
 	private static final char[] ELECTORAL_BOARD_2_PASSWORD = "Password_EB2_2".toCharArray();
@@ -45,7 +47,8 @@ class ElectoralBoardTallyServiceTest {
 
 	@BeforeAll
 	static void setUp() throws SignatureException {
-		electoralBoardTallyService = new ElectoralBoardTallyService(electoralBoardHashesPayloadService, signatureKeystoreServiceSdmTally);
+		electoralBoardTallyService = new ElectoralBoardTallyService(electoralBoardHashesPayloadService, signatureKeystoreServiceSdmTally,
+				PARALLELISM, MEMORY);
 		when(signatureKeystoreServiceSdmTally.verifySignature(any(), any(), any(), any())).thenReturn(true);
 	}
 

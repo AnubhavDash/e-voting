@@ -34,6 +34,7 @@ import javax.json.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -70,13 +71,18 @@ public class ElectoralBoardConfigService {
 
 	public ElectoralBoardConfigService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ConfigurationEntityStatusService statusService, final PathResolver pathResolver, final ConfigObjectMapper configObjectMapper,
-			final ElectoralBoardConstitutionService electoralBoardConstitutionService) {
+			final ElectoralBoardConstitutionService electoralBoardConstitutionService,
+			@Value("${argon2id.parallelism:" + PARALLELISM + "}")
+			final int parallelism,
+			@Value("${argon2id.memory: " + MEMORY + "}")
+			final int memory) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.statusService = statusService;
 		this.pathResolver = pathResolver;
 		this.configObjectMapper = configObjectMapper;
 		this.electoralBoardConstitutionService = electoralBoardConstitutionService;
-		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, PARALLELISM, MEMORY, ITERATIONS);
+		// We allow overriding the default Argon2id parameters for memory-constrained test environments
+		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, parallelism, memory, ITERATIONS);
 	}
 
 	/**
@@ -131,7 +137,7 @@ public class ElectoralBoardConfigService {
 	}
 
 	/**
-	 * Hashes a password using the Argon2id algorithm with 16 MiB of memory, an iteration count of 2, and 1 degree of parallelism.
+	 * Hashes a password using the Argon2id algorithm.
 	 *
 	 * @param password the password of an electoral board member. Must be non-null.
 	 * @return the hash of the electoral board member's password.

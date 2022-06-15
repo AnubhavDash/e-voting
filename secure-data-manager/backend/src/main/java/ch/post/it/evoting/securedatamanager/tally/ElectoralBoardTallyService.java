@@ -20,6 +20,7 @@ import java.security.SignatureException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -46,10 +47,15 @@ public class ElectoralBoardTallyService {
 
 	public ElectoralBoardTallyService(final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
-		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, PARALLELISM, MEMORY, ITERATIONS);
+			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally,
+			@Value("${argon2id.parallelism:" + PARALLELISM + "}")
+			final int parallelism,
+			@Value("${argon2id.memory: " + MEMORY + "}")
+			final int memory) {
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		// We allow overriding the default Argon2id parameters for memory-constrained test environments
+		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, parallelism, memory, ITERATIONS);
 	}
 
 	/**
