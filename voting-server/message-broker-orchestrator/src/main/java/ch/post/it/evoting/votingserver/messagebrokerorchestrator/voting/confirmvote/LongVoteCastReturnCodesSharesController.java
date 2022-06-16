@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.confirm
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -45,32 +44,6 @@ public class LongVoteCastReturnCodesSharesController {
 		this.broadcastProducerService = broadcastProducerService;
 	}
 
-	@Deprecated
-	@PostMapping("/api/v1/voting/confirmvote/lvccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
-	public List<ControlComponentlVCCSharePayload> getLongVoteCastReturnCodesContributions(
-			@PathVariable
-			final String electionEventId,
-			@PathVariable
-			final String verificationCardSetId,
-			@PathVariable
-			final String verificationCardId,
-			@RequestBody
-			final VotingServerConfirmPayload votingServerConfirmPayload)
-			throws ExecutionException, InterruptedException, TimeoutException {
-
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-
-		BroadcastCommand<ControlComponentlVCCSharePayload> command = new BroadcastCommand.Builder<ControlComponentlVCCSharePayload>()
-				.contextId(contextId)
-				.context(Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE)
-				.payload(votingServerConfirmPayload)
-				.pattern(CREATE_LVCC_SHARE_REQUEST_PATTERN)
-				.deserialization(this::deserializeControlComponentlVCCSharePayload)
-				.build();
-
-		return broadcastProducerService.sendMessagesAwaitingNotification(command);
-	}
-
 	private ControlComponentlVCCSharePayload deserializeControlComponentlVCCSharePayload(final byte[] payload) {
 		try {
 			return objectMapper.readValue(payload, ControlComponentlVCCSharePayload.class);
@@ -80,7 +53,7 @@ public class LongVoteCastReturnCodesSharesController {
 	}
 
 	@PostMapping("/api/v1.1/voting/confirmvote/longvotecastreturncodeshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
-	public List<ControlComponentlVCCSharePayload> getLongVoteCastReturnCodesContributionsNew(
+	public List<ControlComponentlVCCSharePayload> getLongVoteCastReturnCodesContributions(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable

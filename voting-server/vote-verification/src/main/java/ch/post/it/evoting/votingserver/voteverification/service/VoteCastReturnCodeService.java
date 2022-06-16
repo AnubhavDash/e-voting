@@ -196,7 +196,7 @@ public class VoteCastReturnCodeService {
 		final String verificationCardId = contextIds.verificationCardId();
 
 		final List<ControlComponentlVCCSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
-				messageBrokerOrchestratorClient.getLongVoteCastReturnCodesContributionsNew(electionEventId, verificationCardSetId, verificationCardId,
+				messageBrokerOrchestratorClient.getLongVoteCastReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId,
 						votingServerConfirmPayload));
 
 		// Vote Cast Return Code computation response correctly received.
