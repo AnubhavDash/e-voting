@@ -54,7 +54,6 @@ class ElectoralBoardConfigServiceTest {
 			"    \"electionEvent\": {" +
 			"        \"id\": \"0b149cfdaad04b04b990c3b1d4ca7639\"" +
 			"    }," +
-			"    \"minimumThreshold\": \"2\"," +
 			"    \"electoralBoard\": [" +
 			"        \"John\"," +
 			"        \"Peter\"" +
