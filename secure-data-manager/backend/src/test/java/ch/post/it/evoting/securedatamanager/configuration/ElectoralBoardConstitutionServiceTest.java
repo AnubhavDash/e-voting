@@ -62,6 +62,8 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final Random random = RandomFactory.createRandom();
 
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String BALLOT_BOX_ID = random.genRandomBase16String(32).toLowerCase();
 
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_1 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.1.json";
@@ -126,8 +128,8 @@ class ElectoralBoardConstitutionServiceTest {
 		when(controlComponentPublicKeysServiceMock.load(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIds(any())).thenReturn(Collections.singletonList("1"));
 
-		when(votingCardSetRepositoryMock.getVerificationCardSetId(any())).thenReturn("1");
-		when(votingCardSetRepositoryMock.getBallotBoxId(any())).thenReturn("1");
+		when(votingCardSetRepositoryMock.getVerificationCardSetId(any())).thenReturn(VERIFICATION_CARD_SET_ID);
+		when(votingCardSetRepositoryMock.getBallotBoxId(any())).thenReturn(BALLOT_BOX_ID);
 		when(ballotBoxRepositoryMock.isTestBallotBox(any())).thenReturn(true);
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());

@@ -96,7 +96,7 @@ public class ProcessPlaintextsService {
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
 
-		final String verificationCardSetId = electionEventContext.getVerificationCardSetContexts().get(0).getVerificationCardSetId();
+		final String verificationCardSetId = electionEventContext.getVerificationCardSetContexts().get(0).verificationCardSetId();
 
 		final List<GqElement> encodedVotingOptions = loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId)
 				.getPrimesMappingTable()

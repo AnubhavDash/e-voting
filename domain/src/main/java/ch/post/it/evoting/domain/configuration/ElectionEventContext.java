@@ -96,11 +96,11 @@ public class ElectionEventContext implements HashableList {
 
 		final int verificationCardSetContextsSize = verificationCardSetContextCopy.size();
 		checkArgument(verificationCardSetContextsSize > 0, "VerificationCardSetContexts cannot be empty.");
-		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::getBallotBoxId).distinct().count()
+		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::ballotBoxId).distinct().count()
 				== verificationCardSetContextsSize, "VerificationCardSetContexts cannot contain duplicate BallotBoxIds.");
-		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::getVerificationCardSetId).distinct().count()
+		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::verificationCardSetId).distinct().count()
 				== verificationCardSetContextsSize, "VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.");
-		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::getNumberOfWriteInFields).allMatch(n -> n >= 0),
+		checkArgument(verificationCardSetContextCopy.stream().map(VerificationCardSetContext::numberOfWriteInFields).allMatch(n -> n >= 0),
 				"VerificationCardSetContexts cannot contain negative numberOfWriteInFields.");
 
 		final int combinedControlComponentPublicKeysSize = combinedControlComponentPublicKeysCopy.size();
@@ -120,8 +120,8 @@ public class ElectionEventContext implements HashableList {
 				"Multiplication of the ccrChoiceReturnCodesPublicKeys must equal the choiceReturnCodesPublicKey");
 
 		this.maxNumberOfWriteInFields = verificationCardSetContextCopy.stream()
-				.max(Comparator.comparingInt(VerificationCardSetContext::getNumberOfWriteInFields)).orElseThrow(IllegalArgumentException::new)
-				.getNumberOfWriteInFields();
+				.max(Comparator.comparingInt(VerificationCardSetContext::numberOfWriteInFields)).orElseThrow(IllegalArgumentException::new)
+				.numberOfWriteInFields();
 
 		checkArgument(electoralBoardPublicKey.size() == (maxNumberOfWriteInFields + 1),
 				"The size of the electoralBoardPublicKey must equal the maximum number of write-ins fields in all verification card sets + 1");

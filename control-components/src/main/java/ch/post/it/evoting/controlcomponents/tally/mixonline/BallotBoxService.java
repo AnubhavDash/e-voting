@@ -52,13 +52,13 @@ public class BallotBoxService {
 
 		final List<BallotBoxEntity> ballotBoxEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
-					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+					final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 					final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
 							verificationCardSetId);
 
-					return new BallotBoxEntity(verificationCardSetContext.getBallotBoxId(), verificationCardSetEntity,
-							verificationCardSetContext.getTestBallotBox(), verificationCardSetContext.getNumberOfWriteInFields() + 1,
-							verificationCardSetContext.getNumberOfVotingCards(), verificationCardSetContext.getGracePeriod());
+					return new BallotBoxEntity(verificationCardSetContext.ballotBoxId(), verificationCardSetEntity,
+							verificationCardSetContext.testBallotBox(), verificationCardSetContext.numberOfWriteInFields() + 1,
+							verificationCardSetContext.numberOfVotingCards(), verificationCardSetContext.gracePeriod());
 				}).toList();
 
 		return Lists.newArrayList(ballotBoxRepository.saveAll(ballotBoxEntities));

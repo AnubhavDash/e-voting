@@ -42,6 +42,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
@@ -67,6 +68,10 @@ import retrofit2.Response;
  */
 @ExtendWith(MockitoExtension.class)
 class ElectionEventServiceTest {
+
+	private static final Random random = RandomFactory.createRandom();
+
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 
 	private static ElGamalMultiRecipientKeyPair keyPair;
 
@@ -104,7 +109,7 @@ class ElectionEventServiceTest {
 			final BigInteger q = new BigInteger("5");
 			final BigInteger g = new BigInteger("3");
 			final GqGroup group = new GqGroup(p, q, g);
-			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, RandomFactory.createRandom());
+			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, random);
 		}
 	}
 
@@ -201,7 +206,7 @@ class ElectionEventServiceTest {
 			when(messageBrokerOrchestratorClient.generateCCKeys(any(), any())).thenReturn(response);
 
 			// when / then
-			assertDoesNotThrow(() -> electionEventService.requestCCKeys("1"));
+			assertDoesNotThrow(() -> electionEventService.requestCCKeys(ELECTION_EVENT_ID));
 		}
 	}
 
@@ -238,7 +243,7 @@ class ElectionEventServiceTest {
 			when(messageBrokerOrchestratorClient.generateCCKeys(any(), any())).thenReturn(responseBody);
 
 			// when / then
-			assertThrows(IllegalStateException.class, () -> electionEventService.requestCCKeys("1"));
+			assertThrows(IllegalStateException.class, () -> electionEventService.requestCCKeys(ELECTION_EVENT_ID));
 		}
 	}
 

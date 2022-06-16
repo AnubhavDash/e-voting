@@ -46,8 +46,7 @@ public class ElectionEventContextPayload implements SignedPayload {
 			final CryptoPrimitivesSignature signature
 	) {
 
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.electionEventContext = checkNotNull(electionEventContext);
+		this(encryptionGroup, electionEventContext);
 		this.signature = checkNotNull(signature);
 	}
 

@@ -110,8 +110,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(32);
-		final String ballotBoxId = RANDOM.genRandomBase16String(32);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase();
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		final int numberOfVotingCards = 10;

@@ -146,8 +146,8 @@ public class ElectionContextProcessor {
 				numberOfVerificationCardSetIds, savedNumberOfVerificationCardSetIds);
 
 		verificationCardSetContexts.forEach(context -> {
-			final String verificationCardSetId = context.getVerificationCardSetId();
-			final int numberOfVerificationCardIds = context.getNumberOfVotingCards();
+			final String verificationCardSetId = context.verificationCardSetId();
+			final int numberOfVerificationCardIds = context.numberOfVotingCards();
 			final int savedNumberOfVerificationCardIds = verificationCardService.numberOfVotingCards(electionEventId, verificationCardSetId);
 			checkArgument(numberOfVerificationCardIds == savedNumberOfVerificationCardIds,
 					"The number of verification card IDs should be equal to the one saved for the given election event and verification card set ID. "
@@ -155,7 +155,8 @@ public class ElectionContextProcessor {
 					electionEventId, verificationCardSetId, numberOfVerificationCardIds, savedNumberOfVerificationCardIds);
 		});
 
-		checkArgument(electionEventContext.getFinishTime().isAfter(LocalDateTime.now()), "The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
+		checkArgument(electionEventContext.getFinishTime().isAfter(LocalDateTime.now()),
+				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 	}
 
 	private byte[] createElectionContextResponse(final ElectionEventContext electionEventContext) {

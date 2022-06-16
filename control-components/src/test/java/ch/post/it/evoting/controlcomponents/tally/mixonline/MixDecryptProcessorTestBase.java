@@ -80,7 +80,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.getVerificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 			verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
@@ -90,7 +90,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		// Save ballot boxes.
 		ballotBoxService.saveFromContexts(verificationCardSetContexts);
 
-		ballotBoxIdToMix = verificationCardSetContexts.get(0).getBallotBoxId();
+		ballotBoxIdToMix = verificationCardSetContexts.get(0).ballotBoxId();
 	}
 
 	@AfterAll

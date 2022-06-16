@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -46,16 +47,14 @@ public class ControlComponentPublicKeysPayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.electionEventId = checkNotNull(electionEventId);
-		this.controlComponentPublicKeys = checkNotNull(controlComponentPublicKeys);
+		this(encryptionGroup, electionEventId, controlComponentPublicKeys);
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponentPublicKeysPayload(final GqGroup encryptionGroup, final String electionEventId,
 			final ControlComponentPublicKeys controlComponentPublicKeys) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.electionEventId = checkNotNull(electionEventId);
+		this.electionEventId = validateUUID(electionEventId);
 		this.controlComponentPublicKeys = checkNotNull(controlComponentPublicKeys);
 	}
 

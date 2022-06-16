@@ -113,13 +113,14 @@ class ElectionEventContextPayloadServiceTest {
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(32);
-		final String ballotBoxId = RANDOM.genRandomBase16String(32);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase();
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		final int numberVotingCards = 10;
 		final int gracePeriod = 900;
-		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberVotingCards, gracePeriod);
+		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberVotingCards,
+				gracePeriod);
 	}
 
 	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {

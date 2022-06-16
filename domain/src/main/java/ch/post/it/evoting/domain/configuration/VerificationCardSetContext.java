@@ -3,14 +3,13 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -19,77 +18,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 @JsonPropertyOrder({ "verificationCardSetId", "ballotBoxId", "testBallotBox", "numberOfWriteInFields", "numberOfVotingCards", "gracePeriod" })
-public class VerificationCardSetContext implements HashableList {
-
-	@JsonProperty
-	private final String verificationCardSetId;
-
-	@JsonProperty
-	private final String ballotBoxId;
-
-	@JsonProperty
-	private final boolean testBallotBox;
-
-	@JsonProperty
-	private final int numberOfWriteInFields;
-
-	@JsonProperty
-	private final int numberOfVotingCards;
-
-	@JsonProperty
-	private final int gracePeriod;
+public record VerificationCardSetContext(String verificationCardSetId, String ballotBoxId, boolean testBallotBox, int numberOfWriteInFields,
+										 int numberOfVotingCards, int gracePeriod) implements HashableList {
 
 	@JsonCreator
-	public VerificationCardSetContext(
-
-			@JsonProperty("verificationCardSetId")
-					String verificationCardSetId,
-
-			@JsonProperty("ballotBoxId")
-					String ballotBoxId,
-
-			@JsonProperty("testBallotBox")
-					boolean testBallotBox,
-
-			@JsonProperty("numberOfWriteInFields")
-					int numberOfWriteInFields,
-
-			@JsonProperty("numberOfVotingCards")
-					int numberOfVotingCards,
-
-			@JsonProperty("gracePeriod")
-					int gracePeriod) {
-
-		this.verificationCardSetId = checkNotNull(verificationCardSetId);
-		this.ballotBoxId = checkNotNull(ballotBoxId);
-		this.testBallotBox = testBallotBox;
-		this.numberOfWriteInFields = numberOfWriteInFields;
-		this.numberOfVotingCards = numberOfVotingCards;
-		this.gracePeriod = gracePeriod;
-	}
-
-	public String getVerificationCardSetId() {
-		return verificationCardSetId;
-	}
-
-	public String getBallotBoxId() {
-		return ballotBoxId;
-	}
-
-	public boolean getTestBallotBox() {
-		return testBallotBox;
-	}
-
-	public int getNumberOfWriteInFields() {
-		return numberOfWriteInFields;
-	}
-
-	public int getNumberOfVotingCards() {
-		return numberOfVotingCards;
-	}
-
-	public int getGracePeriod() {
-		return gracePeriod;
+	public VerificationCardSetContext {
+		validateUUID(verificationCardSetId);
+		validateUUID(ballotBoxId);
 	}
 
 	@Override
