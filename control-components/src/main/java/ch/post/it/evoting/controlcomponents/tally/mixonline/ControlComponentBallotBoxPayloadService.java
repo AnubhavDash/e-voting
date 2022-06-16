@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -29,9 +30,11 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 @Service
 public class ControlComponentBallotBoxPayloadService {
 
+	private final ElGamal elGamal;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 
-	public ControlComponentBallotBoxPayloadService(final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
+	public ControlComponentBallotBoxPayloadService(final ElGamal elGamal, final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
+		this.elGamal = elGamal;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 	}
 
@@ -69,9 +72,9 @@ public class ControlComponentBallotBoxPayloadService {
 				.collect(Collectors.toCollection(ArrayList::new));
 
 		if (N_C < 2) {
-			final ElGamalMultiRecipientMessage oneMessage = ElGamalMultiRecipientMessage.ones(gqGroup, delta_hat);
+			final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(gqGroup, delta_hat);
 			final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(gqGroup));
-			final ElGamalMultiRecipientCiphertext E_trivial = ElGamalMultiRecipientCiphertext.getCiphertext(oneMessage, oneExponent, EL_pk);
+			final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, EL_pk);
 			c_init_j.add(E_trivial);
 			c_init_j.add(E_trivial);
 		}

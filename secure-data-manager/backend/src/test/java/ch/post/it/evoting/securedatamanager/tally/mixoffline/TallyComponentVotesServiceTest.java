@@ -25,7 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -45,9 +45,9 @@ class TallyComponentVotesServiceTest {
 			)
 	);
 
-	private static final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
-	private static final String ballotId = new RandomService().genRandomBase16String(32).toLowerCase();
-	private static final String ballotBoxId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 
 	@BeforeAll
 	static void setUp(

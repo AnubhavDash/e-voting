@@ -23,12 +23,13 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -40,12 +41,12 @@ import ch.post.it.evoting.domain.SerializationUtils;
 
 @DisplayName("A ControlComponentPartialDecryptPayload")
 class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String requestId = "4";
-	private static final HashService hashService = HashService.getInstance();
+	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
 	private static CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload;
@@ -198,7 +199,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		// Create and sign payload.
 		final ControlComponentPartialDecryptPayload payload = new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC,
 				requestId);
-		final byte[] payloadBytes = hashService.recursiveHash(payload);
+		final byte[] payloadBytes = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(payloadBytes);
 		payload.setSignature(payloadSignature);
 

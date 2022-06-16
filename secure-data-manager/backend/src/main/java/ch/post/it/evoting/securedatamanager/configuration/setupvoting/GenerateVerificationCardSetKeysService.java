@@ -10,7 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
@@ -20,10 +20,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 @Service
 public class GenerateVerificationCardSetKeysService {
 
-	private final ElGamalService elGamalService;
+	private final ElGamal elGamal;
 
-	public GenerateVerificationCardSetKeysService(final ElGamalService elGamalService) {
-		this.elGamalService = elGamalService;
+	public GenerateVerificationCardSetKeysService(final ElGamal elGamal) {
+		this.elGamal = elGamal;
 	}
 
 	/**
@@ -48,6 +48,6 @@ public class GenerateVerificationCardSetKeysService {
 				"The CCR_j Choice Return Codes encryption public keys must be of size %s", phi);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR_vector = ccrjChoiceReturnCodesEncryptionPublicKeys;
 
-		return elGamalService.combinePublicKeys(pk_CCR_vector);
+		return elGamal.combinePublicKeys(pk_CCR_vector);
 	}
 }

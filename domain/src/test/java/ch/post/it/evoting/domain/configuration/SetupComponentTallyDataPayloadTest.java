@@ -19,20 +19,21 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.SerializationUtils;
 
 class SetupComponentTallyDataPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final Random random = new RandomService();
-	private static final HashService hashService = HashService.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Hash hash = HashFactory.createHash();
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 	private static ObjectNode rootNode;
 
@@ -56,14 +57,14 @@ class SetupComponentTallyDataPayloadTest {
 		do {
 			encodedVotingOption = gqGroupGenerator.genMember();
 		} while (encodedVotingOption.equals(encryptionGroup.getGenerator()) ||
-				!BigIntegerOperationsService.isSmallPrime(encodedVotingOption.getValue()));
+				!Primes.isSmallPrime(encodedVotingOption.getValue()));
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 
 		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, encryptionGroup,
 				verificationCardIds, verificationCardPublicKeys, primesMappingTable);
 
-		final byte[] payloadHash = hashService.recursiveHash(setupComponentTallyDataPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
 
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentTallyDataPayload.setSignature(signature);

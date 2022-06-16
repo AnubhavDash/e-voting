@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.stringToInteger;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,23 +15,23 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -49,18 +49,22 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.Ba
 @Service
 public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 
-	private final HashService hashService;
+	private final ElGamal elGamal;
+	private final Hash hash;
 	private final BallotService ballotService;
 	private final Random random;
 	private final BallotBoxRepository ballotBoxRepository;
 
+
 	public GenVerDatAlgorithm(
-			@Qualifier("cryptoPrimitivesHashService")
-			final HashService hashService,
+
+			final ElGamal elGamal,
+			final Hash hash,
 			final BallotService ballotService,
 			final Random random,
 			final BallotBoxRepository ballotBoxRepository) {
-		this.hashService = hashService;
+		this.elGamal = elGamal;
+		this.hash = hash;
 		this.ballotService = ballotService;
 		this.random = random;
 		this.ballotBoxRepository = ballotBoxRepository;
@@ -112,7 +116,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 				"The encoded voting options and the actual voting options must have the same size [p_tilde_size: %s, v_tilde_size: %s]", n,
 				v_tilde.size());
 
-		checkArgument(p_tilde.stream().map(GqElement::getValue).allMatch(BigIntegerOperationsService::isSmallPrime),
+		checkArgument(p_tilde.stream().map(GqElement::getValue).allMatch(Primes::isSmallPrime),
 				"The encoded voting options must contain only prime elements.");
 
 		checkArgument(!p_tilde.contains(gqGroup.getGenerator()), "The encoded voting options must not contain the group generator.");
@@ -144,9 +148,9 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 			for (int k = 0; k < n; k++) {
 				final GqElement p_k = p_tilde.get(k);
 				final GqElement pCC_id_k = p_k.exponentiate(k_id);
-				final GqElement hpCC_id_k = hashService.hashAndSquare(pCC_id_k.getValue(), gqGroup);
+				final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
 				final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);
-				final byte[] lpCC_id_k = hashService.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
+				final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 						HashableString.from(ci));
 				L_pCC.add(Base64.getEncoder().encodeToString(lpCC_id_k));
 
@@ -156,7 +160,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 
 			// Compute c_pCC_id.
 			final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
-			final ElGamalMultiRecipientCiphertext c_pCC_id = ElGamalMultiRecipientCiphertext.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
+			final ElGamalMultiRecipientCiphertext c_pCC_id = elGamal.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
 
 			// Generate BCK_id.
 			final int l_BCK = 9;
@@ -167,14 +171,14 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 			} while (stringToInteger(BCK_id).equals(BigInteger.ZERO));
 
 			// Compute c_ck_id.
-			final GqElement hBCK_id = hashService.hashAndSquare(stringToInteger(BCK_id), gqGroup);
+			final GqElement hBCK_id = hash.hashAndSquare(stringToInteger(BCK_id), gqGroup);
 			final GqElement CK_id = hBCK_id.exponentiate(k_id);
 
 			final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
-					Collections.singletonList(hashService.hashAndSquare(CK_id.getValue(), gqGroup)));
+					Collections.singletonList(hash.hashAndSquare(CK_id.getValue(), gqGroup)));
 
 			final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
-			final ElGamalMultiRecipientCiphertext c_ck_id = ElGamalMultiRecipientCiphertext.getCiphertext(hCK_id, hCKExponent, pk_setup);
+			final ElGamalMultiRecipientCiphertext c_ck_id = elGamal.getCiphertext(hCK_id, hCKExponent, pk_setup);
 
 			// Outputs.
 			vc.add(vc_id);

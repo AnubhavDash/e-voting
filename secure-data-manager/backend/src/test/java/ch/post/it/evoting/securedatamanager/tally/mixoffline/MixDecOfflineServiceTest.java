@@ -25,10 +25,11 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
@@ -38,13 +39,13 @@ import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
 	private static final int UUID_LENGTH = 32;
-	private static final RandomService randomService = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static String electionEventId;
 	private static String ballotId;
 	private static String ballotBoxId;
 	final List<char[]> ELECTORAL_AUTHORITY_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 	private MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
-	private SignatureKeystoreService<Alias> signatureKeystoreSdmTallyService;
+	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;
 	private MixDecOfflineService mixDecOfflineService;
 
 	@BeforeAll
@@ -58,7 +59,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	void setUp() {
 		final TallyComponentShufflePayloadFileRepository finalPayloadFileRepository = mock(TallyComponentShufflePayloadFileRepository.class);
 		mixDecOfflineAlgorithm = mock(MixDecOfflineAlgorithm.class);
-		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
+		signatureKeystoreSdmTallyService = mock(SignatureKeystore.class);
 
 		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, mixDecOfflineAlgorithm, signatureKeystoreSdmTallyService);
 	}
@@ -95,6 +96,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	}
 
 	private static String genValidUUID() {
-		return randomService.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
+		return random.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
 	}
 }

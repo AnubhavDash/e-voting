@@ -35,7 +35,7 @@ import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
@@ -58,7 +58,7 @@ public class PartialDecryptProcessor {
 	private final PartialDecryptService partialDecryptService;
 	private final ElectionEventService electionEventService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
@@ -72,7 +72,7 @@ public class PartialDecryptProcessor {
 			final PartialDecryptService partialDecryptService,
 			final ElectionEventService electionEventService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;

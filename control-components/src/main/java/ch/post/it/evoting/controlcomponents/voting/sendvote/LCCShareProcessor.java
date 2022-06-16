@@ -38,7 +38,7 @@ import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -61,7 +61,7 @@ public class LCCShareProcessor {
 	private final LCCShareService lccShareService;
 	private final ObjectMapper objectMapper;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private String responseQueue;
 
 	@Value("${nodeID}")
@@ -73,7 +73,7 @@ public class LCCShareProcessor {
 			final LCCShareService lccShareService,
 			final CommandService commandService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.lccShareService = lccShareService;

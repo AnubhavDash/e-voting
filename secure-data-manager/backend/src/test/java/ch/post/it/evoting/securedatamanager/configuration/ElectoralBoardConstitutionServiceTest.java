@@ -37,12 +37,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
@@ -59,7 +59,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardConstitutionServiceTest {
 
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 
@@ -75,17 +75,17 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final List<byte[]> HASHES = PASSWORDS.stream().map(pw -> CharBuffer.wrap(pw).toString().getBytes(StandardCharsets.UTF_8)).toList();
 
 	private static final ControlComponentPublicKeysService controlComponentPublicKeysServiceMock = mock(ControlComponentPublicKeysService.class);
-	private static final ZeroKnowledgeProofService zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProofService.class);
+	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
 	private static final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService =
-			new GenerateVerificationCardSetKeysService(new ElGamalService());
-	private static final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(HashService.getInstance(), new ElGamalService(),
+			new GenerateVerificationCardSetKeysService(ElGamalFactory.createElGamal());
+	private static final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(HashFactory.createHash(), ElGamalFactory.createElGamal(),
 			zeroKnowledgeProofServiceMock);
 
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	@SuppressWarnings("unchecked")
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystoreService.class);
+	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
 
 	private static final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadServiceMock =
 			mock(SetupComponentVerificationCardKeystoresPayloadService.class);

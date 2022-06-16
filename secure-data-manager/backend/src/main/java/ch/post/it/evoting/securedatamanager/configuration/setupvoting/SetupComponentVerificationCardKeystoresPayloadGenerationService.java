@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
@@ -51,7 +51,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	private final StartVotingKeyService startVotingKeyService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
 	private final GenCredDatAlgorithm genCredDatAlgorithm;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	public SetupComponentVerificationCardKeystoresPayloadGenerationService(
@@ -60,7 +60,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			final VerificationCardSecretKeyService verificationCardSecretKeyService,
 			final GenCredDatAlgorithm genCredDatAlgorithm,
 			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.startVotingKeyService = startVotingKeyService;

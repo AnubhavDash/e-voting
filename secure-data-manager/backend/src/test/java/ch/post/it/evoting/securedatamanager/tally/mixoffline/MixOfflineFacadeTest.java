@@ -30,8 +30,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotB
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
@@ -43,7 +44,7 @@ import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayload
 class MixOfflineFacadeTest {
 
 	private static final int UUID_LENGTH = 32;
-	private static final RandomService randomService = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final List<char[]> PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 	private static String electionEventId;
 	private static String ballotBoxId;
@@ -57,7 +58,7 @@ class MixOfflineFacadeTest {
 	private ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
 	private VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
-	private SignatureKeystoreService<Alias> signatureKeystoreSdmTallyService;
+	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;
 	private MixOfflineFacade mixFacade;
 
 	@BeforeAll
@@ -73,7 +74,7 @@ class MixOfflineFacadeTest {
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		controlComponentBallotBoxPayloadFileRepository = mock(ControlComponentBallotBoxPayloadFileRepository.class);
 		controlComponentShufflePayloadFileRepository = mock(ControlComponentShufflePayloadFileRepository.class);
-		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
+		signatureKeystoreSdmTallyService = mock(SignatureKeystore.class);
 		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
 
 		final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
@@ -128,6 +129,6 @@ class MixOfflineFacadeTest {
 	}
 
 	private static String genValidUUID() {
-		return randomService.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
+		return random.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
 	}
 }

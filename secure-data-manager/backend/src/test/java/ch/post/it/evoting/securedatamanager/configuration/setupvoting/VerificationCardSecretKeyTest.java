@@ -18,7 +18,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.SerializationUtils;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -30,7 +30,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 class VerificationCardSecretKeyTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static VerificationCardSecretKey verificationCardSecretKey;
 	private static ObjectNode rootNode;
 

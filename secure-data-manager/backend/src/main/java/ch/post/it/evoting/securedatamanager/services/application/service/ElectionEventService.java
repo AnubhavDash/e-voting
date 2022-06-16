@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
@@ -68,7 +68,7 @@ public class ElectionEventService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public ElectionEventService(final ObjectMapper mapper, final PathResolver pathResolver,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient, final SetupKeyPairService setupKeyPairService,
@@ -78,7 +78,7 @@ public class ElectionEventService {
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.mapper = mapper;
 		this.pathResolver = pathResolver;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;

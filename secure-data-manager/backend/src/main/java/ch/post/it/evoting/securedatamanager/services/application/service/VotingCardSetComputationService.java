@@ -19,7 +19,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
@@ -51,7 +51,7 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 	@Autowired
 	@Qualifier("keystoreServiceSdmConfig")
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	/**
 	 * Compute a voting card set.

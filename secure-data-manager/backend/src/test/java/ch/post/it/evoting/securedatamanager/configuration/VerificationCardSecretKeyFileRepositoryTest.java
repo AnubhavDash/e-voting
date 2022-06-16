@@ -30,7 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKey;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -42,7 +42,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A VerificationCardSecretKeyFileRepository")
 class VerificationCardSecretKeyFileRepositoryTest {
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();

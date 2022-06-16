@@ -79,7 +79,7 @@ public class BallotBoxRepositoryImplTest {
 	@Spy
 	private BallotBoxFactory ballotBoxFactory = new BallotBoxFactory();
 	@Mock
-	private VoteHashService voteHashService;
+	private VoteHashService voteHash;
 	@Mock
 	private Logger LOGGER;
 

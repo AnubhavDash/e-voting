@@ -38,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
@@ -54,7 +54,7 @@ class MixDecryptProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final MixDecryptService mixDecryptService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
@@ -66,7 +66,7 @@ class MixDecryptProcessor {
 			final RabbitTemplate rabbitTemplate,
 			final MixDecryptService mixDecryptService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.mixDecryptService = mixDecryptService;

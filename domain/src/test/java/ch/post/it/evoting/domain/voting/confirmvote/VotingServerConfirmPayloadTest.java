@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.ContextIds;
@@ -34,7 +34,7 @@ import ch.post.it.evoting.domain.SerializationUtils;
 class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	private static final int ID_SIZE = 32;
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
 

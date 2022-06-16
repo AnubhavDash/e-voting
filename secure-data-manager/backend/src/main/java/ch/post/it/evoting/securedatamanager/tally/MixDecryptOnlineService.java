@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
@@ -45,7 +45,7 @@ public class MixDecryptOnlineService {
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ConfirmedEncryptedVotesPayloadFileRepository confirmedEncryptedVotesPayloadFileRepository;
 
 	public MixDecryptOnlineService(
@@ -54,7 +54,7 @@ public class MixDecryptOnlineService {
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ConfirmedEncryptedVotesPayloadFileRepository confirmedEncryptedVotesPayloadFileRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;

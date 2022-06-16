@@ -33,12 +33,15 @@ import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -52,13 +55,14 @@ import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 @DisplayName("A ControlComponentBallotBoxPayloadService calling")
 class ControlComponentBallotBoxPayloadServiceTest {
 
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private static ObjectMapper objectMapper;
 	private static EncryptedVerifiableVoteRepository encryptedVerifiableVoteRepository;
 	private static ControlComponentBallotBoxPayloadService controlComponentBallotBoxPayloadService;
 	private static ElectionEventService electionEventService;
+	private static ElGamal elGamal;
 
 	private ElGamalGenerator elGamalGenerator;
 	private String electionEventId;
@@ -76,7 +80,8 @@ class ControlComponentBallotBoxPayloadServiceTest {
 		final VerificationCardService verificationCardService = mock(VerificationCardService.class);
 		final EncryptedVerifiableVoteService encryptedVerifiableVoteService = new EncryptedVerifiableVoteService(objectMapper, electionEventService,
 				verificationCardService, encryptedVerifiableVoteRepository);
-		controlComponentBallotBoxPayloadService = new ControlComponentBallotBoxPayloadService(encryptedVerifiableVoteService);
+		elGamal = ElGamalFactory.createElGamal();
+		controlComponentBallotBoxPayloadService = new ControlComponentBallotBoxPayloadService(elGamal, encryptedVerifiableVoteService);
 	}
 
 	@BeforeEach
@@ -167,9 +172,9 @@ class ControlComponentBallotBoxPayloadServiceTest {
 		assertEquals(electionPublicKey, controlComponentBallotBoxPayload.getRemainingElectionPublicKey());
 		assertEquals(3, controlComponentBallotBoxPayload.getEncryptedVotes().size());
 		final GqGroup group = electionPublicKey.getGroup();
-		final ElGamalMultiRecipientMessage oneMessage = ElGamalMultiRecipientMessage.ones(group, numberOfWriteInsPlusOne);
+		final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(group, numberOfWriteInsPlusOne);
 		final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(group));
-		final ElGamalMultiRecipientCiphertext E_trivial = ElGamalMultiRecipientCiphertext.getCiphertext(oneMessage, oneExponent, electionPublicKey);
+		final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, electionPublicKey);
 		assertEquals(E_trivial, controlComponentBallotBoxPayload.getEncryptedVotes().get(1));
 		assertEquals(E_trivial, controlComponentBallotBoxPayload.getEncryptedVotes().get(2));
 	}
@@ -178,7 +183,7 @@ class ControlComponentBallotBoxPayloadServiceTest {
 		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne);
 		final GqGroup encryptionGroup = encryptedVote.getGroup();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
-		final BigInteger exponentValue = new RandomService().genRandomInteger(encryptionGroup.getQ());
+		final BigInteger exponentValue = RandomFactory.createRandom().genRandomInteger(encryptionGroup.getQ());
 		final ZqElement exponent = ZqElement.create(exponentValue, zqGroup);
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(exponent);
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);

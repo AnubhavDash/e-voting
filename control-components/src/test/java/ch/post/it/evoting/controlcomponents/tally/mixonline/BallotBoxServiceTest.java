@@ -31,8 +31,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessIn
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -44,7 +45,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ActiveProfiles("test")
 @DisplayName("BallotBoxService")
 class BallotBoxServiceTest {
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final int ID_LENGTH = 32;
 	private static final String BAD_ID = "Bad Id";
@@ -63,7 +64,7 @@ class BallotBoxServiceTest {
 
 	// This test does not need keystore functionality
 	@MockBean
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String ballotBoxId;
 	private String electionEventId;

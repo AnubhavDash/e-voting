@@ -20,7 +20,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -36,7 +37,7 @@ class GenKeysCCRServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		genKeysCCRService = new GenKeysCCRService(new RandomService());
+		genKeysCCRService = new GenKeysCCRService(RandomFactory.createRandom());
 		group = GroupTestData.getGqGroup();
 	}
 
@@ -57,14 +58,14 @@ class GenKeysCCRServiceTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class GenKeysCCROutputTest {
 
-		private final RandomService randomService = new RandomService();
+		private final Random random = RandomFactory.createRandom();
 
 		private ElGamalMultiRecipientKeyPair keyPair;
 		private ZqElement generationSecretKey;
 
 		@BeforeAll
 		void setUpAll() {
-			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, PHI, randomService);
+			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, PHI, random);
 			generationSecretKey = new ZqGroupGenerator(ZqGroup.sameOrderAs(group)).genRandomZqElementMember();
 		}
 
@@ -88,7 +89,7 @@ class GenKeysCCRServiceTest {
 		@Test
 		@DisplayName("wrong size keypair throws IllegalArgumentException")
 		void wrongSizeKeyPairThrows() {
-			final ElGamalMultiRecipientKeyPair wrongSizeKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, randomService);
+			final ElGamalMultiRecipientKeyPair wrongSizeKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, random);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new GenKeysCCROutput(wrongSizeKeyPair, generationSecretKey));

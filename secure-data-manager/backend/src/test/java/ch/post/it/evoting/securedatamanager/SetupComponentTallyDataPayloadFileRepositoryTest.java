@@ -30,12 +30,13 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
@@ -50,8 +51,8 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A SetupComponentTallyDataPayloadFileRepository")
 class SetupComponentTallyDataPayloadFileRepositoryTest {
-	private static final Random random = new RandomService();
-	private static final HashService hashService = HashService.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Hash hashService = HashFactory.createHash();
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
@@ -98,7 +99,7 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 		do {
 			encodedVotingOption = gqGroupGenerator.genMember();
 		} while (encodedVotingOption.equals(encryptionGroup.getGenerator()) ||
-				!BigIntegerOperationsService.isSmallPrime(encodedVotingOption.getValue()));
+				!Primes.isSmallPrime(encodedVotingOption.getValue()));
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 

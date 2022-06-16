@@ -33,7 +33,7 @@ import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
@@ -49,7 +49,7 @@ public class KeyGenerationProcessor {
 	private final KeyGenerationService keyGenerationService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final ElectionEventService electionEventService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -62,7 +62,7 @@ public class KeyGenerationProcessor {
 			final KeyGenerationService keyGenerationService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final ElectionEventService electionEventService,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.keyGenerationService = keyGenerationService;

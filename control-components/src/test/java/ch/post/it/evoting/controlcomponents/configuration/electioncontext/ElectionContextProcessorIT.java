@@ -58,8 +58,9 @@ import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 @DisplayName("ElectionContextProcessor consuming")
@@ -67,7 +68,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private static byte[] electionContextPayloadBytes;
 	private static byte[] invalidElectionContextPayloadBytes;
@@ -91,7 +92,7 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 	private ElectionContextService electionContextService;
 
 	@MockBean
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@BeforeAll
 	static void setUpAll(
@@ -259,6 +260,6 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 	}
 
 	private static String genValidUUID() {
-		return RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ROOT);
+		return RANDOM.genRandomBase16String(32).toLowerCase(Locale.ROOT);
 	}
 }

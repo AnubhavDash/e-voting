@@ -3,15 +3,16 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.math.BigInteger;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -40,7 +41,7 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 	@Override
 	public List<Hashable> toHashableForm() {
 		return List.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId), HashableString.from(integerToString(nodeId)), longChoiceReturnCodeShare,
+				HashableString.from(verificationCardId), HashableBigInteger.from(BigInteger.valueOf(nodeId)), longChoiceReturnCodeShare,
 				voterChoiceReturnCodeGenerationPublicKey, exponentiationProof);
 	}
 

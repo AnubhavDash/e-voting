@@ -46,7 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -63,7 +63,7 @@ public class ReturnCodesGenerationConsumer {
 	private static final int l_HB64 = 44;
 
 	private final RabbitTemplate rabbitTemplate;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ObjectMapper objectMapper;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final GenEncLongCodeSharesService genEncLongCodeSharesService;
@@ -74,7 +74,7 @@ public class ReturnCodesGenerationConsumer {
 
 	public ReturnCodesGenerationConsumer(
 			final RabbitTemplate rabbitTemplate,
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ObjectMapper objectMapper,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final GenEncLongCodeSharesService genEncLongCodeSharesService,

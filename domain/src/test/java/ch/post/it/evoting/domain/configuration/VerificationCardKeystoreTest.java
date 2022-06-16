@@ -11,12 +11,12 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 
 @DisplayName("A VerificationCardKeystore")
 class VerificationCardKeystoreTest extends TestGroupSetup {
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardKeystore = "verificationCardKeystore";
 

@@ -42,10 +42,10 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
@@ -91,7 +91,7 @@ class ElectionEventServiceTest {
 	@Mock
 	private MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	@Mock
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@InjectMocks
 	private ElectionEventService electionEventService;
@@ -104,7 +104,7 @@ class ElectionEventServiceTest {
 			final BigInteger q = new BigInteger("5");
 			final BigInteger g = new BigInteger("3");
 			final GqGroup group = new GqGroup(p, q, g);
-			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, new RandomService());
+			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, RandomFactory.createRandom());
 		}
 	}
 

@@ -5,7 +5,7 @@ package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PARTIAL_DECRYPT_PCC;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;

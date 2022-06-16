@@ -43,10 +43,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -66,7 +67,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 class LVCCShareProcessorTest {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LVCCShareProcessorTest.class);
 
-	private static final Random RANDOM = new RandomService();
+	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final String ELECTION_EVENT_ID = RANDOM.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_SET_ID = RANDOM.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_ID = RANDOM.genRandomBase16String(32).toLowerCase();
@@ -88,7 +89,7 @@ class LVCCShareProcessorTest {
 	@Mock
 	private ElectionEventService electionEventService = mock(ElectionEventService.class);
 	@Mock
-	private SignatureKeystoreService<Alias> signatureKeystoreService = mock(SignatureKeystoreService.class);
+	private SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
 
 	@InjectMocks
 	private LVCCShareProcessor cut = new LVCCShareProcessor(objectMapper, rabbitTemplate, lvccShareService, electionEventService,

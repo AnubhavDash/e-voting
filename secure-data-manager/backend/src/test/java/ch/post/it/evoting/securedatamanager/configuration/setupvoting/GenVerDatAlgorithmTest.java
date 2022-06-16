@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
@@ -43,7 +43,7 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
 
-	private final Random random = new RandomService();
+	private final Random random = RandomFactory.createRandom();
 
 	@InjectMocks
 	private GenVerDatAlgorithm genVerDatAlgorithm;

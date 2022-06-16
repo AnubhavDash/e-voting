@@ -42,7 +42,7 @@ import ch.post.it.evoting.controlcomponents.VerificationCardStateRepository;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -85,7 +85,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 			@Autowired
 			final VerificationCardStateRepository verificationCardStateRepository,
 			@Autowired
-			final HashService hashService,
+			final Hash hash,
 			@Autowired
 			final LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository,
 			@Autowired
@@ -106,7 +106,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC.get(1));
 		final HashableString hlVCC_id_3 = HashableString.from(hlVCC.get(2));
 		final HashableString hlVCC_id_4 = HashableString.from(hlVCC.get(3));
-		final String hhlVCC_id = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
+		final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
 		final List<String> L_lVCC = new ArrayList<>();
 		L_lVCC.add(hhlVCC_id);

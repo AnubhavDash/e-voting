@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
@@ -48,7 +48,7 @@ public class ReturnCodesPayloadsGeneratedService {
 	private final VotingCardSetDataGenerationService votingCardSetDataGenerationService;
 	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
 	private final ApplicationEventPublisher applicationEventPublisher;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	public ReturnCodesPayloadsGeneratedService(
@@ -57,7 +57,7 @@ public class ReturnCodesPayloadsGeneratedService {
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
 			final ApplicationEventPublisher applicationEventPublisher,
 			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
 		this.executionTaskService = executionTaskService;
 		this.votingCardSetDataGenerationService = votingCardSetDataGenerationService;

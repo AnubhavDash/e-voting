@@ -18,16 +18,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @DisplayName("A SetupComponentVerificationCardKeystoresPayload")
 class SetupComponentVerificationCardKeystoresPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final Random random = new RandomService();
-	private static final HashService hashService = HashService.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Hash hash = HashFactory.createHash();
 	private static SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload;
 	private static ObjectNode rootNode;
 
@@ -47,7 +48,7 @@ class SetupComponentVerificationCardKeystoresPayloadTest {
 		setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(electionEventId, verificationCardSetId,
 				verificationCardKeystores);
 
-		final byte[] payloadHash = hashService.recursiveHash(setupComponentVerificationCardKeystoresPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentVerificationCardKeystoresPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentVerificationCardKeystoresPayload.setSignature(signature);
 

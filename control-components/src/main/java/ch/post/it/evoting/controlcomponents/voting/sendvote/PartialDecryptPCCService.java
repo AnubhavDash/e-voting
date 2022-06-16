@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -45,17 +45,17 @@ public class PartialDecryptPCCService {
 
 	public static final String PARTIAL_DECRYPT_PCC = "PartialDecryptPCC";
 
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 	private final BallotBoxService ballotBoxService;
 
 	public PartialDecryptPCCService(
-			final ZeroKnowledgeProof zeroKnowledgeProofService,
+			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService,
 			final BallotBoxService ballotBoxService) {
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 		this.ballotBoxService = ballotBoxService;
@@ -126,7 +126,7 @@ public class PartialDecryptPCCService {
 
 			final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_2);
 			final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(pk_CCR_j.get(i), d_j_i);
-			final ExponentiationProof pi_decPCC_j_i = zeroKnowledgeProofService.genExponentiationProof(bases, sk_CCR_j.get(i), exponentiations,
+			final ExponentiationProof pi_decPCC_j_i = zeroKnowledgeProof.genExponentiationProof(bases, sk_CCR_j.get(i), exponentiations,
 					i_aux);
 
 			d_j.add(d_j_i);

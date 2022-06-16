@@ -39,7 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -55,7 +55,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final ElectionEventService electionEventService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final CreateLVCCShareAlgorithm createLVCCShareAlgorithm;
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
@@ -70,7 +70,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 			final RabbitTemplate rabbitTemplate,
 			final ElectionEventService electionEventService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final CreateLVCCShareAlgorithm createLVCCShareAlgorithm,
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) {

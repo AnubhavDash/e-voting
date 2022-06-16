@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
-import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,8 +21,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -34,12 +33,11 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 class GenerateVerificationCardSetKeysServiceTest {
 
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static final SecureRandom secureRandom = new SecureRandom();
 	private static GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService;
 
 	@BeforeAll
 	static void setup() {
-		generateVerificationCardSetKeysService = new GenerateVerificationCardSetKeysService(new ElGamalService());
+		generateVerificationCardSetKeysService = new GenerateVerificationCardSetKeysService(ElGamalFactory.createElGamal());
 	}
 
 	@Test

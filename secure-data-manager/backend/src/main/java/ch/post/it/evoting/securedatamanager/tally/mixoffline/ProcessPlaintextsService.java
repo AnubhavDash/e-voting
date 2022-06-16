@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
@@ -50,14 +50,14 @@ public class ProcessPlaintextsService {
 	private final BallotService ballotService;
 	private final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	public ProcessPlaintextsService(final BallotService ballotService,
 			final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm,
 			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
 		this.ballotService = ballotService;
 		this.processPlaintextsAlgorithm = processPlaintextsAlgorithm;

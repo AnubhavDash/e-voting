@@ -29,7 +29,7 @@ import com.google.common.collect.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -142,7 +142,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 			final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 					new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
 
-			final byte[] payloadHash = HashService.getInstance().recursiveHash(electoralBoardHashesPayload);
+			final byte[] payloadHash = HashFactory.createHash().recursiveHash(electoralBoardHashesPayload);
 			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 			electoralBoardHashesPayload.setSignature(signature);
 

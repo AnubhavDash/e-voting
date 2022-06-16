@@ -35,44 +35,21 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.mixnet.HadamardArgument;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MultiExponentiationArgument;
-import ch.post.it.evoting.cryptoprimitives.mixnet.ProductArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
-import ch.post.it.evoting.cryptoprimitives.mixnet.SingleValueProductArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.cryptoprimitives.mixnet.ZeroArgument;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 public class SerializationUtils {
-
-	private static final BigInteger ZERO = BigInteger.valueOf(0);
-	private static final BigInteger ONE = BigInteger.valueOf(1);
-	private static final BigInteger TWO = BigInteger.valueOf(2);
-	private static final BigInteger THREE = BigInteger.valueOf(3);
-	private static final BigInteger FOUR = BigInteger.valueOf(4);
 	private static final BigInteger FIVE = BigInteger.valueOf(5);
-	private static final BigInteger NINE = BigInteger.valueOf(9);
-
 	private static final GqGroup gqGroup = getGqGroup();
 	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
-
-	private static final ZqElement zZero = ZqElement.create(ZERO, zqGroup);
-	private static final ZqElement zOne = ZqElement.create(ONE, zqGroup);
-	private static final ZqElement zTwo = ZqElement.create(TWO, zqGroup);
-	private static final ZqElement zThree = ZqElement.create(THREE, zqGroup);
-	private static final ZqElement zFour = ZqElement.create(FOUR, zqGroup);
-	private static final GqElement gOne = GqElementFactory.fromValue(ONE, gqGroup);
-	private static final GqElement gThree = GqElementFactory.fromValue(THREE, gqGroup);
-	private static final GqElement gFour = GqElementFactory.fromValue(FOUR, gqGroup);
 	private static final GqElement gFive = GqElementFactory.fromValue(FIVE, gqGroup);
-	private static final GqElement gNine = GqElementFactory.fromValue(NINE, gqGroup);
-
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	private SerializationUtils() {
@@ -142,20 +119,6 @@ public class SerializationUtils {
 		final List<ZqElement> keyElements = Arrays.asList(ZqElement.create(BigInteger.valueOf(2), zqGroup),
 				ZqElement.create(BigInteger.valueOf(3), zqGroup));
 		return new ElGamalMultiRecipientPrivateKey(keyElements);
-	}
-
-	public static VerifiableShuffle getVerifiableShuffle(final int ciphertextsNbr) {
-		final List<ElGamalMultiRecipientCiphertext> ciphertexts = getCiphertexts(ciphertextsNbr);
-		final ShuffleArgument shuffleArgument = createShuffleArgument();
-
-		return new VerifiableShuffle(GroupVector.from(ciphertexts), shuffleArgument);
-	}
-
-	public static VerifiablePlaintextDecryption getVerifiablePlaintextDecryption(final int messagesNbr) {
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> messages = getMessages(messagesNbr);
-		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = getDecryptionProofs(messagesNbr);
-
-		return new VerifiablePlaintextDecryption(messages, decryptionProofs);
 	}
 
 	public static ExponentiationProof createExponentiationProof() {
@@ -370,59 +333,14 @@ public class SerializationUtils {
 
 	public static ShuffleArgument createShuffleArgument() {
 		// This is an example for m,n,l = 2.
-
-		// ZeroArgument.
-		final ZeroArgument zeroArgument = new ZeroArgument.Builder().with_c_A_0(gNine).with_c_B_m(gFive)
-				.with_c_d(GroupVector.of(gFive, gNine, gFour, gOne, gFour)).with_a_prime(GroupVector.of(zThree, zTwo))
-				.with_b_prime(GroupVector.of(zFour, zThree)).with_r_prime(zOne).with_s_prime(zThree).with_t_prime(zOne).build();
-
-		// HadamardArgument.
-		final GroupVector<GqElement, GqGroup> commitmentsB = GroupVector.of(gNine, gFive);
-		final HadamardArgument hadamardArgument = new HadamardArgument(commitmentsB, zeroArgument);
-
-		// SingleValueProductArgument.
-		final SingleValueProductArgument singleValueProductArgument = new SingleValueProductArgument.Builder().with_c_d(gFour).with_c_delta(gFour)
-				.with_c_Delta(gFive).with_a_tilde(GroupVector.of(zTwo, zOne)).with_b_tilde(GroupVector.of(zTwo, zThree)).with_r_tilde(zOne)
-				.with_s_tilde(zZero).build();
-
-		// ProductArgument.
-		final ProductArgument productArgument = new ProductArgument(gFour, hadamardArgument, singleValueProductArgument);
-
-		// MultiExponentiationArgument
-		final ElGamalMultiRecipientCiphertext e0 = ElGamalMultiRecipientCiphertext.create(gFive, GroupVector.of(gFive, gOne));
-		final ElGamalMultiRecipientCiphertext e1 = ElGamalMultiRecipientCiphertext.create(gFour, GroupVector.of(gOne, gFive));
-		final ElGamalMultiRecipientCiphertext e2 = ElGamalMultiRecipientCiphertext.create(gFive, GroupVector.of(gFive, gFive));
-		final ElGamalMultiRecipientCiphertext e3 = ElGamalMultiRecipientCiphertext.create(gFive, GroupVector.of(gThree, gNine));
-		final MultiExponentiationArgument multiExponentiationArgument = new MultiExponentiationArgument.Builder().with_c_A_0(gThree)
-				.with_c_B(GroupVector.of(gOne, gNine, gOne, gOne)).with_E(GroupVector.of(e0, e1, e2, e3)).with_a(GroupVector.of(zFour, zFour))
-				.with_r(zZero).with_b(zFour).with_s(zFour).with_tau(zZero).build();
-
-		// ShuffleArgument.
-		return new ShuffleArgument.Builder().with_c_A(GroupVector.of(gNine, gFive)).with_c_B(GroupVector.of(gNine, gFive))
-				.with_productArgument(productArgument).with_multiExponentiationArgument(multiExponentiationArgument).build();
+		final VerifiableShuffleGenerator verifiableShuffleGenerator = new VerifiableShuffleGenerator(gqGroup);
+		return verifiableShuffleGenerator.genVerifiableShuffle(4, 2).shuffleArgument();
 	}
 
 	static ShuffleArgument createSimplestShuffleArgument() {
 		// This is an example for m=1,n=2,l=1.
-
-		// SingleValueProductArgument.
-		final SingleValueProductArgument singleValueProductArgument = new SingleValueProductArgument.Builder().with_c_d(gFour).with_c_delta(gFour)
-				.with_c_Delta(gFive).with_a_tilde(GroupVector.of(zOne, zTwo)).with_b_tilde(GroupVector.of(zZero, zTwo)).with_r_tilde(zZero)
-				.with_s_tilde(zZero).build();
-
-		// ProductArgument.
-		final ProductArgument productArgument = new ProductArgument(singleValueProductArgument);
-
-		// MultiExponentiationArgument
-		final ElGamalMultiRecipientCiphertext e0 = ElGamalMultiRecipientCiphertext.create(gFive, GroupVector.of(gThree));
-		final ElGamalMultiRecipientCiphertext e1 = ElGamalMultiRecipientCiphertext.create(gFour, GroupVector.of(gNine));
-		final MultiExponentiationArgument multiExponentiationArgument = new MultiExponentiationArgument.Builder().with_c_A_0(gFour)
-				.with_c_B(GroupVector.of(gFive, gFive)).with_E(GroupVector.of(e0, e1)).with_a(GroupVector.of(zThree, zFour)).with_r(zTwo)
-				.with_b(zFour).with_s(zFour).with_tau(zZero).build();
-
-		// ShuffleArgument.
-		return new ShuffleArgument.Builder().with_c_A(GroupVector.of(gThree)).with_c_B(GroupVector.of(gFour)).with_productArgument(productArgument)
-				.with_multiExponentiationArgument(multiExponentiationArgument).build();
+		final VerifiableShuffleGenerator verifiableShuffleGenerator = new VerifiableShuffleGenerator(gqGroup);
+		return verifiableShuffleGenerator.genVerifiableShuffle(2, 1).shuffleArgument();
 	}
 
 	static JsonNode createShuffleArgumentNode() {

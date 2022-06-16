@@ -25,7 +25,7 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -39,7 +39,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
-	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmConfig;
+	private SignatureKeystore<Alias> sdmSignatureKeystoreServiceSdmConfig;
 	private VotingCardSetRepository votingCardSetRepository;
 
 	@BeforeEach
@@ -57,7 +57,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		final NodeContributionsResponsesService nodeContributionsResponsesService = new NodeContributionsResponsesService(
 				nodeContributionsResponsesFileRepository);
 
-		sdmSignatureKeystoreServiceSdmConfig = mock(SignatureKeystoreService.class);
+		sdmSignatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
 		votingCardSetRepository = mock(VotingCardSetRepository.class);
 
 		encryptedNodeLongReturnCodeSharesService = new EncryptedNodeLongReturnCodeSharesService(nodeContributionsResponsesService,

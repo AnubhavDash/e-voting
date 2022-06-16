@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -38,14 +38,14 @@ public class EncryptedNodeLongReturnCodeSharesService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedNodeLongReturnCodeSharesService.class);
 
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	private final VotingCardSetRepository votingCardSetRepository;
 
 	public EncryptedNodeLongReturnCodeSharesService(final NodeContributionsResponsesService nodeContributionsResponsesService,
 			@Qualifier("keystoreServiceSdmConfig")
 			final
-			SignatureKeystoreService<Alias> signatureKeystoreService, final VotingCardSetRepository votingCardSetRepository) {
+			SignatureKeystore<Alias> signatureKeystoreService, final VotingCardSetRepository votingCardSetRepository) {
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.votingCardSetRepository = votingCardSetRepository;

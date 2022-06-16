@@ -21,7 +21,7 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 
@@ -42,7 +42,7 @@ class ElectoralBoardTallyServiceTest {
 			ELECTORAL_BOARD_HASHES, ELECTORAL_BOARD_HASHES_SIGNATURE);
 	private static final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = mock(ElectoralBoardHashesPayloadService.class);
 	@SuppressWarnings("unchecked")
-	private static final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally = mock(SignatureKeystoreService.class);
+	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally = mock(SignatureKeystore.class);
 	private static ElectoralBoardTallyService electoralBoardTallyService;
 
 	@BeforeAll

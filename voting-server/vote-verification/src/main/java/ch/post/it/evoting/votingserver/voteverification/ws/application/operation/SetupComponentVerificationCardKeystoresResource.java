@@ -30,7 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
@@ -57,12 +57,12 @@ public class SetupComponentVerificationCardKeystoresResource {
 	private static final String RESOURCE_NAME = "setupcomponentverificationcardkeystores";
 
 	private final SetupComponentVerificationCardKeystoresService setupComponentVerificationCardKeystoresService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Inject
 	public SetupComponentVerificationCardKeystoresResource(
 			final SetupComponentVerificationCardKeystoresService setupComponentVerificationCardKeystoresService,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.setupComponentVerificationCardKeystoresService = setupComponentVerificationCardKeystoresService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}

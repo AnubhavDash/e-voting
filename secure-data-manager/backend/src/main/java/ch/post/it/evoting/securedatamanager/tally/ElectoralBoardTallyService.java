@@ -30,7 +30,7 @@ import com.google.common.collect.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
@@ -43,11 +43,11 @@ public class ElectoralBoardTallyService {
 
 	private final Argon2PasswordEncoder argon2PasswordEncoder;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
 	public ElectoralBoardTallyService(final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally,
+			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
 			@Value("${argon2id.parallelism:" + PARALLELISM + "}")
 			final int parallelism,
 			@Value("${argon2id.memory: " + MEMORY + "}")

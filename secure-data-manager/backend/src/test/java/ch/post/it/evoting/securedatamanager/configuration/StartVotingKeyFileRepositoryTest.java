@@ -18,14 +18,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @DisplayName("A StartVotingKeyFileRepository")
 class StartVotingKeyFileRepositoryTest {
 
-	private final Random random = new RandomService();
+	private final Random random = RandomFactory.createRandom();
 
 	private final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();

@@ -20,10 +20,11 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -37,13 +38,13 @@ import ch.post.it.evoting.domain.SerializationUtils;
 class ConfirmedEncryptedVotesPayloadTest {
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
 	private static final int nodeId = 2;
-	private static final HashService hashService = HashService.getInstance();
+	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
 	private static ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload;
@@ -69,7 +70,7 @@ class ConfirmedEncryptedVotesPayloadTest {
 
 		final ConfirmedEncryptedVotesPayload payload = new ConfirmedEncryptedVotesPayload(gqGroup, electionEventId, ballotBoxId, nodeId,
 				Collections.singletonList(encryptedVerifiableVote));
-		final byte[] payloadHash = hashService.recursiveHash(payload);
+		final byte[] payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 

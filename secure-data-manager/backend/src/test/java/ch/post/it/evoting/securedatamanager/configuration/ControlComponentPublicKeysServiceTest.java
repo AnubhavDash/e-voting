@@ -44,7 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
@@ -74,7 +74,7 @@ class ControlComponentPublicKeysServiceTest {
 	private static ObjectMapper objectMapper;
 	private static ElGamalGenerator elGamalGenerator;
 	private static ControlComponentPublicKeysService controlComponentPublicKeysService;
-	private static SignatureKeystoreService<Alias> signatureKeystoreServiceMock;
+	private static SignatureKeystore<Alias> signatureKeystoreServiceMock;
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -92,7 +92,7 @@ class ControlComponentPublicKeysServiceTest {
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
 
-		signatureKeystoreServiceMock = mock(SignatureKeystoreService.class);
+		signatureKeystoreServiceMock = mock(SignatureKeystore.class);
 
 		controlComponentPublicKeysService = new ControlComponentPublicKeysService(controlComponentPublicKeysPayloadFileRepository,
 				signatureKeystoreServiceMock);

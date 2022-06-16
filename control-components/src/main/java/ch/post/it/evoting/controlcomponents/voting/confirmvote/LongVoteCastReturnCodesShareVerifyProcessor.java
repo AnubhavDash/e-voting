@@ -42,7 +42,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
@@ -61,7 +61,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventService electionEventService;
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 
@@ -75,7 +75,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			final RabbitTemplate rabbitTemplate,
 			final VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventService electionEventService,
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) {
 		this.objectMapper = objectMapper;

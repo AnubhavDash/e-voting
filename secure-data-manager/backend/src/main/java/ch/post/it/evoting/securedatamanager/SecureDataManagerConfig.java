@@ -55,17 +55,22 @@ import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptolib.symmetric.service.SymmetricServiceFactoryHelper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
-import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerationStatus;
@@ -264,38 +269,37 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	public Random random() {
-		return new RandomService();
+		return RandomFactory.createRandom();
 	}
 
 	@Bean
 	public Mixnet mixnet() {
-		return new MixnetService();
+		return MixnetFactory.createMixnet();
 	}
 
 	@Bean
 	public ZeroKnowledgeProof zeroKnowledgeProof() {
-		return new ZeroKnowledgeProofService();
+		return ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 	}
 
 	@Bean
-	@Qualifier("cryptoPrimitivesHashService")
-	public HashService cryptoPrimitivesHashService() {
-		return HashService.getInstance();
+	public Hash cryptoPrimitivesHash() {
+		return HashFactory.createHash();
 	}
 
 	@Bean
-	ElGamalService elGamalService() {
-		return new ElGamalService();
+	ElGamal elGamal() {
+		return ElGamalFactory.createElGamal();
 	}
 
 	@Bean
-	KDFService kdfService() {
-		return KDFService.getInstance();
+	KeyDerivation keyDerivation() {
+		return KeyDerivationFactory.createKeyDerivation();
 	}
 
 	@Bean
-	SymmetricService symmetricService() {
-		return new SymmetricService();
+	Symmetric symmetric() {
+		return SymmetricFactory.createSymmetric();
 	}
 
 	@Bean
@@ -307,22 +311,22 @@ public class SecureDataManagerConfig {
 
 	@Bean(name = "keystoreServiceSdmConfig")
 	@ConditionalOnProperty("role.isConfig")
-	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository, final HashService hashService) throws IOException {
+	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
 		LOGGER.info("Create a sdm config keystore service.");
 
 		final Alias sdmConfig = Alias.SDM_CONFIG;
-		return new SignatureKeystoreService<>(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig, hashService);
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig);
 	}
 
 	@Bean(name = "keystoreServiceSdmTally")
 	@ConditionalOnProperty("role.isTally")
-	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository, final HashService hashService) throws IOException {
+	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
 		LOGGER.info("Create a sdm tally keystore service.");
 
 		final Alias sdmTally = Alias.SDM_TALLY;
-		return new SignatureKeystoreService<>(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally, hashService);
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally);
 	}
 
 	@Bean
