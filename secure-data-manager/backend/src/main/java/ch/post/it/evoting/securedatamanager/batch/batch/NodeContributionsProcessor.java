@@ -13,6 +13,7 @@ import java.util.List;
 import org.springframework.batch.core.configuration.annotation.JobScope;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdVal
  */
 @Service
 @JobScope
+@ConditionalOnProperty("role.isConfig")
 public class NodeContributionsProcessor implements ItemProcessor<NodeContributions, List<VerificationCardIdValues>> {
 
 	private final SignatureKeystore<Alias> signatureKeystoreService;

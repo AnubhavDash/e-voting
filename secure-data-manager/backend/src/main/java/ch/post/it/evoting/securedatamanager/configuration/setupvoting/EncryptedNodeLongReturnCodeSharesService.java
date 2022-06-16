@@ -16,6 +16,7 @@ import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -33,6 +34,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
  * Allows to combine the node contributions responses.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class EncryptedNodeLongReturnCodeSharesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedNodeLongReturnCodeSharesService.class);

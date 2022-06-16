@@ -1,11 +1,7 @@
-/*
- * (c) Copyright 2022 Swiss Post Ltd.
- */
 package ch.post.it.evoting.securedatamanager.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
 import java.util.Comparator;
@@ -27,50 +23,22 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 
 /**
- * Allows saving, retrieving and finding existing control component public keys.
+ *  Allows retrieving existing control component public keys.
  */
 @Service
 @ConditionalOnProperty("role.isConfig")
-public class ControlComponentPublicKeysService {
+public class ControlComponentPublicKeysConfigService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysConfigService.class);
 	private final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
-	public ControlComponentPublicKeysService(final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository,
+	public ControlComponentPublicKeysConfigService(
+			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.controlComponentPublicKeysPayloadFileRepository = controlComponentPublicKeysPayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
-	}
-
-	/**
-	 * Saves a control component public keys payloads in the corresponding election event folder.
-	 *
-	 * @param controlComponentPublicKeysPayload the payload to save.
-	 * @throws NullPointerException if {@code controlComponentPublicKeysPayload} is null.
-	 */
-	public void save(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
-		checkNotNull(controlComponentPublicKeysPayload);
-
-		final String electionEventId = controlComponentPublicKeysPayload.getElectionEventId();
-		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
-
-		controlComponentPublicKeysPayloadFileRepository.save(controlComponentPublicKeysPayload);
-		LOGGER.info("Saved control component public keys payload. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
-	}
-
-	/**
-	 * Checks if all control component public keys payloads are present for the given election event id.
-	 *
-	 * @param electionEventId the election event id to check.
-	 * @return {@code true} if all payloads are present, {@code false} otherwise.
-	 * @throws FailedValidationException if {@code electionEventId} is invalid.
-	 */
-	public boolean exist(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return NODE_IDS.stream().allMatch(nodeId -> controlComponentPublicKeysPayloadFileRepository.existsById(electionEventId, nodeId));
 	}
 
 	/**

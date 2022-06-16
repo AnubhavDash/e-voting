@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.api;
+package ch.post.it.evoting.securedatamanager.api.setup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -43,6 +43,9 @@ class VotingCardSetControllerTest {
 	private final String VALID_VOTING_CARD_SET_ID = "17ccbe962cf341bc93208c26e911090c";
 
 	@Mock
+	VotingCardSetDownloadService votingCardSetDownloadService;
+
+	@Mock
 	IdleStatusService idleStatusService;
 
 	@Mock
@@ -55,16 +58,13 @@ class VotingCardSetControllerTest {
 	VotingCardSetSignService votingCardSetSignService;
 
 	@Mock
-	VotingCardSetDownloadService votingCardSetDownloadService;
-
-	@Mock
 	VotingCardSetComputationService votingCardSetComputationService;
 
 	@Mock
 	VotingCardSetPreparationService votingCardSetPreparationService;
 
 	@InjectMocks
-	VotingCardSetController votingCardSetController;
+	VotingCardSetConfigController votingCardSetController;
 
 	static Stream<Arguments> correctStatusProvider() {
 		return Stream.of(Arguments.of(Status.PRECOMPUTED), Arguments.of(Status.COMPUTING), Arguments.of(Status.VCS_DOWNLOADED));

@@ -76,7 +76,7 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final List<char[]> PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 	private static final List<byte[]> HASHES = PASSWORDS.stream().map(pw -> CharBuffer.wrap(pw).toString().getBytes(StandardCharsets.UTF_8)).toList();
 
-	private static final ControlComponentPublicKeysService controlComponentPublicKeysServiceMock = mock(ControlComponentPublicKeysService.class);
+	private static final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigServiceMock = mock(ControlComponentPublicKeysConfigService.class);
 	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
 	private static final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService =
 			new GenerateVerificationCardSetKeysService(ElGamalFactory.createElGamal());
@@ -125,7 +125,7 @@ class ElectoralBoardConstitutionServiceTest {
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.toList();
 
-		when(controlComponentPublicKeysServiceMock.load(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
+		when(controlComponentPublicKeysConfigServiceMock.load(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIds(any())).thenReturn(Collections.singletonList("1"));
 
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(any())).thenReturn(VERIFICATION_CARD_SET_ID);
@@ -157,7 +157,7 @@ class ElectoralBoardConstitutionServiceTest {
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(
-				controlComponentPublicKeysServiceMock, generateVerificationCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
+				controlComponentPublicKeysConfigServiceMock, generateVerificationCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
 				setupComponentVerificationCardKeystoresPayloadServiceMock);
 	}
 

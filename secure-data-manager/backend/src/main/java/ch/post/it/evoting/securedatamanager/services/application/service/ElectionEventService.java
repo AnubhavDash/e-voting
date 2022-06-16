@@ -4,13 +4,11 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -18,24 +16,19 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.configuration.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
@@ -53,7 +46,6 @@ import retrofit2.Response;
  * This is a service for handling election event entities.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
 public class ElectionEventService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventService.class);
@@ -68,7 +60,6 @@ public class ElectionEventService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public ElectionEventService(final ObjectMapper mapper, final PathResolver pathResolver,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient, final SetupKeyPairService setupKeyPairService,
@@ -76,9 +67,7 @@ public class ElectionEventService {
 			final GenSetupEncryptionKeysService genSetupEncryptionKeysService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
-			final ControlComponentPublicKeysService controlComponentPublicKeysService,
-			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final ControlComponentPublicKeysService controlComponentPublicKeysService) {
 		this.mapper = mapper;
 		this.pathResolver = pathResolver;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
@@ -89,7 +78,6 @@ public class ElectionEventService {
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
-		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -161,37 +149,8 @@ public class ElectionEventService {
 		}
 		LOGGER.info("Successfully retrieved control component public keys payloads. [electionEventId: {}]", electionEventId);
 
-		response.body().forEach(controlComponentPublicKeysPayload -> validateSignature(controlComponentPublicKeysPayload, electionEventId));
-
-		LOGGER.info("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
-
 		response.body().forEach(controlComponentPublicKeysService::save);
 		LOGGER.info("Successfully saved control component public keys payloads. [electionEventId: {}]", electionEventId);
-	}
-
-	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {
-
-		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
-
-		final CryptoPrimitivesSignature signature = controlComponentPublicKeysPayload.getSignature();
-
-		checkState(signature != null, "The signature of the control component public keys payload is null. [electionEventId: %s, nodeId: %s]",
-				electionEventId, nodeId);
-
-		final boolean isSignatureValid;
-		try {
-			isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
-					controlComponentPublicKeysPayload, ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId),
-					signature.signatureContents());
-		} catch (final SignatureException e) {
-			throw new IllegalStateException("Cannot verify the signature.", e);
-		}
-
-		if (!isSignatureValid) {
-			throw new IllegalStateException(
-					String.format("The signature of the control component public keys payload is invalid. [electionEventId: %s, nodeId: %s]",
-							electionEventId, nodeId));
-		}
 	}
 
 	/**

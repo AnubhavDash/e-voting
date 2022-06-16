@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -23,6 +24,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKey
  * system of the SDM, in its workspace.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class SetupComponentVerificationCardKeystoresPayloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresPayloadService.class);

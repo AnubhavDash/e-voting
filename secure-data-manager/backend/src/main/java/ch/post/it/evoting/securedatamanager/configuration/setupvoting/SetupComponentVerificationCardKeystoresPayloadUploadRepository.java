@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.security.PrivateKey;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
@@ -23,6 +24,7 @@ import retrofit2.Response;
 import retrofit2.Retrofit;
 
 @Repository
+@ConditionalOnProperty("role.isConfig")
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 	private final KeyStoreService keystoreService;
 

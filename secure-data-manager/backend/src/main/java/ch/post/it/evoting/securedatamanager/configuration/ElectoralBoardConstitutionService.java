@@ -37,17 +37,17 @@ public class ElectoralBoardConstitutionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConstitutionService.class);
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 0;
 
-	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
+	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
 	private final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService;
 	private final SetupTallyEBService setupTallyEBService;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
-	public ElectoralBoardConstitutionService(final ControlComponentPublicKeysService controlComponentPublicKeysService,
+	public ElectoralBoardConstitutionService(final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
 			final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService, final SetupTallyEBService setupTallyEBService,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
-		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
+		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.generateVerificationCardSetKeysService = generateVerificationCardSetKeysService;
 		this.setupTallyEBService = setupTallyEBService;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
@@ -83,7 +83,7 @@ public class ElectoralBoardConstitutionService {
 
 		checkArgument(passwords.size() == passwordHashes.size());
 
-		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysService.load(electionEventId);
+		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.load(electionEventId);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKeys = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
