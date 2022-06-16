@@ -203,19 +203,9 @@ public final class ChannelSecurityContextData {
 	 * @param ballotBoxId     bb, the election event ID.
 	 * @return The additional context data for the message c<sub>init,1</sub>.
 	 */
-	public static Hashable ballotBox(final int nodeId, final String electionEventId, final String ballotBoxId) {
+	public static Hashable controlComponentBallotBox(final int nodeId, final String electionEventId, final String ballotBoxId) {
 		return HashableList.of(HashableString.from("ballotbox"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId), HashableString.from(ballotBoxId));
-	}
-
-	/**
-	 * @param electionEventId ee, the election event ID.
-	 * @param ballotBoxId     bb, the election event ID.
-	 * @return The additional context data for the message cinit,1.
-	 */
-	public static Hashable controlComponentBallotBox(final String electionEventId, final String ballotBoxId) {
-
-		return HashableList.of(HashableString.from("ballotbox"), HashableString.from(electionEventId), HashableString.from(ballotBoxId));
 	}
 
 	/**

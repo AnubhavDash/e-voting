@@ -19,49 +19,45 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
+import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 
 @Service
 public class MixnetPayloadService {
 
 	private final ObjectMapper objectMapper;
-	private final InitialPayloadRepository initialPayloadRepository;
 	private final ShufflePayloadRepository shufflePayloadRepository;
-	private final ConfirmedEncryptedVotesPayloadRepository confirmedEncryptedVotesPayloadRepository;
+	private final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository;
 
 	public MixnetPayloadService(
 			final ObjectMapper objectMapper,
-			final InitialPayloadRepository initialPayloadRepository,
 			final ShufflePayloadRepository shufflePayloadRepository,
-			final ConfirmedEncryptedVotesPayloadRepository confirmedEncryptedVotesPayloadRepository) {
+			final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository) {
 		this.objectMapper = objectMapper;
-		this.initialPayloadRepository = initialPayloadRepository;
 		this.shufflePayloadRepository = shufflePayloadRepository;
-		this.confirmedEncryptedVotesPayloadRepository = confirmedEncryptedVotesPayloadRepository;
+		this.controlComponentBallotBoxPayloadRepository = controlComponentBallotBoxPayloadRepository;
 	}
 
 	@Transactional
-	public void saveConfirmedEncryptedVotesPayload(final ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload) {
-		checkNotNull(confirmedEncryptedVotesPayload);
+	public void saveControlComponentBallotBoxPayload(final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload) {
+		checkNotNull(controlComponentBallotBoxPayload);
 
-		final String electionEventId = confirmedEncryptedVotesPayload.getElectionEventId();
-		final String ballotBoxId = confirmedEncryptedVotesPayload.getBallotBoxId();
-		final int nodeId = confirmedEncryptedVotesPayload.getNodeId();
+		final String electionEventId = controlComponentBallotBoxPayload.getElectionEventId();
+		final String ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
+		final int nodeId = controlComponentBallotBoxPayload.getNodeId();
 
 		final byte[] payload;
 		try {
-			payload = objectMapper.writeValueAsBytes(confirmedEncryptedVotesPayload);
+			payload = objectMapper.writeValueAsBytes(controlComponentBallotBoxPayload);
 		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Failed to serialize confirmed encrypted votes payload.", e);
+			throw new UncheckedIOException("Failed to serialize control component ballot box payload.", e);
 		}
 
-		final ConfirmedEncryptedVotesPayloadEntity confirmedEncryptedVotesPayloadEntity = new ConfirmedEncryptedVotesPayloadEntity(electionEventId,
-				ballotBoxId, nodeId, payload);
+		final ControlComponentBallotBoxPayloadEntity controlComponentBallotBoxPayloadEntity = new ControlComponentBallotBoxPayloadEntity(
+				electionEventId, ballotBoxId, nodeId, payload);
 
-		confirmedEncryptedVotesPayloadRepository.save(confirmedEncryptedVotesPayloadEntity);
+		controlComponentBallotBoxPayloadRepository.save(controlComponentBallotBoxPayloadEntity);
 	}
 
 	@Transactional
@@ -75,35 +71,11 @@ public class MixnetPayloadService {
 		try {
 			final byte[] payload = objectMapper.writeValueAsBytes(mixnetShufflePayload);
 
-			final InitialPayloadEntity initialPayloadEntity =
-					initialPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId)
-							.orElseThrow(
-									() -> new IllegalStateException(
-											"ControlComponentBallotBoxPayload hasn't been saved before saving ControlComponentShufflePayload."));
-			final ShufflePayloadEntity shufflePayloadEntity =
-					new ShufflePayloadEntity(electionEventId, ballotBoxId, nodeId, payload, initialPayloadEntity);
+			final ShufflePayloadEntity shufflePayloadEntity = new ShufflePayloadEntity(electionEventId, ballotBoxId, nodeId, payload);
 
 			shufflePayloadRepository.save(shufflePayloadEntity);
 		} catch (final JsonProcessingException ex) {
 			throw new UncheckedIOException("Failed to process the mixing DTO", ex);
-		}
-	}
-
-	@Transactional
-	public void saveControlComponentBallotBoxPayload(final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload) {
-		checkNotNull(controlComponentBallotBoxPayload);
-
-		final String electionEventId = controlComponentBallotBoxPayload.getElectionEventId();
-		final String ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
-
-		try {
-			final byte[] initialPayload = objectMapper.writeValueAsBytes(controlComponentBallotBoxPayload);
-
-			final InitialPayloadEntity initialPayloadEntity = new InitialPayloadEntity(electionEventId, ballotBoxId, initialPayload);
-
-			initialPayloadRepository.save(initialPayloadEntity);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Could not serialize control component ballot box payload", e);
 		}
 	}
 
@@ -120,23 +92,14 @@ public class MixnetPayloadService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		final List<ConfirmedEncryptedVotesPayloadEntity> confirmedEncryptedVotesPayloadEntities =
-				confirmedEncryptedVotesPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
-						.sorted(Comparator.comparingInt(ConfirmedEncryptedVotesPayloadEntity::getNodeId))
+		final List<ControlComponentBallotBoxPayloadEntity> controlComponentBallotBoxPayloadEntities =
+				controlComponentBallotBoxPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
+						.sorted(Comparator.comparingInt(ControlComponentBallotBoxPayloadEntity::getNodeId))
 						.toList();
 
-		if (confirmedEncryptedVotesPayloadEntities.size() != 4) {
+		if (controlComponentBallotBoxPayloadEntities.size() != 4) {
 			return Optional.empty();
 		}
-
-		final Optional<InitialPayloadEntity> optionalInitialPayloadEntity = initialPayloadRepository.findByElectionEventIdAndBallotBoxId(
-				electionEventId, ballotBoxId);
-
-		if (optionalInitialPayloadEntity.isEmpty()) {
-			return Optional.empty();
-		}
-
-		final InitialPayloadEntity initialPayloadEntity = optionalInitialPayloadEntity.get();
 
 		final List<ShufflePayloadEntity> shufflePayloadEntities =
 				shufflePayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
@@ -147,7 +110,8 @@ public class MixnetPayloadService {
 			return Optional.empty();
 		}
 
-		return Optional.of(createMixDecryptOnlinePayload(confirmedEncryptedVotesPayloadEntities, initialPayloadEntity, shufflePayloadEntities));
+		return Optional.of(
+				createMixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloadEntities, shufflePayloadEntities));
 	}
 
 	@Transactional
@@ -168,28 +132,20 @@ public class MixnetPayloadService {
 				.toList();
 	}
 
-	private MixDecryptOnlinePayload createMixDecryptOnlinePayload(
-			final List<ConfirmedEncryptedVotesPayloadEntity> confirmedEncryptedVotesPayloadEntities,
-			final InitialPayloadEntity initialPayloadEntity, final List<ShufflePayloadEntity> shufflePayloadEntities) {
+	private MixDecryptOnlinePayload createMixDecryptOnlinePayload(final String electionEventId, final String ballotBoxId,
+			final List<ControlComponentBallotBoxPayloadEntity> controlComponentBallotBoxPayloadEntities,
+			final List<ShufflePayloadEntity> shufflePayloadEntities) {
 
-		final List<ConfirmedEncryptedVotesPayload> confirmedEncryptedVotesPayloads = confirmedEncryptedVotesPayloadEntities.stream()
-				.map(confirmedEncryptedVotesPayloadEntity -> {
+		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = controlComponentBallotBoxPayloadEntities.stream()
+				.map(controlComponentBallotBoxPayloadEntity -> {
 					try {
-						return objectMapper.readValue(confirmedEncryptedVotesPayloadEntity.getConfirmedEncryptedVotesPayload(),
-								ConfirmedEncryptedVotesPayload.class);
+						return objectMapper.readValue(controlComponentBallotBoxPayloadEntity.getControlComponentBallotBoxPayload(),
+								ControlComponentBallotBoxPayload.class);
 					} catch (final IOException e) {
 						throw new UncheckedIOException("Error deserializing confirmed encrypted votes payload.", e);
 					}
 				})
 				.toList();
-
-		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload;
-		try {
-			controlComponentBallotBoxPayload = objectMapper.readValue(initialPayloadEntity.getInitialPayload(),
-					ControlComponentBallotBoxPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Error deserialiazing ControlComponentBallotBoxPayload", e);
-		}
 
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = shufflePayloadEntities.stream()
 				.map(shufflePayloadEntity -> {
@@ -201,11 +157,7 @@ public class MixnetPayloadService {
 				})
 				.toList();
 
-		final String electionEventId = initialPayloadEntity.getElectionEventId();
-		final String ballotBoxId = initialPayloadEntity.getBallotBoxId();
-
-		return new MixDecryptOnlinePayload(electionEventId, ballotBoxId, confirmedEncryptedVotesPayloads, controlComponentBallotBoxPayload,
-				controlComponentShufflePayloads);
+		return new MixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloads, controlComponentShufflePayloads);
 
 	}
 

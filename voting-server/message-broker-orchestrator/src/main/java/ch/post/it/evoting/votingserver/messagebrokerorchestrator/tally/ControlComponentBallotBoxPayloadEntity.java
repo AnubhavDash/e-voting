@@ -13,12 +13,12 @@ import javax.persistence.Table;
 import javax.persistence.Version;
 
 @Entity
-@Table(name = "CONFIRMED_ENCRYPTED_VOTES_PAYLOAD")
-class ConfirmedEncryptedVotesPayloadEntity {
+@Table(name = "CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD")
+class ControlComponentBallotBoxPayloadEntity {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO, generator = "CONFIRMED_ENCRYPTED_VOTES_PAYLOAD_GENERATOR")
-	@SequenceGenerator(name = "CONFIRMED_ENCRYPTED_VOTES_PAYLOAD_GENERATOR", sequenceName = "CONFIRMED_ENCRYPTED_VOTES_PAYLOAD_SEQ", allocationSize = 1)
+	@GeneratedValue(strategy = GenerationType.AUTO, generator = "CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_GENERATOR")
+	@SequenceGenerator(name = "CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_GENERATOR", sequenceName = "CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_SEQ", allocationSize = 1)
 	private Long id;
 
 	private String electionEventId;
@@ -28,20 +28,20 @@ class ConfirmedEncryptedVotesPayloadEntity {
 	private int nodeId;
 
 	@Column(name = "PAYLOAD")
-	private byte[] confirmedEncryptedVotesPayload;
+	private byte[] controlComponentBallotBoxPayload;
 
 	@Version
 	private Integer changeControlId;
 
-	protected ConfirmedEncryptedVotesPayloadEntity() {
+	protected ControlComponentBallotBoxPayloadEntity() {
 	}
 
-	ConfirmedEncryptedVotesPayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId,
-			final byte[] confirmedEncryptedVotesPayload) {
+	ControlComponentBallotBoxPayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId,
+			final byte[] controlComponentBallotBoxPayload) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
-		this.confirmedEncryptedVotesPayload = checkNotNull(confirmedEncryptedVotesPayload);
+		this.controlComponentBallotBoxPayload = checkNotNull(controlComponentBallotBoxPayload);
 	}
 
 	public String getElectionEventId() {
@@ -56,7 +56,7 @@ class ConfirmedEncryptedVotesPayloadEntity {
 		return nodeId;
 	}
 
-	public byte[] getConfirmedEncryptedVotesPayload() {
-		return confirmedEncryptedVotesPayload;
+	public byte[] getControlComponentBallotBoxPayload() {
+		return controlComponentBallotBoxPayload;
 	}
 }

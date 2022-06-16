@@ -24,6 +24,7 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -86,7 +87,7 @@ public class MixDecOfflineService {
 
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		final GqGroup encryptionGroup = lastNodePayload.getEncryptionGroup();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = GroupVector.from(lastNodePayload.getEncryptedVotes());
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = lastNodePayload.getVerifiableDecryptions().getCiphertexts();
 
 		final Instant start = Instant.now();
 
@@ -106,7 +107,7 @@ public class MixDecOfflineService {
 		return finalPayload;
 	}
 
-	private CryptoPrimitivesSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
+	private CryptoPrimitivesSignature signature(final SignedPayload payload, final String electionEventId, final String ballotBoxId) {
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentShuffle(electionEventId, ballotBoxId);
 
 		try {

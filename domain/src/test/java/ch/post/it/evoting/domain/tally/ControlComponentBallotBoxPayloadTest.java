@@ -35,7 +35,7 @@ import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.SerializationUtils;
 
-class ConfirmedEncryptedVotesPayloadTest {
+class ControlComponentBallotBoxPayloadTest {
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final Random random = RandomFactory.createRandom();
@@ -47,7 +47,7 @@ class ConfirmedEncryptedVotesPayloadTest {
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
-	private static ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload;
+	private static ControlComponentBallotBoxPayload controlComponentBallotBoxPayload;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -68,13 +68,13 @@ class ConfirmedEncryptedVotesPayloadTest {
 		final EncryptedVerifiableVote encryptedVerifiableVote = new EncryptedVerifiableVote(contextIds, encryptedVote, exponentiatedEncryptedVote,
 				encryptedPartialChoiceReturnCodes, exponentiationProof, plaintextEqualityProof);
 
-		final ConfirmedEncryptedVotesPayload payload = new ConfirmedEncryptedVotesPayload(gqGroup, electionEventId, ballotBoxId, nodeId,
+		final ControlComponentBallotBoxPayload payload = new ControlComponentBallotBoxPayload(gqGroup, electionEventId, ballotBoxId, nodeId,
 				Collections.singletonList(encryptedVerifiableVote));
 		final byte[] payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 
-		confirmedEncryptedVotesPayload = payload;
+		controlComponentBallotBoxPayload = payload;
 
 		// Create expected Json.
 		rootNode = objectMapper.createObjectNode();
@@ -114,7 +114,7 @@ class ConfirmedEncryptedVotesPayloadTest {
 	@Test
 	@DisplayName("serialized gives expected json")
 	void serializePayload() throws JsonProcessingException {
-		final String serializedPayload = objectMapper.writeValueAsString(confirmedEncryptedVotesPayload);
+		final String serializedPayload = objectMapper.writeValueAsString(controlComponentBallotBoxPayload);
 
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
@@ -122,18 +122,19 @@ class ConfirmedEncryptedVotesPayloadTest {
 	@Test
 	@DisplayName("deserialized gives expected payload")
 	void deserializePayload() throws JsonProcessingException {
-		final ConfirmedEncryptedVotesPayload deserializedPayload = objectMapper.readValue(rootNode.toString(), ConfirmedEncryptedVotesPayload.class);
+		final ControlComponentBallotBoxPayload deserializedPayload = objectMapper.readValue(rootNode.toString(),
+				ControlComponentBallotBoxPayload.class);
 
-		assertEquals(confirmedEncryptedVotesPayload, deserializedPayload);
+		assertEquals(controlComponentBallotBoxPayload, deserializedPayload);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
 	void cycle() throws JsonProcessingException {
-		final ConfirmedEncryptedVotesPayload deserializedPayload = objectMapper
-				.readValue(objectMapper.writeValueAsString(confirmedEncryptedVotesPayload), ConfirmedEncryptedVotesPayload.class);
+		final ControlComponentBallotBoxPayload deserializedPayload = objectMapper
+				.readValue(objectMapper.writeValueAsString(controlComponentBallotBoxPayload), ControlComponentBallotBoxPayload.class);
 
-		assertEquals(confirmedEncryptedVotesPayload, deserializedPayload);
+		assertEquals(controlComponentBallotBoxPayload, deserializedPayload);
 	}
 
 }

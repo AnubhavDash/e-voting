@@ -33,7 +33,6 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -41,7 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
+import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
@@ -122,22 +121,18 @@ class MixDecryptProcessor {
 
 		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId, shufflePayloads);
 
-		final ConfirmedEncryptedVotesPayload confirmedEncryptedVotesPayload = mixDecryptServiceOutput.confirmedEncryptedVotesPayload();
-		final ControlComponentBallotBoxPayload ballotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
+		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
 		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
 
-		confirmedEncryptedVotesPayload.setSignature(generatePayloadSignature(confirmedEncryptedVotesPayload,
-				ChannelSecurityContextData.ballotBox(nodeId, electionEventId, ballotBoxId)));
-
-		ballotBoxPayload.setSignature(
-				generatePayloadSignature(ballotBoxPayload, ChannelSecurityContextData.controlComponentBallotBox(electionEventId, ballotBoxId)));
+		controlComponentBallotBoxPayload.setSignature(generatePayloadSignature(controlComponentBallotBoxPayload,
+				ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, ballotBoxId)));
 
 		shufflePayload.setSignature(
 				generatePayloadSignature(shufflePayload,
 						ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, ballotBoxId)));
 
-		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(confirmedEncryptedVotesPayload,
-				ballotBoxPayload, shufflePayload);
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload,
+				shufflePayload);
 
 		try {
 			return objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload);

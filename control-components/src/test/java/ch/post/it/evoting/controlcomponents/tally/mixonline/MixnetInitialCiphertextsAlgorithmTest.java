@@ -12,8 +12,11 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -28,18 +31,16 @@ import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteEntity;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteRepository;
-import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -52,57 +53,72 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 
-@DisplayName("A ControlComponentBallotBoxPayloadService calling")
-class ControlComponentBallotBoxPayloadServiceTest {
+@DisplayName("A MixnetInitialCiphertextsAlgorithm calling")
+class MixnetInitialCiphertextsAlgorithmTest {
 
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private static ObjectMapper objectMapper;
 	private static EncryptedVerifiableVoteRepository encryptedVerifiableVoteRepository;
-	private static ControlComponentBallotBoxPayloadService controlComponentBallotBoxPayloadService;
+	private static MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm;
 	private static ElectionEventService electionEventService;
 	private static ElGamal elGamal;
 
+	private final Map<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes = new LinkedHashMap<>();
+	private final List<EncryptedVerifiableVoteEntity> encryptedVerifiableVoteEntities = new ArrayList<>();
+	private final String verificationCardId1 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"; // To be able to verify order.
+	private final String verificationCardId2 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
 	private ElGamalGenerator elGamalGenerator;
-	private String electionEventId;
-	private String ballotBoxId;
 	private int numberOfWriteInsPlusOne;
-	private List<String> listOfConfirmedVotes;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
-	private EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity;
+	private EncryptedVerifiableVote encryptedVerifiableVote1;
+	private EncryptedVerifiableVote encryptedVerifiableVote2;
 
 	@BeforeAll
 	static void setupAll() {
 		encryptedVerifiableVoteRepository = mock(EncryptedVerifiableVoteRepository.class);
 		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventService = mock(ElectionEventService.class);
-		final VerificationCardService verificationCardService = mock(VerificationCardService.class);
-		final EncryptedVerifiableVoteService encryptedVerifiableVoteService = new EncryptedVerifiableVoteService(objectMapper, electionEventService,
-				verificationCardService, encryptedVerifiableVoteRepository);
 		elGamal = ElGamalFactory.createElGamal();
-		controlComponentBallotBoxPayloadService = new ControlComponentBallotBoxPayloadService(elGamal, encryptedVerifiableVoteService);
+		mixnetInitialCiphertextsAlgorithm = new MixnetInitialCiphertextsAlgorithm(elGamal);
 	}
 
 	@BeforeEach
 	void setup() throws JsonProcessingException {
-		electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 1;
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		final String verificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds1 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId1);
+		final ContextIds contextIds2 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId2);
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(elGamalGenerator, contextIds);
+		encryptedVerifiableVote1 = genEncryptedVerifiableVote(elGamalGenerator, contextIds1);
+		encryptedVerifiableVote2 = genEncryptedVerifiableVote(elGamalGenerator, contextIds2);
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
+		final VerificationCardEntity verificationCardEntity1 = new VerificationCardEntity(verificationCardId1, verificationCardSetEntity,
+				new byte[] {});
+		final VerificationCardEntity verificationCardEntity2 = new VerificationCardEntity(verificationCardId2, verificationCardSetEntity,
 				new byte[] {});
 
-		listOfConfirmedVotes = Collections.singletonList(verificationCardId);
-		encryptedVerifiableVoteEntity = new EncryptedVerifiableVoteEntity.Builder()
+		listOfConfirmedVotes.put(encryptedVerifiableVote1.contextIds().verificationCardId(), encryptedVerifiableVote1.encryptedVote());
+		listOfConfirmedVotes.put(encryptedVerifiableVote2.contextIds().verificationCardId(), encryptedVerifiableVote2.encryptedVote());
+
+		encryptedVerifiableVoteEntities.add(getEncryptedVerifiableVoteEntity(encryptedVerifiableVote1, verificationCardEntity1));
+		encryptedVerifiableVoteEntities.add(getEncryptedVerifiableVoteEntity(encryptedVerifiableVote2, verificationCardEntity2));
+
+		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
+
+		when(electionEventService.getEncryptionGroup(any())).thenReturn(gqGroup);
+	}
+
+	private EncryptedVerifiableVoteEntity getEncryptedVerifiableVoteEntity(final EncryptedVerifiableVote encryptedVerifiableVote,
+			final VerificationCardEntity verificationCardEntity) throws JsonProcessingException {
+
+		return new EncryptedVerifiableVoteEntity.Builder()
 				.setContextIds(objectMapper.writeValueAsBytes(encryptedVerifiableVote.contextIds()))
 				.setEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.encryptedVote()))
 				.setExponentiatedEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.exponentiatedEncryptedVote()))
@@ -111,72 +127,91 @@ class ControlComponentBallotBoxPayloadServiceTest {
 				.setPlaintextEqualityProof(objectMapper.writeValueAsBytes(encryptedVerifiableVote.plaintextEqualityProof()))
 				.setVerificationCardEntity(verificationCardEntity)
 				.build();
-		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
-		when(electionEventService.getEncryptionGroup(any())).thenReturn(gqGroup);
 	}
 
 	@Test
-	@DisplayName("getControlComponentBallotBoxPayload with null arguments throws a NullPointerException")
-	void getControlComponentBallotBoxPayloadWithNullArgumentsThrows() {
+	@DisplayName("getMixnetInitialCiphertexts with null arguments throws a NullPointerException")
+	void nullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(null, ballotBoxId, numberOfWriteInsPlusOne,
-						listOfConfirmedVotes,
+				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, null,
 						electionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(electionEventId, null, numberOfWriteInsPlusOne,
-						listOfConfirmedVotes,
-						electionPublicKey));
-		assertThrows(NullPointerException.class,
-				() -> controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(electionEventId, ballotBoxId,
-						numberOfWriteInsPlusOne, null,
-						electionPublicKey));
-		assertThrows(NullPointerException.class,
-				() -> controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(electionEventId, ballotBoxId,
-						numberOfWriteInsPlusOne, listOfConfirmedVotes,
-						null));
+				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, listOfConfirmedVotes, null));
 	}
 
 	@Test
-	@DisplayName("getControlComponentBallotBoxPayload with number of write-ins plus one too small throws an IllegalArgumentException")
-	void getControlComponentBallotBoxPayloadWithTooSmallNumberOfWriteInsPlusOneThrows() {
+	@DisplayName("getMixnetInitialCiphertexts with number of write-ins plus one too small throws an IllegalArgumentException")
+	void tooSmallNumberOfWriteInsPlusOneThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(electionEventId, ballotBoxId, 0,
-						listOfConfirmedVotes, electionPublicKey));
+				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(0, listOfConfirmedVotes, electionPublicKey));
 		assertEquals("The number of allowed write-ins + 1 must be at least 1.", exception.getMessage());
 	}
 
 	@Test
-	@DisplayName("getControlComponentBallotBoxPayload with number of write-ins plus one greater than election public key length throws an IllegalArgumentException")
-	void getControlComponentBallotBoxPayloadWithTooSmallElectionPublicKey() {
+	@DisplayName("getMixnetInitialCiphertexts with number of write-ins plus one greater than election public key length throws an IllegalArgumentException")
+	void tooSmallElectionPublicKey() {
 		final int numberOfWriteInsPlusOneTmp = 5;
 		final ElGamalMultiRecipientPublicKey tooShortElectionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOneTmp - 1);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(electionEventId, ballotBoxId,
-						numberOfWriteInsPlusOneTmp,
-						listOfConfirmedVotes,
+				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOneTmp, listOfConfirmedVotes,
 						tooShortElectionPublicKey));
 		assertEquals("The election public key must have at least as many elements as the number of allowed write-ins + 1.", exception.getMessage());
 	}
 
 	@Test
-	@DisplayName("getControlComponentBallotBoxPayload with valid input gets valid ControlComponentBallotBoxPayload")
-	void getControlComponentBallotBoxPayloadWithValidInputGeneratesValidOutput() {
-		when(encryptedVerifiableVoteRepository.findByVerificationCardId(any())).thenReturn(Optional.of(encryptedVerifiableVoteEntity));
-		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = assertDoesNotThrow(
-				() -> controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(electionEventId, ballotBoxId,
-						numberOfWriteInsPlusOne, listOfConfirmedVotes,
-						electionPublicKey));
-		assertEquals(electionEventId, controlComponentBallotBoxPayload.getElectionEventId());
-		assertEquals(ballotBoxId, controlComponentBallotBoxPayload.getBallotBoxId());
-		assertEquals(electionPublicKey, controlComponentBallotBoxPayload.getElectionPublicKey());
-		assertEquals(electionPublicKey, controlComponentBallotBoxPayload.getRemainingElectionPublicKey());
-		assertEquals(3, controlComponentBallotBoxPayload.getEncryptedVotes().size());
+	@DisplayName("getMixnetInitialCiphertexts with one vote adds trivial votes")
+	void oneVoteAddsTrivialVotes() {
+		when(encryptedVerifiableVoteRepository.findByVerificationCardId(verificationCardId1)).thenReturn(
+				Optional.of(encryptedVerifiableVoteEntities.get(0)));
+
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
+				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne,
+						Collections.singletonMap(encryptedVerifiableVote1.contextIds().verificationCardId(),
+								encryptedVerifiableVote1.encryptedVote()), electionPublicKey));
+		assertEquals(3, initialCiphertexts.size());
+
 		final GqGroup group = electionPublicKey.getGroup();
 		final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(group, numberOfWriteInsPlusOne);
 		final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(group));
 		final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, electionPublicKey);
-		assertEquals(E_trivial, controlComponentBallotBoxPayload.getEncryptedVotes().get(1));
-		assertEquals(E_trivial, controlComponentBallotBoxPayload.getEncryptedVotes().get(2));
+		assertEquals(E_trivial, initialCiphertexts.get(1));
+		assertEquals(E_trivial, initialCiphertexts.get(2));
+	}
+
+	@Test
+	@DisplayName("two votes gets valid ciphertexts")
+	void twoVotesGetsValidOutput() {
+		when(encryptedVerifiableVoteRepository.findByVerificationCardId(verificationCardId1)).thenReturn(
+				Optional.of(encryptedVerifiableVoteEntities.get(0)));
+		when(encryptedVerifiableVoteRepository.findByVerificationCardId(verificationCardId2)).thenReturn(
+				Optional.of(encryptedVerifiableVoteEntities.get(1)));
+
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
+				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, listOfConfirmedVotes,
+						electionPublicKey));
+		assertEquals(2, initialCiphertexts.size());
+
+		// Ensure ordering has been done.
+		assertEquals(initialCiphertexts.get(0), encryptedVerifiableVote2.encryptedVote());
+		assertEquals(initialCiphertexts.get(1), encryptedVerifiableVote1.encryptedVote());
+	}
+
+	@Test
+	@DisplayName("order correctly orders confirmed votes")
+	void correctlyOrdersVotes() {
+		Map<String, ElGamalMultiRecipientCiphertext> votes = new LinkedHashMap<>();
+		votes.put("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+		votes.put("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+		votes.put("11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+		votes.put("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+
+		final Map<String, ElGamalMultiRecipientCiphertext> orderedVotes = mixnetInitialCiphertextsAlgorithm.order(votes);
+
+		final List<String> verificationCardIds = List.copyOf(orderedVotes.keySet());
+		assertEquals("11111111111111111111111111111111", verificationCardIds.get(0));
+		assertEquals("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", verificationCardIds.get(1));
+		assertEquals("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", verificationCardIds.get(2));
+		assertEquals("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", verificationCardIds.get(3));
 	}
 
 	private EncryptedVerifiableVote genEncryptedVerifiableVote(final ElGamalGenerator elGamalGenerator, final ContextIds contextIds) {

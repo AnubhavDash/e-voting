@@ -9,18 +9,16 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 
 public record MixDecryptOnlinePayload(String electionEventId, String ballotBoxId,
-									  List<ConfirmedEncryptedVotesPayload> confirmedEncryptedVotesPayloads,
-									  ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
+									  List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
 									  List<ControlComponentShufflePayload> controlComponentShufflePayloads) {
 
 	public MixDecryptOnlinePayload {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-		checkNotNull(confirmedEncryptedVotesPayloads);
+		checkNotNull(controlComponentBallotBoxPayloads);
 		checkNotNull(controlComponentShufflePayloads);
 	}
 }

@@ -40,10 +40,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.domain.tally.ConfirmedEncryptedVotesPayload;
+import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
@@ -77,8 +76,7 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 	private MixDecryptOnlineResource sut;
 
 	private static ObjectMapper domainMapper;
-	private static List<ConfirmedEncryptedVotesPayload> confirmedEncryptedVotesPayloads;
-	private static ControlComponentBallotBoxPayload responseControlComponentBallotBoxPayload;
+	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
 	private static List<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
 	@SystemStub
 	private final EnvironmentVariables environmentVariables = new EnvironmentVariables()
@@ -93,13 +91,10 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 		domainMapper = DomainObjectMapper.getNewInstance();
 
 		// Responses for each node
-		final URL confirmedEncryptedVotesPayloadResource = getClass().getClassLoader()
-				.getResource(MIX_DEC_ONLINE_PATH + "/confirmed-encrypted-votes-payload.json");
-		confirmedEncryptedVotesPayloads = domainMapper.readValue(confirmedEncryptedVotesPayloadResource, new TypeReference<>() {
+		final URL controlComponentBallotBoxPayloadResource = getClass().getClassLoader()
+				.getResource(MIX_DEC_ONLINE_PATH + "/control-component-ballot-box-payload.json");
+		controlComponentBallotBoxPayloads = domainMapper.readValue(controlComponentBallotBoxPayloadResource, new TypeReference<>() {
 		});
-
-		final URL initialPayloadResource = getClass().getClassLoader().getResource(MIX_DEC_ONLINE_PATH + "/mixnet-initial-payload.json");
-		responseControlComponentBallotBoxPayload = domainMapper.readValue(initialPayloadResource, ControlComponentBallotBoxPayload.class);
 
 		final URL shufflePayloadsResource = getClass().getClassLoader().getResource(MIX_DEC_ONLINE_PATH + "/mixnet-shuffle-payloads.json");
 		responseControlComponentShufflePayloads = domainMapper.readValue(shufflePayloadsResource, new TypeReference<>() {
@@ -207,9 +202,8 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 		final String ballotBoxId = "e3e3c2fd8a16489291c5c2222222222e";
 		final Call<MixDecryptOnlinePayload> call = (Call<MixDecryptOnlinePayload>) Mockito.mock(Call.class);
 
-		final MixDecryptOnlinePayload mixDecryptOnlinePayload =
-				new MixDecryptOnlinePayload(electionEventId, ballotBoxId, confirmedEncryptedVotesPayloads, responseControlComponentBallotBoxPayload,
-						responseControlComponentShufflePayloads);
+		final MixDecryptOnlinePayload mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId,
+				controlComponentBallotBoxPayloads, responseControlComponentShufflePayloads);
 		final String jsonResult = domainMapper.writeValueAsString(mixDecryptOnlinePayload);
 
 		commonMockPreparation();

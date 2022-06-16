@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.domain.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -23,12 +25,11 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 
-@JsonDeserialize(using = ConfirmedEncryptedVotesPayloadDeserializer.class)
+@JsonDeserialize(using = ControlComponentBallotBoxPayloadDeserializer.class)
 @JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "nodeId", "confirmedEncryptedVotes", "signature" })
-public class ConfirmedEncryptedVotesPayload implements SignedPayload {
+public class ControlComponentBallotBoxPayload implements SignedPayload {
 
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
@@ -38,7 +39,7 @@ public class ConfirmedEncryptedVotesPayload implements SignedPayload {
 	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
-	public ConfirmedEncryptedVotesPayload(
+	public ControlComponentBallotBoxPayload(
 			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
 			@JsonProperty("electionEventId")
@@ -52,30 +53,35 @@ public class ConfirmedEncryptedVotesPayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.electionEventId = validateUUID(electionEventId);
-		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.nodeId = nodeId;
-		this.confirmedEncryptedVotes = checkNotNull(confirmedEncryptedVotes);
+		this(encryptionGroup, electionEventId, ballotBoxId, nodeId, confirmedEncryptedVotes);
 		this.signature = checkNotNull(signature);
 	}
 
-	public ConfirmedEncryptedVotesPayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId, final int nodeId,
+	public ControlComponentBallotBoxPayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId, final int nodeId,
 			final List<EncryptedVerifiableVote> confirmedEncryptedVotes) {
 
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.electionEventId = validateUUID(electionEventId);
-		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.nodeId = nodeId;
-		this.confirmedEncryptedVotes = checkNotNull(confirmedEncryptedVotes);
+		checkNotNull(encryptionGroup);
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		checkNotNull(confirmedEncryptedVotes);
 
-		checkArgument(Validations.allEqual(confirmedEncryptedVotes.stream(), EncryptedVerifiableVote::contextIds),
-				"All confirmed encrypted votes must have the same context ids.");
+		final List<EncryptedVerifiableVote> confirmedEncryptedVotesCopy = List.copyOf(confirmedEncryptedVotes);
 
-		if (!confirmedEncryptedVotes.isEmpty()) {
-			checkArgument(electionEventId.equals(confirmedEncryptedVotes.get(0).contextIds().electionEventId()),
-					"The confirmed votes must have a match election event id.");
+		checkArgument(NODE_IDS.contains(nodeId), "The node id is invalid.");
+		checkArgument(
+				allEqual(confirmedEncryptedVotesCopy.stream(), encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().electionEventId()),
+				"All confirmed votes must have the same election event id.");
+
+		if (!confirmedEncryptedVotesCopy.isEmpty()) {
+			checkArgument(confirmedEncryptedVotesCopy.get(0).contextIds().electionEventId().equals(electionEventId),
+					"The confirmed votes must have the same election event id as the payload.");
 		}
+
+		this.encryptionGroup = encryptionGroup;
+		this.electionEventId = electionEventId;
+		this.ballotBoxId = ballotBoxId;
+		this.nodeId = nodeId;
+		this.confirmedEncryptedVotes = confirmedEncryptedVotes;
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -95,7 +101,7 @@ public class ConfirmedEncryptedVotesPayload implements SignedPayload {
 	}
 
 	public List<EncryptedVerifiableVote> getConfirmedEncryptedVotes() {
-		return confirmedEncryptedVotes;
+		return List.copyOf(confirmedEncryptedVotes);
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -126,7 +132,7 @@ public class ConfirmedEncryptedVotesPayload implements SignedPayload {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		final ConfirmedEncryptedVotesPayload that = (ConfirmedEncryptedVotesPayload) o;
+		final ControlComponentBallotBoxPayload that = (ControlComponentBallotBoxPayload) o;
 		return nodeId == that.nodeId && encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId)
 				&& ballotBoxId.equals(that.ballotBoxId) && confirmedEncryptedVotes.equals(that.confirmedEncryptedVotes) && Objects.equals(
 				signature, that.signature);

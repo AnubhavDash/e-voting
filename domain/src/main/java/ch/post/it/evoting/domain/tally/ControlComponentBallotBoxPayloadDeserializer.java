@@ -17,10 +17,10 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 
-public class ConfirmedEncryptedVotesPayloadDeserializer extends JsonDeserializer<ConfirmedEncryptedVotesPayload> {
+public class ControlComponentBallotBoxPayloadDeserializer extends JsonDeserializer<ControlComponentBallotBoxPayload> {
 
 	@Override
-	public ConfirmedEncryptedVotesPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
+	public ControlComponentBallotBoxPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 		final JsonNode node = mapper.readTree(parser);
@@ -36,6 +36,6 @@ public class ConfirmedEncryptedVotesPayloadDeserializer extends JsonDeserializer
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ConfirmedEncryptedVotesPayload(gqGroup, electionEventId, ballotBoxId, nodeId, votes, signature);
+		return new ControlComponentBallotBoxPayload(gqGroup, electionEventId, ballotBoxId, nodeId, votes, signature);
 	}
 }
