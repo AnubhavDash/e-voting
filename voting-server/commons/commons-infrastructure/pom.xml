@@ -22,12 +22,6 @@
 			<artifactId>commons-sign</artifactId>
 		</dependency>
 
-		<!-- CSV PARSER -->
-		<dependency>
-			<groupId>com.opencsv</groupId>
-			<artifactId>opencsv</artifactId>
-		</dependency>
-
 		<!-- Apache HTTP Components -->
 		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>

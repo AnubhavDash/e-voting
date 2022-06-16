@@ -107,12 +107,6 @@
 			<artifactId>jakarta.el</artifactId>
 		</dependency>
 
-		<!-- CSV PARSER -->
-		<dependency>
-			<groupId>com.opencsv</groupId>
-			<artifactId>opencsv</artifactId>
-		</dependency>
-
 		<!-- used for local caching of values-->
 		<dependency>
 			<groupId>com.google.guava</groupId>
