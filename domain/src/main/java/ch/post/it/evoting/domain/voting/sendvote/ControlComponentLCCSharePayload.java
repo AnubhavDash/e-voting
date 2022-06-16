@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -50,6 +51,9 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 		this.longChoiceReturnCodesShare = checkNotNull(longChoiceReturnCodesShare);
 		this.requestId = checkNotNull(requestId);
 		this.signature = checkNotNull(signature);
+
+		checkArgument(encryptionGroup.hasSameOrderAs(longChoiceReturnCodesShare.longChoiceReturnCodeShare().getGroup()),
+				"The longChoiceReturnCodesShare GqGroup must be of same order as the encryptionGroup.");
 	}
 
 	/**

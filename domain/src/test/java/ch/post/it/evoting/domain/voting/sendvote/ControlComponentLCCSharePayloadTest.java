@@ -21,6 +21,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.domain.SerializationUtils;
@@ -28,9 +30,12 @@ import ch.post.it.evoting.domain.SerializationUtils;
 @DisplayName("A ControlComponentLCCSharePayload")
 class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 
-	private static final String electionEventId = "1";
-	private static final String verificationCardSetId = "2";
-	private static final String verificationCardId = "3";
+	private static final int LENGTH = 32;
+	private static final Random random = RandomFactory.createRandom();
+
+	private static final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase();
+	private static final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase();
+	private static final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase();
 	private static final int NODE_ID = 1;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
@@ -81,6 +86,14 @@ class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);
+	}
+
+	@Test
+	@DisplayName("longChoiceReturnCodesShare has same GqGroup order as the encryptionGroup")
+	void checkGroups() {
+
+		assertEquals(controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().longChoiceReturnCodeShare().getGroup(),
+				controlComponentLCCSharePayload.getEncryptionGroup());
 	}
 
 	@Test

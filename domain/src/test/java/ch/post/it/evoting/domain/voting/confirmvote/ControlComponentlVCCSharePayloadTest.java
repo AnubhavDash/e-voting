@@ -19,6 +19,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.domain.SerializationUtils;
@@ -26,9 +28,12 @@ import ch.post.it.evoting.domain.SerializationUtils;
 @DisplayName("A ControlComponentlVCCSharePayload")
 class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
-	private static final String electionEventId = "1";
-	private static final String verificationCardSetId = "2";
-	private static final String verificationCardId = "3";
+	private static final int LENGTH = 32;
+	private static final Random random = RandomFactory.createRandom();
+
+	private static final String electionEventId = random.genRandomBase16String(LENGTH).toLowerCase();
+	private static final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase();
+	private static final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase();
 	private static final int NODE_ID = 1;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -14,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ExponentiationProofGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -57,6 +59,8 @@ public class PartiallyDecryptedEncryptedPCC implements HashableList {
 		this.nodeId = nodeId;
 		this.exponentiatedGammas = checkNotNull(exponentiatedGamma);
 		this.exponentiationProofs = checkNotNull(exponentiationProofs);
+
+		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId), "Node ID must be between 1 and 4.");
 	}
 
 	public ContextIds getContextIds() {

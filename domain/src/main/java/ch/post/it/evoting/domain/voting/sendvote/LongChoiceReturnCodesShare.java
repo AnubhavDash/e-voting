@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -10,6 +12,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -30,12 +33,20 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 										 ExponentiationProof exponentiationProof) implements HashableList {
 
 	public LongChoiceReturnCodesShare {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		validateUUID(verificationCardId);
 		checkNotNull(longChoiceReturnCodeShare);
 		checkNotNull(voterChoiceReturnCodeGenerationPublicKey);
 		checkNotNull(exponentiationProof);
+
+		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId), "Node ID must be in the range 1 to 4.");
+
+		final GqGroup gqGroup = longChoiceReturnCodeShare.getGroup();
+		checkArgument(gqGroup.hasSameOrderAs(voterChoiceReturnCodeGenerationPublicKey.getGroup()) &&
+						gqGroup.hasSameOrderAs(exponentiationProof.getGroup()),
+				"All groups must be of the same order.");
+
 	}
 
 	@Override
