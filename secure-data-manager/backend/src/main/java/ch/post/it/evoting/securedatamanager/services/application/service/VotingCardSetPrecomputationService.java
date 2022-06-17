@@ -43,6 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -266,40 +267,47 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(precomputeContext));
-		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(tenantId, precomputeContext.electionEventId(),
+
+		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(tenantId, electionEventId,
 				verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, genVerDatOutput.getGroup(),
 				returnCodeGenerationInputList, combinedCorrectnessInformation);
 
 		// Sign the payload.
-		LOGGER.debug("Signing payload for verificationCardSet {} and chunkId {}...", verificationCardSetId, chunkId);
+		LOGGER.debug("Signing payload... [electionEventId: {}, verificationCardSet: {}, chunkId {}]", electionEventId, verificationCardSetId,
+				chunkId);
+
+		final SetupComponentVerificationDataPayload signedPayload = signPayload(payload);
+
+		LOGGER.debug("Payload successfully created and signed. [electionEventId: {}, verificationCardSet: {}, chunkId {}]", electionEventId,
+				verificationCardSetId, chunkId);
+
+		return signedPayload;
+	}
+
+	/**
+	 * Signs a setup component verification data payload.
+	 *
+	 * @param setupComponentVerificationDataPayload the payload to sign.
+	 */
+	private SetupComponentVerificationDataPayload signPayload(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+
+		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId);
+
+		final byte[] signature;
 		try {
-			signPayload(precomputeContext, payload);
+			signature = signatureKeystoreService.generateSignature(setupComponentVerificationDataPayload, additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not sign setup component verification data payload. [electionEventId: %s, verificationCardSetId: %s]",
 							electionEventId, verificationCardSetId));
 		}
 
-		LOGGER.debug("Payload successfully created and signed for verificationCardSet {} and chunkId {}.",
-				verificationCardSetId, chunkId);
+		setupComponentVerificationDataPayload.setSignature(new CryptoPrimitivesSignature(signature));
 
-		return payload;
-	}
-
-	/**
-	 * Signs a setup component verification data payload.
-	 *
-	 * @param precomputeContext the request context.
-	 * @param payload           the payload to sign.
-	 * @throws SignatureException If an error occurs while signing the payload.
-	 */
-	private void signPayload(final VerificationCardSet precomputeContext, final SetupComponentVerificationDataPayload payload)
-			throws SignatureException {
-
-		final byte[] signature = signatureKeystoreService.generateSignature(payload,
-				ChannelSecurityContextData.setupComponentVerificationData(precomputeContext.electionEventId(),
-						precomputeContext.verificationCardSetId()));
-		payload.setSignature(new CryptoPrimitivesSignature(signature));
+		return setupComponentVerificationDataPayload;
 	}
 
 	private void persistSetupComponentTallyDataPayload(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,

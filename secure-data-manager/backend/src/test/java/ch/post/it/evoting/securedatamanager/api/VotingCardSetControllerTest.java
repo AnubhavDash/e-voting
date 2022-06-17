@@ -1,8 +1,9 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.api.setup;
+package ch.post.it.evoting.securedatamanager.api;
 
+import static ch.post.it.evoting.securedatamanager.services.domain.model.status.Status.PRECOMPUTED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
@@ -21,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
@@ -64,16 +66,20 @@ class VotingCardSetControllerTest {
 	VotingCardSetPreparationService votingCardSetPreparationService;
 
 	@InjectMocks
-	VotingCardSetConfigController votingCardSetController;
+	VotingCardSetController votingCardSetController;
 
 	static Stream<Arguments> correctStatusProvider() {
-		return Stream.of(Arguments.of(Status.PRECOMPUTED), Arguments.of(Status.COMPUTING), Arguments.of(Status.VCS_DOWNLOADED));
+		return Stream.of(Arguments.of(PRECOMPUTED), Arguments.of(Status.COMPUTING), Arguments.of(Status.VCS_DOWNLOADED));
 	}
 
 	@ParameterizedTest
 	@MethodSource("correctStatusProvider")
 	void testCorrectStatusTransition(final Status status)
 			throws IOException, PayloadStorageException, ResourceNotFoundException, SignatureException {
+
+		if (PRECOMPUTED.equals(status)) {
+			ReflectionTestUtils.setField(votingCardSetController, "votingCardSetPrecomputationService", votingCardSetPrecomputationService);
+		}
 
 		final HttpStatus statusCode = votingCardSetController.setVotingCardSetStatus(VALID_ELECTION_EVENT_ID, VALID_VOTING_CARD_SET_ID,
 				new VotingCardSetUpdateInputData(status, null, null)).getStatusCode();
