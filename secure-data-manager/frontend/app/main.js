@@ -71,8 +71,8 @@ const prepareWindow = function () {
 		webPreferences: {
 			plugins: true
 		},
-		title: `Secure Data Manager (${app.getVersion()})`
 	});
+	win.webContents.on('did-finish-load', () => win.setTitle(`Secure Data Manager (${app.getVersion()})`));
 	const menu = Menu.buildFromTemplate([
 		{
 			label: 'File',
