@@ -147,19 +147,19 @@ public class VoteCastReturnCodeService {
 
 		// Retrieve group.
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
-		final GqGroup gqGroup = objectMapper.readValue(electionEventEntity.getEncryptionGroup(), GqGroup.class);
+		final GqGroup encryptionGroup = objectMapper.readValue(electionEventEntity.getEncryptionGroup(), GqGroup.class);
 
 		// Create confirmation key.
 		final String confirmationCodeString = new String(Base64.getDecoder().decode(confirmationMessage.getConfirmationKey()),
 				StandardCharsets.UTF_8);
 		final BigInteger confirmationCodeValue = new BigInteger(confirmationCodeString);
-		final GqElement element = GqElementFactory.fromValue(confirmationCodeValue, gqGroup);
+		final GqElement element = GqElementFactory.fromValue(confirmationCodeValue, encryptionGroup);
 
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, element);
 		final String requestId = random.genRandomBase32String(REQUEST_ID_LENGTH);
 
 		// Create and sign payload.
-		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey, requestId);
+		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, requestId);
 		final CryptoPrimitivesSignature signature = generateSignature(votingServerConfirmPayload, contextIds);
 		votingServerConfirmPayload.setSignature(signature);
 
@@ -207,6 +207,7 @@ public class VoteCastReturnCodeService {
 
 		return longReturnCodesSharePayloads.stream()
 				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodesShare)
+				.map(o -> o.orElseThrow(() -> new IllegalStateException("We should not reach this state.")))
 				.toList();
 
 	}
@@ -214,7 +215,7 @@ public class VoteCastReturnCodeService {
 	private void verifyPayloadSignatures(final ContextIds contextIds,
 			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 		for (final ControlComponentlVCCSharePayload payload : controlComponentlVCCSharePayloads) {
-			final int nodeId = payload.getLongVoteCastReturnCodesShare().nodeId();
+			final int nodeId = payload.getNodeId();
 			final boolean signatureValid;
 			try {
 				signatureValid = signatureKeystoreService.verifySignature(

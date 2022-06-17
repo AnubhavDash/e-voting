@@ -43,20 +43,13 @@ public class VotingServerConfirmPayload implements SignedPayload {
 			final String requestId,
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-		checkNotNull(encryptionGroup);
-		checkNotNull(confirmationKey);
-		checkNotNull(requestId);
-		checkNotNull(signature);
 
-		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()), "The confirmation key must be in the encryption group");
+		this(encryptionGroup, confirmationKey, requestId);
 
-		this.encryptionGroup = encryptionGroup;
-		this.confirmationKey = confirmationKey;
-		this.requestId = requestId;
-		this.signature = signature;
+		this.signature = checkNotNull(signature);
 	}
 
-	public VotingServerConfirmPayload(final GqGroup encryptionGroup, final ConfirmationKey confirmationKey, final String requestId) {
+	public VotingServerConfirmPayload(final GqGroup encryptionGroup, ConfirmationKey confirmationKey, final String requestId) {
 		checkNotNull(encryptionGroup);
 		checkNotNull(confirmationKey);
 		checkNotNull(requestId);

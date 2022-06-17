@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.function.Supplier;
 
@@ -101,10 +102,11 @@ public class LongVoteCastReturnCodesShareService {
 	}
 
 	@Transactional
-	public void saveLVCCShare(ContextIds contextIds, CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput) {
-		checkNotNull(contextIds);
+	public void saveLVCCShare(ConfirmationKey confirmationKey, CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput) {
+		checkNotNull(confirmationKey);
 		checkNotNull(createLVCCShareAlgorithmOutput);
 
+		final ContextIds contextIds = confirmationKey.contextIds();
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
 		final byte[] longVoteCastReturnCodeShareSerialised;
@@ -119,22 +121,28 @@ public class LongVoteCastReturnCodesShareService {
 			throw new UncheckedIOException("Failed to serialize long Vote Cast Return Code Share.", e);
 		}
 
+		final BigInteger confirmationKeySerialised = confirmationKey.element().getValue();
+
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
-				longVoteCastReturnCodeShareSerialised, voterVoteCastReturnCodeGenerationPublicKeySerialised, exponentiationProofSerialised);
+				longVoteCastReturnCodeShareSerialised, voterVoteCastReturnCodeGenerationPublicKeySerialised, exponentiationProofSerialised,
+				confirmationKeySerialised);
 		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
 		LOGGER.info("Saved the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 	}
 
 	@Transactional
-	public LongVoteCastReturnCodesShare load(final ContextIds contextIds, final int nodeId) {
-		checkNotNull(contextIds);
+	public LongVoteCastReturnCodesShare load(final ConfirmationKey confirmationKey, final int nodeId) {
+		checkNotNull(confirmationKey);
+		checkNotNull(nodeId);
 
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardId = contextIds.verificationCardId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final ContextIds contextIds = confirmationKey.contextIds();
+		final String electionEventId = confirmationKey.contextIds().electionEventId();
+		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
+		final String verificationCardSetId = confirmationKey.contextIds().verificationCardSetId();
 
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity =
-				longVoteCastReturnCodesShareRepository.findByVerificationCardId(verificationCardId)
+				longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(verificationCardId, confirmationKey.element()
+								.getValue())
 						.orElseThrow(() -> new IllegalStateException(
 								String.format("Long Vote Cast Return Codes Share not found. [verificationCardId: %s]", verificationCardId)));
 

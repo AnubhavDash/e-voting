@@ -204,7 +204,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("null gqGroup parameter throws NullPointerException")
+		@DisplayName("null encryptionGroup parameter throws NullPointerException")
 		void gqGroup_nullParamThrows() {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 					.electionEventId(ELECTION_EVENT_ID)

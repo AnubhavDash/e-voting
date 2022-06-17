@@ -84,5 +84,4 @@ class ConfirmationKeyTest extends MapperSetUp {
 				.readValue(serializedConfirmationKey, ConfirmationKey.class);
 		assertEquals(confirmationKey, deserializedConfirmationKey);
 	}
-
 }
