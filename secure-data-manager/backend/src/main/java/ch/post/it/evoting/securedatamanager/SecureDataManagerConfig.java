@@ -27,6 +27,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.env.Environment;
 import org.springframework.integration.util.CallerBlocksPolicy;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -346,4 +347,18 @@ public class SecureDataManagerConfig {
 				.build();
 	}
 
+	@Bean
+	Argon2PasswordEncoder argon2PasswordEncoder(
+			@Value("${argon2.saltLength}")
+			final int saltLength,
+			@Value("${argon2.hashLength}")
+			final int hashLength,
+			@Value("${argon2.parallelism}")
+			final int parallelism,
+			@Value("${argon2.memory}")
+			final int memory,
+			@Value("${argon2.iterations}")
+			final int iterations) {
+		return new Argon2PasswordEncoder(saltLength, hashLength, parallelism, memory, iterations);
+	}
 }

@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
@@ -64,6 +65,7 @@ class ElectoralBoardConfigServiceTest {
 	private static final PathResolver pathResolver = mock(PathResolver.class);
 	private static final ConfigObjectMapper configObjectMapper = new ConfigObjectMapper();
 	private static final ElectoralBoardConstitutionService constituteService = mock(ElectoralBoardConstitutionService.class);
+
 	private static JsonObject electoralAuthorityRepositoryReadyJson;
 	private static JsonObject electoralAuthorityRepositoryLockedJson;
 	private static ElectoralBoardConfigService electoralBoardConfigService;
@@ -80,8 +82,11 @@ class ElectoralBoardConfigServiceTest {
 				Objects.requireNonNull(ElectoralBoardConfigServiceTest.class.getClassLoader().getResource(ELECTORAL_AUTHORITY_LOCKED_JSON)).toURI());
 		electoralAuthorityRepositoryLockedJson = JsonUtils.getJsonObject(Files.readString(pathLocked));
 
+		// We override the default Argon2 parameters for memory-constrained test environments
+		Argon2PasswordEncoder argon2PasswordEncoder = new Argon2PasswordEncoder(16, 32, PARALLELISM, MEMORY, 2);
+
 		electoralBoardConfigService = new ElectoralBoardConfigService(electoralAuthorityRepositoryMock, statusService, pathResolver,
-				configObjectMapper, constituteService, PARALLELISM, MEMORY);
+				configObjectMapper, constituteService, argon2PasswordEncoder);
 	}
 
 	@Test

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
 import com.google.common.collect.ImmutableList;
 
@@ -47,8 +48,12 @@ class ElectoralBoardTallyServiceTest {
 
 	@BeforeAll
 	static void setUp() throws SignatureException {
+
+		// We override the default Argon2 parameters for memory-constrained test environments
+		Argon2PasswordEncoder argon2PasswordEncoder = new Argon2PasswordEncoder(16, 32, PARALLELISM, MEMORY, 2);
+
 		electoralBoardTallyService = new ElectoralBoardTallyService(electoralBoardHashesPayloadService, signatureKeystoreServiceSdmTally,
-				PARALLELISM, MEMORY);
+				argon2PasswordEncoder);
 		when(signatureKeystoreServiceSdmTally.verifySignature(any(), any(), any(), any())).thenReturn(true);
 	}
 

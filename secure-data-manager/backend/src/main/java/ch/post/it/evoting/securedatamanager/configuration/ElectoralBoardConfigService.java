@@ -4,11 +4,6 @@
 package ch.post.it.evoting.securedatamanager.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.HASH_LENGTH;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.ITERATIONS;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.MEMORY;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.PARALLELISM;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.SALT_LENGTH;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_AUTHENTICATION;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_ONLINE;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILES_BASE_DIR;
@@ -34,7 +29,6 @@ import javax.json.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -72,17 +66,13 @@ public class ElectoralBoardConfigService {
 	public ElectoralBoardConfigService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ConfigurationEntityStatusService statusService, final PathResolver pathResolver, final ConfigObjectMapper configObjectMapper,
 			final ElectoralBoardConstitutionService electoralBoardConstitutionService,
-			@Value("${argon2id.parallelism:" + PARALLELISM + "}")
-			final int parallelism,
-			@Value("${argon2id.memory: " + MEMORY + "}")
-			final int memory) {
+			final Argon2PasswordEncoder argon2PasswordEncoder) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.statusService = statusService;
 		this.pathResolver = pathResolver;
 		this.configObjectMapper = configObjectMapper;
 		this.electoralBoardConstitutionService = electoralBoardConstitutionService;
-		// We allow overriding the default Argon2id parameters for memory-constrained test environments
-		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, parallelism, memory, ITERATIONS);
+		this.argon2PasswordEncoder = argon2PasswordEncoder;
 	}
 
 	/**
