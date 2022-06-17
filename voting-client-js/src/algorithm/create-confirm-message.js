@@ -18,7 +18,7 @@ module.exports = (function () {
 	 * @param {GqGroup} group, the encryption parameters context
 	 * @returns {GqElement}, CK_id the confirmation key
 	 */
-	const createConfirmMessage = function (
+	function createConfirmMessage(
 		ballotCastingKey,
 		verificationCardSecretKey,
 		group
@@ -38,5 +38,7 @@ module.exports = (function () {
 		return hBCK_id.exponentiate(k_id);
 	};
 
-	return createConfirmMessage;
+	return {
+		createConfirmMessage: createConfirmMessage
+	}
 })();

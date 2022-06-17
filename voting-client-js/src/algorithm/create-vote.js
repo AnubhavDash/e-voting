@@ -129,5 +129,7 @@ module.exports = (function () {
 		};
 	}
 
-	return createVote;
+	return {
+		createVote: createVote
+	}
 })();

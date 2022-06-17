@@ -2,10 +2,10 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 
-const createVote = require('../../src/protocol/create-vote');
+const createVoteAlgorithm = require('../../src/algorithm/create-vote');
 const {ElGamalMultiRecipientPublicKey} = require("crypto-primitives-ts/lib/cjs/elgamal/elgamal_multi_recipient_public_key");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
-const testData = require("../tools/data/testdata.json");
+const authResponse = require("../tools/data/authResponse.json");
 const {getGqGroup, getLargeGqGroup} = require("../tools/data/group-test-data");
 const GqGroupGenerator = require("../tools/generators/gq-group-generator");
 const ZqGroupGenerator = require("../tools/generators/zq-group-generator");
@@ -17,7 +17,7 @@ const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_bi
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {deserializeGqGroup} = require("../../src/model/primitives-deserializer");
 
-describe('Create vote', function () {
+describe('Create vote algorithm', function () {
 	'use strict';
 
 	const gqGroup = getLargeGqGroup();
@@ -33,7 +33,7 @@ describe('Create vote', function () {
 	const zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	const zqElement = zqGroupGenerator.genRandomZqElementMember();
 
-	const testDataGqGroup = deserializeGqGroup(testData.authResponse.votingClientPublicKeys.encryptionParameters);
+	const testDataGqGroup = deserializeGqGroup(authResponse.votingClientPublicKeys.encryptionParameters);
 
 	function getCorrectSelection(length) {
 		return gqGroupGenerator.genRandomMembers(length).map(member => member.intValue());
@@ -51,14 +51,14 @@ describe('Create vote', function () {
 	}
 
 	function runCreateVote(testParameters = {}) {
-		return createVote(
-			testParameters.verificationCardId || testData.authResponse.verificationCard.id,
+		return createVoteAlgorithm.createVote(
+			testParameters.verificationCardId || authResponse.verificationCard.id,
 			testParameters.encodedVotingOptions || getEncodedVotingOptions(getCorrectSelection(5)),
 			testParameters.encodedWriteIns || getEncodedWriteIns(1),
 			testParameters.electionPublicKey || elGamalMultiRecipientPublicKeyEl,
 			testParameters.choiceReturnCodesEncryptionPublicKey || elGamalMultiRecipientPublicKeyCcr,
 			testParameters.verificationCardSecretKey || zqElement,
-			testParameters.electionEventId || testData.eventId
+			testParameters.electionEventId || authResponse.authenticationToken.voterInformation.electionEventId
 		);
 	}
 

@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.voteverification.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -97,8 +98,8 @@ public class SetupComponentVerificationCardKeystoresService {
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 
-		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload =
-				load(electionEventId, verificationCardId);
+		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = load(electionEventId,
+				verificationCardSetId);
 
 		return setupComponentVerificationCardKeystoresPayload.getVerificationCardKeystores().stream()
 				.filter(verificationCardKeystore -> verificationCardId.equals(verificationCardKeystore.verificationCardId()))
@@ -108,6 +109,9 @@ public class SetupComponentVerificationCardKeystoresService {
 	private SetupComponentVerificationCardKeystoresPayload load(final String electionEventId, final String verificationCardSetId) {
 		final SetupComponentVerificationCardKeystoresEntity setupComponentVerificationCardKeystoresEntity = setupComponentVerificationCardKeystoresRepository.find(
 				verificationCardSetId);
+
+		checkState(setupComponentVerificationCardKeystoresEntity != null, "The requested entity could not be found");
+
 		try {
 			return objectMapper.readValue(setupComponentVerificationCardKeystoresEntity.getSetupComponentVerificationCardKeystores(),
 					SetupComponentVerificationCardKeystoresPayload.class);
