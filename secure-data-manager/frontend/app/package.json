@@ -1,6 +1,6 @@
 {
   "name": "SecureDataManager",
-  "version": "0.15.0-6-SNAPSHOT",
+  "version": "0.15.0-7-SNAPSHOT",
   "license": "(c) Copyright 2022 Swiss Post Ltd.",
   "main": "main.js",
   "dependencies": {
