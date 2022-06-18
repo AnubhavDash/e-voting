@@ -18,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import ch.post.it.evoting.securedatamanager.api.setup.VotingCardSetGenerationController;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;

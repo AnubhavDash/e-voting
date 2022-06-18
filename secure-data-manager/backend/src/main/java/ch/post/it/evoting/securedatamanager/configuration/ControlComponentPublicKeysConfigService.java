@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 package ch.post.it.evoting.securedatamanager.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
@@ -23,7 +26,7 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 
 /**
- *  Allows retrieving existing control component public keys.
+ * Allows retrieving existing control component public keys.
  */
 @Service
 @ConditionalOnProperty("role.isConfig")

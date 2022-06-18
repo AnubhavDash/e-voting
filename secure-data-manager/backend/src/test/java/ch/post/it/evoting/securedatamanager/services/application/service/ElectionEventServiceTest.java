@@ -37,7 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;

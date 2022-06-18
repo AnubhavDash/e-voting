@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;

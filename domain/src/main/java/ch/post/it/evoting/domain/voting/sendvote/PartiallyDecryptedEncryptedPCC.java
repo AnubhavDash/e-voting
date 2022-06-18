@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,7 +16,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ExponentiationProofGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -60,7 +60,7 @@ public class PartiallyDecryptedEncryptedPCC implements HashableList {
 		this.exponentiatedGammas = checkNotNull(exponentiatedGamma);
 		this.exponentiationProofs = checkNotNull(exponentiationProofs);
 
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId), "Node ID must be between 1 and 4.");
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 
 	public ContextIds getContextIds() {
@@ -93,8 +93,10 @@ public class PartiallyDecryptedEncryptedPCC implements HashableList {
 			return false;
 		}
 		final PartiallyDecryptedEncryptedPCC that = (PartiallyDecryptedEncryptedPCC) o;
-		return nodeId == that.nodeId && contextIds.equals(that.contextIds) && exponentiatedGammas.equals(that.exponentiatedGammas)
-				&& exponentiationProofs.equals(that.exponentiationProofs);
+		return nodeId == that.nodeId &&
+				contextIds.equals(that.contextIds) &&
+				exponentiatedGammas.equals(that.exponentiatedGammas) &&
+				exponentiationProofs.equals(that.exponentiationProofs);
 	}
 
 	@Override

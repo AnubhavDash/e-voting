@@ -19,9 +19,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.KeysAndCert;
 import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCert;
+import ch.post.it.evoting.cryptoprimitives.signing.KeysAndCert;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureFactory;
 
 public final class KeystoreFilesCreator {
 

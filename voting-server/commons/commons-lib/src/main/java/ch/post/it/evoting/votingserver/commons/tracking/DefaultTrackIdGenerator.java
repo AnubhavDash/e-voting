@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.commons.tracking;
 
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 public class DefaultTrackIdGenerator implements TrackIdGenerator {
