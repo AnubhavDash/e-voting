@@ -16,8 +16,6 @@ import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -121,8 +119,7 @@ public class CreateLVCCShareAlgorithm {
 		final List<String> i_aux_1 = List.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(nodeId));
 		final HashableList i_aux_1_hashable = HashableList.from(i_aux_1.stream().map(HashableString::from).toList());
 		final String hlVCC_id_j = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_1_hashable, lVCC_id_j));
-		final List<String> i_aux_2 = Stream.concat(i_aux_1.stream(), Stream.of(integerToString(attempts_id)))
-				.collect(ImmutableList.toImmutableList());
+		final List<String> i_aux_2 = Stream.concat(i_aux_1.stream(), Stream.of(integerToString(attempts_id))).toList();
 		final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, hCK_id);
 		final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(Kc_j_id, lVCC_id_j);
 		final ExponentiationProof pi_expLVCC_j_id = zeroKnowledgeProof.genExponentiationProof(bases, kc_j_id, exponentiations, i_aux_2);

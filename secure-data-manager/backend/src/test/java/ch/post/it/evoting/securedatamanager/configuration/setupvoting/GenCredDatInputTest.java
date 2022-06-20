@@ -17,8 +17,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -41,11 +39,11 @@ class GenCredDatInputTest {
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	private final int size = srand.nextInt(bound) + 1;
 
-	private final List<String> verificationCardIds = ImmutableList.copyOf(
+	private final List<String> verificationCardIds = List.copyOf(
 			Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(size).toList());
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
-	private final List<String> startVotingKeys = ImmutableList.copyOf(
+	private final List<String> startVotingKeys = List.copyOf(
 			Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase()).limit(size).toList());
 
 	@Test
@@ -140,7 +138,7 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardIds has element with item =/ length")
 		void elementsDifferenLengthVerificationCardIdsTest() {
-			List<String> verificationCardIdsElementDifferentLength = ImmutableList.copyOf(
+			List<String> verificationCardIdsElementDifferentLength = List.copyOf(
 					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase()).limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
@@ -154,7 +152,7 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardIds has element without the padding character =")
 		void elementsWithPaddingStartVerificationCardIdsTest() {
-			List<String> verificationCardIdsElementWithPadding = ImmutableList.copyOf(
+			List<String> verificationCardIdsElementWithPadding = List.copyOf(
 					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase() + "=").limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
@@ -211,7 +209,7 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys has element with item =/ length")
 		void elementsDifferenLengthStartVotingKeysTest() {
-			List<String> startVotingKeysElementDifferentLength = ImmutableList.copyOf(
+			List<String> startVotingKeysElementDifferentLength = List.copyOf(
 					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase()).limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
@@ -225,7 +223,7 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys has element without the padding character =")
 		void elementsWithPaddingStartVotingKeysTest() {
-			List<String> startVotingKeysElementWithPadding = ImmutableList.copyOf(
+			List<String> startVotingKeysElementWithPadding = List.copyOf(
 					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase() + "=").limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,

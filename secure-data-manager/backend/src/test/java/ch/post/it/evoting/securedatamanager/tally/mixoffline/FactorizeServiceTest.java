@@ -5,7 +5,7 @@
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
-import static com.google.common.collect.ImmutableList.toImmutableList;
+import static java.util.stream.Collectors.toList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mockStatic;
@@ -64,7 +64,7 @@ class FactorizeServiceTest {
 
 		final PrimeFactors expectedFactors = Stream.of(BigInteger.valueOf(3), BigInteger.valueOf(7))
 				.map(value -> GqElementFactory.fromValue(value, gqGroup))
-				.collect(Collectors.collectingAndThen(toImmutableList(), PrimeFactors::new));
+				.collect(Collectors.collectingAndThen(toList(), PrimeFactors::new));
 		assertEquals(expectedFactors, factors);
 	}
 

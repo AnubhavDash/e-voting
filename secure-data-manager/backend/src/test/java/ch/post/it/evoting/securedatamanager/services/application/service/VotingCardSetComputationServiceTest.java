@@ -51,7 +51,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
-	private static final String VERIFICATION_CARD_SET_ID = "9a0";
+	private static final String VERIFICATION_CARD_SET_ID = "e8c82c55701c4bbdbef2cd8a675549d1";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 
 	@InjectMocks

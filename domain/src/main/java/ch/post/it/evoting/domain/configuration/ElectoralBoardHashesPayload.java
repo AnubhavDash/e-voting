@@ -15,7 +15,6 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -46,28 +45,28 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature
 	) {
-		final ImmutableList<String> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardHashes));
-		immutableHashes.forEach(Preconditions::checkNotNull);
-		checkArgument(immutableHashes.size() >= 2);
+		final List<String> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
+		electoralBoardHashesCopy.forEach(Preconditions::checkNotNull);
+		checkArgument(electoralBoardHashesCopy.size() >= 2);
 		this.electionEventId = validateUUID(electionEventId);
-		this.electoralBoardHashes = immutableHashes;
+		this.electoralBoardHashes = electoralBoardHashesCopy;
 		this.signature = checkNotNull(signature);
 	}
 
 	public ElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> electoralBoardHashes) {
-		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardHashes).stream().map(byte[]::clone).toList());
-		immutableHashes.forEach(Preconditions::checkNotNull);
-		checkArgument(immutableHashes.size() >= 2);
+		final List<byte[]> hashesCopy = List.copyOf(checkNotNull(electoralBoardHashes).stream().map(byte[]::clone).toList());
+		hashesCopy.forEach(Preconditions::checkNotNull);
+		checkArgument(hashesCopy.size() >= 2);
 		this.electionEventId = validateUUID(electionEventId);
-		this.electoralBoardHashes = immutableHashes.stream().map(hash -> Base64.getEncoder().encodeToString(hash)).toList();
+		this.electoralBoardHashes = hashesCopy.stream().map(hash -> Base64.getEncoder().encodeToString(hash)).toList();
 	}
 
 	public String getElectionEventId() {
 		return electionEventId;
 	}
 
-	public ImmutableList<byte[]> getElectoralBoardHashes() {
-		return ImmutableList.copyOf(electoralBoardHashes.stream().map(hash -> Base64.getDecoder().decode(hash)).toList());
+	public List<byte[]> getElectoralBoardHashes() {
+		return List.copyOf(electoralBoardHashes.stream().map(hash -> Base64.getDecoder().decode(hash)).toList());
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -79,7 +78,7 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(
 				HashableString.from(electionEventId),
 				HashableList.from(electoralBoardHashes.stream().map(HashableString::from).toList()));

@@ -329,9 +329,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 						genVerDatOutputs.get(0).getPTable()
 				);
 
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentTallyDataPayload,
-					ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId));
+			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentTallyDataPayload, additionalContextData);
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(signature));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

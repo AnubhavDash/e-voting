@@ -207,11 +207,15 @@ public class ElectionEventContext implements HashableList {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		ElectionEventContext that = (ElectionEventContext) o;
-		return electionEventId.equals(that.electionEventId) && verificationCardSetContexts.equals(that.verificationCardSetContexts)
-				&& combinedControlComponentPublicKeys.equals(that.combinedControlComponentPublicKeys) && electoralBoardPublicKey.equals(
-				that.electoralBoardPublicKey) && electionPublicKey.equals(that.electionPublicKey) && choiceReturnCodesEncryptionPublicKey.equals(
-				that.choiceReturnCodesEncryptionPublicKey) && startTime.equals(that.startTime) && finishTime.equals(that.finishTime);
+		final ElectionEventContext that = (ElectionEventContext) o;
+		return electionEventId.equals(that.electionEventId) &&
+				verificationCardSetContexts.equals(that.verificationCardSetContexts) &&
+				combinedControlComponentPublicKeys.equals(that.combinedControlComponentPublicKeys) &&
+				electoralBoardPublicKey.equals(that.electoralBoardPublicKey) &&
+				electionPublicKey.equals(that.electionPublicKey) &&
+				choiceReturnCodesEncryptionPublicKey.equals(that.choiceReturnCodesEncryptionPublicKey) &&
+				startTime.equals(that.startTime) &&
+				finishTime.equals(that.finishTime);
 	}
 
 	@Override

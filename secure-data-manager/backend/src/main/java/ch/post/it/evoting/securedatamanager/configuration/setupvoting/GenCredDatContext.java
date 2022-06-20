@@ -11,8 +11,6 @@
 	import java.util.List;
 	import java.util.Objects;
 
-	import com.google.common.collect.ImmutableList;
-
 	import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 	import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 	import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -25,13 +23,13 @@
 		private final ElGamalMultiRecipientPublicKey electionPublicKey;
 		private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 		private final GroupVector<GqElement, GqGroup> encodedVotingOptions;
-		private final ImmutableList<String> actualVotingOptions;
+		private final List<String> actualVotingOptions;
 		private final GqGroup group;
 
 		private GenCredDatContext(final String electionEventId, final String verificationCardSetId,
 				final ElGamalMultiRecipientPublicKey electionPublicKey,
 				final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
-				final GroupVector<GqElement, GqGroup> encodedVotingOptions, final ImmutableList<String> actualVotingOptions, final GqGroup group) {
+				final GroupVector<GqElement, GqGroup> encodedVotingOptions, final List<String> actualVotingOptions, final GqGroup group) {
 			this.electionEventId = electionEventId;
 			this.verificationCardSetId = verificationCardSetId;
 			this.electionPublicKey = electionPublicKey;
@@ -112,7 +110,7 @@
 			private ElGamalMultiRecipientPublicKey electionPublicKey;
 			private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 			private GroupVector<GqElement, GqGroup> encodedVotingOptions;
-			private ImmutableList<String> actualVotingOptions;
+			private List<String> actualVotingOptions;
 
 			public GenCredDatContext build() {
 
@@ -180,7 +178,7 @@
 			}
 
 			public Builder actualVotingOptions(final List<String> actualVotingOptions) {
-				this.actualVotingOptions = ImmutableList.copyOf(actualVotingOptions);
+				this.actualVotingOptions = List.copyOf(actualVotingOptions);
 				return this;
 			}
 		}

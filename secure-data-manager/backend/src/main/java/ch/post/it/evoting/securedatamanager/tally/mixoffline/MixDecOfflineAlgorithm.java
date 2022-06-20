@@ -18,7 +18,6 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -123,7 +122,7 @@ public class MixDecOfflineAlgorithm {
 		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = ElGamalMultiRecipientKeyPair.from(EB_sk, group.getGenerator());
 		final ElGamalMultiRecipientPublicKey EB_pk = EB_pk_EB_sk.getPublicKey();
 
-		final ImmutableList<String> i_aux = Stream.of(ee, bb, MIX_DEC_OFFLINE).collect(ImmutableList.toImmutableList());
+		final List<String> i_aux = Stream.of(ee, bb, MIX_DEC_OFFLINE).toList();
 		final VerifiableShuffle c_mix_5_pi_mix_5 = mixnet.genVerifiableShuffle(c_dec_4, EB_pk);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_5 = c_mix_5_pi_mix_5.shuffledCiphertexts();
 		final VerifiableDecryptions c_dec_5_pi_dec_5 = zeroKnowledgeProof.genVerifiableDecryptions(c_mix_5, EB_pk_EB_sk, i_aux);

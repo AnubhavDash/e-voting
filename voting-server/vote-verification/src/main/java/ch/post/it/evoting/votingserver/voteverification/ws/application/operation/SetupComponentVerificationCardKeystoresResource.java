@@ -133,7 +133,7 @@ public class SetupComponentVerificationCardKeystoresResource {
 				"The signature of the setup component verification card keystores payload is null. [electionEventId: %s, verificationCardSetId: %s]",
 				electionEventId, verificationCardSetId);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationCardKeyStores(electionEventId,
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationCardKeystores(electionEventId,
 				verificationCardSetId);
 		final boolean isSignatureValid;
 		try {

@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 import java.security.SignatureException;
@@ -22,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -96,19 +98,27 @@ public class MixOfflineFacade {
 		}
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final boolean signatureValid;
+
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
+
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
+		final boolean isSignatureValid;
 		try {
-			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId),
-					electionEventContextPayload.getSignature().signatureContents());
+			isSignatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
 		}
-		if (!signatureValid) {
+
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
 					String.format("[electionEventId: %s]", electionEventId));
 		}
+
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final int numberOfAllowedWriteInsPlusOne = electionEventContext.getMaxNumberOfWriteInFields() + 1;
 
@@ -120,7 +130,8 @@ public class MixOfflineFacade {
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
-		final TallyComponentShufflePayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
+		final TallyComponentShufflePayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId,
+				numberOfAllowedWriteInsPlusOne,
 				lastNodePayload, electoralBoardMembersPasswords);
 		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
@@ -146,16 +157,19 @@ public class MixOfflineFacade {
 	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
 			final List<List<BigInteger>> votes) {
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId);
+
 		try {
 			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
-					signatureKeystoreServiceSdmTally.generateSignature(tallyComponentVotesPayload,
-							ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId)));
+					signatureKeystoreServiceSdmTally.generateSignature(tallyComponentVotesPayload, additionalContextData));
 			tallyComponentVotesPayload.setSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not sign tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
-							ballotId, ballotBoxId));
+					String.format("Could not sign tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+							electionEventId, ballotId, ballotBoxId));
 		}
+
 		return tallyComponentVotesPayload;
 	}
 }

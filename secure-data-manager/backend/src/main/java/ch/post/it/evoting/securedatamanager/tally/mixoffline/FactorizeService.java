@@ -5,15 +5,12 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
-
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -60,8 +57,9 @@ class FactorizeService {
 		checkArgument(x.getGroup().equals(gqGroup), "The element x and the encoding primes must be part of the same group.");
 
 		// Algorithm operations.
-		final ImmutableList<GqElement> factors = encodingPrimes.stream().filter(pk -> x.getValue().remainder(pk.getValue()).equals(BigInteger.ZERO))
-				.collect(toImmutableList());
+		final List<GqElement> factors = encodingPrimes.stream()
+				.filter(pk -> x.getValue().remainder(pk.getValue()).equals(BigInteger.ZERO))
+				.toList();
 
 		final GqElement product = factors.stream().reduce(gqGroup.getIdentity(), GqElement::multiply);
 		if (!x.equals(product)) {

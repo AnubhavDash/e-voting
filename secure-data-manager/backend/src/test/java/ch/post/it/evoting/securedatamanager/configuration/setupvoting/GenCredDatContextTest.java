@@ -18,8 +18,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -358,7 +356,7 @@ class GenCredDatContextTest {
 					.electionPublicKey(electionPublicKey)
 					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(ImmutableList.of());
+					.actualVotingOptions(List.of());
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -370,7 +368,7 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("actualVotingOptions argument elements")
 		void emptyElementActualVotingOptionsTest() {
-			List<String> actualVotingOptions = ImmutableList.of(
+			List<String> actualVotingOptions = List.of(
 					rand.genRandomBase16String(Constants.BASE16_ID_LENGTH),
 					rand.genRandomBase16String(Constants.BASE16_ID_LENGTH),
 					"",
@@ -444,8 +442,8 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("actualVotingOptions argument /= size")
 		void invalidActualVotingOptionsTest() {
-			final ImmutableList<String> actualVotingOptions2 =
-					ImmutableList.copyOf(
+			final List<String> actualVotingOptions2 =
+					List.copyOf(
 							Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(actualVotingOptions.size() + 1)
 									.toList());
 

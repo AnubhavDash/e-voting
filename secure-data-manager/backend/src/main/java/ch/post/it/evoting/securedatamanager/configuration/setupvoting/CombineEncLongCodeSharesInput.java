@@ -9,8 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -71,7 +69,7 @@ public class CombineEncLongCodeSharesInput {
 		}
 
 		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
-			this.verificationCardIds = verificationCardIds != null ? ImmutableList.copyOf(verificationCardIds) : null;
+			this.verificationCardIds = verificationCardIds != null ? List.copyOf(verificationCardIds) : null;
 			return this;
 		}
 

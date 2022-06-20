@@ -77,15 +77,13 @@ class MixDecryptService {
 
 	@Transactional
 	public MixDecryptServiceOutput performMixDecrypt(final String electionEventId, final String ballotBoxId,
-			final List<ControlComponentShufflePayload> shufflePayloadsInput) {
-
-		List<ControlComponentShufflePayload> shufflePayloads = List.copyOf(shufflePayloadsInput);
+			final List<ControlComponentShufflePayload> controlComponentShufflePayloads) {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-		checkNotNull(shufflePayloadsInput);
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloadsCopy = List.copyOf(checkNotNull(controlComponentShufflePayloads));
 
-		validateConsistency(electionEventId, ballotBoxId, shufflePayloads);
+		validateConsistency(electionEventId, ballotBoxId, controlComponentShufflePayloadsCopy);
 
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 		final int numberOfWriteInsPlusOne = ballotBoxEntity.getNumberOfWriteInsPlusOne();
@@ -103,7 +101,7 @@ class MixDecryptService {
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionContextService.getElectoralBoardPublicKey(electionEventId);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionContextService.getCcmElectionPublicKeys(
 				electionEventId);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptions = shufflePayloads.stream()
+		final List<VerifiableDecryptions> precedingVerifiableDecryptions = controlComponentShufflePayloadsCopy.stream()
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
 				.toList();
 
@@ -112,7 +110,7 @@ class MixDecryptService {
 			final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(nodeId, electionEventId, ballotBoxId,
 					numberOfWriteInsPlusOne);
 
-			final List<VerifiableShuffle> precedingVerifiableShuffledVotes = shufflePayloads.stream()
+			final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloadsCopy.stream()
 					.map(ControlComponentShufflePayload::getVerifiableShuffle)
 					.toList();
 			final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,

@@ -3,19 +3,20 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.math.BigInteger;
 import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
 public record LongVoteCastReturnCodesShare(String electionEventId,
@@ -30,11 +31,10 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkNotNull(longVoteCastReturnCodeShare);
 		checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
 		checkNotNull(exponentiationProof);
-
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId), "Node ID must be in the range 1 to 4.");
 
 		final GqGroup gqGroup = longVoteCastReturnCodeShare.getGroup();
 		checkArgument(gqGroup.hasSameOrderAs(voterVoteCastReturnCodeGenerationPublicKey.getGroup()) &&
@@ -43,12 +43,12 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableString.from(verificationCardId),
-				HashableString.from(Conversions.integerToString(nodeId)),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				longVoteCastReturnCodeShare,
 				voterVoteCastReturnCodeGenerationPublicKey,
 				exponentiationProof);

@@ -18,7 +18,6 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -39,9 +38,9 @@ public class VotePrimeFactorsFileRepository {
 	static final char SEMICOLON_SEPARATOR = ';';
 
 	private static final CsvMapper CSV_MAPPER = new CsvMapper();
-	private static final CsvSchema CSV_SCHEMA_WITH_QUOTE_CHAR = CSV_MAPPER.schemaFor(ImmutableList.class).withColumnSeparator(SEMICOLON_SEPARATOR);
+	private static final CsvSchema CSV_SCHEMA_WITH_QUOTE_CHAR = CSV_MAPPER.schemaFor(List.class).withColumnSeparator(SEMICOLON_SEPARATOR);
 	private static final ObjectWriter CSV_OBJECT_WRITER_WITH_QUOTE_CHAR = CSV_MAPPER.writer(CSV_SCHEMA_WITH_QUOTE_CHAR);
-	private static final CsvSchema CSV_SCHEMA_WITHOUT_QUOTE_CHAR = CSV_MAPPER.schemaFor(ImmutableList.class).withColumnSeparator(SEMICOLON_SEPARATOR)
+	private static final CsvSchema CSV_SCHEMA_WITHOUT_QUOTE_CHAR = CSV_MAPPER.schemaFor(List.class).withColumnSeparator(SEMICOLON_SEPARATOR)
 			.withoutQuoteChar();
 	private static final ObjectWriter CSV_OBJECT_WRITER_WITHOUT_QUOTE_CHAR = CSV_MAPPER.writer(CSV_SCHEMA_WITHOUT_QUOTE_CHAR);
 
@@ -52,8 +51,8 @@ public class VotePrimeFactorsFileRepository {
 	}
 
 	/**
-	 * Persists the decompressed votes to {@value DECOMPRESSED_VOTES_FILENAME} in the corresponding ballot box directory {@link
-	 * PathResolver#resolveBallotBoxPath}.
+	 * Persists the decompressed votes to {@value DECOMPRESSED_VOTES_FILENAME} in the corresponding ballot box directory
+	 * {@link PathResolver#resolveBallotBoxPath}.
 	 * <p>
 	 * The content of {@value DECOMPRESSED_VOTES_FILENAME} is printed separated with a semicolon (";").
 	 * <p>
@@ -70,20 +69,22 @@ public class VotePrimeFactorsFileRepository {
 	 */
 	public void saveDecompressedVotes(final List<PrimeFactors> selectedEncodedVotingOptions, final String electionEventId, final String ballotId,
 			final String ballotBoxId) {
-		checkNotNull(selectedEncodedVotingOptions);
+		final List<PrimeFactors> selectedEncodedVotingOptionsCopy = List.copyOf(checkNotNull(selectedEncodedVotingOptions));
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		validateUUID(electionEventId);
 
-		final ImmutableList<ImmutableList<GqElement>> immutableSelectedEncodedVotingOptions = selectedEncodedVotingOptions.stream()
-				.map(PrimeFactors::getFactors).map(ImmutableList::copyOf).collect(ImmutableList.toImmutableList());
+		final List<List<GqElement>> immutableSelectedEncodedVotingOptions = selectedEncodedVotingOptionsCopy.stream()
+				.map(PrimeFactors::getFactors).map(List::copyOf).toList();
 
 		final Path ballotBoxPath = pathResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
 		final Path decompressedVotesFilePath = ballotBoxPath.resolve(DECOMPRESSED_VOTES_FILENAME);
 
 		saveContent(decompressedVotesFilePath.toFile(), immutableSelectedEncodedVotingOptions.stream()
-				.map(list -> list.stream().map(factor -> factor.getValue().toString()).collect(ImmutableList.toImmutableList()))
-				.collect(ImmutableList.toImmutableList()), false);
+				.map(list -> list.stream()
+						.map(factor -> factor.getValue().toString())
+						.toList())
+				.toList(), false);
 	}
 
 	/**
@@ -99,7 +100,7 @@ public class VotePrimeFactorsFileRepository {
 	 * @param content       the content to be written. Must be non-null.
 	 * @param withQuoteChar a boolean to indicate whether the content must be wrapped in quotes or not.
 	 */
-	private void saveContent(final File file, final ImmutableList<ImmutableList<String>> content, final boolean withQuoteChar) {
+	private void saveContent(final File file, final List<List<String>> content, final boolean withQuoteChar) {
 		checkNotNull(content);
 		checkNotNull(file);
 

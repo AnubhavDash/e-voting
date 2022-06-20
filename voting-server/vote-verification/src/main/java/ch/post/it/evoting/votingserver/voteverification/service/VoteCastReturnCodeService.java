@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.voteverification.service;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -168,7 +169,7 @@ public class VoteCastReturnCodeService {
 		return votingServerConfirmPayload;
 	}
 
-	private CryptoPrimitivesSignature generateSignature(final VotingServerConfirmPayload confirmationKey, final ContextIds contextIds) {
+	private CryptoPrimitivesSignature generateSignature(final VotingServerConfirmPayload votingServerConfirmPayload, final ContextIds contextIds) {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -177,7 +178,7 @@ public class VoteCastReturnCodeService {
 				verificationCardId);
 
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(confirmationKey, additionalContextData);
+			final byte[] signature = signatureKeystoreService.generateSignature(votingServerConfirmPayload, additionalContextData);
 
 			return new CryptoPrimitivesSignature(signature);
 
@@ -216,23 +217,24 @@ public class VoteCastReturnCodeService {
 			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 		for (final ControlComponentlVCCSharePayload payload : controlComponentlVCCSharePayloads) {
 			final int nodeId = payload.getNodeId();
-			final boolean signatureValid;
+			final CryptoPrimitivesSignature signature = payload.getSignature();
+
+			checkState(signature != null, "The signature of the Control Component lVCC Share payload is null. [nodeId: %s, contextIds: %s]",
+					nodeId, contextIds);
+
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentlVCCShare(nodeId, contextIds.electionEventId(),
+					contextIds.verificationCardSetId(), contextIds.verificationCardId());
+
+			final boolean isSignatureValid;
 			try {
-				signatureValid = signatureKeystoreService.verifySignature(
-						Alias.getControlComponentByNodeId(nodeId),
-						payload,
-						ChannelSecurityContextData.controlComponentlVCCShare(
-								nodeId,
-								contextIds.electionEventId(),
-								contextIds.verificationCardSetId(),
-								contextIds.verificationCardId()),
-						payload.getSignature().signatureContents());
+				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload, additionalContextData,
+						signature.signatureContents());
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of the Control Component lVCC Share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
 			}
-			if (!signatureValid) {
+			if (!isSignatureValid) {
 				throw new InvalidPayloadSignatureException(ControlComponentlVCCSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}

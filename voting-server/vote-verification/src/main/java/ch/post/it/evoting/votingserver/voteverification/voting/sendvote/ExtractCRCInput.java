@@ -15,8 +15,6 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Function;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -25,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  * Regroups the inputs of the ExtractCRC algorithm.
  */
 public class ExtractCRCInput {
-	private final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares;
+	private final List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares;
 	private final String verificationCardId;
 	private final TreeMap<String, String> returnCodesMappingTable;
 
@@ -47,7 +45,7 @@ public class ExtractCRCInput {
 		validateUUID(verificationCardId);
 		checkNotNull(returnCodesMappingTable);
 
-		final ImmutableList<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeSharesCopy = ImmutableList.copyOf(longChoiceReturnCodeShares);
+		final List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeSharesCopy = List.copyOf(longChoiceReturnCodeShares);
 		final TreeMap<String, String> returnCodesMappingTableCopy = new TreeMap<>(returnCodesMappingTable);
 
 		checkArgument(longChoiceReturnCodeSharesCopy.size() == NUMBER_OF_CONTROL_COMPONENTS,

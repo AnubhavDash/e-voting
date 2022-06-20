@@ -21,8 +21,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
@@ -147,7 +145,7 @@ class VerifyLVCCHashAlgorithmTest {
 
 		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", electionEventId, verificationCardSetId, verificationCardId)
 				.map(HashableString::from)
-				.collect(ImmutableList.toImmutableList());
+				.toList();
 		final HashableList i_aux = HashableList.from(i_aux_list);
 		final HashableString hlVCC_id_1 = HashableString.from(hlVCC1);
 		final HashableString hlVCC_id_2 = HashableString.from(otherCCRhlVCC.get(0));

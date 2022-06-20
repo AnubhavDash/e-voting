@@ -149,10 +149,11 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(
 				electionEventId, verificationCardSetId, verificationCardKeystores);
 
+		final Hashable hashable = ChannelSecurityContextData.setupComponentVerificationCardKeystores(electionEventId, verificationCardSetId);
+
 		final byte[] signature;
 		try {
-			signature = signatureKeystoreService.generateSignature(setupComponentVerificationCardKeystoresPayload,
-					ChannelSecurityContextData.setupComponentVerificationCardKeyStores(electionEventId, verificationCardSetId));
+			signature = signatureKeystoreService.generateSignature(setupComponentVerificationCardKeystoresPayload, hashable);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format(

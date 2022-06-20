@@ -274,9 +274,10 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		final String verificationCardSetId = controlComponentlVCCSharePayload.getVerificationCardSetId();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId,
+				verificationCardSetId, verificationCardId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload,
-					ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload, additionalContextData);
 			controlComponentlVCCSharePayload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			LOGGER.info("Successfully signed Control Component lVCC Share payload. [contextIds: {}]", contextIds);

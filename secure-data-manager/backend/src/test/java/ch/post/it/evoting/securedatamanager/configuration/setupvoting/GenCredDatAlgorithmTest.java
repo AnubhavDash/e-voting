@@ -17,8 +17,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -66,14 +64,14 @@ class GenCredDatAlgorithmTest {
 	private final GroupVector<GqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genMember)
 			.filter(e -> Primes.isSmallPrime(e.getValue()))
 			.filter(e -> !e.equals(gqGroup.getGenerator())).limit(maxSize).collect(GroupVector.toGroupVector());
-	private final ImmutableList<String> actualVotingOptions = ImmutableList.copyOf(
+	private final List<String> actualVotingOptions = List.copyOf(
 			Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList());
 
-	private final List<String> verificationCardIds = ImmutableList.copyOf(
+	private final List<String> verificationCardIds = List.copyOf(
 			Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(size).toList());
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
-	private final List<String> startVotingKeys = ImmutableList.copyOf(
+	private final List<String> startVotingKeys = List.copyOf(
 			Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase()).limit(size).toList());
 
 	private GenCredDatContext context;

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -12,7 +13,6 @@ import java.util.List;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -33,14 +33,13 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 										 ExponentiationProof exponentiationProof) implements HashableList {
 
 	public LongChoiceReturnCodesShare {
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 		checkNotNull(longChoiceReturnCodeShare);
 		checkNotNull(voterChoiceReturnCodeGenerationPublicKey);
 		checkNotNull(exponentiationProof);
-
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId), "Node ID must be in the range 1 to 4.");
 
 		final GqGroup gqGroup = longChoiceReturnCodeShare.getGroup();
 		checkArgument(gqGroup.hasSameOrderAs(voterChoiceReturnCodeGenerationPublicKey.getGroup()) &&
@@ -51,9 +50,14 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 
 	@Override
 	public List<Hashable> toHashableForm() {
-		return List.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId), HashableBigInteger.from(BigInteger.valueOf(nodeId)), longChoiceReturnCodeShare,
-				voterChoiceReturnCodeGenerationPublicKey, exponentiationProof);
+		return List.of(
+				HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId),
+				HashableString.from(verificationCardId),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+				longChoiceReturnCodeShare,
+				voterChoiceReturnCodeGenerationPublicKey,
+				exponentiationProof);
 	}
 
 }

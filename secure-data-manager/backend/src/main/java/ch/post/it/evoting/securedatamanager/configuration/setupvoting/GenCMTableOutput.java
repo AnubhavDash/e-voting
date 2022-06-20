@@ -11,7 +11,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.SortedMap;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSortedMap;
 
 /**
@@ -22,8 +21,8 @@ public class GenCMTableOutput {
 	private static final int l_HB64 = GenCMTableService.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
 
 	private final ImmutableSortedMap<String, String> returnCodesMappingTable;
-	private final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
-	private final ImmutableList<String> shortVoteCastReturnCodes;
+	private final List<List<String>> shortChoiceReturnCodes;
+	private final List<String> shortVoteCastReturnCodes;
 
 	/**
 	 * @throws NullPointerException     if any of the fields is null.
@@ -48,10 +47,10 @@ public class GenCMTableOutput {
 		checkNotNull(shortVoteCastReturnCodes);
 
 		final ImmutableSortedMap<String, String> returnCodesMappingTableCopy = ImmutableSortedMap.copyOf(returnCodesMappingTable);
-		final ImmutableList<ImmutableList<String>> shortChoiceReturnCodesCopy = shortChoiceReturnCodes.stream()
-				.map(ImmutableList::copyOf)
-				.collect(ImmutableList.toImmutableList());
-		final ImmutableList<String> shortVoteCastReturnCodesCopy = ImmutableList.copyOf(shortVoteCastReturnCodes);
+		final List<List<String>> shortChoiceReturnCodesCopy = shortChoiceReturnCodes.stream()
+				.map(List::copyOf)
+				.toList();
+		final List<String> shortVoteCastReturnCodesCopy = List.copyOf(shortVoteCastReturnCodes);
 
 		// Not empty lists check
 		checkArgument(returnCodesMappingTable.size() > 0, "Return Codes Mapping table must not be empty.");

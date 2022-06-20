@@ -21,8 +21,6 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.controlcomponents.keymanagement.LockKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
@@ -149,8 +147,8 @@ public class VerificationCardSetService {
 				verificationCardSetId);
 
 		validateUUID(verificationCardSetId);
-		final ImmutableList<String> longVoteCastReturnCodesAllowListImmutableCopy =
-				ImmutableList.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
+		final List<String> longVoteCastReturnCodesAllowListImmutableCopy =
+				List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
 
 		final VerificationCardSetEntity verificationCardSetEntity =
 				verificationCardSetRepository.findByVerificationCardSetId(verificationCardSetId)

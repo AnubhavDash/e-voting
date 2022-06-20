@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static ch.post.it.evoting.securedatamanager.tally.mixoffline.VotePrimeFactorsFileRepository.DECOMPRESSED_VOTES_FILENAME;
 import static ch.post.it.evoting.securedatamanager.tally.mixoffline.VotePrimeFactorsFileRepository.SEMICOLON_SEPARATOR;
-import static com.google.common.collect.ImmutableList.toImmutableList;
+import static java.util.stream.Collectors.toList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,8 +31,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -49,13 +47,13 @@ class VotePrimeFactorsFileRepositoryTest {
 	private final String electionEventId = "3a2434c5a1004d71ac53b55d3ccdbfb8";
 
 	private final List<PrimeFactors> selectedEncodedVotingOptions = Arrays.asList(
-			new PrimeFactors(ImmutableList.of(
+			new PrimeFactors(List.of(
 					GqElementFactory.fromValue(BigInteger.valueOf(35), group),
 					GqElementFactory.fromValue(BigInteger.ONE, group),
 					GqElementFactory.fromValue(BigInteger.valueOf(21), group),
 					GqElementFactory.fromValue(BigInteger.valueOf(7), group),
 					GqElementFactory.fromValue(BigInteger.valueOf(45), group))),
-			new PrimeFactors(ImmutableList.of(
+			new PrimeFactors(List.of(
 					GqElementFactory.fromValue(BigInteger.valueOf(48), group),
 					GqElementFactory.fromValue(BigInteger.valueOf(28), group),
 					GqElementFactory.fromValue(BigInteger.valueOf(25), group),
@@ -84,7 +82,7 @@ class VotePrimeFactorsFileRepositoryTest {
 		assertEquals(selectedEncodedVotingOptions, Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME))
 				.map(line -> Arrays.stream(line.split(SEMICOLON_SEPARATOR + ""))
 						.map(encodedVotingOption -> GqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)), group))
-						.collect(Collectors.collectingAndThen(toImmutableList(), PrimeFactors::new))).collect(Collectors.toList()));
+						.collect(Collectors.collectingAndThen(toList(), PrimeFactors::new))).collect(toList()));
 	}
 
 	@Test
@@ -153,7 +151,7 @@ class VotePrimeFactorsFileRepositoryTest {
 						.map(line -> Arrays.stream(line.split(SEMICOLON_SEPARATOR + ""))
 								.map(encodedVotingOption -> GqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)),
 										group))
-								.collect(Collectors.collectingAndThen(toImmutableList(), PrimeFactors::new))).collect(Collectors.toList())));
+								.collect(Collectors.collectingAndThen(toList(), PrimeFactors::new))).collect(toList())));
 	}
 }
 

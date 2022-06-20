@@ -28,7 +28,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
@@ -102,7 +101,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 
 		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", electionEventId, verificationCardSetId, verificationCardId)
 				.map(HashableString::from)
-				.collect(ImmutableList.toImmutableList());
+				.toList();
 		final HashableList i_aux = HashableList.from(i_aux_list);
 		final HashableString hlVCC_id_1 = HashableString.from(hlVCC.get(0));
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC.get(1));

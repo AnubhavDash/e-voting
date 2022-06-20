@@ -72,7 +72,7 @@ public class LCCShareService {
 	 * @return the Long Choice Return Codes share.
 	 */
 	LongChoiceReturnCodesShare computeLCCShares(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().getContextIds();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -105,21 +105,21 @@ public class LCCShareService {
 
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
-				.filter(pcc -> pcc.getNodeId() == nodeId)
+				.filter(pcc -> pcc.nodeId() == nodeId)
 				.findAny() // Uniqueness ensured by the combined payload.
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Missing node contribution. [contextIds: %s, nodeId: %d]", contextIds, nodeId)));
-		final GroupVector<GqElement, GqGroup> exponentiatedGammas = partiallyDecryptedEncryptedPCC.getExponentiatedGammas();
+		final GroupVector<GqElement, GqGroup> exponentiatedGammas = partiallyDecryptedEncryptedPCC.exponentiatedGammas();
 		final List<PartiallyDecryptedEncryptedPCC> otherPartiallyDecryptedEncryptedPCC = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
-				.filter(pcc -> pcc.getNodeId() != nodeId)
-				.sorted(Comparator.comparingInt(PartiallyDecryptedEncryptedPCC::getNodeId))
+				.filter(pcc -> pcc.nodeId() != nodeId)
+				.sorted(Comparator.comparingInt(PartiallyDecryptedEncryptedPCC::nodeId))
 				.toList();
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammas = otherPartiallyDecryptedEncryptedPCC.stream()
-				.map(PartiallyDecryptedEncryptedPCC::getExponentiatedGammas)
+				.map(PartiallyDecryptedEncryptedPCC::exponentiatedGammas)
 				.collect(toGroupVector());
 		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs = otherPartiallyDecryptedEncryptedPCC.stream()
-				.map(PartiallyDecryptedEncryptedPCC::getExponentiationProofs)
+				.map(PartiallyDecryptedEncryptedPCC::exponentiationProofs)
 				.collect(toGroupVector());
 
 		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVoteService.getEncryptedVerifiableVote(verificationCardId);

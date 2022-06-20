@@ -5,9 +5,8 @@ package ch.post.it.evoting.securedatamanager.services.domain.model.mixing;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
-
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 
@@ -16,9 +15,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
  */
 public class PrimeFactors {
 
-	ImmutableList<GqElement> factors;
+	List<GqElement> factors;
 
-	public PrimeFactors(final ImmutableList<GqElement> factors) {
+	public PrimeFactors(final List<GqElement> factors) {
 		checkNotNull(factors);
 		this.factors = factors;
 	}
@@ -27,7 +26,7 @@ public class PrimeFactors {
 		return factors.size();
 	}
 
-	public ImmutableList<GqElement> getFactors() {
+	public List<GqElement> getFactors() {
 		return factors;
 	}
 

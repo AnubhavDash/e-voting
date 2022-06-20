@@ -164,21 +164,20 @@ class MixDecryptProcessor {
 
 		final CryptoPrimitivesSignature signature = payload.getSignature();
 
-		checkState(signature != null, "The signature of the control component shuffle payload is null. [electionEventId: %s, ballotBoxId: %s]",
-				electionEventId, ballotBoxId);
+		checkState(signature != null, "The signature of the control component shuffle payload is null. %s", contextMessage);
 
-		final boolean signatureValid;
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentShuffle(payloadNodeId, electionEventId, ballotBoxId);
+
+		final boolean isSignatureValid;
 		try {
-			signatureValid = signatureKeystoreService.verifySignature(
-					Alias.getControlComponentByNodeId(payloadNodeId),
-					payload,
-					ChannelSecurityContextData.controlComponentShuffle(payloadNodeId, electionEventId, ballotBoxId),
-					signature.signatureContents());
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId), payload,
+					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
 		}
-		if (!signatureValid) {
+
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(ControlComponentShufflePayload.class, contextMessage);
 		}
 	}

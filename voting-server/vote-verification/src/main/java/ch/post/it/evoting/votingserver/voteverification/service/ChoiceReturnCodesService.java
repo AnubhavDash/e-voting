@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.voteverification.service;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.security.SignatureException;
@@ -25,6 +26,7 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -145,12 +147,13 @@ public class ChoiceReturnCodesService {
 			final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 			final String requestId = random.genRandomBase32String(32);
 			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
-					encryptedVerifiableVote,
-					requestId);
+					encryptedVerifiableVote, requestId);
+
+			final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId,
+					verificationCardId);
 			final byte[] signature;
 			try {
-				signature = signatureKeystoreService.generateSignature(votingServerEncryptedVotePayload,
-						ChannelSecurityContextData.votingServerVote(electionEventId, verificationCardSetId, verificationCardId));
+				signature = signatureKeystoreService.generateSignature(votingServerEncryptedVotePayload, additionalContextData);
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(String.format("Could not sign voting server encrypted vote payload. [contextIds: %s]", contextIds));
 			}
@@ -205,7 +208,7 @@ public class ChoiceReturnCodesService {
 
 		boolean isContextIdsEquals = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
-				.map(PartiallyDecryptedEncryptedPCC::getContextIds)
+				.map(PartiallyDecryptedEncryptedPCC::contextIds)
 				.distinct()
 				.count() == 1;
 
@@ -310,23 +313,25 @@ public class ChoiceReturnCodesService {
 			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 		for (final ControlComponentLCCSharePayload payload : controlComponentLCCSharePayloads) {
 			final int nodeId = payload.getLongChoiceReturnCodesShare().nodeId();
-			final boolean signatureValid;
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, contextIds.electionEventId(),
+					contextIds.verificationCardSetId(), contextIds.verificationCardId());
+
+			final CryptoPrimitivesSignature signature = payload.getSignature();
+
+			checkState(signature != null, "The signature of the long return codes share payload is null. [nodeId: %s, contextIds: %s]",
+					nodeId, contextIds);
+
+			final boolean isSignatureValid;
 			try {
-				signatureValid = signatureKeystoreService.verifySignature(
-						Alias.getControlComponentByNodeId(nodeId),
-						payload,
-						ChannelSecurityContextData.controlComponentLCCShare(
-								nodeId,
-								contextIds.electionEventId(),
-								contextIds.verificationCardSetId(),
-								contextIds.verificationCardId()),
-						payload.getSignature().signatureContents());
+				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload, additionalContextData,
+						signature.signatureContents());
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of the long return codes share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
 			}
-			if (!signatureValid) {
+
+			if (!isSignatureValid) {
 				throw new InvalidPayloadSignatureException(ControlComponentLCCSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}

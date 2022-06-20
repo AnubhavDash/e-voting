@@ -67,7 +67,7 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 
 		final List<EncryptedVerifiableVote> confirmedEncryptedVotesCopy = List.copyOf(confirmedEncryptedVotes);
 
-		checkArgument(NODE_IDS.contains(nodeId), "The node id is invalid.");
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkArgument(
 				allEqual(confirmedEncryptedVotesCopy.stream(), encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().electionEventId()),
 				"All confirmed votes must have the same election event id.");
@@ -114,12 +114,17 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		if (!confirmedEncryptedVotes.isEmpty()) {
-			return List.of(encryptionGroup, HashableString.from(electionEventId), HashableString.from(ballotBoxId),
-					HashableBigInteger.from(BigInteger.valueOf(nodeId)), HashableList.from(confirmedEncryptedVotes));
+			return List.of(encryptionGroup,
+					HashableString.from(electionEventId),
+					HashableString.from(ballotBoxId),
+					HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+					HashableList.from(confirmedEncryptedVotes));
 		} else {
-			return List.of(encryptionGroup, HashableString.from(electionEventId), HashableString.from(ballotBoxId),
+			return List.of(encryptionGroup,
+					HashableString.from(electionEventId),
+					HashableString.from(ballotBoxId),
 					HashableBigInteger.from(BigInteger.valueOf(nodeId)));
 		}
 	}
@@ -133,9 +138,12 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 			return false;
 		}
 		final ControlComponentBallotBoxPayload that = (ControlComponentBallotBoxPayload) o;
-		return nodeId == that.nodeId && encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId)
-				&& ballotBoxId.equals(that.ballotBoxId) && confirmedEncryptedVotes.equals(that.confirmedEncryptedVotes) && Objects.equals(
-				signature, that.signature);
+		return nodeId == that.nodeId &&
+				encryptionGroup.equals(that.encryptionGroup) &&
+				electionEventId.equals(that.electionEventId) &&
+				ballotBoxId.equals(that.ballotBoxId) &&
+				confirmedEncryptedVotes.equals(that.confirmedEncryptedVotes) &&
+				Objects.equals(signature, that.signature);
 	}
 
 	@Override

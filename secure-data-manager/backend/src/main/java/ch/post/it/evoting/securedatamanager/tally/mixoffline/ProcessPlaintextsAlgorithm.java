@@ -5,14 +5,12 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -54,7 +52,7 @@ public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGa
 
 		// Context
 		final GqGroup group = plaintextVotes.getGroup();
-		final ImmutableList<GqElement> p_tilde = ImmutableList.copyOf(encodedVotingOptions);
+		final List<GqElement> p_tilde = List.copyOf(encodedVotingOptions);
 
 		// Input
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
@@ -76,6 +74,6 @@ public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGa
 		return m.stream()
 				.filter(m_i -> !m_i.equals(identity))
 				.map(m_i -> factorizeService.factorize(m_i.get(0), p_tilde, psi))
-				.collect(toImmutableList());
+				.toList();
 	}
 }

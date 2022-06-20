@@ -49,7 +49,7 @@ public class DecryptPCCService {
 
 	public DecryptPCCService(
 			@Value("${nodeID}")
-			final Integer nodeID,
+			final int nodeID,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardSetService verificationCardSetService,
 			final BallotBoxService ballotBoxService) {

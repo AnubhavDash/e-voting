@@ -44,10 +44,11 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 	private final VotingCardSetRepository votingCardSetRepository;
 
-	public EncryptedNodeLongReturnCodeSharesService(final NodeContributionsResponsesService nodeContributionsResponsesService,
+	public EncryptedNodeLongReturnCodeSharesService(
+			final NodeContributionsResponsesService nodeContributionsResponsesService,
 			@Qualifier("keystoreServiceSdmConfig")
-			final
-			SignatureKeystore<Alias> signatureKeystoreService, final VotingCardSetRepository votingCardSetRepository) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final VotingCardSetRepository votingCardSetRepository) {
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.votingCardSetRepository = votingCardSetRepository;

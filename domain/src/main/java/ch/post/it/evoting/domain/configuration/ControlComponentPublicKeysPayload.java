@@ -53,6 +53,7 @@ public class ControlComponentPublicKeysPayload implements SignedPayload {
 
 	public ControlComponentPublicKeysPayload(final GqGroup encryptionGroup, final String electionEventId,
 			final ControlComponentPublicKeys controlComponentPublicKeys) {
+
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.controlComponentPublicKeys = checkNotNull(controlComponentPublicKeys);
@@ -81,8 +82,10 @@ public class ControlComponentPublicKeysPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
-		return List.of(encryptionGroup, HashableString.from(electionEventId), controlComponentPublicKeys);
+	public List<Hashable> toHashableForm() {
+		return List.of(encryptionGroup,
+				HashableString.from(electionEventId),
+				controlComponentPublicKeys);
 	}
 
 	@Override
@@ -94,8 +97,10 @@ public class ControlComponentPublicKeysPayload implements SignedPayload {
 			return false;
 		}
 		final ControlComponentPublicKeysPayload that = (ControlComponentPublicKeysPayload) o;
-		return encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId) && controlComponentPublicKeys.equals(
-				that.controlComponentPublicKeys) && Objects.equals(signature, that.signature);
+		return encryptionGroup.equals(that.encryptionGroup) &&
+				electionEventId.equals(that.electionEventId) &&
+				controlComponentPublicKeys.equals(that.controlComponentPublicKeys) &&
+				Objects.equals(signature, that.signature);
 	}
 
 	@Override

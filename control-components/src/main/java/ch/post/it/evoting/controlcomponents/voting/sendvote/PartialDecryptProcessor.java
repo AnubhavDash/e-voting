@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponents.ControlComponentsApplicationB
 import static ch.post.it.evoting.domain.SharedQueue.PARTIAL_DECRYPT_PCC_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -34,6 +35,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -132,17 +134,26 @@ public class PartialDecryptProcessor {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
+		final CryptoPrimitivesSignature signature = votingServerEncryptedVotePayload.getSignature();
+
+		checkState(signature != null, "The signature of the voting server encrypted vote payload is null. [contextIds: %s]", contextIds);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId,
+				verificationCardId);
+
 		// Verify signature.
+		final boolean isSignatureValid;
 		try {
-			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, votingServerEncryptedVotePayload,
-					ChannelSecurityContextData.votingServerVote(electionEventId, verificationCardSetId, verificationCardId),
-					votingServerEncryptedVotePayload.getSignature().signatureContents());
-			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(VotingServerEncryptedVotePayload.class, String.format("[contextIds: %s]", contextIds));
-			}
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, votingServerEncryptedVotePayload,
+					additionalContextData, signature.signatureContents());
+
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the voting server encrypted vote payload. [contextIds: %s]", contextIds));
+		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(VotingServerEncryptedVotePayload.class, String.format("[contextIds: %s]", contextIds));
 		}
 
 		// Verify consistency.
@@ -172,10 +183,13 @@ public class PartialDecryptProcessor {
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
 				new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC, votingServerEncryptedVotePayload.getRequestId());
 
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId,
+				verificationCardSetId, verificationCardId);
+
 		final byte[] signature;
 		try {
 			signature = signatureKeystoreService.generateSignature(controlComponentPartialDecryptPayload,
-					ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+					additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign control component public keys payload. [contextIds: %s]", contextIds));
 		}

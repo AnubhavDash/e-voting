@@ -14,8 +14,6 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Function;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -26,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 @SuppressWarnings("java:S115")
 public class ExtractVCCInput {
 	private static final int l_HB64 = 44;
-	private final ImmutableList<GqElement> longVoteCastReturnCodeShares;
+	private final List<GqElement> longVoteCastReturnCodeShares;
 	private final String verificationCardId;
 	private final TreeMap<String, String> returnCodesMappingTable;
 
@@ -50,7 +48,7 @@ public class ExtractVCCInput {
 		validateUUID(verificationCardId);
 		checkNotNull(returnCodesMappingTable);
 
-		final ImmutableList<GqElement> longVoteCastReturnCodeSharesCopy = ImmutableList.copyOf(longVoteCastReturnCodeShares);
+		final List<GqElement> longVoteCastReturnCodeSharesCopy = List.copyOf(longVoteCastReturnCodeShares);
 		final TreeMap<String, String> returnCodesMappingTableCopy = new TreeMap<>(returnCodesMappingTable);
 
 		checkArgument(longVoteCastReturnCodeSharesCopy.size() == NUMBER_OF_CONTROL_COMPONENTS,

@@ -66,6 +66,24 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
+	public ControlComponenthlVCCPayload(final GqGroup encryptionGroup, final int nodeId, final String hashLongVoteCastCodeShare,
+			final String requestId, final ConfirmationKey confirmationKey) {
+
+		this.encryptionGroup = checkNotNull(encryptionGroup);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		this.nodeId = nodeId;
+		this.hashLongVoteCastCodeShare = checkNotNull(hashLongVoteCastCodeShare);
+		this.requestId = checkNotNull(requestId);
+		this.confirmationKey = checkNotNull(confirmationKey);
+
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()),
+				"The confirmation key must be in the encryption group");
+		checkArgument(isStringBase64Encoded(hashLongVoteCastCodeShare),
+				String.format("The hashLongVoteCastCodeShare (%s) must be in format Base64 ", hashLongVoteCastCodeShare));
+
+	}
+
 	/**
 	 * Checks that a string value is in format Base64.
 	 * <p>
@@ -89,23 +107,6 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 		}
 	}
 
-	public ControlComponenthlVCCPayload(final GqGroup encryptionGroup, final int nodeId, final String hashLongVoteCastCodeShare,
-			final String requestId, final ConfirmationKey confirmationKey) {
-
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.nodeId = nodeId;
-		this.hashLongVoteCastCodeShare = checkNotNull(hashLongVoteCastCodeShare);
-		this.requestId = checkNotNull(requestId);
-		this.confirmationKey = checkNotNull(confirmationKey);
-
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
-		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()),
-				"The confirmation key must be in the encryption group");
-		checkArgument(isStringBase64Encoded(hashLongVoteCastCodeShare),
-				String.format("The hashLongVoteCastCodeShare (%s) must be in format Base64 ", hashLongVoteCastCodeShare));
-
-	}
-
 	public String getHashLongVoteCastCodeShare() {
 		return hashLongVoteCastCodeShare;
 	}
@@ -124,17 +125,17 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 
 	@Override
 	public CryptoPrimitivesSignature getSignature() {
-		return this.signature;
+		return signature;
 	}
 
 	@Override
-	public void setSignature(CryptoPrimitivesSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = checkNotNull(signature);
 
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(hashLongVoteCastCodeShare),
 				HashableString.from(requestId),
@@ -150,10 +151,12 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 			return false;
 		}
 		final ControlComponenthlVCCPayload that = (ControlComponenthlVCCPayload) o;
-		return nodeId == that.nodeId && encryptionGroup.equals(that.encryptionGroup) && hashLongVoteCastCodeShare.equals(
-				that.hashLongVoteCastCodeShare)
-				&& requestId.equals(that.requestId) && confirmationKey.equals(that.confirmationKey) && Objects.equals(signature,
-				that.signature);
+		return nodeId == that.nodeId &&
+				encryptionGroup.equals(that.encryptionGroup) &&
+				hashLongVoteCastCodeShare.equals(that.hashLongVoteCastCodeShare) &&
+				requestId.equals(that.requestId) &&
+				confirmationKey.equals(that.confirmationKey) &&
+				Objects.equals(signature, that.signature);
 	}
 
 	@Override

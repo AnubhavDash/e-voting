@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -60,9 +61,13 @@ public class ElectionEventService {
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 
-	public ElectionEventService(final ObjectMapper mapper, final PathResolver pathResolver,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient, final SetupKeyPairService setupKeyPairService,
-			final ElectionEventRepository electionEventRepository, final EncryptionParametersService encryptionParametersService,
+	public ElectionEventService(
+			final ObjectMapper mapper,
+			final PathResolver pathResolver,
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final SetupKeyPairService setupKeyPairService,
+			final ElectionEventRepository electionEventRepository,
+			final EncryptionParametersService encryptionParametersService,
 			final GenSetupEncryptionKeysService genSetupEncryptionKeysService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
@@ -140,12 +145,9 @@ public class ElectionEventService {
 			throw new UncheckedIOException("Failed to communicate with message broker orchestrator.", e);
 		}
 
-		if (!response.isSuccessful()) {
-			throw new IllegalStateException(String.format("Request failed. [electionEventId: %s]", electionEventId));
-		}
-		if (response.body() == null) {
-			throw new IllegalStateException(String.format("Response body is absent. [electionEventId: %s]", electionEventId));
-		}
+		checkState(response.isSuccessful(), "Request failed. [electionEventId: %s]", electionEventId);
+		checkState(response.body() != null, "Response body is absent. [electionEventId: %s]", electionEventId);
+
 		LOGGER.info("Successfully retrieved control component public keys payloads. [electionEventId: {}]", electionEventId);
 
 		response.body().forEach(controlComponentPublicKeysService::save);
