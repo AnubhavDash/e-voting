@@ -20,7 +20,15 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
 
 @Service
-public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGamal elGamal) {
+public final class ProcessPlaintextsAlgorithm {
+
+	private final FactorizeService factorizeService;
+	private final ElGamal elGamal;
+
+	public ProcessPlaintextsAlgorithm(final FactorizeService factorizeService, final ElGamal elGamal) {
+		this.factorizeService = factorizeService;
+		this.elGamal = elGamal;
+	}
 
 	/**
 	 * Factorizes each plaintext vote.
@@ -76,4 +84,5 @@ public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGa
 				.map(m_i -> factorizeService.factorize(m_i.get(0), p_tilde, psi))
 				.toList();
 	}
+
 }

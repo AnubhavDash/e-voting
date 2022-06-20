@@ -11,18 +11,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-public record ContextIds(String electionEventId,
-						 String verificationCardSetId,
-						 String verificationCardId) implements HashableList {
+public record ContextIds(String electionEventId, String verificationCardSetId, String verificationCardId) implements HashableList {
 
-	public ContextIds(
-			final String electionEventId,
-			final String verificationCardSetId,
-			final String verificationCardId) {
-
-		this.electionEventId = validateUUID(electionEventId);
-		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.verificationCardId = validateUUID(verificationCardId);
+	public ContextIds {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		validateUUID(verificationCardId);
 	}
 
 	@Override
