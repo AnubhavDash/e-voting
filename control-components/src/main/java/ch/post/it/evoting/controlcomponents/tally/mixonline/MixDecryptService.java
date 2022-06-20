@@ -45,7 +45,6 @@ import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 class MixDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptService.class);
-	private static final int GRACE_PERIOD = 3600;
 
 	private final BallotBoxService ballotBoxService;
 	private final ElectionContextService electionContextService;
@@ -190,15 +189,18 @@ class MixDecryptService {
 
 	@VisibleForTesting
 	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
-		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 
-		boolean afterGracePeriod = now.get().isAfter(electionContextEntity.getFinishTime().plusSeconds(GRACE_PERIOD));
+		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
+		final LocalDateTime currentTime = now.get();
+
+		boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 
 		// Test ballot boxes can be mixed and decrypted at any time. Real ballot boxes can be mixed and decrypted only after the election event period ended.
-		checkState(ballotBoxEntity.isTestBallotBox() || afterGracePeriod,
+		checkState(ballotBoxEntity.isTestBallotBox() || afterEndTime,
 				"The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
-				ballotBoxEntity.isTestBallotBox(), electionContextEntity.getFinishTime(), electionEventId, ballotBoxId);
+				ballotBoxEntity.isTestBallotBox(), electionEndTime, electionEventId, ballotBoxId);
 	}
 
 	record MixDecryptServiceOutput(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
