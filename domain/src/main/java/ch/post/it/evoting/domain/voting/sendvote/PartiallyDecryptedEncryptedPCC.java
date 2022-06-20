@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -11,10 +10,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ExponentiationProofGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -39,6 +36,8 @@ public record PartiallyDecryptedEncryptedPCC(ContextIds contextIds,
 		checkNotNull(contextIds);
 		checkNotNull(exponentiatedGammas);
 		checkNotNull(exponentiationProofs);
+		checkArgument(exponentiatedGammas.getGroup().hasSameOrderAs(exponentiationProofs.getGroup()),
+				"The groups of the exponentiation gammas and the exponentation proofs must be of same order.");
 	}
 
 	@Override

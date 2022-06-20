@@ -80,7 +80,7 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		final List<HashableString> hashableLongVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
 				.map(HashableString::from)
 				.toList();

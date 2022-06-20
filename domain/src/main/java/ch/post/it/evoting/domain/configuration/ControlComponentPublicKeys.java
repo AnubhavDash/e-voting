@@ -31,7 +31,11 @@ public record ControlComponentPublicKeys(int nodeId,
 		checkArgument(NODE_IDS.contains(nodeId), String.format("The node id must be part of the known node ids. [nodeId :%s]", nodeId));
 		checkNotNull(ccrChoiceReturnCodesEncryptionPublicKey);
 		checkNotNull(ccmElectionPublicKey);
+		checkArgument(ccrChoiceReturnCodesEncryptionPublicKey.getGroup().equals(ccmElectionPublicKey.getGroup()),
+				"The groups of the ccr choice return codes encryption public key and the ccm election public key must be equal.");
 		checkNotNull(schnorrProofs);
+		checkArgument(ccrChoiceReturnCodesEncryptionPublicKey.getGroup().hasSameOrderAs(schnorrProofs.getGroup()),
+				"The groups of the ccr choice codes encryption public key and the schnorr proofs must be of same order.");
 	}
 
 	@Override

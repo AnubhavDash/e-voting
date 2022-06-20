@@ -100,7 +100,7 @@ public class VotingServerConfirmPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(encryptionGroup, confirmationKey, HashableString.from(requestId));
 	}
 }

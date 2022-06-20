@@ -136,7 +136,9 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 
 	@Override
 	public List<Hashable> toHashableForm() {
-		return List.of(HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+		return List.of(
+				encryptionGroup,
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(hashLongVoteCastCodeShare),
 				HashableString.from(requestId),
 				confirmationKey);

@@ -103,7 +103,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 
 		if (!votes.isEmpty()) {
 			return List.of(

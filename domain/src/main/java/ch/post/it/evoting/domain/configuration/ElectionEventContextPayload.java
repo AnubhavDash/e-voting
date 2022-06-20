@@ -72,7 +72,7 @@ public class ElectionEventContextPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(encryptionGroup, electionEventContext);
 	}
 

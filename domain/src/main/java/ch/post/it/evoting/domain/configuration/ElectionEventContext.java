@@ -188,7 +188,7 @@ public class ElectionEventContext implements HashableList {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(HashableString.from(electionEventId),
 				HashableList.from(verificationCardSetContexts),
 				HashableList.from(combinedControlComponentPublicKeys),
