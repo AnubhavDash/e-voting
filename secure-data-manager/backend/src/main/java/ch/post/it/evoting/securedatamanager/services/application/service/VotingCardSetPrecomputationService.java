@@ -325,7 +325,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 								.map(GenVerDatOutput::getVerificationCardKeyPairs)
 								.flatMap(Collection::stream)
 								.map(ElGamalMultiRecipientKeyPair::getPublicKey)
-								.toList(),
+								.collect(GroupVector.toGroupVector()),
 						genVerDatOutputs.get(0).getPTable()
 				);
 

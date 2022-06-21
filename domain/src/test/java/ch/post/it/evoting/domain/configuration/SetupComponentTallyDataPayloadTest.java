@@ -23,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Primes;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -49,7 +50,7 @@ class SetupComponentTallyDataPayloadTest {
 				random.genRandomBase16String(32).toLowerCase(),
 				random.genRandomBase16String(32).toLowerCase(),
 				random.genRandomBase16String(32).toLowerCase());
-		final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = List.of(
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = GroupVector.of(
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());

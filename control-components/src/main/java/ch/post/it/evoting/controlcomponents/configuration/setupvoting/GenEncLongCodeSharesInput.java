@@ -30,19 +30,19 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
  */
 public class GenEncLongCodeSharesInput {
 	private final ZqElement returnCodesGenerationSecretKey;
-	private final List<String> verificationCardIDs;
-	private final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
+	private final List<String> verificationCardIds;
+	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
 
 	private GenEncLongCodeSharesInput(
 			final ZqElement returnCodesGenerationSecretKey,
-			final List<String> verificationCardIDs,
-			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys,
+			final List<String> verificationCardIds,
+			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys) {
 		this.returnCodesGenerationSecretKey = returnCodesGenerationSecretKey;
-		this.verificationCardIDs = verificationCardIDs;
+		this.verificationCardIds = verificationCardIds;
 		this.verificationCardPublicKeys = verificationCardPublicKeys;
 		this.encryptedHashedPartialChoiceReturnCodes = encryptedHashedPartialChoiceReturnCodes;
 		this.encryptedHashedConfirmationKeys = encryptedHashedConfirmationKeys;
@@ -52,11 +52,11 @@ public class GenEncLongCodeSharesInput {
 		return returnCodesGenerationSecretKey;
 	}
 
-	public List<String> getVerificationCardIDs() {
-		return verificationCardIDs;
+	List<String> getVerificationCardIds() {
+		return List.copyOf(verificationCardIds);
 	}
 
-	List<ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys() {
+	GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys() {
 		return verificationCardPublicKeys;
 	}
 
@@ -74,35 +74,39 @@ public class GenEncLongCodeSharesInput {
 	public static class Builder {
 
 		private ZqElement returnCodesGenerationSecretKey;
-		private List<String> verificationCardIDs;
-		private List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
+		private List<String> verificationCardIds;
+		private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
 
 		public Builder returnCodesGenerationSecretKey(final ZqElement returnCodesGenerationSecretKey) {
-			this.returnCodesGenerationSecretKey = returnCodesGenerationSecretKey;
+			this.returnCodesGenerationSecretKey = checkNotNull(returnCodesGenerationSecretKey);
 			return this;
 		}
 
-		public Builder verificationCardIDs(final List<String> verificationCardIDs) {
-			this.verificationCardIDs = verificationCardIDs;
+		public Builder verificationCardIds(final List<String> verificationCardIds) {
+			this.verificationCardIds = List.copyOf(checkNotNull(verificationCardIds));
+			checkArgument(new HashSet<>(this.verificationCardIds).size() == this.verificationCardIds.size(),
+					"The list of verification card ids contains duplicated values.");
+			this.verificationCardIds.forEach(UUIDValidations::validateUUID);
+
 			return this;
 		}
 
-		public Builder verificationCardPublicKeys(final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys) {
-			this.verificationCardPublicKeys = verificationCardPublicKeys;
+		public Builder verificationCardPublicKeys(final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys) {
+			this.verificationCardPublicKeys = checkNotNull(verificationCardPublicKeys);
 			return this;
 		}
 
 		public Builder encryptedHashedPartialChoiceReturnCodes(
 				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes) {
-			this.encryptedHashedPartialChoiceReturnCodes = encryptedHashedPartialChoiceReturnCodes;
+			this.encryptedHashedPartialChoiceReturnCodes = checkNotNull(encryptedHashedPartialChoiceReturnCodes);
 			return this;
 		}
 
 		public Builder encryptedHashedConfirmationKeys(
 				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys) {
-			this.encryptedHashedConfirmationKeys = encryptedHashedConfirmationKeys;
+			this.encryptedHashedConfirmationKeys = checkNotNull(encryptedHashedConfirmationKeys);
 			return this;
 		}
 
@@ -111,7 +115,7 @@ public class GenEncLongCodeSharesInput {
 		 *
 		 * @return a new GenEncLongCodeSharesInput.
 		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws FailedValidationException if any of the verification card IDs do not comply with the required UUID format
+		 * @throws FailedValidationException if any of the verification card ids do not comply with the required UUID format
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
 		 *                                       <li>All list/vectors do not have the exactly same size.</li>
@@ -121,16 +125,8 @@ public class GenEncLongCodeSharesInput {
 		 */
 		public GenEncLongCodeSharesInput build() {
 
-			checkNotNull(returnCodesGenerationSecretKey, "The CCRj Return Codes Generation Secret Key is null.");
-			checkNotNull(verificationCardIDs, "The vector verification Card IDs is null.");
-			checkNotNull(verificationCardPublicKeys, "The vector verification Card Public Keys is null.");
-			checkNotNull(encryptedHashedPartialChoiceReturnCodes, "The vector encrypted, hashed partial Choice Return Codes is null.");
-			checkNotNull(encryptedHashedConfirmationKeys, "The vector encrypted, hashed Confirmation Keys is null.");
-
-			verificationCardIDs.forEach(UUIDValidations::validateUUID);
-
 			// Size checks.
-			final int N_E = verificationCardIDs.size();
+			final int N_E = verificationCardIds.size();
 			checkArgument(verificationCardPublicKeys.size() == N_E,
 					"The vector verification Card Public Keys is of incorrect size [size: expected: %s, actual: %s]",
 					N_E, verificationCardPublicKeys.size());
@@ -143,14 +139,11 @@ public class GenEncLongCodeSharesInput {
 
 			// Cross group checks.
 			checkArgument(encryptedHashedPartialChoiceReturnCodes.getGroup().hasSameOrderAs(encryptedHashedConfirmationKeys.getGroup()),
-					"The Vector of exponentiated, encrypted, hashed partial Choice Return Codes and the Vector of "
-							+ "exponentiated, encrypted, hashed Confirmation Keys do not have the same group order.");
+					"The Vector of exponentiated, encrypted, hashed partial Choice Return Codes and the Vector of exponentiated, encrypted, hashed Confirmation Keys do not have the same group order.");
+			checkArgument(verificationCardPublicKeys.getGroup().equals(encryptedHashedPartialChoiceReturnCodes.getGroup()),
+					"The exponentiated, encrypted, hashed partial Choice Return Codes and the verification card public keys must have the same group.");
 
-			// The verificationCardIds must be unique
-			checkArgument(new HashSet<>(verificationCardIDs).size() == verificationCardIDs.size(),
-					"The Vector of verification card IDs contains duplicated values.");
-
-			return new GenEncLongCodeSharesInput(returnCodesGenerationSecretKey, verificationCardIDs, verificationCardPublicKeys,
+			return new GenEncLongCodeSharesInput(returnCodesGenerationSecretKey, verificationCardIds, verificationCardPublicKeys,
 					encryptedHashedPartialChoiceReturnCodes, encryptedHashedConfirmationKeys);
 		}
 	}

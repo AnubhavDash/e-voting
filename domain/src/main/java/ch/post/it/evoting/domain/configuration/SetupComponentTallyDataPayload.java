@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.utils.Validations;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 @JsonDeserialize(using = SetupComponentTallyDataPayloadDeserializer.class)
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "encryptionGroup", "verificationCardIds", "verificationCardPublicKeys",
@@ -45,7 +45,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 	private final List<String> verificationCardIds;
 
 	@JsonProperty
-	private final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
+	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys;
 
 	@JsonProperty
 	private final PrimesMappingTable primesMappingTable;
@@ -68,7 +68,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			final List<String> verificationCardIds,
 
 			@JsonProperty("verificationCardPublicKeys")
-			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys,
+			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys,
 
 			@JsonProperty("primesMappingTable")
 			final PrimesMappingTable primesMappingTable,
@@ -85,7 +85,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			final String verificationCardSetId,
 			final GqGroup encryptionGroup,
 			final List<String> verificationCardIds,
-			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys,
+			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys,
 			final PrimesMappingTable primesMappingTable) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
@@ -97,10 +97,9 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		checkArgument(new HashSet<>(this.verificationCardIds).size() == verificationCardIds.size(),
 				"The verification card ids list must not contain any duplicated id.");
 
-		this.verificationCardPublicKeys = List.copyOf(checkNotNull(verificationCardPublicKeys));
+		this.verificationCardPublicKeys = checkNotNull(verificationCardPublicKeys);
 		checkArgument(!this.verificationCardPublicKeys.isEmpty(), "The verification card public keys list must be non-empty.");
-		checkArgument(this.verificationCardPublicKeys.get(0).getGroup().equals(encryptionGroup));
-		checkArgument(Validations.allEqual(this.verificationCardPublicKeys.stream(), ElGamalMultiRecipientPublicKey::getGroup));
+		checkArgument(this.verificationCardPublicKeys.get(0).getGroup().equals(this.encryptionGroup));
 
 		checkArgument(this.verificationCardIds.size() == this.verificationCardPublicKeys.size(),
 				"The verification card ids list size must be equal to the verification card public keys list size.");
@@ -126,8 +125,8 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		return List.copyOf(verificationCardIds);
 	}
 
-	public List<ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys() {
-		return List.copyOf(verificationCardPublicKeys);
+	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys() {
+		return verificationCardPublicKeys;
 	}
 
 	public PrimesMappingTable getPrimesMappingTable() {
@@ -151,7 +150,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 				HashableString.from(verificationCardSetId),
 				encryptionGroup,
 				HashableList.from(verificationCardIds.stream().map(HashableString::from).toList()),
-				HashableList.from(verificationCardPublicKeys),
+				verificationCardPublicKeys,
 				primesMappingTable);
 	}
 

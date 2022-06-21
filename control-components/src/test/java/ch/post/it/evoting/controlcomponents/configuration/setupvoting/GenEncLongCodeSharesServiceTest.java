@@ -14,7 +14,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -50,31 +49,32 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @DisplayName("A GenEncLongCodeSharesService")
 class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
+	private static final Random random = RandomFactory.createRandom();
 	private static final int NUM_KEY_ELEMENTS = 5;
 
-	private static final String ELECTION_EVENT_ID = "0b88257ec32142bb8ee0ed1bb70f362e";
-	private static final String VERIFICATION_CARD_SET_ID = "f0dd956605bb47d589f1bd7b195d6f38";
-	private static final List<String> VERIFICATION_CARD_IDS = Arrays.asList("e3318008e47d439a92577fcb2c738192", "4f51188102c2421385d250bf48b8b8dd",
-			"9b5be5f5068a499d9998d48cb394aee1");
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final List<String> VERIFICATION_CARD_IDS = List.of(
+			random.genRandomBase16String(32).toLowerCase(),
+			random.genRandomBase16String(32).toLowerCase(),
+			random.genRandomBase16String(32).toLowerCase());
 
-	private static final GqGroup GQ_GROUP = gqGroup;
 	private static final int NODE_ID = 1;
 
-	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
-	private static final ElGamalGenerator elGamalGenerator2 = new ElGamalGenerator(GroupTestData.getDifferentGqGroup(GQ_GROUP));
+	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+	private static final ElGamalGenerator elGamalGeneratorOther = new ElGamalGenerator(GroupTestData.getDifferentGqGroup(gqGroup));
 
 	private static int ciphertextSize;
 	private static ZqElement returnCodesGenerationSecretKey;
 	private static List<String> verificationCardIDs;
-	private static List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
+	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 	private final KeyDerivation keyDerivation = mock(KeyDerivation.class);
 	private final VerificationCardService verificationCardService = mock(VerificationCardService.class);
-	private final Random random = RandomFactory.createRandom();
-	private final ElGamalMultiRecipientKeyPair ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(GQ_GROUP, NUM_KEY_ELEMENTS, random);
+	private final ElGamalMultiRecipientKeyPair ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, NUM_KEY_ELEMENTS, random);
 
 	private GenEncLongCodeSharesService genEncLongCodeSharesService;
 	private GenEncLongCodeSharesContext context;
@@ -91,20 +91,20 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 		returnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 		verificationCardIDs = VERIFICATION_CARD_IDS;
-		verificationCardPublicKeys = Arrays.asList(ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey());
+		verificationCardPublicKeys = GroupVector.of(ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey());
 		encryptedHashedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(3, ciphertextSize);
 		encryptedHashedConfirmationKeys = elGamalGenerator.genRandomCiphertextVector(3, ciphertextSize);
 
 		context = new GenEncLongCodeSharesContext.Builder()
 				.electionEventId(ELECTION_EVENT_ID)
 				.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-				.gqGroup(GQ_GROUP)
+				.gqGroup(gqGroup)
 				.nodeID(NODE_ID)
 				.build();
 
 		input = new GenEncLongCodeSharesInput.Builder()
 				.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
-				.verificationCardIDs(verificationCardIDs)
+				.verificationCardIds(verificationCardIDs)
 				.verificationCardPublicKeys(verificationCardPublicKeys)
 				.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 				.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys)
@@ -137,7 +137,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	@DisplayName("parameters already been generated voting cards IllegalArgumentException")
 	void alreadyGeneratedVotingCardThrow() {
 		when(verificationCardService.exist(any())).thenReturn(true);
-		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genEncLongCodeSharesService.genEncLongCodeShares(context, input));
 		assertEquals("Voting cards have already been generated.", Throwables.getRootCause(exception).getMessage());
 
@@ -154,7 +154,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 					.electionEventId(null)
 					.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-					.gqGroup(GQ_GROUP)
+					.gqGroup(gqGroup)
 					.nodeID(NODE_ID);
 
 			assertThrows(NullPointerException.class, builder::build);
@@ -166,7 +166,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 			GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 					.electionEventId("")
 					.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-					.gqGroup(GQ_GROUP)
+					.gqGroup(gqGroup)
 					.nodeID(NODE_ID);
 
 			assertThrows(FailedValidationException.class, builder::build);
@@ -181,7 +181,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 					.electionEventId(ELECTION_EVENT_ID)
 					.verificationCardSetId(null)
-					.gqGroup(GQ_GROUP)
+					.gqGroup(gqGroup)
 					.nodeID(NODE_ID);
 
 			assertThrows(NullPointerException.class, builder::build);
@@ -193,7 +193,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 			GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 					.electionEventId(ELECTION_EVENT_ID)
 					.verificationCardSetId("")
-					.gqGroup(GQ_GROUP)
+					.gqGroup(gqGroup)
 					.nodeID(NODE_ID);
 
 			assertThrows(FailedValidationException.class, builder::build);
@@ -218,10 +218,10 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid param gives expected context")
 		void expectInput() {
-			GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
+			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 					.electionEventId(ELECTION_EVENT_ID)
 					.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-					.gqGroup(GQ_GROUP)
+					.gqGroup(gqGroup)
 					.nodeID(NODE_ID);
 
 			assertDoesNotThrow(builder::build);
@@ -236,59 +236,26 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("null input parameter throws NullPointerException")
 		void nullInputParams_Throws() {
-			GenEncLongCodeSharesInput.Builder builder =
-					new GenEncLongCodeSharesInput.Builder()
-							.returnCodesGenerationSecretKey(null)
-							.verificationCardIDs(null)
-							.verificationCardPublicKeys(null)
-							.encryptedHashedPartialChoiceReturnCodes(null)
-							.encryptedHashedConfirmationKeys(null);
+			final GenEncLongCodeSharesInput.Builder builder = new GenEncLongCodeSharesInput.Builder();
 
-			NullPointerException exception = assertThrows(NullPointerException.class, builder::build);
-
-			assertEquals("The CCRj Return Codes Generation Secret Key is null.",
-					Throwables.getRootCause(exception).getMessage());
-
-			builder = builder.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey);
-
-			exception = assertThrows(NullPointerException.class, builder::build);
-
-			assertEquals("The vector verification Card IDs is null.",
-					Throwables.getRootCause(exception).getMessage());
-
-			builder = builder.verificationCardIDs(verificationCardIDs);
-
-			exception = assertThrows(NullPointerException.class, builder::build);
-
-			assertEquals("The vector verification Card Public Keys is null.",
-					Throwables.getRootCause(exception).getMessage());
-
-			builder = builder.verificationCardPublicKeys(verificationCardPublicKeys);
-
-			exception = assertThrows(NullPointerException.class, builder::build);
-
-			assertEquals("The vector encrypted, hashed partial Choice Return Codes is null.",
-					Throwables.getRootCause(exception).getMessage());
-
-			builder = builder.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes);
-
-			exception = assertThrows(NullPointerException.class, builder::build);
-
-			assertEquals("The vector encrypted, hashed Confirmation Keys is null.",
-					Throwables.getRootCause(exception).getMessage());
+			assertThrows(NullPointerException.class, () -> builder.returnCodesGenerationSecretKey(null));
+			assertThrows(NullPointerException.class, () -> builder.verificationCardIds(null));
+			assertThrows(NullPointerException.class, () -> builder.verificationCardPublicKeys(null));
+			assertThrows(NullPointerException.class, () -> builder.encryptedHashedPartialChoiceReturnCodes(null));
+			assertThrows(NullPointerException.class, () -> builder.encryptedHashedConfirmationKeys(null));
 		}
 
 		@Test
 		@DisplayName("check sizes throws IllegalArgumentException")
 		void checkSizes_Throws() {
 			final int N_E = verificationCardIDs.size();
-			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys_plus1 =
-					Arrays.asList(ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey());
+			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys_plus1 =
+					GroupVector.of(ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey());
 
 			GenEncLongCodeSharesInput.Builder builder =
 					new GenEncLongCodeSharesInput.Builder()
 							.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
-							.verificationCardIDs(verificationCardIDs)
+							.verificationCardIds(verificationCardIDs)
 							.verificationCardPublicKeys(verificationCardPublicKeys_plus1)
 							.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 							.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
@@ -325,16 +292,16 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("cross group checks throws IllegalArgumentException")
-		void crossGroupChecks_Throws() {
+		@DisplayName("cross group checks fails with different group order throws IllegalArgumentException")
+		void crossGroupChecksOrder_Throws() {
 
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys_grp2 =
-					elGamalGenerator2.genRandomCiphertextVector(3, 1);
+					elGamalGeneratorOther.genRandomCiphertextVector(3, 1);
 
 			final GenEncLongCodeSharesInput.Builder builder =
 					new GenEncLongCodeSharesInput.Builder()
 							.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
-							.verificationCardIDs(verificationCardIDs)
+							.verificationCardIds(verificationCardIDs)
 							.verificationCardPublicKeys(verificationCardPublicKeys)
 							.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 							.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys_grp2);
@@ -347,22 +314,41 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("verificationCardIds must be unique throws IllegalArgumentException")
-		void verificationCardIdsUnique_Throws() {
-			final List<String> verificationCardIDsWithDouble = Arrays.asList(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
-					VERIFICATION_CARD_IDS.get(0));
+		@DisplayName("cross group checks with different group throws IllegalArgumentException")
+		void crossGroupChecksEqual_Throws() {
+
+			final ElGamalMultiRecipientKeyPair ccmKeyPairOther = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, NUM_KEY_ELEMENTS, random);
+
+			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeysOther = GroupVector.of(
+					ccmKeyPairOther.getPublicKey(),
+					ccmKeyPairOther.getPublicKey(), ccmKeyPairOther.getPublicKey());
 
 			final GenEncLongCodeSharesInput.Builder builder =
 					new GenEncLongCodeSharesInput.Builder()
 							.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
-							.verificationCardIDs(verificationCardIDsWithDouble)
-							.verificationCardPublicKeys(verificationCardPublicKeys)
+							.verificationCardIds(verificationCardIDs)
+							.verificationCardPublicKeys(verificationCardPublicKeysOther)
 							.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 							.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String message = "The Vector of verification card IDs contains duplicated values.";
+			final String message = "The exponentiated, encrypted, hashed partial Choice Return Codes and the verification card public keys must have the same group.";
+			assertEquals(message, Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("verificationCardIds must be unique throws IllegalArgumentException")
+		void verificationCardIdsUnique_Throws() {
+			final List<String> verificationCardIdsWithDuplicates = List.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(1),
+					VERIFICATION_CARD_IDS.get(0));
+
+			final GenEncLongCodeSharesInput.Builder builder = new GenEncLongCodeSharesInput.Builder();
+
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> builder.verificationCardIds(verificationCardIdsWithDuplicates));
+
+			final String message = "The list of verification card ids contains duplicated values.";
 			assertEquals(message, Throwables.getRootCause(exception).getMessage());
 		}
 
@@ -372,7 +358,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 			final GenEncLongCodeSharesInput.Builder builder =
 					new GenEncLongCodeSharesInput.Builder()
 							.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
-							.verificationCardIDs(verificationCardIDs)
+							.verificationCardIds(verificationCardIDs)
 							.verificationCardPublicKeys(verificationCardPublicKeys)
 							.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 							.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
@@ -388,8 +374,8 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 		private final int SIZE_10 = 10;
 
-		private final GqGroup generator = GroupTestData.getDifferentGqGroup(GQ_GROUP);
-		private final GqGroup generator2 = GroupTestData.getDifferentGqGroup(GQ_GROUP);
+		private final GqGroup generator = GroupTestData.getDifferentGqGroup(gqGroup);
+		private final GqGroup generator2 = GroupTestData.getDifferentGqGroup(gqGroup);
 
 		private final List<GqElement> K_j_id = Stream.generate(generator::getGenerator).limit(SIZE_10).toList();
 		private final List<GqElement> Kc_j_id = Stream.generate(generator2::getGenerator).limit(SIZE_10).toList();
@@ -611,9 +597,9 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid param gives expected output")
 		void crossGroupChecksThrows() {
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id_q1 = elGamalGenerator2.genRandomCiphertextVector(SIZE_10,
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id_q1 = elGamalGeneratorOther.genRandomCiphertextVector(SIZE_10,
 					ciphertextSize);
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_j_id_q1 = elGamalGenerator2.genRandomCiphertextVector(SIZE_10,
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_j_id_q1 = elGamalGeneratorOther.genRandomCiphertextVector(SIZE_10,
 					ciphertextSize);
 
 			GenEncLongCodeSharesOutput.Builder builder = new GenEncLongCodeSharesOutput.Builder()

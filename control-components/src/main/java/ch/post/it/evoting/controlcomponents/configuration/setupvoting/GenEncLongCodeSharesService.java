@@ -72,7 +72,7 @@ public class GenEncLongCodeSharesService {
 
 		// Input
 		final ZqElement k_prime_j = input.getReturnCodesGenerationSecretKey();
-		final List<String> vc = input.getVerificationCardIDs();
+		final List<String> vc = input.getVerificationCardIds();
 		final List<ElGamalMultiRecipientCiphertext> c_pCC = input.getEncryptedHashedPartialChoiceReturnCodes();
 		final List<ElGamalMultiRecipientCiphertext> c_ck = input.getEncryptedHashedConfirmationKeys();
 

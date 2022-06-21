@@ -125,7 +125,7 @@ public class ReturnCodesGenerationConsumer {
 
 			final GenEncLongCodeSharesInput input = new GenEncLongCodeSharesInput.Builder()
 					.returnCodesGenerationSecretKey(ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey())
-					.verificationCardIDs(getVerificationCardIDs(payload))
+					.verificationCardIds(getVerificationCardIDs(payload))
 					.verificationCardPublicKeys(getVerificationCardPublicKeys(payload))
 					.encryptedHashedPartialChoiceReturnCodes(getEncryptedHashedPartialChoiceReturnCodes(payload))
 					.encryptedHashedConfirmationKeys(getEncryptedHashedConfirmationKeys(payload))
@@ -191,10 +191,10 @@ public class ReturnCodesGenerationConsumer {
 		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardId).toList();
 	}
 
-	private List<ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
+	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardPublicKey).toList();
+		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardPublicKey).collect(GroupVector.toGroupVector());
 	}
 
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedHashedPartialChoiceReturnCodes(
