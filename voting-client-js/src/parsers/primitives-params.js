@@ -38,10 +38,11 @@ module.exports = (function () {
 		);
 
 		// Encoded voting options
-		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions.map(encodedVotingOptionString => {
-			const encodedVotingOption = ImmutableBigInteger.fromNumber(parseInt(encodedVotingOptionString, 10));
-			return GqElement.fromValue(encodedVotingOption, encryptionParameters);
-		});
+		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions
+			.map(encodedVotingOptionString => {
+				const encodedVotingOption = ImmutableBigInteger.fromNumber(parseInt(encodedVotingOptionString, 10));
+				return GqElement.fromValue(encodedVotingOption, encryptionParameters);
+			});
 		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
 
 

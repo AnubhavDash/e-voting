@@ -63,9 +63,9 @@ module.exports = (function () {
 		const gqGroup = EL_pk.group;
 		const p = gqGroup.p;
 		const q = gqGroup.q;
-		const g = gqGroup.generator;
+		const g = gqGroup.generator.value;
 
-		const h_aux = ImmutableArray.of("Context", p, q, g.value, ee, vcs, "ELpk", ...EL_pk.stream().map(e => e.value),
+		const h_aux = ImmutableArray.of("Context", p, q, g, ee, vcs, "ELpk", ...EL_pk.stream().map(e => e.value),
 			"pkCCR", ...pk_CCR.stream().map(e => e.value), "EncodedVotingOptions", ...p_tilde.elements.map(e => e.value),
 			"VotingOptions", ...v_tilde);
 		const i_aux = Buffer.from(hashService.recursiveHash(h_aux).value()).toString('base64');
