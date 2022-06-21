@@ -52,7 +52,7 @@ public class GenCredDatAlgorithm {
 	 * @param context the context data.
 	 * @param input   the input data.
 	 * @return the generated verification card key stores data as a {@link GenVerDatOutput}.
-	 * @throws NullPointerException if {@code GenCredDatContext} of {@code GenCredDatInput} is null.
+	 * @throws NullPointerException if {@code GenCredDatContext} or {@code GenCredDatInput} is null.
 	 */
 	@SuppressWarnings("java:S117")
 	public GenCredDatOutput genCredDat(final GenCredDatContext context, final GenCredDatInput input) {
