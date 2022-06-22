@@ -51,9 +51,8 @@ import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayloa
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationRepository;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCContext;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCInput;
@@ -69,34 +68,34 @@ public class ChoiceReturnCodesService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesService.class);
 	private static final String GROUP_ATTRIBUTE = "group";
 
+	private final Random random;
 	private final ObjectMapper objectMapper;
 	private final ExtractCRCService extractCRCService;
-	private final VerificationRepository verificationRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final ElectionEventService electionEventEncryptionParametersService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-	private final Random random;
+	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
 	@Inject
 	ChoiceReturnCodesService(
+			final Random random,
 			final ObjectMapper objectMapper,
 			final ExtractCRCService extractCRCService,
-			final VerificationRepository verificationRepository,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventService electionEventEncryptionParametersService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final Random random) {
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 
 		this.objectMapper = objectMapper;
 		this.extractCRCService = extractCRCService;
-		this.verificationRepository = verificationRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventEncryptionParametersService = electionEventEncryptionParametersService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.random = random;
+		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
 	/**
@@ -116,9 +115,9 @@ public class ChoiceReturnCodesService {
 			final String verificationCardId, final VoteAndComputeResults voteAndComputeResults) throws IOException, ResourceNotFoundException {
 
 		final Vote vote = voteAndComputeResults.getVote();
-		final Verification verification = verificationRepository.findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId,
-				verificationCardId);
-		final String verificationCardSetId = verification.getVerificationCardSetId();
+		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = setupComponentVerificationCardKeystoreService.load(
+				electionEventId, verificationCardId);
+		final String verificationCardSetId = setupComponentVerificationCardKeystoreEntity.getVerificationCardSetId();
 
 		checkArgument(vote.getElectionEventId().equals(electionEventId));
 		checkArgument(vote.getVerificationCardSetId().equals(verificationCardSetId));

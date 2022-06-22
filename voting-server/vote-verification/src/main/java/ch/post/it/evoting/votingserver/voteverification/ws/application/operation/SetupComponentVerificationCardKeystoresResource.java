@@ -38,7 +38,7 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExcep
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
-import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoresService;
+import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoreService;
 
 /**
  * Web service for saving setup component verification card keystores.
@@ -56,14 +56,14 @@ public class SetupComponentVerificationCardKeystoresResource {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresResource.class);
 	private static final String RESOURCE_NAME = "setupcomponentverificationcardkeystores";
 
-	private final SetupComponentVerificationCardKeystoresService setupComponentVerificationCardKeystoresService;
+	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Inject
 	public SetupComponentVerificationCardKeystoresResource(
-			final SetupComponentVerificationCardKeystoresService setupComponentVerificationCardKeystoresService,
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
-		this.setupComponentVerificationCardKeystoresService = setupComponentVerificationCardKeystoresService;
+		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
@@ -92,7 +92,7 @@ public class SetupComponentVerificationCardKeystoresResource {
 		verifySignature(setupComponentVerificationCardKeystoresPayload);
 
 		try {
-			setupComponentVerificationCardKeystoresService.save(setupComponentVerificationCardKeystoresPayload);
+			setupComponentVerificationCardKeystoreService.save(setupComponentVerificationCardKeystoresPayload);
 		} catch (final DuplicateEntryException e) {
 			LOGGER.warn(
 					"Duplicate entry tried to be inserted for setup component verification card keystores table. [electionEventId: {}, verificationCardSetId: {}]",

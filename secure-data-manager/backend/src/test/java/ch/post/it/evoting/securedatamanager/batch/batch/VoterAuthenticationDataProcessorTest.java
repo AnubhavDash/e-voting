@@ -43,16 +43,11 @@ import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -61,7 +56,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
@@ -71,18 +65,16 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.model.authenti
 import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCredentialDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialInputDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VotingCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class)
-class VotingCardGeneratorTest {
+class VoterAuthenticationDataProcessorTest {
 
-	private static final String RESOURCES_FOLDER_NAME = "VotingCardGeneratorTest";
+	private static final String RESOURCES_FOLDER_NAME = "VoterAuthenticationDataProcessorTest";
 	private static final String BALLOT_JSON = "ballot.json";
 	private static final String P = "25515082852221325227734875679796454760326467690112538918409444238866830264288928368643860210692030230970372642053699673880830938513755311613746769767735066124931265104230246714327140720231537205767076779634365989939295710998787785801877310580401262530818848712843191597770750843711630250668056368624192328749556025449493888902777252341817892959006585132698115406972938429732386814317498812002229915393331703423250137659204137625584559844531972832055617091033311878843608854983169553055109029654797488332746885443611918764277292979134833642098989040604523427961162591459163821790507259475762650859921432844527734894939";
 	private static final String Q = "12757541426110662613867437839898227380163233845056269459204722119433415132144464184321930105346015115485186321026849836940415469256877655806873384883867533062465632552115123357163570360115768602883538389817182994969647855499393892900938655290200631265409424356421595798885375421855815125334028184312096164374778012724746944451388626170908946479503292566349057703486469214866193407158749406001114957696665851711625068829602068812792279922265986416027808545516655939421804427491584776527554514827398744166373442721805959382138646489567416821049494520302261713980581295729581910895253629737881325429960716422263867447469";
@@ -91,18 +83,13 @@ class VotingCardGeneratorTest {
 	private static final String ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
 	private static final String VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 	private static final String VERIFICATION_CARD_ID = "verificationCardId";
-
+	private static Path tempDir;
 	@Autowired
-	private VotingCardGenerator votingCardGenerator;
-
+	private VoterAuthenticationDataProcessor voterAuthenticationDataProcessor;
 	@Autowired
 	private ElGamalGenerator elGamalGenerator;
-
 	@Autowired
 	private Random random;
-
-	private static Path tempDir;
-
 	@Autowired
 	private ElGamal elGamal;
 
@@ -132,7 +119,7 @@ class VotingCardGeneratorTest {
 
 		when(verificationCardIdValuesMock.getVerificationCardId()).thenReturn(VERIFICATION_CARD_ID);
 
-		final GeneratedVotingCardOutput output = votingCardGenerator.process(verificationCardIdValuesMock);
+		final GeneratedVotingCardOutput output = voterAuthenticationDataProcessor.process(verificationCardIdValuesMock);
 
 		assertNotNull(output);
 		assertNotNull(output.getBallotBoxId());
@@ -152,20 +139,21 @@ class VotingCardGeneratorTest {
 	@Test
 	void retrieveBallotCastingKeyTest() throws URISyntaxException {
 
-		final Path basePath = Paths.get(VotingCardGeneratorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME).toURI())
+		final Path basePath = Paths.get(VoterAuthenticationDataProcessorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME).toURI())
 				.resolve("electionEventId");
 
 		assertAll(() -> assertEquals("ballotCastingKey1",
-						VotingCardGenerator.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId1", basePath)),
+						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId1", basePath)),
 				() -> assertEquals("ballotCastingKey2",
-						VotingCardGenerator.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId2", basePath)),
+						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId2", basePath)),
 				() -> assertEquals("ballotCastingKey3",
-						VotingCardGenerator.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId3", basePath)));
+						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId3", basePath)));
 	}
 
 	private static Ballot getBallotFromResources() throws IOException {
 		return new ObjectMapper().readValue(
-				VotingCardGeneratorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME + File.separator + BALLOT_JSON), Ballot.class);
+				VoterAuthenticationDataProcessorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME + File.separator + BALLOT_JSON),
+				Ballot.class);
 	}
 
 	@Configuration
@@ -187,7 +175,8 @@ class VotingCardGeneratorTest {
 			when(votersParametersHolderMock.getBallot()).thenReturn(getBallotFromResources());
 			when(votersParametersHolderMock.getEncryptionParameters()).thenReturn(encryptionParameters);
 			when(votersParametersHolderMock.getAbsoluteBasePath())
-					.thenReturn(Paths.get(VotingCardGeneratorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME).toURI()).resolve("1"));
+					.thenReturn(Paths.get(VoterAuthenticationDataProcessorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME).toURI())
+							.resolve("1"));
 			when(votersParametersHolderMock.getCreateVotingCardSetCertificateProperties())
 					.thenReturn(mock(CreateVotingCardSetCertificatePropertiesContainer.class));
 
@@ -213,25 +202,6 @@ class VotingCardGeneratorTest {
 					.thenReturn(mock(VotingCardCredentialDataPack.class));
 
 			return votingCardCredentialDataPackGeneratorMock;
-		}
-
-		@Bean("verificationCardCredentialDataPackGeneratorWithJobScope")
-		VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGenerator() throws GeneralCryptoLibException {
-
-			final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorMock =
-					mock(VerificationCardCredentialDataPackGenerator.class);
-
-			final GqGroup gqGroup = new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G));
-			final ElGamalMultiRecipientPrivateKey cryptoPrimitivesPrivateKey = elGamalGenerator().genRandomPrivateKey(1);
-			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.from(cryptoPrimitivesPrivateKey, gqGroup.getGenerator());
-			final ElGamalPublicKey publicKey = CryptoAdapters.convert(keyPair.getPublicKey());
-			final ElGamalPrivateKey privateKey = CryptoAdapters.convert(keyPair.getPrivateKey(), gqGroup);
-			final ElGamalKeyPair elGamalKeyPair = new ElGamalKeyPair(privateKey, publicKey);
-			final VerificationCardCredentialDataPack verificationCardCredentialDataPack = mock(VerificationCardCredentialDataPack.class);
-
-			when(verificationCardCredentialDataPack.getVerificationCardKeyPair()).thenReturn(elGamalKeyPair);
-
-			return verificationCardCredentialDataPackGeneratorMock;
 		}
 
 		@Bean
@@ -295,26 +265,24 @@ class VotingCardGeneratorTest {
 		}
 
 		@Bean
-		VotingCardGenerator votingCardGenerator(
+		VoterAuthenticationDataProcessor voterAuthenticationDataProcessor(
 				final ExtendedAuthenticationService extendedAuthenticationService,
 				final StartVotingKeyService startVotingKeyService,
 				final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator,
-				@Qualifier("verificationCardCredentialDataPackGeneratorWithJobScope")
-				final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope,
 				final PrimitivesServiceAPI primitivesService,
 				@Qualifier("executionObjectContext")
 				final JobExecutionObjectContext objectContext,
 				final JobExecution jobExecution,
 				final Random random) {
-			return new VotingCardGenerator(extendedAuthenticationService, startVotingKeyService, votingCardCredentialDataPackGenerator,
-					verificationCardCredentialDataPackGeneratorWithJobScope, primitivesService, objectContext, jobExecution, random);
+			return new VoterAuthenticationDataProcessor(extendedAuthenticationService, startVotingKeyService, votingCardCredentialDataPackGenerator,
+					primitivesService, objectContext, jobExecution, random);
 		}
 
 		@Bean
 		PathResolver pathResolver() throws URISyntaxException {
 			final PathResolver pathResolverMock = mock(PathResolver.class);
 
-			final Path setupKeyPath = Paths.get(VotingCardGeneratorTest.class.getResource("/setupSecretKey.json").toURI());
+			final Path setupKeyPath = Paths.get(VoterAuthenticationDataProcessorTest.class.getResource("/setupSecretKey.json").toURI());
 			when(pathResolverMock.resolve(Constants.CONFIG_FILES_BASE_DIR, "1", Constants.CONFIG_DIR_NAME_OFFLINE,
 					Constants.SETUP_SECRET_KEY_FILE_NAME)).thenReturn(setupKeyPath);
 

@@ -40,9 +40,8 @@ import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationRepository;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCContext;
 import ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCInput;
@@ -59,53 +58,52 @@ public class VoteCastReturnCodeService {
 
 	private static final int REQUEST_ID_LENGTH = 32;
 
+	private final Random random;
 	private final ObjectMapper objectMapper;
 	private final ExtractVCCService extractVCCService;
-	private final VerificationRepository verificationRepository;
 	private final ElectionEventService electionEventService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final Random random;
+	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
 	@Inject
 	public VoteCastReturnCodeService(
+			final Random random,
 			final ObjectMapper objectMapper,
 			final ExtractVCCService extractVCCService,
-			final VerificationRepository verificationRepository,
 			final ElectionEventService electionEventService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final SignatureKeystore<Alias> signatureKeystoreService,
-			final Random random) {
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService
+	) {
+		this.random = random;
 		this.objectMapper = objectMapper;
 		this.extractVCCService = extractVCCService;
-		this.verificationRepository = verificationRepository;
 		this.electionEventService = electionEventService;
+		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
-		this.signatureKeystoreService = signatureKeystoreService;
-		this.random = random;
+		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
 	/**
 	 * Calculates in interaction with the control components the short vote cast return code based on the confirmation message received by the voting
 	 * client.
 	 *
-	 * @param tenantId            tenant identifier.
 	 * @param electionEventId     election event identifier.
 	 * @param verificationCardId  verification card id
 	 * @param confirmationMessage The confirmation message received by the voting client
 	 * @return An object cast code message that contains the short vote cast return code
 	 */
 	@SuppressWarnings("java:S117")
-	public ShortVoteCastReturnCodeAndComputeResults retrieveShortVoteCastCode(final String tenantId, final String electionEventId,
-			final String verificationCardId, final TraceableConfirmationMessage confirmationMessage)
-			throws ResourceNotFoundException, IOException {
+	public ShortVoteCastReturnCodeAndComputeResults retrieveShortVoteCastCode(final String electionEventId, final String verificationCardId,
+			final TraceableConfirmationMessage confirmationMessage) throws ResourceNotFoundException, IOException {
 
-		final Verification verification = verificationRepository.findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId,
-				verificationCardId);
-		final String verificationCardSetId = verification.getVerificationCardSetId();
+		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = setupComponentVerificationCardKeystoreService.load(
+				electionEventId, verificationCardId);
+		final String verificationCardSetId = setupComponentVerificationCardKeystoreEntity.getVerificationCardSetId();
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 

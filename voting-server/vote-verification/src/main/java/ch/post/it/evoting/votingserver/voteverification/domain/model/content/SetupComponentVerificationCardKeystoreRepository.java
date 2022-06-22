@@ -8,8 +8,8 @@ import javax.ejb.Local;
 import ch.post.it.evoting.votingserver.commons.domain.model.BaseRepository;
 
 /**
- * Repository for handling SetupComponentVerificationCardKeystoresRepository entities
+ * Repository for handling SetupComponentVerificationCardKeystoreRepository entities
  */
 @Local
-public interface SetupComponentVerificationCardKeystoresRepository extends BaseRepository<SetupComponentVerificationCardKeystoresEntity, String> {
+public interface SetupComponentVerificationCardKeystoreRepository extends BaseRepository<SetupComponentVerificationCardKeystoreEntity, String> {
 }

@@ -13,27 +13,39 @@ import javax.persistence.Version;
 import javax.validation.constraints.NotNull;
 
 @Entity
-@Table(name = "SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES", uniqueConstraints = {
-		@UniqueConstraint(name = "SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_UK1", columnNames = { "ELECTION_EVENT_ID",
-				"VERIFICATION_CARD_SET_ID" }) })
-public class SetupComponentVerificationCardKeystoresEntity {
+@Table(name = "SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORE", uniqueConstraints = {
+		@UniqueConstraint(name = "SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORE_UK1", columnNames = { "ELECTION_EVENT_ID", "VERIFICATION_CARD_SET_ID",
+				"VERIFICATION_CARD_ID" }) })
+public class SetupComponentVerificationCardKeystoreEntity {
 
 	@Id
-	@Column(name = "VERIFICATION_CARD_SET_ID")
-	private String verificationCardSetId;
+	@Column(name = "VERIFICATION_CARD_ID")
+	private String verificationCardId;
 
 	@Column(name = "ELECTION_EVENT_ID")
 	@NotNull
 	private String electionEventId;
 
-	@Lob
-	@Column(name = "SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES")
+	@Column(name = "VERIFICATION_CARD_SET_ID")
 	@NotNull
-	private byte[] setupComponentVerificationCardKeystores;
+	private String verificationCardSetId;
+
+	@Lob
+	@Column(name = "VERIFICATION_CARD_KEYSTORE")
+	@NotNull
+	private byte[] verificationCardKeystore;
 
 	@Version
 	@Column(name = "CHANGE_CONTROL_ID")
 	private Integer changeControlId;
+
+	public String getVerificationCardId() {
+		return verificationCardId;
+	}
+
+	public void setVerificationCardId(final String verificationCardId) {
+		this.verificationCardId = verificationCardId;
+	}
 
 	public String getElectionEventId() {
 		return electionEventId;
@@ -51,12 +63,12 @@ public class SetupComponentVerificationCardKeystoresEntity {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 
-	public byte[] getSetupComponentVerificationCardKeystores() {
-		return setupComponentVerificationCardKeystores;
+	public byte[] getVerificationCardKeystore() {
+		return verificationCardKeystore;
 	}
 
-	public void setSetupComponentVerificationCardKeystores(final byte[] setupComponentVerificationCardKeyStore) {
-		this.setupComponentVerificationCardKeystores = setupComponentVerificationCardKeyStore;
+	public void setVerificationCardKeystore(final byte[] verificationCardKeyStore) {
+		this.verificationCardKeystore = verificationCardKeyStore;
 	}
 
 	public Integer getChangeControlId() {

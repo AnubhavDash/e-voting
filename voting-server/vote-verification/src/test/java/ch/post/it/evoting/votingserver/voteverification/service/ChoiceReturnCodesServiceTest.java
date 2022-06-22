@@ -41,9 +41,8 @@ import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationRepository;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCOutput;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCService;
@@ -63,7 +62,7 @@ class ChoiceReturnCodesServiceTest {
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private ExtractCRCService mockExtractCRCService;
 	private ChoiceReturnCodesService choiceReturnCodesService;
-	private VerificationRepository mockVerificationRepository;
+	private SetupComponentVerificationCardKeystoreService mockSetupComponentVerificationCardKeystoreService;
 	private SignatureKeystore<Alias> mockSignatureKeystoreService;
 	private MessageBrokerOrchestratorClient mockMessageBrokerOrchestratorClient;
 	private VoteAndComputeResults voteAndComputeResults;
@@ -75,22 +74,21 @@ class ChoiceReturnCodesServiceTest {
 	@BeforeEach
 	void setUp() throws SignatureException, ResourceNotFoundException, IOException {
 		mockExtractCRCService = mock(ExtractCRCService.class);
-		mockVerificationRepository = mock(VerificationRepository.class);
+		mockSetupComponentVerificationCardKeystoreService = mock(SetupComponentVerificationCardKeystoreService.class);
 		mockSignatureKeystoreService = mock(SignatureKeystore.class);
 		final ElectionEventService mockElectionEventService = mock(ElectionEventService.class);
 		final ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		mockMessageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 
 		choiceReturnCodesService = new ChoiceReturnCodesService(
+				RandomFactory.createRandom(),
 				objectMapper,
 				mockExtractCRCService,
-				mockVerificationRepository,
 				mockSignatureKeystoreService,
 				mockElectionEventService,
 				mockReturnCodesMappingTableService,
 				mockMessageBrokerOrchestratorClient,
-				RandomFactory.createRandom()
-		);
+				mockSetupComponentVerificationCardKeystoreService);
 
 		final String dummySignature = "dummySignature";
 		when(mockSignatureKeystoreService.generateSignature(any(), any())).thenReturn(dummySignature.getBytes(StandardCharsets.UTF_8));
@@ -107,10 +105,10 @@ class ChoiceReturnCodesServiceTest {
 		when(mockElectionEventService.retrieveElectionEventEntity(electionEventId))
 				.thenReturn(electionEventEncryptionParametersEntity);
 
-		final Verification verification = new Verification();
-		verification.setVerificationCardSetId(verificationCardSetId);
-		when(mockVerificationRepository.findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId, verificationCardId))
-				.thenReturn(verification);
+		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = new SetupComponentVerificationCardKeystoreEntity();
+		setupComponentVerificationCardKeystoreEntity.setVerificationCardSetId(verificationCardSetId);
+		when(mockSetupComponentVerificationCardKeystoreService.load(electionEventId, verificationCardId))
+				.thenReturn(setupComponentVerificationCardKeystoreEntity);
 
 		voteAndComputeResults = objectMapper.readValue(getResourceAsStream("voteAndComputeResults.json"), VoteAndComputeResults.class);
 	}
@@ -138,7 +136,7 @@ class ChoiceReturnCodesServiceTest {
 				tenantId, electionEventId, verificationCardId, voteAndComputeResults);
 
 		// then
-		verify(mockVerificationRepository).findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId, verificationCardId);
+		verify(mockSetupComponentVerificationCardKeystoreService).load(electionEventId, verificationCardId);
 		verify(mockSignatureKeystoreService, atLeast(1)).verifySignature(any(), any(), any(), any());
 		verify(mockSignatureKeystoreService).generateSignature(any(), any());
 
