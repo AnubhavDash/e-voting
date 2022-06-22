@@ -16,7 +16,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
 public record LongVoteCastReturnCodesShare(String electionEventId,
@@ -24,7 +23,6 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 										   String verificationCardId,
 										   int nodeId,
 										   GqElement longVoteCastReturnCodeShare,
-										   GqElement voterVoteCastReturnCodeGenerationPublicKey,
 										   ExponentiationProof exponentiationProof) implements HashableList {
 
 	public LongVoteCastReturnCodesShare {
@@ -33,13 +31,9 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 		validateUUID(verificationCardId);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkNotNull(longVoteCastReturnCodeShare);
-		checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
 		checkNotNull(exponentiationProof);
-
-		final GqGroup gqGroup = longVoteCastReturnCodeShare.getGroup();
-		checkArgument(gqGroup.hasSameOrderAs(voterVoteCastReturnCodeGenerationPublicKey.getGroup()) &&
-						gqGroup.hasSameOrderAs(exponentiationProof.getGroup()),
-				"All groups must be of the same order.");
+		checkArgument(longVoteCastReturnCodeShare.getGroup().hasSameOrderAs(exponentiationProof.getGroup()),
+				"The groups of the long vote cast return code share and the exponentiation proof must be of same order.");
 	}
 
 	@Override
@@ -50,7 +44,6 @@ public record LongVoteCastReturnCodesShare(String electionEventId,
 				HashableString.from(verificationCardId),
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				longVoteCastReturnCodeShare,
-				voterVoteCastReturnCodeGenerationPublicKey,
 				exponentiationProof);
 	}
 

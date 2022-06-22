@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.mixnet.ConversionUtils.bigIntegerToHex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.security.SecureRandom;
@@ -50,7 +49,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		final String requestId = "5";
 		encryptionGroup = SerializationUtils.getGqGroup();
 		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
-		final GqElement publicKey = SerializationUtils.getPublicKey().get(0);
 		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();
 
 		// Generate random bytes for signature content and create payload signature.
@@ -59,10 +57,10 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		// Create payload.
 		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId,
-				NODE_ID, longVoteCastCode, publicKey, exponentiationProof);
+				NODE_ID, longVoteCastCode, exponentiationProof);
 
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 
 		controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId, verificationCardId, NODE_ID,
@@ -86,8 +84,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final JsonNode lvccNode = SerializationUtils.createLVCCNode(longVoteCastCode);
 		shareNode.set("longVoteCastReturnCodeShare", lvccNode);
-
-		shareNode.put("voterVoteCastReturnCodeGenerationPublicKey", bigIntegerToHex(publicKey.getValue()));
 
 		final JsonNode exponentiationProofNode = SerializationUtils.createExponentiationProofNode(exponentiationProof);
 		shareNode.set("exponentiationProof", exponentiationProofNode);

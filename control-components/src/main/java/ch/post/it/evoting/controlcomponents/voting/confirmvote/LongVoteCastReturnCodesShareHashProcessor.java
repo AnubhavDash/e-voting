@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Base64;
 
@@ -63,12 +64,12 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final CreateLVCCShareAlgorithm createLVCCShareAlgorithm;
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
+	private final Hash hash;
 
 	private String responseQueue;
 
 	@Value("${nodeID}")
 	private int nodeId;
-	private final Hash hash;
 
 	LongVoteCastReturnCodesShareHashProcessor(
 			final ObjectMapper objectMapper,
@@ -78,7 +79,8 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final CreateLVCCShareAlgorithm createLVCCShareAlgorithm,
-			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService, Hash hash) {
+			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
+			final Hash hash) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
@@ -111,9 +113,10 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
+		longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
+
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
-
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 

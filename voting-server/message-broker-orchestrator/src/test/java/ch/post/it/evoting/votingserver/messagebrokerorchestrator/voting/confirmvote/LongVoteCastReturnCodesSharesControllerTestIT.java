@@ -72,7 +72,7 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 	static void setUpAll() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 
 	}
@@ -143,10 +143,10 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(randomZqElement, randomZqElement);
 		final String requestId = "5";
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, nodeId, randomGqElement, randomGqElement, exponentiationProof);
+				verificationCardId, nodeId, randomGqElement, exponentiationProof);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, requestId, confirmationKey, true);
-		CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}

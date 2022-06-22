@@ -71,7 +71,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 	private static List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads;
 	private static GqGroup encryptionGroup;
 	private static GqElement longVoteCastReturnCodeShare;
-	private static GqElement voterVoteCastReturnCodeGenerationPublicKey;
 	private static ExponentiationProof exponentiationProof;
 	private static final String requestId = "randomRequestId";
 
@@ -135,7 +134,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
 
 		longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
-		voterVoteCastReturnCodeGenerationPublicKey = gqGroupGenerator.genMember();
 		exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember());
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -144,7 +142,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity =
 				new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
 						objectMapper.writeValueAsBytes(longVoteCastReturnCodeShare),
-						objectMapper.writeValueAsBytes(voterVoteCastReturnCodeGenerationPublicKey),
+						objectMapper.writeValueAsBytes(gqGroupGenerator.genMember()),
 						objectMapper.writeValueAsBytes(exponentiationProof),
 						confirmationKey.element().getValue().toString());
 
@@ -199,7 +197,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		assertEquals(verificationCardSetId, longVoteCastReturnCodesShare.verificationCardSetId());
 		assertEquals(verificationCardId, longVoteCastReturnCodesShare.verificationCardId());
 		assertEquals(longVoteCastReturnCodeShare, longVoteCastReturnCodesShare.longVoteCastReturnCodeShare());
-		assertEquals(voterVoteCastReturnCodeGenerationPublicKey, longVoteCastReturnCodesShare.voterVoteCastReturnCodeGenerationPublicKey());
 		assertEquals(exponentiationProof, longVoteCastReturnCodesShare.exponentiationProof());
 	}
 

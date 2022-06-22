@@ -29,7 +29,6 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 										 int nodeId,
 										 @JsonDeserialize(using = GqGroupVectorDeserializer.class)
 										 GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare,
-										 GqElement voterChoiceReturnCodeGenerationPublicKey,
 										 ExponentiationProof exponentiationProof) implements HashableList {
 
 	public LongChoiceReturnCodesShare {
@@ -38,14 +37,9 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 		checkNotNull(longChoiceReturnCodeShare);
-		checkNotNull(voterChoiceReturnCodeGenerationPublicKey);
 		checkNotNull(exponentiationProof);
-
-		final GqGroup gqGroup = longChoiceReturnCodeShare.getGroup();
-		checkArgument(gqGroup.hasSameOrderAs(voterChoiceReturnCodeGenerationPublicKey.getGroup()) &&
-						gqGroup.hasSameOrderAs(exponentiationProof.getGroup()),
-				"All groups must be of the same order.");
-
+		checkArgument(longChoiceReturnCodeShare.getGroup().hasSameOrderAs(exponentiationProof.getGroup()),
+				"The groups of the long choice return code share and the exponentiation proof must be of same order.");
 	}
 
 	@Override
@@ -56,7 +50,6 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 				HashableString.from(verificationCardId),
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				longChoiceReturnCodeShare,
-				voterChoiceReturnCodeGenerationPublicKey,
 				exponentiationProof);
 	}
 

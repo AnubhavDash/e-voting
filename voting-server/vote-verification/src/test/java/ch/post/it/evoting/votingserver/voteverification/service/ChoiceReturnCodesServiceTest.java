@@ -77,7 +77,7 @@ class ChoiceReturnCodesServiceTest {
 		mockExtractCRCService = mock(ExtractCRCService.class);
 		mockVerificationRepository = mock(VerificationRepository.class);
 		mockSignatureKeystoreService = mock(SignatureKeystore.class);
-		ElectionEventService mockElectionEventService = mock(ElectionEventService.class);
+		final ElectionEventService mockElectionEventService = mock(ElectionEventService.class);
 		final ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		mockMessageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 
@@ -168,9 +168,9 @@ class ChoiceReturnCodesServiceTest {
 				tenantId, electionEventId, verificationCardId, voteAndComputeResults), "ContextIds are not identical for all the payloads.");
 	}
 
-	private void setupMockMessageBrokerOrchestratorClient(String path) throws IOException {
+	private void setupMockMessageBrokerOrchestratorClient(final String path) throws IOException {
 
-		InputStream is = getResourceAsStream(path);
+		final InputStream is = getResourceAsStream(path);
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = Arrays.asList(
 				objectMapper.readValue(is, ControlComponentPartialDecryptPayload[].class));
 		final Response<List<ControlComponentPartialDecryptPayload>> partiallyDecryptedSuccess = Response.success(
@@ -182,7 +182,7 @@ class ChoiceReturnCodesServiceTest {
 				eq(verificationCardId), any())).thenReturn(callMockControlComponentPartialDecryptPayload);
 	}
 
-	private ExtractCRCOutput getExtractCRCOutput(int psi) {
+	private ExtractCRCOutput getExtractCRCOutput(final int psi) {
 		final List<String> shortChoiceReturnCodes = new ArrayList<>();
 		for (int i = 0; i < psi; i++) {
 			shortChoiceReturnCodes.add("1234");

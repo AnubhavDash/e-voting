@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -114,13 +115,16 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);
 
 		final ContextIds contextIds = controlComponenthlVCCPayloads.get(0).getConfirmationKey().contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+
+		longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
 
 		final BigInteger confirmationKeyValue = controlComponenthlVCCPayloads.get(0).getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
-
-		final String contextId = String.join("-",
-				List.of(contextIds.electionEventId(), contextIds.verificationCardSetId(), contextIds.verificationCardId(), confirmationKeyAsString));
+		final String contextId = String.join("-", List.of(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
 		LOGGER.info("Received Long Vote Cast Return Codes Share verify request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
@@ -230,15 +234,15 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload;
 
-		if(isVerified){
+		if (isVerified) {
 			final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = longVoteCastReturnCodesShareService.load(confirmationKey, nodeId);
 			controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId, verificationCardId,
 					nodeId, encryptionGroup, longVoteCastReturnCodesShare, requestId, confirmationKey, true);
-		}else{
-			controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId, verificationCardSetId, verificationCardId,
+		} else {
+			controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId, verificationCardSetId,
+					verificationCardId,
 					nodeId, requestId, confirmationKey, false);
 		}
-
 
 		return serializePayload(signPayload(controlComponentlVCCSharePayload));
 	}
