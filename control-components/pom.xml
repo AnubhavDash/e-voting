@@ -34,11 +34,6 @@
 				<version>${javax.transaction-api.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib</artifactId>
-				<version>${cryptolib.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>org.testcontainers</groupId>
 				<artifactId>testcontainers</artifactId>
 				<version>${testcontainers.version}</version>
@@ -73,10 +68,6 @@
 					<groupId>ch.post.it.evoting.cryptolib</groupId>
 				</exclusion>
 			</exclusions>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
