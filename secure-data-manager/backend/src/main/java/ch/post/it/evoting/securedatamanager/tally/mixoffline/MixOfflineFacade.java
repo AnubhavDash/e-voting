@@ -72,7 +72,8 @@ public class MixOfflineFacade {
 			final MixDecOfflineService mixDecOfflineService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			final VerifyMixDecOfflineService verifyMixDecOfflineService, BallotBoxRepository ballotBoxRepository) {
+			final VerifyMixDecOfflineService verifyMixDecOfflineService,
+			final BallotBoxRepository ballotBoxRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.processPlaintextsService = processPlaintextsService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -197,18 +198,18 @@ public class MixOfflineFacade {
 		final boolean isTestBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
 		final ElectionEventContext electionEventContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext();
 
-		final boolean afterGracePeriod = now.get().isAfter(electionEventContext.getFinishTime().plusSeconds(gracePeriod));
+		final boolean afterGracePeriod = now.get().isAfter(electionEventContext.finishTime().plusSeconds(gracePeriod));
 
 		// Test ballot boxes can be mixed and decrypted at any time. Real ballot boxes can be mixed and decrypted only after the election event period ended.
 		checkState(isTestBallotBox || afterGracePeriod,
 				"The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
-				isTestBallotBox, electionEventContext.getFinishTime(), electionEventId, ballotBoxId);
+				isTestBallotBox, electionEventContext.finishTime(), electionEventId, ballotBoxId);
 	}
 
 	@VisibleForTesting
 	void validateBallotBoxConsistency(final String electionEventId) {
 		final List<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
-				.getVerificationCardSetContexts().stream()
+				.verificationCardSetContexts().stream()
 				.map(VerificationCardSetContext::ballotBoxId)
 				.toList();
 

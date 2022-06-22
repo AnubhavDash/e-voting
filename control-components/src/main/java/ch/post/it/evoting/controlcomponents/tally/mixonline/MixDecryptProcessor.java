@@ -91,8 +91,7 @@ class MixDecryptProcessor {
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 
-		// Verify shufflePayloads signature
-		mixDecryptOnlineRequestPayload.shufflePayloads().forEach(this::verifySignature);
+		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(this::verifySignature);
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
@@ -117,9 +116,10 @@ class MixDecryptProcessor {
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
-		final List<ControlComponentShufflePayload> shufflePayloads = mixDecryptOnlineRequestPayload.shufflePayloads();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
 
-		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId, shufflePayloads);
+		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId,
+				controlComponentShufflePayloads);
 
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
 		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();

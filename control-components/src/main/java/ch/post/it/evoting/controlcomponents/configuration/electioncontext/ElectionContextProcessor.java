@@ -102,7 +102,7 @@ public class ElectionContextProcessor {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		verifyElectionEventContext(electionEventContext);
 
-		final String electionEventId = electionEventContext.getElectionEventId();
+		final String electionEventId = electionEventContext.electionEventId();
 		LOGGER.info("Received election event context request. [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,
 				nodeId);
 
@@ -120,7 +120,7 @@ public class ElectionContextProcessor {
 	}
 
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
 
@@ -144,8 +144,8 @@ public class ElectionContextProcessor {
 	}
 
 	private void verifyElectionEventContext(final ElectionEventContext electionEventContext) {
-		final String electionEventId = electionEventContext.getElectionEventId();
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.getVerificationCardSetContexts();
+		final String electionEventId = electionEventContext.electionEventId();
+		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 
 		// The foreign key relation in the database ensures every verificationCardSetId in BALLOT_BOX has a matching entry in VERIFICATION_CARD_SET.
 		// Checking the number of verificationCardSetIds is needed.
@@ -166,12 +166,12 @@ public class ElectionContextProcessor {
 					electionEventId, verificationCardSetId, numberOfVerificationCardIds, savedNumberOfVerificationCardIds);
 		});
 
-		checkArgument(electionEventContext.getFinishTime().isAfter(LocalDateTime.now()),
+		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 	}
 
 	private byte[] createElectionContextResponse(final ElectionEventContext electionEventContext) {
-		final String electionEventId = electionEventContext.getElectionEventId();
+		final String electionEventId = electionEventContext.electionEventId();
 
 		electionContextService.save(electionEventContext);
 

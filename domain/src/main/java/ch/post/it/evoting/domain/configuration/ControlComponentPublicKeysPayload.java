@@ -4,6 +4,7 @@
 package ch.post.it.evoting.domain.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -57,6 +58,8 @@ public class ControlComponentPublicKeysPayload implements SignedPayload {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.controlComponentPublicKeys = checkNotNull(controlComponentPublicKeys);
+		checkArgument(encryptionGroup.equals(controlComponentPublicKeys.ccmElectionPublicKey().getGroup()),
+				"The groups of the control component public keys payload and the ccm election public key of the control component public keys must be equal.");
 	}
 
 	public GqGroup getEncryptionGroup() {

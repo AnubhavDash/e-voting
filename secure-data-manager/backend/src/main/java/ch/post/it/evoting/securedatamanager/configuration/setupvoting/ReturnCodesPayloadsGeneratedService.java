@@ -154,18 +154,10 @@ public class ReturnCodesPayloadsGeneratedService {
 						choiceReturnCodesToEncodedVotingOptions.put(shortChoiceReturnCodes.get(j), encodedVotingOptions.get(j).intValue());
 					}
 
-					return new VoterReturnCodes.Builder()
-							.setVerificationCardId(verificationCardIds.get(i))
-							.setVoteCastReturnCode(shortVoteCastReturnCodes.get(i))
-							.setChoiceReturnCodesToEncodedVotingOptions(choiceReturnCodesToEncodedVotingOptions)
-							.build();
+					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions);
 				}).toList();
 
-		return new VoterReturnCodesPayload.Builder()
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVoterReturnCodes(voterReturnCodes)
-				.build();
+		return new VoterReturnCodesPayload(electionEventId, verificationCardSetId, voterReturnCodes);
 	}
 
 	private SetupComponentLVCCAllowListPayload generateLongVoteCastReturnCodesAllowListPayload(

@@ -62,7 +62,6 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 			final CryptoPrimitivesSignature signature) {
 
 		this(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey);
-
 		this.signature = checkNotNull(signature);
 	}
 
@@ -76,12 +75,9 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 		this.requestId = checkNotNull(requestId);
 		this.confirmationKey = checkNotNull(confirmationKey);
 
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
-		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()),
-				"The confirmation key must be in the encryption group");
-		checkArgument(isStringBase64Encoded(hashLongVoteCastCodeShare),
-				String.format("The hashLongVoteCastCodeShare (%s) must be in format Base64 ", hashLongVoteCastCodeShare));
-
+		checkArgument(this.encryptionGroup.equals(confirmationKey.element().getGroup()),
+				"The group of the confirmation key and the control component hlVCC payload must be equal.");
+		checkArgument(isStringBase64Encoded(hashLongVoteCastCodeShare), "The hashLongVoteCastCodeShare must be in format Base64.");
 	}
 
 	/**
@@ -96,7 +92,7 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 	 * @param toValidate The value to be validated
 	 * @return true if the value is in format Base64
 	 */
-	private boolean isStringBase64Encoded(String toValidate) {
+	private boolean isStringBase64Encoded(final String toValidate) {
 		final String base64Regex = "^(?:[A-Za-z\\d+/]{4})*(?:[A-Za-z\\d+/]{3}=|[A-Za-z\\d+/]{2}==)?$";
 		try {
 			final Pattern pattern = Pattern.compile(base64Regex);

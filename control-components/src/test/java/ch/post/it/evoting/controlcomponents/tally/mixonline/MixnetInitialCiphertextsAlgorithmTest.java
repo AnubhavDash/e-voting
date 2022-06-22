@@ -88,7 +88,7 @@ class MixnetInitialCiphertextsAlgorithmTest {
 	@BeforeEach
 	void setup() throws JsonProcessingException {
 		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 1;
+		numberOfWriteInsPlusOne = 1;
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final ContextIds contextIds1 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId1);
 		final ContextIds contextIds2 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId2);

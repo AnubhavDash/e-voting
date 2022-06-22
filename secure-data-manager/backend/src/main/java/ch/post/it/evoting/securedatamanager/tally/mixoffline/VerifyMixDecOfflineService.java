@@ -126,11 +126,11 @@ public class VerifyMixDecOfflineService {
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
 				.toList();
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKey = electionEventContext.getCombinedControlComponentPublicKeys()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKey = electionEventContext.combinedControlComponentPublicKeys()
 				.stream()
 				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
 
 		// After consistency checks, we know all payloads have the same votes, so we can pick one (first here).
 		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotes = controlComponentBallotBoxPayloads.get(0)
@@ -138,7 +138,7 @@ public class VerifyMixDecOfflineService {
 				.stream()
 				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
-		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.getElectionPublicKey();
+		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
 				numberOfAllowedWriteInsPlusOne, confirmedEncryptedVotes, electionPublicKey);
 

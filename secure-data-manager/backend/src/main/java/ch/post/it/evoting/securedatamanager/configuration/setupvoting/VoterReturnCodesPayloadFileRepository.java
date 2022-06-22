@@ -51,7 +51,7 @@ public class VoterReturnCodesPayloadFileRepository {
 	public Path save(final VoterReturnCodesPayload payload, final String votingCardSetId) {
 		checkNotNull(payload);
 
-		final String electionEventId = validateUUID(payload.getElectionEventId());
+		final String electionEventId = validateUUID(payload.electionEventId());
 		validateUUID(votingCardSetId);
 
 		final Path payloadPath = payloadPath(electionEventId, votingCardSetId);

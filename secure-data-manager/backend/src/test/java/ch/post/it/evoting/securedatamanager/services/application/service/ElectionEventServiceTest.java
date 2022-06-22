@@ -42,11 +42,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
@@ -76,12 +76,14 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @DisplayName("An electionEventService")
 @ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
-class ElectionEventServiceTest extends TestGroupSetup {
+class ElectionEventServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final  GqGroup gqGroup = SerializationUtils.getGqGroup();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 
 	private static ElGamalMultiRecipientKeyPair keyPair;
+
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -272,7 +274,6 @@ class ElectionEventServiceTest extends TestGroupSetup {
 		final ControlComponentPublicKeys controlComponentPublicKeys = new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey,
 				ccmElectionPublicKey, schnorrProofs);
 
-		return new ControlComponentPublicKeysPayload(gqGroup, ELECTION_EVENT_ID,
-				controlComponentPublicKeys);
+		return new ControlComponentPublicKeysPayload(gqGroup, ELECTION_EVENT_ID, controlComponentPublicKeys);
 	}
 }

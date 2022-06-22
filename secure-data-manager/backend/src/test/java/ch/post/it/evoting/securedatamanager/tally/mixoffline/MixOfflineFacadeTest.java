@@ -156,7 +156,7 @@ class MixOfflineFacadeTest {
 					responseControlComponentShufflePayloads.get(0));
 
 			// when
-			ThrowingCallable mixOffline = () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS);
+			final ThrowingCallable mixOffline = () -> mixFacade.mixOffline(electionEventId, ballotBoxId, PASSWORDS);
 
 			// then
 			assertThatThrownBy(mixOffline)
@@ -183,7 +183,7 @@ class MixOfflineFacadeTest {
 			electionEndTime = currentTime.plusSeconds(3600);
 
 			when(ballotBoxRepository.getGracePeriod(anyString())).thenReturn(GRACE_PERIOD);
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().getFinishTime()).thenReturn(electionEndTime);
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().finishTime()).thenReturn(electionEndTime);
 		}
 
 		@Test
@@ -245,7 +245,7 @@ class MixOfflineFacadeTest {
 		void eventAndDbContainSameIds() {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().getVerificationCardSetContexts()).thenReturn(List.of(
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					createVerificationCardSet(ID_3),
 					createVerificationCardSet(ID_1),
 					createVerificationCardSet(ID_2)
@@ -263,7 +263,7 @@ class MixOfflineFacadeTest {
 		void eventAndDbContainDifferentIdsCount() {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3, ID_3));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().getVerificationCardSetContexts()).thenReturn(List.of(
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					createVerificationCardSet(ID_3),
 					createVerificationCardSet(ID_1),
 					createVerificationCardSet(ID_2)
@@ -285,7 +285,7 @@ class MixOfflineFacadeTest {
 		void eventAndDbContainDifferentIds() {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_0, ID_3));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().getVerificationCardSetContexts()).thenReturn(List.of(
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					createVerificationCardSet(ID_3),
 					createVerificationCardSet(ID_1),
 					createVerificationCardSet(ID_2)
@@ -307,7 +307,7 @@ class MixOfflineFacadeTest {
 		void dDbContainDuplicate() {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_3, ID_2));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().getVerificationCardSetContexts()).thenReturn(List.of(
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					createVerificationCardSet(ID_3),
 					createVerificationCardSet(ID_1),
 					createVerificationCardSet(ID_0),
@@ -330,7 +330,7 @@ class MixOfflineFacadeTest {
 		void eventContainDuplicate() {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_0, ID_2));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().getVerificationCardSetContexts()).thenReturn(List.of(
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
 					createVerificationCardSet(ID_3),
 					createVerificationCardSet(ID_1),
 					createVerificationCardSet(ID_3),
@@ -348,7 +348,7 @@ class MixOfflineFacadeTest {
 							ANY_ID, List.of(ID_1, ID_3, ID_0, ID_2), List.of(ID_3, ID_1, ID_3, ID_2));
 		}
 
-		private VerificationCardSetContext createVerificationCardSet(String uuid) {
+		private VerificationCardSetContext createVerificationCardSet(final String uuid) {
 			return new VerificationCardSetContext(ANY_ID, uuid, false, 0, 0, 0);
 		}
 	}

@@ -26,39 +26,41 @@ public class VotingServerConfirmPayload implements SignedPayload {
 
 	@JsonProperty
 	private final GqGroup encryptionGroup;
+
 	@JsonProperty
 	private final ConfirmationKey confirmationKey;
+
 	@JsonProperty
 	private final String requestId;
+
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public VotingServerConfirmPayload(
+
 			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
+
 			@JsonProperty("confirmationKey")
 			final ConfirmationKey confirmationKey,
+
 			@JsonProperty("requestId")
 			final String requestId,
+
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
 		this(encryptionGroup, confirmationKey, requestId);
-
 		this.signature = checkNotNull(signature);
 	}
 
-	public VotingServerConfirmPayload(final GqGroup encryptionGroup, ConfirmationKey confirmationKey, final String requestId) {
-		checkNotNull(encryptionGroup);
-		checkNotNull(confirmationKey);
-		checkNotNull(requestId);
+	public VotingServerConfirmPayload(final GqGroup encryptionGroup, final ConfirmationKey confirmationKey, final String requestId) {
+		this.encryptionGroup = checkNotNull(encryptionGroup);
+		this.confirmationKey = checkNotNull(confirmationKey);
+		this.requestId = checkNotNull(requestId);
 
 		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()), "The confirmation key must be in the encryption group");
-
-		this.encryptionGroup = encryptionGroup;
-		this.confirmationKey = confirmationKey;
-		this.requestId = requestId;
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -82,14 +84,14 @@ public class VotingServerConfirmPayload implements SignedPayload {
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
 		}
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		VotingServerConfirmPayload that = (VotingServerConfirmPayload) o;
+		final VotingServerConfirmPayload that = (VotingServerConfirmPayload) o;
 		return encryptionGroup.equals(that.encryptionGroup) && confirmationKey.equals(that.confirmationKey) && requestId.equals(that.requestId)
 				&& Objects.equals(signature, that.signature);
 	}

@@ -91,6 +91,13 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
+	public ControlComponentlVCCSharePayload(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
+			final String verificationCardId, final int nodeId, final String requestId, final ConfirmationKey confirmationKey,
+			final boolean isVerified) {
+
+		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, null, requestId, confirmationKey, isVerified);
+	}
+
 	public ControlComponentlVCCSharePayload(final String electionEventId, final String verificationCardSetId, final String verificationCardId,
 			final int nodeId, final GqGroup encryptionGroup, final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare, final String requestId,
 			final ConfirmationKey confirmationKey, final boolean isVerified) {
@@ -100,28 +107,24 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 		this.verificationCardId = validateUUID(verificationCardId);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
-		this.longVoteCastReturnCodesShare = checkNotNull(longVoteCastReturnCodesShare);
+		this.longVoteCastReturnCodesShare = longVoteCastReturnCodesShare;
 		this.requestId = checkNotNull(requestId);
 		this.isVerified = isVerified;
 		this.confirmationKey = checkNotNull(confirmationKey);
 
-		checkArgument(encryptionGroup.equals(longVoteCastReturnCodesShare.longVoteCastReturnCodeShare().getGroup()),
-				"The long vote cast return codes share key must be in the encryption group");
-	}
+		checkArgument(Objects.isNull(longVoteCastReturnCodesShare) || electionEventId.equals(longVoteCastReturnCodesShare.electionEventId()),
+				"The election event id of the control component lVCC share payload and the long vote cast return codes share must be equal");
+		checkArgument(
+				Objects.isNull(longVoteCastReturnCodesShare) || verificationCardSetId.equals(longVoteCastReturnCodesShare.verificationCardSetId()),
+				"The verification card set id of the control component lVCC share payload and the long vote cast return codes share must be equal");
+		checkArgument(Objects.isNull(longVoteCastReturnCodesShare) || verificationCardId.equals(longVoteCastReturnCodesShare.verificationCardId()),
+				"The verification card id of the control component lVCC share payload and the long vote cast return codes share must be equal");
 
-	public ControlComponentlVCCSharePayload(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final String verificationCardId, final int nodeId, final String requestId, final ConfirmationKey confirmationKey,
-			final boolean isVerified) {
-		this.electionEventId = validateUUID(electionEventId);
-		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.verificationCardId = validateUUID(verificationCardId);
-		this.nodeId = nodeId;
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
-		this.requestId = checkNotNull(requestId);
-		this.isVerified = isVerified;
-		this.confirmationKey = checkNotNull(confirmationKey);
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.longVoteCastReturnCodesShare = null;
+		checkArgument(Objects.isNull(longVoteCastReturnCodesShare) ||
+						encryptionGroup.equals(longVoteCastReturnCodesShare.longVoteCastReturnCodeShare().getGroup()),
+				"The groups of the long vote cast return codes share and the control component lVCC share payload must be equal.");
+		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()),
+				"The groups of the confirmation key element and the control component lVCC share payload must be equal.");
 	}
 
 	public GqGroup getEncryptionGroup() {

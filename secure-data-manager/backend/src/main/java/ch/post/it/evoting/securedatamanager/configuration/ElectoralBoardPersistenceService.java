@@ -133,7 +133,7 @@ public class ElectoralBoardPersistenceService {
 	}
 
 	private ElectionEventContextPayload createElectionEventContextPayload(final GqGroup group, final ElectionEventContext electionEventContext) {
-		final String electionEventId = electionEventContext.getElectionEventId();
+		final String electionEventId = electionEventContext.electionEventId();
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(group, electionEventContext);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);

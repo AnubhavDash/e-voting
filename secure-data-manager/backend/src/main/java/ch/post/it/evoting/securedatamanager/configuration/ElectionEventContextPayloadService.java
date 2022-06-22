@@ -36,7 +36,7 @@ public class ElectionEventContextPayloadService {
 	public void save(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		electionEventContextPayloadFileRepository.save(electionEventContextPayload);
 		LOGGER.info("Saved election event context payload. [electionEventId: {}]", electionEventId);

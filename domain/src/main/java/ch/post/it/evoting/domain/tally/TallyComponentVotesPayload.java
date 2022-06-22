@@ -57,10 +57,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			@JsonProperty(value = "signature", required = true)
 			final CryptoPrimitivesSignature signature
 	) {
-		this.electionEventId = validateUUID(electionEventId);
-		this.ballotId = validateUUID(ballotId);
-		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.votes = checkNotNull(votes);
+		this(electionEventId, ballotId, ballotBoxId, votes);
 		this.signature = checkNotNull(signature);
 	}
 
@@ -98,7 +95,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public void setSignature(CryptoPrimitivesSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = signature;
 	}
 

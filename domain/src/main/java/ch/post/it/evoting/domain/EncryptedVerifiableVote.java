@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -27,6 +28,19 @@ public record EncryptedVerifiableVote(ContextIds contextIds,
 		checkNotNull(encryptedPartialChoiceReturnCodes);
 		checkNotNull(exponentiationProof);
 		checkNotNull(plaintextEqualityProof);
+
+		checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted vote size must be one.");
+		checkArgument(encryptedVote.size() <= encryptedPartialChoiceReturnCodes.size(),
+				"The encrypted vote size must be smaller or equal to the encrypter partial choice return codes size.");
+
+		checkArgument(encryptedVote.getGroup().equals(exponentiatedEncryptedVote.getGroup()),
+				"The groups of the encrypted vote and the exponentiated encrypted vote must be the same.");
+		checkArgument(encryptedVote.getGroup().equals(encryptedPartialChoiceReturnCodes.getGroup()),
+				"The groups of the encrypted vote and the encrypted partial choice return codes must be the same.");
+		checkArgument(encryptedVote.getGroup().hasSameOrderAs(exponentiationProof.getGroup()),
+				"The groups of the encrypted vote and the exponentiation proof must be of same order.");
+		checkArgument(encryptedVote.getGroup().hasSameOrderAs(plaintextEqualityProof.getGroup()),
+				"The groups of the encrypted vote and the plaintext equality proof must be of same order.");
 	}
 
 	@Override

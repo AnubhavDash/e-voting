@@ -158,7 +158,7 @@ public class ElectionEventContextResource {
 	}
 
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
 

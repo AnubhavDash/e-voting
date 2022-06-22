@@ -45,20 +45,26 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature
 	) {
+		this.electionEventId = validateUUID(electionEventId);
+
 		final List<String> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
 		electoralBoardHashesCopy.forEach(Preconditions::checkNotNull);
 		checkArgument(electoralBoardHashesCopy.size() >= 2);
-		this.electionEventId = validateUUID(electionEventId);
 		this.electoralBoardHashes = electoralBoardHashesCopy;
+
 		this.signature = checkNotNull(signature);
 	}
 
 	public ElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> electoralBoardHashes) {
-		final List<byte[]> hashesCopy = List.copyOf(checkNotNull(electoralBoardHashes).stream().map(byte[]::clone).toList());
-		hashesCopy.forEach(Preconditions::checkNotNull);
-		checkArgument(hashesCopy.size() >= 2);
 		this.electionEventId = validateUUID(electionEventId);
-		this.electoralBoardHashes = hashesCopy.stream().map(hash -> Base64.getEncoder().encodeToString(hash)).toList();
+
+		final List<byte[]> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
+		electoralBoardHashesCopy.forEach(Preconditions::checkNotNull);
+		checkArgument(electoralBoardHashesCopy.size() >= 2);
+		this.electoralBoardHashes = electoralBoardHashesCopy.stream()
+				.map(byte[]::clone)
+				.map(hash -> Base64.getEncoder().encodeToString(hash))
+				.toList();
 	}
 
 	public String getElectionEventId() {
@@ -66,7 +72,9 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 	}
 
 	public List<byte[]> getElectoralBoardHashes() {
-		return List.copyOf(electoralBoardHashes.stream().map(hash -> Base64.getDecoder().decode(hash)).toList());
+		return List.copyOf(electoralBoardHashes.stream()
+				.map(hash -> Base64.getDecoder().decode(hash))
+				.toList());
 	}
 
 	public CryptoPrimitivesSignature getSignature() {

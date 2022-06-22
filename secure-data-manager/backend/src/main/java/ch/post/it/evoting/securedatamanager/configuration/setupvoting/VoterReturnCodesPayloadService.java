@@ -40,7 +40,7 @@ public class VoterReturnCodesPayloadService {
 		validateUUID(votingCardSetId);
 
 		voterReturnCodesPayloadFileRepository.save(payload, votingCardSetId);
-		LOGGER.info("Voter return codes payload successfully saved. [electionEventId: {}, votingCardSetId: {}]", payload.getElectionEventId(),
+		LOGGER.info("Voter return codes payload successfully saved. [electionEventId: {}, votingCardSetId: {}]", payload.electionEventId(),
 				votingCardSetId);
 	}
 
