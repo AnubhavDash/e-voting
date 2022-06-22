@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -138,7 +138,7 @@ public class ReturnCodesPayloadsGeneratedService {
 				.getPrimesMappingTable()
 				.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.map(GqElement::getValue)
+				.map(PrimeGqElement::getValue)
 				.toList();
 		final List<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
 		final List<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();

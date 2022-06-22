@@ -12,24 +12,26 @@
 	import java.util.Objects;
 
 	import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-	import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 	import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 	import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-	import ch.post.it.evoting.cryptoprimitives.math.Primes;
+	import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 	public final class GenCredDatContext {
 		private final String electionEventId;
 		private final String verificationCardSetId;
 		private final ElGamalMultiRecipientPublicKey electionPublicKey;
 		private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-		private final GroupVector<GqElement, GqGroup> encodedVotingOptions;
+		private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 		private final List<String> actualVotingOptions;
 		private final GqGroup group;
 
-		private GenCredDatContext(final String electionEventId, final String verificationCardSetId,
+		private GenCredDatContext(final String electionEventId,
+				final String verificationCardSetId,
 				final ElGamalMultiRecipientPublicKey electionPublicKey,
 				final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
-				final GroupVector<GqElement, GqGroup> encodedVotingOptions, final List<String> actualVotingOptions, final GqGroup group) {
+				final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
+				final List<String> actualVotingOptions,
+				final GqGroup group) {
 			this.electionEventId = electionEventId;
 			this.verificationCardSetId = verificationCardSetId;
 			this.electionPublicKey = electionPublicKey;
@@ -55,7 +57,7 @@
 			return choiceReturnCodesEncryptionPublicKey;
 		}
 
-		public GroupVector<GqElement, GqGroup> encodedVotingOptions() {
+		public GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions() {
 			return encodedVotingOptions;
 		}
 
@@ -109,7 +111,7 @@
 			private String verificationCardSetId;
 			private ElGamalMultiRecipientPublicKey electionPublicKey;
 			private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-			private GroupVector<GqElement, GqGroup> encodedVotingOptions;
+			private GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 			private List<String> actualVotingOptions;
 
 			public GenCredDatContext build() {
@@ -139,12 +141,6 @@
 				checkArgument(encodedVotingOptions.size() == actualVotingOptions.size(),
 						"Vectors encodedVotingOptions and actualVotingOptions must have the same size.");
 
-				checkArgument(encodedVotingOptions.stream().map(GqElement::getValue).allMatch(Primes::isSmallPrime),
-						"Vectors encodedVotingOptions elements must be prime.");
-
-				checkArgument(!encodedVotingOptions.contains(gqGroup.getGenerator()),
-						"The encoded voting options must not contain the group generator.");
-
 				checkArgument(actualVotingOptions.stream().allMatch(e -> e.length() > 0),
 						"The elements of the actualVotingOptions must contain at least one character.");
 
@@ -172,7 +168,7 @@
 				return this;
 			}
 
-			public Builder encodedVotingOptions(final GroupVector<GqElement, GqGroup> encodedVotingOptions) {
+			public Builder encodedVotingOptions(final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 				this.encodedVotingOptions = encodedVotingOptions;
 				return this;
 			}

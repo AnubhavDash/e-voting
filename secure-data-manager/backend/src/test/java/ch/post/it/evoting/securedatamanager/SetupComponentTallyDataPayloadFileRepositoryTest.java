@@ -32,10 +32,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Primes;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -96,11 +95,7 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
-		GqElement encodedVotingOption;
-		do {
-			encodedVotingOption = gqGroupGenerator.genMember();
-		} while (encodedVotingOption.equals(encryptionGroup.getGenerator()) ||
-				!Primes.isSmallPrime(encodedVotingOption.getValue()));
+		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genPrimeMember();
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 

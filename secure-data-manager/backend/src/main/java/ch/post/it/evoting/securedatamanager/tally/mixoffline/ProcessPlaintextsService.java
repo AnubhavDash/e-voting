@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,9 +24,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -36,7 +35,6 @@ import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
 
 /**
  * Handles the processing plaintexts step of the offline mixing.
@@ -75,12 +73,12 @@ public class ProcessPlaintextsService {
 	 * @param numberOfAllowedWriteInsPlusOne the number of write-ins + 1. Must be greater or equal to 1.
 	 * @param finalPayload                   the tally component shuffle payload. Must be non-null.
 	 * @param electionEventContext           the election event context. Must be non-null.
-	 * @return the list of all selected encoded voting options.
+	 * @return the {@code GroupVector} of all selected encoded voting options.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
-	List<PrimeFactors> processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
+	GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final int numberOfAllowedWriteInsPlusOne, final TallyComponentShufflePayload finalPayload,
 			final ElectionEventContext electionEventContext) {
 		validateUUID(electionEventId);
@@ -98,13 +96,13 @@ public class ProcessPlaintextsService {
 
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
 
-		final List<GqElement> encodedVotingOptions = loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId)
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId)
 				.getPrimesMappingTable()
 				.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.toList();
+				.collect(GroupVector.toGroupVector());
 
-		final List<PrimeFactors> selectedEncodedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(decryptedVotes,
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(decryptedVotes,
 				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, encodedVotingOptions);
 
 		votePrimeFactorsFileRepository.saveDecompressedVotes(selectedEncodedVotingOptions, electionEventId, ballotId, ballotBoxId);

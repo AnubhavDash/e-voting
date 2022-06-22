@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigInteger;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -20,8 +21,9 @@ import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
@@ -59,32 +61,32 @@ public class VotePrimeFactorsFileRepository {
 	 * If the files do not exist, they will be created and filled with the expected content. If the files already exist, their content will be
 	 * overridden by this call.
 	 *
-	 * @param selectedEncodedVotingOptions the list containing the selections of all votes in the ballot box. One vote contains a list of GqElements:
-	 *                                     the prime numbers representing each selected voting option. Must be non-null.
+	 * @param selectedEncodedVotingOptions the {@code GroupVector} containing the selections of all votes in the ballot box. One vote contains a list of
+	 *                                     PrimeGqElements: the prime numbers representing each selected voting option. Must be non-null.
 	 * @param electionEventId              the election event id. Must be non-null and a valid UUID.
 	 * @param ballotId                     the ballot id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                  the ballot box id. Must be non-null and a valid UUID.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if the ballot id, the ballot box id or the election event id is not a valid UUID.
 	 */
-	public void saveDecompressedVotes(final List<PrimeFactors> selectedEncodedVotingOptions, final String electionEventId, final String ballotId,
-			final String ballotBoxId) {
-		final List<PrimeFactors> selectedEncodedVotingOptionsCopy = List.copyOf(checkNotNull(selectedEncodedVotingOptions));
+	public void saveDecompressedVotes(final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions, final String electionEventId,
+			final String ballotId, final String ballotBoxId) {
+		checkNotNull(selectedEncodedVotingOptions);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		validateUUID(electionEventId);
 
-		final List<List<GqElement>> immutableSelectedEncodedVotingOptions = selectedEncodedVotingOptionsCopy.stream()
-				.map(PrimeFactors::getFactors).map(List::copyOf).toList();
+		final List<List<String>> immutableSelectedEncodedVotingOptions = selectedEncodedVotingOptions.stream()
+				.map(groupVector -> groupVector.stream()
+						.map(PrimeGqElement::getValue)
+						.map(BigInteger::toString)
+						.toList())
+				.toList();
 
 		final Path ballotBoxPath = pathResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
 		final Path decompressedVotesFilePath = ballotBoxPath.resolve(DECOMPRESSED_VOTES_FILENAME);
 
-		saveContent(decompressedVotesFilePath.toFile(), immutableSelectedEncodedVotingOptions.stream()
-				.map(list -> list.stream()
-						.map(factor -> factor.getValue().toString())
-						.toList())
-				.toList(), false);
+		saveContent(decompressedVotesFilePath.toFile(), immutableSelectedEncodedVotingOptions, false);
 	}
 
 	/**

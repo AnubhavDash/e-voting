@@ -6,18 +6,15 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 @Service
 public final class ProcessPlaintextsAlgorithm {
@@ -41,9 +38,6 @@ public final class ProcessPlaintextsAlgorithm {
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>the encoded voting options are not from the same group.</li>
-	 *                                      <li>the encoded voting options do not contain only prime elements.</li>
-	 *                                      <li>the encoded voting options contain the group generator.</li>
 	 *                                      <li>the number of selectable voting options is strictly smaller than 1.</li>
 	 *                                      <li>the number of selectable voting options is strictly greater than 120.</li>
 	 *                                      <li>the number of allowed write-ins + 1 is smaller or equal to 0.</li>
@@ -51,16 +45,15 @@ public final class ProcessPlaintextsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public List<PrimeFactors> processPlaintexts(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
-			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final List<GqElement> encodedVotingOptions) {
+	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> processPlaintexts(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
+			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		checkNotNull(plaintextVotes);
 		plaintextVotes.forEach(Preconditions::checkNotNull);
 		checkNotNull(encodedVotingOptions);
-		encodedVotingOptions.forEach(Preconditions::checkNotNull);
 
 		// Context
 		final GqGroup group = plaintextVotes.getGroup();
-		final List<GqElement> p_tilde = List.copyOf(encodedVotingOptions);
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = encodedVotingOptions;
 
 		// Input
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
@@ -82,7 +75,7 @@ public final class ProcessPlaintextsAlgorithm {
 		return m.stream()
 				.filter(m_i -> !m_i.equals(identity))
 				.map(m_i -> factorizeService.factorize(m_i.get(0), p_tilde, psi))
-				.toList();
+				.collect(GroupVector.toGroupVector());
 	}
 
 }

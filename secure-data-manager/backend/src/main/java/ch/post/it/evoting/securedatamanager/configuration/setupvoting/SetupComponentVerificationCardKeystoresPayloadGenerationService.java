@@ -23,9 +23,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -99,7 +99,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 					loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId);
 			final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = setupComponentTallyDataPayload.getPrimesMappingTable().getPTable();
 
-			final GroupVector<GqElement, GqGroup> encodedVotingOptions = pTable.stream()
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.stream()
 					.map(PrimesMappingTableEntry::encodedVotingOption)
 					.collect(GroupVector.toGroupVector());
 

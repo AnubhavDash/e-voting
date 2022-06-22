@@ -25,9 +25,9 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
@@ -74,7 +74,7 @@ public class GenCredDatAlgorithm {
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 		final List<String> v_tilde = context.actualVotingOptions();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
-		final GroupVector<GqElement, GqGroup> p_tilde = context.encodedVotingOptions();
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = context.encodedVotingOptions();
 
 		final List<String> vc = input.verificationCardIds();
 		final GroupVector<ZqElement, ZqGroup> k = input.verificationCardSecretKeys();

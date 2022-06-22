@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
-import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.File;
@@ -39,9 +38,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
@@ -178,7 +178,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final Ballot ballot = getBallot(precomputeContext);
 
 		// Retrieve the prime numbers representing the voting options.
-		final GroupVector<GqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallot(ballot, electionGqGroup);
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallot(ballot, electionGqGroup);
 
 		// Retrieve the actual voting options.
 		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
@@ -212,7 +212,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * Generates the verification data with genVerData and creates the SetupComponentVerificationDataPayload for the request.
 	 */
 	private GenVerDatOutput generateRequestPayload(final VerificationCardSet precomputeContext,
-			final GroupVector<GqElement, GqGroup> encodedVotingOptions,
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
 			final List<String> actualVotingOptions, final int chunkId, final int chunkSize)
 			throws PayloadStorageException {
 
@@ -427,15 +427,15 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	/**
-	 * Gets the ballot's encoded voting options (prime numbers) as {@link GqElement}s.
+	 * Gets the ballot's encoded voting options (prime numbers) as {@link PrimeGqElement}s.
 	 *
 	 * @param ballot the ballot.
 	 * @param group  the election event group.
 	 * @return a stream of encrypted representations
 	 */
-	private GroupVector<GqElement, GqGroup> getEncodedVotingOptionsForBallot(final Ballot ballot, final GqGroup group) {
+	private GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptionsForBallot(final Ballot ballot, final GqGroup group) {
 		return ballot.getEncodedVotingOptions().stream()
-				.map(value -> GqElementFactory.fromValue(value, group))
+				.map(value -> PrimeGqElementFactory.fromValue(value, group))
 				.collect(GroupVector.toGroupVector());
 	}
 
