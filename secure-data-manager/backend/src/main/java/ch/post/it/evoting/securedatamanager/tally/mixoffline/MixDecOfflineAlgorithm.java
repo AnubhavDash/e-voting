@@ -40,22 +40,35 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
+import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
+/**
+ * Implements the MixDecOffline algorithm.
+ */
 @Service
 public class MixDecOfflineAlgorithm {
 
 	private static final String MIX_DEC_OFFLINE = "MixDecOffline";
-	private final Mixnet mixnet;
-	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final Hash hash;
 
-	public MixDecOfflineAlgorithm(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof, final Hash hash) {
-		this.mixnet = mixnet;
-		this.zeroKnowledgeProof = zeroKnowledgeProof;
+	private final Hash hash;
+	private final Mixnet mixnet;
+	private final BallotBoxService ballotBoxService;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
+
+	public MixDecOfflineAlgorithm(
+			final Hash hash,
+			final Mixnet mixnet,
+			final BallotBoxService ballotBoxService,
+			final ZeroKnowledgeProof zeroKnowledgeProof) {
 		this.hash = hash;
+		this.mixnet = mixnet;
+		this.ballotBoxService = ballotBoxService;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 	}
 
 	/**
+	 * Shuffles (and re-encrypts) the votes and performs the final decryption.
+	 *
 	 * @param electionEventId                ee, the election event identifier. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                    bb, the ballot box identifier. Must be non-null and a valid UUID.
 	 * @param numberOfAllowedWriteInsPlusOne delta_hat. Must be strictly positive.
@@ -108,6 +121,8 @@ public class MixDecOfflineAlgorithm {
 				l, delta_hat);
 		// l <= delta is obtained because the electoral board keys have delta_hat elements.
 		checkArgument(k >= 2, "There must be at least 2 electoral board members. [k: %s]", k);
+		// Corresponds to bb ∉ L_bb,Tally.
+		checkArgument(!ballotBoxService.isDecrypted(bb), "The ballot box has already been decrypted. [ballotBoxId: %s]", bb);
 
 		// Operation
 		final List<ZqElement> secretKeyElements = new ArrayList<>();
@@ -134,6 +149,9 @@ public class MixDecOfflineAlgorithm {
 
 		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
 		passwords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
+
+		// Corresponds to L_bb,Tally = L_bb,Tally ∪ bb.
+		ballotBoxService.setDecrypted(ballotBoxId);
 
 		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);
 	}

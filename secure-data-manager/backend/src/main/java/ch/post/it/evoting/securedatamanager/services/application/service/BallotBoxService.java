@@ -35,6 +35,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.domain.election.BallotBox;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -135,10 +136,8 @@ public class BallotBoxService {
 
 	/**
 	 * Checks that the ballot box has status {@link BallotBoxStatus#DOWNLOADED}.
-	 *
-	 * @throws ResourceNotFoundException if the ballot box cannot be found in the ballot box repository.
 	 */
-	public boolean isDownloaded(final String ballotBoxId) throws ResourceNotFoundException {
+	public boolean isDownloaded(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 
 		return hasStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
@@ -195,6 +194,33 @@ public class BallotBoxService {
 		checkState(!id.isMissingNode(), "Can't find id for [ballotBoxId: %s] ", ballotBoxId);
 
 		return id.textValue();
+	}
+
+	/**
+	 * Checks if the given ballot box has the {@link BallotBoxStatus#DECRYPTED} status.
+	 *
+	 * @param ballotBoxId the ballot box id to check.
+	 * @return {@code true} if the ballot box has the decrypted status, {@code false} otherwise.
+	 * @throws NullPointerException      if {@code ballotBoxId} is null.
+	 * @throws FailedValidationException if {@code ballotBoxId} is invalid.
+	 */
+	public boolean isDecrypted(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		return hasStatus(ballotBoxId, BallotBoxStatus.DECRYPTED);
+	}
+
+	/**
+	 * Sets the status of the given ballot box to {@link BallotBoxStatus#DECRYPTED}.
+	 *
+	 * @param ballotBoxId the ballot box id to set the status.
+	 * @throws NullPointerException      if {@code ballotBoxId} is null.
+	 * @throws FailedValidationException if {@code ballotBoxId} is invalid.
+	 */
+	public void setDecrypted(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTED);
 	}
 
 	/**

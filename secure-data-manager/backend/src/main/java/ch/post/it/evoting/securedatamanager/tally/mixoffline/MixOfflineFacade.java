@@ -138,8 +138,7 @@ public class MixOfflineFacade {
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		final TallyComponentShufflePayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne,
-				lastNodePayload, electoralBoardMembersPasswords);
+				numberOfAllowedWriteInsPlusOne, lastNodePayload, electoralBoardMembersPasswords);
 		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
 
@@ -150,10 +149,6 @@ public class MixOfflineFacade {
 		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotBoxId, ballotId, voterSelections);
 		tallyComponentVotesService.save(tallyComponentVotesPayload);
 		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
-
-		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTED);
-		LOGGER.info("Updated ballot box status to decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
-				ballotBoxId);
 	}
 
 	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,

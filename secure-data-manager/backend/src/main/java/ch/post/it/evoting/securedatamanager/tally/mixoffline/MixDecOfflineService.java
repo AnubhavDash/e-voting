@@ -91,11 +91,10 @@ public class MixDecOfflineService {
 
 		final Instant start = Instant.now();
 
-		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm
-				.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, ciphertexts, passwords);
-		LOGGER.info("Mixing duration was {}. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", Duration.between(start, Instant.now()),
-				electionEventId,
-				ballotId, ballotBoxId);
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId,
+				numberOfAllowedWriteInsPlusOne, ciphertexts, passwords);
+		LOGGER.info("Ballot box mixed and decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, duration: {}]", electionEventId, ballotId,
+				ballotBoxId, Duration.between(start, Instant.now()));
 
 		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup,
 				mixDecOfflineOutput.getVerifiableShuffle(), mixDecOfflineOutput.getVerifiablePlaintextDecryption());
