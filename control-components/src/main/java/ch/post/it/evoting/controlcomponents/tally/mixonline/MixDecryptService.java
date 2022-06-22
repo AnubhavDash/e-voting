@@ -195,7 +195,7 @@ class MixDecryptService {
 		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
 		final LocalDateTime currentTime = now.get();
 
-		boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
+		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 
 		// Test ballot boxes can be mixed and decrypted at any time. Real ballot boxes can be mixed and decrypted only after the election event period ended.
 		checkState(ballotBoxEntity.isTestBallotBox() || afterEndTime,

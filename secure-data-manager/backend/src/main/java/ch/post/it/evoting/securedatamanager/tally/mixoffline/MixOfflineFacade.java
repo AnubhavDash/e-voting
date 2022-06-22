@@ -10,7 +10,11 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
+
+import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
@@ -30,6 +36,7 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
+import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
@@ -37,6 +44,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Check
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 
 /**
  * Handles the offline mixing steps.
@@ -54,6 +62,7 @@ public class MixOfflineFacade {
 	private final MixDecOfflineService mixDecOfflineService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 	private final VerifyMixDecOfflineService verifyMixDecOfflineService;
+	private final BallotBoxRepository ballotBoxRepository;
 
 	@Autowired
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
@@ -63,7 +72,7 @@ public class MixOfflineFacade {
 			final MixDecOfflineService mixDecOfflineService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			final VerifyMixDecOfflineService verifyMixDecOfflineService) {
+			final VerifyMixDecOfflineService verifyMixDecOfflineService, BallotBoxRepository ballotBoxRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.processPlaintextsService = processPlaintextsService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -71,6 +80,7 @@ public class MixOfflineFacade {
 		this.mixDecOfflineService = mixDecOfflineService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 		this.verifyMixDecOfflineService = verifyMixDecOfflineService;
+		this.ballotBoxRepository = ballotBoxRepository;
 	}
 
 	/**
@@ -90,14 +100,9 @@ public class MixOfflineFacade {
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
-
-		if (!ballotBoxService.isDownloaded(ballotBoxId)) {
-			throw new CheckedIllegalStateException(String.format(
-					"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotId: %s, ballotBoxId: %S]",
-					electionEventId, ballotId, ballotBoxId));
-		}
-
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+
+		validateConsistency(electionEventId, ballotBoxId, ballotId);
 
 		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
 
@@ -171,5 +176,60 @@ public class MixOfflineFacade {
 		}
 
 		return tallyComponentVotesPayload;
+	}
+
+	private void validateConsistency(final String electionEventId, final String ballotBoxId, final String ballotId)
+			throws ResourceNotFoundException, CheckedIllegalStateException {
+
+		if (!ballotBoxService.isDownloaded(ballotBoxId)) {
+			throw new CheckedIllegalStateException(String.format(
+					"Ballot box has not been downloaded, hence it cannot be mixed. [electionEventId: %s, ballotId: %s, ballotBoxId: %S]",
+					electionEventId, ballotId, ballotBoxId));
+		}
+
+		validateMixIsAllowed(electionEventId, ballotBoxId, LocalDateTime::now);
+		validateBallotBoxConsistency(electionEventId);
+	}
+
+	@VisibleForTesting
+	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
+		final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
+		final boolean isTestBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
+		final ElectionEventContext electionEventContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext();
+
+		final boolean afterGracePeriod = now.get().isAfter(electionEventContext.getFinishTime().plusSeconds(gracePeriod));
+
+		// Test ballot boxes can be mixed and decrypted at any time. Real ballot boxes can be mixed and decrypted only after the election event period ended.
+		checkState(isTestBallotBox || afterGracePeriod,
+				"The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+				isTestBallotBox, electionEventContext.getFinishTime(), electionEventId, ballotBoxId);
+	}
+
+	@VisibleForTesting
+	void validateBallotBoxConsistency(final String electionEventId) {
+		final List<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
+				.getVerificationCardSetContexts().stream()
+				.map(VerificationCardSetContext::ballotBoxId)
+				.toList();
+
+		final List<String> ballotBoxIdsFromDb = ballotBoxService.getBallotBoxesId(electionEventId);
+
+		final boolean isCountEquals = ballotBoxIdsFromDb.size() == ballotBoxIdsFromContext.size();
+		checkState(isCountEquals,
+				"The number of ballot boxes in the DB and in the context mismatch. [electionEventId: %s, dbCount: %s, contextCount: %s]",
+				electionEventId, ballotBoxIdsFromDb.size(), ballotBoxIdsFromContext.size());
+
+		final Set<String> uniqueBallotBoxIdsFromContext = new HashSet<>(ballotBoxIdsFromContext);
+		final Set<String> uniqueBallotBoxIdsFromDb = new HashSet<>(ballotBoxIdsFromDb);
+
+		final boolean isDuplicateValuePresent = ballotBoxIdsFromDb.size() == uniqueBallotBoxIdsFromContext.size()
+				&& uniqueBallotBoxIdsFromDb.size() == ballotBoxIdsFromContext.size();
+		checkState(isDuplicateValuePresent, "There are duplicate values. [electionEventId: %s, dbContent: %s, contextContent: %s]",
+				electionEventId, ballotBoxIdsFromDb, ballotBoxIdsFromContext);
+
+		final boolean isIdsStrictlyEqual = uniqueBallotBoxIdsFromContext.equals(uniqueBallotBoxIdsFromDb);
+		checkState(isIdsStrictlyEqual,
+				"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
+				electionEventId, uniqueBallotBoxIdsFromDb, uniqueBallotBoxIdsFromContext);
 	}
 }

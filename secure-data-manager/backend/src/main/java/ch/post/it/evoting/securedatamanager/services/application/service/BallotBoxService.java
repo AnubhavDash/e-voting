@@ -13,6 +13,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -226,6 +227,20 @@ public class BallotBoxService {
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
 		return ballotBoxRepository.list(attributeValueMap);
+	}
+
+	/**
+	 * Retrieves all ballot boxes associated to the election event with {@code electionEventId}.
+	 *
+	 * @param electionEventId the election event id for which to retrieve the ballot boxes. Must be a valid UUID.
+	 * @return all ballot boxes as a JSON string.
+	 */
+	public List<String> getBallotBoxesId(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final JsonArray ballotBoxResultList = JsonUtils.getJsonObject(getBallotBoxes(electionEventId)).getJsonArray(JsonConstants.RESULT);
+
+		return ballotBoxResultList.stream().map(jsonValue -> jsonValue.asJsonObject().getString(JsonConstants.ID)).toList();
 	}
 
 	/**
