@@ -72,7 +72,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 	private static GqGroup encryptionGroup;
 	private static GqElement longVoteCastReturnCodeShare;
 	private static ExponentiationProof exponentiationProof;
-	private static final String requestId = "randomRequestId";
 
 	@BeforeAll
 	static void setUpAll(
@@ -183,10 +182,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 				objectMapper.readValue(response.getBody(), ControlComponentlVCCSharePayload.class);
 
 		assertTrue(responsePayload.isVerified());
-		assertEquals(requestId, responsePayload.getRequestId());
 		assertEquals(encryptionGroup, responsePayload.getEncryptionGroup());
 		assertNotNull(responsePayload.getSignature());
-
 
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = responsePayload.getLongVoteCastReturnCodesShare()
 				.orElseThrow(() -> new IllegalStateException("We checked is verified, shouldn't reach here"));
@@ -204,7 +201,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 			final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
 
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
-				new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey);
+				new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
 
 		final TestSigner controlComponentByNodeIdSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
 				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.getControlComponentByNodeId(nodeId));

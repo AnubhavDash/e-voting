@@ -27,16 +27,15 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.domain.election.model.confirmation.TraceableConfirmationMessage;
 import ch.post.it.evoting.domain.returncodes.ShortVoteCastReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
@@ -56,9 +55,6 @@ public class VoteCastReturnCodeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastReturnCodeService.class);
 
-	private static final int REQUEST_ID_LENGTH = 32;
-
-	private final Random random;
 	private final ObjectMapper objectMapper;
 	private final ExtractVCCService extractVCCService;
 	private final ElectionEventService electionEventService;
@@ -69,7 +65,6 @@ public class VoteCastReturnCodeService {
 
 	@Inject
 	public VoteCastReturnCodeService(
-			final Random random,
 			final ObjectMapper objectMapper,
 			final ExtractVCCService extractVCCService,
 			final ElectionEventService electionEventService,
@@ -78,7 +73,6 @@ public class VoteCastReturnCodeService {
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService
 	) {
-		this.random = random;
 		this.objectMapper = objectMapper;
 		this.extractVCCService = extractVCCService;
 		this.electionEventService = electionEventService;
@@ -155,10 +149,9 @@ public class VoteCastReturnCodeService {
 		final GqElement element = GqElementFactory.fromValue(confirmationCodeValue, encryptionGroup);
 
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, element);
-		final String requestId = random.genRandomBase32String(REQUEST_ID_LENGTH);
 
 		// Create and sign payload.
-		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, requestId);
+		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey);
 		final CryptoPrimitivesSignature signature = generateSignature(votingServerConfirmPayload, contextIds);
 		votingServerConfirmPayload.setSignature(signature);
 

@@ -46,7 +46,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 	@BeforeAll
 	static void setUpAll() {
-		final String requestId = "5";
 		encryptionGroup = SerializationUtils.getGqGroup();
 		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
 		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();
@@ -64,7 +63,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 
 		controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId, verificationCardId, NODE_ID,
-				encryptionGroup, payload, requestId, true, confirmationKey, signature);
+				encryptionGroup, payload, true, confirmationKey, signature);
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
@@ -89,7 +88,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		shareNode.set("exponentiationProof", exponentiationProofNode);
 
 		rootNode.set("longVoteCastReturnCodesShare", shareNode);
-		rootNode.put("requestId", requestId);
 
 		final ObjectNode contextIdsNode = mapper.createObjectNode();
 		contextIdsNode.put("electionEventId", electionEventId);
@@ -100,7 +98,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		confirmationKeyNode.set("contextIds", contextIdsNode);
 		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase());
 		rootNode.set("confirmationKey", confirmationKeyNode);
-
 
 		rootNode.put("isVerified", true);
 
@@ -147,11 +144,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(encryptionGroup);
 		rootNodeLocal.set("encryptionGroup", encryptionGroupNode);
 
-		final String requestId = "5";
-
-		rootNodeLocal.put("requestId", requestId);
-
-
 		final ObjectNode contextIdsNode = mapper.createObjectNode();
 		contextIdsNode.put("electionEventId", electionEventId);
 		contextIdsNode.put("verificationCardSetId", verificationCardSetId);
@@ -164,7 +156,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		rootNodeLocal.put("isVerified", false);
 
-
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		secureRandom.nextBytes(randomBytes);
@@ -173,8 +164,9 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNodeLocal.set("signature", signatureNode);
 
-		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
-				verificationCardSetId, verificationCardId, NODE_ID, requestId, confirmationKey, false);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
+				electionEventId,
+				verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
 		controlComponentlVCCSharePayload.setSignature(signature);
 		final String serializedPayload = mapper.writeValueAsString(controlComponentlVCCSharePayload);
 
@@ -193,10 +185,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(encryptionGroup);
 		rootNodeLocal.set("encryptionGroup", encryptionGroupNode);
 
-		final String requestId = "5";
-
-		rootNodeLocal.put("requestId", requestId);
-
 		rootNodeLocal.put("isVerified", false);
 
 		final ObjectNode contextIdsNode = mapper.createObjectNode();
@@ -217,9 +205,9 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNodeLocal.set("signature", signatureNode);
 
-
-		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
-				verificationCardSetId, verificationCardId, NODE_ID, requestId, confirmationKey, false);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
+				electionEventId,
+				verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
 		controlComponentlVCCSharePayload.setSignature(signature);
 
 		final ControlComponentlVCCSharePayload deserializedPayload = mapper

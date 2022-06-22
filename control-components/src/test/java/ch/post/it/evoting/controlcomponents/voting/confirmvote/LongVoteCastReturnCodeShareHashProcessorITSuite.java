@@ -113,7 +113,7 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		final TestSigner votingServerSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
 				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.VOTING_SERVER);
 
-		votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey, "randomRequestId");
+		votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey);
 		votingServerSigner.sign(votingServerConfirmPayload,
 				ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId, verificationCardId));
 	}

@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
-@JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastCodeShare", "requestId", "confirmationKey", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "nodeId", "hashLongVoteCastCodeShare", "confirmationKey", "signature" })
 @JsonDeserialize(using = ControlComponenthlVCCSharePayloadDeserializer.class)
 public class ControlComponenthlVCCPayload implements SignedPayload {
 
@@ -36,9 +36,6 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 
 	@JsonProperty
 	private final String hashLongVoteCastCodeShare;
-
-	@JsonProperty
-	private final String requestId;
 
 	@JsonProperty
 	private ConfirmationKey confirmationKey;
@@ -54,25 +51,23 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 			final int nodeId,
 			@JsonProperty("hashLongVoteCastCodeShare")
 			final String hashLongVoteCastCodeShare,
-			@JsonProperty("requestId")
-			final String requestId,
 			@JsonProperty("confirmationKey")
 			final ConfirmationKey confirmationKey,
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey);
+		this(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
+
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponenthlVCCPayload(final GqGroup encryptionGroup, final int nodeId, final String hashLongVoteCastCodeShare,
-			final String requestId, final ConfirmationKey confirmationKey) {
+			final ConfirmationKey confirmationKey) {
 
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.hashLongVoteCastCodeShare = checkNotNull(hashLongVoteCastCodeShare);
-		this.requestId = checkNotNull(requestId);
 		this.confirmationKey = checkNotNull(confirmationKey);
 
 		checkArgument(this.encryptionGroup.equals(confirmationKey.element().getGroup()),
@@ -103,16 +98,16 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 		}
 	}
 
-	public String getHashLongVoteCastCodeShare() {
-		return hashLongVoteCastCodeShare;
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
 	}
 
 	public int getNodeId() {
 		return nodeId;
 	}
 
-	public String getRequestId() {
-		return requestId;
+	public String getHashLongVoteCastCodeShare() {
+		return hashLongVoteCastCodeShare;
 	}
 
 	public ConfirmationKey getConfirmationKey() {
@@ -136,7 +131,6 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 				encryptionGroup,
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(hashLongVoteCastCodeShare),
-				HashableString.from(requestId),
 				confirmationKey);
 	}
 
@@ -152,13 +146,12 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 		return nodeId == that.nodeId &&
 				encryptionGroup.equals(that.encryptionGroup) &&
 				hashLongVoteCastCodeShare.equals(that.hashLongVoteCastCodeShare) &&
-				requestId.equals(that.requestId) &&
 				confirmationKey.equals(that.confirmationKey) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey, signature);
+		return Objects.hash(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, signature);
 	}
 }

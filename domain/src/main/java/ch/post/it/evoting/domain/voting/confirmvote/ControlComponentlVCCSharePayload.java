@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 @JsonDeserialize(using = ControlComponentlVCCSharePayloadDeserializer.class)
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "verificationCardId", "nodeId", "encryptionGroup", "longVoteCastReturnCodesShare",
-		"requestId", "confirmationKey", "isVerified", "signature" })
+		"confirmationKey", "isVerified", "signature" })
 public class ControlComponentlVCCSharePayload implements SignedPayload {
 
 	@JsonProperty
@@ -49,9 +49,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 
 	@JsonProperty
 	private final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare;
-
-	@JsonProperty
-	private final String requestId;
 
 	@JsonProperty
 	public boolean isVerified;
@@ -76,8 +73,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 			final GqGroup encryptionGroup,
 			@JsonProperty("longVoteCastReturnCodesShare")
 			final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare,
-			@JsonProperty("requestId")
-			final String requestId,
 			@JsonProperty("isVerified")
 			final boolean isVerified,
 			@JsonProperty("confirmationKey")
@@ -85,21 +80,21 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, requestId,
+		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare,
 				confirmationKey, isVerified);
 
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponentlVCCSharePayload(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final String verificationCardId, final int nodeId, final String requestId, final ConfirmationKey confirmationKey,
+			final String verificationCardId, final int nodeId, final ConfirmationKey confirmationKey,
 			final boolean isVerified) {
 
-		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, null, requestId, confirmationKey, isVerified);
+		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, null, confirmationKey, isVerified);
 	}
 
 	public ControlComponentlVCCSharePayload(final String electionEventId, final String verificationCardSetId, final String verificationCardId,
-			final int nodeId, final GqGroup encryptionGroup, final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare, final String requestId,
+			final int nodeId, final GqGroup encryptionGroup, final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare,
 			final ConfirmationKey confirmationKey, final boolean isVerified) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
@@ -108,7 +103,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.longVoteCastReturnCodesShare = longVoteCastReturnCodesShare;
-		this.requestId = checkNotNull(requestId);
 		this.isVerified = isVerified;
 		this.confirmationKey = checkNotNull(confirmationKey);
 
@@ -127,16 +121,8 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 				"The groups of the confirmation key element and the control component lVCC share payload must be equal.");
 	}
 
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
-	}
-
 	public Optional<LongVoteCastReturnCodesShare> getLongVoteCastReturnCodesShare() {
 		return Optional.ofNullable(longVoteCastReturnCodesShare);
-	}
-
-	public String getRequestId() {
-		return requestId;
 	}
 
 	@JsonProperty("isVerified")
@@ -164,7 +150,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 					HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 					encryptionGroup,
 					longVoteCastReturnCodesShare,
-					HashableString.from(requestId),
 					confirmationKey,
 					HashableString.from(Boolean.toString(isVerified)));
 		} else {
@@ -174,7 +159,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 					HashableString.from(verificationCardId),
 					HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 					encryptionGroup,
-					HashableString.from(requestId),
 					confirmationKey,
 					HashableString.from(Boolean.toString(isVerified)));
 		}
@@ -194,6 +178,10 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 
 	public int getNodeId() {
 		return nodeId;
+	}
+
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
 	}
 
 	public ConfirmationKey getConfirmationKey() {
@@ -216,7 +204,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 				Objects.equals(verificationCardSetId, that.verificationCardSetId) &&
 				Objects.equals(verificationCardId, that.verificationCardId) &&
 				Objects.equals(longVoteCastReturnCodesShare, that.longVoteCastReturnCodesShare) &&
-				Objects.equals(requestId, that.requestId) &&
 				Objects.equals(confirmationKey, that.confirmationKey) &&
 				Objects.equals(signature, that.signature);
 	}
@@ -224,7 +211,7 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 	@Override
 	public int hashCode() {
 		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodesShare,
-				requestId, isVerified, confirmationKey, signature);
+				isVerified, confirmationKey, signature);
 	}
 
 	@Override
@@ -236,7 +223,6 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 				", verificationCardId='" + verificationCardId + '\'' +
 				", nodeId=" + nodeId +
 				", longVoteCastReturnCodesShare=" + longVoteCastReturnCodesShare +
-				", requestId='" + requestId + '\'' +
 				", isVerified=" + isVerified +
 				", confirmationKey=" + confirmationKey +
 				", signature=" + signature +
