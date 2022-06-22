@@ -18,7 +18,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -34,7 +33,6 @@ class GenCredDatInputTest {
 
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
-	private final GqGroup gqGroup = GroupTestData.getGqGroup();
 	private final ZqGroup zqGroup = GroupTestData.getZqGroup();
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	private final int size = srand.nextInt(bound) + 1;
@@ -138,13 +136,13 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("verificationCardIds has element with item =/ length")
 		void elementsDifferenLengthVerificationCardIdsTest() {
-			List<String> verificationCardIdsElementDifferentLength = List.copyOf(
+			final List<String> verificationCardIdsElementDifferentLength = List.copyOf(
 					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase()).limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIdsElementDifferentLength, verificationCardSecretKeys, startVotingKeys));
 
-			final String expectedMessage = "The given string does not comply with the required UUID format.";
+			final String expectedMessage = "The given string does not comply with the required format.";
 
 			assertTrue(ex.getMessage().startsWith(expectedMessage));
 		}
@@ -158,7 +156,7 @@ class GenCredDatInputTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIdsElementWithPadding, verificationCardSecretKeys, startVotingKeys));
 
-			final String expectedMessage = "The given string does not comply with the required UUID format.";
+			final String expectedMessage = "The given string does not comply with the required format.";
 
 			assertTrue(ex.getMessage().startsWith(expectedMessage));
 		}
@@ -209,27 +207,13 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("startVotingKeys has element with item =/ length")
 		void elementsDifferenLengthStartVotingKeysTest() {
-			List<String> startVotingKeysElementDifferentLength = List.copyOf(
+			final List<String> startVotingKeysElementDifferentLength = List.copyOf(
 					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase()).limit(size).toList());
 
-			final FailedValidationException ex = assertThrows(FailedValidationException.class,
+			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeysElementDifferentLength));
 
-			final String expectedMessage = "The given string does not comply with the required UUID format.";
-
-			assertTrue(ex.getMessage().startsWith(expectedMessage));
-		}
-
-		@Test
-		@DisplayName("startVotingKeys has element without the padding character =")
-		void elementsWithPaddingStartVotingKeysTest() {
-			List<String> startVotingKeysElementWithPadding = List.copyOf(
-					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase() + "=").limit(size).toList());
-
-			final FailedValidationException ex = assertThrows(FailedValidationException.class,
-					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeysElementWithPadding));
-
-			final String expectedMessage = "The given string does not comply with the required UUID format.";
+			final String expectedMessage = "The given string is not of expected length.";
 
 			assertTrue(ex.getMessage().startsWith(expectedMessage));
 		}

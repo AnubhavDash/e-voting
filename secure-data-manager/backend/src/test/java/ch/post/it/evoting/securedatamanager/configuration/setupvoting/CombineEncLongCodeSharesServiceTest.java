@@ -180,7 +180,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage = String.format(
-					"The given string does not comply with the required UUID format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					"The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
 					invalidElectionEventId);
 			final String actualMessage = exception.getMessage();
 
@@ -200,7 +200,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage = String.format(
-					"The given string does not comply with the required UUID format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					"The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
 					invalidVerificationCardSetId);
 			final String actualMessage = exception.getMessage();
 
@@ -311,7 +311,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage = String.format(
-					"The given string does not comply with the required UUID format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					"The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
 					verificationCardId_invalid);
 			final String actualMessage = exception.getMessage();
 

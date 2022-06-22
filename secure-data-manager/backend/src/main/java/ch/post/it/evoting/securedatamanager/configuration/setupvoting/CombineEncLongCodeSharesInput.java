@@ -10,7 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
@@ -102,7 +102,7 @@ public class CombineEncLongCodeSharesInput {
 			checkNotNull(verificationCardIds,
 					"The Vector of verification card ids must not be null.");
 
-			verificationCardIds.forEach(UUIDValidations::validateUUID);
+			verificationCardIds.forEach(Validations::validateUUID);
 
 			// Size checks.
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns() == NUM_COLUMNS,

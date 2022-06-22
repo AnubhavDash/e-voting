@@ -4,7 +4,7 @@
 
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -93,7 +93,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 
 		this.verificationCardIds = List.copyOf(checkNotNull(verificationCardIds));
 		checkArgument(!this.verificationCardIds.isEmpty(), "The verification card ids list must be non-empty.");
-		this.verificationCardIds.forEach(UUIDValidations::validateUUID);
+		this.verificationCardIds.forEach(Validations::validateUUID);
 		checkArgument(new HashSet<>(this.verificationCardIds).size() == verificationCardIds.size(),
 				"The verification card ids list must not contain any duplicated id.");
 

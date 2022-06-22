@@ -4,7 +4,7 @@
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
 public record LongVoteCastReturnCodesAllowListResponsePayload(int nodeId,

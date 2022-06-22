@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -45,7 +45,7 @@ public class GenCMTableInput {
 		checkNotNull(preVoteCastReturnCodes);
 
 		final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
-		verificationCardIdsCopy.forEach(UUIDValidations::validateUUID);
+		verificationCardIdsCopy.forEach(Validations::validateUUID);
 
 		// Input size checks.
 		final List<Integer> inputsSize = Arrays.asList(verificationCardIdsCopy.size(), encryptedPreChoiceReturnCodes.size(),

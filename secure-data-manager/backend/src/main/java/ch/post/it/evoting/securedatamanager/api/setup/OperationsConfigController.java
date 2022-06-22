@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.api.setup;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -75,22 +77,19 @@ public class OperationsConfigController {
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 403, message = "Forbidden"),
 			@ApiResponse(code = 500, message = "Internal Server Error") })
 	public ResponseEntity<OperationResult> generatePreVotingOutputsOperation(
+
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final
-			String electionEventId,
+			final String electionEventId,
+
 			@RequestBody
 			final OperationsData request) {
 
 		validateUUID(electionEventId);
-
-		if (StringUtils.isEmpty(request.getPrivateKeyInBase64())) {
-			throw new IllegalArgumentException("PrivateKey parameter is required");
-		}
+		validateBase64Encoded(checkNotNull(request).getPrivateKeyInBase64());
 
 		final Parameters parameters = buildParameters(electionEventId, request.getPrivateKeyInBase64(), "");
 		return executeOperationForPhase(parameters, PhaseName.GENERATE_PRE_VOTING_OUTPUTS, true);
-
 	}
 
 	protected List<String> getCommands(final PhaseName phaseName) throws IOException, JAXBException, SAXException, XMLStreamException {

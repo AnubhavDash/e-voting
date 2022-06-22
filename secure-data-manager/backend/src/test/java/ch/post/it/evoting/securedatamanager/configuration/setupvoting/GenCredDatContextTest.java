@@ -242,7 +242,7 @@ class GenCredDatContextTest {
 			FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required UUID format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -266,7 +266,7 @@ class GenCredDatContextTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required UUID format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
 							invalidVerificationCardSetId);
 
 			assertEquals(expectedMessage, ex.getMessage());

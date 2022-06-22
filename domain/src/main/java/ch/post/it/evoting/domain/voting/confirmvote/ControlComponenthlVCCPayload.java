@@ -4,13 +4,13 @@
 package ch.post.it.evoting.domain.voting.confirmvote;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -67,35 +67,11 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
-		this.hashLongVoteCastCodeShare = checkNotNull(hashLongVoteCastCodeShare);
+		this.hashLongVoteCastCodeShare = validateBase64Encoded(hashLongVoteCastCodeShare);
 		this.confirmationKey = checkNotNull(confirmationKey);
 
 		checkArgument(this.encryptionGroup.equals(confirmationKey.element().getGroup()),
 				"The group of the confirmation key and the control component hlVCC payload must be equal.");
-		checkArgument(isStringBase64Encoded(hashLongVoteCastCodeShare), "The hashLongVoteCastCodeShare must be in format Base64.");
-	}
-
-	/**
-	 * Checks that a string value is in format Base64.
-	 * <p>
-	 * A regular expression that validates base64 encoded data needs to check for the characters A to Z, a to z, 0 to 9, plus (+), and forward-slash
-	 * (/) combined in a multiple of 4. If the number of characters is not an exact multiple of 4, the expression must search for the equal sign (=)
-	 * as padding at the end.
-	 * <p>
-	 * Regex:  ^(?:[A-Za-z\d+/]{4})*(?:[A-Za-z\d+/]{3}=|[A-Za-z\d+/]{2}==)?$
-	 *
-	 * @param toValidate The value to be validated
-	 * @return true if the value is in format Base64
-	 */
-	private boolean isStringBase64Encoded(final String toValidate) {
-		final String base64Regex = "^(?:[A-Za-z\\d+/]{4})*(?:[A-Za-z\\d+/]{3}=|[A-Za-z\\d+/]{2}==)?$";
-		try {
-			final Pattern pattern = Pattern.compile(base64Regex);
-
-			return pattern.matcher(toValidate).matches();
-		} catch (final Exception ex) {
-			return false;
-		}
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -122,7 +98,6 @@ public class ControlComponenthlVCCPayload implements SignedPayload {
 	@Override
 	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = checkNotNull(signature);
-
 	}
 
 	@Override

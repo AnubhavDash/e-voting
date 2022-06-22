@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -14,10 +14,10 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -47,10 +47,9 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 	) {
 		this.electionEventId = validateUUID(electionEventId);
 
-		final List<String> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
-		electoralBoardHashesCopy.forEach(Preconditions::checkNotNull);
-		checkArgument(electoralBoardHashesCopy.size() >= 2);
-		this.electoralBoardHashes = electoralBoardHashesCopy;
+		this.electoralBoardHashes = List.copyOf(checkNotNull(electoralBoardHashes));
+		checkArgument(this.electoralBoardHashes.size() >= 2);
+		this.electoralBoardHashes.forEach(Validations::validateBase64Encoded);
 
 		this.signature = checkNotNull(signature);
 	}
@@ -59,7 +58,6 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 		this.electionEventId = validateUUID(electionEventId);
 
 		final List<byte[]> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
-		electoralBoardHashesCopy.forEach(Preconditions::checkNotNull);
 		checkArgument(electoralBoardHashesCopy.size() >= 2);
 		this.electoralBoardHashes = electoralBoardHashesCopy.stream()
 				.map(byte[]::clone)

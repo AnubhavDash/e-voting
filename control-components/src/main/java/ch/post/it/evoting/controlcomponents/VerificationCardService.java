@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
@@ -66,7 +66,7 @@ public class VerificationCardService {
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	public boolean exist(final List<String> verificationCardIds) {
-		verificationCardIds.forEach(UUIDValidations::validateUUID);
+		verificationCardIds.forEach(Validations::validateUUID);
 
 		return verificationCardRepository.existsAllByVerificationCardIdIn(new HashSet<>(verificationCardIds));
 	}

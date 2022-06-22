@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -97,10 +97,10 @@ public class VerifyVotingClientProofsInput {
 		checkArgument(choiceReturnCodesEncryptionPublicKey.size() > 0, "The Choice Return Codes encryption public key must not be empty.");
 
 		// Input ID checks.
-		confirmedVerificationCardIdsCopy.forEach(UUIDValidations::validateUUID);
+		confirmedVerificationCardIdsCopy.forEach(Validations::validateUUID);
 		checkArgument(new HashSet<>(confirmedVerificationCardIdsCopy).size() == confirmedVerificationCardIdsCopy.size(),
 				"The list of confirmed verification card IDs must not contain any duplicates.");
-		verificationCardPublicKeysCopy.keySet().forEach(UUIDValidations::validateUUID);
+		verificationCardPublicKeysCopy.keySet().forEach(Validations::validateUUID);
 		final String electionEventId = encryptedVerifiableVotes.get(0).contextIds().electionEventId();
 		checkArgument(allEqual(encryptedVerifiableVotes.stream().map(EncryptedVerifiableVote::contextIds).map(ContextIds::electionEventId),
 				e -> e.equals(electionEventId)), "All encrypted verifiable votes should be part of the same election.");

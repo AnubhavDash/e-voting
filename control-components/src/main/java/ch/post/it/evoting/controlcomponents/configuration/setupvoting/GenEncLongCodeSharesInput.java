@@ -11,7 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -88,7 +88,7 @@ public class GenEncLongCodeSharesInput {
 			this.verificationCardIds = List.copyOf(checkNotNull(verificationCardIds));
 			checkArgument(new HashSet<>(this.verificationCardIds).size() == this.verificationCardIds.size(),
 					"The list of verification card ids contains duplicated values.");
-			this.verificationCardIds.forEach(UUIDValidations::validateUUID);
+			this.verificationCardIds.forEach(Validations::validateUUID);
 
 			return this;
 		}

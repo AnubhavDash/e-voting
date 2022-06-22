@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCService.NUMBER_OF_CONTROL_COMPONENTS;
 import static com.google.common.base.Preconditions.checkArgument;
