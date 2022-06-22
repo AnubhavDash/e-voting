@@ -87,13 +87,13 @@ public class KeyGenerationProcessor {
 		final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload = objectMapper.readValue(messageBytes,
 				ControlComponentKeyGenerationRequestPayload.class);
 
-		final String electionEventId = controlComponentKeyGenerationRequestPayload.electionEventId();
-		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}, nodeId {}]", electionEventId, correlationId, nodeId);
+		final String contextId = controlComponentKeyGenerationRequestPayload.electionEventId();
+		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Process key generation payload.
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
-				.setContextId(electionEventId)
+				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR.toString())
 				.setTask(() -> generateKeysPayload(controlComponentKeyGenerationRequestPayload))
 				.setRequestContent(messageBytes)
@@ -103,7 +103,7 @@ public class KeyGenerationProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("CCR generation key response sent. [contextIds: {}]", electionEventId);
+		LOGGER.info("CCR generation key response sent. [contextId: {}]", contextId);
 	}
 
 	private byte[] generateKeysPayload(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {

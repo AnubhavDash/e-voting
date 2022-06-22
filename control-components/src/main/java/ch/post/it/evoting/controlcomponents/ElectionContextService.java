@@ -51,10 +51,10 @@ public class ElectionContextService {
 		checkNotNull(electionEventContext);
 
 		// Save election event context entity.
-		byte[] serializedCombinedControlComponentPublicKeys;
-		byte[] serializedElectoralBoardPublicKey;
-		byte[] serializedElectionPublicKey;
-		byte[] serializedChoiceReturnCodesPublicKey;
+		final byte[] serializedCombinedControlComponentPublicKeys;
+		final byte[] serializedElectoralBoardPublicKey;
+		final byte[] serializedElectionPublicKey;
+		final byte[] serializedChoiceReturnCodesPublicKey;
 		try {
 			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
 					electionEventContext.combinedControlComponentPublicKeys());

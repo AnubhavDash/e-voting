@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 
 import javax.annotation.PostConstruct;
 
@@ -108,8 +107,8 @@ public class PartialDecryptProcessor {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		LOGGER.info("Received partial decrypt request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId);
+		LOGGER.info("Received partial decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Perform the partial decryption and create response payload.
 		final ExactlyOnceCommand partiallyDecryptInput = new ExactlyOnceCommand.Builder()
@@ -124,7 +123,7 @@ public class PartialDecryptProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Partial decryption response sent. [contextIds: {}]", contextIds);
+		LOGGER.info("Partial decryption response sent. [contextId: {}]", contextId);
 	}
 
 	private void verifyPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {

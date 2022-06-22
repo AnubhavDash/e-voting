@@ -102,12 +102,12 @@ public class ElectionContextProcessor {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		verifyElectionEventContext(electionEventContext);
 
-		final String electionEventId = electionEventContext.electionEventId();
-		LOGGER.info("Received election event context request. [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,
-				nodeId);
+		final String contextId = electionEventContext.electionEventId();
+		LOGGER.info("Received election event context request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
-				.setCorrelationId(correlationId).setContextId(electionEventId)
+				.setCorrelationId(correlationId)
+				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_ELECTION_CONTEXT.toString())
 				.setTask(() -> createElectionContextResponse(electionEventContext)).setRequestContent(messageBytes)
 				.build();
@@ -116,7 +116,7 @@ public class ElectionContextProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Election event context response sent. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Election event context response sent. [contextId: {}]", contextId);
 	}
 
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {

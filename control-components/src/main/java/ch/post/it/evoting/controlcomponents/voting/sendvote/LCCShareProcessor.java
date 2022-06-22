@@ -109,8 +109,8 @@ public class LCCShareProcessor {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		LOGGER.info("Received LCC share request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId);
+		LOGGER.info("Received LCC share request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final ExactlyOnceCommand createLCCShareInput = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
@@ -125,7 +125,7 @@ public class LCCShareProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("LCC share response sent. [contextIds: {}]", contextIds);
+		LOGGER.info("LCC share response sent. [contextId: {}]", contextId);
 	}
 
 	private void verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload)

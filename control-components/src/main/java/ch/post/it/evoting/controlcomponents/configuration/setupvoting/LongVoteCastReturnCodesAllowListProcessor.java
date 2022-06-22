@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -84,15 +83,13 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload = objectMapper.readValue(messageBytes,
 				SetupComponentLVCCAllowListPayload.class);
+		verifyPayloadSignature(setupComponentLVCCAllowListPayload);
 
 		final String electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
+		final String contextId = String.join("-", electionEventId, verificationCardSetId);
 
-		LOGGER.info("Received long vote cast return codes allow list request. [contextId: {}, correlationId: {}]", contextId,
-				correlationId);
-
-		verifyPayloadSignature(setupComponentLVCCAllowListPayload);
+		LOGGER.info("Received long vote cast return codes allow list request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)

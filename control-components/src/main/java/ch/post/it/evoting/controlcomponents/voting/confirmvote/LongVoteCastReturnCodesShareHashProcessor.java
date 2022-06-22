@@ -14,7 +14,6 @@ import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.Base64;
 
 import javax.annotation.PostConstruct;
@@ -118,9 +117,8 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
-
-		LOGGER.info("Received create LVCC share hash request. [contextId: {}, correlationId: {}, nodeId {}]", contextId, correlationId, nodeId);
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
+		LOGGER.info("Received create LVCC share hash request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Compute the Long Vote Cast Return Code shares.
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
@@ -135,7 +133,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Create LVCC share hash response sent. [contextIds: {}]", contextIds);
+		LOGGER.info("Create LVCC share hash response sent. [contextId: {}]", contextIds);
 	}
 
 	private void verifyPayloadSignature(final VotingServerConfirmPayload votingServerConfirmPayload) {

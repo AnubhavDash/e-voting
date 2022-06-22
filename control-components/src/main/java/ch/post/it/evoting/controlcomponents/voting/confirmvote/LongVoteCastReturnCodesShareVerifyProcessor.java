@@ -125,7 +125,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		final BigInteger confirmationKeyValue = controlComponenthlVCCPayloads.get(0).getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
-		final String contextId = String.join("-", List.of(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
 
 		LOGGER.info("Received Long Vote Cast Return Codes Share verify request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
@@ -144,7 +144,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("Long Vote Cast Return Codes Share verify response sent. [contextIds: {}, correlationId: {}]", contextIds, correlationId);
+		LOGGER.info("Long Vote Cast Return Codes Share verify response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
 	}
 
 	private void verifyPayloadsSignatures(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {

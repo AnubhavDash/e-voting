@@ -88,12 +88,12 @@ class MixDecryptProcessor {
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = objectMapper.readValue(messageBytes,
 				MixDecryptOnlineRequestPayload.class);
 
+		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(this::verifySignature);
+
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 
-		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(this::verifySignature);
-
-		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
+		final String contextId = String.join("-", electionEventId, ballotBoxId);
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final ExactlyOnceCommand exactlyOnceTask = new ExactlyOnceCommand.Builder()
