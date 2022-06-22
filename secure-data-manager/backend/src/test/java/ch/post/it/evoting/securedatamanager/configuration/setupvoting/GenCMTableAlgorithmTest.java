@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableService.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableService.CHOICE_RETURN_CODES_LENGTH;
-import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableService.OMEGA;
-import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableService.VOTE_CAST_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.CHOICE_RETURN_CODES_LENGTH;
+import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.OMEGA;
+import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableAlgorithm.VOTE_CAST_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -62,8 +62,8 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 
-@DisplayName("GenCMTableService")
-class GenCMTableServiceTest {
+@DisplayName("GenCMTableAlgorithm")
+class GenCMTableAlgorithmTest {
 
 	private static final String ELECTION_EVENT_ID = "200e63a610bf4574b289abf8854d4d34";
 	private static final String BALLOT_ID = "a3fad1c257634f07b284dc857629b070";
@@ -466,7 +466,7 @@ class GenCMTableServiceTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class GenCMTableTest {
 
-		private GenCMTableService genCMTableService;
+		private GenCMTableAlgorithm genCMTableAlgorithm;
 		private BallotService ballotService;
 
 		@BeforeAll
@@ -478,14 +478,14 @@ class GenCMTableServiceTest {
 
 			ballotService = mock(BallotService.class);
 
-			genCMTableService = new GenCMTableService(keyDerivation, hash, ballotService, random, elGamal, symmetric);
+			genCMTableAlgorithm = new GenCMTableAlgorithm(keyDerivation, hash, ballotService, random, elGamal, symmetric);
 		}
 
 		@Test
 		@DisplayName("calling genCMTable algorithm with null values throws NullPointerException")
 		void genCMTableWithNullValuesThrows() {
-			assertThrows(NullPointerException.class, () -> genCMTableService.genCMTable(null, genCMTableInput));
-			assertThrows(NullPointerException.class, () -> genCMTableService.genCMTable(genCMTableContext, null));
+			assertThrows(NullPointerException.class, () -> genCMTableAlgorithm.genCMTable(null, genCMTableInput));
+			assertThrows(NullPointerException.class, () -> genCMTableAlgorithm.genCMTable(genCMTableContext, null));
 		}
 
 		@Test
@@ -501,7 +501,7 @@ class GenCMTableServiceTest {
 					.setPreVoteCastReturnCodes(otherPreVoteCastReturnCodesVector).build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> genCMTableService.genCMTable(genCMTableContext, otherGenCMTableInput));
+					() -> genCMTableAlgorithm.genCMTable(genCMTableContext, otherGenCMTableInput));
 			assertEquals("The context and input must have the same group.", exception.getMessage());
 		}
 
@@ -515,7 +515,7 @@ class GenCMTableServiceTest {
 					.setPreVoteCastReturnCodes(preVoteCastReturnCodesVector).build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> genCMTableService.genCMTable(genCMTableContext, otherGenCMTableInput));
+					() -> genCMTableAlgorithm.genCMTable(genCMTableContext, otherGenCMTableInput));
 			assertEquals("There cannot be more encrypted pre-Choice Return codes elements than secret key elements.", exception.getMessage());
 		}
 
@@ -523,14 +523,14 @@ class GenCMTableServiceTest {
 		@DisplayName("calling genCMTable algorithm with valid input does not throw")
 		void genCMTableWithValidValues() throws IOException {
 			when(ballotService.getBallot(anyString(), anyString())).thenReturn(getBallot());
-			assertDoesNotThrow(() -> genCMTableService.genCMTable(genCMTableContext, genCMTableInput));
+			assertDoesNotThrow(() -> genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput));
 		}
 
 		@Test
 		@DisplayName("calling genCMTable algorithm orders the CMTable by keys")
 		void genCMTableOrdersCMTable() throws IOException {
 			when(ballotService.getBallot(anyString(), anyString())).thenReturn(getBallot());
-			final Set<String> keySetCMTable = genCMTableService.genCMTable(genCMTableContext, genCMTableInput).getReturnCodesMappingTable().keySet();
+			final Set<String> keySetCMTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).getReturnCodesMappingTable().keySet();
 			final List<String> sortedKeyListCMTable = keySetCMTable.stream().sorted().collect(Collectors.toList());
 			assertEquals(sortedKeyListCMTable, new ArrayList<>(keySetCMTable));
 		}

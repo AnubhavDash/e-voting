@@ -36,7 +36,7 @@ public class VotingCardSetDataGenerationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDataGenerationService.class);
 
-	private final GenCMTableService genCMTableService;
+	private final GenCMTableAlgorithm genCMTableAlgorithm;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
@@ -45,14 +45,14 @@ public class VotingCardSetDataGenerationService {
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	public VotingCardSetDataGenerationService(
-			final GenCMTableService genCMTableService,
+			final GenCMTableAlgorithm genCMTableAlgorithm,
 			final BallotBoxRepository ballotBoxRepository,
 			final SetupKeyPairService setupKeyPairService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final EncryptionParametersService encryptionParametersService,
 			final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService) {
-		this.genCMTableService = genCMTableService;
+		this.genCMTableAlgorithm = genCMTableAlgorithm;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.setupKeyPairService = setupKeyPairService;
 		this.votingCardSetRepository = votingCardSetRepository;
@@ -113,7 +113,7 @@ public class VotingCardSetDataGenerationService {
 				.setEncryptedPreChoiceReturnCodes(combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector())
 				.setPreVoteCastReturnCodes(GroupVector.from(combineEncLongCodeSharesOutput.getPreVoteCastReturnCodesVector()))
 				.build();
-		final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(genCMTableContext, genCMTableInput);
+		final GenCMTableOutput genCMTableOutput = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput);
 		LOGGER.info("Return codes mapping table successfully generated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
 				electionEventId, votingCardSetId, verificationCardSetId);
 

@@ -43,7 +43,7 @@ import ch.post.it.evoting.securedatamanager.services.application.service.BallotS
  * Implements the GenCMTable algorithm.
  */
 @Service
-public class GenCMTableService {
+public class GenCMTableAlgorithm {
 
 	static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 	static final int CHOICE_RETURN_CODES_LENGTH = 4;
@@ -58,7 +58,7 @@ public class GenCMTableService {
 	private final Random random;
 	private final ElGamal elGamal;
 	private final Symmetric symmetric;
-	public GenCMTableService(final KeyDerivation keyDerivation,
+	public GenCMTableAlgorithm(final KeyDerivation keyDerivation,
 			final Hash hash,
 			final BallotService ballotService,
 			final Random random,
