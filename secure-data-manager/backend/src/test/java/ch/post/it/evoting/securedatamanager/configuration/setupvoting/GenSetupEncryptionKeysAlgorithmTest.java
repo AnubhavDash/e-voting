@@ -19,15 +19,15 @@ import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
-@DisplayName("GenSetupEncryptionKeysService")
-class GenSetupEncryptionKeysServiceTest {
+@DisplayName("GenSetupEncryptionKeysAlgorithm")
+class GenSetupEncryptionKeysAlgorithmTest {
 
-	private final GenSetupEncryptionKeysService genSetupEncryptionKeysService = new GenSetupEncryptionKeysService(RandomFactory.createRandom());
+	private final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm = new GenSetupEncryptionKeysAlgorithm(RandomFactory.createRandom());
 
 	@Test
 	@DisplayName("calling genSetupEncryptionKeys with null argument throws a NullPointerException.")
 	void genSetupEncryptionKeysWithNullGroupThrows() {
-		assertThrows(NullPointerException.class, () -> genSetupEncryptionKeysService.genSetupEncryptionKeys(null));
+		assertThrows(NullPointerException.class, () -> genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(null));
 	}
 
 	@Test
@@ -37,7 +37,7 @@ class GenSetupEncryptionKeysServiceTest {
 		final ElGamalMultiRecipientKeyPair elGamalMultiRecipientKeyPair;
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			elGamalMultiRecipientKeyPair = genSetupEncryptionKeysService.genSetupEncryptionKeys(group);
+			elGamalMultiRecipientKeyPair = genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(group);
 		}
 		assertEquals(MAXIMUM_NUMBER_OF_VOTING_OPTIONS, elGamalMultiRecipientKeyPair.size());
 	}

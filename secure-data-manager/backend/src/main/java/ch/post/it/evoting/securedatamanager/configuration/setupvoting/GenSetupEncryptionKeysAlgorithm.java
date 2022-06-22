@@ -16,13 +16,13 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
  * Implements the GenSetupEncryptionKeys algorithm.
  */
 @Service
-public class GenSetupEncryptionKeysService {
+public class GenSetupEncryptionKeysAlgorithm {
 
 	private static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 
 	private final Random random;
 
-	public GenSetupEncryptionKeysService(final Random random) {
+	public GenSetupEncryptionKeysAlgorithm(final Random random) {
 		this.random = random;
 	}
 

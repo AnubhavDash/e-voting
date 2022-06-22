@@ -55,7 +55,7 @@ import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
@@ -96,7 +96,7 @@ class ElectionEventServiceTest extends TestGroupSetup {
 	@Mock
 	private EncryptionParametersService encryptionParametersServiceMock;
 	@Mock
-	private GenSetupEncryptionKeysService genSetupEncryptionKeysService;
+	private GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm;
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
@@ -122,7 +122,7 @@ class ElectionEventServiceTest extends TestGroupSetup {
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(Paths.get("test"));
 		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
-		when(genSetupEncryptionKeysService.genSetupEncryptionKeys(any())).thenReturn(keyPair);
+		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
 		doNothing().when(mapper).writeValue((File) any(), any());
@@ -147,7 +147,7 @@ class ElectionEventServiceTest extends TestGroupSetup {
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(offlinePath);
 
 		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
-		when(genSetupEncryptionKeysService.genSetupEncryptionKeys(any())).thenReturn(keyPair);
+		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 		when(configurationEntityStatusService.update(anyString(), anyString(), any())).thenReturn("");
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());

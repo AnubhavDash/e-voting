@@ -33,7 +33,7 @@ import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
@@ -60,7 +60,7 @@ public class ElectionEventService {
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
 	private final EncryptionParametersService encryptionParametersService;
-	private final GenSetupEncryptionKeysService genSetupEncryptionKeysService;
+	private final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
@@ -72,7 +72,7 @@ public class ElectionEventService {
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventRepository electionEventRepository,
 			final EncryptionParametersService encryptionParametersService,
-			final GenSetupEncryptionKeysService genSetupEncryptionKeysService,
+			final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService) {
@@ -82,7 +82,7 @@ public class ElectionEventService {
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
 		this.encryptionParametersService = encryptionParametersService;
-		this.genSetupEncryptionKeysService = genSetupEncryptionKeysService;
+		this.genSetupEncryptionKeysAlgorithm = genSetupEncryptionKeysAlgorithm;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
@@ -106,7 +106,7 @@ public class ElectionEventService {
 		final GqGroup group = encryptionParametersService.load(electionEventId);
 
 		// Generate the setup key pair
-		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupEncryptionKeysService.genSetupEncryptionKeys(group);
+		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(group);
 
 		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
 		Files.createDirectories(offlinePath);
