@@ -47,14 +47,17 @@ class GenCredDatAlgorithmTest {
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
-	private final List<String> verificationCardIds = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(size).toList();
-	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase()).limit(size).toList();
+	private final List<String> verificationCardIds = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase())
+			.limit(size).toList();
+	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase()).limit(size)
+			.toList();
 	private final int delta = srand.nextInt(bound) + 1;
 	private final int psi = srand.nextInt(bound) + 1;
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
 	private final ZqGroup zqGroup = new ZqGroup(gqGroup.getQ());// GroupTestData.getZqGroup();
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
+	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)
+			.collect(GroupVector.toGroupVector());
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 	private final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
@@ -63,7 +66,12 @@ class GenCredDatAlgorithmTest {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
 	private final String verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final List<String> actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList();
+	private final List<String> actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase())
+			.limit(maxSize).toList();
+	private final List<String> ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase())
+			.limit(maxSize).toList();
+	private final List<String> ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase())
+			.limit(maxSize).toList();
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 
@@ -76,12 +84,14 @@ class GenCredDatAlgorithmTest {
 
 		context = new GenCredDatContext
 				.Builder()
-				.electionEventId(electionEventId)
-				.verificationCardSetId(verificationCardSetId)
-				.electionPublicKey(electionPublicKey)
-				.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.encodedVotingOptions(encodedVotingOptions)
-				.actualVotingOptions(actualVotingOptions)
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.setEncodedVotingOptions(encodedVotingOptions)
+				.setActualVotingOptions(actualVotingOptions)
+				.setCorrectnessInformationSelections(ciSelections)
+				.setCorrectnessInformationVotingOptions(ciVotingOptions)
 				.build();
 		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
 
