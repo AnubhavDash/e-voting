@@ -18,11 +18,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  * Implements the GenVerCardSetKeys algorithm.
  */
 @Service
-public class GenerateVerificationCardSetKeysService {
+public class GenVerCardSetKeysAlgorithm {
 
+	private final static int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private final ElGamal elGamal;
 
-	public GenerateVerificationCardSetKeysService(final ElGamal elGamal) {
+	public GenVerCardSetKeysAlgorithm(final ElGamal elGamal) {
 		this.elGamal = elGamal;
 	}
 
@@ -43,11 +44,9 @@ public class GenerateVerificationCardSetKeysService {
 		checkArgument(ccrjChoiceReturnCodesEncryptionPublicKeys.size() == 4,
 				"There must be exactly 4 CCR_j Choice Return Codes encryption public keys.");
 
-		final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-		checkArgument(ccrjChoiceReturnCodesEncryptionPublicKeys.getElementSize() == phi,
-				"The CCR_j Choice Return Codes encryption public keys must be of size %s", phi);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR_vector = ccrjChoiceReturnCodesEncryptionPublicKeys;
+		checkArgument(ccrjChoiceReturnCodesEncryptionPublicKeys.getElementSize() == PHI,
+				"The CCR_j Choice Return Codes encryption public keys must be of size %s", PHI);
 
-		return elGamal.combinePublicKeys(pk_CCR_vector);
+		return elGamal.combinePublicKeys(ccrjChoiceReturnCodesEncryptionPublicKeys);
 	}
 }

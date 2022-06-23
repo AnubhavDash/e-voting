@@ -29,21 +29,21 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
-@DisplayName("A GenerateVerificationCardSetKeysService")
-class GenerateVerificationCardSetKeysServiceTest {
+@DisplayName("A GenVerCardSetKeysAlgorithm")
+class GenVerCardSetKeysAlgorithmTest {
 
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService;
+	private static GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm;
 
 	@BeforeAll
 	static void setup() {
-		generateVerificationCardSetKeysService = new GenerateVerificationCardSetKeysService(ElGamalFactory.createElGamal());
+		genVerCardSetKeysAlgorithm = new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal());
 	}
 
 	@Test
 	@DisplayName("calling genVerCardSetKeys with null argument throws a NullPointerException")
 	void testGenVerCardSetKeysWithNullArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> generateVerificationCardSetKeysService.genVerCardSetKeys(null));
+		assertThrows(NullPointerException.class, () -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(null));
 	}
 
 	@Test
@@ -52,7 +52,7 @@ class GenerateVerificationCardSetKeysServiceTest {
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrPublicKeys = genEncryptionPublicKeysVector(gqGroup, PHI, 3);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> generateVerificationCardSetKeysService.genVerCardSetKeys(ccrPublicKeys));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(ccrPublicKeys));
 		assertEquals("There must be exactly 4 CCR_j Choice Return Codes encryption public keys.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -62,7 +62,7 @@ class GenerateVerificationCardSetKeysServiceTest {
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrPublicKeys = genEncryptionPublicKeysVector(gqGroup, PHI, 5);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> generateVerificationCardSetKeysService.genVerCardSetKeys(ccrPublicKeys));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(ccrPublicKeys));
 		assertEquals("There must be exactly 4 CCR_j Choice Return Codes encryption public keys.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -101,7 +101,7 @@ class GenerateVerificationCardSetKeysServiceTest {
 		final List<GqElement> expectedElements = IntStream.range(0, PHI).mapToObj(i -> expectedBaseElements.get(i % 4)).collect(Collectors.toList());
 		final ElGamalMultiRecipientPublicKey expected = new ElGamalMultiRecipientPublicKey(expectedElements);
 
-		assertEquals(expected, generateVerificationCardSetKeysService.genVerCardSetKeys(encryptionPublicKeys));
+		assertEquals(expected, genVerCardSetKeysAlgorithm.genVerCardSetKeys(encryptionPublicKeys));
 	}
 
 	@Test
@@ -110,7 +110,7 @@ class GenerateVerificationCardSetKeysServiceTest {
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrPublicKeys = genEncryptionPublicKeysVector(gqGroup, PHI - 1, 4);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> generateVerificationCardSetKeysService.genVerCardSetKeys(ccrPublicKeys));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(ccrPublicKeys));
 		final String expectedErrorMessage = String.format("The CCR_j Choice Return Codes encryption public keys must be of size %d", PHI);
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
 	}
@@ -121,7 +121,7 @@ class GenerateVerificationCardSetKeysServiceTest {
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrPublicKeys = genEncryptionPublicKeysVector(gqGroup, PHI + 1, 4);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> generateVerificationCardSetKeysService.genVerCardSetKeys(ccrPublicKeys));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(ccrPublicKeys));
 		final String expectedErrorMessage = String.format("The CCR_j Choice Return Codes encryption public keys must be of size %d", PHI);
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
 	}

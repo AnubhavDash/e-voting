@@ -48,7 +48,7 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -79,8 +79,8 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigServiceMock = mock(
 			ControlComponentPublicKeysConfigService.class);
 	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
-	private static final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService =
-			new GenerateVerificationCardSetKeysService(ElGamalFactory.createElGamal());
+	private static final GenVerCardSetKeysAlgorithm GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM  =
+			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal());
 	private static final SetupTallyEBAlgorithm SETUP_TALLY_EB_ALGORITHM = new SetupTallyEBAlgorithm(HashFactory.createHash(),
 			ElGamalFactory.createElGamal(),
 			zeroKnowledgeProofServiceMock);
@@ -158,7 +158,7 @@ class ElectoralBoardConstitutionServiceTest {
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(
-				controlComponentPublicKeysConfigServiceMock, generateVerificationCardSetKeysService, SETUP_TALLY_EB_ALGORITHM,
+				controlComponentPublicKeysConfigServiceMock, GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM , SETUP_TALLY_EB_ALGORITHM,
 				electoralBoardPersistenceService,
 				setupComponentVerificationCardKeystoresPayloadServiceMock);
 	}
