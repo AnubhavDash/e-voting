@@ -40,6 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptionGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 @ExtendWith(MockitoExtension.class)
@@ -154,7 +156,7 @@ class MixDecryptServiceTest {
 			FieldUtils.writeField(mixDecryptService, "nodeId", nodeId, true);
 			final List<ControlComponentShufflePayload> shufflePayloads = new ArrayList<>();
 			IntStream.range(0, payloadCount)
-					.forEach(value -> shufflePayloads.add(createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId - 1)));
+					.forEach(value -> shufflePayloads.add(createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId)));
 
 			// when
 			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
@@ -271,8 +273,8 @@ class MixDecryptServiceTest {
 
 		private ControlComponentShufflePayload createPayload(final GqGroup gqGroup, final String electionEventId, final String ballotBoxId,
 				final int nodeId) {
-			final VerifiableDecryptions verifiableDecryptions = mock(VerifiableDecryptions.class);
-			final VerifiableShuffle verifiableShuffle = mock(VerifiableShuffle.class);
+			final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptionGenerator(gqGroup).genVerifiableDecryption(5, 5);
+			final VerifiableShuffle verifiableShuffle = new VerifiableShuffleGenerator(gqGroup).genVerifiableShuffle(5, 5);
 			return new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle);
 		}
 	}
