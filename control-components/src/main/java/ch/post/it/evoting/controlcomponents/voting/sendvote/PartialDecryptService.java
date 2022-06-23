@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCInput;
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCInputBuilder;
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCOutput;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCAlgorithm.PartialDecryptPCCInput;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCAlgorithm.PartialDecryptPCCInputBuilder;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCAlgorithm.PartialDecryptPCCOutput;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -47,7 +47,7 @@ public class PartialDecryptService {
 
 	private final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final VerificationCardService verificationCardService;
-	private final PartialDecryptPCCService partialDecryptPCCService;
+	private final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 	private final ElectionContextService electionContextService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final BallotBoxService ballotBoxService;
@@ -58,13 +58,13 @@ public class PartialDecryptService {
 	public PartialDecryptService(
 			final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm,
 			final VerificationCardService verificationCardService,
-			final PartialDecryptPCCService partialDecryptPCCService,
+			final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm,
 			final ElectionContextService electionContextService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final BallotBoxService ballotBoxService) {
 		this.verifyBallotCCRAlgorithm = verifyBallotCCRAlgorithm;
 		this.verificationCardService = verificationCardService;
-		this.partialDecryptPCCService = partialDecryptPCCService;
+		this.partialDecryptPCCAlgorithm = partialDecryptPCCAlgorithm;
 		this.electionContextService = electionContextService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.ballotBoxService = ballotBoxService;
@@ -133,7 +133,7 @@ public class PartialDecryptService {
 				.setCcrjChoiceReturnCodesEncryptionPublicKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey())
 				.setCcrjChoiceReturnCodesEncryptionSecretKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPrivateKey())
 				.createPartialDecryptPCCInput();
-		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCService.partialDecryptPCC(context, partialDecryptPCCInput);
+		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCAlgorithm.partialDecryptPCC(context, partialDecryptPCCInput);
 
 		LOGGER.info("Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}]", contextIds);
 

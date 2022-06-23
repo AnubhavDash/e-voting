@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PARTIAL_DECRYPT_PCC;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
@@ -115,7 +114,7 @@ public class DecryptPCCService {
 			final int k = j_hat.get(index);
 
 			final List<String> i_aux = Streams.concat(
-					Stream.of(PARTIAL_DECRYPT_PCC, ee, vc_id),
+					Stream.of("PartialDecryptPCC", ee, vc_id),
 					E2.getPhi().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue()),
 							integerToString(gamma_1.getValue())),

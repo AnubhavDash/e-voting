@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -38,19 +37,17 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
 /**
- * Implements the PartialDecryptPCC_j algorithm.
+ * Implements the PartialDecryptPCC<sub>j</sub> algorithm.
  */
 @Service
-public class PartialDecryptPCCService {
-
-	public static final String PARTIAL_DECRYPT_PCC = "PartialDecryptPCC";
+public class PartialDecryptPCCAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 	private final BallotBoxService ballotBoxService;
 
-	public PartialDecryptPCCService(
+	public PartialDecryptPCCAlgorithm(
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService,
@@ -84,11 +81,11 @@ public class PartialDecryptPCCService {
 		// Cross group check.
 		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
-		final String vcs_id = context.verificationCardSetId();
-		final int psi = getPsi(vcs_id);
+		final String vcs = context.verificationCardSetId();
+		final int psi = getPsi(vcs);
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi);
-		final int delta_hat = getDeltaHat(vcs_id);
+		final int delta_hat = getDeltaHat(vcs);
 		checkArgument(input.getEncryptedVote().size() == delta_hat, "There must be delta_hat encrypted vote elements. [delta_hat: %s]", delta_hat);
 
 		// Variables.
@@ -112,7 +109,7 @@ public class PartialDecryptPCCService {
 
 		// Operation.
 		final List<String> i_aux = Streams.concat(
-				Stream.of(PARTIAL_DECRYPT_PCC, ee, vc_id),
+				Stream.of("PartialDecryptPCC", ee, vc_id),
 				E2.getPhi().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue()), integerToString(gamma_1.getValue())),
 				E1.getPhi().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
@@ -150,7 +147,7 @@ public class PartialDecryptPCCService {
 	}
 
 	/**
-	 * Regroups the inputs needed by the PartialDecryptPCC_j algorithm.
+	 * Regroups the inputs needed by the PartialDecryptPCC<sub>j</sub> algorithm.
 	 */
 	public static class PartialDecryptPCCInput {
 
@@ -274,12 +271,7 @@ public class PartialDecryptPCCService {
 			checkNotNull(ccrjChoiceReturnCodesEncryptionPublicKey);
 
 			// Size checks.
-			checkArgument(encryptedVote.size() == exponentiatedEncryptedVote.size(),
-					"The encrypted vote must have the same size as the exponentiated encrypted vote.");
-
-			final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-			checkArgument(ccrjChoiceReturnCodesEncryptionSecretKey.size() == phi, "The secret key must be of size phi. [phi: %s]", phi);
-			checkArgument(ccrjChoiceReturnCodesEncryptionPublicKey.size() == phi, "The public key must be of size phi. [phi: %s]", phi);
+			checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted vote must be of size 1.");
 
 			// Cross group checks.
 			final List<GqGroup> gqGroups = Arrays.asList(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
@@ -294,13 +286,13 @@ public class PartialDecryptPCCService {
 					ccrjChoiceReturnCodesEncryptionPublicKey.getGroup().getGenerator());
 			checkArgument(keyPair.getPublicKey().equals(ccrjChoiceReturnCodesEncryptionPublicKey), "The secret and public keys do not match.");
 
-			return new PartialDecryptPCCService.PartialDecryptPCCInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
+			return new PartialDecryptPCCAlgorithm.PartialDecryptPCCInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
 					encryptedPartialChoiceReturnCodes, ccrjChoiceReturnCodesEncryptionSecretKey, ccrjChoiceReturnCodesEncryptionPublicKey);
 		}
 	}
 
 	/**
-	 * Holds the output of the PartialDecryptPCC_j algorithm.
+	 * Holds the output of the PartialDecryptPCC<sub>j</sub> algorithm.
 	 */
 	public record PartialDecryptPCCOutput(GroupVector<GqElement, GqGroup> exponentiatedGammas,
 										  GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) {
