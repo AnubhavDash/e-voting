@@ -67,7 +67,7 @@ public class ReturnCodesGenerationConsumer {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ObjectMapper objectMapper;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
-	private final GenEncLongCodeSharesService genEncLongCodeSharesService;
+	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 	private final VerificationCardSetService verificationCardSetService;
 
 	@Value("${nodeID}")
@@ -78,14 +78,14 @@ public class ReturnCodesGenerationConsumer {
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ObjectMapper objectMapper,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
-			final GenEncLongCodeSharesService genEncLongCodeSharesService,
+			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm,
 			final VerificationCardSetService verificationCardSetService) {
 
 		this.rabbitTemplate = rabbitTemplate;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.objectMapper = objectMapper;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
-		this.genEncLongCodeSharesService = genEncLongCodeSharesService;
+		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
@@ -117,10 +117,10 @@ public class ReturnCodesGenerationConsumer {
 					payload.getCombinedCorrectnessInformation());
 
 			final GenEncLongCodeSharesContext context = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.gqGroup(gqGroup)
-					.nodeID(nodeId)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setGqGroup(gqGroup)
+					.setNodeID(nodeId)
 					.build();
 
 			final GenEncLongCodeSharesInput input = new GenEncLongCodeSharesInput.Builder()
@@ -131,7 +131,7 @@ public class ReturnCodesGenerationConsumer {
 					.encryptedHashedConfirmationKeys(getEncryptedHashedConfirmationKeys(payload))
 					.build();
 
-			final GenEncLongCodeSharesOutput output = genEncLongCodeSharesService.genEncLongCodeShares(context, input);
+			final GenEncLongCodeSharesOutput output = genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input);
 
 			final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload =
 					toControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, gqGroup, payload, output);

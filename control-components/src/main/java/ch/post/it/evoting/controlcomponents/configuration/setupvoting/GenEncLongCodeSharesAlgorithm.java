@@ -13,7 +13,6 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -34,13 +33,13 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 
 @SuppressWarnings("java:S117")
 @Service
-public class GenEncLongCodeSharesService {
+public class GenEncLongCodeSharesAlgorithm {
 
 	private final KeyDerivation keyDerivation;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardService verificationCardService;
 
-	public GenEncLongCodeSharesService(
+	public GenEncLongCodeSharesAlgorithm(
 			final KeyDerivation keyDerivation,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardService verificationCardService) {
@@ -65,10 +64,10 @@ public class GenEncLongCodeSharesService {
 		checkNotNull(input);
 
 		// Context
+		final GqElement g = context.getGqGroup().getGenerator();
 		final int j = context.getNodeID();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
-		final GqElement g = context.getGqGroup().getGenerator();
 
 		// Input
 		final ZqElement k_prime_j = input.getReturnCodesGenerationSecretKey();
@@ -78,6 +77,7 @@ public class GenEncLongCodeSharesService {
 
 		final int N_E = vc.size();
 		final BigInteger q = g.getGroup().getQ();
+
 		final List<GqElement> K_j = new ArrayList<>();
 		final List<GqElement> Kc_j = new ArrayList<>();
 		final List<ElGamalMultiRecipientCiphertext> c_expPCC_j = new ArrayList<>();
@@ -87,12 +87,9 @@ public class GenEncLongCodeSharesService {
 		final List<VerificationCard> L_genVC_j = new ArrayList<>();
 
 		final List<ElGamalMultiRecipientPublicKey> vcPublicKeys = input.getVerificationCardPublicKeys();
-		final List<String> ids = IntStream.range(0, N_E)
-				.mapToObj(vc::get)
-				.toList();
 
 		// Require
-		checkArgument(!verificationCardService.exist(ids), "Voting cards have already been generated.");
+		vc.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
 
 		// Algorithm.
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
@@ -118,19 +115,20 @@ public class GenEncLongCodeSharesService {
 
 			final List<String> i_aux = Arrays.asList(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
-			final GroupVector<GqElement, GqGroup> basesPCC = Streams.concat(Stream.of(g), c_pCC_id.stream()).collect(toGroupVector());
-			List<GqElement> exponentiations = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream()).toList();
-			final GroupVector<GqElement, GqGroup> exponentiationsPCC = GroupVector.from(exponentiations);
-			final ExponentiationProof pi_expPCC_j_id = zeroKnowledgeProof.genExponentiationProof(basesPCC, k_j_id, exponentiationsPCC, i_aux);
+			final GroupVector<GqElement, GqGroup> g_c_pCC_id = Streams.concat(Stream.of(g), c_pCC_id.stream()).collect(toGroupVector());
+			GroupVector<GqElement, GqGroup> k_j_id_c_expPCC_j_id = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream())
+					.collect(GroupVector.toGroupVector());
+			final ExponentiationProof pi_expPCC_j_id = zeroKnowledgeProof.genExponentiationProof(g_c_pCC_id, k_j_id, k_j_id_c_expPCC_j_id, i_aux);
 
 			final ElGamalMultiRecipientCiphertext c_ck_id = c_ck.get(id);
 			final ElGamalMultiRecipientCiphertext c_expCK_j_id = c_ck_id.getCiphertextExponentiation(kc_j_id);
 
-			final GroupVector<GqElement, GqGroup> basesCK = Streams.concat(Stream.of(g), c_ck_id.stream()).collect(toGroupVector());
-			exponentiations = Streams.concat(Stream.of(Kc_j_id), c_expCK_j_id.stream()).toList();
-			final GroupVector<GqElement, GqGroup> exponentiationsCK = GroupVector.from(exponentiations);
-			final ExponentiationProof pi_expCK_j_id = zeroKnowledgeProof.genExponentiationProof(basesCK, kc_j_id, exponentiationsCK, i_aux);
+			final GroupVector<GqElement, GqGroup> g_c_ck_id = Streams.concat(Stream.of(g), c_ck_id.stream()).collect(toGroupVector());
+			final GroupVector<GqElement, GqGroup> Kc_j_id_c_expCK_j_id = Streams.concat(Stream.of(Kc_j_id), c_expCK_j_id.stream())
+					.collect(GroupVector.toGroupVector());
+			final ExponentiationProof pi_expCK_j_id = zeroKnowledgeProof.genExponentiationProof(g_c_ck_id, kc_j_id, Kc_j_id_c_expCK_j_id, i_aux);
 
+			// L_genVC,j ← L_genVC,j ∪ vc_id
 			L_genVC_j.add(new VerificationCard(vc_id, vcs, vcPublicKeys.get(id)));
 
 			// Output.

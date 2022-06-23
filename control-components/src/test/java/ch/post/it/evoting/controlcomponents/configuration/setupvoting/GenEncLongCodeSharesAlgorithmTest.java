@@ -46,8 +46,8 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
-@DisplayName("A GenEncLongCodeSharesService")
-class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
+@DisplayName("A GenEncLongCodeSharesAlgorithm")
+class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final int NUM_KEY_ELEMENTS = 5;
@@ -76,7 +76,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	private final VerificationCardService verificationCardService = mock(VerificationCardService.class);
 	private final ElGamalMultiRecipientKeyPair ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, NUM_KEY_ELEMENTS, random);
 
-	private GenEncLongCodeSharesService genEncLongCodeSharesService;
+	private GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 	private GenEncLongCodeSharesContext context;
 	private GenEncLongCodeSharesInput input;
 
@@ -87,7 +87,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		genEncLongCodeSharesService = new GenEncLongCodeSharesService(keyDerivation, zeroKnowledgeProof, verificationCardService);
+		genEncLongCodeSharesAlgorithm = new GenEncLongCodeSharesAlgorithm(keyDerivation, zeroKnowledgeProof, verificationCardService);
 
 		returnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 		verificationCardIDs = VERIFICATION_CARD_IDS;
@@ -96,10 +96,10 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		encryptedHashedConfirmationKeys = elGamalGenerator.genRandomCiphertextVector(3, ciphertextSize);
 
 		context = new GenEncLongCodeSharesContext.Builder()
-				.electionEventId(ELECTION_EVENT_ID)
-				.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-				.gqGroup(gqGroup)
-				.nodeID(NODE_ID)
+				.setElectionEventId(ELECTION_EVENT_ID)
+				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+				.setGqGroup(gqGroup)
+				.setNodeID(NODE_ID)
 				.build();
 
 		input = new GenEncLongCodeSharesInput.Builder()
@@ -110,7 +110,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 				.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys)
 				.build();
 
-		when(verificationCardService.exist(any())).thenReturn(false);
+		when(verificationCardService.exists(any())).thenReturn(false);
 		when(keyDerivation.KDFToZq(any(), any(), any())).thenReturn(zqGroupGenerator.genRandomZqElementMember());
 		when(zeroKnowledgeProof.genExponentiationProof(any(), any(), any(), any()))
 				.thenReturn(new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()));
@@ -119,26 +119,26 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void validParamDoesNotThrow() {
-		assertDoesNotThrow(() -> genEncLongCodeSharesService.genEncLongCodeShares(context, input));
+		assertDoesNotThrow(() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
 
-		verify(verificationCardService, /*atLeastOnce()*/times(1)).exist(any());
+		verify(verificationCardService, /*atLeastOnce()*/times(3)).exists(any());
 		verify(verificationCardService, times(1)).saveAll(any());
 	}
 
 	@Test
 	@DisplayName("null parameter throws NullPointerException")
 	void nullParamThrows() {
-		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesService.genEncLongCodeShares(null, null));
-		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesService.genEncLongCodeShares(context, null));
-		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesService.genEncLongCodeShares(null, input));
+		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(null, null));
+		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, null));
+		assertThrows(NullPointerException.class, () -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(null, input));
 	}
 
 	@Test
 	@DisplayName("parameters already been generated voting cards IllegalArgumentException")
 	void alreadyGeneratedVotingCardThrow() {
-		when(verificationCardService.exist(any())).thenReturn(true);
+		when(verificationCardService.exists(any())).thenReturn(false, true, false);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genEncLongCodeSharesService.genEncLongCodeShares(context, input));
+				() -> genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input));
 		assertEquals("Voting cards have already been generated.", Throwables.getRootCause(exception).getMessage());
 
 	}
@@ -152,10 +152,10 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("null electionEventId parameter throws NullPointerException")
 		void electionEventId_nullParamThrows() {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId(null)
-					.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-					.gqGroup(gqGroup)
-					.nodeID(NODE_ID);
+					.setElectionEventId(null)
+					.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+					.setGqGroup(gqGroup)
+					.setNodeID(NODE_ID);
 
 			assertThrows(NullPointerException.class, builder::build);
 		}
@@ -164,14 +164,14 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("invalid electionEventId parameter throws FailedValidationException")
 		void electionEventId_invalidParamThrows() {
 			GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId("")
-					.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-					.gqGroup(gqGroup)
-					.nodeID(NODE_ID);
+					.setElectionEventId("")
+					.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+					.setGqGroup(gqGroup)
+					.setNodeID(NODE_ID);
 
 			assertThrows(FailedValidationException.class, builder::build);
 
-			builder = builder.electionEventId("0b88257ec32142b");
+			builder = builder.setElectionEventId("0b88257ec32142b");
 			assertThrows(FailedValidationException.class, builder::build);
 		}
 
@@ -179,10 +179,10 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("null verificationCardSetId parameter throws NullPointerException")
 		void verificationCardSetId_nullParamThrows() {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId(ELECTION_EVENT_ID)
-					.verificationCardSetId(null)
-					.gqGroup(gqGroup)
-					.nodeID(NODE_ID);
+					.setElectionEventId(ELECTION_EVENT_ID)
+					.setVerificationCardSetId(null)
+					.setGqGroup(gqGroup)
+					.setNodeID(NODE_ID);
 
 			assertThrows(NullPointerException.class, builder::build);
 		}
@@ -191,14 +191,14 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("invalid verificationCardSetId parameter throws FailedValidationException")
 		void verificationCardSetId_invalidParamThrows() {
 			GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId(ELECTION_EVENT_ID)
-					.verificationCardSetId("")
-					.gqGroup(gqGroup)
-					.nodeID(NODE_ID);
+					.setElectionEventId(ELECTION_EVENT_ID)
+					.setVerificationCardSetId("")
+					.setGqGroup(gqGroup)
+					.setNodeID(NODE_ID);
 
 			assertThrows(FailedValidationException.class, builder::build);
 
-			builder = builder.verificationCardSetId("f1bd7b195d6f38");
+			builder = builder.setVerificationCardSetId("f1bd7b195d6f38");
 
 			assertThrows(FailedValidationException.class, builder::build);
 		}
@@ -207,10 +207,10 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("null encryptionGroup parameter throws NullPointerException")
 		void gqGroup_nullParamThrows() {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId(ELECTION_EVENT_ID)
-					.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-					.gqGroup(null)
-					.nodeID(NODE_ID);
+					.setElectionEventId(ELECTION_EVENT_ID)
+					.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+					.setGqGroup(null)
+					.setNodeID(NODE_ID);
 
 			assertThrows(NullPointerException.class, builder::build);
 		}
@@ -219,10 +219,10 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("valid param gives expected context")
 		void expectInput() {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId(ELECTION_EVENT_ID)
-					.verificationCardSetId(VERIFICATION_CARD_SET_ID)
-					.gqGroup(gqGroup)
-					.nodeID(NODE_ID);
+					.setElectionEventId(ELECTION_EVENT_ID)
+					.setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+					.setGqGroup(gqGroup)
+					.setNodeID(NODE_ID);
 
 			assertDoesNotThrow(builder::build);
 		}
@@ -236,13 +236,41 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("null input parameter throws NullPointerException")
 		void nullInputParams_Throws() {
-			final GenEncLongCodeSharesInput.Builder builder = new GenEncLongCodeSharesInput.Builder();
 
-			assertThrows(NullPointerException.class, () -> builder.returnCodesGenerationSecretKey(null));
-			assertThrows(NullPointerException.class, () -> builder.verificationCardIds(null));
-			assertThrows(NullPointerException.class, () -> builder.verificationCardPublicKeys(null));
-			assertThrows(NullPointerException.class, () -> builder.encryptedHashedPartialChoiceReturnCodes(null));
-			assertThrows(NullPointerException.class, () -> builder.encryptedHashedConfirmationKeys(null));
+			final GenEncLongCodeSharesInput.Builder builderWithNullReturnCodesGenerationSecretKey = new GenEncLongCodeSharesInput.Builder()
+					.verificationCardIds(verificationCardIDs)
+					.verificationCardPublicKeys(verificationCardPublicKeys)
+					.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
+					.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
+			assertThrows(NullPointerException.class, builderWithNullReturnCodesGenerationSecretKey::build);
+
+			final GenEncLongCodeSharesInput.Builder builderWithNullVerificationCardIds = new GenEncLongCodeSharesInput.Builder()
+					.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
+					.verificationCardPublicKeys(verificationCardPublicKeys)
+					.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
+					.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
+			assertThrows(NullPointerException.class, builderWithNullVerificationCardIds::build);
+
+			final GenEncLongCodeSharesInput.Builder builderWithNullVerificationCardPublicKeys = new GenEncLongCodeSharesInput.Builder()
+					.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
+					.verificationCardIds(verificationCardIDs)
+					.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
+					.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
+			assertThrows(NullPointerException.class, builderWithNullVerificationCardPublicKeys::build);
+
+			final GenEncLongCodeSharesInput.Builder builderWithNullEncryptedHashedPartialChoiceReturnCodes = new GenEncLongCodeSharesInput.Builder()
+					.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
+					.verificationCardIds(verificationCardIDs)
+					.verificationCardPublicKeys(verificationCardPublicKeys)
+					.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys);
+			assertThrows(NullPointerException.class, builderWithNullEncryptedHashedPartialChoiceReturnCodes::build);
+
+			final GenEncLongCodeSharesInput.Builder builderWithNullEncryptedHashedConfirmationKeys = new GenEncLongCodeSharesInput.Builder()
+					.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey)
+					.verificationCardIds(verificationCardIDs)
+					.verificationCardPublicKeys(verificationCardPublicKeys)
+					.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes);
+			assertThrows(NullPointerException.class, builderWithNullEncryptedHashedConfirmationKeys::build);
 		}
 
 		@Test
@@ -345,8 +373,14 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 			final GenEncLongCodeSharesInput.Builder builder = new GenEncLongCodeSharesInput.Builder();
 
+			builder.verificationCardIds(verificationCardIdsWithDuplicates)
+					.verificationCardPublicKeys(verificationCardPublicKeys)
+					.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
+					.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys)
+					.returnCodesGenerationSecretKey(returnCodesGenerationSecretKey);
+
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> builder.verificationCardIds(verificationCardIdsWithDuplicates));
+					builder::build);
 
 			final String message = "The list of verification card ids contains duplicated values.";
 			assertEquals(message, Throwables.getRootCause(exception).getMessage());
