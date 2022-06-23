@@ -60,8 +60,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithTooSmallNumberOfSelectableVotesThrows() {
 		final int tooSmallNumberOfSelectableVotes = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(plaintextVotes, tooSmallNumberOfSelectableVotes, numberOfAllowedWriteInsPlusOne,
-						encodedVotingOptions));
+				() -> processPlaintextsAlgorithm.processPlaintexts(encodedVotingOptions, plaintextVotes, tooSmallNumberOfSelectableVotes,
+						numberOfAllowedWriteInsPlusOne));
 		assertEquals(
 				String.format("The number of selectable voting options must be greater or equal to 1. [psi: %s]", tooSmallNumberOfSelectableVotes),
 				Throwables.getRootCause(exception).getMessage());
@@ -72,8 +72,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithTooBigNumberOfSelectableVotesThrows() {
 		final int tooBigNumberOfSelectableVotes = 121;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(plaintextVotes, tooBigNumberOfSelectableVotes, numberOfAllowedWriteInsPlusOne,
-						encodedVotingOptions));
+				() -> processPlaintextsAlgorithm.processPlaintexts(encodedVotingOptions, plaintextVotes, tooBigNumberOfSelectableVotes,
+						numberOfAllowedWriteInsPlusOne));
 		assertEquals(
 				String.format("The number of selectable voting options must be smaller or equal to 120. [psi: %s]", tooBigNumberOfSelectableVotes),
 				Throwables.getRootCause(exception).getMessage());
@@ -84,8 +84,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithTooSmallNumberOfAllowedWriteInsPlusOneThrows() {
 		final int tooSmallNumberOfWriteInsPlusOne = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(plaintextVotes, numberOfSelectableVotes, tooSmallNumberOfWriteInsPlusOne,
-						encodedVotingOptions));
+				() -> processPlaintextsAlgorithm.processPlaintexts(encodedVotingOptions, plaintextVotes, numberOfSelectableVotes,
+						tooSmallNumberOfWriteInsPlusOne));
 		assertEquals(String.format("The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
 				tooSmallNumberOfWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
 	}
@@ -95,8 +95,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithTooSmallBigNumberOfAllowedWriteInsPlusOneThrows() {
 		final int tooBigNumberOfWriteInsPlusOne = plaintextVotes.getElementSize() + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(plaintextVotes, numberOfSelectableVotes, tooBigNumberOfWriteInsPlusOne,
-						encodedVotingOptions));
+				() -> processPlaintextsAlgorithm.processPlaintexts(encodedVotingOptions, plaintextVotes, numberOfSelectableVotes,
+						tooBigNumberOfWriteInsPlusOne));
 		assertEquals(String.format(
 				"The number of allowed write-ins + 1 must be smaller or equal to the number of elements in the decrypted votes. [delta_hat: %s, l: %s]",
 				tooBigNumberOfWriteInsPlusOne, plaintextVotes.getElementSize()), Throwables.getRootCause(exception).getMessage());

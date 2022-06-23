@@ -78,8 +78,8 @@ public class ProcessPlaintextsService {
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
-	GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final TallyComponentShufflePayload finalPayload,
+	GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> processPlaintexts(final String electionEventId, final String ballotId,
+			final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne, final TallyComponentShufflePayload finalPayload,
 			final ElectionEventContext electionEventContext) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
@@ -102,8 +102,8 @@ public class ProcessPlaintextsService {
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(decryptedVotes,
-				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, encodedVotingOptions);
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(
+				encodedVotingOptions, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 
 		votePrimeFactorsFileRepository.saveDecompressedVotes(selectedEncodedVotingOptions, electionEventId, ballotId, ballotBoxId);
 		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
