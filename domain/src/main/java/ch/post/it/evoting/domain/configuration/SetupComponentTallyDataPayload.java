@@ -5,6 +5,7 @@
 package ch.post.it.evoting.domain.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -99,7 +100,10 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 
 		this.verificationCardPublicKeys = checkNotNull(verificationCardPublicKeys);
 		checkArgument(!this.verificationCardPublicKeys.isEmpty(), "The verification card public keys list must be non-empty.");
-		checkArgument(this.verificationCardPublicKeys.get(0).getGroup().equals(this.encryptionGroup));
+		checkArgument(allEqual(verificationCardPublicKeys.stream(), ElGamalMultiRecipientPublicKey::getGroup),
+				"All verification card public keys should have the same group.");
+		checkArgument(this.verificationCardPublicKeys.get(0).getGroup().equals(this.encryptionGroup),
+				"The encryption group must be the same as the group of the verification card public keys");
 
 		checkArgument(this.verificationCardIds.size() == this.verificationCardPublicKeys.size(),
 				"The verification card ids list size must be equal to the verification card public keys list size.");

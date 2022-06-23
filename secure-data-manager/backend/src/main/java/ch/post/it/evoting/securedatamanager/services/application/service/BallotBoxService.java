@@ -41,6 +41,7 @@ import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -191,9 +192,37 @@ public class BallotBoxService {
 
 		final JsonNode ballotBox = getBallotBox(ballotBoxId);
 		final JsonNode id = ballotBox.path(JsonConstants.BALLOT).path(JsonConstants.ID);
-		checkState(!id.isMissingNode(), "Can't find id for [ballotBoxId: %s] ", ballotBoxId);
+		checkState(!id.isMissingNode(), "Can't find id for ballotBox. [ballotBoxId: %s]", ballotBoxId);
 
 		return id.textValue();
+	}
+
+	/**
+	 * Returns the grace period of the ballot box identified by the given ballotBoxId.
+	 *
+	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
+	 * @return the grace period.
+	 * @throws FailedValidationException if the given ballot box is null or not a valid UUID.
+	 * @throws IllegalArgumentException  if the found ballot box is a {@link JsonConstants#EMPTY_OBJECT}.
+	 * @throws DatabaseException         if no ballot box is found.
+	 */
+	public int getGracePeriod(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+		return ballotBoxRepository.getGracePeriod(ballotBoxId);
+	}
+
+	/**
+	 * Indicates if the ballot box corresponding to the given ballot box id is a test ballot box.
+	 *
+	 * @param ballotBoxId the ballot box id. Must be non-null and a valid UUID.
+	 * @return true if the corresponding ballot box is a test ballot box, false otherwise.
+	 * @throws FailedValidationException if the given ballot box is null or not a valid UUID.
+	 * @throws IllegalArgumentException  if the found ballot box is a {@link JsonConstants#EMPTY_OBJECT}.
+	 * @throws DatabaseException         if no ballot box is found.
+	 */
+	public boolean isTestBallotBox(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+		return ballotBoxRepository.isTestBallotBox(ballotBoxId);
 	}
 
 	/**

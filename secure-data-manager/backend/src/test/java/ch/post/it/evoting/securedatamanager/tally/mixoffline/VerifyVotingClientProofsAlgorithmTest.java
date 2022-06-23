@@ -60,9 +60,9 @@ class VerifyVotingClientProofsAlgorithmTest {
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());
 		final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(), getValidUUID(), getValidUUID());
 		verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
-				.electionEventId(contextIds1.electionEventId())
-				.numberOfSelectableVotingOptions(PSI)
-				.numberOfAllowedWriteInsPlusOne(DELTA_HAT)
+				.setElectionEventId(contextIds1.electionEventId())
+				.setNumberOfSelectableVotingOptions(PSI)
+				.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
 				.build();
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember());
@@ -83,10 +83,10 @@ class VerifyVotingClientProofsAlgorithmTest {
 		verificationCardPublicKeys.put(contextIds2.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));
 
 		verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
-				.encryptedVerifiableVotes(encryptedVerifiableVotes)
-				.verificationCardPublicKeys(verificationCardPublicKeys)
-				.electionPublicKey(electionPublicKey)
-				.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
+				.setVerificationCardPublicKeys(verificationCardPublicKeys)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();
 
 		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof);

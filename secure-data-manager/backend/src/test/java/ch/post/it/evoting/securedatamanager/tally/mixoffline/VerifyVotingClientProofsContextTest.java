@@ -38,9 +38,9 @@ class VerifyVotingClientProofsContextTest {
 		final int allowedWriteIns = srand.nextInt(1, Integer.MAX_VALUE);
 
 		final VerifyVotingClientProofsContext context = assertDoesNotThrow(() -> new VerifyVotingClientProofsContext.Builder()
-				.electionEventId(electionEventId)
-				.numberOfSelectableVotingOptions(selectableVotingOptions)
-				.numberOfAllowedWriteInsPlusOne(allowedWriteIns)
+				.setElectionEventId(electionEventId)
+				.setNumberOfSelectableVotingOptions(selectableVotingOptions)
+				.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 				.build());
 
 		assertEquals(context.getElectionEventId(), electionEventId, "Context electionEventId no equal");
@@ -68,8 +68,8 @@ class VerifyVotingClientProofsContextTest {
 		@DisplayName("electionEventId is null")
 		void constructWithElectionEventId() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
-					.numberOfSelectableVotingOptions(selectableVotingOptions)
-					.numberOfAllowedWriteInsPlusOne(allowedWriteIns);
+					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
+					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -90,9 +90,9 @@ class VerifyVotingClientProofsContextTest {
 			final String invalidElectionEventId = electionEventId.toUpperCase();
 
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
-					.electionEventId(invalidElectionEventId)
-					.numberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-					.numberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne);
+					.setElectionEventId(invalidElectionEventId)
+					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
+					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
@@ -108,12 +108,12 @@ class VerifyVotingClientProofsContextTest {
 		@DisplayName("numberOfSelectableVotingOptions is not between [0, 120]")
 		void invalidNumberOfSelectableVotingOptionsTest() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
-					.electionEventId(electionEventId)
-					.numberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne);
+					.setElectionEventId(electionEventId)
+					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne);
 
 			assertAll(
 					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.numberOfSelectableVotingOptions(
+						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfSelectableVotingOptions(
 								MIN_SElECTABLE_VOTING_OPTIONS - 1);
 						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
 
@@ -121,7 +121,7 @@ class VerifyVotingClientProofsContextTest {
 								MIN_SElECTABLE_VOTING_OPTIONS - 1), ex.getMessage());
 					},
 					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.numberOfSelectableVotingOptions(
+						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfSelectableVotingOptions(
 								MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
 						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
 
@@ -135,12 +135,12 @@ class VerifyVotingClientProofsContextTest {
 		@DisplayName("numberOfAllowedWriteInsPlusOne < 1")
 		void invalidNumberOfAllowedWriteInsPlusOneTest() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
-					.electionEventId(electionEventId)
-					.numberOfSelectableVotingOptions(numberOfSelectableVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions);
 
 			assertAll(
 					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.numberOfAllowedWriteInsPlusOne(-1);
+						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfAllowedWriteInsPlusOne(-1);
 						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
 
 						assertEquals(
@@ -148,14 +148,14 @@ class VerifyVotingClientProofsContextTest {
 								ex.getMessage());
 					},
 					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.numberOfAllowedWriteInsPlusOne(0);
+						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfAllowedWriteInsPlusOne(0);
 						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
 
 						assertEquals(String.format("The number of allowed write ins plus one must be a strictly positive number. [delta_hat: %s]", 0),
 								ex.getMessage());
 					},
 					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.numberOfAllowedWriteInsPlusOne(1);
+						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfAllowedWriteInsPlusOne(1);
 						assertDoesNotThrow(invalidBuilder::build);
 					}
 			);

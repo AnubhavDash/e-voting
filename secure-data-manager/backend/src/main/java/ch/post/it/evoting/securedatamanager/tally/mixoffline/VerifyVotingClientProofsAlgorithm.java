@@ -88,7 +88,8 @@ public class VerifyVotingClientProofsAlgorithm {
 
 		for (int i = 0; i < N_C; i++) {
 
-			final ElGamalMultiRecipientPublicKey K_id = KMap.get(vc_1.get(i));
+			final String vc_1_i = vc_1.get(i);
+			final GqElement K_id = KMap.get(vc_1_i).getKeyElements().get(0);
 
 			final ElGamalMultiRecipientCiphertext E1_1_i = E1_1.get(i);
 
@@ -96,9 +97,8 @@ public class VerifyVotingClientProofsAlgorithm {
 
 			final GqElement gamma_2 = E2_1.get(i).getGamma();
 			final ElGamalMultiRecipientCiphertext E2_tilde_i = ElGamalMultiRecipientCiphertext.create(gamma_2,
-					List.of(E2_1.get(i).stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
+					List.of(E2_1.get(i).getPhi().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
 
-			final String vc_1_i = vc_1.get(i);
 			final List<String> i_aux = Streams.concat(
 					Stream.of("CreateVote"),
 					Stream.of(ee, vc_1_i),
@@ -112,7 +112,7 @@ public class VerifyVotingClientProofsAlgorithm {
 
 			final GqElement gamma_1_k_id = E1_tilde_1_i.getGamma();
 			final GqElement Phi_1_0_k_id = E1_tilde_1_i.get(0);
-			final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(K_id.getKeyElements().get(i), gamma_1_k_id, Phi_1_0_k_id);
+			final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(K_id, gamma_1_k_id, Phi_1_0_k_id);
 
 			final ExponentiationProof pi_Exp_1_i = pi_Exp_1.get(i);
 			verifExp.add(zeroKnowledgeProof.verifyExponentiation(bases, exponentiations, pi_Exp_1_i, i_aux));

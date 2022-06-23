@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import org.springframework.stereotype.Service;
 
@@ -71,17 +70,10 @@ public final class ProcessPlaintextsAlgorithm {
 		// Operation
 		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(group, delta_hat);
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = m.stream()
+		return m.stream()
 				.filter(m_i -> !m_i.equals(one_vector))
 				.map(m_i -> factorizeService.factorize(m_i.get(0), p_tilde, psi))
 				.collect(GroupVector.toGroupVector());
-
-		final int N_c = m.size();
-
-		checkState(N_c - 1 == L_votes.size(), "The list of selected voting options must be of size N_c - 1. [N_c: %s, L_votes size: %s", N_c,
-				L_votes.size());
-
-		return L_votes;
 	}
 
 }
