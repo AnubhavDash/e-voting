@@ -6,8 +6,6 @@ package ch.post.it.evoting.controlcomponents.voting.sendvote;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCInput;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCInputBuilder;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PartialDecryptPCCOutput;
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInput;
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInputBuilder;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -47,7 +45,7 @@ public class PartialDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PartialDecryptService.class);
 
-	private final VerifyBallotCCRService verifyBallotCCRService;
+	private final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final VerificationCardService verificationCardService;
 	private final PartialDecryptPCCService partialDecryptPCCService;
 	private final ElectionContextService electionContextService;
@@ -58,13 +56,13 @@ public class PartialDecryptService {
 	private int nodeId;
 
 	public PartialDecryptService(
-			final VerifyBallotCCRService verifyBallotCCRService,
+			final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm,
 			final VerificationCardService verificationCardService,
 			final PartialDecryptPCCService partialDecryptPCCService,
 			final ElectionContextService electionContextService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final BallotBoxService ballotBoxService) {
-		this.verifyBallotCCRService = verifyBallotCCRService;
+		this.verifyBallotCCRAlgorithm = verifyBallotCCRAlgorithm;
 		this.verificationCardService = verificationCardService;
 		this.partialDecryptPCCService = partialDecryptPCCService;
 		this.electionContextService = electionContextService;
@@ -104,7 +102,7 @@ public class PartialDecryptService {
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
 
-		final VerifyBallotCCRInput input = new VerifyBallotCCRInputBuilder()
+		final VerifyBallotCCRInput input = new VerifyBallotCCRInput.Builder()
 				.setVerificationCardId(verificationCardId)
 				.setEncryptedVote(encryptedVerifiableVote.encryptedVote())
 				.setExponentiatedEncryptedVote(encryptedVerifiableVote.exponentiatedEncryptedVote())
@@ -116,7 +114,7 @@ public class PartialDecryptService {
 				.setPlaintextEqualityProof(encryptedVerifiableVote.plaintextEqualityProof())
 				.build();
 
-		if (!verifyBallotCCRService.verifyBallotCCR(context, input)) {
+		if (!verifyBallotCCRAlgorithm.verifyBallotCCR(context, input)) {
 			LOGGER.error("The client's encrypted vote zero-knowledge proofs are invalid. [contextIds: {}]", contextIds);
 			throw new IllegalStateException("The client's encrypted vote zero-knowledge proofs are invalid.");
 		}
