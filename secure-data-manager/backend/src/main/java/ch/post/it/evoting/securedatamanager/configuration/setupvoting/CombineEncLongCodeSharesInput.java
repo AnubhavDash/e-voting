@@ -136,11 +136,11 @@ public class CombineEncLongCodeSharesInput {
 			final int ciphertextSize = exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.get(0, 0).size();
 
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.rowStream()
-							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhi().size() != ciphertextSize)),
+							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhis().size() != ciphertextSize)),
 					"The size of each of the ciphertexts in the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must be the same.");
 
 			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.rowStream()
-							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhi().size() != EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE)),
+							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhis().size() != EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE)),
 					"The size of each of the ciphertexts in the Matrix of exponentiated, encrypted, hashed Confirmation Keys must be %s.",
 					EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
 

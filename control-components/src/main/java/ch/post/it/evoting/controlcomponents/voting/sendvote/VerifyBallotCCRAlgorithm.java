@@ -101,7 +101,7 @@ public class VerifyBallotCCRAlgorithm {
 		// Operation.
 		final GqElement gamma_2 = E2.getGamma();
 		final GqElement one_vector = GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
-		final GqElement Phi_2 = E2.getPhi().stream().reduce(one_vector, GqElement::multiply);
+		final GqElement Phi_2 = E2.getPhis().stream().reduce(one_vector, GqElement::multiply);
 		final ElGamalMultiRecipientCiphertext E2_tilde = ElGamalMultiRecipientCiphertext.create(gamma_2, Collections.singletonList(Phi_2));
 
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(one_vector, GqElement::multiply);
@@ -110,7 +110,7 @@ public class VerifyBallotCCRAlgorithm {
 				Stream.of("CreateVote"),
 				Stream.of(ee, vc_id),
 				EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
-				E1.getPhi().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue()))
+				E1.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue()))
 		).toList();
 
 		final GqElement g = encryptionGroup.getGenerator();

@@ -146,7 +146,7 @@ public class MixDecOfflineAlgorithm {
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m =
 				IntStream.range(0, N_c_hat).mapToObj(i -> {
 					final ElGamalMultiRecipientCiphertext c_dec_5_i = c_dec_5.get(i);
-					return new ElGamalMultiRecipientMessage(c_dec_5_i.getPhi());
+					return new ElGamalMultiRecipientMessage(c_dec_5_i.getPhis());
 				}).collect(GroupVector.toGroupVector());
 
 		// Corresponds to L_bb,Tally = L_bb,Tally ∪ bb.

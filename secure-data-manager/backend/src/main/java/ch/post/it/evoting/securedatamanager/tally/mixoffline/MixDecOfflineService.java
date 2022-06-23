@@ -96,7 +96,7 @@ public class MixDecOfflineService {
 		LOGGER.info("Ballot box mixed and decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, duration: {}]", electionEventId, ballotId,
 				ballotBoxId, Duration.between(start, Instant.now()));
 
-		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup,
+		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId,
 				mixDecOfflineOutput.getVerifiableShuffle(), mixDecOfflineOutput.getVerifiablePlaintextDecryption());
 		finalPayload.setSignature(signature(finalPayload, electionEventId, ballotBoxId));
 

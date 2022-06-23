@@ -97,13 +97,13 @@ public class VerifyVotingClientProofsAlgorithm {
 
 			final GqElement gamma_2 = E2_1.get(i).getGamma();
 			final ElGamalMultiRecipientCiphertext E2_tilde_i = ElGamalMultiRecipientCiphertext.create(gamma_2,
-					List.of(E2_1.get(i).getPhi().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
+					List.of(E2_1.get(i).getPhis().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
 
 			final List<String> i_aux = Streams.concat(
 					Stream.of("CreateVote"),
 					Stream.of(ee, vc_1_i),
 					EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
-					E1_1_i.getPhi().stream().map(phi_1_i -> integerToString(phi_1_i.getValue()))
+					E1_1_i.getPhis().stream().map(phi_1_i -> integerToString(phi_1_i.getValue()))
 			).toList();
 
 			final GqElement gamma_1 = E1_1_i.getGamma();

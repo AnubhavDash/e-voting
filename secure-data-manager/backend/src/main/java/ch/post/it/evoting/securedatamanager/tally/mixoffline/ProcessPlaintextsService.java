@@ -89,6 +89,11 @@ public class ProcessPlaintextsService {
 				"The number of selectable voting options must be smaller or equal to %s. [numberOfSelectableVotingOptions: %s]",
 				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS, numberOfSelectableVotingOptions);
 
+		checkArgument(electionEventId.equals(finalPayload.getElectionEventId()),
+				"The final payload's election event ID must be the same as the given election event ID.");
+		checkArgument(ballotBoxId.equals(finalPayload.getBallotBoxId()),
+				"The final payload's ballot box ID must be the same as the given election event ID.");
+
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();
 
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = setupComponentTallyDataPayload

@@ -110,9 +110,9 @@ public class PartialDecryptPCCAlgorithm {
 		// Operation.
 		final List<String> i_aux = Streams.concat(
 				Stream.of("PartialDecryptPCC", ee, vc_id),
-				E2.getPhi().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
+				E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue()), integerToString(gamma_1.getValue())),
-				E1.getPhi().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
+				E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 				Stream.of(integerToString(BigInteger.valueOf(j)))
 		).toList();
 
