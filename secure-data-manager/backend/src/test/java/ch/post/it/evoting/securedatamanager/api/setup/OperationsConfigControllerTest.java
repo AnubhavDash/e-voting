@@ -71,7 +71,9 @@ class OperationsConfigControllerTest {
 	void testGeneratePreVotingOutputsOperationPrivateKeyInBase64Missing() {
 		final OperationsData requestBody = new OperationsData();
 
-		assertThrows(NullPointerException.class, () -> operationsController.generatePreVotingOutputsOperation(ELECTION_EVENT_ID, requestBody));
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> operationsController.generatePreVotingOutputsOperation(ELECTION_EVENT_ID, requestBody));
+		assertEquals("PrivateKey parameter is required", exception.getMessage());
 	}
 
 	@Test

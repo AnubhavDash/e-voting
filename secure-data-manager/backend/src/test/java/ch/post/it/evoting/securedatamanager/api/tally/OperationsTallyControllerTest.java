@@ -70,8 +70,9 @@ class OperationsTallyControllerTest {
 	void testGeneratePostVotingOutputsOperationPrivateKeyInBase64Missing() {
 		final OperationsData requestBody = new OperationsData();
 
-		assertThrows(NullPointerException.class,
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> operationsController.generatePostVotingOutputsOperation(ELECTION_EVENT_ID, BALLOT_BOX_STATUS, requestBody));
+		assertEquals("PrivateKey parameter is required", exception.getMessage());
 	}
 
 	@Test

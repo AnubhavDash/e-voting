@@ -3,9 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.api.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -91,7 +89,9 @@ public class OperationsTallyController {
 			final OperationsData request) {
 
 		validateUUID(electionEventId);
-		validateBase64Encoded(checkNotNull(request).getPrivateKeyInBase64());
+		if (StringUtils.isEmpty(request.getPrivateKeyInBase64())) {
+			throw new IllegalArgumentException("PrivateKey parameter is required");
+		}
 
 		final PhaseName phaseName;
 		final Parameters parameters;
