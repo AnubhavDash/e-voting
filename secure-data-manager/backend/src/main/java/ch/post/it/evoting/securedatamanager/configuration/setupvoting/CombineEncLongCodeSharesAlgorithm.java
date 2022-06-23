@@ -4,7 +4,6 @@
 
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -31,12 +30,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  * Implements the CombineEncLongCodeShares algorithm.
  */
 @Service
-public class CombineEncLongCodeSharesService {
+public class CombineEncLongCodeSharesAlgorithm {
 
 	private final Hash hash;
 	private final ElGamal elGamal;
 
-	public CombineEncLongCodeSharesService(
+	public CombineEncLongCodeSharesAlgorithm(
 			final Hash hash,
 			final ElGamal elGamal) {
 		this.hash = hash;
@@ -46,9 +45,10 @@ public class CombineEncLongCodeSharesService {
 	/**
 	 * Combines the control components’ encrypted long return code shares.
 	 *
-	 * @param input the {@link CombineEncLongCodeSharesInput} containing all needed inputs. Non-null.
+	 * @param context the {@link CombineEncLongCodeSharesContext}. Non-null.
+	 * @param input   the {@link CombineEncLongCodeSharesInput} containing all needed inputs. Non-null.
 	 * @return the combined control components’ encrypted long return code shares in a {@link CombineEncLongCodeSharesOutput}.
-	 * @throws NullPointerException if the input parameter is null.
+	 * @throws NullPointerException if the context or input is null.
 	 */
 	@SuppressWarnings("java:S117")
 	public CombineEncLongCodeSharesOutput combineEncLongCodeShares(final CombineEncLongCodeSharesContext context,
@@ -66,13 +66,14 @@ public class CombineEncLongCodeSharesService {
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expCK = input.getExponentiatedEncryptedHashedConfirmationKeysMatrix();
 		final List<String> vc = input.getVerificationCardIds();
 
+		// Variables
 		final int N_E = C_expPCC.numRows();
 		final int n = C_expPCC.get(0, 0).size();
 		final GqGroup group = C_expPCC.getGroup();
 		final List<ElGamalMultiRecipientCiphertext> c_pC = new ArrayList<>();
 		final List<GqElement> pVCC = new ArrayList<>();
 
-		// Algorithm
+		// Operation
 		final List<String> L_lVCC = new ArrayList<>();
 
 		for (int id = 0; id < N_E; id++) {
@@ -91,24 +92,28 @@ public class CombineEncLongCodeSharesService {
 
 				final GqElement lVCC_id_j = getMessage(C_expCK_j_id, sk_setup);
 
-				final HashableList i_aux_1 = HashableList.of(from("CreateLVCCShare"), from(ee), from(vcs), HashableString.from(vc_id),
-						from(integerToString(j + 1)));
+				final HashableList i_aux_1 = HashableList.of(HashableString.from("CreateLVCCShare"), HashableString.from(ee),
+						HashableString.from(vcs), HashableString.from(vc_id), HashableString.from(integerToString(j + 1)));
 
-				final HashableString hlVCC_id_j = from(Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_1, lVCC_id_j)));
+				final HashableString hlVCC_id_j = HashableString.from(Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_1, lVCC_id_j)));
 
 				lVCC_id.add(lVCC_id_j);
 				hlVCC_id.add(hlVCC_id_j);
 			}
 
+			// pVCC_id ← ∏ lVCC_id_j
 			final GqElement pVCC_id = lVCC_id.stream().reduce(group.getIdentity(), GqElement::multiply);
 
-			final HashableList i_aux_2 = HashableList.of(from("VerifyLVCCHash"), from(ee), from(vcs), from(vc_id));
+			final HashableList i_aux_2 = HashableList.of(HashableString.from("VerifyLVCCHash"), HashableString.from(ee), HashableString.from(vcs),
+					HashableString.from(vc_id));
 
 			final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_2, hlVCC_id.get(0), hlVCC_id.get(1),
 					hlVCC_id.get(2), hlVCC_id.get(3)));
 
 			c_pC.add(c_pC_id);
 			pVCC.add(pVCC_id);
+
+			// L_lVCC ← L_lVCC ∪ (hhlVCC_id)
 			L_lVCC.add(hhlVCC_id);
 		}
 

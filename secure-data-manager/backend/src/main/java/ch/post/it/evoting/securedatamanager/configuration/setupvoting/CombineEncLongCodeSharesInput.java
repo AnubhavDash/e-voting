@@ -19,9 +19,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
  * Regroups the inputs needed by the CombineEncLongCodeShares algorithm.
  *
  * <ul>
- *    <li>C<sub>expPCC</sub>, The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.</li>
- *    <li>C<sub>expCK</sub>, The Matrix of exponentiated, encrypted, hashed Confirmation Keys.</li>
- *    <li>vc, The List of Verification card ids.</li>
+ *    <li>C<sub>expPCC</sub>, the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.</li>
+ *    <li>C<sub>expCK</sub>, the Matrix of exponentiated, encrypted, hashed Confirmation Keys.</li>
+ *    <li>vc, the List of Verification card ids.</li>
  * </ul>
  **/
 public class CombineEncLongCodeSharesInput {
@@ -79,8 +79,8 @@ public class CombineEncLongCodeSharesInput {
 		 * @throws NullPointerException      if any of the fields is null.
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have exactly four elements.</li>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have exactly four elements.</li>
+		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have exactly four columns.</li>
+		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have exactly four columns.</li>
 		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have any rows.</li>
 		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have any rows.</li>
 		 *                                     <li>The exponentiated, encrypted, hashed partial Choice Return Codes Matrix and exponentiated, encrypted, hashed Confirmation Keys Matrix

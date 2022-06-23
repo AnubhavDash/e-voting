@@ -12,7 +12,7 @@ import java.util.List;
  * Regroups the output of the ExtractCRC algorithm.
  */
 public class ExtractCRCOutput {
-	private static final int L_CC = ExtractCRCService.CHOICE_RETURN_CODES_LENGTH;
+	private static final int L_CC = ExtractCRCAlgorithm.CHOICE_RETURN_CODES_LENGTH;
 	private final List<String> shortChoiceReturnCodes;
 
 	/**

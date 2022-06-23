@@ -34,7 +34,7 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.persisten
 /**
  * Implements the ExtractCRC algorithm.
  */
-public class ExtractCRCService {
+public class ExtractCRCAlgorithm {
 
 	public static final int CHOICE_RETURN_CODES_LENGTH = 4;
 	public static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
@@ -47,7 +47,7 @@ public class ExtractCRCService {
 	private final KeyDerivation keyDerivation;
 
 	@Inject
-	public ExtractCRCService(final Hash hash, final BallotRepository ballotRepository, final Symmetric symmetric, final KeyDerivation keyDerivation) {
+	public ExtractCRCAlgorithm(final Hash hash, final BallotRepository ballotRepository, final Symmetric symmetric, final KeyDerivation keyDerivation) {
 		this.hash = hash;
 		this.ballotRepository = ballotRepository;
 		this.keyDerivation = keyDerivation;
@@ -120,7 +120,7 @@ public class ExtractCRCService {
 
 				final byte[] ctCC_id_i_nonce = Arrays.copyOfRange(ctCC_id_i_combined, split, length);
 
-				final byte[] skcc_id_i = keyDerivation.KDF(lCC_id_i, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+				final byte[] skcc_id_i = keyDerivation.KDF(lCC_id_i, Collections.emptyList(), KEY_DERIVATION_BYTES_LENGTH);
 
 				final byte[] CC_id_i_plaintext = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce,
 						Collections.emptyList());

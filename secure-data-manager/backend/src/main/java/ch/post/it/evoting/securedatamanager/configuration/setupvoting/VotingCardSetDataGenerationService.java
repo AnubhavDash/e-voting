@@ -41,7 +41,7 @@ public class VotingCardSetDataGenerationService {
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final EncryptionParametersService encryptionParametersService;
-	private final CombineEncLongCodeSharesService combineEncLongCodeSharesService;
+	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	public VotingCardSetDataGenerationService(
@@ -50,14 +50,14 @@ public class VotingCardSetDataGenerationService {
 			final SetupKeyPairService setupKeyPairService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final EncryptionParametersService encryptionParametersService,
-			final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
+			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService) {
 		this.genCMTableAlgorithm = genCMTableAlgorithm;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.setupKeyPairService = setupKeyPairService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.encryptionParametersService = encryptionParametersService;
-		this.combineEncLongCodeSharesService = combineEncLongCodeSharesService;
+		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 	}
 
@@ -93,7 +93,7 @@ public class VotingCardSetDataGenerationService {
 				.build();
 		final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = prepareCombineEncLongCodeSharesInput(
 				encryptedNodeLongReturnCodeShares);
-		final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput = combineEncLongCodeSharesService.combineEncLongCodeShares(
+		final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(
 				combineEncLongCodeSharesContext, combineEncLongCodeSharesInput);
 		LOGGER.info("Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
 				electionEventId, votingCardSetId, verificationCardSetId);

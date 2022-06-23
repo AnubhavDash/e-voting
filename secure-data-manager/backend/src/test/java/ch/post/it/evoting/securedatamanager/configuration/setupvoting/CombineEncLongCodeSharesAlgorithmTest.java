@@ -34,8 +34,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
-@DisplayName("CombineEncLongCodeSharesService")
-class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
+@DisplayName("CombineEncLongCodeSharesAlgorithm")
+class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 	private static final int NUMBER_OF_VOTING_OPTIONS = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int CONFIRMATION_KEYS_CIPHERTEXT_SIZE = 1;
@@ -65,7 +65,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 						.build();
 		private final Hash hash = HashFactory.createHash();
 		private final ElGamal elGamal = ElGamalFactory.createElGamal();
-		private final CombineEncLongCodeSharesService combineEncLongCodeSharesService = new CombineEncLongCodeSharesService(hash,
+		private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm = new CombineEncLongCodeSharesAlgorithm(hash,
 				elGamal);
 		private final String electionEventId = "0123456789abcdef0123456789abcdef";
 		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
@@ -81,7 +81,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("The context is null")
 		void testWithNullContext() {
 			final Exception exception = assertThrows(NullPointerException.class, () ->
-					combineEncLongCodeSharesService.combineEncLongCodeShares(null, input)
+					combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(null, input)
 			);
 
 			final String expectedMessage = "The context cannot be null";
@@ -94,7 +94,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("The input is null")
 		void testWithNullInput() {
 			final Exception exception = assertThrows(NullPointerException.class, () ->
-					combineEncLongCodeSharesService.combineEncLongCodeShares(context, null)
+					combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, null)
 			);
 
 			final String expectedMessage = "The input cannot be null";
@@ -106,7 +106,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@Test()
 		@DisplayName("The context and input are not null")
 		void testWithNonNullContextAndInput() {
-			final CombineEncLongCodeSharesOutput output = combineEncLongCodeSharesService.combineEncLongCodeShares(context, input);
+			final CombineEncLongCodeSharesOutput output = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input);
 
 			assertNotNull(output);
 

@@ -57,7 +57,7 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.Me
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCContext;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCInput;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCOutput;
-import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCService;
+import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCAlgorithm;
 
 /**
  * Generate the short choice return codes based on the encrypted partial choice return codes - in interaction with the control components.
@@ -70,7 +70,7 @@ public class ChoiceReturnCodesService {
 
 	private final Random random;
 	private final ObjectMapper objectMapper;
-	private final ExtractCRCService extractCRCService;
+	private final ExtractCRCAlgorithm extractCRCAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final ElectionEventService electionEventEncryptionParametersService;
@@ -81,7 +81,7 @@ public class ChoiceReturnCodesService {
 	ChoiceReturnCodesService(
 			final Random random,
 			final ObjectMapper objectMapper,
-			final ExtractCRCService extractCRCService,
+			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventService electionEventEncryptionParametersService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
@@ -89,7 +89,7 @@ public class ChoiceReturnCodesService {
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 
 		this.objectMapper = objectMapper;
-		this.extractCRCService = extractCRCService;
+		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventEncryptionParametersService = electionEventEncryptionParametersService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
@@ -187,7 +187,7 @@ public class ChoiceReturnCodesService {
 				.setVerificationCardId(verificationCardId)
 				.setReturnCodesMappingTable(CMtable)
 				.build();
-		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCService.extractCRC(extractCRCContext, extractCRCInput);
+		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCAlgorithm.extractCRC(extractCRCContext, extractCRCInput);
 
 		LOGGER.info("Short Choice Return Codes successfully retrieved. [contextIds: {}]", contextIds);
 

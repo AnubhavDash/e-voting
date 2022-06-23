@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -27,7 +29,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
@@ -36,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
  * Implements the CreateLCCShare_j algorithm.
  */
 @Service
-public class CreateLCCShareService {
+public class CreateLCCShareAlgortihm {
 
 	private final KeyDerivation keyDerivation;
 	private final Hash hash;
@@ -44,7 +45,7 @@ public class CreateLCCShareService {
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 
-	public CreateLCCShareService(
+	public CreateLCCShareAlgortihm(
 			final KeyDerivation keyDerivation,
 			final Hash hash,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
@@ -60,19 +61,20 @@ public class CreateLCCShareService {
 	/**
 	 * Generates the long Choice Return Codes shares and proves correct exponentiation.
 	 *
-	 * @param partialChoiceReturnCodes           pCC<sub>id</sub> ∈ G<sub>q</sub><sup>&#x1D713;</sup>, a vector of partial choice return codes. Not
-	 *                                           null.
-	 * @param ccrjReturnCodesGenerationSecretKey k<sub>j</sub>' ∈ Z<sub>q</sub><sup>k</sup>, CCR<sub>j</sub> return codes generation secret key. Not
-	 *                                           null.
-	 * @param verificationCardId                 vc<sub>id</sub>, the verification card id. Not null.
 	 * @param context                            the control component context, wrapping the election event id, verification card set id and control
 	 *                                           component id. Not null.
+	 * @param partialChoiceReturnCodes           pCC<sub>id</sub> ∈ G<sub>q</sub><sup>&#x1D713;</sup>, a vector of partial choice return codes. Not
+	 *                                           null.
+	 * @param ccrjReturnCodesGenerationSecretKey k'<sub>j</sub> ∈ Z<sub>q</sub><sup>k</sup>, CCR<sub>j</sub> the return codes generation secret key.
+	 *                                           Not null.
+	 * @param verificationCardId                 vc<sub>id</sub>, the verification card id. Not null.
 	 * @return the hashed partial Choice Return Codes, the long Choice Return Code share, the Voter Choice Return Code Generation public key and the
 	 * exponentiation proof encapsulated in a {@link CreateLCCShareOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
-	 * @throws IllegalStateException    if the partial Choice Return Codes allow list does not contain the partial Choice Return Code.
+	 * @throws IllegalStateException    if the partial Choice Return Codes allow list does not contain all partial Choice Return Codes.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
+	 *                                      <li>The partial choice return codes' group does not correspond to the context's encryption group.</li>
 	 *                                      <li>The partial choice return codes and the CCR_J Return Codes Generation secret key do not have the same group order.</li>
 	 *                                      <li>All partial choice return codes are not distinct.</li>
 	 *                                      <li>The verification card is not in L_decPCC,j.</li>
@@ -80,8 +82,8 @@ public class CreateLCCShareService {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public CreateLCCShareOutput createLCCShare(final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes,
-			final ZqElement ccrjReturnCodesGenerationSecretKey, final String verificationCardId, final ReturnCodesNodeContext context) {
+	public CreateLCCShareOutput createLCCShare(final ReturnCodesNodeContext context, final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes,
+			final ZqElement ccrjReturnCodesGenerationSecretKey, final String verificationCardId) {
 
 		checkNotNull(partialChoiceReturnCodes);
 		checkNotNull(ccrjReturnCodesGenerationSecretKey);
@@ -90,9 +92,11 @@ public class CreateLCCShareService {
 
 		final String electionEventId = context.electionEventId();
 		final String verificationCardSetId = context.verificationCardSetId();
-		final int nodeId = context.nodeId();
+		final int j = context.nodeId();
 
-		// Cross group check.
+		// Cross group checks.
+		checkArgument(partialChoiceReturnCodes.getGroup().equals(context.encryptionGroup()),
+				"The partial choice return codes and the context must have the same group.");
 		checkArgument(partialChoiceReturnCodes.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
 				"The partial choice return codes and return codes generation secret key must have the same group order.");
 
@@ -125,13 +129,12 @@ public class CreateLCCShareService {
 		final GroupVector<GqElement, GqGroup> pCC_id = partialChoiceReturnCodes;
 		final ZqElement k_prime_j = ccrjReturnCodesGenerationSecretKey;
 		final String vc_id = verificationCardId;
-		final String vcs_id = verificationCardSetId;
 
 		// Retrieve the partial Choice Return Codes allow list for the current verification card set id.
-		final List<String> L_pCC = getpCCAllowList(vcs_id);
+		final List<String> L_pCC = getpCCAllowList(vcs);
 
 		// Operation.
-		final byte[] PRK = Conversions.integerToByteArray(k_prime_j.getValue());
+		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
 		final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 		final BigInteger q = k_prime_j.getGroup().getQ();
 		final ZqElement k_j_id = keyDerivation.KDFToZq(PRK, info, q);
@@ -157,12 +160,12 @@ public class CreateLCCShareService {
 		final GroupVector<GqElement, GqGroup> hpCC_id = GroupVector.from(hpCC_id_elements);
 		final GroupVector<GqElement, GqGroup> lCC_j_id = GroupVector.from(lCC_j_id_elements);
 
-		final List<String> i_aux = Arrays.asList(ee, vc_id, "CreateLCCShare", Conversions.integerToString(nodeId));
-		final GroupVector<GqElement, GqGroup> bases = hpCC_id.prepend(g);
-		final GroupVector<GqElement, GqGroup> exponentiations = lCC_j_id.prepend(K_j_id);
-		final ExponentiationProof pi_expLCC_j_id = zeroKnowledgeProof.genExponentiationProof(bases, k_j_id, exponentiations, i_aux);
+		final List<String> i_aux = Arrays.asList(ee, vc_id, "CreateLCCShare", integerToString(j));
+		final GroupVector<GqElement, GqGroup> g_hpCC_id = hpCC_id.prepend(g);
+		final GroupVector<GqElement, GqGroup> K_j_id_lCC_j_id = lCC_j_id.prepend(K_j_id);
+		final ExponentiationProof pi_expLCC_j_id = zeroKnowledgeProof.genExponentiationProof(g_hpCC_id, k_j_id, K_j_id_lCC_j_id, i_aux);
 
-		verificationCardStateService.setSentVote(verificationCardId);
+		verificationCardStateService.setSentVote(vc_id);
 
 		return new CreateLCCShareOutput(hpCC_id, lCC_j_id, K_j_id, pi_expLCC_j_id);
 	}

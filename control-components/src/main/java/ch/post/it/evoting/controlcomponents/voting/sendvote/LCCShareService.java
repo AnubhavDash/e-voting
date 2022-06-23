@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.CreateLCCShareService.CreateLCCShareOutput;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.CreateLCCShareAlgortihm.CreateLCCShareOutput;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 
 import java.util.Comparator;
@@ -42,7 +42,7 @@ public class LCCShareService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LCCShareService.class);
 
 	private final DecryptPCCAlgorithm decryptPCCAlgorithm;
-	private final CreateLCCShareService createLCCShareService;
+	private final CreateLCCShareAlgortihm createLCCShareAlgortihm;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final ElectionContextService electionContextService;
@@ -52,12 +52,12 @@ public class LCCShareService {
 
 	public LCCShareService(
 			final DecryptPCCAlgorithm decryptPCCAlgorithm,
-			final CreateLCCShareService createLCCShareService,
+			final CreateLCCShareAlgortihm createLCCShareAlgortihm,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final ElectionContextService electionContextService) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
-		this.createLCCShareService = createLCCShareService;
+		this.createLCCShareAlgortihm = createLCCShareAlgortihm;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.electionContextService = electionContextService;
@@ -88,8 +88,8 @@ public class LCCShareService {
 		// Create LCC shares.
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey();
-		final CreateLCCShareOutput createLCCShareOutput = createLCCShareService.createLCCShare(decryptedPartialChoiceReturnCodes,
-				ccrjReturnCodesGenerationSecretKey, verificationCardId, context);
+		final CreateLCCShareOutput createLCCShareOutput = createLCCShareAlgortihm.createLCCShare(context, decryptedPartialChoiceReturnCodes,
+				ccrjReturnCodesGenerationSecretKey, verificationCardId);
 
 		return new LongChoiceReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
 				createLCCShareOutput.getLongChoiceReturnCodeShare(), createLCCShareOutput.getExponentiationProof());
