@@ -113,10 +113,10 @@ public class DecryptPCCAlgorithm {
 			final GqElement gamma_1 = E1.getGamma();
 			final List<String> i_aux = Streams.concat(
 					Stream.of("PartialDecryptPCC", ee, vc_id),
-					E2.getPhi().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
+					E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue()),
 							integerToString(gamma_1.getValue())),
-					E1.getPhi().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
+					E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 					Stream.of(integerToString(BigInteger.valueOf(k)))
 			).toList();
 
@@ -140,7 +140,7 @@ public class DecryptPCCAlgorithm {
 				.mapToObj(i -> d_j.get(i).multiply(d_j_hat.get(0).get(i)).multiply(d_j_hat.get(1).get(i)).multiply(d_j_hat.get(2).get(i)))
 				.collect(GroupVector.toGroupVector());
 
-		final GroupVector<GqElement, GqGroup> Phi_2 = E2.getPhi();
+		final GroupVector<GqElement, GqGroup> Phi_2 = E2.getPhis();
 		return IntStream.range(0, psi)
 				.mapToObj(i -> Phi_2.get(i).multiply(d.get(i).invert()))
 				.collect(GroupVector.toGroupVector());
