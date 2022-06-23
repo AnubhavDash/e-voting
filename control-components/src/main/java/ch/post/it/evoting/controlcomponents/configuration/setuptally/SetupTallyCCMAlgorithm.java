@@ -3,14 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration.setuptally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair.genKeyPair;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -31,53 +28,51 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 /**
  * Implements the SetupTallyCCM<sub>j</sub> algorithm.
  */
-@SuppressWarnings("java:S117")
 @Service
-public class SetupTallyCCMService {
-	private static final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
-	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
+public class SetupTallyCCMAlgorithm {
 
 	private final Random random;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 
-	public SetupTallyCCMService(final Random random, final ZeroKnowledgeProof zeroKnowledgeProof) {
+	public SetupTallyCCMAlgorithm(final Random random, final ZeroKnowledgeProof zeroKnowledgeProof) {
 		this.random = random;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 	}
 
 	/**
-	 * Generates the CCM<sub>j</sub> election key pair (EL<sub>pk,j</sub>, EL<sub>sk,j</sub>).
+	 * Generates the CCM<sub>j</sub> election key pair (EL<sub>pk,j</sub>, EL<sub>sk,j</sub>) and the Schnorr proofs of knowledge pi<sub>EL<sub>pk,
+	 * j</sub></sub>.
 	 *
-	 * @param context the {@link SetupTallyCCMContext} containing necessary ids, keys and group. Non-null.
-	 * @return the output of a elGamal multiRecipient keyPair and Schnoor proofs.
-	 * @throws NullPointerException     if the provided context is null.
-	 * @throws IllegalArgumentException if μ, the maximum number of write-ins + 1, is not strictly positive.
+	 * @param context the {@link SetupTallyCCMContext}. Must be non-null.
+	 * @return the {@link SetupTallyCCMOutput} containing the CCM<sub>j</sub> election key pair and the Scnorr proofs of knowledge. Must be non-null.
+	 * @throws NullPointerException if the provided context is null.
 	 */
+	@SuppressWarnings("java:S117")
 	public SetupTallyCCMOutput setupTallyCCM(final SetupTallyCCMContext context) {
 		checkNotNull(context);
-		checkArgument(MU > 0, "Mu must be strictly positive.");
 
 		// Context
-		final GqGroup group = context.getGqGroup();
+		final GqGroup group = context.getEncryptionGroup();
 		final String ee = context.getElectionEventId();
 		final int j = context.getNodeId();
+		final int mu = context.getMaximumNumberOfSupportedWriteInsPlusOne();
 
 		// Operation.
-		final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair = genKeyPair(group, MU, random);
+		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(group, mu, random);
 
-		final ElGamalMultiRecipientPrivateKey EL_sk_j = ccmjElectionKeyPair.getPrivateKey();
-		final ElGamalMultiRecipientPublicKey EL_pk_j = ccmjElectionKeyPair.getPublicKey();
-		final List<String> i_aux = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(j));
+		final List<String> i_aux = List.of(ee, "SetupTallyCCM", integerToString(j));
 
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = IntStream.range(0, MU).mapToObj(i -> {
+		final ElGamalMultiRecipientPrivateKey EL_sk_j = EL_pk_j_EL_sk_j.getPrivateKey();
+		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_j_EL_sk_j.getPublicKey();
+		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_j = IntStream.range(0, mu).mapToObj(i -> {
 			final ZqElement EL_sk_j_i = EL_sk_j.get(i);
 			final GqElement EL_pk_j_i = EL_pk_j.get(i);
 			return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
 		}).collect(toGroupVector());
 
 		return new SetupTallyCCMOutput.Builder()
-				.setSchnorrProofs(schnorrProofs)
-				.setElGamalMultiRecipientKeyPair(ccmjElectionKeyPair)
+				.setElGamalMultiRecipientKeyPair(EL_pk_j_EL_sk_j)
+				.setSchnorrProofs(pi_EL_pk_j)
 				.build();
 	}
 }
