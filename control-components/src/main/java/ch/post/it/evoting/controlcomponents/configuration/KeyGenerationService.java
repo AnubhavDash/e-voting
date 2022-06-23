@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration;
 
-import static ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRService.GenKeysCCROutput;
+import static ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRAlgorithm.GenKeysCCROutput;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 
 import javax.transaction.Transactional;
@@ -17,7 +17,7 @@ import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMAlgorithm;
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMContext;
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMOutput;
-import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRService;
+import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRAlgorithm;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -26,7 +26,7 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 @Service
 class KeyGenerationService {
 
-	private final GenKeysCCRService genKeysCCRService;
+	private final GenKeysCCRAlgorithm genKeysCCRAlgorithm;
 	private final SetupTallyCCMAlgorithm setupTallyCCMAlgorithm;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
@@ -35,11 +35,11 @@ class KeyGenerationService {
 	private int nodeId;
 
 	KeyGenerationService(
-			final GenKeysCCRService genKeysCCRService,
+			final GenKeysCCRAlgorithm genKeysCCRAlgorithm,
 			final SetupTallyCCMAlgorithm setupTallyCCMAlgorithm,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService) {
-		this.genKeysCCRService = genKeysCCRService;
+		this.genKeysCCRAlgorithm = genKeysCCRAlgorithm;
 		this.setupTallyCCMAlgorithm = setupTallyCCMAlgorithm;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
@@ -48,7 +48,7 @@ class KeyGenerationService {
 	@Transactional
 	ControlComponentPublicKeys generateCCKeys(final String electionEventId, final GqGroup encryptionParameters) {
 		// Generate ccrj keys and save them.
-		final GenKeysCCROutput genKeysCCROutput = genKeysCCRService.genKeysCCR(encryptionParameters);
+		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = genKeysCCROutput.ccrjChoiceReturnCodesEncryptionKeyPair();
 

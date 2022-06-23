@@ -18,36 +18,38 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 
 /**
- * Implements the GenKeysCCRj algorithm.
+ * Implements the GenKeysCCR<sub>j</sub> algorithm.
  */
 @Service
-public class GenKeysCCRService {
+public class GenKeysCCRAlgorithm {
 
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private final Random random;
 
-	public GenKeysCCRService(final Random random) {
+	public GenKeysCCRAlgorithm(final Random random) {
 		this.random = random;
 	}
 
 	/**
-	 * Generates the CCR_j Choice Return Codes encryption key pair and the CCR_j Return Codes Generation secret key.
+	 * Generates the CCR<sub>j</sub> Choice Return Codes encryption key pair and the CCR<sub>j</sub> Return Codes Generation secret key.
 	 *
-	 * @param group the GqGroup in which to generate the keys.
-	 * @return the CCR_j Choice Return Codes encryption key pair and the CCR_j Return Codes Generation secret key as a {@link GenKeysCCROutput}.
-	 * @throws NullPointerException if the provided group is null.
+	 * @param encryptionGroup the GqGroup in which to generate the keys.
+	 * @return the CCR<sub>j</sub> Choice Return Codes encryption key pair and the CCR<sub>j</sub> Return Codes Generation secret key as a
+	 * {@link GenKeysCCROutput}.
+	 * @throws NullPointerException if the provided GqGroup is null.
 	 */
 	@SuppressWarnings("java:S117")
-	public GenKeysCCROutput genKeysCCR(final GqGroup group) {
-		checkNotNull(group);
+	public GenKeysCCROutput genKeysCCR(final GqGroup encryptionGroup) {
+		checkNotNull(encryptionGroup);
 
 		// Variables.
-		final BigInteger q = group.getQ();
+		final BigInteger q = encryptionGroup.getQ();
 
 		// Operation.
-		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, PHI, random);
-		final ZqElement k_prime_j = ZqElement.create(random.genRandomInteger(q), ZqGroup.sameOrderAs(group));
+		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PHI, random);
+		final ZqElement k_prime_j = ZqElement.create(random.genRandomInteger(q), ZqGroup.sameOrderAs(encryptionGroup));
 
+		// Output.
 		return new GenKeysCCROutput(keyPair, k_prime_j);
 	}
 

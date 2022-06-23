@@ -192,15 +192,15 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 		// Long Vote Cast Return Code share computation.
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, encryptionGroup);
-		final CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput = createLVCCShareAlgorithm.createLVCCShare(confirmationKey.element(),
-				secretKey, verificationCardId, context);
+		final CreateLVCCShareOutput createLVCCShareOutput = createLVCCShareAlgorithm.createLVCCShare(context, confirmationKey.element(),
+				secretKey, verificationCardId);
 
 		LOGGER.info("Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 
-		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareAlgorithmOutput);
+		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
 		final ControlComponenthlVCCPayload payload = new ControlComponenthlVCCPayload(encryptionGroup, nodeId,
-				createLVCCShareAlgorithmOutput.getHashedLongVoteCasteReturnCodeShare(), confirmationKey);
+				createLVCCShareOutput.getHashedLongVoteCasteReturnCodeShare(), confirmationKey);
 
 		sign(payload);
 		return serialize(payload);

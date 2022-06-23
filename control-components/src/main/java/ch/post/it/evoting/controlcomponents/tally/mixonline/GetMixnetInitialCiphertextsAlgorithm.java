@@ -27,14 +27,14 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 
 /**
- * Implements the GetMixnetInitialCiphertexts_j algorithm.
+ * Implements the GetMixnetInitialCiphertexts<sub>j</sub> algorithm.
  */
 @Service
-public class MixnetInitialCiphertextsAlgorithm {
+public class GetMixnetInitialCiphertextsAlgorithm {
 
 	private final ElGamal elGamal;
 
-	public MixnetInitialCiphertextsAlgorithm(final ElGamal elGamal) {
+	public GetMixnetInitialCiphertextsAlgorithm(final ElGamal elGamal) {
 		this.elGamal = elGamal;
 	}
 
@@ -43,9 +43,9 @@ public class MixnetInitialCiphertextsAlgorithm {
 	 * than two confirmed votes in the ballot box.
 	 *
 	 * @param numberOfAllowedWriteInsPlusOne delta_hat, the number of allowed write-ins plus one. Must be strictly positive.
-	 * @param confirmedEncryptedVotes        vcMap<sub>j</sub>, map of verification card ids to confirmed, encrypted votes.
+	 * @param confirmedEncryptedVotes        vcMap<sub>j</sub>, map of verification card ids to confirmed, encrypted votes. Must be non-null.
 	 * @param electionPublicKey              EL<sub>pk</sub>, the election public key. Must be non-null.
-	 * @return the mixnet initial ciphertexts.
+	 * @return the mix net initial ciphertexts.
 	 */
 	@SuppressWarnings("java:S117")
 	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getMixnetInitialCiphertexts(final int numberOfAllowedWriteInsPlusOne,
@@ -65,7 +65,7 @@ public class MixnetInitialCiphertextsAlgorithm {
 		vcMap_j.values().stream()
 				.findAny()
 				.map(ElGamalMultiRecipientCiphertext::size)
-				.ifPresent(l -> checkArgument(l == delta_hat, "The ciphertexts must be of size number of allowed write-ins + 1"));
+				.ifPresent(l -> checkArgument(l == delta_hat, "The ciphertexts must be of size number of allowed write-ins + 1."));
 
 		// Groups check.
 		checkArgument(allEqual(vcMap_j.values().stream(), ElGamalMultiRecipientCiphertext::getGroup), "All ciphertexts must have the same group.");
@@ -87,16 +87,20 @@ public class MixnetInitialCiphertextsAlgorithm {
 
 		// Operation
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j_ordered = order(vcMap_j);
+
 		final List<ElGamalMultiRecipientCiphertext> c_init_j = new ArrayList<>(vcMap_j_ordered.values());
 
 		if (N_C < 2) {
 			final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(gqGroup, delta_hat);
+
 			final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(gqGroup));
 			final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, EL_pk);
+
 			c_init_j.add(E_trivial);
 			c_init_j.add(E_trivial);
 		}
 
+		// Output.
 		return GroupVector.from(c_init_j);
 	}
 

@@ -65,9 +65,9 @@ public class LongVoteCastReturnCodesShareService {
 	}
 
 	@Transactional
-	public void saveLVCCShare(final ConfirmationKey confirmationKey, final CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput) {
+	public void saveLVCCShare(final ConfirmationKey confirmationKey, final CreateLVCCShareOutput createLVCCShareOutput) {
 		checkNotNull(confirmationKey);
-		checkNotNull(createLVCCShareAlgorithmOutput);
+		checkNotNull(createLVCCShareOutput);
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
@@ -76,10 +76,10 @@ public class LongVoteCastReturnCodesShareService {
 		final byte[] voterVoteCastReturnCodeGenerationPublicKeySerialised;
 		final byte[] exponentiationProofSerialised;
 		try {
-			longVoteCastReturnCodeShareSerialised = objectMapper.writeValueAsBytes(createLVCCShareAlgorithmOutput.getLongVoteCastReturnCodeShare());
+			longVoteCastReturnCodeShareSerialised = objectMapper.writeValueAsBytes(createLVCCShareOutput.getLongVoteCastReturnCodeShare());
 			voterVoteCastReturnCodeGenerationPublicKeySerialised = objectMapper.writeValueAsBytes(
-					createLVCCShareAlgorithmOutput.getVoterVoteCastReturnCodeGenerationPublicKey());
-			exponentiationProofSerialised = objectMapper.writeValueAsBytes(createLVCCShareAlgorithmOutput.getExponentiationProof());
+					createLVCCShareOutput.getVoterVoteCastReturnCodeGenerationPublicKey());
+			exponentiationProofSerialised = objectMapper.writeValueAsBytes(createLVCCShareOutput.getExponentiationProof());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize long Vote Cast Return Code Share.", e);
 		}

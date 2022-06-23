@@ -9,7 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
-public class CreateLVCCShareAlgorithmOutput {
+public class CreateLVCCShareOutput {
 
 	private final int confirmationAttempts;
 	private final GqElement hashedSquaredConfirmationKey;
@@ -18,7 +18,7 @@ public class CreateLVCCShareAlgorithmOutput {
 	private final GqElement voterVoteCastReturnCodeGenerationPublicKey;
 	private final ExponentiationProof exponentiationProof;
 
-	CreateLVCCShareAlgorithmOutput(final int confirmationAttempts, final GqElement hashedSquaredConfirmationKey,
+	CreateLVCCShareOutput(final int confirmationAttempts, final GqElement hashedSquaredConfirmationKey,
 			final GqElement longVoteCastReturnCodeShare, final String hashedLongVoteCastReturnCodeShare,
 			final GqElement voterVoteCastReturnCodeGenerationPublicKey,
 			final ExponentiationProof exponentiationProof) {
