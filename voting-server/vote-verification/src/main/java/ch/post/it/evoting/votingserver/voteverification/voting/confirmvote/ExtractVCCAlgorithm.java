@@ -29,7 +29,7 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 /**
  * Implements the ExtractVCC algorithm.
  */
-public class ExtractVCCService {
+public class ExtractVCCAlgorithm {
 
 	public static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
 	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
@@ -39,15 +39,14 @@ public class ExtractVCCService {
 	private final KeyDerivation keyDerivation;
 
 	@Inject
-	public ExtractVCCService(final Hash hash, final Symmetric symmetric, KeyDerivation keyDerivation) {
+	public ExtractVCCAlgorithm(final Hash hash, final Symmetric symmetric, KeyDerivation keyDerivation) {
 		this.hash = hash;
 		this.keyDerivation = keyDerivation;
 		this.symmetric = symmetric;
 	}
 
 	/**
-	 * Extracts the short Vote Cast Return Code VCC<sub>id</sub> from the Return Codes Mapping table CMtable. Moreover, stores the tuple
-	 * (vc<sub>id</sub>, E1<sub>id</sub>) in the list of confirmed votes L<sub>confirmedVotes</sub>.
+	 * Extracts the short Vote Cast Return Code VCC<sub>id</sub> from the Return Codes Mapping table CMtable.
 	 *
 	 * @param context the {@link ExtractVCCContext} containing necessary group and ids. Must be non-null.
 	 * @param input   the {@link ExtractVCCInput} containing all needed inputs. Must be non-null.
@@ -69,10 +68,11 @@ public class ExtractVCCService {
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 		final String ee = context.electionEventId();
 		final String vc_id = input.getVerificationCardId();
+		final List<GqElement> lVCC_id_vector = input.getLongVoteCastReturnCodeShares();
 		final SortedMap<String, String> CMtable = new TreeMap<>(input.getReturnCodesMappingTable());
 
 		// Operations.
-		final GqElement pVCC_id = input.getLongVoteCastReturnCodeShares().stream().reduce(identity, GqElement::multiply);
+		final GqElement pVCC_id = lVCC_id_vector.stream().reduce(identity, GqElement::multiply);
 
 		final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 

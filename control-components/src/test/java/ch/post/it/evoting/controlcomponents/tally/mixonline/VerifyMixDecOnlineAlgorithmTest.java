@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineService.VerifyMixDecOnlineContext;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineAlgorithm.VerifyMixDecOnlineContext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -43,15 +43,15 @@ import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 
-@DisplayName("VerifyMixDecOnlineService calling verifyMixDecOnline with")
-class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
+@DisplayName("VerifyMixDecOnlineAlgorithm calling verifyMixDecOnline with")
+class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 2;
 	private static final int NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE = 1;
 	private static final int l = 1;
 	private static final int N = 2; //	N = m*n
 	private static final int l_ID = 32;
-	private static VerifyMixDecOnlineService verifyMixDecOnlineService;
+	private static VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final Random random = RandomFactory.createRandom();
 	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
@@ -68,7 +68,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 		when(zeroKnowledgeProof.verifyDecryptions(any(), any(), any(), any())).thenReturn(new VerificationSuccessTest());
 
-		verifyMixDecOnlineService = new VerifyMixDecOnlineService(mixnet, elGamal, zeroKnowledgeProof);
+		verifyMixDecOnlineAlgorithm = new VerifyMixDecOnlineAlgorithm(mixnet, elGamal, zeroKnowledgeProof);
 	}
 
 	@BeforeEach
@@ -98,7 +98,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void validParams() {
-		assertDoesNotThrow(() -> verifyMixDecOnlineService.verifyMixDecOnline(context, input));
+		assertDoesNotThrow(() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, input));
 	}
 
 	@Test
@@ -126,14 +126,14 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 				Arrays.asList(verifiableShuffle, verifiableShuffle), Arrays.asList(verifiableDecryptions, verifiableDecryptions),
 				electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
 
-		assertDoesNotThrow(() -> verifyMixDecOnlineService.verifyMixDecOnline(verifyMixDecOnlineContext, verifyMixDecOnlineInput));
+		assertDoesNotThrow(() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(verifyMixDecOnlineContext, verifyMixDecOnlineInput));
 	}
 
 	@Test
 	@DisplayName("any null parameter throws NullPointerException")
 	void nullParamsThrows() {
-		assertThrows(NullPointerException.class, () -> verifyMixDecOnlineService.verifyMixDecOnline(null, input));
-		assertThrows(NullPointerException.class, () -> verifyMixDecOnlineService.verifyMixDecOnline(context, null));
+		assertThrows(NullPointerException.class, () -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(null, input));
+		assertThrows(NullPointerException.class, () -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, null));
 	}
 
 	@Test
@@ -145,7 +145,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		when(notEnoughVotesInput.initialCiphertexts()).thenReturn(initialCiphertexts);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyMixDecOnlineService.verifyMixDecOnline(context, notEnoughVotesInput));
+				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, notEnoughVotesInput));
 		assertEquals("There must be at least two votes.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -158,7 +158,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		when(notMatchingCiphertextSizeInput.initialCiphertexts()).thenReturn(notMatchingCiphertextSize);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyMixDecOnlineService.verifyMixDecOnline(context, notMatchingCiphertextSizeInput));
+				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, notMatchingCiphertextSizeInput));
 		final String errorMessage = String.format("The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]", 2,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
@@ -179,7 +179,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyMixDecOnlineService.verifyMixDecOnline(context, wrongShufflesInput));
+				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, wrongShufflesInput));
 		final String errorMessage = String.format("Wrong number of verifiable shuffles. [expected: %s, actual: %s]", NODE_ID - 1, 2);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 	}

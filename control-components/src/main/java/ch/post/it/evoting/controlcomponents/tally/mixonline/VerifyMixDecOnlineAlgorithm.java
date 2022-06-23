@@ -32,7 +32,7 @@ import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
  * Implements the VerifyMixDecOnline_j algorithm.
  */
 @Service
-class VerifyMixDecOnlineService {
+class VerifyMixDecOnlineAlgorithm {
 
 	private static final String MIX_DEC_ONLINE = "MixDecOnline";
 
@@ -40,7 +40,7 @@ class VerifyMixDecOnlineService {
 	private final ElGamal elGamal;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 
-	VerifyMixDecOnlineService(
+	VerifyMixDecOnlineAlgorithm(
 			final Mixnet mixnet,
 			final ElGamal elGamal,
 			final ZeroKnowledgeProof zeroKnowledgeProof) {

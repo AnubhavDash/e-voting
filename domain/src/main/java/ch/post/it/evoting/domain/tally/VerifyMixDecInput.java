@@ -39,6 +39,10 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 		checkNotNull(electionPublicKey);
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
+
+		checkArgument(!initialCiphertexts.isEmpty(), "The vector of initial ciphertexts must not be empty.");
+		checkArgument(!precedingVerifiableShuffledVotes.isEmpty(), "The list of verifiable shuffles must not be empty.");
+		checkArgument(!precedingVerifiableDecryptedVotes.isEmpty(), "The list of verifiable decryptions must not be empty.");
 		checkArgument(precedingVerifiableShuffledVotes.stream().allMatch(Objects::nonNull), "The verifiable shuffles must not contain any null.");
 		checkArgument(precedingVerifiableDecryptedVotes.stream().allMatch(Objects::nonNull),
 				"The verifiable decryptions must not contain any null.");

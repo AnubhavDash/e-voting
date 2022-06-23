@@ -27,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
@@ -45,7 +46,7 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.Me
 import ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCContext;
 import ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCInput;
 import ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCOutput;
-import ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCService;
+import ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCAlgorithm;
 
 /**
  * Generate the short vote cast return code based on the confirmation message - in interaction with the control components.
@@ -56,7 +57,7 @@ public class VoteCastReturnCodeService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastReturnCodeService.class);
 
 	private final ObjectMapper objectMapper;
-	private final ExtractVCCService extractVCCService;
+	private final ExtractVCCAlgorithm extractVCCAlgorithm;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
@@ -66,7 +67,7 @@ public class VoteCastReturnCodeService {
 	@Inject
 	public VoteCastReturnCodeService(
 			final ObjectMapper objectMapper,
-			final ExtractVCCService extractVCCService,
+			final ExtractVCCAlgorithm extractVCCAlgorithm,
 			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
@@ -74,7 +75,7 @@ public class VoteCastReturnCodeService {
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService
 	) {
 		this.objectMapper = objectMapper;
-		this.extractVCCService = extractVCCService;
+		this.extractVCCAlgorithm = extractVCCAlgorithm;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
@@ -111,9 +112,9 @@ public class VoteCastReturnCodeService {
 				collectLongVoteCastReturnCodeShares(contextIds, votingServerConfirmPayload);
 
 		// Retrieve short codes by combining CCR shares and looking up the CMTable.
-		final List<GqElement> lVCCShares = longVoteCastReturnCodesShares.stream()
+		final GroupVector<GqElement, GqGroup> lVCCShares = longVoteCastReturnCodesShares.stream()
 				.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
-				.toList();
+				.collect(GroupVector.toGroupVector());
 
 		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(votingServerConfirmPayload.getEncryptionGroup(), electionEventId);
 
@@ -123,7 +124,7 @@ public class VoteCastReturnCodeService {
 				.setVerificationCardId(verificationCardId)
 				.setReturnCodesMappingTable(CMtable)
 				.build();
-		final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCService.extractVCC(extractVCCContext, extractVCCInput);
+		final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCAlgorithm.extractVCC(extractVCCContext, extractVCCInput);
 
 		// Prepare response.
 		final ShortVoteCastReturnCodeAndComputeResults shortVoteCastReturnCodeComputeResults = new ShortVoteCastReturnCodeAndComputeResults();

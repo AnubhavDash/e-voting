@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.tally.mixonline;
 
-import static ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineService.VerifyMixDecOnlineContext;
+import static ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineAlgorithm.VerifyMixDecOnlineContext;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -50,7 +50,7 @@ class MixDecryptService {
 	private final ElectionContextService electionContextService;
 	private final MixDecOnlineAlgorithm mixDecOnlineAlgorithm;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
-	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
+	private final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
 	private final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 
@@ -62,14 +62,14 @@ class MixDecryptService {
 			final ElectionContextService electionContextService,
 			final MixDecOnlineAlgorithm mixDecOnlineAlgorithm,
 			final CcmjElectionKeysService ccmjElectionKeysService,
-			final VerifyMixDecOnlineService verifyMixDecOnlineService,
+			final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm,
 			final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
 		this.mixDecOnlineAlgorithm = mixDecOnlineAlgorithm;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
-		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
+		this.verifyMixDecOnlineAlgorithm = verifyMixDecOnlineAlgorithm;
 		this.mixnetInitialCiphertextsAlgorithm = mixnetInitialCiphertextsAlgorithm;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 	}
@@ -115,7 +115,7 @@ class MixDecryptService {
 			final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
 					precedingVerifiableDecryptions, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
 
-			if (!verifyMixDecOnlineService.verifyMixDecOnline(verifyMixDecOnlineContext, verifyMixDecInput)) {
+			if (!verifyMixDecOnlineAlgorithm.verifyMixDecOnline(verifyMixDecOnlineContext, verifyMixDecInput)) {
 				throw new IllegalStateException(String.format(
 						"The preceding control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotBoxId: %s]",
 						electionEventId, ballotBoxId));
