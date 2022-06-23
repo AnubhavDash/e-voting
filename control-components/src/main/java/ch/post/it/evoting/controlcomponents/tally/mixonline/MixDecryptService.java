@@ -48,7 +48,7 @@ class MixDecryptService {
 
 	private final BallotBoxService ballotBoxService;
 	private final ElectionContextService electionContextService;
-	private final MixDecOnlineService mixDecOnlineService;
+	private final MixDecOnlineAlgorithm mixDecOnlineAlgorithm;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
 	private final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm;
@@ -60,14 +60,14 @@ class MixDecryptService {
 	MixDecryptService(
 			final BallotBoxService ballotBoxService,
 			final ElectionContextService electionContextService,
-			final MixDecOnlineService mixDecOnlineService,
+			final MixDecOnlineAlgorithm mixDecOnlineAlgorithm,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final VerifyMixDecOnlineService verifyMixDecOnlineService,
 			final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
-		this.mixDecOnlineService = mixDecOnlineService;
+		this.mixDecOnlineAlgorithm = mixDecOnlineAlgorithm;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
 		this.mixnetInitialCiphertextsAlgorithm = mixnetInitialCiphertextsAlgorithm;
@@ -124,7 +124,11 @@ class MixDecryptService {
 					electionEventId, ballotBoxId);
 		}
 
-		final MixDecryptContext mixDecryptContext = new MixDecryptContext(electionEventId, ballotBoxId, numberOfWriteInsPlusOne);
+		final MixDecOnlineContext mixDecOnlineContext = new MixDecOnlineContext.Builder()
+				.setElectionEventId(electionEventId)
+				.setBallotBoxId(ballotBoxId)
+				.setNumberOfAllowedWriteInsPlusOne(numberOfWriteInsPlusOne)
+				.build();
 		final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey = ccmjElectionKeysService.getCcmjElectionKeyPair(electionEventId).getPrivateKey();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
 		if (nodeId == 1) {
@@ -132,15 +136,19 @@ class MixDecryptService {
 		} else {
 			partiallyDecryptedVotes = precedingVerifiableDecryptions.get(precedingVerifiableDecryptions.size() - 1).getCiphertexts();
 		}
-		final MixDecryptInput mixDecryptInput = new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, electoralBoardPublicKey,
-				ccmjElectionSecretKey);
+		final MixDecOnlineInput mixDecOnlineInput = new MixDecOnlineInput.Builder()
+				.setPartiallyDecryptedVotes(partiallyDecryptedVotes)
+				.setCcmElectionPublicKeys(ccmElectionPublicKeys)
+				.setElectoralBoardPublicKey(electoralBoardPublicKey)
+				.setCcmjElectionSecretKey(ccmjElectionSecretKey)
+				.build();
 
-		final MixDecryptOutput mixDecryptOutput = mixDecOnlineService.mixDecOnline(mixDecryptContext, mixDecryptInput);
+		final MixDecOnlineOutput mixDecOnlineOutput = mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, mixDecOnlineInput);
 		LOGGER.info("Ballot box successfully mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final GqGroup encryptionGroup = electionPublicKey.getGroup();
-		final VerifiableDecryptions verifiableDecryptions = mixDecryptOutput.verifiableDecryptions();
-		final VerifiableShuffle verifiableShuffle = mixDecryptOutput.verifiableShuffle();
+		final VerifiableDecryptions verifiableDecryptions = mixDecOnlineOutput.verifiableDecryptions();
+		final VerifiableShuffle verifiableShuffle = mixDecOnlineOutput.verifiableShuffle();
 		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(
 				encryptionGroup, electionEventId,
 				ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle);

@@ -7,7 +7,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
-record MixDecryptOutput(VerifiableShuffle verifiableShuffle, VerifiableDecryptions verifiableDecryptions,
-						ElGamalMultiRecipientPublicKey remainingElectionPublicKey) {
+record MixDecOnlineOutput(VerifiableShuffle verifiableShuffle, VerifiableDecryptions verifiableDecryptions,
+						  ElGamalMultiRecipientPublicKey remainingElectionPublicKey) {
 
 }

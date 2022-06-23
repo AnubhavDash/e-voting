@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
 @DisplayName("Constructing a MixDecryptInput object with")
-class MixDecryptInputTest {
+class MixDecOnlineInputTest {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -34,6 +34,7 @@ class MixDecryptInputTest {
 	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys;
 	private ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
 	private ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
+	private MixDecOnlineInput.Builder mixDecOnlineInputBuilder;
 
 	@BeforeEach
 	void setup() {
@@ -47,19 +48,27 @@ class MixDecryptInputTest {
 		ccmElectionPublicKeys = Stream.generate(() -> elGamalGenerator.genRandomPublicKey(mu)).limit(4).collect(GroupVector.toGroupVector());
 		electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 		ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(mu);
+		mixDecOnlineInputBuilder = new MixDecOnlineInput.Builder()
+				.setPartiallyDecryptedVotes(partiallyDecryptedVotes)
+				.setCcmElectionPublicKeys(ccmElectionPublicKeys)
+				.setElectoralBoardPublicKey(electoralBoardPublicKey)
+				.setCcmjElectionSecretKey(ccmjElectionSecretKey);
 	}
 
 	@Test
 	@DisplayName("null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class, () -> new MixDecryptInput(null, ccmElectionPublicKeys, electoralBoardPublicKey,
-				ccmjElectionSecretKey));
-		assertThrows(NullPointerException.class, () -> new MixDecryptInput(partiallyDecryptedVotes, null, electoralBoardPublicKey,
-				ccmjElectionSecretKey));
-		assertThrows(NullPointerException.class, () -> new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, null,
-				ccmjElectionSecretKey));
-		assertThrows(NullPointerException.class, () -> new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, electoralBoardPublicKey,
-				null));
+		final MixDecOnlineInput.Builder nullPartiallyDecryptedVotes = mixDecOnlineInputBuilder.setPartiallyDecryptedVotes(null);
+		assertThrows(NullPointerException.class, nullPartiallyDecryptedVotes::build);
+
+		final MixDecOnlineInput.Builder nullCcmElectionPublicKeys = mixDecOnlineInputBuilder.setCcmElectionPublicKeys(null);
+		assertThrows(NullPointerException.class, nullCcmElectionPublicKeys::build);
+
+		final MixDecOnlineInput.Builder nullElectoralBoardPublicKey = mixDecOnlineInputBuilder.setElectoralBoardPublicKey(null);
+		assertThrows(NullPointerException.class, nullElectoralBoardPublicKey::build);
+
+		final MixDecOnlineInput.Builder nullCcmjElectionSecretKey = mixDecOnlineInputBuilder.setCcmjElectionSecretKey(null);
+		assertThrows(NullPointerException.class, nullCcmjElectionSecretKey::build);
 	}
 
 	@Test
@@ -67,14 +76,18 @@ class MixDecryptInputTest {
 	void constructWithCcmElectionPublicKeysBadSizeThrows() {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooFewCCMElectionPublicKeys = Stream.generate(
 				() -> elGamalGenerator.genRandomPublicKey(ccmElectionPublicKeys.getElementSize())).limit(3).collect(GroupVector.toGroupVector());
+		final MixDecOnlineInput.Builder builderWithTooFewCCMElectionPublicKeys = mixDecOnlineInputBuilder.setCcmElectionPublicKeys(
+				tooFewCCMElectionPublicKeys);
 		final IllegalArgumentException tooFewException = assertThrows(IllegalArgumentException.class,
-				() -> new MixDecryptInput(partiallyDecryptedVotes, tooFewCCMElectionPublicKeys, electoralBoardPublicKey, ccmjElectionSecretKey));
+				builderWithTooFewCCMElectionPublicKeys::build);
 		assertEquals("There must be exactly 4 CCM election public keys.", Throwables.getRootCause(tooFewException).getMessage());
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooManyCCMElectionPublicKeys = Stream.generate(
 				() -> elGamalGenerator.genRandomPublicKey(ccmElectionPublicKeys.getElementSize())).limit(5).collect(GroupVector.toGroupVector());
+		final MixDecOnlineInput.Builder builderWithTooManyCCMElectionPublicKeys = mixDecOnlineInputBuilder.setCcmElectionPublicKeys(
+				tooManyCCMElectionPublicKeys);
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class,
-				() -> new MixDecryptInput(partiallyDecryptedVotes, tooManyCCMElectionPublicKeys, electoralBoardPublicKey, ccmjElectionSecretKey));
+				builderWithTooManyCCMElectionPublicKeys::build);
 		assertEquals("There must be exactly 4 CCM election public keys.", Throwables.getRootCause(tooManyException).getMessage());
 	}
 
@@ -85,9 +98,10 @@ class MixDecryptInputTest {
 		final ElGamalGenerator differentElGamalGenerator = new ElGamalGenerator(differentGqGroup);
 		final ElGamalMultiRecipientPrivateKey differentCcmjElectionPrivateKey = differentElGamalGenerator.genRandomPrivateKey(
 				ccmjElectionSecretKey.size());
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, electoralBoardPublicKey, differentCcmjElectionPrivateKey));
-		assertEquals("The CCM election public keys must have the same group order as the CCMj election secret key.",
+		final MixDecOnlineInput.Builder builderWithDifferentCcmjElectionPrivateKey = mixDecOnlineInputBuilder.setCcmjElectionSecretKey(
+				differentCcmjElectionPrivateKey);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builderWithDifferentCcmjElectionPrivateKey::build);
+		assertEquals("The CCM election public keys must have the same group order as the CCM_j election secret key.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -98,8 +112,9 @@ class MixDecryptInputTest {
 		final ElGamalGenerator differentElGamalGenerator = new ElGamalGenerator(differentGqGroup);
 		final ElGamalMultiRecipientPublicKey differentElectoralBoardPublicKey = differentElGamalGenerator.genRandomPublicKey(
 				electoralBoardPublicKey.size());
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, differentElectoralBoardPublicKey, ccmjElectionSecretKey));
+		final MixDecOnlineInput.Builder builderWithDifferentElectoralBoardPublicKey = mixDecOnlineInputBuilder.setElectoralBoardPublicKey(
+				differentElectoralBoardPublicKey);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builderWithDifferentElectoralBoardPublicKey::build);
 		assertEquals("The CCM election public keys must have the same group as the electoral board public key.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -113,8 +128,9 @@ class MixDecryptInputTest {
 		final int l = partiallyDecryptedVotes.getElementSize();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> differentPartiallyDecryptedVotes = differentElGamalGenerator.genRandomCiphertextVector(
 				n, l);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new MixDecryptInput(differentPartiallyDecryptedVotes, ccmElectionPublicKeys, electoralBoardPublicKey, ccmjElectionSecretKey));
+		final MixDecOnlineInput.Builder builderWithDifferentPartiallyDecryptedVotes = mixDecOnlineInputBuilder.setPartiallyDecryptedVotes(
+				differentPartiallyDecryptedVotes);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builderWithDifferentPartiallyDecryptedVotes::build);
 		assertEquals("The partially decrypted votes must have the same group as the public keys.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -122,14 +138,16 @@ class MixDecryptInputTest {
 	@DisplayName("CCM election public keys having a different size than the CCMj election secret key")
 	void constructWithCcmElectionPublicKeysDifferentSizeThanCcmjElectionPrivateKey() {
 		final ElGamalMultiRecipientPrivateKey differentCcmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(ccmjElectionSecretKey.size() + 1);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, electoralBoardPublicKey, differentCcmjElectionSecretKey));
-		assertEquals("The CCM election public keys must have the same size as the CCMj election secret key.", exception.getMessage());
+		final MixDecOnlineInput.Builder builderWithDifferentCcmjElectionSecretKey = mixDecOnlineInputBuilder.setCcmjElectionSecretKey(
+				differentCcmjElectionSecretKey);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builderWithDifferentCcmjElectionSecretKey::build);
+		assertEquals("The CCM election public keys must have the same size as the CCM_j election secret key.", exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("valid inputs does not throw")
 	void constructWithValidInputs() {
-		assertDoesNotThrow(() -> new MixDecryptInput(partiallyDecryptedVotes, ccmElectionPublicKeys, electoralBoardPublicKey, ccmjElectionSecretKey));
+		assertDoesNotThrow(
+				() -> mixDecOnlineInputBuilder.build());
 	}
 }
