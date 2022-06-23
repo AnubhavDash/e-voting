@@ -87,10 +87,10 @@ public class CreateLVCCShareAlgorithm {
 		final String verificationCardSetId = context.verificationCardSetId();
 
 		// Ensure vc_id ∈ L_sentVotes,j.
-		checkArgument(verificationCardStateService.isLCCShareCreated(verificationCardId),
-				String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.", verificationCardId));
+		checkArgument(verificationCardStateService.isSentVote(verificationCardId),
+				String.format("The CCR_j did not compute the long Choice Return Code shares for verification card. [verificationCardId: %s]", verificationCardId));
 		// Ensure vc_id ∉ L_confirmedVotes,j
-		checkArgument(verificationCardStateService.isNotConfirmed(verificationCardId),
+		checkArgument(verificationCardStateService.isNotConfirmedVote(verificationCardId),
 				String.format("The CCR_j did already confirm the long Choice Return Code shares for verification card. [verificationCardId: %s]", verificationCardId));
 
 		// Variables.

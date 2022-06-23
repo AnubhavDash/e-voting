@@ -114,7 +114,7 @@ public class CreateLCCShareService {
 				"The partial Choice Return Codes have not yet been partially decrypted. [vc_id: %s].", verificationCardId);
 
 		// Corresponds to vc_id ∉ L_sentVotes,j.
-		checkArgument(verificationCardStateService.isLCCShareNotCreated(verificationCardId),
+		checkArgument(verificationCardStateService.isNotSentVote(verificationCardId),
 				"The CCR_j already generated the long Choice Return Code share in a previous attempt for verification card %s.",
 				verificationCardId);
 
@@ -162,7 +162,7 @@ public class CreateLCCShareService {
 		final GroupVector<GqElement, GqGroup> exponentiations = lCC_j_id.prepend(K_j_id);
 		final ExponentiationProof pi_expLCC_j_id = zeroKnowledgeProof.genExponentiationProof(bases, k_j_id, exponentiations, i_aux);
 
-		verificationCardStateService.setLCCShareCreated(verificationCardId);
+		verificationCardStateService.setSentVote(verificationCardId);
 
 		return new CreateLCCShareOutput(hpCC_id, lCC_j_id, K_j_id, pi_expLCC_j_id);
 	}

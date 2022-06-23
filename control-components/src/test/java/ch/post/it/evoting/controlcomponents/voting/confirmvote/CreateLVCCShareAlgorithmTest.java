@@ -86,8 +86,8 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			confirmationKey = gqGroupGenerator.genMember();
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-			when(verificationCardStateService.isLCCShareCreated(verificationCardId)).thenReturn(true);
-			when(verificationCardStateService.isNotConfirmed(verificationCardId)).thenReturn(true);
+			when(verificationCardStateService.isSentVote(verificationCardId)).thenReturn(true);
+			when(verificationCardStateService.isNotConfirmedVote(verificationCardId)).thenReturn(true);
 
 			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
 			doReturn(gqGroupGenerator.genMember()).when(hash).hashAndSquare(any(), any());
@@ -138,12 +138,12 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("long choice return codes not computed throw IllegalArgumentException")
 		void notPreviouslyComputedLCC() {
-			when(verificationCardStateService.isLCCShareCreated(verificationCardId)).thenReturn(false);
+			when(verificationCardStateService.isSentVote(verificationCardId)).thenReturn(false);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> createLVCCShareAlgorithm.createLVCCShare(returnCodesNodeContext, confirmationKey, ccrjReturnCodesGenerationSecretKey,
 							verificationCardId));
-			final String message = String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.",
+			final String message = String.format("The CCR_j did not compute the long Choice Return Code shares for verification card. [verificationCardId: %s]",
 					verificationCardId);
 			assertEquals(message, exception.getMessage());
 		}
@@ -151,8 +151,8 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("max confirmation attempts exceeded throws IllegalArgumentException")
 		void exceededAttempts() {
-			when(verificationCardStateService.isLCCShareCreated(verificationCardId)).thenReturn(true);
-			when(verificationCardStateService.isNotConfirmed(verificationCardId)).thenReturn(true);
+			when(verificationCardStateService.isSentVote(verificationCardId)).thenReturn(true);
+			when(verificationCardStateService.isNotConfirmedVote(verificationCardId)).thenReturn(true);
 			when(verificationCardStateService.getConfirmationAttempts(verificationCardId)).thenReturn(MAX_CONFIRMATION_ATTEMPTS);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

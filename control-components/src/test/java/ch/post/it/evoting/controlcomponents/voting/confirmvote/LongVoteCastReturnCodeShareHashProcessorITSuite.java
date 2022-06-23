@@ -104,7 +104,7 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		ccrjReturnCodesKeysService.save(new CcrjReturnCodesKeys(electionEventId, ccrKey, elGamalMultiRecipientKeyPair));
 
 		//Mark card as LCC share created
-		verificationCardStateService.setLCCShareCreated(verificationCardId);
+		verificationCardStateService.setSentVote(verificationCardId);
 
 		//Generate request payload
 		final GqElement confirmationKeyElement = new GqGroupGenerator(gqGroup).genMember();
