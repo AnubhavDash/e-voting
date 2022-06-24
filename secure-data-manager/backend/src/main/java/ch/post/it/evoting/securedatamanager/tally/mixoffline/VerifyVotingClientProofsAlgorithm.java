@@ -95,9 +95,10 @@ public class VerifyVotingClientProofsAlgorithm {
 
 			final ElGamalMultiRecipientCiphertext E1_tilde_1_i = E1_tilde_1.get(i);
 
-			final GqElement gamma_2 = E2_1.get(i).getGamma();
+			final ElGamalMultiRecipientCiphertext E2_1_i = E2_1.get(i);
+			final GqElement gamma_2 = E2_1_i.getGamma();
 			final ElGamalMultiRecipientCiphertext E2_tilde_i = ElGamalMultiRecipientCiphertext.create(gamma_2,
-					List.of(E2_1.get(i).getPhis().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
+					List.of(E2_1_i.getPhis().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
 
 			final List<String> i_aux = Streams.concat(
 					Stream.of("CreateVote"),
@@ -118,8 +119,8 @@ public class VerifyVotingClientProofsAlgorithm {
 			verifExp.add(zeroKnowledgeProof.verifyExponentiation(bases, exponentiations, pi_Exp_1_i, i_aux));
 
 			final GqElement EL_pk_0 = EL_pk.get(0);
-			final PlaintextEqualityProof pi_EqEnc_1_0 = pi_EqEnc_1.get(0);
-			verifEqEnc.add(zeroKnowledgeProof.verifyPlaintextEquality(E1_tilde_1_i, E2_tilde_i, EL_pk_0, pk_CCR_tilde, pi_EqEnc_1_0, i_aux));
+			final PlaintextEqualityProof pi_EqEnc_1_i = pi_EqEnc_1.get(i);
+			verifEqEnc.add(zeroKnowledgeProof.verifyPlaintextEquality(E1_tilde_1_i, E2_tilde_i, EL_pk_0, pk_CCR_tilde, pi_EqEnc_1_i, i_aux));
 		}
 
 		return IntStream.range(0, N_C).allMatch(i -> verifExp.get(i) && verifEqEnc.get(i));
