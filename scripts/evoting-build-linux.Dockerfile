@@ -63,6 +63,6 @@ VOLUME [ "/home/baseuser/data" ]
 RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then wineboot; fi
 RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then wineserver -d; fi
 
-RUN mvn install:install-file -Dfile=/resources/iaik.jar -DgroupId=iaik -DartifactId=iaikPkcs11Wrapper -Dversion=1.6.2 -Dpackaging=jar
+COPY build.sh .
 
 ENTRYPOINT ["/bin/bash"]
