@@ -113,7 +113,6 @@ find_file_selection=" -not -path "*/.m2/*" -a
 true > hashes_256.txt
 find e-voting \( $find_file_selection \) -exec sha256sum {} >> hashes_256.txt \;
 
-
 # Archive result of builds, computed hashes and evoting-e2e-dev into a build.tar.gz file.
 echo "Creating the archive of builds and hashes into build.tar.gz. Please wait..."
 export_default_folders="e-voting/ evoting-e2e-dev/ hashes_256.txt"
@@ -124,6 +123,6 @@ else
 fi
 
 mv build.tar.gz ${export_dir}
-mv e2e.sh ${export_dir}
+mv evoting-e2e-dev/scripts/e2e.sh ${export_dir}
 
 echo "Creation of the archive complete! Please find it in ${export_dir}."
