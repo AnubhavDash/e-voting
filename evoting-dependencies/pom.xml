@@ -127,7 +127,7 @@
 				<groupId>ch.post.it.evoting.cryptolib</groupId>
 				<artifactId>cryptolib-js</artifactId>
 				<version>${cryptolib-js.version}</version>
-				<type>pom</type>
+				<type>zip</type>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
@@ -189,6 +189,12 @@
 				<artifactId>voting-client-js</artifactId>
 				<version>${voting-client-js.version}</version>
 				<type>pom</type>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting</groupId>
+				<artifactId>voting-client-js</artifactId>
+				<version>${voting-client-js.version}</version>
+				<type>zip</type>
 			</dependency>
 
 			<!-- Other dependencies -->
