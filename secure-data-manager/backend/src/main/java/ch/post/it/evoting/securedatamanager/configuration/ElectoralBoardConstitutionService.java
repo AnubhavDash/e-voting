@@ -28,7 +28,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKey
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBInput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm ;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 
 @Service

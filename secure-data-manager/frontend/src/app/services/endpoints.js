@@ -42,13 +42,13 @@ angular
 			ballotSign: 'ballots/electionevent/{electionEventId}/ballot/{ballotId}', // PUT
 			votingCardSets: 'votingcardsets/electionevent/{electionEventId}',
 			votingCardSetPrecompute:
-				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/precompute',
+				'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/precompute',
 			votingCardSetCompute:
-				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute',
+				'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute',
 			votingCardSetDownload:
-				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/download',
+				'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/download',
 			votingCardSetSign:
-				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/sign', // PUT
+				'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/sign', // PUT
 			votingCardSet:
 				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}',
 			electoralAuthorities: 'electoralauthorities/electionevent/{electionEventId}',
