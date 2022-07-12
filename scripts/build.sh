@@ -43,6 +43,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+rm -rf e-voting
+rm -rf evoting-e2e-dev
+rm -rf crypto-primitives*
+
 echo "Installing the iaikPkcs11Wrapper into Maven local repository"
 mvn install:install-file $mvn_settings -Dfile=/resources/iaik.jar -DgroupId=iaik -DartifactId=iaikPkcs11Wrapper -Dversion=1.6.2 -Dpackaging=jar
 
@@ -57,7 +61,7 @@ fi
 crypto_primitives_version=$(grep -oP "(?<=<crypto-primitives.version\>).*(?=</crypto-primitives.version>)" e-voting/evoting-dependencies/pom.xml)
 crypto_primitives_ts_version=$(grep -oP "(?<=<crypto-primitives-ts.version\>).*(?=</crypto-primitives-ts.version>)" e-voting/evoting-dependencies/pom.xml)
 crypto_primitives_domain_version=$(grep -oP "(?<=<crypto-primitives-domain.version\>).*(?=</crypto-primitives-domain.version>)" e-voting/evoting-dependencies/pom.xml)
-evoting-e2e-dev_version=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout -f e-voting/pom.xml)
+evoting_e2e_dev_version=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout -f e-voting/pom.xml)
 
 # Clone each associated crypto-primitives libraries in associated versions
 
@@ -78,7 +82,7 @@ if [ "$crypto_primitives_version_from_domain" != "$crypto_primitives_version" ];
 fi
 
 # Clone evoting-e2e-dev
-git clone -b evoting-e2e-dev-$evoting-e2e-dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
+git clone -b evoting-e2e-dev-$evoting_e2e_dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
 
 # Build
 # Maven options to clean install while skipping tests execution and ensuring parallel build where possible.
