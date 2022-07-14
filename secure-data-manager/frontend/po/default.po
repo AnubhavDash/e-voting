@@ -65,10 +65,6 @@ msgstr "Administration Boards"
 msgid "Alias"
 msgstr "Alias"
 
-#: src/app/views/voting-cards/voting-cards.js:197
-msgid "All selected voting card sets are in progress."
-msgstr "All selected voting card sets are in progress."
-
 #: src/app/views/ballot-boxes/ballot-boxes.js:1119
 msgid "All the ballot boxes to be processed must have the same status"
 msgstr "All the ballot boxes to be processed must have the same status"
@@ -552,10 +548,6 @@ msgstr "Failed votes:"
 msgid "File not found, please check the Integration tools logs"
 msgstr "File not found, please check the Integration tools logs"
 
-#: src/app/services/progress-bar.html:10
-msgid "Finished..."
-msgstr "Finished..."
-
 #: src/app/services/errors.js:16
 msgid "General error, please check the Integration tools logs"
 msgstr "General error, please check the Integration tools logs"
@@ -580,6 +572,12 @@ msgstr "Generated voting cards:"
 #: src/app/views/voting-cards/voting-cards.html:41
 msgid "Generating"
 msgstr "Generating"
+
+msgid "Update generating status"
+msgstr "Update generating status"
+
+msgid "Voting cards generation status updated."
+msgstr "Voting cards generation status updated."
 
 #: src/app/views/voting-cards/voting-cards.html:129
 msgid "Generating..."
@@ -869,10 +867,6 @@ msgstr "Recovering..."
 msgid "Regular"
 msgstr "Regular"
 
-#: src/app/services/progress-bar.html:7
-msgid "Remaining Time {{InProgress.get(id).remainingTime|elapsed}}"
-msgstr "Remaining Time {{InProgress.get(id).remainingTime|elapsed}}"
-
 #: src/app/views/dialogs/dialogs.js:22
 msgid "Review your selections"
 msgstr "Review your selections"
@@ -974,10 +968,6 @@ msgstr "Some ballot(s) could not be signed. Please review the list"
 #: src/app/app.js:158
 msgid "Some errors were encountered during the process. Please contact support."
 msgstr "Some errors were encountered during the process. Please contact support."
-
-#: src/app/views/voting-cards/voting-cards.js:207
-msgid "Some of the selected voting card sets are in progress."
-msgstr "Some of the selected voting card sets are in progress."
 
 #: src/app/views/voting-cards/voting-cards.js:282
 msgid "Some voting card set(s) could not be signed. Please review the list."
@@ -1276,10 +1266,6 @@ msgstr "Voting cards selection"
 #: src/app/views/voting-cards/voting-cards.js:214
 msgid "Voting cards submitted for generation..."
 msgstr "Voting cards submitted for generation..."
-
-#: src/app/services/progress-bar.html:13
-msgid "Waiting for Remaining Time"
-msgstr "Waiting for Remaining Time"
 
 #: src/app/views/members-reconstruct/members-reconstruct.html:79
 msgid "Write your password"

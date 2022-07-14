@@ -65,10 +65,6 @@ msgstr "Consigli di amministrazione"
 msgid "Alias"
 msgstr "Alias"
 
-#: src/app/views/voting-cards/voting-cards.js:197
-msgid "All selected voting card sets are in progress."
-msgstr "Tutti i set di certificati elettorali selezionati sono in corso di elaborazione."
-
 #: src/app/views/ballot-boxes/ballot-boxes.js:1119
 msgid "All the ballot boxes to be processed must have the same status"
 msgstr "Tutte le urne da elaborare devono avere lo stesso stato"
@@ -548,10 +544,6 @@ msgstr "Voti non riusciti:"
 msgid "File not found, please check the Integration tools logs"
 msgstr "File non trovato, verificare i log degli strumenti di integrazione"
 
-#: src/app/services/progress-bar.html:10
-msgid "Finished..."
-msgstr "Terminato..."
-
 #: src/app/services/errors.js:16
 msgid "General error, please check the Integration tools logs"
 msgstr "Errore generale, verificare i log degli strumenti di integrazione"
@@ -576,6 +568,12 @@ msgstr "Certificati elettorali generati:"
 #: src/app/views/voting-cards/voting-cards.html:41
 msgid "Generating"
 msgstr "Generazione in corso"
+
+msgid "Update generating status"
+msgstr "Aggiorna il stato di generazione"
+
+msgid "Voting cards generation status updated."
+msgstr "Voting cards generation status updated."
 
 #: src/app/views/voting-cards/voting-cards.html:129
 msgid "Generating..."
@@ -865,10 +863,6 @@ msgstr "Recupero in corso..."
 msgid "Regular"
 msgstr "Regolare"
 
-#: src/app/services/progress-bar.html:7
-msgid "Remaining Time {{InProgress.get(id).remainingTime|elapsed}}"
-msgstr "Tempo rimanente {{InProgress.get(id).remainingTime|elapsed}}"
-
 #: src/app/views/dialogs/dialogs.js:22
 msgid "Review your selections"
 msgstr "Rivedere le selezioni"
@@ -970,10 +964,6 @@ msgstr "Non è stato possibile firmare alcune schede di voto. Controllare la lis
 #: src/app/app.js:158
 msgid "Some errors were encountered during the process. Please contact support."
 msgstr "Durante il processo si sono verificati degli errori. Rivolgersi all’assistenza."
-
-#: src/app/views/voting-cards/voting-cards.js:207
-msgid "Some of the selected voting card sets are in progress."
-msgstr "Alcuni dei certificati elettorali selezionati sono in corso di esecuzione."
 
 #: src/app/views/voting-cards/voting-cards.js:282
 msgid "Some voting card set(s) could not be signed. Please review the list."
@@ -1272,10 +1262,6 @@ msgstr "Selezione certificati elettorali"
 #: src/app/views/voting-cards/voting-cards.js:214
 msgid "Voting cards submitted for generation..."
 msgstr "Certificati elettorali inoltrati per la generazione..."
-
-#: src/app/services/progress-bar.html:13
-msgid "Waiting for Remaining Time"
-msgstr "In attesa per il tempo rimanente"
 
 #: src/app/views/members-reconstruct/members-reconstruct.html:79
 msgid "Write your password"

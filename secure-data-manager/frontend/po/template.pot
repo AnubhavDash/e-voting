@@ -67,10 +67,6 @@ msgstr ""
 msgid "All VCS will be processed"
 msgstr ""
 
-#: src/app/views/voting-cards/voting-cards.js:504
-msgid "All selected voting card sets are in progress."
-msgstr ""
-
 #: src/app/views/ballot-boxes/ballot-boxes.js:982
 msgid "All the ballot boxes to be processed must have the same status"
 msgstr ""
@@ -555,10 +551,6 @@ msgstr ""
 msgid "File not found, please check the Integration tools logs"
 msgstr ""
 
-#: src/app/services/progress-bar.html:10
-msgid "Finished..."
-msgstr ""
-
 #: src/app/services/errors.js:16
 msgid "General error, please check the Integration tools logs"
 msgstr ""
@@ -582,6 +574,12 @@ msgstr ""
 
 #: src/app/views/voting-cards/voting-cards.html:10
 msgid "Generating"
+msgstr ""
+
+msgid "Update generating status"
+msgstr ""
+
+msgid "Voting cards generation status updated."
 msgstr ""
 
 #: src/app/views/voting-cards/voting-cards.html:169
@@ -863,10 +861,6 @@ msgstr ""
 msgid "Regular"
 msgstr ""
 
-#: src/app/services/progress-bar.html:7
-msgid "Remaining Time {{InProgress.get(id).remainingTime|elapsed}}"
-msgstr ""
-
 #: src/app/views/dialogs/dialogs.js:29
 msgid "Review your selections"
 msgstr ""
@@ -942,10 +936,6 @@ msgstr ""
 
 #: src/app/app.js:199
 msgid "Some errors were encountered during the process. Please contact support."
-msgstr ""
-
-#: src/app/views/voting-cards/voting-cards.js:516
-msgid "Some of the selected voting card sets are in progress."
 msgstr ""
 
 #: src/app/views/voting-cards/voting-cards.js:595
@@ -1201,10 +1191,6 @@ msgstr ""
 
 #: src/app/views/voting-cards/voting-cards.js:526
 msgid "Voting cards submitted for generation..."
-msgstr ""
-
-#: src/app/services/progress-bar.html:13
-msgid "Waiting for Remaining Time"
 msgstr ""
 
 #: src/app/views/members-reconstruct/members-reconstruct.html:79
