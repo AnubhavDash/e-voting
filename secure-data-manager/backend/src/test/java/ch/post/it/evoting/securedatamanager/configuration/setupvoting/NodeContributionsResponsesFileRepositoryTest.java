@@ -50,7 +50,7 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@Test
 	@DisplayName("Find all")
 	void findAll() {
-		final List<List<ControlComponentCodeSharesPayload>> nodeContributions = nodeContributionsResponsesRepository.findAll(
+		final List<List<ControlComponentCodeSharesPayload>> nodeContributions = nodeContributionsResponsesRepository.findAllOrderByChunkId(
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
 		assertAll(
@@ -66,9 +66,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 	void findAllWithInvalidIds() {
 		assertAll(
 				() -> assertThrows(FailedValidationException.class,
-						() -> nodeContributionsResponsesRepository.findAll("invalidId", VERIFICATION_CARD_SET_ID)),
+						() -> nodeContributionsResponsesRepository.findAllOrderByChunkId("invalidId", VERIFICATION_CARD_SET_ID)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> nodeContributionsResponsesRepository.findAll("invalidId", VERIFICATION_CARD_SET_ID))
+						() -> nodeContributionsResponsesRepository.findAllOrderByChunkId("invalidId", VERIFICATION_CARD_SET_ID))
 		);
 	}
 
@@ -76,8 +76,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@DisplayName("Find all with wrong path return empty list")
 	void findAllWithWrongPath() {
 		assertAll(
-				() -> assertEquals(Collections.emptyList(), nodeContributionsResponsesRepository.findAll(WRONG_ID, VERIFICATION_CARD_SET_ID)),
-				() -> assertEquals(Collections.emptyList(), nodeContributionsResponsesRepository.findAll(ELECTION_EVENT_ID, WRONG_ID))
+				() -> assertEquals(Collections.emptyList(),
+						nodeContributionsResponsesRepository.findAllOrderByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
+				() -> assertEquals(Collections.emptyList(), nodeContributionsResponsesRepository.findAllOrderByChunkId(ELECTION_EVENT_ID, WRONG_ID))
 		);
 	}
 
@@ -91,7 +92,7 @@ class NodeContributionsResponsesFileRepositoryTest {
 		final NodeContributionsResponsesFileRepository repository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
 
 		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-				() -> repository.findAll(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
+				() -> repository.findAllOrderByChunkId(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 
 		assertTrue(exception.getMessage().startsWith("Failed to deserialize the node contributions."));
 	}

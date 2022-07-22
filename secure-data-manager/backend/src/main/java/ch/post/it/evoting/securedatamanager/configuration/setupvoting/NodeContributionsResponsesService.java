@@ -52,7 +52,7 @@ public class NodeContributionsResponsesService {
 
 		LOGGER.info("Loading all the node contributions. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		final List<List<ControlComponentCodeSharesPayload>> nodeContributionsResponses = nodeContributionsResponsesFileRepository.findAll(
+		final List<List<ControlComponentCodeSharesPayload>> nodeContributionsResponses = nodeContributionsResponsesFileRepository.findAllOrderByChunkId(
 				electionEventId, verificationCardSetId);
 
 		for (final List<ControlComponentCodeSharesPayload> nodeContributionsResponse : nodeContributionsResponses) {
