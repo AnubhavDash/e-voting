@@ -157,7 +157,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@BeforeEach
 	void beforeEachTest() {
 		ReflectionTestUtils.setField(votingCardSetPrecomputationService, "chunkSize", CHUNK_SIZE);
-		ReflectionTestUtils.setField(votingCardSetPrecomputationService, "tenantId", "100");
 	}
 
 	@Test

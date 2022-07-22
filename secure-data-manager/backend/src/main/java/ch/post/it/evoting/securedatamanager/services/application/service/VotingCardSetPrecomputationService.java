@@ -85,9 +85,6 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
 
-	@Value("${tenantID}")
-	private String tenantId;
-
 	@Value("${choiceCodeGenerationChunkSize:100}")
 	private int chunkSize;
 
@@ -261,7 +258,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(precomputeContext));
 
-		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(tenantId, electionEventId,
+		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
 				verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, genVerDatOutput.getGroup(),
 				returnCodeGenerationInputList, combinedCorrectnessInformation);
 
