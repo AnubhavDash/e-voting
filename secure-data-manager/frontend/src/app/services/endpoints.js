@@ -35,6 +35,7 @@ angular
 			reconstructAdminBoardShare: 'adminboards/{adminBoardId}/reconstruct',
 			electionEvent: 'electionevents/{electionEventId}',
 			requestKeys: 'electionevents/{electionEventId}/keys',
+			existingCCKeys: 'electionevents/{electionEventId}/existingCCKeys',
 			preconfiguration: 'preconfiguration',
 			ballots: 'ballots/electionevent/{electionEventId}',
 			ballottexts:
