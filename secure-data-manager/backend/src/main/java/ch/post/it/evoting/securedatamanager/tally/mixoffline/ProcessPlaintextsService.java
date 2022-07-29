@@ -8,9 +8,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
 import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -116,12 +114,8 @@ public class ProcessPlaintextsService {
 
 	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> voterSelections) {
-		final List<List<BigInteger>> votes = voterSelections.stream()
-				.map(vs -> vs.stream()
-						.map(PrimeGqElement::getValue)
-						.toList())
-				.toList();
-		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+		final TallyComponentVotesPayload tallyComponentVotesPayload =
+				new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, voterSelections);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId);
 

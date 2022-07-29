@@ -9,11 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.Arrays;
-import java.util.List;
+import java.util.HashSet;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -25,38 +23,51 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@ExtendWith(MockitoExtension.class)
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+
+@ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
 class TallyComponentVotesServiceTest {
 
 	private static TallyComponentVotesService tallyComponentVotesService;
 
-	private static final List<List<BigInteger>> votes = Arrays.asList(
-			Arrays.asList(
-					BigInteger.ONE,
-					BigInteger.valueOf(7)
-			),
-			Arrays.asList(
-					BigInteger.TEN,
-					BigInteger.valueOf(11)
-			)
-	);
-
 	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
+
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
 
 	@BeforeAll
 	static void setUp(
 			@TempDir
 			final Path tempDir) {
-		PathResolver pathResolverMock = Mockito.mock(PathResolver.class);
+		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
+
+		final GqGroup gqGroup = GroupTestData.getGroupP59();
+
+		final int desiredNumberOfPrimes = 3;
+		GroupVector<PrimeGqElement, GqGroup> primeGroupMembers;
+		do {
+			primeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
+		} while (new HashSet<>(primeGroupMembers).size() != primeGroupMembers.size()); // avoid duplicates.
+
+		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
+
+		final PathResolver pathResolverMock = Mockito.mock(PathResolver.class);
 		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString(), anyString())).thenReturn(tempDir);
 
-		TallyComponentVotesFileRepository tallyComponentVotesFileRepository = new TallyComponentVotesFileRepository(pathResolverMock,
+		final TallyComponentVotesFileRepository tallyComponentVotesFileRepository = new TallyComponentVotesFileRepository(pathResolverMock,
 				DomainObjectMapper.getNewInstance());
 		tallyComponentVotesService = new TallyComponentVotesService(tallyComponentVotesFileRepository);
 	}
@@ -78,10 +89,10 @@ class TallyComponentVotesServiceTest {
 	@Test
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
-		TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
 		payload.setSignature(new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 
-		IllegalStateException ise1 = assertThrows(IllegalStateException.class,
+		final IllegalStateException ise1 = assertThrows(IllegalStateException.class,
 				() -> tallyComponentVotesService.load(electionEventId, ballotId, ballotBoxId));
 		assertTrue(ise1.getMessage().startsWith("Requested tally component votes payload is not present."));
 
@@ -92,7 +103,7 @@ class TallyComponentVotesServiceTest {
 		assertDoesNotThrow(() -> tallyComponentVotesService.load(payload.getElectionEventId(), payload.getBallotId(), payload.getBallotBoxId()));
 
 		//try to persist again
-		IllegalStateException ise2 = assertThrows(IllegalStateException.class, () -> tallyComponentVotesService.save(payload));
+		final IllegalStateException ise2 = assertThrows(IllegalStateException.class, () -> tallyComponentVotesService.save(payload));
 		assertTrue(ise2.getMessage().startsWith("Requested tally component votes payload already exists."));
 	}
 }

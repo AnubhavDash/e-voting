@@ -6,11 +6,8 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.math.BigInteger;
 import java.security.SignatureException;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -24,10 +21,13 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOptionEntry;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
@@ -134,12 +134,11 @@ public class ReturnCodesPayloadsGeneratedService {
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
 		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
-		final List<BigInteger> encodedVotingOptions = loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId)
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId)
 				.getPrimesMappingTable()
 				.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.map(PrimeGqElement::getValue)
-				.toList();
+				.collect(GroupVector.toGroupVector());
 		final List<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
 		final List<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
 		final List<List<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
@@ -148,13 +147,15 @@ public class ReturnCodesPayloadsGeneratedService {
 				.mapToObj(i -> {
 					final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesList.get(i);
 
-					// Keep the encoded voting options order in choiceReturnCodesToEncodedVotingOptions map
-					final Map<String, Integer> choiceReturnCodesToEncodedVotingOptions = new LinkedHashMap<>();
-					for (int j = 0; j < encodedVotingOptions.size(); j++) {
-						choiceReturnCodesToEncodedVotingOptions.put(shortChoiceReturnCodes.get(j), encodedVotingOptions.get(j).intValue());
-					}
+					final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
+							IntStream.range(0, encodedVotingOptions.size())
+									.mapToObj(idx ->
+											new ChoiceReturnCodeToEncodedVotingOptionEntry(shortChoiceReturnCodes.get(idx),
+													encodedVotingOptions.get(idx)))
+									.collect(GroupVector.toGroupVector());
 
-					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions);
+					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions,
+							encodedVotingOptions.getGroup());
 				}).toList();
 
 		return new VoterReturnCodesPayload(electionEventId, verificationCardSetId, voterReturnCodes);

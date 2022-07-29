@@ -6,7 +6,6 @@ package ch.post.it.evoting.domain.tally;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -14,6 +13,7 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -21,8 +21,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 @JsonPropertyOrder({ "electionEventId", "ballotId", "ballotBoxId", "votes", "signature" })
+@JsonDeserialize(using = TallyComponentVotesPayloadDeserializer.class)
 public class TallyComponentVotesPayload implements SignedPayload {
 
 	@JsonProperty
@@ -35,7 +39,10 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	private final String ballotBoxId;
 
 	@JsonProperty
-	private final List<List<BigInteger>> votes;
+	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
+
+	@JsonProperty
+	private GqGroup group;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -52,7 +59,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final String ballotBoxId,
 
 			@JsonProperty(value = "votes", required = true)
-			final List<List<BigInteger>> votes,
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
 
 			@JsonProperty(value = "signature", required = true)
 			final CryptoPrimitivesSignature signature
@@ -65,12 +72,15 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final String electionEventId,
 			final String ballotId,
 			final String ballotBoxId,
-			final List<List<BigInteger>> votes
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes
 	) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotId = validateUUID(ballotId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.votes = checkNotNull(votes);
+		if (!votes.isEmpty()) {
+			this.group = votes.getGroup();
+		}
 	}
 
 	public String getElectionEventId() {
@@ -85,7 +95,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		return ballotBoxId;
 	}
 
-	public List<List<BigInteger>> getVotes() {
+	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> getVotes() {
 		return votes;
 	}
 
@@ -107,7 +117,11 @@ public class TallyComponentVotesPayload implements SignedPayload {
 					HashableString.from(electionEventId),
 					HashableString.from(ballotId),
 					HashableString.from(ballotBoxId),
-					HashableList.from(votes.stream().flatMap(Collection::stream).map(HashableBigInteger::from).toList()));
+					HashableList.from(votes.stream()
+							.flatMap(Collection::stream)
+							.map(PrimeGqElement::getValue)
+							.map(HashableBigInteger::from)
+							.toList()));
 		} else {
 			return List.of(
 					HashableString.from(electionEventId),
