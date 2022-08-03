@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.api.setup;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.commons.PemValidations.validatePEM;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -84,9 +85,7 @@ public class OperationsConfigController {
 			final OperationsData request) {
 
 		validateUUID(electionEventId);
-		if (StringUtils.isEmpty(request.getPrivateKeyInBase64())) {
-			throw new IllegalArgumentException("PrivateKey parameter is required");
-		}
+		validatePEM(request.getPrivateKeyInBase64());
 
 		final Parameters parameters = buildParameters(electionEventId, request.getPrivateKeyInBase64(), "");
 		return executeOperationForPhase(parameters, PhaseName.GENERATE_PRE_VOTING_OUTPUTS, true);

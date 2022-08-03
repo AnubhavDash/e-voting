@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.api.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.commons.PemValidations.validatePEM;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -89,9 +90,7 @@ public class OperationsTallyController {
 			final OperationsData request) {
 
 		validateUUID(electionEventId);
-		if (StringUtils.isEmpty(request.getPrivateKeyInBase64())) {
-			throw new IllegalArgumentException("PrivateKey parameter is required");
-		}
+		validatePEM(request.getPrivateKeyInBase64());
 
 		final PhaseName phaseName;
 		final Parameters parameters;
@@ -115,18 +114,11 @@ public class OperationsTallyController {
 	}
 
 	private PhaseName determinePhase(final BallotBoxStatus status) {
-		PhaseName phaseName = null;
-		switch (status) {
-		case DOWNLOADED:
-			phaseName = PhaseName.DOWNLOAD;
-			break;
-		case DECRYPTED:
-			phaseName = PhaseName.DECRYPTION;
-			break;
-		default:
-			break;
-		}
-		return phaseName;
+		return switch (status) {
+			case DOWNLOADED -> PhaseName.DOWNLOAD;
+			case DECRYPTED -> PhaseName.DECRYPTION;
+			default -> null;
+		};
 	}
 
 	protected List<String> getCommands(final PhaseName phaseName) throws IOException, JAXBException, SAXException, XMLStreamException {

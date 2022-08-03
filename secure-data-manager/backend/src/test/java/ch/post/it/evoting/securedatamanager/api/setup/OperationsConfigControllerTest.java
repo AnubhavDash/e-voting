@@ -47,7 +47,35 @@ class OperationsConfigControllerTest {
 
 	private static final String ELECTION_EVENT_ALIAS = "eeAlias";
 
-	private static final String BASE64_PRIVATE_KEY = "NDQ0NDQ0NDQ0NDQ0NA";
+	private static final String RSA_PRIVATE_KEY = """
+			-----BEGIN RSA PRIVATE KEY-----
+			MIIEvAIBADANBgkqhkiG9w0BAQEFAASCBKYwggSiAgEAAoIBAQCyO0YiTxLEP44S
+			IGk/b9MlQAXS6nC4oYyTrAfxHCi/zxW/MmtWbY0K2JxOTkVSD5QbmvwkCutXi0k9
+			EdDK+orAXg2KSy686O/cfIh/iho6FmNPyEOd7UF+/5wWpknrUaTQyMA2H9Pmr2/E
+			RH/tN1Q0cqmhFX41WUo3lsRT81DkVCNVeJx+zDGHpjp+XY8gWpPYJ+MP4WQE9TWJ
+			P2rIlgcDfwhG/A21yK0WAJ5nB0Y+jGI8+HVYdjxXGlRUG//YmxS2sH+sAhsapmjE
+			Aha+KMk972jVNjdWU7OT0BJnUB5q286Kv6INUnk6kqYufNzjpCAY9SyMjKjpKN71
+			3Gka2gZBAgMBAAECggEAFlPam12wiik0EQ1CYhIOL3JvyFZaPKbwR2ebrxbJ/A1j
+			OgqE69TZgGxWWHDxui/9a9/kildb2CG40Q+0SllMnICrzZFRj5TWx5ZKOz//vRsk
+			4c/CuLwKInC/Cw9V30bhEM61VZJzJ0j/BWVXaU4vHEro+ScKIoDHDWOzwJiQn6m9
+			C+Ti5lFpax3hx8ZrgPqmBCFYNvErrWkOr7mCYl0jS+E22c68yn8+LjdlF1LWUa6N
+			zutk3MPj5UwEyR0h7EZReCeGkPTMQNyOBhDcmAtlEno4fjtZzUDHRjh8/QpG1Mz/
+			alavvrkjswc1DmRUOdgiYu+Waxan5noBhxEAvd/hyQKBgQDjYJD0n+m0tUrpNtX0
+			+mdzHstClHrpx5oNxs4sIBjCoCwEXaSpeY8+JxCdnZ6n29mLZLq/wPXxZ3EJcOSZ
+			PYUvZJfV/IUvoLPFbtT3ILzDTcAAeHj2GAOpzYP8J1JSFsc78ZjKMF1XeNjXcq8T
+			XNXoWfY7N/fShoycVeG42JJCFwKBgQDIqvHL0QfJ8r6yM8Efj7Zq6Wa4C9okORes
+			8UVWfBoO6UOWvpK+D9IjnaEisJcnEalwNi8/eKudR9hfvmzATV+t3YJIgktto3TT
+			BWLsEyniNU4vSTl7GPBrV2xabWogbChlt7TXUfw6YogaBKm43snYXBbJFc+NcpQH
+			ONB5igppZwKBgGDyYHvc3wGsttb/CXTde1RLUfD+a/XXpCixlmCcAtKhBoOKBdY4
+			vUmL0HrTpLz/cR8NAM8XkAWwzDJxTxbDc1EEu/SCKatoAp5wph8Ed1dyhCXvN+v9
+			yzoQJXFStrfHfIVjenji7DmKjjI2dM11rMLX8LPJJkI+Gh/iQk7VEG9bAoGAH/aS
+			sztleTZwR6RUw7k5fkgVM4W3xoNNkR+RQthbsjpXqMBMUXflqgSmsQbd3LxEd/o5
+			hmurMk9KWN3VJsBsWB5rbS9L4nfh2OcHvcDDsCN7g66vODtduEthl/nLqMRxnton
+			NRD7EzW0pihN/IOINS1d98PAnrA8gfX7xxBE3ksCgYBvoljHGjvy3bPJ++vDGKJK
+			y6JuEeRVzgdPXEb60uU+BR7kdh+MMsZLmgfFTgza3R+/xeZcC/cuOPsbzeooRQi/
+			9NpKwSCXjVNk9nglUWBoPRh4uYqrArWn+HoR7MI/BxeRJm5e1+ii8P19Y9joX5s0
+			Q3OLn8GeH56ClJmNiWDhsA==
+			-----END RSA PRIVATE KEY-----""";
 
 	private static final String ELECTION_EVENT_ID = "a9d805a0d9ef4deeb4b14838f7e8ed8a";
 
@@ -68,19 +96,47 @@ class OperationsConfigControllerTest {
 	private OperationsConfigController operationsController;
 
 	@Test
-	void testGeneratePreVotingOutputsOperationPrivateKeyInBase64Missing() {
+	void generatePreVotingOutputsOperationPrivateKeyInBase64Missing() {
 		final OperationsData requestBody = new OperationsData();
 
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final NullPointerException exception = assertThrows(NullPointerException.class,
 				() -> operationsController.generatePreVotingOutputsOperation(ELECTION_EVENT_ID, requestBody));
-		assertEquals("PrivateKey parameter is required", exception.getMessage());
+
+		assertNull(exception.getMessage());
 	}
 
 	@Test
-	void testGeneratePreVotingOutputsOperationWhenCallbackError() throws XMLStreamException, JAXBException, IOException, SAXException {
+	void generatePreVotingOutputsOperationPrivateKeyInBase64Empty() {
+		final OperationsData requestBody = new OperationsData();
+		final String pem = "";
+		requestBody.setPrivateKeyInBase64(pem);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> operationsController.generatePreVotingOutputsOperation(ELECTION_EVENT_ID, requestBody));
+
+		final String expectedMessage = "Certificate PEM parameter is required.";
+		assertEquals(expectedMessage, exception.getMessage());
+	}
+
+	@Test
+	void generatePreVotingOutputsOperationPrivateKeyInvalidBase64() {
+		final OperationsData requestBody = new OperationsData();
+		final String invalidBase64Char = "@";
+		final String pem = RSA_PRIVATE_KEY.replace("MIIE", "MI" + invalidBase64Char + "E");
+		requestBody.setPrivateKeyInBase64(pem);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> operationsController.generatePreVotingOutputsOperation(ELECTION_EVENT_ID, requestBody));
+
+		final String expectedMessage = String.format("The given PEM content is not a valid Base64 encoded. [string: %s]", pem);
+		assertEquals(expectedMessage, exception.getMessage());
+	}
+
+	@Test
+	void generatePreVotingOutputsOperationWhenCallbackError() throws XMLStreamException, JAXBException, IOException, SAXException {
 		doReturn(result).when(operationsController).getCommands(any());
 		final OperationsData requestBody = new OperationsData();
-		requestBody.setPrivateKeyInBase64(BASE64_PRIVATE_KEY);
+		requestBody.setPrivateKeyInBase64(RSA_PRIVATE_KEY);
 
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
 		when(pathResolver.resolve(anyString())).thenReturn(pathMock);
@@ -101,10 +157,10 @@ class OperationsConfigControllerTest {
 	}
 
 	@Test
-	void testGeneratePreVotingOutputsHappyPath() throws XMLStreamException, JAXBException, IOException, SAXException {
+	void generatePreVotingOutputsHappyPath() throws XMLStreamException, JAXBException, IOException, SAXException {
 		doReturn(result).when(operationsController).getCommands(any());
 		final OperationsData requestBody = new OperationsData();
-		requestBody.setPrivateKeyInBase64(BASE64_PRIVATE_KEY);
+		requestBody.setPrivateKeyInBase64(RSA_PRIVATE_KEY);
 
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
 		when(pathResolver.resolve(anyString())).thenReturn(pathMock);

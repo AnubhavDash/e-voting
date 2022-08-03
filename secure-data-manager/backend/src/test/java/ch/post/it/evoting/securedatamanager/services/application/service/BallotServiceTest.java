@@ -54,9 +54,6 @@ class BallotServiceTest {
 	private ConsistencyCheckService consistencyCheckService;
 
 	@Mock
-	private ConfigurationEntityStatusService statusServiceMock;
-
-	@Mock
 	private BallotRepository ballotRepositoryMock;
 
 	@Mock
@@ -64,6 +61,9 @@ class BallotServiceTest {
 
 	@Mock
 	private BallotTextRepository ballotTextRepositoryMock;
+
+	@Mock
+	ConfigurationEntityStatusService statusService;
 
 	@BeforeAll
 	public static void init() throws IOException {
