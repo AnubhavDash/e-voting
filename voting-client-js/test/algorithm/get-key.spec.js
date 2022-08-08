@@ -11,6 +11,7 @@ const authResponse = require("../tools/data/authResponse2.json");
 
 describe('Get key algorithm', function () {
 
+	//TODO increase timeout
 	it('should return a private key', async function () {
 		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authResponse);
 
@@ -32,7 +33,7 @@ describe('Get key algorithm', function () {
 		);
 
 		expect(null).not.toBe(key);
-	});
+	}, 30000);
 
 });
 

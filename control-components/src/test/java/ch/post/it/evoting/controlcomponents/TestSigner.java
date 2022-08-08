@@ -12,8 +12,6 @@ import java.security.SignatureException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
@@ -23,7 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
  */
 public class TestSigner {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	Hash hash = HashFactory.createHash();
 
 	public TestSigner(Path keystoreLocation, Path keyStorePasswordLocation, Alias alias) throws IOException {
 		final InputStream keyStoreStream = Files.newInputStream(keystoreLocation);
