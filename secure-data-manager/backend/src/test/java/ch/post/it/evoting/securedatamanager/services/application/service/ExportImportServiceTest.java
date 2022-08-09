@@ -193,8 +193,8 @@ class ExportImportServiceTest {
 
 		exportImportService.exportPreComputedChoiceCodesAndSetupComponentTallyData(USB_DRIVE, EE_ID, ALIAS);
 
-		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD + 0
-				+ Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD, usbDrive));
+		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + 0
+				+ Constants.JSON, usbDrive));
 		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD, usbDrive));
 	}
 

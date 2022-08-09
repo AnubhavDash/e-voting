@@ -31,7 +31,7 @@ public class SetupComponentCMTablePayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadFileRepository.class);
 
-	private static final String FILE_NAME = "setupComponentCMTablePayload" + Constants.JSON;
+	private static final String FILE_NAME = "setupComponentCMtablePayload" + Constants.JSON;
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver payloadResolver;

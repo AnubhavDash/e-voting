@@ -173,7 +173,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 		assertTrue(Files.exists(
 				pathResolver.resolveOfflinePath(ELECTION_EVENT_ID)
-						.resolve("electoralBoardHashesPayload.json")));
+						.resolve("setupComponentElectoralBoardHashesPayload.json")));
 	}
 
 	@DisplayName("provided with non-valid election event id or null arguments throws.")

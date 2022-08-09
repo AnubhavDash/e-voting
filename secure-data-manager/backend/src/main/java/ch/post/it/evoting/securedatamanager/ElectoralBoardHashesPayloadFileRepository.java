@@ -31,7 +31,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @Repository
 public class ElectoralBoardHashesPayloadFileRepository {
 	@VisibleForTesting
-	static final String PAYLOAD_FILE_NAME = Constants.CONFIG_ELECTORAL_BOARD_HASHES_PAYLOAD;
+	static final String PAYLOAD_FILE_NAME = Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardHashesPayloadFileRepository.class);
 

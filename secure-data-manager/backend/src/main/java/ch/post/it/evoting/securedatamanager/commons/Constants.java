@@ -73,7 +73,7 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_PLATFORM_ROOT_CA = "platformRootCA.pem";
 
-	public static final String CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD = "choiceCodeGenerationRequestPayload.";
+	public static final String CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD = "setupComponentVerificationDataPayload.";
 
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload.json";
 
@@ -85,7 +85,7 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
 
-	public static final String CONFIG_ELECTORAL_BOARD_HASHES_PAYLOAD = "electoralBoardHashesPayload.json";
+	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload.json";
 
 	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV = "primes.csv";
 
@@ -101,7 +101,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_SIGNED_BALLOTBOX_JSON = CONFIG_DIR_NAME_BALLOTBOX_JSON + SIGN;
 
-	public static final String CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD = ".json";
 
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
@@ -227,11 +226,11 @@ public final class Constants {
 
 	public static final String CERT_SN = "cert_sn";
 
-	public static final String CHOICE_CODES_GENERATION_REQUEST_FILENAME = "choiceCodeGenerationRequestPayload";
+	public static final String SETUP_COMPONENT_VERIFICATION_DATA_FILENAME = "setupComponentVerificationDataPayload";
 
 	public static final String CONFIG_FILE_NAME_CREDENTIAL_DATA = "credentialData";
 
-	public static final String CONFIG_FILE_NAME_NODE_CONTRIBUTIONS = "nodeContributions";
+	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 
 	public static final String CONFIG_FILE_NAME_VOTER_INFORMATION = "voterInformation";
 

@@ -33,7 +33,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @Repository
 public class NodeContributionsResponsesFileRepository {
 
-	private static final Pattern FILE_PATTERN = Pattern.compile("^nodeContributions\\.[\\d]+\\.json$");
+	private static final Pattern FILE_PATTERN = Pattern.compile("^controlComponentCodeSharesPayload\\.[\\d]+\\.json$");
 	private static final Logger LOGGER = LoggerFactory.getLogger(NodeContributionsResponsesFileRepository.class);
 
 	private final ObjectMapper objectMapper;

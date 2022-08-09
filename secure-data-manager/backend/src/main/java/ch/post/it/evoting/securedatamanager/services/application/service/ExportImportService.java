@@ -145,13 +145,13 @@ public class ExportImportService {
 
 	private static boolean isNodeContributions(final Path file) {
 		final String name = file.getFileName().toString();
-		return name.startsWith(Constants.CONFIG_FILE_NAME_NODE_CONTRIBUTIONS) && name.endsWith(Constants.JSON);
+		return name.startsWith(Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD) && name.endsWith(Constants.JSON);
 	}
 
 	private static boolean isChoiceCodeGenerationPayload(final Path file) {
 		final String name = file.getFileName().toString();
-		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD) && name.endsWith(
-				Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD);
+		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD) && name.endsWith(
+				Constants.JSON);
 	}
 
 	private static boolean isSetupComponentTallyDataPayload(final Path file) {
@@ -362,7 +362,7 @@ public class ExportImportService {
 		// encryptionParameters.json
 		files.add(Constants.CONFIG_DIR_NAME_OFFLINE);
 		files.add(Constants.CONFIG_FILE_NAME_AUTHORITIESCA_PEM);// Copy authoritiesca.pem
-		files.add(Constants.CONFIG_ELECTORAL_BOARD_HASHES_PAYLOAD);// Copy electoralBoardHashesPayload.json
+		files.add(Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD);// Copy electoralBoardHashesPayload.json
 
 		// file
 		files.add(Constants.DBDUMP_FILE_NAME);// Copy db_dump.json file
