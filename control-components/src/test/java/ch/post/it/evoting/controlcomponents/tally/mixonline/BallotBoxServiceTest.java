@@ -28,7 +28,7 @@ import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;

@@ -7,7 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 
 /**
  * Regroups the context values needed by the VerifyVotingClientProofs algorithm.

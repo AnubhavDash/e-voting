@@ -23,8 +23,8 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
  * @param actualVotingOption  v<sub>i</sub>, the actual voting option. Must be non-null.
  * @param encodedVotingOption p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
  */
-public record PrimesMappingTableEntry(String actualVotingOption,
-									  PrimeGqElement encodedVotingOption) implements GroupVectorElement<GqGroup>, HashableList {
+public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement encodedVotingOption)
+		implements GroupVectorElement<GqGroup>, HashableList {
 
 	public PrimesMappingTableEntry {
 		checkNotNull(actualVotingOption);

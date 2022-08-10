@@ -80,7 +80,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 class ElectionEventServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final  GqGroup gqGroup = SerializationUtils.getGqGroup();
+	private static GqGroup gqGroup;
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 
 	private static ElGamalMultiRecipientKeyPair keyPair;
@@ -115,6 +115,7 @@ class ElectionEventServiceTest {
 	@BeforeAll
 	static void setUpAll() {
 		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
+		gqGroup = SerializationUtils.getGqGroup();
 		keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 	}
 

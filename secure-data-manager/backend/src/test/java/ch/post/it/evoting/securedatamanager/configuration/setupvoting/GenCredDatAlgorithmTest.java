@@ -61,7 +61,7 @@ class GenCredDatAlgorithmTest {
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 	private final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
-	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genPrimeMember).limit(maxSize)
+	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
 			.collect(GroupVector.toGroupVector());
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();

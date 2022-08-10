@@ -9,24 +9,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
 import java.nio.file.Path;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.output.BallotBoxesServiceOutput;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox.BallotBoxGenerator;
@@ -36,7 +33,11 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.impl.BallotB
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 
-@ExtendWith(MockitoExtension.class)
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+
+@ExtendWith({MockitoExtension.class, SystemStubsExtension.class })
 class BallotBoxDataGeneratorServiceImplTest {
 
 	@TempDir
@@ -52,6 +53,14 @@ class BallotBoxDataGeneratorServiceImplTest {
 	private BallotBoxGenerator ballotBoxGeneratorMock;
 	@Mock
 	private EncryptionParametersService encryptionParametersServiceMock;
+
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
+
+	@BeforeAll
+	static void setUpAll() {
+		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
+	}
 
 	@Test
 	void generateWithIdNull() {
@@ -89,27 +98,23 @@ class BallotBoxDataGeneratorServiceImplTest {
 
 	@Test
 	void generateCorrectOutputFromInputParametersWhenCreatingBallotBoxes() {
-		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
+		// given
+		final BallotBoxParametersHolder inputParameters = getCreateBallotBoxesInputParameters();
+		final Path fullBallotBoxPath = temporaryFolder.resolve("genBallot.txt");
 
-			// given
-			final BallotBoxParametersHolder inputParameters = getCreateBallotBoxesInputParameters();
-			final Path fullBallotBoxPath = temporaryFolder.resolve("genBallot.txt");
+		final BallotBoxesServiceOutput mockOutput = mock(BallotBoxesServiceOutput.class);
+		when(mockOutput.getOutputPath()).thenReturn(fullBallotBoxPath.toString());
+		when(ballotBoxGeneratorMock.generate(any())).thenReturn(mockOutput);
 
-			final BallotBoxesServiceOutput mockOutput = mock(BallotBoxesServiceOutput.class);
-			when(mockOutput.getOutputPath()).thenReturn(fullBallotBoxPath.toString());
-			when(ballotBoxGeneratorMock.generate(any())).thenReturn(mockOutput);
+		final BigInteger p = new BigInteger("11");
+		final BigInteger q = new BigInteger("5");
+		final BigInteger g = new BigInteger("3");
+		final GqGroup group = new GqGroup(p, q, g);
+		when(encryptionParametersServiceMock.load(any())).thenReturn(group);
 
-			final BigInteger p = new BigInteger("11");
-			final BigInteger q = new BigInteger("5");
-			final BigInteger g = new BigInteger("3");
-			final GqGroup group = new GqGroup(p, q, g);
-			when(encryptionParametersServiceMock.load(any())).thenReturn(group);
+		final BallotBoxesServiceOutput output = ballotBoxDataGeneratorService.createBallotBoxes(inputParameters);
 
-			final BallotBoxesServiceOutput output = ballotBoxDataGeneratorService.createBallotBoxes(inputParameters);
-
-			assertEquals(output.getOutputPath(), fullBallotBoxPath.toString());
-		}
+		assertEquals(output.getOutputPath(), fullBallotBoxPath.toString());
 	}
 
 	private BallotBoxParametersHolder getCreateBallotBoxesInputParameters() {

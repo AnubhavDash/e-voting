@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.math.BigInteger;
 import java.security.SecureRandom;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -44,9 +43,9 @@ class ProcessPlaintextsAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final PrimeGqElement five = PrimeGqElementFactory.fromValue(BigInteger.valueOf(5), GQ_GROUP);
-		final PrimeGqElement seven = PrimeGqElementFactory.fromValue(BigInteger.valueOf(7), GQ_GROUP);
-		final PrimeGqElement eleven = PrimeGqElementFactory.fromValue(BigInteger.valueOf(11), GQ_GROUP);
+		final PrimeGqElement five = PrimeGqElementFactory.fromValue(5, GQ_GROUP);
+		final PrimeGqElement seven = PrimeGqElementFactory.fromValue(7, GQ_GROUP);
+		final PrimeGqElement eleven = PrimeGqElementFactory.fromValue(11, GQ_GROUP);
 		encodedVotingOptions = GroupVector.of(five, seven, eleven);
 		numberOfSelectableVotes = RANDOM.nextInt(120) + 1; // range [1, 120]
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;

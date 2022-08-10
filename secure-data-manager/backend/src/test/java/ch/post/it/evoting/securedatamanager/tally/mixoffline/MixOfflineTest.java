@@ -52,7 +52,6 @@ import ch.post.it.evoting.securedatamanager.services.application.service.BallotB
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
-
 @DisplayName("MixOffline with")
 class MixOfflineTest {
 

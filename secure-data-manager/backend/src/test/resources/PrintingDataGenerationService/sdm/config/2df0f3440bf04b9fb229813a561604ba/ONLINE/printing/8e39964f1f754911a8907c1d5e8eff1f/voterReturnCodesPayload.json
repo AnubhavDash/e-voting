@@ -13,19 +13,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -40,19 +40,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -67,19 +67,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -94,19 +94,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -121,19 +121,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -148,19 +148,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -175,19 +175,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -202,19 +202,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -229,19 +229,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		},
@@ -256,19 +256,19 @@
 			"choiceReturnCodesToEncodedVotingOptions": [
 				{
 					"choiceReturnCode": "2642",
-					"encodedVotingOption": "0x7"
+					"encodedVotingOption": 7
 				},
 				{
 					"choiceReturnCode": "6492",
-					"encodedVotingOption": "0x11"
+					"encodedVotingOption": 17
 				},
 				{
 					"choiceReturnCode": "1146",
-					"encodedVotingOption": "0x25"
+					"encodedVotingOption": 37
 				},
 				{
 					"choiceReturnCode": "6325",
-					"encodedVotingOption": "0x3"
+					"encodedVotingOption": 3
 				}
 			]
 		}

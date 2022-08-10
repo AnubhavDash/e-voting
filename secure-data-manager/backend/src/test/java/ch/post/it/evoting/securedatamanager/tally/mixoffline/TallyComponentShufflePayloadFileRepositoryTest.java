@@ -16,8 +16,8 @@ import java.security.SecureRandom;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.domain.SerializationTestData;
@@ -27,14 +27,19 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecr
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+
 @DisplayName("Use TallyComponentShufflePayloadPersistenceService to ")
+@ExtendWith({ SystemStubsExtension.class })
 class TallyComponentShufflePayloadFileRepositoryTest {
 
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
 	private static final String FILE_NAME = "tallyComponentShufflePayload_4";
 	private static final String electionEventId = "f28493b098604663b6a6969f53f51b56";
 	private static final String ballotId = "f0642fdfe4864f4985ac07c057da54b7";
@@ -49,6 +54,8 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 
 	@BeforeAll
 	static void setUpAll() {
+		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
+
 		// Create ciphertexts list.
 		final GqGroup gqGroup = SerializationTestData.getGqGroup();
 		final int nbrMessage = 4;
@@ -75,14 +82,11 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
 		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, expectedTallyComponentShufflePayload);
 
-		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			// Read payload and check
-			final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId,
-					ballotBoxId);
+		// Read payload and check
+		final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId,
+				ballotBoxId);
 
-			assertEquals(expectedTallyComponentShufflePayload, actualMixnetPayload);
-		}
+		assertEquals(expectedTallyComponentShufflePayload, actualMixnetPayload);
 	}
 
 	@Test

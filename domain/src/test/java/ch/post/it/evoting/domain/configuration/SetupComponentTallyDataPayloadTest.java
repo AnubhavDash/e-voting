@@ -11,6 +11,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,13 +24,21 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.SerializationUtils;
 
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+
+@ExtendWith({ SystemStubsExtension.class })
 class SetupComponentTallyDataPayloadTest {
+
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Random random = RandomFactory.createRandom();
@@ -37,8 +46,10 @@ class SetupComponentTallyDataPayloadTest {
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 	private static ObjectNode rootNode;
 
+
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
+		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 
 		// Create payload.
 		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
@@ -53,7 +64,7 @@ class SetupComponentTallyDataPayloadTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
-		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genPrimeMember();
+		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 
@@ -74,6 +85,7 @@ class SetupComponentTallyDataPayloadTest {
 		rootNode.set("verificationCardPublicKeys", mapper.readTree(mapper.writeValueAsString(verificationCardPublicKeys)));
 		rootNode.set("primesMappingTable", mapper.readTree(mapper.writeValueAsString(primesMappingTable)));
 		rootNode.set("signature", mapper.readTree(mapper.writeValueAsString(signature)));
+
 	}
 
 	@Test

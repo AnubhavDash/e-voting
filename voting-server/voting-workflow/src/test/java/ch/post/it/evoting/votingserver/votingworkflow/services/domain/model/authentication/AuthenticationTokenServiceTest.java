@@ -5,11 +5,11 @@ package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.aut
 
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.when;
+import static uk.org.webcompere.systemstubs.SystemStubs.withEnvironmentVariable;
 
 import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Collections;
@@ -20,11 +20,11 @@ import javax.json.JsonObject;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 
@@ -35,8 +35,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
@@ -58,6 +56,11 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.voti
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
 import ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote.VerificationCardKeystoreRepository;
 
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+
+@ExtendWith({ SystemStubsExtension.class })
 @RunWith(MockitoJUnitRunner.class)
 public class AuthenticationTokenServiceTest {
 
@@ -95,9 +98,17 @@ public class AuthenticationTokenServiceTest {
 	@Mock
 	private VotingClientPublicKeysRepository votingClientPublicKeysRepository;
 
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
+
 	@BeforeClass
 	public static void setup() {
 		MockitoAnnotations.openMocks(AuthenticationTokenServiceTest.class);
+	}
+
+	@BeforeEach
+	static void setUpAll() {
+		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 	}
 
 	@Test
@@ -118,69 +129,68 @@ public class AuthenticationTokenServiceTest {
 	}
 
 	@Test
-	public void testGetAuthenticationTokenSuccessful()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException,
-			URISyntaxException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+	public void testGetAuthenticationTokenSuccessful() throws Exception {
+		withEnvironmentVariable("SECURITY_LEVEL", "TESTING_ONLY").execute(() -> {
+			final ChallengeInformation challengeInformation = new ChallengeInformation();
 
-		final VoterInformation voterInformationMock = new VoterInformation();
-		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
-		voterInformationMock.setBallotId(BALLOT_ID);
-		voterInformationMock.setBallotBoxId(BALLOT_BOX_ID);
-		voterInformationMock.setVerificationCardId(VERIFICATION_CARD_ID);
-		voterInformationMock.setVerificationCardSetId(VERIFICATION_CARD_SET_ID);
+			final VoterInformation voterInformationMock = new VoterInformation();
+			voterInformationMock.setVotingCardId(VOTING_CARD_ID);
+			voterInformationMock.setBallotId(BALLOT_ID);
+			voterInformationMock.setBallotBoxId(BALLOT_BOX_ID);
+			voterInformationMock.setVerificationCardId(VERIFICATION_CARD_ID);
+			voterInformationMock.setVerificationCardSetId(VERIFICATION_CARD_SET_ID);
 
-		final AuthenticationTokenMessage authTokenMessageMock = new AuthenticationTokenMessage();
-		authTokenMessageMock.setAuthenticationToken(new AuthenticationToken(voterInformationMock, "base64authToken", "timestamp", "signature"));
-		authTokenMessageMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
+			final AuthenticationTokenMessage authTokenMessageMock = new AuthenticationTokenMessage();
+			authTokenMessageMock.setAuthenticationToken(new AuthenticationToken(voterInformationMock, "base64authToken", "timestamp", "signature"));
+			authTokenMessageMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
 
-		final VotingCardState votingCardStateMock = new VotingCardState();
-		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
+			final VotingCardState votingCardStateMock = new VotingCardState();
+			votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		final VerificationCardKeystore verificationCardKeystoreMock = new VerificationCardKeystore("0123456789abcdef0123456789abcdef", "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3Jl");
+			final VerificationCardKeystore verificationCardKeystoreMock = new VerificationCardKeystore("0123456789abcdef0123456789abcdef",
+					"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3Jl");
 
-		final GqGroup gqGroup;
-		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
+			final GqGroup gqGroup;
 			gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
-		}
-		final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
-		final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(gqElements).getKeyElements().stream().map(pk -> {
-			try {
-				return objectMapper.writeValueAsString(pk);
-			} catch (final JsonProcessingException e) {
-				return "";
-			}
-		}).toList();
 
-		final VotingClientPublicKeysData votingClientPublicKeysData = new VotingClientPublicKeysData();
-		votingClientPublicKeysData.setEncryptionParameters(encryptionParameters);
-		votingClientPublicKeysData.setElectionPublicKey(publicKey);
-		votingClientPublicKeysData.setChoiceReturnCodesEncryptionPublicKey(publicKey);
+			final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
+			final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
+			final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+			final List<String> publicKey = new ElGamalMultiRecipientPublicKey(gqElements).getKeyElements().stream().map(pk -> {
+				try {
+					return objectMapper.writeValueAsString(pk);
+				} catch (final JsonProcessingException e) {
+					return "";
+				}
+			}).toList();
 
-		final String ballotString = Files.readString(
-				Paths.get(AuthenticationTokenServiceTest.class.getClassLoader()
-						.getResource(RESOURCES_FOLDER_NAME + File.separator + RESOURCES_FILE_NAME).toURI()));
+			final VotingClientPublicKeysData votingClientPublicKeysData = new VotingClientPublicKeysData();
+			votingClientPublicKeysData.setEncryptionParameters(encryptionParameters);
+			votingClientPublicKeysData.setElectionPublicKey(publicKey);
+			votingClientPublicKeysData.setChoiceReturnCodesEncryptionPublicKey(publicKey);
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
-				.thenReturn(authTokenMessageMock);
-		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
-		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(ballotString);
-		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
-				.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
-		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
-				.thenReturn("{}");
-		when(verificationCardKeystoreRepository.findByElectionEventIdAndVerificationCardSetIdAndVerificationCardId(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID))
-				.thenReturn(verificationCardKeystoreMock);
-		when(votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID)).thenReturn(
-				votingClientPublicKeysData);
+			final String ballotString = Files.readString(
+					Paths.get(AuthenticationTokenServiceTest.class.getClassLoader()
+							.getResource(RESOURCES_FOLDER_NAME + File.separator + RESOURCES_FILE_NAME).toURI()));
 
-		final JsonObject authToken = sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
-		Assert.assertNotNull(authToken);
+			when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+					.thenReturn(authTokenMessageMock);
+			when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
+			when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(ballotString);
+			when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
+					.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
+			when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
+					.thenReturn("{}");
+			when(verificationCardKeystoreRepository.findByElectionEventIdAndVerificationCardSetIdAndVerificationCardId(ELECTION_EVENT_ID,
+					VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID))
+					.thenReturn(verificationCardKeystoreMock);
+			when(votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
+					VERIFICATION_CARD_SET_ID)).thenReturn(
+					votingClientPublicKeysData);
+
+			final JsonObject authToken = sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+			Assert.assertNotNull(authToken);
+		});
 	}
 
 	@Test(expected = ResourceNotFoundException.class)
@@ -308,59 +318,58 @@ public class AuthenticationTokenServiceTest {
 
 	@Test(expected = ResourceNotFoundException.class)
 	public void testGetAuthenticationToken_VerificationNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+			throws Exception {
+		withEnvironmentVariable("SECURITY_LEVEL", "TESTING_ONLY").execute(() -> {
+			final ChallengeInformation challengeInformation = new ChallengeInformation();
 
-		final VoterInformation voterInformationMock = new VoterInformation();
-		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
-		voterInformationMock.setBallotId(BALLOT_ID);
-		voterInformationMock.setBallotBoxId(BALLOT_BOX_ID);
-		voterInformationMock.setVerificationCardId(VERIFICATION_CARD_ID);
-		voterInformationMock.setVerificationCardSetId(VERIFICATION_CARD_SET_ID);
+			final VoterInformation voterInformationMock = new VoterInformation();
+			voterInformationMock.setVotingCardId(VOTING_CARD_ID);
+			voterInformationMock.setBallotId(BALLOT_ID);
+			voterInformationMock.setBallotBoxId(BALLOT_BOX_ID);
+			voterInformationMock.setVerificationCardId(VERIFICATION_CARD_ID);
+			voterInformationMock.setVerificationCardSetId(VERIFICATION_CARD_SET_ID);
 
-		final AuthenticationTokenMessage authTokenMessageMock = new AuthenticationTokenMessage();
-		authTokenMessageMock.setAuthenticationToken(new AuthenticationToken(voterInformationMock, "base64authToken", "timestamp", "signature"));
-		authTokenMessageMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
+			final AuthenticationTokenMessage authTokenMessageMock = new AuthenticationTokenMessage();
+			authTokenMessageMock.setAuthenticationToken(new AuthenticationToken(voterInformationMock, "base64authToken", "timestamp", "signature"));
+			authTokenMessageMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
 
-		final VotingCardState votingCardStateMock = new VotingCardState();
-		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
+			final VotingCardState votingCardStateMock = new VotingCardState();
+			votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		final GqGroup gqGroup;
-		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
+			final GqGroup gqGroup;
 			gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
-		}
-		final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
-		final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(gqElements).getKeyElements().stream().map(pk -> {
-			try {
-				return objectMapper.writeValueAsString(pk);
-			} catch (final JsonProcessingException e) {
-				return "";
-			}
-		}).toList();
-		final VotingClientPublicKeysData votingClientPublicKeysData = new VotingClientPublicKeysData();
-		votingClientPublicKeysData.setEncryptionParameters(encryptionParameters);
-		votingClientPublicKeysData.setElectionPublicKey(publicKey);
-		votingClientPublicKeysData.setChoiceReturnCodesEncryptionPublicKey(publicKey);
+			final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
+			final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
+			final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+			final List<String> publicKey = new ElGamalMultiRecipientPublicKey(gqElements).getKeyElements().stream().map(pk -> {
+				try {
+					return objectMapper.writeValueAsString(pk);
+				} catch (final JsonProcessingException e) {
+					return "";
+				}
+			}).toList();
+			final VotingClientPublicKeysData votingClientPublicKeysData = new VotingClientPublicKeysData();
+			votingClientPublicKeysData.setEncryptionParameters(encryptionParameters);
+			votingClientPublicKeysData.setElectionPublicKey(publicKey);
+			votingClientPublicKeysData.setChoiceReturnCodesEncryptionPublicKey(publicKey);
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
-				.thenReturn(authTokenMessageMock);
-		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
-		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
-		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
-				.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
-		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
-				.thenReturn("{}");
-		when(votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID)).thenReturn(
-				votingClientPublicKeysData);
-		when(verificationCardKeystoreRepository.findByElectionEventIdAndVerificationCardSetIdAndVerificationCardId(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID))
-				.thenThrow(new ResourceNotFoundException("exception"));
+			when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+					.thenReturn(authTokenMessageMock);
+			when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
+			when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
+			when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
+					.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
+			when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
+					.thenReturn("{}");
+			when(votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
+					VERIFICATION_CARD_SET_ID)).thenReturn(
+					votingClientPublicKeysData);
+			when(verificationCardKeystoreRepository.findByElectionEventIdAndVerificationCardSetIdAndVerificationCardId(ELECTION_EVENT_ID,
+					VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID))
+					.thenThrow(new ResourceNotFoundException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+			sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		});
 	}
 
 	@Test(expected = ResourceNotFoundException.class)

@@ -21,7 +21,7 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		encodedVotingOption = gqGroupGenerator.genPrimeMember();
+		encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 	}
 
 	@Test

@@ -72,9 +72,9 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		final BigInteger g = BigInteger.valueOf(3L);
 		final GqGroup gqGroup = new GqGroup(p, q, g);
 
-		final PrimeGqElement five = PrimeGqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup);
-		final PrimeGqElement seven = PrimeGqElementFactory.fromValue(BigInteger.valueOf(7), gqGroup);
-		final PrimeGqElement seventeen = PrimeGqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup);
+		final PrimeGqElement five = PrimeGqElementFactory.fromValue(5, gqGroup);
+		final PrimeGqElement seven = PrimeGqElementFactory.fromValue(7, gqGroup);
+		final PrimeGqElement seventeen = PrimeGqElementFactory.fromValue(17, gqGroup);
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, seventeen);
 
 		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();

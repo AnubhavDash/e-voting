@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 /**
  * Allows the generation of ElGamal data parameters.
@@ -35,7 +35,7 @@ public final class PrimeGroupMembersProvider {
 			final BigInteger encryptionParameterG) {
 		final GqGroup gqGroup = new GqGroup(encryptionParameterP, encryptionParameterQ, encryptionParameterG);
 
-		final List<BigInteger> primesList = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, OMEGA).stream().map(GroupElement::getValue)
+		final List<BigInteger> primesList = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, OMEGA).stream().map(GroupElement::getValue)
 				.toList();
 
 		if (primesList.stream().skip((long) OMEGA - PHI).reduce(BigInteger.ONE, BigInteger::multiply).compareTo(encryptionParameterP) >= 0) {

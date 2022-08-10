@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -21,7 +20,7 @@ import java.net.URL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,9 +28,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
@@ -42,9 +39,16 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.Me
 
 import retrofit2.Call;
 import retrofit2.Response;
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @DisplayName("ElectionEventContextServiceTest")
+@ExtendWith({ SystemStubsExtension.class })
 class ElectionEventContextServiceTest {
+
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
 
 	private static final ObjectMapper OBJECT_MAPPER = mock(ObjectMapper.class);
 	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
@@ -61,13 +65,11 @@ class ElectionEventContextServiceTest {
 
 	@BeforeAll
 	static void setUpAll() throws IOException, ResourceNotFoundException {
+		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL electionContextPayloadUrl = ElectionEventContextServiceTest.class.getResource(
 				"/electionEventContextServiceTest/election-event-context-payload.json");
-		try (MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
-		}
+		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 		electionEventContext = electionEventContextPayload.getElectionEventContext();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		tenantId = "100";
@@ -159,11 +161,8 @@ class ElectionEventContextServiceTest {
 				electionEventContext.electionPublicKey(), electionEventContext.choiceReturnCodesEncryptionPublicKey());
 
 		final VotingClientPublicKeys result;
-		try (MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			result = assertDoesNotThrow(
-					() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
-		}
+		result = assertDoesNotThrow(
+				() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
 		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).findByElectionEvent(any());
 		assertEquals(expected.encryptionParameters(), result.encryptionParameters());
 		assertEquals(expected.electionPublicKey().getKeyElements(), result.electionPublicKey().getKeyElements());
