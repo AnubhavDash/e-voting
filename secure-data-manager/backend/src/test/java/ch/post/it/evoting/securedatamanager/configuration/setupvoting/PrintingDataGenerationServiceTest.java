@@ -51,7 +51,7 @@ class PrintingDataGenerationServiceTest {
 				pathResolver);
 		final VoterReturnCodesPayloadService voterReturnCodesPayloadService = new VoterReturnCodesPayloadService(
 				voterReturnCodesPayloadFileRepository);
-		printingDataGenerationService = new PrintingDataGenerationService(objectMapper, pathResolver, voterReturnCodesPayloadService);
+		printingDataGenerationService = new PrintingDataGenerationService(pathResolver, voterReturnCodesPayloadService);
 	}
 
 	@Test
