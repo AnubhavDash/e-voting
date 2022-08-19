@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.time.LocalDateTime;
 
 import javax.persistence.Column;
@@ -62,68 +64,52 @@ public class ElectionEventContextEntity {
 	@NotNull
 	private Integer changeControlId;
 
-	public ElectionEventEntity getElectionEventEntity() {
-		return electionEventEntity;
+	public ElectionEventContextEntity() {
+		// needed by the repository.
 	}
 
-	public void setElectionEventEntity(
-			final ElectionEventEntity electionEventEntity) {
-		this.electionEventEntity = electionEventEntity;
+	public ElectionEventContextEntity(final ElectionEventEntity electionEventEntity, final byte[] combinedControlComponentPublicKeys,
+			final byte[] electoralBoardPublicKey, final byte[] electionPublicKey, final byte[] choiceReturnCodesEncryptionPublicKey,
+			final LocalDateTime startTime, final LocalDateTime finishTime) {
+		this.electionEventEntity = checkNotNull(electionEventEntity);
+		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
+		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
+		this.electionPublicKey = checkNotNull(electionPublicKey);
+		this.choiceReturnCodesEncryptionPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
+		this.startTime = checkNotNull(startTime);
+		this.finishTime = checkNotNull(finishTime);
+	}
+
+	public ElectionEventEntity getElectionEventEntity() {
+		return electionEventEntity;
 	}
 
 	public byte[] getCombinedControlComponentPublicKeys() {
 		return combinedControlComponentPublicKeys;
 	}
 
-	public void setCombinedControlComponentPublicKeys(final byte[] combinedControlComponentPublicKeys) {
-		this.combinedControlComponentPublicKeys = combinedControlComponentPublicKeys;
-	}
-
 	public byte[] getElectoralBoardPublicKey() {
 		return electoralBoardPublicKey;
-	}
-
-	public void setElectoralBoardPublicKey(final byte[] electoralBoardPublicKey) {
-		this.electoralBoardPublicKey = electoralBoardPublicKey;
 	}
 
 	public byte[] getElectionPublicKey() {
 		return electionPublicKey;
 	}
 
-	public void setElectionPublicKey(final byte[] electionPublicKey) {
-		this.electionPublicKey = electionPublicKey;
-	}
-
 	public byte[] getChoiceReturnCodesEncryptionPublicKey() {
 		return choiceReturnCodesEncryptionPublicKey;
-	}
-
-	public void setChoiceReturnCodesEncryptionPublicKey(final byte[] choiceReturnCodesEncryptionPublicKey) {
-		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 	}
 
 	public LocalDateTime getStartTime() {
 		return startTime;
 	}
 
-	public void setStartTime(final LocalDateTime startTime) {
-		this.startTime = startTime;
-	}
-
 	public LocalDateTime getFinishTime() {
 		return finishTime;
-	}
-
-	public void setFinishTime(final LocalDateTime finishTime) {
-		this.finishTime = finishTime;
 	}
 
 	public Integer getChangeControlId() {
 		return changeControlId;
 	}
 
-	public void setChangeControlId(final Integer changeControlId) {
-		this.changeControlId = changeControlId;
-	}
 }

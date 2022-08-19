@@ -44,8 +44,8 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCOutput;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCAlgorithm;
+import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCOutput;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -99,9 +99,7 @@ class ChoiceReturnCodesServiceTest {
 				new BigInteger(
 						"15803216618942759702691864720591540344331382144852595163671044004439355814838112948252167588044354877926339739118880390155159497671749263696164014545652903796093281168504908930170122252416718585820912796093318766251537189510111979223867541331544202812803319099006117268230309149149928100040119085813526248539041481461307640346673190617200383845051146728028127718660251963023420864985709189124328617889054593286920022448496563296660178036505724616481824984447612343392342616538692563312035660748191796836756588387410334533513154112494685574616031979756019821536918502087785466737085724411334196223125531414979755061921"),
 				BigInteger.valueOf(3));
-		final ElectionEventEntity electionEventEncryptionParametersEntity = new ElectionEventEntity();
-		electionEventEncryptionParametersEntity.setElectionEventId(electionEventId);
-		electionEventEncryptionParametersEntity.setEncryptionGroup(objectMapper.writeValueAsBytes(gqGroup));
+		final ElectionEventEntity electionEventEncryptionParametersEntity = new ElectionEventEntity(electionEventId, objectMapper.writeValueAsBytes(gqGroup));
 		when(mockElectionEventService.retrieveElectionEventEntity(electionEventId))
 				.thenReturn(electionEventEncryptionParametersEntity);
 

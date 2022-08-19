@@ -88,10 +88,6 @@ public class ElectionEventContextService {
 	}
 
 	private ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventContext electionEventContext) {
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
-		electionEventContextEntity.setStartTime(electionEventContext.startTime());
-		electionEventContextEntity.setFinishTime(electionEventContext.finishTime());
-
 		final byte[] serializedCombinedControlComponentPublicKeys;
 		final byte[] serializedElectoralBoardPublicKey;
 		final byte[] serializedElectionPublicKey;
@@ -111,13 +107,8 @@ public class ElectionEventContextService {
 					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventContext.electionEventId()),
 					e);
 		}
-		electionEventContextEntity.setCombinedControlComponentPublicKeys(serializedCombinedControlComponentPublicKeys);
-		electionEventContextEntity.setElectoralBoardPublicKey(serializedElectoralBoardPublicKey);
-		electionEventContextEntity.setElectionPublicKey(serializedElectionPublicKey);
-		electionEventContextEntity.setChoiceReturnCodesEncryptionPublicKey(serializedChoiceReturnCodesPublicKey);
-		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
 
-		return electionEventContextEntity;
+		return new ElectionEventContextEntity(electionEventEntity, serializedCombinedControlComponentPublicKeys, serializedElectoralBoardPublicKey, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey, electionEventContext.startTime(), electionEventContext.finishTime());
 	}
 
 	/**

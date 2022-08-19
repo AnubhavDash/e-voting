@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
+import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -47,14 +48,12 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ExtendWith({ SystemStubsExtension.class })
 class ElectionEventContextServiceTest {
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	private static final ObjectMapper OBJECT_MAPPER = mock(ObjectMapper.class);
 	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
 	private static final ElectionEventService ENCRYPTION_PARAMETERS_SERVICE = mock(ElectionEventService.class);
 	private static final MessageBrokerOrchestratorClient MESSAGE_BROKER_ORCHESTRATOR_CLIENT = mock(MessageBrokerOrchestratorClient.class);
-
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
 	private static ElectionEventContextService electionEventContextService;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ElectionEventContext electionEventContext;
@@ -77,15 +76,12 @@ class ElectionEventContextServiceTest {
 		electionEventContextService = new ElectionEventContextService(mapper, ELECTION_EVENT_CONTEXT_REPOSITORY, ENCRYPTION_PARAMETERS_SERVICE,
 				MESSAGE_BROKER_ORCHESTRATOR_CLIENT);
 
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
-		electionEventEntity = new ElectionEventEntity();
-		electionEventEntity.setElectionEventId(electionEventId);
 		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(electionEventContextPayload.getEncryptionGroup());
-		electionEventEntity.setEncryptionGroup(encryptionGroupBytes);
-		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
-		electionEventContextEntity.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.electionPublicKey()));
-		electionEventContextEntity.setChoiceReturnCodesEncryptionPublicKey(
-				mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey()));
+		electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
+		final byte[] electionPublicKey = mapper.writeValueAsBytes(electionEventContext.electionPublicKey());
+		final byte[] ccrEncryptionPublicKey = mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
+		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, new byte[] {},
+				new byte[] {}, electionPublicKey, ccrEncryptionPublicKey, LocalDateTime.now(), LocalDateTime.now());
 		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(electionEventContextEntity);
 
 		when(ENCRYPTION_PARAMETERS_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
