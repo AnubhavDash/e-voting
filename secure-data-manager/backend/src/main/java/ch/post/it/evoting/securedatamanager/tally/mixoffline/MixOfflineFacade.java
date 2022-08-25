@@ -104,7 +104,7 @@ public class MixOfflineFacade {
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
 
-		validateConsistency(electionEventId, ballotBoxId, ballotId);
+		validateConsistency(electionEventId, ballotId, ballotBoxId);
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		checkArgument(electionEventContext.verificationCardSetContexts().stream()
@@ -143,7 +143,7 @@ public class MixOfflineFacade {
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 
-	private void validateConsistency(final String electionEventId, final String ballotBoxId, final String ballotId)
+	private void validateConsistency(final String electionEventId, final String ballotId, final String ballotBoxId)
 			throws CheckedIllegalStateException {
 
 		if (!ballotBoxService.isDownloaded(ballotBoxId)) {

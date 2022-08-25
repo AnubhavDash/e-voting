@@ -106,13 +106,13 @@ public class ProcessPlaintextsService {
 		votePrimeFactorsFileRepository.saveDecompressedVotes(selectedEncodedVotingOptions, electionEventId, ballotId, ballotBoxId);
 		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
-		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotBoxId, ballotId,
+		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
 				selectedEncodedVotingOptions);
 		tallyComponentVotesService.save(tallyComponentVotesPayload);
 		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 
-	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
+	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> voterSelections) {
 		final TallyComponentVotesPayload tallyComponentVotesPayload =
 				new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, voterSelections);
