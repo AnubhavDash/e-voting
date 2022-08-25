@@ -34,7 +34,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
@@ -81,7 +80,6 @@ class ChoiceReturnCodesServiceTest {
 		mockMessageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 
 		choiceReturnCodesService = new ChoiceReturnCodesService(
-				RandomFactory.createRandom(),
 				objectMapper,
 				mockExtractCRCAlgorithm,
 				mockSignatureKeystoreService,

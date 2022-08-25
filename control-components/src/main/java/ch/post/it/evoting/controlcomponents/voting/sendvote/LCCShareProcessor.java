@@ -198,7 +198,6 @@ public class LCCShareProcessor {
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
-		final String requestId = controlComponentPartialDecryptPayloads.get(0).getRequestId();
 
 		// Perform LCC share computation.
 		final LongChoiceReturnCodesShare longReturnCodesShare = lccShareService.computeLCCShares(controlComponentPartialDecryptPayloads);
@@ -206,7 +205,7 @@ public class LCCShareProcessor {
 
 		// Create and sign response payload.
 		final ControlComponentLCCSharePayload controlComponentLCCSharePayload =
-				new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare, requestId);
+				new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId,
 				longReturnCodesShare.verificationCardSetId(), longReturnCodesShare.verificationCardId());

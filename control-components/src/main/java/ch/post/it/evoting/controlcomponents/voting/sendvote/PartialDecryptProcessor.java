@@ -180,7 +180,7 @@ public class PartialDecryptProcessor {
 
 		// Create and sign response payload.
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
-				new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC, votingServerEncryptedVotePayload.getRequestId());
+				new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId,
 				verificationCardSetId, verificationCardId);

@@ -17,11 +17,10 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 @JsonDeserialize(using = ControlComponentPartialDecryptPayloadDeserializer.class)
-@JsonPropertyOrder({ "encryptionGroup", "partiallyDecryptedEncryptedPCC", "requestId", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "partiallyDecryptedEncryptedPCC", "signature" })
 public class ControlComponentPartialDecryptPayload implements SignedPayload {
 
 	@JsonProperty
@@ -29,9 +28,6 @@ public class ControlComponentPartialDecryptPayload implements SignedPayload {
 
 	@JsonProperty
 	private final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC;
-
-	@JsonProperty
-	private final String requestId;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -42,19 +38,15 @@ public class ControlComponentPartialDecryptPayload implements SignedPayload {
 			final GqGroup encryptionGroup,
 			@JsonProperty("partiallyDecryptedEncryptedPCC")
 			final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC,
-			@JsonProperty("requestId")
-			final String requestId,
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-		this(encryptionGroup, partiallyDecryptedEncryptedPCC, requestId);
+		this(encryptionGroup, partiallyDecryptedEncryptedPCC);
 		this.signature = checkNotNull(signature);
 	}
 
-	public ControlComponentPartialDecryptPayload(final GqGroup encryptionGroup, final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC,
-			final String requestId) {
+	public ControlComponentPartialDecryptPayload(final GqGroup encryptionGroup, final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.partiallyDecryptedEncryptedPCC = checkNotNull(partiallyDecryptedEncryptedPCC);
-		this.requestId = checkNotNull(requestId);
 
 		checkArgument(this.partiallyDecryptedEncryptedPCC.exponentiatedGammas().getGroup().equals(encryptionGroup),
 				"The group of the exponentiated gammas of the partially decrypted encrypted PCC and of the control component partial decrypt payload must be the same.");
@@ -68,10 +60,6 @@ public class ControlComponentPartialDecryptPayload implements SignedPayload {
 		return partiallyDecryptedEncryptedPCC;
 	}
 
-	public String getRequestId() {
-		return requestId;
-	}
-
 	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
@@ -82,7 +70,7 @@ public class ControlComponentPartialDecryptPayload implements SignedPayload {
 
 	@Override
 	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, partiallyDecryptedEncryptedPCC, HashableString.from(requestId));
+		return List.of(encryptionGroup, partiallyDecryptedEncryptedPCC);
 	}
 
 	@Override
@@ -96,12 +84,11 @@ public class ControlComponentPartialDecryptPayload implements SignedPayload {
 		final ControlComponentPartialDecryptPayload that = (ControlComponentPartialDecryptPayload) o;
 		return encryptionGroup.equals(that.encryptionGroup) &&
 				partiallyDecryptedEncryptedPCC.equals(that.partiallyDecryptedEncryptedPCC) &&
-				requestId.equals(that.requestId) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, partiallyDecryptedEncryptedPCC, requestId, signature);
+		return Objects.hash(encryptionGroup, partiallyDecryptedEncryptedPCC, signature);
 	}
 }
