@@ -23,9 +23,9 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -40,7 +40,7 @@ public class VotingCardSetDataGenerationService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final EncryptionParametersService encryptionParametersService;
+	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
@@ -49,14 +49,14 @@ public class VotingCardSetDataGenerationService {
 			final BallotBoxRepository ballotBoxRepository,
 			final SetupKeyPairService setupKeyPairService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final EncryptionParametersService encryptionParametersService,
+			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService) {
 		this.genCMTableAlgorithm = genCMTableAlgorithm;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.setupKeyPairService = setupKeyPairService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.encryptionParametersService = encryptionParametersService;
+		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 	}
@@ -98,7 +98,7 @@ public class VotingCardSetDataGenerationService {
 		LOGGER.info("Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
 				electionEventId, votingCardSetId, verificationCardSetId);
 
-		final GqGroup encryptionGroup = encryptionParametersService.load(electionEventId);
+		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
 
 		// Prepare and call genCMTable algorithm
 		final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder()

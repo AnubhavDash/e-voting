@@ -20,13 +20,18 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.springframework.test.context.support.AnnotationConfigContextLoader;
 
 import ch.post.it.evoting.config.Application;
 import ch.post.it.evoting.config.CommandParameter;
+import ch.post.it.evoting.config.Config;
 import ch.post.it.evoting.config.Parameters;
+import ch.post.it.evoting.config.integrationtests.keystore.TestKeyStoreInitializer;
 
 @SpringJUnitConfig(classes = Application.class)
+@ContextConfiguration(classes = Config.class, loader = AnnotationConfigContextLoader.class, initializers = TestKeyStoreInitializer.class)
 class KeyStoreCommandProcessorTest {
 
 	@Autowired

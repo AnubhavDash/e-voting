@@ -53,7 +53,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
@@ -97,7 +97,7 @@ class ElectionEventServiceTest {
 	@Mock
 	private SetupKeyPairService setupKeyPairService;
 	@Mock
-	private EncryptionParametersService encryptionParametersServiceMock;
+	private EncryptionParametersPayloadService encryptionParametersPayloadServiceMock;
 	@Mock
 	private GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm;
 	@Mock
@@ -125,7 +125,7 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(Paths.get("test"));
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
@@ -150,7 +150,7 @@ class ElectionEventServiceTest {
 		Files.createDirectories(offlinePath);
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(offlinePath);
 
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 		when(configurationEntityStatusService.update(anyString(), anyString(), any())).thenReturn("");
 
@@ -184,7 +184,7 @@ class ElectionEventServiceTest {
 	void requestCCKeysInvalidTotalExpectedKeys() throws IOException {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
@@ -212,7 +212,7 @@ class ElectionEventServiceTest {
 	void requestCCKeysInvalidExpectedKeys() throws IOException {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
@@ -256,7 +256,7 @@ class ElectionEventServiceTest {
 	void requestCCKeysHappyPath() throws IOException {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()

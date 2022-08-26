@@ -27,6 +27,14 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
+	 * @return The additional context data for the message ( p, q, g, seed, <b>p</b> ).
+	 */
+	public static Hashable setupComponentEncryptionParameters() {
+
+		return HashableString.from("encryption parameters");
+	}
+
+	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message ( pk<sub>CCRj</sub> , EL<sub>pk,j</sub> , πEL<sub>pk,j</sub> ).

@@ -30,7 +30,7 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.bean.X509CertificateType;
 import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
-import ch.post.it.evoting.cryptolib.elgamal.bean.VerifiableElGamalEncryptionParameters;
+import ch.post.it.evoting.cryptolib.elgamal.bean.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.config.commons.config.commons.ChainValidator;
 import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
 
@@ -111,9 +111,9 @@ public class SignatureVerifier {
 	 * @return
 	 * @throws IOException
 	 */
-	public VerifiableElGamalEncryptionParameters verifyJwt(final Path jwtPath, final PublicKey trustedKey) throws IOException {
+	public EncryptionParameters verifyJwt(final Path jwtPath, final PublicKey trustedKey) throws IOException {
 		final SignedObject jwtObject = mapper.fromJSONFileToJava(jwtPath.toFile(), SignedObject.class);
-		return JsonSignatureService.verify(trustedKey, jwtObject.getSignature(), VerifiableElGamalEncryptionParameters.class);
+		return JsonSignatureService.verify(trustedKey, jwtObject.getSignature(), EncryptionParameters.class);
 	}
 
 	/**

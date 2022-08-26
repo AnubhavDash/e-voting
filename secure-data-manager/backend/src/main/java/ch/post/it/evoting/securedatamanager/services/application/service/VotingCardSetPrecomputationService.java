@@ -45,10 +45,10 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
@@ -77,7 +77,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final GenVerDatAlgorithm genVerDatAlgorithm;
 	private final IdleStatusService idleStatusService;
 	private final BallotBoxRepository ballotBoxRepository;
-	private final EncryptionParametersService encryptionParametersService;
+	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -96,7 +96,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final GenVerDatAlgorithm genVerDatAlgorithm,
 			final IdleStatusService idleStatusService,
 			final BallotBoxRepository ballotBoxRepository,
-			final EncryptionParametersService encryptionParametersService,
+			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository,
 			@Qualifier("keystoreServiceSdmConfig")
@@ -109,7 +109,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.genVerDatAlgorithm = genVerDatAlgorithm;
 		this.idleStatusService = idleStatusService;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.encryptionParametersService = encryptionParametersService;
+		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -443,7 +443,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * @return the setup public key.
 	 */
 	private ElGamalMultiRecipientPublicKey getSetupPublicKey(final VerificationCardSet precomputeContext) {
-		final GqGroup gqGroup = encryptionParametersService.load(precomputeContext.electionEventId());
+		final GqGroup gqGroup = encryptionParametersConfigService.loadEncryptionGroup(precomputeContext.electionEventId());
 
 		try {
 			// Read the setup secret key from file system.

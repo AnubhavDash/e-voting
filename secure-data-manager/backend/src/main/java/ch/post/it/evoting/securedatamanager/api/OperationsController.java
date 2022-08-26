@@ -66,7 +66,6 @@ import ch.post.it.evoting.securedatamanager.integration.plugin.PluginSequenceRes
 import ch.post.it.evoting.securedatamanager.integration.plugin.Plugins;
 import ch.post.it.evoting.securedatamanager.integration.plugin.XmlObjectsLoader;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ConsistencyCheckException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExportImportService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationResult;
@@ -232,9 +231,6 @@ public class OperationsController {
 			return handleException(e, code.value());
 		} catch (final CertificateException e) {
 			final OperationsOutputCode code = OperationsOutputCode.ERROR_CERTIFICATE_PARSING;
-			return handleException(e, code.value());
-		} catch (final ConsistencyCheckException e) {
-			final OperationsOutputCode code = OperationsOutputCode.CONSISTENCY_ERROR;
 			return handleException(e, code.value());
 		} catch (final Exception e) {
 			final OperationsOutputCode code = OperationsOutputCode.GENERAL_ERROR;

@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.util.HashMap;
 import java.util.Map;
@@ -30,8 +29,6 @@ import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -60,13 +57,10 @@ public class BallotService {
 	private BallotTextRepository ballotTextRepository;
 
 	@Autowired
-	private ConsistencyCheckService consistencyCheckService;
-
-	@Autowired
-	private PathResolver pathResolver;
-
-	@Autowired
 	private ObjectMapper objectMapper;
+
+	@Autowired
+	private BallotOptionsRepresentationService ballotOptionsRepresentationService;
 
 	/**
 	 * Sign the given ballot and related ballot texts, and change the state of the ballot from locked to SIGNED for a given election event and ballot
@@ -86,17 +80,19 @@ public class BallotService {
 		final JsonObject ballot = getValidBallot(electionEventId, ballotId);
 		final JsonObject modifiedBallot = removeBallotMetaData(ballot);
 
-		if (!validateElectionEventRepresentations(electionEventId, ballot)) {
-			throw new GeneralCryptoLibException("Validation of the representations used on the ballot options failed.");
-		}
+		final JsonObject updatedBallot = ballotOptionsRepresentationService.updateOptionsRepresentation(electionEventId, modifiedBallot);
+		ballotRepository.updateBallotContests(ballotId, updatedBallot.getJsonArray(JsonConstants.BALLOT_CONTESTS).toString());
+		LOGGER.info("Updated ballot options representation. [ballotId:{}]", ballotId);
 
-		LOGGER.info("Signing ballot {}.", ballotId);
-		final String signedBallot = JsonSignatureService.sign(privateKey, modifiedBallot.toString());
+		final String signedBallot = JsonSignatureService.sign(privateKey, updatedBallot.toString());
+		LOGGER.info("Signed ballot. [ballotId:{}]", ballotId);
 
 		ballotRepository.updateSignedBallot(ballotId, signedBallot);
-		final JsonArray ballotTexts = getBallotTexts(ballotId);
+		LOGGER.info("Updated ballot with signed ballot in repository. [ballotId:{}]", ballotId);
 
-		LOGGER.info("Signing ballot texts");
+		final JsonArray ballotTexts = getBallotTexts(ballotId);
+		LOGGER.info("Loaded ballot texts. [ballotId:{}]", ballotId);
+
 		for (int i = 0; i < ballotTexts.size(); i++) {
 
 			final JsonObject ballotText = ballotTexts.getJsonObject(i);
@@ -105,29 +101,12 @@ public class BallotService {
 			final String signedBallotText = JsonSignatureService.sign(privateKey, modifiedBallotText.toString());
 			ballotTextRepository.updateSignedBallotText(ballotTextId, signedBallotText);
 		}
+		LOGGER.info("Signed ballot texts. [ballotId:{}]", ballotId);
 
-		LOGGER.info("Changing the ballot status");
 		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotId, ballotRepository, SynchronizeStatus.PENDING);
+		LOGGER.info("Updated ballot status. [ballotId:{}, status:{}]", ballotId, BallotBoxStatus.SIGNED);
 
 		LOGGER.info("The ballot was successfully signed");
-	}
-
-	/**
-	 * Validate the representations used on the ballot against the assigned to the election event Validate the representations file signature
-	 */
-	private boolean validateElectionEventRepresentations(final String electionEventId, final JsonObject ballot) throws GeneralCryptoLibException {
-
-		// Get the representations file for the Election Event
-		final Path representationsFile = pathResolver
-				.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_CUSTOMER,
-						Constants.CONFIG_DIR_NAME_OUTPUT, Constants.CONFIG_FILE_NAME_REPRESENTATIONS_CSV);
-
-		try {
-			// Check consistency of db stored representations of the options in the ballot
-			return consistencyCheckService.representationsConsistent(ballot.toString(), representationsFile);
-		} catch (final IOException e) {
-			throw new GeneralCryptoLibException("CSV file with representations prime numbers not found.", e);
-		}
 	}
 
 	private JsonObject removeBallotTextMetaData(final JsonObject ballotText) {
@@ -167,7 +146,7 @@ public class BallotService {
 
 		final Optional<JsonObject> possibleBallot = getPossibleValidBallot(electionEventId, ballotId);
 
-		if (!possibleBallot.isPresent()) {
+		if (possibleBallot.isEmpty()) {
 			throw new ResourceNotFoundException("Ballot not found");
 		}
 

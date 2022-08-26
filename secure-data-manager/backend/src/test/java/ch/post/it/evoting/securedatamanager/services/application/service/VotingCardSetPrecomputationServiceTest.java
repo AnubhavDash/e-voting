@@ -53,9 +53,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -69,12 +69,12 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
@@ -123,7 +123,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private BallotBoxRepository ballotBoxRepository;
 	@Mock
-	private EncryptionParametersService encryptionParametersService;
+	private EncryptionParametersConfigService encryptionParametersConfigService;
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreService;
 	@Mock
@@ -168,7 +168,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(new byte[] {});
 		doReturn(null).when(configurationEntityStatusService).update(any(), any(), any());
 
-		when(encryptionParametersService.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersConfigService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 
 		final Path setupKeyPath = getPathOfFileInResources(
 				Paths.get(RESOURCES_FOLDER_NAME, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE, Constants.SETUP_SECRET_KEY_FILE_NAME));

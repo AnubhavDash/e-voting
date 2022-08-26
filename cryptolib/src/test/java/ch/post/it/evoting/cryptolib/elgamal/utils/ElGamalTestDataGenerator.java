@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
-import ch.post.it.evoting.cryptolib.elgamal.bean.VerifiableElGamalEncryptionParameters;
+import ch.post.it.evoting.cryptolib.elgamal.bean.EncryptionParameters;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 
 /**
@@ -31,12 +31,12 @@ public class ElGamalTestDataGenerator {
 	}
 
 	/**
-	 * Creates an instance of {@link VerifiableElGamalEncryptionParameters} from a JSON string.
+	 * Creates an instance of {@link EncryptionParameters} from a JSON string.
 	 *
-	 * @return {@link VerifiableElGamalEncryptionParameters}
+	 * @return {@link EncryptionParameters}
 	 * @throws GeneralCryptoLibException
 	 */
-	public static VerifiableElGamalEncryptionParameters getElGamalVerifiableEncryptionParameters() throws GeneralCryptoLibException, IOException {
+	public static EncryptionParameters getElGamalVerifiableEncryptionParameters() throws GeneralCryptoLibException, IOException {
 
 		final String str;
 
@@ -45,7 +45,7 @@ public class ElGamalTestDataGenerator {
 			str = reader.lines().collect(Collectors.joining());
 		}
 
-		return VerifiableElGamalEncryptionParameters.fromJson(str);
+		return EncryptionParameters.fromJson(str);
 	}
 
 }

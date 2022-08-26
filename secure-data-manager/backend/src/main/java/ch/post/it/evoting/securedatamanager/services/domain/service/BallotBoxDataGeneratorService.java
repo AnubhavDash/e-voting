@@ -10,13 +10,13 @@ import javax.json.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.domain.CreateBallotBoxesInput;
@@ -26,6 +26,7 @@ import ch.post.it.evoting.securedatamanager.config.engine.commands.api.output.Ba
 import ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox.BallotBoxGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox.BallotBoxParametersHolder;
 import ch.post.it.evoting.securedatamanager.config.engine.exceptions.CreateBallotBoxesException;
+import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.BallotBoxParametersHolderAdapter;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -36,6 +37,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.electioneven
  * This implementation generates the ballot box data.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class BallotBoxDataGeneratorService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxDataGeneratorService.class);
@@ -45,20 +47,20 @@ public class BallotBoxDataGeneratorService {
 	private final BallotBoxGenerator ballotBoxGenerator;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ElectionEventRepository electionEventRepository;
-	private final EncryptionParametersService encryptionParametersService;
+	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final BallotBoxParametersHolderAdapter ballotBoxParametersHolderAdapter;
 
 	public BallotBoxDataGeneratorService(final PathResolver pathResolver,
 			final BallotBoxGenerator ballotBoxGenerator,
 			final BallotBoxRepository ballotBoxRepository,
 			final ElectionEventRepository electionEventRepository,
-			final EncryptionParametersService encryptionParametersService,
+			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final BallotBoxParametersHolderAdapter ballotBoxParametersHolderAdapter) {
 		this.pathResolver = pathResolver;
 		this.ballotBoxGenerator = ballotBoxGenerator;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventRepository = electionEventRepository;
-		this.encryptionParametersService = encryptionParametersService;
+		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.ballotBoxParametersHolderAdapter = ballotBoxParametersHolderAdapter;
 	}
 
@@ -127,7 +129,7 @@ public class BallotBoxDataGeneratorService {
 	public BallotBoxesServiceOutput createBallotBoxes(final BallotBoxParametersHolder ballotBoxHolder) {
 		try {
 			LOGGER.info("Retrieve encryption parameters.");
-			final GqGroup gqGroup = encryptionParametersService.load(ballotBoxHolder.getEeID());
+			final GqGroup gqGroup = encryptionParametersConfigService.loadEncryptionGroup(ballotBoxHolder.getEeID());
 			final EncryptionParameters encryptionParameters = new EncryptionParameters(gqGroup.getP().toString(), gqGroup.getQ().toString(),
 					gqGroup.getGenerator().getValue().toString());
 			ballotBoxHolder.setEncryptionParameters(encryptionParameters);

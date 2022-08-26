@@ -23,11 +23,13 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.output.BallotBoxesServiceOutput;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox.BallotBoxGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox.BallotBoxParametersHolder;
+import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.BallotBoxParametersHolderAdapter;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -52,7 +54,9 @@ class BallotBoxDataGeneratorServiceImplTest {
 	@Mock
 	private BallotBoxGenerator ballotBoxGeneratorMock;
 	@Mock
-	private EncryptionParametersService encryptionParametersServiceMock;
+	private EncryptionParametersConfigService encryptionParametersConfigService;
+	@Mock
+	private SignatureKeystore<Alias> signatureKeystore;
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -110,7 +114,7 @@ class BallotBoxDataGeneratorServiceImplTest {
 		final BigInteger q = new BigInteger("5");
 		final BigInteger g = new BigInteger("3");
 		final GqGroup group = new GqGroup(p, q, g);
-		when(encryptionParametersServiceMock.load(any())).thenReturn(group);
+		when(encryptionParametersConfigService.loadEncryptionGroup(any())).thenReturn(group);
 
 		final BallotBoxesServiceOutput output = ballotBoxDataGeneratorService.createBallotBoxes(inputParameters);
 

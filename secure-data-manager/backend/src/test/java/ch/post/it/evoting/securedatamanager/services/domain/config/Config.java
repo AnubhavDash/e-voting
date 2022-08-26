@@ -25,6 +25,8 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
@@ -58,6 +60,14 @@ public class Config {
 
 	@Autowired
 	private DatabaseManagerFactory databaseManagerFactory;
+	@Value("${direct.trust.keystore.location.config}")
+	private String keystoreLocationConfig;
+	@Value("${direct.trust.keystore.password.location.config}")
+	private String keystorePasswordLocationConfig;
+	@Value("${direct.trust.keystore.location.tally}")
+	private String keystoreLocationTally;
+	@Value("${direct.trust.keystore.password.location.tally}")
+	private String keystorePasswordLocationTally;
 
 	@Bean
 	public static PropertySourcesPlaceholderConfigurer propertiesResolver() {
@@ -115,18 +125,17 @@ public class Config {
 		return new ObjectMapper().reader();
 	}
 
-	@Value("${direct.trust.keystore.location.config}")
-	private String keystoreLocationConfig;
-	@Value("${direct.trust.keystore.password.location.config}")
-	private String keystorePasswordLocationConfig;
-	@Value("${direct.trust.keystore.location.tally}")
-	private String keystoreLocationTally;
-	@Value("${direct.trust.keystore.password.location.tally}")
-	private String keystorePasswordLocationTally;
-
 	@Bean
 	public KeystoreRepository keystoreRepository() {
 		return new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally, keystorePasswordLocationTally);
+	}
+
+	@Bean
+	public EncryptionParametersPayloadService encryptionParametersPayloadService(
+			@Value("${sdm.workspace}")
+			final String workspace) {
+		return new EncryptionParametersPayloadService(new EncryptionParametersPayloadFileRepository(
+				new ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver(workspace), objectMapper()));
 	}
 
 	@Bean

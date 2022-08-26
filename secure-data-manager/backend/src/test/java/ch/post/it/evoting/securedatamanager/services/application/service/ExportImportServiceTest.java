@@ -83,9 +83,6 @@ class ExportImportServiceTest {
 	private SignaturesVerifierService signaturesVerifierService;
 
 	@Mock
-	private ConsistencyCheckService consistencyCheckService;
-
-	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
 
 	@Mock
@@ -118,8 +115,8 @@ class ExportImportServiceTest {
 	private String electoralAuthorityJson;
 
 	private static Path getPathOfFileInResources(final String path) throws URISyntaxException {
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-		URL resource = classLoader.getResource(path);
+		final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+		final URL resource = classLoader.getResource(path);
 		return Paths.get(resource.toURI());
 	}
 
@@ -248,7 +245,7 @@ class ExportImportServiceTest {
 		exportImportService.verifySignaturesOnImport();
 	}
 
-	private boolean checkIfExists(String fileName, Path source) throws IOException {
+	private boolean checkIfExists(final String fileName, final Path source) throws IOException {
 
 		return Files.walk(source, 20).anyMatch(path -> path.getFileName().toString().equals(fileName));
 	}
@@ -313,7 +310,7 @@ class ExportImportServiceTest {
 	}
 
 	private String readJson(String fileName) throws IOException {
-		try (InputStream is = getClass().getResourceAsStream("/" + fileName); Scanner scanner = new Scanner(is, "UTF-8")) {
+		try (final InputStream is = getClass().getResourceAsStream("/" + fileName); Scanner scanner = new Scanner(is, "UTF-8")) {
 			return scanner.useDelimiter("\\A").next();
 		}
 	}

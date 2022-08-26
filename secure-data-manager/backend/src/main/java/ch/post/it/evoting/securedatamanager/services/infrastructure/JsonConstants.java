@@ -58,6 +58,9 @@ public final class JsonConstants {
 
 	public static final String BALLOTTEXT = "ballottext";
 
+	public static final String BALLOT_CONTESTS = "contests";
+	public static final String BALLOT_OPTIONS = "options";
+
 	public static final String LOCALE = "locale";
 
 	public static final String RESULT = "result";

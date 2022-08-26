@@ -67,9 +67,7 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON_SIGN = CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON + ".p7";
 
-	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_JSON = "encryptionParameters.json";
-
-	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_SIGN_JSON = "encryptionParameters.json.sign";
+	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON = "encryptionParametersPayload.json";
 
 	public static final String CONFIG_FILE_NAME_PLATFORM_ROOT_CA = "platformRootCA.pem";
 
@@ -86,10 +84,6 @@ public final class Constants {
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
 
 	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload.json";
-
-	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV = "primes.csv";
-
-	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV_SIGN = "primes.csv.p7";
 
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized.xml";
 

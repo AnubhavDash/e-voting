@@ -13,9 +13,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.NoSuchProviderException;
 import java.security.SecureRandom;
-import java.security.cert.CertificateException;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,7 +34,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @DisplayName("SetupKeyPairService")
@@ -51,21 +48,20 @@ class SetupKeyPairServiceTest {
 	private static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
 	private static SetupKeyPairService setupKeyPairService;
-	private static EncryptionParametersFileRepository encryptionParametersFileRepository;
+	private static EncryptionParametersPayloadService encryptionParametersPayloadService;
 
 	@BeforeAll
-	static void setUpAll() throws CertificateException, NoSuchProviderException, URISyntaxException {
-		final Path path = Paths.get(EncryptionParametersFileRepository.class.getResource("/setupKeyPairTest/").toURI());
+	static void setUpAll() throws URISyntaxException {
+		final Path path = Paths.get(SetupKeyPairServiceTest.class.getResource("/setupKeyPairTest/").toURI());
 
 		gqGroup = GroupTestData.getGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final PathResolver pathResolver = new PathResolver(path.toString());
 
-		final SignatureVerifier signatureVerifier = new SignatureVerifier();
-		encryptionParametersFileRepository = new EncryptionParametersFileRepository(objectMapper, pathResolver,
-				signatureVerifier);
+		encryptionParametersPayloadService = new EncryptionParametersPayloadService(
+				new EncryptionParametersPayloadFileRepository(pathResolver, objectMapper));
 		final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-				encryptionParametersFileRepository);
+				encryptionParametersPayloadService);
 		setupKeyPairService = new SetupKeyPairService(setupKeyPairFileRepository);
 	}
 
@@ -87,7 +83,7 @@ class SetupKeyPairServiceTest {
 			final PathResolver pathResolver = new PathResolver(tempDir.toString());
 
 			final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-					encryptionParametersFileRepository);
+					encryptionParametersPayloadService);
 			setupKeyPairServiceTempDir = new SetupKeyPairService(setupKeyPairFileRepository);
 		}
 

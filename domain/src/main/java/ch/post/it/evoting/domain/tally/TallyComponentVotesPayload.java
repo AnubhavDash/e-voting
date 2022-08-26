@@ -37,13 +37,10 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 	@JsonProperty
 	private final String ballotBoxId;
-
 	@JsonProperty
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-
 	@JsonProperty
-	private GqGroup group;
-
+	private GqGroup encryptionGroup;
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
@@ -79,7 +76,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.votes = checkNotNull(votes);
 		if (!votes.isEmpty()) {
-			this.group = votes.getGroup();
+			this.encryptionGroup = votes.getGroup();
 		}
 	}
 

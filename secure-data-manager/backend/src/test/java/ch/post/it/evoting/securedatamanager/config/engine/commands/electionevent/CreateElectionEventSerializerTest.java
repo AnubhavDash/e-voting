@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent;
 
 import static java.nio.file.Files.createDirectories;
-import static java.nio.file.Files.write;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +12,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Instant;
@@ -111,14 +109,6 @@ class CreateElectionEventSerializerTest {
 
 		final Path outputDirectory = electionPath.resolve(Constants.CONFIG_DIR_NAME_CUSTOMER).resolve(Constants.CONFIG_DIR_NAME_OUTPUT);
 		createDirectories(outputDirectory);
-
-		final byte[] jwtBytes = Files
-				.readAllBytes(Paths.get(this.getClass().getResource("/" + Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_SIGN_JSON).toURI()));
-		write(outputDirectory.resolve(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_SIGN_JSON), jwtBytes);
-
-		final byte[] trustedChainBytes = Files
-				.readAllBytes(Paths.get(this.getClass().getResource("/" + Constants.CONFIG_FILE_NAME_TRUSTED_CHAIN_PEM).toURI()));
-		write(electionPath.resolve(Constants.CONFIG_FILE_NAME_TRUSTED_CHAIN_PEM), trustedChainBytes);
 
 		// Read from configuration
 		final InputStream inputStream = getClass().getClassLoader().getResourceAsStream("engine_keys_config.json");

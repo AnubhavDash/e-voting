@@ -15,7 +15,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.CopyOption;
 import java.nio.file.DirectoryStream;
 import java.nio.file.DirectoryStream.Filter;
@@ -59,13 +58,11 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.stores.StoresServiceAPI;
 import ch.post.it.evoting.cryptolib.api.stores.bean.KeyStoreType;
 import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
-import ch.post.it.evoting.cryptolib.elgamal.bean.VerifiableElGamalEncryptionParameters;
 import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxIdImpl;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ConsistencyCheckException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.EntityRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -133,9 +130,6 @@ public class ExportImportService {
 
 	@Autowired
 	private StoresServiceAPI storesService;
-
-	@Autowired
-	private ConsistencyCheckService consistencyCheckService;
 
 	@Autowired
 	private SignaturesVerifierService signaturesVerifierService;
@@ -212,7 +206,7 @@ public class ExportImportService {
 		final Path dumpPath = getPathOfDumpDatabase();
 
 		try {
-			Files.write(dumpPath, dumpJsonBuilder.build().toString().getBytes(StandardCharsets.UTF_8));
+			Files.writeString(dumpPath, dumpJsonBuilder.build().toString());
 
 			LOGGER.info("Database export to dump file has been completed successfully: {}", dumpPath);
 		} catch (final IOException e) {
@@ -221,7 +215,7 @@ public class ExportImportService {
 
 	}
 
-	public void importDatabase() throws IOException, CertificateException, ConsistencyCheckException, GeneralCryptoLibException, CMSException {
+	public void importDatabase() throws IOException {
 
 		final Path dumpPath = getPathOfDumpDatabase();
 		if (!Files.exists(dumpPath)) {
@@ -231,7 +225,7 @@ public class ExportImportService {
 
 		final String dump;
 		try {
-			dump = new String(Files.readAllBytes(dumpPath), StandardCharsets.UTF_8);
+			dump = Files.readString(dumpPath);
 		} catch (final IOException e) {
 			throw new IOException("Error reading import file ", e);
 		}
@@ -244,7 +238,6 @@ public class ExportImportService {
 
 		final JsonArray electionEvents = dumpJson.getJsonArray(JsonConstants.ELECTION_EVENTS);
 		for (final JsonValue electionEvent : electionEvents) {
-			checkSignaturesAndConsistency(electionEvent);
 			saveOrUpdate(electionEvent, electionEventRepository, Status.class);
 		}
 
@@ -308,39 +301,12 @@ public class ExportImportService {
 	}
 
 	/**
-	 * This method verifies the signature of the prime numbers and encryption parameters files and then check the consistency of the encryption
-	 * parameters. The consistency check of the prime numbers is done a the configuration level in offline SDM where primes will be trusted.
-	 *
-	 * @param entity
-	 * @throws CertificateException
-	 * @throws GeneralCryptoLibException
-	 * @throws CMSException
-	 * @throws IOException
-	 * @throws ConsistencyCheckException
-	 */
-	private void checkSignaturesAndConsistency(final JsonValue entity)
-			throws CertificateException, GeneralCryptoLibException, CMSException, IOException, ConsistencyCheckException {
-		final JsonObject eventObject = (JsonObject) entity;
-		final String eeid = eventObject.getString(JsonConstants.ID);
-
-		// Get encryption params
-		final JsonObject encryptionParameters = eventObject.getJsonObject(JsonConstants.SETTINGS).getJsonObject(JsonConstants.ENCRYPTION_PARAMETERS);
-
-		// Verify jwt with that trusted chain and check consistency between jwt and encryption params
-		final VerifiableElGamalEncryptionParameters verifiedParams = signaturesVerifierService.verifyEncryptionParams(eeid);
-
-		if (!consistencyCheckService.encryptionParamsConsistent(encryptionParameters, verifiedParams.getGroup())) {
-			throw new ConsistencyCheckException("Encryption parameters consistency check between election event data and signed jwt failed.");
-		}
-	}
-
-	/**
 	 * Export Election Event Data only, without voting cards nor customer specific data
 	 *
 	 * @param usbDrive usb drive
 	 * @param eeId     election event id
 	 * @param eeAlias  election event alias
-	 * @throws IOException
+	 * @throws IOException thrown exception
 	 */
 	public void exportElectionEventWithoutElectionInformation(final String usbDrive, final String eeId, final String eeAlias) throws IOException {
 
@@ -358,8 +324,7 @@ public class ExportImportService {
 
 		files.add(eeId);
 		files.add(Constants.CONFIG_DIR_NAME);
-		files.add(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_JSON);// Copy
-		// encryptionParameters.json
+		files.add(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON);// Copy encryptionParametersPayload.json
 		files.add(Constants.CONFIG_DIR_NAME_OFFLINE);
 		files.add(Constants.CONFIG_FILE_NAME_AUTHORITIESCA_PEM);// Copy authoritiesca.pem
 		files.add(Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD);// Copy electoralBoardHashesPayload.json
@@ -409,10 +374,10 @@ public class ExportImportService {
 	/**
 	 * Exports the files of the election information context for a given election event
 	 *
-	 * @param usbDrive
-	 * @param eeId
-	 * @param eeAlias
-	 * @throws IOException
+	 * @param usbDrive usbDRive
+	 * @param eeId     eeId
+	 * @param eeAlias  eeAlias
+	 * @throws IOException thrown exception
 	 */
 	public void exportElectionEventElectionInformation(final String usbDrive, final String eeId, final String eeAlias) throws IOException {
 		final Path sdmFolder = pathResolver.resolve(Constants.SDM_DIR_NAME);
@@ -437,7 +402,7 @@ public class ExportImportService {
 	 * @param usbDrive usb drive
 	 * @param eeId     election event id
 	 * @param eeAlias  election event alias
-	 * @throws IOException
+	 * @throws IOException thrown exception
 	 */
 	public void exportVotingCards(final String usbDrive, final String eeId, final String eeAlias) throws IOException {
 
@@ -466,7 +431,7 @@ public class ExportImportService {
 	 * @param usbDrive usb drive
 	 * @param eeId     election event id
 	 * @param eeAlias  election event alias
-	 * @throws IOException
+	 * @throws IOException thrown exception
 	 */
 	public void exportCustomerSpecificData(final String usbDrive, final String eeId, final String eeAlias) throws IOException {
 
@@ -482,7 +447,7 @@ public class ExportImportService {
 	 * Import all files from selected exported election event to user/sdm
 	 *
 	 * @param usbElectionPath path to selected exported election event
-	 * @throws IOException
+	 * @throws IOException thrown exception
 	 */
 	public void importData(final String usbElectionPath) throws IOException {
 		final Filter<Path> filter = file -> true;
@@ -560,10 +525,10 @@ public class ExportImportService {
 	}
 
 	/**
-	 * @param fileName
-	 * @param source
-	 * @return
-	 * @throws IOException
+	 * @param fileName fileName
+	 * @param source   source
+	 * @return True if file is present
+	 * @throws IOException thrown exception
 	 */
 	public boolean isFilePresent(final String fileName, final Path source) throws IOException {
 		try (final Stream<Path> walk = Files.walk(source, MAX_DEPTH)) {
@@ -688,10 +653,10 @@ public class ExportImportService {
 	/**
 	 * Verifies the signature of both db dump and elections config files.
 	 *
-	 * @throws IOException
-	 * @throws CMSException
-	 * @throws CertificateException
-	 * @throws GeneralCryptoLibException
+	 * @throws IOException               thrown exception
+	 * @throws CMSException              thrown exception
+	 * @throws CertificateException      thrown exception
+	 * @throws GeneralCryptoLibException thrown exception
 	 */
 	public void verifySignaturesOnImport() throws IOException, CMSException, CertificateException, GeneralCryptoLibException {
 		signaturesVerifierService.verifyPkcs7(getPathOfDumpDatabase(), getPathOfDumpDatabaseSignature());
@@ -763,7 +728,7 @@ public class ExportImportService {
 	 * @param directoryToZip the path to the directory's content which must be zipped. Must be non-null.
 	 * @param password       an optional password to encrypt the ZIP using the AES256 algorithm.
 	 * @return a byte[] containing the generated zip file
-	 * @throws IOException
+	 * @throws IOException thrown exception
 	 */
 	public byte[] zipDirectory(final Path directoryToZip, char[] password) throws IOException {
 		checkNotNull(directoryToZip);
@@ -807,7 +772,7 @@ public class ExportImportService {
 	 * @param zipFile              the byte[] of the zip file. Must be non-null.
 	 * @param password             an optional password to decrypt the zip file.
 	 * @param destinationDirectory a directory which exists and is empty
-	 * @throws IOException
+	 * @throws IOException thrown exception
 	 */
 	public void unzipToDirectory(final byte[] zipFile, char[] password, final Path destinationDirectory) throws IOException {
 		checkNotNull(zipFile);

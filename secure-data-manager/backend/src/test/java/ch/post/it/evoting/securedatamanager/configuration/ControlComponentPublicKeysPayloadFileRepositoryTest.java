@@ -42,7 +42,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -77,7 +76,9 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final Path path = Paths.get(Objects.requireNonNull(EncryptionParametersFileRepository.class.getResource("/controlComponentPublicKeysTest/")).toURI());
+		final Path path = Paths.get(
+				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
+						.toURI());
 		pathResolver = new PathResolver(path.toString());
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
