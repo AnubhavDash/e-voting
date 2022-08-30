@@ -251,10 +251,10 @@ public class AdminBoardService {
 			createSharesHandlerRSA.writeShareAndSelfSign(shareNumber, label, puk, pin, createAdminBoardCertificate);
 		} catch (final LambdaException e) {
 			final Exception cause = e.getCause();
-			if (cause instanceof IOException) {
-				throw (IOException) cause;
-			} else if (cause instanceof SharesException) {
-				throw (SharesException) cause;
+			if (cause instanceof IOException ioException) {
+				throw ioException;
+			} else if (cause instanceof SharesException sharesException) {
+				throw sharesException;
 			} else {
 				throw new AdminBoardServiceException("This lambda exception should have been properly handled", cause);
 			}
@@ -276,7 +276,7 @@ public class AdminBoardService {
 	 * @param administrationAuthority the administration authority
 	 * @throws IOException                    Signals that an I/O exception has occurred.
 	 * @throws SharesException                the shares exception
-	 * @throws CertificateManagementException
+	 * @throws CertificateManagementException if a problem with the certificate chain occured
 	 */
 	public void createAdminBoardCertificate(final String adminBoardId, final CreateSharesHandler createSharesHandlerRSA,
 			final JsonObject administrationAuthority) throws IOException, SharesException, CertificateManagementException {
@@ -315,7 +315,7 @@ public class AdminBoardService {
 	 *
 	 * @param adminBoardId the identifier of the administration board
 	 * @return the admin board certificate chain, wit the admin board certificate as the first certificate
-	 * @throws CertificateManagementException
+	 * @throws CertificateManagementException if the certificate chain could not be loaded
 	 */
 	public X509Certificate[] getCertificateChain(final String adminBoardId) throws CertificateManagementException {
 		final X509Certificate adminBoardCertificate = getAdminBoardCertificate(adminBoardId);
@@ -331,7 +331,7 @@ public class AdminBoardService {
 	 * @param createSharesHandlerRSA the create shares handler rsa
 	 * @throws IOException                    Signals that an I/O exception has occurred.
 	 * @throws SharesException                the shares exception
-	 * @throws CertificateManagementException
+	 * @throws CertificateManagementException if the certificate chain could not be written to file
 	 */
 	private void serializeDataToFile(final String adminBoardId, final CreateSharesHandler createSharesHandlerRSA)
 			throws IOException, SharesException, CertificateManagementException {
