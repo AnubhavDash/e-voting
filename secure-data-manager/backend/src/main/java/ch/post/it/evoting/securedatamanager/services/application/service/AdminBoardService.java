@@ -184,7 +184,7 @@ public class AdminBoardService {
 
 		createSharesHandlerRSA.generateAndSplit(numberOfMembers, minimumThreshold);
 
-		LOGGER.info("AdminBoard constituted.");
+		LOGGER.info("Created AdminBoard shares.");
 	}
 
 	/**
@@ -214,10 +214,9 @@ public class AdminBoardService {
 	 * @param pin          the pin
 	 * @throws ResourceNotFoundException the resource not found exception
 	 * @throws SharesException           the shares exception
-	 * @throws IOException               Signals that an I/O exception has occurred.
 	 */
 	public void writeShare(final String adminBoardId, final Integer shareNumber, final String pin)
-			throws ResourceNotFoundException, SharesException, IOException {
+			throws ResourceNotFoundException, SharesException {
 
 		final CreateSharesHandler createSharesHandlerRSA = createSharesHandlerRSAMap.get(adminBoardId);
 		if (createSharesHandlerRSA == null) {
@@ -247,19 +246,10 @@ public class AdminBoardService {
 		if (label.length() > Constants.SMART_CARD_LABEL_MAX_LENGTH) {
 			label = label.substring(0, Constants.SMART_CARD_LABEL_MAX_LENGTH);
 		}
-		try {
-			createSharesHandlerRSA.writeShareAndSelfSign(shareNumber, label, puk, pin, createAdminBoardCertificate);
-		} catch (final LambdaException e) {
-			final Exception cause = e.getCause();
-			if (cause instanceof IOException ioException) {
-				throw ioException;
-			} else if (cause instanceof SharesException sharesException) {
-				throw sharesException;
-			} else {
-				throw new AdminBoardServiceException("This lambda exception should have been properly handled", cause);
-			}
-		}
-		final String retrievedLabel = statelessReadSharesHandler.getSmartcardLabel();
+
+		createSharesHandlerRSA.writeShareAndSelfSign(shareNumber, label, puk, pin, createAdminBoardCertificate);
+
+		final String retrievedLabel = statelessReadSharesHandler.getSmartcardLabel(label);
 		if (!retrievedLabel.equals(label)) {
 			throw new IllegalStateException(
 					"Label for share number " + shareNumber + " and member '" + member + "' was not correctly written. " + "Expected: '" + label
@@ -568,7 +558,7 @@ public class AdminBoardService {
 		if (label.length() > Constants.SMART_CARD_LABEL_MAX_LENGTH) {
 			label = label.substring(0, Constants.SMART_CARD_LABEL_MAX_LENGTH);
 		}
-		if (!statelessReadSharesHandler.getSmartcardLabel().equals(label)) {
+		if (!statelessReadSharesHandler.getSmartcardLabel(label).equals(label)) {
 			throw new AdminBoardServiceException("The smartcard introduced does not correspond to the selected member: " + member);
 		}
 

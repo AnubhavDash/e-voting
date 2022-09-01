@@ -222,8 +222,14 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e")
-	public SmartCardConfig getSmartCardConfigE2E() {
+	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-automatic" )
+	public SmartCardConfig getSmartCardConfigE2EAutomatic() {
+		return SmartCardConfig.FILE;
+	}
+
+	@Bean
+	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-manual" )
+	public SmartCardConfig getSmartCardConfigE2EManual() {
 		return SmartCardConfig.FILE;
 	}
 

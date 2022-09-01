@@ -151,11 +151,11 @@ class CreateElectionEventSerializerTest {
 
 	private CreateElectionEventCertificatePropertiesContainer getCertificateProperties() throws IOException {
 
-		final String servicesCaCertificateProperties = "certificateProperties/servicesCAX509Certificate.properties";
-		final String electionCaCertificateProperties = "certificateProperties/electionCAX509Certificate.properties";
-		final String credentialsCaCertificateProperties = "certificateProperties/credentialsCAX509Certificate.properties";
-		final String authoritiesCaCertificateProperties = "certificateProperties/authoritiesCAX509Certificate.properties";
-		final String authTokenSignerCertificateProperties = "certificateProperties/authTokenSignerX509Certificate.properties";
+		final String servicesCaCertificateProperties = "sdmConfig/certificateProperties/servicesCAX509Certificate.properties";
+		final String electionCaCertificateProperties = "sdmConfig/certificateProperties/electionCAX509Certificate.properties";
+		final String credentialsCaCertificateProperties = "sdmConfig/certificateProperties/credentialsCAX509Certificate.properties";
+		final String authoritiesCaCertificateProperties = "sdmConfig/certificateProperties/authoritiesCAX509Certificate.properties";
+		final String authTokenSignerCertificateProperties = "sdmConfig/certificateProperties/authTokenSignerX509Certificate.properties";
 
 		final CreateElectionEventCertificatePropertiesContainer createElectionEventCertificatePropertiesContainer = new CreateElectionEventCertificatePropertiesContainer();
 

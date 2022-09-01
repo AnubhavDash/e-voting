@@ -10,6 +10,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,7 +27,10 @@ import ch.post.it.evoting.commandmessaging.CommandService;
 @Service
 public class ExactlyOnceCommandExecutor {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(ExactlyOnceCommandExecutor.class);
+
 	private final CommandService commandService;
+
 	@Value("${nodeID}")
 	private int nodeId;
 
@@ -69,6 +74,8 @@ public class ExactlyOnceCommandExecutor {
 			final byte[] requestPayload = identicalCommand.get(0).getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
 			if (Arrays.equals(requestContent, requestPayload)) {
+				LOGGER.warn("Request already processed, returning previously calculated payload. [correlationId: {}, contextId: {}, context: {}]",
+						correlationId, contextId, context);
 				return identicalCommand.get(0).getResponsePayload();
 			} else {
 				final String errorMessage = String.format(
