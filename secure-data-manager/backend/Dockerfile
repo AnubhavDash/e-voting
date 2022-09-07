@@ -7,7 +7,7 @@ FROM $DOCKER_REGISTRY/ev/java:17.0.3
 COPY ./src/main/resources/certificateProperties/ /home/evote/sdm/sdmConfig/certificateProperties
 COPY ./src/main/resources/langs/ /home/evote/sdm/langs
 COPY ./src/main/resources/plugin.xml /home/evote/sdm/plugin.xml
-COPY ./target/sdm-backend.jar /home/evote/sdm-backend.jar
+COPY ./target/sdm-backend-runnable.jar /home/evote/sdm-backend.jar
 COPY --from=config-tools /home/evote/file-converter.jar /home/evote/sdm/integration/file_converter_tool/
 
 #eeAlias

@@ -15,6 +15,7 @@
 
 	<properties>
 		<build.finalName>sdm-${project.artifactId}</build.finalName>
+		<build-helper-maven-plugin.version>3.2.0</build-helper-maven-plugin.version>
 		<caffeine.version>2.9.3</caffeine.version>
 		<httpcore.version>4.4.15</httpcore.version>
 		<javax.xml.bind.version>2.2.11</javax.xml.bind.version>
@@ -445,6 +446,7 @@
 				<configuration>
 					<!-- The main class to start by executing java -jar -->
 					<mainClass>ch.post.it.evoting.securedatamanager.SecureDataManagerApplication</mainClass>
+					<classifier>runnable</classifier>
 				</configuration>
 				<executions>
 					<execution>

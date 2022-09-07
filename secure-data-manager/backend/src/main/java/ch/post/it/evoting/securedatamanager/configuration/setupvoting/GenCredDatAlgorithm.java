@@ -103,6 +103,7 @@ public class GenCredDatAlgorithm {
 		final String i_aux = Base64.getEncoder().encodeToString(hash.recursiveHash(h_aux));
 
 		final List<String> VCks = IntStream.range(0, N_E)
+				.parallel()
 				.boxed()
 				.map(id -> {
 					final Argon2Hash argon2Hash = argon2.genArgon2id(stringToByteArray(SVK.get(id)));

@@ -121,67 +121,77 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(verificationCardSet));
 
 		// Output variables.
-		final List<String> vc = new ArrayList<>();
-		final List<String> SVK = new ArrayList<>();
-		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = new ArrayList<>();
-		final List<String> BCK = new ArrayList<>();
-		final List<ElGamalMultiRecipientCiphertext> c_pCC = new ArrayList<>();
-		final List<ElGamalMultiRecipientCiphertext> c_ck = new ArrayList<>();
+		record VerificationData(String vc_id,
+								String SVK_id,
+								ElGamalMultiRecipientKeyPair keyPair_id,
+								List<String> L_pCC_id,
+								String BCK_id,
+								ElGamalMultiRecipientCiphertext c_pCC_id,
+								ElGamalMultiRecipientCiphertext c_ck_id) {
+		}
 
 		// Algorithm.
-		List<String> L_pCC = new ArrayList<>();
-		for (int i = 0; i < N_E; i++) {
-			final String vc_id = random.genRandomBase16String(l_ID).toLowerCase();
-			final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
-			final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase();
+		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
+				.mapToObj(id -> {
+					final String vc_id = random.genRandomBase16String(l_ID).toLowerCase();
+					final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
+					final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase();
 
-			// Compute hpCC_id.
-			final List<GqElement> hpCC_id_elements = new ArrayList<>();
-			final ZqElement k_id = verificationCardKeyPair.getPrivateKey().get(0);
-			for (int k = 0; k < n; k++) {
-				final PrimeGqElement p_k = p_tilde.get(k);
-				final GqElement pCC_id_k = p_k.exponentiate(k_id);
-				final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
-				final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);
-				final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
-						HashableString.from(ci));
-				L_pCC.add(Base64.getEncoder().encodeToString(lpCC_id_k));
+					// Compute hpCC_id.
+					final List<GqElement> hpCC_id_elements = new ArrayList<>();
+					final ZqElement k_id = verificationCardKeyPair.getPrivateKey().get(0);
+					List<String> L_pCC_id = new ArrayList<>();
+					for (int k = 0; k < n; k++) {
+						final PrimeGqElement p_k = p_tilde.get(k);
+						final GqElement pCC_id_k = p_k.exponentiate(k_id);
+						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
+						final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);
+						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
+								HashableString.from(ci));
+						L_pCC_id.add(Base64.getEncoder().encodeToString(lpCC_id_k));
 
-				hpCC_id_elements.add(hpCC_id_k);
-			}
-			final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(hpCC_id_elements);
+						hpCC_id_elements.add(hpCC_id_k);
+					}
+					final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(hpCC_id_elements);
 
-			// Compute c_pCC_id.
-			final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
-			final ElGamalMultiRecipientCiphertext c_pCC_id = elGamal.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
+					// Compute c_pCC_id.
+					final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
+					final ElGamalMultiRecipientCiphertext c_pCC_id = elGamal.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
 
-			// Generate BCK_id.
-			final int l_BCK = 9;
-			String BCK_id;
+					// Generate BCK_id.
+					final int l_BCK = 9;
+					String BCK_id;
 
-			do {
-				BCK_id = random.genUniqueDecimalStrings(l_BCK, 1).get(0);
-			} while (stringToInteger(BCK_id).equals(BigInteger.ZERO));
+					do {
+						BCK_id = random.genUniqueDecimalStrings(l_BCK, 1).get(0);
+					} while (stringToInteger(BCK_id).equals(BigInteger.ZERO));
 
-			// Compute c_ck_id.
-			final GqElement hBCK_id = hash.hashAndSquare(stringToInteger(BCK_id), gqGroup);
-			final GqElement CK_id = hBCK_id.exponentiate(k_id);
+					// Compute c_ck_id.
+					final GqElement hBCK_id = hash.hashAndSquare(stringToInteger(BCK_id), gqGroup);
+					final GqElement CK_id = hBCK_id.exponentiate(k_id);
 
-			final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
-					Collections.singletonList(hash.hashAndSquare(CK_id.getValue(), gqGroup)));
+					final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
+							Collections.singletonList(hash.hashAndSquare(CK_id.getValue(), gqGroup)));
 
-			final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
-			final ElGamalMultiRecipientCiphertext c_ck_id = elGamal.getCiphertext(hCK_id, hCKExponent, pk_setup);
+					final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
+					final ElGamalMultiRecipientCiphertext c_ck_id = elGamal.getCiphertext(hCK_id, hCKExponent, pk_setup);
 
-			// Outputs.
-			vc.add(vc_id);
-			SVK.add(SVK_id);
-			verificationCardKeyPairs.add(verificationCardKeyPair);
-			BCK.add(BCK_id);
-			c_pCC.add(c_pCC_id);
-			c_ck.add(c_ck_id);
-		}
-		L_pCC = order(L_pCC);
+					return new VerificationData(vc_id, SVK_id, verificationCardKeyPair, L_pCC_id, BCK_id, c_pCC_id, c_ck_id);
+				})
+				.toList();
+
+		// Outputs.
+		final List<String> vc = verificationData.stream().map(VerificationData::vc_id).toList();
+		final List<String> SVK = verificationData.stream().map(VerificationData::SVK_id).toList();
+		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = verificationData.stream().map(VerificationData::keyPair_id).toList();
+		List<String> L_pCC = verificationData.stream().flatMap(v -> v.L_pCC_id.stream()).toList();
+		final List<String> BCK = verificationData.stream().map(VerificationData::BCK_id).toList();
+		final List<ElGamalMultiRecipientCiphertext> c_pCC = verificationData.stream().map(VerificationData::c_pCC_id)
+				.toList();
+		final List<ElGamalMultiRecipientCiphertext> c_ck = verificationData.stream().map(VerificationData::c_ck_id)
+				.toList();
+
+		L_pCC = order(new ArrayList<>(L_pCC));
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.rangeClosed(0, n - 1)
 				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i)))
 				.toList();
