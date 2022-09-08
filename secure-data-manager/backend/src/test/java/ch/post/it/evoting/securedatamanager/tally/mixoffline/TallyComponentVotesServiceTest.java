@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -38,12 +39,12 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
 class TallyComponentVotesServiceTest {
 
-	private static TallyComponentVotesService tallyComponentVotesService;
-
 	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static TallyComponentVotesService tallyComponentVotesService;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
+	private static List<List<String>> actualSelectedVotingOptions;
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -63,6 +64,8 @@ class TallyComponentVotesServiceTest {
 		} while (new HashSet<>(primeGroupMembers).size() != primeGroupMembers.size()); // avoid duplicates.
 
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
+		actualSelectedVotingOptions = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
 
 		final PathResolver pathResolverMock = Mockito.mock(PathResolver.class);
 		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString(), anyString())).thenReturn(tempDir);
@@ -89,7 +92,8 @@ class TallyComponentVotesServiceTest {
 	@Test
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes.getGroup(), votes,
+				actualSelectedVotingOptions);
 		payload.setSignature(new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 
 		final IllegalStateException ise1 = assertThrows(IllegalStateException.class,

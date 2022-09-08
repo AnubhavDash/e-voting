@@ -8,11 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -28,8 +30,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -48,24 +50,23 @@ class TallyComponentVoteFileRepositoryTest {
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
 
-	@Mock
-	private PathResolver pathResolverMock;
-
 	@Spy
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-
-	@InjectMocks
-	private TallyComponentVotesFileRepository tallyComponentVotesFileRepository;
 
 	private final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-
 	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
 
-	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
+	@Mock
+	private PathResolver pathResolverMock;
 
+	@InjectMocks
+	private TallyComponentVotesFileRepository tallyComponentVotesFileRepository;
+
+	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
+	private List<List<String>> actualSelectedVotingOptions;
 	private TallyComponentVotesPayload tallyComponentVotesPayload;
 
 	@BeforeAll
@@ -80,8 +81,11 @@ class TallyComponentVoteFileRepositoryTest {
 				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
+		actualSelectedVotingOptions = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
 
-		tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes, signature);
+		tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes.getGroup(), votes,
+				actualSelectedVotingOptions, signature);
 	}
 
 	@Test
@@ -95,13 +99,17 @@ class TallyComponentVoteFileRepositoryTest {
 		assertDoesNotThrow(() -> tallyComponentVotesFileRepository.save(tallyComponentVotesPayload));
 
 		final Optional<TallyComponentVotesPayload> optionalPayload = tallyComponentVotesFileRepository.load(electionEventId, ballotId, ballotBoxId);
+		assertTrue(optionalPayload.isPresent());
+
 		final TallyComponentVotesPayload payload = optionalPayload.get();
 		assertNotNull(payload);
 		assertAll(
 				() -> assertEquals(electionEventId, payload.getElectionEventId()),
-				() -> assertEquals(ballotId, payload.getBallotId()),
 				() -> assertEquals(ballotBoxId, payload.getBallotBoxId()),
+				() -> assertEquals(ballotId, payload.getBallotId()),
+				() -> assertEquals(votes.getGroup(), payload.getEncryptionGroup()),
 				() -> assertEquals(votes.size(), payload.getVotes().size()),
+				() -> assertEquals(actualSelectedVotingOptions, payload.getActualSelectedVotingOptions()),
 				() -> assertEquals(signature, payload.getSignature())
 		);
 	}

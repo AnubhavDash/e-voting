@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
@@ -272,6 +273,23 @@ public class SerializationUtils {
 		rootNode.set("z", arrayNode);
 
 		return rootNode;
+	}
+
+
+	public static JsonNode createVotesNode(final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes) {
+		try {
+			return mapper.readTree(mapper.writeValueAsString(votes));
+		} catch (JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct votes node.", e);
+		}
+	}
+
+	public static JsonNode createActualSelectedVotingOptionsNode(final List<List<String>> actualSelectedVotingOptions) {
+		try {
+			return mapper.readTree(mapper.writeValueAsString(actualSelectedVotingOptions));
+		} catch (JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct actual selected voting options node.", e);
+		}
 	}
 
 	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) throws JsonProcessingException {

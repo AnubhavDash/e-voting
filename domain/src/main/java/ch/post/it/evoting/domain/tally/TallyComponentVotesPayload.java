@@ -4,16 +4,18 @@
 package ch.post.it.evoting.domain.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -25,7 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
-@JsonPropertyOrder({ "electionEventId", "ballotId", "ballotBoxId", "votes", "signature" })
+@JsonPropertyOrder({ "electionEventId", "ballotId", "ballotBoxId", "encryptionGroup", "votes", "actualSelectedVotingOptions", "signature" })
 @JsonDeserialize(using = TallyComponentVotesPayloadDeserializer.class)
 public class TallyComponentVotesPayload implements SignedPayload {
 
@@ -37,10 +39,16 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 	@JsonProperty
 	private final String ballotBoxId;
+
+	@JsonProperty
+	private final GqGroup encryptionGroup;
+
 	@JsonProperty
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
+
 	@JsonProperty
-	private GqGroup encryptionGroup;
+	private final List<List<String>> actualSelectedVotingOptions;
+
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
@@ -55,13 +63,19 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			@JsonProperty(value = "ballotBoxId", required = true)
 			final String ballotBoxId,
 
+			@JsonProperty(value = "encryptionGroup", required = true)
+			final GqGroup encryptionGroup,
+
 			@JsonProperty(value = "votes", required = true)
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
+
+			@JsonProperty(value = "actualSelectedVotingOptions", required = true)
+			final List<List<String>> actualSelectedVotingOptions,
 
 			@JsonProperty(value = "signature", required = true)
 			final CryptoPrimitivesSignature signature
 	) {
-		this(electionEventId, ballotId, ballotBoxId, votes);
+		this(electionEventId, ballotId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions);
 		this.signature = checkNotNull(signature);
 	}
 
@@ -69,15 +83,29 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final String electionEventId,
 			final String ballotId,
 			final String ballotBoxId,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes
+			final GqGroup encryptionGroup,
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
+			final List<List<String>> actualSelectedVotingOptions
 	) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotId = validateUUID(ballotId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
+		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.votes = checkNotNull(votes);
-		if (!votes.isEmpty()) {
-			this.encryptionGroup = votes.getGroup();
-		}
+
+		checkNotNull(actualSelectedVotingOptions);
+		actualSelectedVotingOptions.forEach(Preconditions::checkNotNull);
+		actualSelectedVotingOptions.forEach(option -> option.forEach(Preconditions::checkNotNull));
+		this.actualSelectedVotingOptions = actualSelectedVotingOptions.stream().map(List::copyOf).toList();
+
+		checkArgument(votes.size() == actualSelectedVotingOptions.size(), "There must be as many actual selected voting options as votes.");
+		IntStream.range(0, votes.size()).forEach(i -> checkArgument(votes.get(i).size() == actualSelectedVotingOptions.get(i).size(),
+				"There must be as many actual selected voting options as votes."));
+		checkArgument(votes.isEmpty() || votes.getGroup().equals(encryptionGroup),
+				"The encryption group of the votes is different from the encryption group.");
+		checkArgument(actualSelectedVotingOptions.isEmpty() || actualSelectedVotingOptions.stream()
+						.allMatch(actualSelectedVotingOption -> actualSelectedVotingOption.stream().noneMatch(String::isEmpty)),
+				"The actual selected voting options must be non-empty strings.");
 	}
 
 	public String getElectionEventId() {
@@ -92,8 +120,16 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		return ballotBoxId;
 	}
 
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
+	}
+
 	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> getVotes() {
 		return votes;
+	}
+
+	public List<List<String>> getActualSelectedVotingOptions() {
+		return actualSelectedVotingOptions;
 	}
 
 	@Override
@@ -108,22 +144,29 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 	@Override
 	public List<Hashable> toHashableForm() {
-
 		if (!votes.isEmpty()) {
 			return List.of(
 					HashableString.from(electionEventId),
 					HashableString.from(ballotId),
 					HashableString.from(ballotBoxId),
+					encryptionGroup,
 					HashableList.from(votes.stream()
-							.flatMap(Collection::stream)
-							.map(PrimeGqElement::getValue)
-							.map(HashableBigInteger::from)
+							.map(vote -> HashableList.from(vote.stream()
+									.map(PrimeGqElement::getValue)
+									.map(HashableBigInteger::from)
+									.toList()))
+							.toList()),
+					HashableList.from(actualSelectedVotingOptions.stream()
+							.map(votingOption -> HashableList.from(votingOption.stream()
+									.map(HashableString::from)
+									.toList()))
 							.toList()));
 		} else {
 			return List.of(
 					HashableString.from(electionEventId),
+					HashableString.from(ballotBoxId),
 					HashableString.from(ballotId),
-					HashableString.from(ballotBoxId));
+					encryptionGroup);
 		}
 	}
 
@@ -138,14 +181,15 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		final TallyComponentVotesPayload that = (TallyComponentVotesPayload) o;
 		return electionEventId.equals(that.electionEventId) &&
 				ballotId.equals(that.ballotId) &&
-				ballotBoxId.equals(that.ballotBoxId) &&
-				votes.equals(that.votes)
-				&& Objects.equals(signature, that.signature);
+				ballotBoxId.equals(that.ballotBoxId)
+				&& encryptionGroup.equals(that.encryptionGroup) &&
+				votes.equals(that.votes) &&
+				actualSelectedVotingOptions.equals(that.actualSelectedVotingOptions) &&
+				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, ballotId, ballotBoxId, votes, signature);
+		return Objects.hash(electionEventId, ballotId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, signature);
 	}
-
 }

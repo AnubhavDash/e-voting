@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.security.SignatureException;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,9 +18,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -100,35 +101,48 @@ public class ProcessPlaintextsService {
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(
 				encodedVotingOptions, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 
-		votePrimeFactorsFileRepository.saveDecompressedVotes(selectedEncodedVotingOptions, electionEventId, ballotId, ballotBoxId);
+		votePrimeFactorsFileRepository.saveDecompressedVotes(encodedSelectedVotingOptions, electionEventId, ballotId, ballotBoxId);
 		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
+		// Temporary actual selected voting options until the ProcessPlaintextsAlgorithm returns the list of all selected decoded voting options.
+		final String decodedVotingOption = "124124aa-154153";
+		final List<List<String>> actualSelectedVotingOptions = encodedSelectedVotingOptions.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> decodedVotingOption).toList()).toList();
+
 		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
-				selectedEncodedVotingOptions);
+				encodedSelectedVotingOptions, actualSelectedVotingOptions);
 		tallyComponentVotesService.save(tallyComponentVotesPayload);
 		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 
 	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> voterSelections) {
-		final TallyComponentVotesPayload tallyComponentVotesPayload =
-				new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, voterSelections);
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions,
+			final List<List<String>> actualSelectedVotingOptions) {
+		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
+				encodedSelectedVotingOptions.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions);
+
+		final CryptoPrimitivesSignature signature = getPayloadSignature(tallyComponentVotesPayload);
+		tallyComponentVotesPayload.setSignature(signature);
+
+		return tallyComponentVotesPayload;
+	}
+
+	private CryptoPrimitivesSignature getPayloadSignature(final TallyComponentVotesPayload payload) {
+		final String electionEventId = payload.getElectionEventId();
+		final String ballotBoxId = payload.getBallotBoxId();
 
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId);
 
 		try {
-			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
-					signatureKeystoreService.generateSignature(tallyComponentVotesPayload, additionalContextData));
-			tallyComponentVotesPayload.setSignature(signature);
+			return new CryptoPrimitivesSignature(signatureKeystoreService.generateSignature(payload, additionalContextData));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not sign tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-							electionEventId, ballotId, ballotBoxId));
+					String.format(
+							"Could not generate the tally component votes payload signature. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+							electionEventId, payload.getBallotId(), ballotBoxId));
 		}
-
-		return tallyComponentVotesPayload;
 	}
 }
