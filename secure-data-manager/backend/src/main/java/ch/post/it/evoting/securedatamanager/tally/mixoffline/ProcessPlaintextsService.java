@@ -113,16 +113,17 @@ public class ProcessPlaintextsService {
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> decodedVotingOption).toList()).toList();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
-				encodedSelectedVotingOptions, actualSelectedVotingOptions);
+				decryptedVotes.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions);
 		tallyComponentVotesService.save(tallyComponentVotesPayload);
 		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 
 	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions,
+			final GqGroup encryptionGroup, final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions,
 			final List<List<String>> actualSelectedVotingOptions) {
+
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
-				encodedSelectedVotingOptions.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions);
+				encryptionGroup, encodedSelectedVotingOptions, actualSelectedVotingOptions);
 
 		final CryptoPrimitivesSignature signature = getPayloadSignature(tallyComponentVotesPayload);
 		tallyComponentVotesPayload.setSignature(signature);
