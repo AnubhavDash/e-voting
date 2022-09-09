@@ -7,6 +7,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -16,6 +17,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -44,15 +46,17 @@ public class PrimesMappingTable implements HashableList {
 			@JsonProperty("pTable")
 			final GroupVector<PrimesMappingTableEntry, GqGroup> pTable) {
 		this.pTable = checkNotNull(pTable);
+		checkArgument(!this.pTable.isEmpty(), "The primes mapping table cannot be empty.");
 	}
 
 	/**
-	 * Builds a primes mapping table based on the given primes mapping table entries.
+	 * Builds a primes mapping table based on the given list of primes mapping table entries.
 	 *
-	 * @param primesMappingTableEntries the primes mapping table entries to be built from. Must be non-null and its encoded voting options must not
-	 *                                  contain any duplicate.
+	 * @param primesMappingTableEntries the list of primes mapping table entries to be built from. Must be non-null, non-empty and its encoded voting
+	 *                                  options must not contain any duplicate.
 	 * @throws NullPointerException     if the primes mapping table entries is null.
-	 * @throws IllegalArgumentException if the encoded voting options of the primes mapping table entries contain duplicates.
+	 * @throws IllegalArgumentException if the encoded voting options of the primes mapping table entries contain duplicates or if the given list of
+	 *                                  primes mapping table entries is empty.
 	 */
 	public static PrimesMappingTable from(final List<PrimesMappingTableEntry> primesMappingTableEntries) {
 		final List<PrimesMappingTableEntry> primesMappingTableEntriesCopy = List.copyOf(checkNotNull(primesMappingTableEntries));
@@ -75,6 +79,23 @@ public class PrimesMappingTable implements HashableList {
 	 */
 	public int size() {
 		return pTable.size();
+	}
+
+	/**
+	 * Returns the i-th entry, of the primes mapping table - pTable - corresponding to the given encoded voting option.
+	 *
+	 * @param encodedVotingOption p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
+	 * @return (v<sub>i</sub>, p&#771;<sub>i</sub>), the i-th entry of the primes mapping table.
+	 * @throws NullPointerException   if the encoded voting option is null.
+	 * @throws NoSuchElementException if no primes mapping table entry corresponds to the given encoded voting option.
+	 */
+	@JsonIgnore
+	public PrimesMappingTableEntry getPrimesMappingTableEntry(final PrimeGqElement encodedVotingOption) {
+		checkNotNull(encodedVotingOption);
+
+		return pTable.stream()
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.encodedVotingOption().equals(encodedVotingOption))
+				.collect(MoreCollectors.onlyElement());
 	}
 
 	@JsonIgnore

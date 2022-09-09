@@ -58,10 +58,7 @@ class TallyComponentVotesServiceTest {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 
 		final int desiredNumberOfPrimes = 3;
-		GroupVector<PrimeGqElement, GqGroup> primeGroupMembers;
-		do {
-			primeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
-		} while (new HashSet<>(primeGroupMembers).size() != primeGroupMembers.size()); // avoid duplicates.
+		final GroupVector<PrimeGqElement, GqGroup> primeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
 		actualSelectedVotingOptions = votes.stream()

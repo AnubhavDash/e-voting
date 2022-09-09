@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -20,15 +21,23 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
  *
- * @param actualVotingOption  v<sub>i</sub>, the actual voting option. Must be non-null.
+ * @param actualVotingOption  v<sub>i</sub>, the actual voting option. Must be non-null. Its length must be strictly positive and at maximum
+ *                            {@value MAX_ACTUAL_VOTING_OPTION_LENGTH}.
  * @param encodedVotingOption p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
  */
 public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement encodedVotingOption)
 		implements GroupVectorElement<GqGroup>, HashableList {
 
+	public static final int MAX_ACTUAL_VOTING_OPTION_LENGTH = 50;
+
 	public PrimesMappingTableEntry {
 		checkNotNull(actualVotingOption);
 		checkNotNull(encodedVotingOption);
+
+		checkArgument(!actualVotingOption.isEmpty(), "The actual voting option cannot be empty.");
+		checkArgument(actualVotingOption.length() <= MAX_ACTUAL_VOTING_OPTION_LENGTH,
+				"The actual voting option length must not exceed %s. [length: %s]", MAX_ACTUAL_VOTING_OPTION_LENGTH,
+				actualVotingOption.length());
 	}
 
 	@JsonIgnore
