@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
+import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 
@@ -94,23 +94,16 @@ public class ProcessPlaintextsService {
 				"The final payload's ballot box ID must be the same as the given election event ID.");
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();
+		final PrimesMappingTable primesMappingTable = setupComponentTallyDataPayload.getPrimesMappingTable();
 
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = setupComponentTallyDataPayload
-				.getPrimesMappingTable()
-				.getPTable().stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(GroupVector.toGroupVector());
+		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(
+				primesMappingTable, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(
-				encodedVotingOptions, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_votes();
+		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_decodedVotes();
 
 		votePrimeFactorsFileRepository.saveDecompressedVotes(encodedSelectedVotingOptions, electionEventId, ballotId, ballotBoxId);
 		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
-
-		// Temporary actual selected voting options until the ProcessPlaintextsAlgorithm returns the list of all selected decoded voting options.
-		final String decodedVotingOption = "124124aa-154153";
-		final List<List<String>> actualSelectedVotingOptions = encodedSelectedVotingOptions.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> decodedVotingOption).toList()).toList();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
 				decryptedVotes.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions);

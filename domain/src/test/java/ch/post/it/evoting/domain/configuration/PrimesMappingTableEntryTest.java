@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 
@@ -46,7 +46,16 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> new PrimesMappingTableEntry("", encodedVotingOption));
 
-		assertEquals("The actual voting option cannot be empty.", Throwables.getRootCause(illegalArgumentException).getMessage());
+		assertEquals("The actual voting option cannot be blank.", Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	@Test
+	@DisplayName("created with a blank actual voting option, throws an IllegalArgumentException.")
+	void blankActualVotingOption() {
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+				() -> new PrimesMappingTableEntry(" ", encodedVotingOption));
+
+		assertEquals("The actual voting option cannot be blank.", Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	@Test
@@ -58,7 +67,7 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 				() -> new PrimesMappingTableEntry(largeActualVotingOption, encodedVotingOption));
 
 		assertEquals(String.format("The actual voting option length must not exceed %s. [length: %s]",
-						PrimesMappingTableEntry.MAX_ACTUAL_VOTING_OPTION_LENGTH, largeActualVotingOption.length()),
+						MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH, largeActualVotingOption.length()),
 				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

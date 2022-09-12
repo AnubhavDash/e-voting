@@ -3,12 +3,15 @@
  */
 package ch.post.it.evoting.domain.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -93,19 +96,30 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.votes = checkNotNull(votes);
 
-		checkNotNull(actualSelectedVotingOptions);
-		actualSelectedVotingOptions.forEach(Preconditions::checkNotNull);
-		actualSelectedVotingOptions.forEach(option -> option.forEach(Preconditions::checkNotNull));
-		this.actualSelectedVotingOptions = actualSelectedVotingOptions.stream().map(List::copyOf).toList();
+		List<List<String>> actualSelectedVotingOptionsCopy = List.copyOf(checkNotNull(actualSelectedVotingOptions));
+
+		actualSelectedVotingOptionsCopy.forEach(Preconditions::checkNotNull);
+		actualSelectedVotingOptionsCopy = actualSelectedVotingOptionsCopy.stream()
+				.map(List::copyOf)
+				.toList();
+
+		actualSelectedVotingOptionsCopy.forEach(options -> options.forEach(Preconditions::checkNotNull));
+
+		this.actualSelectedVotingOptions = actualSelectedVotingOptionsCopy;
 
 		checkArgument(votes.size() == actualSelectedVotingOptions.size(), "There must be as many actual selected voting options as votes.");
-		IntStream.range(0, votes.size()).forEach(i -> checkArgument(votes.get(i).size() == actualSelectedVotingOptions.get(i).size(),
+		IntStream.range(0, votes.size()).forEach(i -> checkArgument(votes.getElementSize() == actualSelectedVotingOptions.get(i).size(),
 				"There must be as many actual selected voting options as votes."));
 		checkArgument(votes.isEmpty() || votes.getGroup().equals(encryptionGroup),
 				"The encryption group of the votes is different from the encryption group.");
-		checkArgument(actualSelectedVotingOptions.isEmpty() || actualSelectedVotingOptions.stream()
-						.allMatch(actualSelectedVotingOption -> actualSelectedVotingOption.stream().noneMatch(String::isEmpty)),
-				"The actual selected voting options must be non-empty strings.");
+
+		final Predicate<String> isNotBlank = element -> !element.isBlank();
+		final Predicate<String> isSmallerThanMaxLength = element -> element.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
+		checkArgument(actualSelectedVotingOptions.stream()
+						.flatMap(Collection::stream)
+						.allMatch(isNotBlank.and(isSmallerThanMaxLength)),
+				"The actual selected voting options must be non-blank strings and their length must not exceed %s.",
+				MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH);
 	}
 
 	public String getElectionEventId() {
@@ -171,7 +185,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
 		}

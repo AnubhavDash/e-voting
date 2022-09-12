@@ -52,6 +52,8 @@ import ch.post.it.evoting.securedatamanager.services.application.service.BallotB
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.DecodeVotingOptionsAlgorithm;
+
 @DisplayName("MixOffline with")
 class MixOfflineTest {
 
@@ -252,8 +254,10 @@ class MixOfflineTest {
 
 	void setUpProcessPlaintexts() {
 		final FactorizeService factorizeService = new FactorizeService();
+		final DecodeVotingOptionsAlgorithm decodeVotingOptionsAlgorithm = new DecodeVotingOptionsAlgorithm();
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
-		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(factorizeService, elGamal);
+		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(factorizeService, decodeVotingOptionsAlgorithm,
+				elGamal);
 
 		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm,
 				signatureKeystore, tallyComponentVotesService, votePrimeFactorsFileRepository);
