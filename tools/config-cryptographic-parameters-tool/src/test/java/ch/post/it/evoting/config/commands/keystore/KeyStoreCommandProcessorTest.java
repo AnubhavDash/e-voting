@@ -58,7 +58,7 @@ class KeyStoreCommandProcessorTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "signing_keystore_alias_value.jks", "signing_pw_alias_value.txt", "signing_certificate_alias_value.crt" })
+	@ValueSource(strings = { "signing_keystore_alias_value.p12", "signing_pw_alias_value.txt", "signing_certificate_alias_value.crt" })
 	void provideOutputDirWhichAlreadyExist_exceptionIsThrown(String fileName) throws IOException {
 		// given
 		System.out.println("use directory " + tempDir.toString());

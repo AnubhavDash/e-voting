@@ -95,7 +95,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 		// Request payload.
 		signedSetupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
-		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "JKS",
+		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "PKCS12",
 				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG);
 		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
 				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, VERIFICATION_CARD_SET_ID));

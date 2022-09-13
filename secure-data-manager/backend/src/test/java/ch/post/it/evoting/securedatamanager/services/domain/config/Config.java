@@ -141,14 +141,14 @@ public class Config {
 	@Bean
 	@Qualifier("keystoreServiceSdmConfig")
 	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "PKCS12", repository.getConfigKeystorePassword(),
 				Objects::nonNull, Alias.SDM_CONFIG);
 	}
 
 	@Bean
 	@Qualifier("keystoreServiceSdmTally")
 	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
 				Objects::nonNull, Alias.SDM_TALLY);
 	}
 }

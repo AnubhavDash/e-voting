@@ -25,7 +25,7 @@ public class TestSigner {
 	public TestSigner(Path keystoreLocation, Path keyStorePasswordLocation, Alias alias) throws IOException {
 		final InputStream keyStoreStream = Files.newInputStream(keystoreLocation);
 		final char[] keyStorePassword = new String(Files.readAllBytes(keyStorePasswordLocation)).toCharArray();
-		signatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(keyStoreStream, "JKS", keyStorePassword, keystore -> true, alias);
+		signatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(keyStoreStream, "PKCS12", keyStorePassword, keystore -> true, alias);
 	}
 
 	public void sign(SignedPayload toSign, Hashable additionalContextData) throws SignatureException {

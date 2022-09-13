@@ -56,7 +56,7 @@ class KeyStoreTest {
 		// given
 		final Path outputPath = tempDir.resolve("output");
 		final String alias = "test";
-		final String keystoreFileName = "signing_keystore_" + alias + ".jks";
+		final String keystoreFileName = "signing_keystore_" + alias + ".p12";
 		final String passwordFileName = "signing_pw_" + alias + ".txt";
 		final String certificateFileName = "signing_certificate_" + alias + ".crt";
 
@@ -134,7 +134,7 @@ class KeyStoreTest {
 	private KeyStore getKeyStore(final Path outputPath, final String keyStoreFileName, final String passwordFileName) {
 		try {
 			final char[] password = Files.readString(outputPath.resolve(passwordFileName)).toCharArray();
-			final KeyStore ks = KeyStore.getInstance("JKS");
+			final KeyStore ks = KeyStore.getInstance("PKCS12");
 
 			try (final ByteArrayInputStream stream = new ByteArrayInputStream(
 					Files.readAllBytes(outputPath.resolve(keyStoreFileName)))) {

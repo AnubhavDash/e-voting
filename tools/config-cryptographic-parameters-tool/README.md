@@ -137,10 +137,10 @@ Switch to the `./output/` folder and import all the certificates received into t
 keytool -import \
         -alias <Alias of the component you are importing> \
         -file <Alias of the component you are importing>.crt \
-        -keystore <Alias of the component you manage>.jks
+        -keystore <Alias of the component you manage>.p12
 ```
 
-Now run `keytool -list -keystore <Alias of the component you manage>.jks` and check you have all the entries listed.
+Now run `keytool -list -keystore <Alias of the component you manage>.p12` and check you have all the entries listed.
 
 ## Development
 

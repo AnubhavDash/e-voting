@@ -309,7 +309,7 @@ public class SecureDataManagerConfig {
 		LOGGER.info("Create a sdm config keystore service.");
 
 		final Alias sdmConfig = Alias.SDM_CONFIG;
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "PKCS12", repository.getConfigKeystorePassword(),
 				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig);
 	}
 
@@ -319,7 +319,7 @@ public class SecureDataManagerConfig {
 		LOGGER.info("Create a sdm tally keystore service.");
 
 		final Alias sdmTally = Alias.SDM_TALLY;
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
 				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally);
 	}
 
