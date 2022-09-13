@@ -10,7 +10,6 @@ import java.security.SecureRandom;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,16 +26,8 @@ import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.domain.SerializationUtils;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
 @DisplayName("A ControlComponentlVCCSharePayload")
-@ExtendWith({ SystemStubsExtension.class })
 class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	private static final int LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
@@ -55,8 +46,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 	@BeforeAll
 	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-
 		encryptionGroup = SerializationUtils.getGqGroup();
 		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
 		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();

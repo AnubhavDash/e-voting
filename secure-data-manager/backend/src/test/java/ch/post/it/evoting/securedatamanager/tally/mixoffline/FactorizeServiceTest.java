@@ -17,23 +17,17 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith({ SystemStubsExtension.class })
+@SecurityLevelTestingOnly
 @DisplayName("Factorize with")
 class FactorizeServiceTest {
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 	private static FactorizeService factorizeService;
 	private static GqGroup gqGroup;
 	private static GroupVector<PrimeGqElement, GqGroup> encodingPrimes;
@@ -42,7 +36,6 @@ class FactorizeServiceTest {
 
 	@BeforeAll
 	public static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		factorizeService = new FactorizeService();
 		// Set up a GqGroup and valid primes encoding the voting options.
 		gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));

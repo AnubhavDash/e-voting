@@ -26,7 +26,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -40,15 +39,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith(SystemStubsExtension.class)
+@SecurityLevelTestingOnly
 @DisplayName("ControlComponentPublicKeysPayloadFileRepository")
 class ControlComponentPublicKeysPayloadFileRepositoryTest {
 
@@ -66,12 +62,8 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	private static ElGamalGenerator elGamalGenerator;
 	private static ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		gqGroup = SerializationUtils.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();

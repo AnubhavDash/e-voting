@@ -37,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
@@ -45,16 +46,10 @@ import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClie
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventService;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
+@SecurityLevelTestingOnly
 @DisplayName("ElectionEventContextResource")
-@ExtendWith({MockitoExtension.class, SystemStubsExtension.class})
+@ExtendWith(MockitoExtension.class)
 class ElectionEventContextResourceTest {
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static String tenantId;
@@ -82,12 +77,10 @@ class ElectionEventContextResourceTest {
 
 	@BeforeAll
 	static void setUpAll() throws IOException {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL electionContextPayloadUrl = ElectionEventContextResourceTest.class.getResource(
 				"/electionEventContextServiceTest/election-event-context-payload.json");
-		 electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
-
+		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		tenantId = electionEventId;

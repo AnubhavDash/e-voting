@@ -29,14 +29,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
+@SecurityLevelTestingOnly
+@ExtendWith(MockitoExtension.class)
 class TallyComponentVotesServiceTest {
 
 	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
@@ -46,14 +44,10 @@ class TallyComponentVotesServiceTest {
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private static List<List<String>> actualSelectedVotingOptions;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	@BeforeAll
 	static void setUp(
 			@TempDir
 			final Path tempDir) {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 

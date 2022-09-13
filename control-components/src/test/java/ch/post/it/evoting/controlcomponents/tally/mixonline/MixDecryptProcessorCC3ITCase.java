@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -24,6 +25,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -37,6 +39,7 @@ import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
 @SpringBootTest(properties = { "nodeID=3" })
 @DisplayName("MixDecryptProcessor on node 3 consuming")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_3 = 3;
@@ -74,6 +77,8 @@ class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 	@Test
 	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
 	void request() throws IOException, SignatureException {
+		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
+
 		final MixDecryptResponse mixDecryptResponseNode1 = getResponseMessage(1);
 		final Message responseMessageNode1 = mixDecryptResponseNode1.getMessage();
 

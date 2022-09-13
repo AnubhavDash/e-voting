@@ -67,15 +67,10 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 			@Autowired
 			final ElectionContextService electionContextService,
 			@Autowired
-			final VerificationCardSetService verificationCardSetService,
-			@Autowired
-			final BallotBoxService ballotBoxService) {
+			final VerificationCardSetService verificationCardSetService) {
 
 		// Save election event.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
-
-		// Save election context
-		electionContextService.save(electionEventContext);
+		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventContext.electionEventId(), gqGroup);
 
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
@@ -87,8 +82,8 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 
-		// Save ballot boxes.
-		ballotBoxService.saveFromContexts(verificationCardSetContexts);
+		// Save election context
+		electionContextService.save(electionEventContext);
 
 		ballotBoxIdToMix = verificationCardSetContexts.get(0).ballotBoxId();
 	}

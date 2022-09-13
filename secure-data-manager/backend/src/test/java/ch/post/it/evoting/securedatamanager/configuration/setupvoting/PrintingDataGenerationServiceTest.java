@@ -14,23 +14,16 @@ import java.nio.file.Paths;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
+@SecurityLevelTestingOnly
 @DisplayName("PrintingDataGenerationService")
-@ExtendWith(SystemStubsExtension.class)
 class PrintingDataGenerationServiceTest {
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	private static final String ELECTION_EVENT_ID = "2df0f3440bf04b9fb229813a561604ba";
 	private static final String VOTING_CARD_SET = "1b930ec49ca44e19b6b132fd2d4a4b76";
@@ -41,7 +34,6 @@ class PrintingDataGenerationServiceTest {
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		final Path path = Paths.get(PrintingDataGenerationServiceTest.class.getResource("/PrintingDataGenerationService/").toURI());
 
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();

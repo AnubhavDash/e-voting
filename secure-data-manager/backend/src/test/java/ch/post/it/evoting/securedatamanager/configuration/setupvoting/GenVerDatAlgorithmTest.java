@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigInteger;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,31 +26,21 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
+@SecurityLevelTestingOnly
 @DisplayName("GenVerDatAlgorithm")
-@ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
+@ExtendWith(MockitoExtension.class)
 class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 
 	private static final List<String> actualVotingOptions = List.of("actualVotingOption1", "actualVotingOption2", "actualVotingOption3");
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	private final Random random = RandomFactory.createRandom();
 
 	@InjectMocks
 	private GenVerDatAlgorithm genVerDatAlgorithm;
-
-	@BeforeAll
-	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-	}
 
 	@Test
 	@DisplayName("correctly orders allow list")

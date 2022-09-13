@@ -21,7 +21,6 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
@@ -40,20 +40,16 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.Me
 
 import retrofit2.Call;
 import retrofit2.Response;
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
+@SecurityLevelTestingOnly
 @DisplayName("ElectionEventContextServiceTest")
-@ExtendWith({ SystemStubsExtension.class })
 class ElectionEventContextServiceTest {
 
 	private static final ObjectMapper OBJECT_MAPPER = mock(ObjectMapper.class);
 	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
 	private static final ElectionEventService ENCRYPTION_PARAMETERS_SERVICE = mock(ElectionEventService.class);
 	private static final MessageBrokerOrchestratorClient MESSAGE_BROKER_ORCHESTRATOR_CLIENT = mock(MessageBrokerOrchestratorClient.class);
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
+
 	private static ElectionEventContextService electionEventContextService;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ElectionEventContext electionEventContext;
@@ -64,7 +60,6 @@ class ElectionEventContextServiceTest {
 
 	@BeforeAll
 	static void setUpAll() throws IOException, ResourceNotFoundException {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL electionContextPayloadUrl = ElectionEventContextServiceTest.class.getResource(
 				"/electionEventContextServiceTest/election-event-context-payload.json");

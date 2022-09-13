@@ -30,7 +30,6 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.annotation.DirtiesContext;
 
@@ -53,7 +52,9 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
+@SecurityLevelTestingOnly
 @DisplayName("ElectionContextProcessor consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class ElectionContextProcessorIT extends VotingIntegrationTestBase {
@@ -62,9 +63,6 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 	private static byte[] modifiedElectionContextPayloadBytes;
 	private static byte[] electionContextPayloadBytes;
 	private static byte[] invalidElectionContextPayloadBytes;
-
-	@Value("${nodeID}")
-	private int nodeId;
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -102,8 +100,9 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 				ElectionContextProcessorIT.class.getResource("/configuration/electioncontext/election-event-context-payload.json")).toURI());
 
 		electionContextPayloadBytes = Files.readAllBytes(electionContextPayloadPath);
-		final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(electionContextPayloadBytes, ElectionEventContextPayload.class);
-		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(new byte[]{}));
+		final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(electionContextPayloadBytes,
+				ElectionEventContextPayload.class);
+		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
 		modifiedElectionContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
 
 		// Invalid request payload.
@@ -130,10 +129,10 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 		messageProperties.setCorrelationId(correlationId);
 
 		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE, 5000);
+		final Message responseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
 	}
@@ -148,12 +147,12 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
 		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE, message);
-		final Message firstResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE, 5000);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, message);
+		final Message firstResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 
 		// Send to request queue the ElectionContextPayload for the second time.
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE, message);
-		final Message secondResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE, 5000);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, message);
+		final Message secondResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 
 		// Verifications.
 		assertNotNull(firstResponseMessage);
@@ -173,13 +172,13 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
 		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE, message);
-		final Message firstResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE, 5000);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, message);
+		final Message firstResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 
 		// Send to request queue the modified ElectionContextPayload.
 		final Message messageWithDifferentPayload = new Message(modifiedElectionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE, messageWithDifferentPayload);
-		final Message secondResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE, 5000);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, messageWithDifferentPayload);
+		final Message secondResponseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 
 		// Verifications.
 		assertNotNull(firstResponseMessage);
@@ -198,10 +197,10 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 		messageProperties.setCorrelationId(correlationId);
 
 		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE, 5000);
+		final Message responseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 		assertNull(responseMessage);
 	}
 
@@ -216,10 +215,10 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 		messageProperties.setCorrelationId(correlationId);
 
 		final Message message = new Message(invalidElectionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE, 5000);
+		final Message responseMessage = rabbitTemplate.receive(ELECTION_CONTEXT_RESPONSE_QUEUE_1, 5000);
 		assertNull(responseMessage);
 	}
 

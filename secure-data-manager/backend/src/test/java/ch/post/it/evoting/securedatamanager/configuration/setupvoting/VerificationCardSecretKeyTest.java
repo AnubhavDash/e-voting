@@ -14,7 +14,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,14 +27,11 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith(SystemStubsExtension.class)
+@SecurityLevelTestingOnly
 @DisplayName("A VerificationCardSecretKey")
 class VerificationCardSecretKeyTest {
 
@@ -53,14 +49,8 @@ class VerificationCardSecretKeyTest {
 	private static VerificationCardSecretKey verificationCardSecretKey;
 	private static ObjectNode rootNode;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
-
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-
 		verificationCardSecretKey = new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID,
 				SerializationUtils.getPrivateKey(), SerializationUtils.getGqGroup());
 

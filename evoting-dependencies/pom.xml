@@ -692,8 +692,55 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${maven-surefire-plugin.version}</version>
+					<executions>
+						<execution>
+							<id>security-level-testing-only-test</id>
+							<goals>
+								<goal>test</goal>
+							</goals>
+							<configuration>
+								<groups>security-level-testing-only</groups>
+								<environmentVariables>
+									<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
+								</environmentVariables>
+							</configuration>
+						</execution>
+					</executions>
 					<configuration>
+						<groups>!security-level-testing-only</groups>
 						<argLine>@{argLine} -Xmx256m -Dstorage.diskCache.bufferSize=7800</argLine>
+						<systemPropertyVariables>
+							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
+						</systemPropertyVariables>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-failsafe-plugin</artifactId>
+					<version>${maven-failsafe-plugin.version}</version>
+					<executions>
+						<execution>
+							<id>security-level-testing-only-integration-test</id>
+							<goals>
+								<goal>integration-test</goal>
+							</goals>
+							<configuration>
+								<groups>security-level-testing-only</groups>
+								<environmentVariables>
+									<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
+								</environmentVariables>
+							</configuration>
+						</execution>
+						<execution>
+							<id>integration-test</id>
+							<goals>
+								<goal>integration-test</goal>
+								<goal>verify</goal>
+							</goals>
+						</execution>
+					</executions>
+					<configuration>
+						<groups>!security-level-testing-only</groups>
 						<systemPropertyVariables>
 							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
 						</systemPropertyVariables>
@@ -733,25 +780,6 @@
 							</manifestEntries>
 						</archive>
 					</configuration>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-failsafe-plugin</artifactId>
-					<version>${maven-failsafe-plugin.version}</version>
-					<configuration>
-						<systemPropertyVariables>
-							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
-						</systemPropertyVariables>
-					</configuration>
-					<executions>
-						<execution>
-							<id>integration-test</id>
-							<goals>
-								<goal>integration-test</goal>
-								<goal>verify</goal>
-							</goals>
-						</execution>
-					</executions>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>

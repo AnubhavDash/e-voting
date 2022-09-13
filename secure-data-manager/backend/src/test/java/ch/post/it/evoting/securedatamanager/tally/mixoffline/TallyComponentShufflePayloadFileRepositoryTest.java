@@ -16,7 +16,6 @@ import java.security.SecureRandom;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 
@@ -27,19 +26,14 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecr
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
+@SecurityLevelTestingOnly
 @DisplayName("Use TallyComponentShufflePayloadPersistenceService to ")
-@ExtendWith({ SystemStubsExtension.class })
 class TallyComponentShufflePayloadFileRepositoryTest {
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 	private static final String FILE_NAME = "tallyComponentShufflePayload_4";
 	private static final String electionEventId = "f28493b098604663b6a6969f53f51b56";
 	private static final String ballotId = "f0642fdfe4864f4985ac07c057da54b7";
@@ -54,8 +48,6 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-
 		// Create ciphertexts list.
 		final GqGroup gqGroup = SerializationTestData.getGqGroup();
 		final int nbrMessage = 4;
@@ -68,7 +60,8 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		new SecureRandom().nextBytes(randomBytes);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
-		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, verifiableShuffle, verifiablePlaintextDecryption, signature);
+		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, verifiableShuffle,
+				verifiablePlaintextDecryption, signature);
 
 		payloadResolver = Mockito.mock(PathResolver.class);
 		tallyComponentShufflePayloadFileRepository = new TallyComponentShufflePayloadFileRepository(FILE_NAME, DomainObjectMapper.getNewInstance(),

@@ -12,11 +12,9 @@ import java.security.SecureRandom;
 import java.util.Collections;
 
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -28,20 +26,17 @@ import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
 @SpringBootTest
-@ExtendWith(SystemStubsExtension.class)
+@SecurityLevelTestingOnly
 @ActiveProfiles("test")
 @DisplayName("BallotBoxService")
 class BallotBoxServiceTest {
@@ -49,9 +44,6 @@ class BallotBoxServiceTest {
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final int ID_LENGTH = 32;
 	private static final String BAD_ID = "Bad Id";
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	@Autowired
 	private BallotBoxService ballotBoxService;
@@ -71,11 +63,6 @@ class BallotBoxServiceTest {
 	private String verificationCardSetId;
 	private GqGroup encryptionGroup;
 	private boolean testBallotBox;
-
-	@BeforeAll
-	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-	}
 
 	@BeforeEach
 	void setup() {

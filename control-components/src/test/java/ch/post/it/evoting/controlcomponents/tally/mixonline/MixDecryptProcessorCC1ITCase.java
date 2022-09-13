@@ -25,6 +25,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -35,6 +36,7 @@ import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 
 @SpringBootTest(properties = { "nodeID=1" })
 @DisplayName("MixDecryptProcessor on node 1 consuming")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_1 = 1;

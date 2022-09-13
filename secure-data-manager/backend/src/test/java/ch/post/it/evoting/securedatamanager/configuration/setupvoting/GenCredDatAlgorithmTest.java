@@ -15,7 +15,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -35,10 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
 @DisplayName("GenCredDatAlgorithm")
-@ExtendWith({ SystemStubsExtension.class })
 class GenCredDatAlgorithmTest {
 
 	private final static int bound = 12;

@@ -14,7 +14,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigInteger;
 import java.nio.file.Path;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
@@ -26,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.output.BallotBoxesServiceOutput;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox.BallotBoxGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox.BallotBoxParametersHolder;
@@ -35,11 +35,8 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.impl.BallotB
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith({MockitoExtension.class, SystemStubsExtension.class })
+@SecurityLevelTestingOnly
+@ExtendWith(MockitoExtension.class)
 class BallotBoxDataGeneratorServiceImplTest {
 
 	@TempDir
@@ -57,14 +54,6 @@ class BallotBoxDataGeneratorServiceImplTest {
 	private EncryptionParametersConfigService encryptionParametersConfigService;
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystore;
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
-	@BeforeAll
-	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-	}
 
 	@Test
 	void generateWithIdNull() {

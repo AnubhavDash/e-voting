@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.configuration;
 
 import static javax.ws.rs.core.Response.Status.OK;
@@ -25,7 +24,6 @@ import org.glassfish.jersey.test.JerseyTest;
 import org.glassfish.jersey.test.TestProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -42,18 +40,11 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import retrofit2.Call;
 import retrofit2.Response;
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-@ExtendWith(SystemStubsExtension.class)
 @DisplayName("A longVoteCastReturnCodesAllowListResource")
 class LongVoteCastReturnCodesAllowListResourceTest extends JerseyTest {
 	@Mock
 	Logger logger;
-
-	@SystemStub
-	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
 
 	@Mock
 	private TrackIdGenerator trackIdGenerator;

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration.setupvoting;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.times;
@@ -16,9 +18,7 @@ import java.util.Collections;
 import java.util.UUID;
 
 import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.Message;
@@ -55,7 +55,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 
 @DisplayName("GenEncLongCodeSharesProcessor consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class GenEncLongCodeSharesProcessorITCase extends VotingIntegrationTestBase {
+class GenEncLongCodeSharesProcessorIT extends VotingIntegrationTestBase {
 
 	private static byte[] requestPayloadBytes;
 
@@ -65,13 +65,13 @@ class GenEncLongCodeSharesProcessorITCase extends VotingIntegrationTestBase {
 	private RabbitTemplate rabbitTemplate;
 
 	@SpyBean
-	GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
+	private GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 
 	@MockBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Autowired
-	ObjectMapper objectMapper;
+	private ObjectMapper objectMapper;
 
 	@BeforeAll
 	static void setUpAll(
@@ -97,18 +97,18 @@ class GenEncLongCodeSharesProcessorITCase extends VotingIntegrationTestBase {
 		final GqGroup encryptionGroup = setupComponentVerificationDataPayload.getEncryptionGroup();
 
 		// Save election event.
-		String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
-		String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 
-		ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
+		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 
 		final ZqElement ccrKey = zqGroupGenerator.genRandomZqElementMember();
@@ -127,35 +127,32 @@ class GenEncLongCodeSharesProcessorITCase extends VotingIntegrationTestBase {
 
 	@Test
 	@DisplayName("Happy Path Gen Enc Long Code Share Processing")
-	@Disabled
 	void happyPathGenEncLongCodeShareProcessing() throws SignatureException, IOException {
-
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
 		final MessageProperties messageProperties = new MessageProperties();
-		String correlationId = UUID.randomUUID().toString();
+		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
 
 		final Message message = new Message(requestPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, message);
 
-		Message responseMessage = rabbitTemplate.receive(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE, 30000);
+		final Message responseMessage = rabbitTemplate.receive(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, 30000);
 
-		Assertions.assertNotNull(responseMessage);
+		assertNotNull(responseMessage);
 
-		byte[] response = responseMessage.getBody();
-		ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = objectMapper.readValue(response,
+		final byte[] response = responseMessage.getBody();
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = objectMapper.readValue(response,
 				ControlComponentCodeSharesPayload.class);
 
-		Assertions.assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
 
 		verify(genEncLongCodeSharesAlgorithm, times(1)).genEncLongCodeShares(any(), any());
 		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any());
 
-		Assertions.assertEquals(setupComponentVerificationDataPayload.getElectionEventId(), controlComponentCodeSharesPayload.getElectionEventId());
-		Assertions.assertEquals(setupComponentVerificationDataPayload.getVerificationCardSetId(),
-				controlComponentCodeSharesPayload.getVerificationCardSetId());
-		Assertions.assertEquals(setupComponentVerificationDataPayload.getChunkId(), controlComponentCodeSharesPayload.getChunkId());
+		assertEquals(setupComponentVerificationDataPayload.getElectionEventId(), controlComponentCodeSharesPayload.getElectionEventId());
+		assertEquals(setupComponentVerificationDataPayload.getVerificationCardSetId(), controlComponentCodeSharesPayload.getVerificationCardSetId());
+		assertEquals(setupComponentVerificationDataPayload.getChunkId(), controlComponentCodeSharesPayload.getChunkId());
 	}
 }

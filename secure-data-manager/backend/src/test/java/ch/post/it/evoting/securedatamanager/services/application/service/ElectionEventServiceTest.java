@@ -50,6 +50,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
@@ -67,27 +68,17 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
 
 import retrofit2.Call;
 import retrofit2.Response;
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-/**
- * JUnit for the class {@link ElectionEventService}.
- */
-
+@SecurityLevelTestingOnly
 @DisplayName("An electionEventService")
-@ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
+@ExtendWith(MockitoExtension.class)
 class ElectionEventServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static GqGroup gqGroup;
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 
+	private static GqGroup gqGroup;
 	private static ElGamalMultiRecipientKeyPair keyPair;
-
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	@Spy
 	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
@@ -114,7 +105,6 @@ class ElectionEventServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		gqGroup = SerializationUtils.getGqGroup();
 		keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 	}

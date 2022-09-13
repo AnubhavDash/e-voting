@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
@@ -20,12 +21,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Spy;
-import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -37,21 +33,16 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith({ SystemStubsExtension.class, MockitoExtension.class })
+@SecurityLevelTestingOnly
 class TallyComponentVoteFileRepositoryTest {
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
+	private static final PathResolver pathResolverMock = mock(PathResolver.class);
 
-	@Spy
-	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static TallyComponentVotesFileRepository tallyComponentVotesFileRepository;
 
 	private final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private final String ballotId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
@@ -59,19 +50,15 @@ class TallyComponentVoteFileRepositoryTest {
 	private final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
 
-	@Mock
-	private PathResolver pathResolverMock;
-
-	@InjectMocks
-	private TallyComponentVotesFileRepository tallyComponentVotesFileRepository;
-
 	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private List<List<String>> actualSelectedVotingOptions;
 	private TallyComponentVotesPayload tallyComponentVotesPayload;
 
 	@BeforeAll
-	static void setupAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
+	static void setUpAll() {
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
+		tallyComponentVotesFileRepository = new TallyComponentVotesFileRepository(pathResolverMock, objectMapper);
 	}
 
 	@BeforeEach

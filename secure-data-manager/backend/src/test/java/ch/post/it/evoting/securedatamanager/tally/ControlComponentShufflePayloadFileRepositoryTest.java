@@ -16,7 +16,6 @@ import java.util.Random;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
 
@@ -25,19 +24,14 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
+@SecurityLevelTestingOnly
 @DisplayName("Use ControlComponentShufflePayloadFileRepository to ")
-@ExtendWith({ SystemStubsExtension.class })
 class ControlComponentShufflePayloadFileRepositoryTest {
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 	private static final String ballotId = "f0642fdfe4864f4985ac07c057da54b7";
 	private static final int nodeId = 1;
 	private static final Random random = new SecureRandom();
@@ -58,7 +52,6 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 		payloadResolver = Mockito.mock(PathResolver.class);
 		controlComponentShufflePayloadFileRepository = new ControlComponentShufflePayloadFileRepository(DomainObjectMapper.getNewInstance(),
 				payloadResolver);
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 	}
 
 	@Test
