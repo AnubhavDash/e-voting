@@ -107,7 +107,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		responseQueue = String.format("%s%s", VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
