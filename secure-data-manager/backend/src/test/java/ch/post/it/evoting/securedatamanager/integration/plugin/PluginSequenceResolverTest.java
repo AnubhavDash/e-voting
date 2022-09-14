@@ -3,22 +3,21 @@
  */
 package ch.post.it.evoting.securedatamanager.integration.plugin;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.File;
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.List;
-
-import javax.xml.bind.JAXBException;
-import javax.xml.stream.XMLStreamException;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.xml.sax.SAXException;
+
+import javax.xml.bind.JAXBException;
+import javax.xml.stream.XMLStreamException;
+import java.io.File;
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PluginSequenceResolverTest {
 
@@ -39,10 +38,7 @@ class PluginSequenceResolverTest {
 		PluginSequenceResolver commands = new PluginSequenceResolver(plugins);
 		List<String> actionsForPhase = commands.getActionsForPhase(PhaseName.GENERATE_PRE_VOTING_OUTPUTS);
 		assertTrue(actionsForPhase.get(0).contains("java -jar #SDM_PATH#\\eCH\\eCH_file_converter\\ech-file-converter.jar"));
-		assertTrue(actionsForPhase.get(0).contains("-action election_event_alias_to_id"));
 		assertTrue(actionsForPhase.get(0).contains("-election_export_in #SDM_PATH#\\sdmConfig\\config.json"));
-		assertTrue(actionsForPhase.get(0)
-				.contains("-output #SDM_PATH#\\eCH\\electionEvents\\#EE_ALIAS#\\output\\election_event_alias_to_id_#EE_ALIAS#.csv"));
 		assertTrue(actionsForPhase.get(0).contains("-log #SDM_PATH#\\eCH\\electionEvents\\#EE_ALIAS#\\logs\\eCH_file_converter_#EE_ALIAS#.log"));
 	}
 

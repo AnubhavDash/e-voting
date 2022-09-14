@@ -4,17 +4,8 @@
 	<!--2_after_credential_generation  -->
 	<!-- Generate SPF after signing the voting card sets -->
 	<Phase name="generate_pre_voting_outputs">
-		<!-- election_event_alias_to_id -->
-		<Plugin type="cmd" order="1">
-			<![CDATA[java -jar #SDM_PATH#/integration/file_converter_tool/file-converter.jar
-					-action election_event_alias_to_id
-					-election_export_in #SDM_PATH#/sdmConfig/elections_config.json
-					-output #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/election_event_alias_to_id_#EE_ALIAS#.csv
-					-log #SDM_PATH#/config/#EE_ID#/CUSTOMER/logs/file_converter_#EE_ALIAS#.log
-					-privateKey "#PRIVATE_KEY#"]]>
-		</Plugin>
 		<!-- data_config_pn -->
-		<Plugin type="cmd" order="2">
+		<Plugin type="cmd" order="1">
 			<![CDATA[java -jar #SDM_PATH#/integration/file_converter_tool/file-converter.jar
 					-action data_config_pn
 					-election_export_in #SDM_PATH#/sdmConfig/elections_config.json
@@ -25,7 +16,7 @@
 					-intCaPath #SDM_PATH#/config/integrationCA.pem]]>
 		</Plugin>
 		<!--voting_card_alias_to_id-->
-		<Plugin type="cmd" order="3">
+		<Plugin type="cmd" order="2">
 			<![CDATA[java -jar #SDM_PATH#/integration/file_converter_tool/file-converter.jar
 					-action voting_card_alias_to_id
 					-vca_in	#SDM_PATH#/config/#EE_ID#/CUSTOMER/output/voting_card_alias_#EE_ALIAS#.csv
@@ -38,7 +29,7 @@
 					-intCaPath #SDM_PATH#/config/integrationCA.pem]]>
 		</Plugin>
 		<!--spf-->
-		<Plugin type="cmd" order="4">
+		<Plugin type="cmd" order="3">
 			<![CDATA[java -jar #SDM_PATH#/integration/spf_generator_tool/spf-generator.jar
 					-folder #SDM_PATH#/config/#EE_ID#/ONLINE/printing
 					-pattern printingData

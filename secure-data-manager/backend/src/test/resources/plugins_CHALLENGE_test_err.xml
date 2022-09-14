@@ -16,14 +16,6 @@
 		<Plugin type="cmd" order="3">
 			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar -action election_import -election_export_in INVALID_PARAMS -output #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\output\election_event_alias_to_id_#EE_ALIAS#.csv -log #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log -privateKey #PRIVATE_KEY#]]>
 		</Plugin>
-		<!--ERROR 104 -->
-		<Plugin type="cmd" order="4">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar -action election_event_alias_to_id -election_export_in #SDM_PATH#\sdmConfig\config.jso -output #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\output\election_event_alias_to_id_#EE_ALIAS#.csv -log #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log]]>
-		</Plugin>
-		<!--ERROR 105 -->
-		<Plugin type="cmd" order="5">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar -action election_event_alias_to_id -election_export_in #SDM_PATH#\sdmConfig\config.json -output #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\output\election_event_alias_to_id_#EE_ALIAS#.csv -log #SDM_PATH#\fileConverter\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log]]>
-		</Plugin>
 
 		<!--PLUGIN SEQUENCE RESOLVER TEST-->
 		<!--when_command_invalid_then_validate_false_test-->
