@@ -9,8 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.Objects;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
@@ -23,24 +21,16 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 @JsonPropertyOrder({ "encryptionGroup", "longChoiceReturnCodesShare", "signature" })
 public class ControlComponentLCCSharePayload implements SignedPayload {
 
-	@JsonProperty
 	private final GqGroup encryptionGroup;
 
-	@JsonProperty
 	private final LongChoiceReturnCodesShare longChoiceReturnCodesShare;
 
-	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
-	@JsonCreator
 	public ControlComponentLCCSharePayload(
-			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
-			@JsonProperty("longChoiceReturnCodesShare")
 			final LongChoiceReturnCodesShare longChoiceReturnCodesShare,
-			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-
 		this(encryptionGroup, longChoiceReturnCodesShare);
 		this.signature = checkNotNull(signature);
 	}

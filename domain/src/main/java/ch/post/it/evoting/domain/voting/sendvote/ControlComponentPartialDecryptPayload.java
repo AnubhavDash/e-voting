@@ -9,8 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.Objects;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
@@ -23,22 +21,15 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 @JsonPropertyOrder({ "encryptionGroup", "partiallyDecryptedEncryptedPCC", "signature" })
 public class ControlComponentPartialDecryptPayload implements SignedPayload {
 
-	@JsonProperty
 	private final GqGroup encryptionGroup;
 
-	@JsonProperty
 	private final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC;
 
-	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
-	@JsonCreator
 	public ControlComponentPartialDecryptPayload(
-			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
-			@JsonProperty("partiallyDecryptedEncryptedPCC")
 			final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC,
-			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 		this(encryptionGroup, partiallyDecryptedEncryptedPCC);
 		this.signature = checkNotNull(signature);
