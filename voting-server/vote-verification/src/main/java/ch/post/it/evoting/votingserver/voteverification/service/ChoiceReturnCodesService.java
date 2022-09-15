@@ -143,15 +143,8 @@ public class ChoiceReturnCodesService {
 			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
 					encryptedVerifiableVote);
 
-			final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId,
-					verificationCardId);
-			final byte[] signature;
-			try {
-				signature = signatureKeystoreService.generateSignature(votingServerEncryptedVotePayload, additionalContextData);
-			} catch (final SignatureException e) {
-				throw new IllegalStateException(String.format("Could not sign voting server encrypted vote payload. [contextIds: %s]", contextIds));
-			}
-			votingServerEncryptedVotePayload.setSignature(new CryptoPrimitivesSignature(signature));
+			final CryptoPrimitivesSignature signature = getPayloadSignature(votingServerEncryptedVotePayload);
+			votingServerEncryptedVotePayload.setSignature(signature);
 
 			// Ask the control components to partially decrypt the pCC.
 			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = decryptEncryptedPartialChoiceReturnCodes(
@@ -187,6 +180,20 @@ public class ChoiceReturnCodesService {
 		LOGGER.info("Short Choice Return Codes successfully retrieved. [contextIds: {}]", contextIds);
 
 		return createResponse(shortChoiceReturnCodesOutput.getShortChoiceReturnCodes(), controlComponentLCCSharePayloads);
+	}
+
+	private CryptoPrimitivesSignature getPayloadSignature(final VotingServerEncryptedVotePayload payload) {
+		final ContextIds contextIds = payload.getEncryptedVerifiableVote().contextIds();
+
+		final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(contextIds.electionEventId(),
+				contextIds.verificationCardSetId(), contextIds.verificationCardId());
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			return new CryptoPrimitivesSignature(signature);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not generate voting server encrypted vote payload signature. [contextIds: %s]", contextIds));
+		}
 	}
 
 	private void verifyPCCPayloads(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {

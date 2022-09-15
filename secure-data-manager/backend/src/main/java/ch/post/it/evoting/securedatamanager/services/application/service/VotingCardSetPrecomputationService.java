@@ -31,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -266,38 +267,32 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		LOGGER.debug("Signing payload... [electionEventId: {}, verificationCardSet: {}, chunkId {}]", electionEventId, verificationCardSetId,
 				chunkId);
 
-		final SetupComponentVerificationDataPayload signedPayload = signPayload(payload);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId);
+
+		payload.setSignature(getPayloadSignature(payload, additionalContextData));
 
 		LOGGER.debug("Payload successfully created and signed. [electionEventId: {}, verificationCardSet: {}, chunkId {}]", electionEventId,
 				verificationCardSetId, chunkId);
 
-		return signedPayload;
+		return payload;
 	}
 
 	/**
 	 * Signs a setup component verification data payload.
 	 *
-	 * @param setupComponentVerificationDataPayload the payload to sign.
+	 * @param payload the payload to sign.
 	 */
-	private SetupComponentVerificationDataPayload signPayload(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
-
-		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
-		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId);
+	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 
 		final byte[] signature;
 		try {
-			signature = signatureKeystoreService.generateSignature(setupComponentVerificationDataPayload, additionalContextData);
+			signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not sign setup component verification data payload. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId));
+					String.format("Failed to generate payload signature. [name: %s]", payload.getClass().getName()));
 		}
 
-		setupComponentVerificationDataPayload.setSignature(new CryptoPrimitivesSignature(signature));
-
-		return setupComponentVerificationDataPayload;
+		return new CryptoPrimitivesSignature(signature);
 	}
 
 	private void persistSetupComponentTallyDataPayload(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,
@@ -320,14 +315,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 				);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
-		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentTallyDataPayload, additionalContextData);
-			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(signature));
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(
-					String.format("Couldn't sign the setup component tally data payload. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId), e);
-		}
+		setupComponentTallyDataPayload.setSignature(getPayloadSignature(setupComponentTallyDataPayload, additionalContextData));
+		LOGGER.info("Successfully signed setup component tally data payload [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId);
 
 		setupComponentTallyDataPayloadService.save(setupComponentTallyDataPayload);
 	}

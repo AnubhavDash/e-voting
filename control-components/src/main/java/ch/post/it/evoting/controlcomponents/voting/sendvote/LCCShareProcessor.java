@@ -196,7 +196,6 @@ public class LCCShareProcessor {
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
-		final String electionEventId = contextIds.electionEventId();
 		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
 
 		// Perform LCC share computation.
@@ -207,19 +206,32 @@ public class LCCShareProcessor {
 		final ControlComponentLCCSharePayload controlComponentLCCSharePayload =
 				new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId,
-				longReturnCodesShare.verificationCardSetId(), longReturnCodesShare.verificationCardId());
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentLCCSharePayload, additionalContextData);
-			controlComponentLCCSharePayload.setSignature(new CryptoPrimitivesSignature(signature));
-
+			controlComponentLCCSharePayload.setSignature(getPayloadSignature(controlComponentLCCSharePayload));
 			LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
 
 			return objectMapper.writeValueAsBytes(controlComponentLCCSharePayload);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign payload. [contextIds: %s]", electionEventId));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Could not serialize long return codes share payload. [contextIds: %s]", contextIds), e);
+		}
+	}
+
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentLCCSharePayload payload) {
+		final LongChoiceReturnCodesShare longChoiceReturnCodesShare = payload.getLongChoiceReturnCodesShare();
+		final String electionEventId = longChoiceReturnCodesShare.electionEventId();
+		final String verificationCardSetId = longChoiceReturnCodesShare.verificationCardSetId();
+		final String verificationCardId = longChoiceReturnCodesShare.verificationCardId();
+
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, verificationCardSetId,
+				verificationCardId);
+
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			return new CryptoPrimitivesSignature(signature);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not generate payload signature. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]", electionEventId,
+							verificationCardSetId, verificationCardId));
 		}
 	}
 }

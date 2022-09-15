@@ -23,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPubli
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
@@ -120,14 +121,8 @@ public class ElectoralBoardPersistenceService {
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentElectoralBoardHashes(electionEventId);
 
-		final byte[] signature;
-		try {
-			signature = signatureKeystoreServiceSdmConfig.generateSignature(electoralBoardHashesPayload, additionalContextData);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign electoral board hashes payload. [electionEventId: %s]", electionEventId));
-		}
-
-		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
+		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = getPayloadSignature(electoralBoardHashesPayload,
+				additionalContextData);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 		return electoralBoardHashesPayload;
 	}
@@ -138,17 +133,22 @@ public class ElectoralBoardPersistenceService {
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
 
-		final byte[] signature;
-		try {
-			signature = signatureKeystoreServiceSdmConfig.generateSignature(electionEventContextPayload, additionalContextData);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign election event context payload. [electionEventId: %s]", electionEventId));
-		}
-
-		final CryptoPrimitivesSignature electionEventContextPayloadSignature = new CryptoPrimitivesSignature(signature);
+		final CryptoPrimitivesSignature electionEventContextPayloadSignature = getPayloadSignature(electionEventContextPayload,
+				additionalContextData);
 		electionEventContextPayload.setSignature(electionEventContextPayloadSignature);
 
 		return electionEventContextPayload;
+	}
+
+	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
+		try {
+			final byte[] signature = signatureKeystoreServiceSdmConfig.generateSignature(payload, additionalContextData);
+			return new CryptoPrimitivesSignature(signature);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Failed to generate payload signature. [%s, %s]", payload.getClass().getName(), additionalContextData));
+		}
+
 	}
 
 	private List<VerificationCardSetContext> buildVerificationCardSetContexts(final String electionEventId) {

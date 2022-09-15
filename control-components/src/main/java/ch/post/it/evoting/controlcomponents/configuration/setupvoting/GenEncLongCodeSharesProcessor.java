@@ -70,12 +70,6 @@ public class GenEncLongCodeSharesProcessor {
 	private final VerificationCardSetService verificationCardSetService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private String responseQueue;
-
-	@PostConstruct
-	public void initQueue() {
-		responseQueue = String.format("%s%s", GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN, nodeId);
-	}
-
 	@Value("${nodeID}")
 	private int nodeId;
 
@@ -94,6 +88,11 @@ public class GenEncLongCodeSharesProcessor {
 		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 		this.verificationCardSetService = verificationCardSetService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+	}
+
+	@PostConstruct
+	public void initQueue() {
+		responseQueue = String.format("%s%s", GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN, nodeId);
 	}
 
 	@RabbitListener(queues = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
@@ -209,7 +208,10 @@ public class GenEncLongCodeSharesProcessor {
 				new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, payload.getChunkId(), gqGroup,
 						returnCodeGenerationOutputs, nodeId);
 
-		signPayload(controlComponentCodeSharesPayload, electionEventId, verificationCardSetId);
+		final CryptoPrimitivesSignature controlComponentCodeSharesPayloadSignature = getPayloadSignature(controlComponentCodeSharesPayload);
+		controlComponentCodeSharesPayload.setSignature(controlComponentCodeSharesPayloadSignature);
+		LOGGER.info("Successfully signed control component code shares payload [nodeId: {}, electionEventId: {}, verificationCardSetId: {}]", nodeId,
+				electionEventId, verificationCardSetId);
 
 		return controlComponentCodeSharesPayload;
 	}
@@ -292,19 +294,19 @@ public class GenEncLongCodeSharesProcessor {
 		return payloadAllowList;
 	}
 
-	private void signPayload(final ControlComponentCodeSharesPayload payload, final String electionEventId, final String verificationCardSetId) {
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentCodeSharesPayload payload) {
+		final String electionEventId = payload.getElectionEventId();
+		final String verificationCardSetId = payload.getVerificationCardSetId();
+
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId);
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			payload.setSignature(new CryptoPrimitivesSignature(signature));
-
-			LOGGER.info("Successfully signed control component code shares payload [nodeId: {}, electionEventId: {}, verificationCardSetId: {}]",
-					nodeId, electionEventId, verificationCardSetId);
+			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException se) {
 			final String message = String.format(
-					"Failed to sign the control component code shares payload [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
+					"Failed to generate the control component code shares payload signature [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
 					nodeId, electionEventId, verificationCardSetId);
 			throw new IllegalStateException(message, se);
 		}
