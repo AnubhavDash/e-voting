@@ -43,6 +43,7 @@ import ch.post.it.evoting.securedatamanager.services.application.service.Electio
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationResult;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsData;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsOutputCode;
+import ch.post.it.evoting.securedatamanager.tally.ContestResultsService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -62,14 +63,36 @@ public class OperationsTallyController {
 	private final PathResolver pathResolver;
 	private final SequentialExecutor sequentialExecutor;
 	private final ElectionEventService electionEventService;
+	private final ContestResultsService contestResultsService;
 
 	public OperationsTallyController(
 			final PathResolver pathResolver,
 			final SequentialExecutor sequentialExecutor,
-			final ElectionEventService electionEventService) {
+			final ElectionEventService electionEventService,
+			final ContestResultsService contestResultsService) {
 		this.pathResolver = pathResolver;
 		this.sequentialExecutor = sequentialExecutor;
 		this.electionEventService = electionEventService;
+		this.contestResultsService = contestResultsService;
+	}
+
+	/**
+	 * Generates the tally files.
+	 *
+	 * @param electionEventId the election event id.
+	 */
+	@PostMapping(value = "/electionevent/{electionEventId}/tally-files/generate")
+	@ApiOperation(value = "Generate tally files", notes = "Service to generate the tally files.")
+	public ResponseEntity<Void> generateTallyFiles(
+			@ApiParam(value = "String", required = true)
+			@PathVariable
+			final String electionEventId) {
+
+		validateUUID(electionEventId);
+
+		contestResultsService.generate(electionEventId);
+
+		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
 	@PostMapping(value = "/generate-post-voting-outputs/{electionEventId}/{ballotBoxStatus}")

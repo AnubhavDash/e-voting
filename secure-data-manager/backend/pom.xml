@@ -25,6 +25,7 @@
 		<spring-integration-core.version>5.5.10</spring-integration-core.version>
 		<spring-security.version>5.7.1</spring-security.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
+		<super-machine.version>0.1.0</super-machine.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
 		<zip4j.version>2.10.0</zip4j.version>
 	</properties>
@@ -81,6 +82,11 @@
 				<artifactId>jaxb-impl</artifactId>
 				<version>${jaxb-impl.version}</version>
 			</dependency>
+			<dependency>
+				<groupId>li.chee.super</groupId>
+				<artifactId>super-machine</artifactId>
+				<version>${super-machine.version}</version>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
 	<dependencies>
@@ -98,6 +104,13 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
 			<artifactId>crypto-primitives-domain</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>li.chee.super</groupId>
+			<artifactId>super-machine</artifactId>
+			<!-- Currently this library is not available in maven central. Once available we can remove it from lib folder. -->
+			<scope>system</scope>
+			<systemPath>${basedir}/lib/super-machine-${super-machine.version}.jar</systemPath>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -160,6 +173,10 @@
 		<dependency>
 			<groupId>com.sun.xml.bind</groupId>
 			<artifactId>jaxb-impl</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.glassfish.jaxb</groupId>
+			<artifactId>jaxb-runtime</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
@@ -447,6 +464,7 @@
 					<!-- The main class to start by executing java -jar -->
 					<mainClass>ch.post.it.evoting.securedatamanager.SecureDataManagerApplication</mainClass>
 					<classifier>runnable</classifier>
+					<includeSystemScope>true</includeSystemScope>
 				</configuration>
 				<executions>
 					<execution>
@@ -538,17 +556,45 @@
 				<groupId>org.jvnet.jaxb2.maven2</groupId>
 				<artifactId>maven-jaxb2-plugin</artifactId>
 				<version>${maven-jaxb2-plugin.version}</version>
-				<configuration>
-					<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-					<generateDirectory>${basedir}/target/generated-sources/java</generateDirectory>
-					<generatePackage>ch.post.it.evoting.securedatamanager.integration.plugin</generatePackage>
-					<episode>false</episode>
-				</configuration>
 				<executions>
 					<execution>
+						<id>plugins</id>
 						<goals>
 							<goal>generate</goal>
 						</goals>
+						<configuration>
+							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
+							<schemaIncludes>plugins.xsd</schemaIncludes>
+							<generateDirectory>${basedir}/target/generated-sources/java/plugins</generateDirectory>
+							<generatePackage>ch.post.it.evoting.securedatamanager.integration.plugin</generatePackage>
+							<episode>false</episode>
+						</configuration>
+					</execution>
+					<execution>
+						<id>evoting-decrypt</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
+							<schemaIncludes>evoting-decrypt-1-2.xsd</schemaIncludes>
+							<generateDirectory>${basedir}/target/generated-sources/java/evotingdecrypt</generateDirectory>
+							<generatePackage>ch.post.it.evoting.securedatamanager.evotingdecrypt</generatePackage>
+							<episode>false</episode>
+						</configuration>
+					</execution>
+					<execution>
+						<id>evoting-config</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
+							<schemaIncludes>evoting-config-4-3.xsd</schemaIncludes>
+							<generateDirectory>${basedir}/target/generated-sources/java/evotingconfig</generateDirectory>
+							<generatePackage>ch.post.it.evoting.securedatamanager.evotingconfig</generatePackage>
+							<episode>false</episode>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>

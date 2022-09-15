@@ -416,4 +416,46 @@ public final class ChannelSecurityContextData {
 				HashableString.from(electionEventId));
 	}
 
+	/**
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message evoting-decrypt.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public static Hashable tallyComponentDecrypt(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("evoting decrypt"),
+				HashableString.from(electionEventId));
+	}
+
+	/**
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message configuration XML.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public static Hashable setupComponentConfig(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("configuration"),
+				HashableString.from(electionEventId));
+	}
+
+	/**
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message eCH 0110.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public static Hashable tallyComponentEch0110(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("eCH 0110"),
+				HashableString.from(electionEventId));
+	}
+
 }

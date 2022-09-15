@@ -73,6 +73,8 @@ angular
 				'operation/generate-pre-voting-outputs/{electionEventId}',
 			generatePostVotingOutputs:
 				'operation/generate-post-voting-outputs/{electionEventId}/{bbStatus}',
+			generateTallyFiles:
+				'operation/electionevent/{electionEventId}/tally-files/generate',
 			languages: 'sdm-config/langs/'
 		};
 	});

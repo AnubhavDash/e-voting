@@ -65,6 +65,16 @@
 				<md-icon aria-label="{{'Custom files' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Custom files</span>
 			</md-button>
+			<md-button aria-label="{{'Tally files generation' || translate}}"
+					   class="md-primary md-raised"
+					   id="generate_tally_files"
+					   ng-attr-title="{{getTextTallyFilesGeneration()}}"
+					   ng-click="generateTallyFiles()"
+					   ng-disabled="!areAllBallotBoxesReadyForTallyFilesGeneration()"
+					   ng-if="tableFilter === 'DECRYPTED'">
+				<md-icon aria-label="{{'Tally files generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Tally files generation</span>
+			</md-button>
 		</div>
 		<div class="datatable-actions-auxiliary mbs">
 			<div class="layout-row layout-align-start-center">

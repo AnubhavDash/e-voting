@@ -17,8 +17,6 @@ public final class Constants {
 
 	public static final String EMPTY = "";
 
-	public static final String SEMICOLON = ";";
-
 	// ////////////////////////////////////
 	//
 	// file extensions
@@ -95,12 +93,9 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_SIGNED_BALLOTBOX_JSON = CONFIG_DIR_NAME_BALLOTBOX_JSON + SIGN;
 
-
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
 	public static final String CONFIG_FILE_NAME_TRUSTED_CA_PEM = "integrationCA.pem";
-
-	public static final String CONFIG_FILE_NAME_TRUSTED_CHAIN_PEM = "trustedChain.pem";
 
 	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
 
@@ -125,6 +120,12 @@ public final class Constants {
 	public static final String SETUP_SECRET_KEY_FILE_NAME = "setupSecretKey.json";
 
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair.json";
+
+	public static final String EVOTIN_CONFIG_XSD = "evoting-config-4-3.xsd";
+
+	public static final String EVOTING_DECRYPT_XML = "evoting-decrypt_%s.xml";
+
+	public static final String EVOTING_DECRYPT_XSD = "evoting-decrypt-1-2.xsd";
 
 	// ////////////////////////////////////
 	//
@@ -172,6 +173,8 @@ public final class Constants {
 
 	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";
 
+	public static final String SDMCONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/" + SDM_CONFIG_DIR_NAME;
+
 	public static final String INTEGRATION_FILES_BASE_DIR = SDM_DIR_NAME + "/integration";
 
 	public static final String INTEGRATION_DIR_NAME_ELECTION_EVENTS = "electionEvents";
@@ -193,8 +196,6 @@ public final class Constants {
 	public static final int SVK_LENGTH = 24;
 
 	public static final String SVK_ALPHABET = "23456789abcdefghijkmnpqrstuvwxyz";
-
-	public static final int NUMBER_CCG = 4;
 
 	// ////////////////////////////////////
 	//
@@ -327,16 +328,6 @@ public final class Constants {
 	public static final String MIX_DEC_KEY_LABEL = "mixDecKey";
 
 	public static final String NULL_ELECTION_EVENT_ID = "";
-
-	// ////////////////////////////////////
-	//
-	// characters
-	//
-	// ////////////////////////////////////
-
-	public static final String BALLOT_BOX_PATH = "mixdec/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}";
-
-	public static final String BALLOT_BOXES_PATH = "mixdec/tenant/{tenantId}/electionevent/{electionEventId}/ballotboxes";
 
 	private Constants() {
 	}

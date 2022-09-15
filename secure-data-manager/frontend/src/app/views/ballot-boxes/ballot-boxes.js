@@ -64,6 +64,10 @@ export default angular
 		const ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID = 'The Administration Board could not be activated';
 		const CUSTOM_FILES_MSG_ID = 'Custom files';
 		const CUSTOM_FILES_GENERATED_MSG_ID = 'Custom files generated successfully';
+		const TALLY_FILES_MSG_ID = 'Tally files generation';
+		const TALLY_FILES_GENERATED_MSG_ID = 'Tally files generation success';
+		const TALLY_FILES_GENERATION_STARTED_MSG_ID = 'Tally files generation started';
+		const TALLY_FILES_GENERATION_BUTTON_MSG_ID = 'Tally files generation button hint';
 		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 		const ERROR_CODE_MSG_ID = 'Error code';
 
@@ -793,6 +797,12 @@ export default angular
 			return check ? selectBallotBoxText : '';
 		};
 
+		$scope.getTextTallyFilesGeneration= function () {
+			const text = gettextCatalog.getString(TALLY_FILES_GENERATION_BUTTON_MSG_ID);
+			const check = $scope.areAllBallotBoxesReadyForTallyFilesGeneration();
+			return check ? '' : text;
+		};
+
 		/**
 		 * Check if the responses might be ok because a extra fast double click in  an action
 		 * @param responses
@@ -936,7 +946,7 @@ export default angular
 			}
 		};
 
-		$scope.isThereNoBBSelectedWithAppropiateStatus = function () {
+		$scope.isThereNoBBSelectedWithAppropriateStatus = function () {
 			if ($scope.ballotBoxes) {
 				const boxesSelected = _.filter($scope.ballotBoxes.result, 'selected');
 				if (boxesSelected.length === 0) {
@@ -956,6 +966,49 @@ export default angular
 
 			return false;
 		};
+
+		$scope.areAllBallotBoxesReadyForTallyFilesGeneration = function () {
+			const isDecryptedAndSynchronized = (box) => box.status === 'DECRYPTED' && box.synchronized === 'true';
+			if ($scope.ballotBoxes) {
+				return $scope.ballotBoxes.result.every(isDecryptedAndSynchronized)
+			}
+			return false;
+		};
+
+		$scope.generateTallyFiles = function () {
+			$mdToast.show(
+				toastCustom.topCenter(
+					gettextCatalog.getString(TALLY_FILES_GENERATION_STARTED_MSG_ID),
+					'success',
+				),
+			);
+
+			const url =
+				endpoints.host() +
+				endpoints.generateTallyFiles
+					.replace(electionEventIdPattern, $scope.selectedElectionEventId);
+
+			$http
+				.post(url)
+				.then(function () {
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString(TALLY_FILES_GENERATED_MSG_ID),
+							'success',
+						),
+					);
+				})
+				.catch(function (e) {
+					$mdToast.show(
+						toastCustom.topCenter(
+							`${gettextCatalog.getString(TALLY_FILES_MSG_ID)}: 
+							${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: 
+							${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`
+							, 'error'
+						),
+					);
+				});
+		}
 
 //initialize && populate view
 // -------------------------------------------------------------
