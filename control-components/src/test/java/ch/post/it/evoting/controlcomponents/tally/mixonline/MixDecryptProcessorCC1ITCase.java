@@ -17,8 +17,11 @@ import java.util.Collections;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.ClassOrderer;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestClassOrder;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -34,6 +37,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 
+@TestClassOrder(ClassOrderer.OrderAnnotation.class)
+@Order(1)
 @SpringBootTest(properties = { "nodeID=1" })
 @DisplayName("MixDecryptProcessor on node 1 consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
