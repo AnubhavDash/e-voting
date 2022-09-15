@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponents;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -54,6 +55,7 @@ public class ExactlyOnceCommandExecutor {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public byte[] process(final ExactlyOnceCommand exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
+		final LocalDateTime requestDateTime = LocalDateTime.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
@@ -84,15 +86,13 @@ public class ExactlyOnceCommandExecutor {
 				throw new IllegalStateException(errorMessage);
 			}
 		} else {
-			commandService.saveRequest(commandId, requestContent);
 			try {
 				result = task.call();
 			} catch (Exception e) {
 				throw new IllegalStateException("Failed to obtain response payload", e);
 			}
 
-			// Create and send response message.
-			commandService.saveResponse(commandId, result);
+			commandService.save(commandId, requestContent, requestDateTime, result, LocalDateTime.now());
 			return result;
 		}
 	}
