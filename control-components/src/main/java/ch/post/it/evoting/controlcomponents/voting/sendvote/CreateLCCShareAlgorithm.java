@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
  * Implements the CreateLCCShare_j algorithm.
  */
 @Service
-public class CreateLCCShareAlgortihm {
+public class CreateLCCShareAlgorithm {
 
 	private final KeyDerivation keyDerivation;
 	private final Hash hash;
@@ -45,7 +45,7 @@ public class CreateLCCShareAlgortihm {
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 
-	public CreateLCCShareAlgortihm(
+	public CreateLCCShareAlgorithm(
 			final KeyDerivation keyDerivation,
 			final Hash hash,
 			final ZeroKnowledgeProof zeroKnowledgeProof,

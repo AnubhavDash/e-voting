@@ -35,6 +35,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -162,6 +163,7 @@ public class AdminBoardService {
 	 * @throws ResourceNotFoundException the resource not found exception
 	 * @throws SharesException           the shares exception
 	 */
+	@Transactional
 	public void constitute(final String adminBoardId, final InputStream in, final char[] password) throws ResourceNotFoundException, SharesException {
 
 		LOGGER.info("Constituting adminBoard...");
@@ -215,6 +217,7 @@ public class AdminBoardService {
 	 * @throws ResourceNotFoundException the resource not found exception
 	 * @throws SharesException           the shares exception
 	 */
+	@Transactional
 	public void writeShare(final String adminBoardId, final Integer shareNumber, final String pin)
 			throws ResourceNotFoundException, SharesException {
 
@@ -542,6 +545,7 @@ public class AdminBoardService {
 	 * @throws ResourceNotFoundException the resource not found exception
 	 * @throws SharesException           the shares exception
 	 */
+	@Transactional
 	public String readShare(final String adminBoardId, final Integer shareNumber, final String pin, final String publicKeyPEM)
 			throws ResourceNotFoundException, SharesException {
 

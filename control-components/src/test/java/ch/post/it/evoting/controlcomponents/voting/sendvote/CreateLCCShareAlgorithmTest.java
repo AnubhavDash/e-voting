@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.CreateLCCShareAlgortihm.CreateLCCShareOutput;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.CreateLCCShareAlgorithm.CreateLCCShareOutput;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,8 +50,8 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
-@DisplayName("CreateLCCShareAlgortihm")
-class CreateLCCShareAlgortihmTest extends TestGroupSetup {
+@DisplayName("CreateLCCShareAlgorithm")
+class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
@@ -62,11 +62,11 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
-	private static CreateLCCShareAlgortihm createLCCShareAlgortihm;
+	private static CreateLCCShareAlgorithm createLCCShareAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		createLCCShareAlgortihm = new CreateLCCShareAlgortihm(keyDerivation, hash, zeroKnowledgeProof, verificationCardSetServiceMock,
+		createLCCShareAlgorithm = new CreateLCCShareAlgorithm(keyDerivation, hash, zeroKnowledgeProof, verificationCardSetServiceMock,
 				verificationCardStateServiceMock);
 	}
 
@@ -143,7 +143,7 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 					zqGroupGenerator.genRandomZqElementMember());
 			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
 
-			final CreateLCCShareOutput output = createLCCShareAlgortihm
+			final CreateLCCShareOutput output = createLCCShareAlgorithm
 					.createLCCShare(context, partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId);
 
 			assertEquals(PSI, output.getHashedPartialChoiceReturnCodes().size());
@@ -156,13 +156,13 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 		@DisplayName("any null parameter throws NullPointerException")
 		void nullParameters() {
 			assertAll(
-					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgortihm
+					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgorithm
 							.createLCCShare(context, null, ccrjReturnCodesGenerationSecretKey, verificationCardId)),
 					() -> assertThrows(NullPointerException.class,
-							() -> createLCCShareAlgortihm.createLCCShare(context, partialChoiceReturnCodes, null, verificationCardId)),
-					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgortihm
+							() -> createLCCShareAlgorithm.createLCCShare(context, partialChoiceReturnCodes, null, verificationCardId)),
+					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgorithm
 							.createLCCShare(context, partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, null)),
-					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgortihm
+					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgorithm
 							.createLCCShare(null, partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId))
 			);
 		}
@@ -173,7 +173,7 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 			final ZqElement otherGroupSecretKey = otherZqGroupGenerator.genRandomZqElementMember();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> createLCCShareAlgortihm.createLCCShare(context, partialChoiceReturnCodes, otherGroupSecretKey, verificationCardId));
+					() -> createLCCShareAlgorithm.createLCCShare(context, partialChoiceReturnCodes, otherGroupSecretKey, verificationCardId));
 			assertEquals("The partial choice return codes and return codes generation secret key must have the same group order.",
 					exception.getMessage());
 		}
@@ -191,7 +191,7 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 
 			final GroupVector<GqElement, GqGroup> notDistinctCodes = partialChoiceReturnCodes.append(partialChoiceReturnCodes.get(0));
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgortihm
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgorithm
 					.createLCCShare(context, notDistinctCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 			assertEquals(String.format("The number of partial choice return codes (%s) must be equal to psi (%s).", PSI + 1, PSI),
 					exception.getMessage());
@@ -211,7 +211,7 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(false);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgortihm
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgorithm
 					.createLCCShare(context, partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 			assertEquals(
 					String.format("The partial Choice Return Codes have not yet been partially decrypted. [vc_id: %s].",
@@ -232,7 +232,7 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(false);
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgortihm
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgorithm
 					.createLCCShare(context, partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 			assertEquals(
 					String.format("The CCR_j already generated the long Choice Return Code share in a previous attempt for verification card %s.",
@@ -276,7 +276,7 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 					zqGroupGenerator.genRandomZqElementMember());
 			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
 
-			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareAlgortihm
+			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareAlgorithm
 					.createLCCShare(context, partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 			assertEquals("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.", exception.getMessage());
 		}
@@ -301,7 +301,7 @@ class CreateLCCShareAlgortihmTest extends TestGroupSetup {
 			final String errorMessage = String.format(
 					"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",
 					context.verificationCardSetId());
-			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareAlgortihm
+			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareAlgorithm
 					.createLCCShare(context, partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 			assertEquals(errorMessage, exception.getMessage());
 		}
