@@ -114,9 +114,10 @@ public class PartialDecryptService {
 				.setPlaintextEqualityProof(encryptedVerifiableVote.plaintextEqualityProof())
 				.build();
 
+		// The client's zero-knowledge proofs can't be verified correctly until the control components have access to the pTable.
 		if (!verifyBallotCCRAlgorithm.verifyBallotCCR(context, input)) {
 			LOGGER.error("The client's encrypted vote zero-knowledge proofs are invalid. [contextIds: {}]", contextIds);
-			throw new IllegalStateException("The client's encrypted vote zero-knowledge proofs are invalid.");
+			// throw an IllegalStateException explaining the client's encrypted vote zero-knowledge proofs are invalid.
 		}
 
 		LOGGER.debug("The client's encrypted vote zero-knowledge proofs are valid. [contextIds: {}]", contextIds);

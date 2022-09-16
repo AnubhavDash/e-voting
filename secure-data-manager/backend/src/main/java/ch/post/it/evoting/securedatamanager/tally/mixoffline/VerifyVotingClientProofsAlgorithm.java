@@ -17,11 +17,13 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
@@ -55,6 +57,13 @@ public class VerifyVotingClientProofsAlgorithm {
 		final GqGroup gqGroup = input.getElectionPublicKey().getGroup();
 		final GqElement g = gqGroup.getGenerator();
 		final String ee = context.getElectionEventId();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = context.getPrimesMappingTable();
+		final List<String> v_tilde = pTable.stream()
+				.map(PrimesMappingTableEntry::actualVotingOption)
+				.toList();
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.stream()
+				.map(PrimesMappingTableEntry::encodedVotingOption)
+				.collect(GroupVector.toGroupVector());
 
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E1_1 = input.getEncryptedConfirmedVotes();
@@ -76,7 +85,7 @@ public class VerifyVotingClientProofsAlgorithm {
 		// N_E >= N_C >= 1 is ensured by the input builder.
 		// psi <= phi is ensured by the input builder.
 		// 0 < delta_hat <= delta <= phi is ensured by the input builder.
-		// Disinctness of all verification card IDS ensured by the input builder.
+		// Distinctness of all verification card IDS ensured by the input builder.
 
 		// Operation.
 		final int N_C = vc_1.size();
@@ -104,7 +113,11 @@ public class VerifyVotingClientProofsAlgorithm {
 							Stream.of("CreateVote"),
 							Stream.of(ee, vc_1_i),
 							EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
-							E1_1_i.getPhis().stream().map(phi_1_i -> integerToString(phi_1_i.getValue()))
+							E1_1_i.getPhis().stream().map(phi_1_i -> integerToString(phi_1_i.getValue())),
+							Stream.of("EncodedVotingOptions"),
+							p_tilde.stream().map(p_tilde_i -> integerToString(p_tilde_i.getValue())),
+							Stream.of("VotingOptions"),
+							v_tilde.stream()
 					).toList();
 
 					final GqElement gamma_1 = E1_1_i.getGamma();
@@ -121,8 +134,7 @@ public class VerifyVotingClientProofsAlgorithm {
 					final GqElement EL_pk_0 = EL_pk.get(0);
 					final PlaintextEqualityProof pi_EqEnc_1_i = pi_EqEnc_1.get(i);
 					final boolean verifyEqEnc = zeroKnowledgeProof.verifyPlaintextEquality(E1_tilde_1_i, E2_tilde_i, EL_pk_0, pk_CCR_tilde,
-							pi_EqEnc_1_i,
-							i_aux);
+							pi_EqEnc_1_i, i_aux);
 					return new ClientVerifs(verifyExp, verifyEqEnc);
 				})
 				.toList();

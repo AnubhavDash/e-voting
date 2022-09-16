@@ -29,10 +29,10 @@ import com.google.common.collect.Iterables;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -215,6 +215,7 @@ public class VerifyMixOfflineService {
 				.setElectionEventId(electionEventId)
 				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.setPrimesMappingTable(setupComponentTallyDataPayload.getPrimesMappingTable())
 				.build();
 		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
 				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)
