@@ -50,12 +50,16 @@ import ch.post.it.evoting.controlcomponents.VerificationCardStateRepository;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -146,7 +150,11 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends VotingIntegrationTest
 
 		// Create ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				encryptionGroup, 1);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
 
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
 				new byte[] {});

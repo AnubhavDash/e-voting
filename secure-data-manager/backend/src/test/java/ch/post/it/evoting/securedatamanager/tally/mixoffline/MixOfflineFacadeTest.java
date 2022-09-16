@@ -19,6 +19,7 @@ import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -31,12 +32,17 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
@@ -48,6 +54,8 @@ import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayload
 
 @ExtendWith(MockitoExtension.class)
 class MixOfflineFacadeTest {
+
+	private static ElectionEventContextPayload electionEventContextPayload;
 
 	@Mock
 	private BallotBoxService ballotBoxService;
@@ -79,6 +87,14 @@ class MixOfflineFacadeTest {
 	@InjectMocks
 	private MixOfflineFacade mixFacade;
 
+	@BeforeAll
+	static void setUpAll() throws IOException {
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+		final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
+		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
+	}
+
 	@Nested
 	class ValidateInputTest {
 
@@ -87,7 +103,7 @@ class MixOfflineFacadeTest {
 		private static String ballotBoxId;
 
 		@BeforeEach
-		void setUp() throws IOException {
+		void setUp() {
 			final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm = new MixnetInitialCiphertextsAlgorithm(
 					ElGamalFactory.createElGamal());
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
@@ -99,11 +115,6 @@ class MixOfflineFacadeTest {
 			mixFacade = new MixOfflineFacade(ballotBoxService, ballotService, electionEventContextPayloadService, mixDecOfflineService,
 					processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystoreSdmTallyService, verifyMixOfflineService);
 
-			final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-			final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(
-					"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
-			final ElectionEventContextPayload electionEventContextPayload = mapper.readValue(electionContextPayloadUrl,
-					ElectionEventContextPayload.class);
 			electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).ballotBoxId();
 		}
@@ -302,7 +313,12 @@ class MixOfflineFacadeTest {
 		}
 
 		private VerificationCardSetContext createVerificationCardSet(final String uuid) {
-			return new VerificationCardSetContext(ANY_ID, uuid, false, 0, 0, 0);
+			final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					encryptionGroup, 1);
+			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+			return new VerificationCardSetContext(ANY_ID, uuid, false, 0, 0, 0, primesMappingTable);
 		}
 	}
 

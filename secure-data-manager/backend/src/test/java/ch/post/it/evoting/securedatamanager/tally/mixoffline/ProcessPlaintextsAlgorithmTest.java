@@ -21,6 +21,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -30,8 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.securedatamanager.tally.DecodeVotingOptionsAlgorithm;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;

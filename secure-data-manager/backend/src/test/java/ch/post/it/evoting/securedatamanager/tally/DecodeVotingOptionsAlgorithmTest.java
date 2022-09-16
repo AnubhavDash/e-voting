@@ -16,12 +16,12 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 
 @DisplayName("A DecodeVotingOptionsAlgorithm calling decodeVotingOptions")
 class DecodeVotingOptionsAlgorithmTest {

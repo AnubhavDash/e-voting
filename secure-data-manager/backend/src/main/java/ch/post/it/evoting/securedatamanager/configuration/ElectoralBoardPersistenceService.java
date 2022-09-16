@@ -21,6 +21,7 @@ import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
@@ -33,7 +34,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
+import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -53,6 +56,7 @@ public class ElectoralBoardPersistenceService {
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
+	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	public ElectoralBoardPersistenceService(
 			final VotingCardSetRepository votingCardSetRepository,
@@ -61,13 +65,15 @@ public class ElectoralBoardPersistenceService {
 			final ElectionEventService electionEventService,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig,
-			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
+			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService,
+			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
+		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 	}
 
 	/**
@@ -162,8 +168,11 @@ public class ElectoralBoardPersistenceService {
 			final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
 			try {
 				final int numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+				final SetupComponentTallyDataPayload setupComponentTallyDataPayload = setupComponentTallyDataPayloadService.load(electionEventId,
+						verificationCardSetId);
+				final PrimesMappingTable primesMappingTable = setupComponentTallyDataPayload.getPrimesMappingTable();
 				return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
-						gracePeriod);
+						gracePeriod, primesMappingTable);
 			} catch (final ResourceNotFoundException e) {
 				LOGGER.error("Number of voting cards not found. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId, e);
 				return null;

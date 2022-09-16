@@ -29,6 +29,8 @@ import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -36,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -112,10 +115,15 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 	private static ElectionEventContext createElectionEventContext(final String electionEventId, final int verificationCardSetContextNbr,
 			final int l) {
 
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				gqGroup, 1);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
 					final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 					final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900);
+					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900, primesMappingTable);
 				})
 				.limit(verificationCardSetContextNbr)
 				.toList();

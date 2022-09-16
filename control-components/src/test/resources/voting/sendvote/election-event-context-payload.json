@@ -13,7 +13,15 @@
 				"testBallotBox": false,
 				"numberOfWriteInFields": 1,
 				"numberOfVotingCards": 10,
-				"gracePeriod": 900
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"encodedVotingOption": 5
+						}
+					]
+				}
 			}
 		],
 		"combinedControlComponentPublicKeys": [

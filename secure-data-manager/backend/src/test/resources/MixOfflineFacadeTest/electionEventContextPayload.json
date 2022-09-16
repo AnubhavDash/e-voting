@@ -13,7 +13,15 @@
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
-				"gracePeriod": 900
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"encodedVotingOption": 7
+						}
+					]
+				}
 			},
 			{
 				"verificationCardSetId": "629ca3e25d65446babccf1f6214b5651",
@@ -21,7 +29,15 @@
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
-				"gracePeriod": 900
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"encodedVotingOption": 7
+						}
+					]
+				}
 			},
 			{
 				"verificationCardSetId": "72060d79297d46acb40ada251c9df7ca",
@@ -29,7 +45,15 @@
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
-				"gracePeriod": 900
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"encodedVotingOption": 7
+						}
+					]
+				}
 			},
 			{
 				"verificationCardSetId": "de1abb92e2674915bcbdb8f8ad2c0250",
@@ -37,7 +61,15 @@
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
-				"gracePeriod": 900
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"encodedVotingOption": 7
+						}
+					]
+				}
 			}
 		],
 		"combinedControlComponentPublicKeys": [
