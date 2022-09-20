@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 
@@ -21,6 +22,7 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 @Service
 public class BallotBoxService {
@@ -105,6 +107,7 @@ public class BallotBoxService {
 	@Transactional
 	public BallotBoxEntity getBallotBox(final VerificationCardSetEntity verificationCardSetEntity) {
 		checkNotNull(verificationCardSetEntity);
+
 		return ballotBoxRepository.findByVerificationCardSetEntity(verificationCardSetEntity)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Ballot box not found. [verificationCardSetId: %s]", verificationCardSetEntity.getVerificationCardSetId())));
@@ -126,6 +129,24 @@ public class BallotBoxService {
 		ballotBoxEntity.setMixed(true);
 
 		return ballotBoxRepository.save(ballotBoxEntity);
+	}
+
+	@Transactional
+	public PrimesMappingTable getBallotBoxPrimesMappingTable(final VerificationCardSetEntity verificationCardSetEntity) {
+		checkNotNull(verificationCardSetEntity);
+
+		final BallotBoxEntity ballotBoxEntity = getBallotBox(verificationCardSetEntity);
+		final GqGroup encryptionGroup = verificationCardSetEntity.getElectionEventEntity().getEncryptionGroup();
+		final String ballotBoxId = ballotBoxEntity.getBallotBoxId();
+
+		final byte[] primesMappingTableBytes = ballotBoxEntity.getPrimesMappingTable();
+		try {
+			return objectMapper.reader()
+					.withAttribute("group", encryptionGroup)
+					.readValue(primesMappingTableBytes, PrimesMappingTable.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize primes mapping table. [ballotBoxId: %s]", ballotBoxId), e);
+		}
 	}
 
 }

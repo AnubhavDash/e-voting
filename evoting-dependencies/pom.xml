@@ -677,7 +677,7 @@
 					<configuration>
 						<optimize>true</optimize>
 						<compilerArgs>
-							<arg>-Xlint</arg>
+							<arg>-Xlint:all,-processing</arg>
 						</compilerArgs>
 						<showDeprecation>true</showDeprecation>
 						<showWarnings>true</showWarnings>
