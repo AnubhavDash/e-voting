@@ -1,10 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager;
-
-import static ch.post.it.evoting.securedatamanager.HashableUtils.fromDate;
-import static ch.post.it.evoting.securedatamanager.HashableUtils.stringsToHashableList;
+package ch.post.it.evoting.domain.hashable;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -16,60 +13,60 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.securedatamanager.evotingconfig.AnswerInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.AuthorizationObjectType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.AuthorizationsType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.BallotDescriptionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.BallotQuestionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.BallotType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.CandidatePositionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.CandidateTextInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.CandidateType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ContestDescriptionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ContestType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.CountingCircleType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.DomainOfInfluenceType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.DwellingAddressType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectionDescriptionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectoralAuthorityMembersType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectoralAuthorityType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectronicAddressType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ExtendedAuthenticationKeyType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ExtendedAuthenticationKeysType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.HeaderType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.IncumbentTextInfoType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.IncumbentTextType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.IncumbentType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.LanguageType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ListDescriptionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ListType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ListUnionDescriptionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ListUnionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.OccupationalTitleInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.PartyAffiliationformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.PersonType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.PhysicalAddressType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.PropertyType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ReferencedElectionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.RegisterType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.StandardAnswerType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.StandardBallotType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.StandardQuestionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.TieBreakQuestionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.TiebreakAnswerType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.UiPropertiesType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VarListTextInfoType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VarListTextType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VariantBallotType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VoteDescriptionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VoteInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VoteType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VoterType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.AnswerInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationObjectType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationsType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotDescriptionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotQuestionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidatePositionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidateTextInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidateType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ContestDescriptionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ContestType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.CountingCircleType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.DomainOfInfluenceType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.DwellingAddressType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionDescriptionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectoralAuthorityMembersType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectoralAuthorityType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectronicAddressType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeyType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.HeaderType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.IncumbentTextInfoType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.IncumbentTextType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.IncumbentType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.LanguageType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ListDescriptionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ListUnionDescriptionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ListUnionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.OccupationalTitleInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.PartyAffiliationformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.PersonType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.PhysicalAddressType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.PropertyType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ReferencedElectionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.RegisterType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardAnswerType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardBallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardQuestionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.TiebreakAnswerType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.UiPropertiesType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VarListTextInfoType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VarListTextType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VariantBallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteDescriptionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 
 public interface HashableContestConfigurationFactory {
 	static Hashable fromConfiguration(final Configuration configuration) {
@@ -81,9 +78,18 @@ public interface HashableContestConfigurationFactory {
 		);
 	}
 
+	static Hashable fromConfigurationStreamedVoters(final Configuration configuration, final Hashable registerHash) {
+		return HashableList.of(
+				fromHeader(configuration.getHeader()),
+				fromContest(configuration.getContest()),
+				fromAuthorizations(configuration.getAuthorizations()),
+				registerHash
+		);
+	}
+
 	private static Hashable fromHeader(final HeaderType header) {
 		return HashableList.of(
-				fromDate(header.getFileDate()),
+				HashableUtils.fromDate(header.getFileDate()),
 				HashableBigInteger.from(header.getVoterTotal()),
 				fromPartialDelivery(header.getPartialDelivery()));
 	}
@@ -105,10 +111,10 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				HashableString.from(contest.getContestIdentification()),
 				fromLanguage(contest.getContestDefaultLanguage()),
-				fromDate(contest.getContestDate()),
+				HashableUtils.fromDate(contest.getContestDate()),
 				fromContestDescriptions(contest.getContestDescription()),
-				fromDate(contest.getEvotingFromDate()),
-				fromDate(contest.getEvotingToDate()),
+				HashableUtils.fromDate(contest.getEvotingFromDate()),
+				HashableUtils.fromDate(contest.getEvotingToDate()),
 				fromElectoralAuthority(contest.getElectoralAuthority()),
 				fromExtendedAuthenticationKeyReferences(contest.getExtendedAuthenticationKeys()),
 				fromElectionInformations(contest.getElectionInformation()),
@@ -144,11 +150,11 @@ public interface HashableContestConfigurationFactory {
 	}
 
 	private static Hashable fromMembers(final ElectoralAuthorityMembersType members) {
-		return members.getElectoralAuthorityMemberName().stream().collect(stringsToHashableList());
+		return members.getElectoralAuthorityMemberName().stream().collect(HashableUtils.stringsToHashableList());
 	}
 
 	private static Hashable fromExtendedAuthenticationKeyReferences(final ExtendedAuthenticationKeysDefinitionType extendedAuthenticationKeys) {
-		return extendedAuthenticationKeys.getKeyName().stream().collect(stringsToHashableList());
+		return extendedAuthenticationKeys.getKeyName().stream().collect(HashableUtils.stringsToHashableList());
 	}
 
 	private static Hashable fromElectionInformations(final List<ElectionInformationType> electionInformations) {
@@ -243,7 +249,7 @@ public interface HashableContestConfigurationFactory {
 		elements.add(HashableString.from(candidate.getFirstName()));
 		elements.add(HashableString.from(candidate.getCallName()));
 		elements.add(fromCandidateTextInformation(candidate.getCandidateText()));
-		elements.add(fromDate(candidate.getDateOfBirth()));
+		elements.add(HashableUtils.fromDate(candidate.getDateOfBirth()));
 		elements.add(HashableString.from(candidate.getSex()));
 		elements.add(fromIncumbent(candidate.getIncumbent()));
 		elements.add(fromDwellingAddress(candidate.getDwellingAddress()));
@@ -316,7 +322,7 @@ public interface HashableContestConfigurationFactory {
 	}
 
 	private static Hashable fromSwiss(final CandidateType.Swiss swiss) {
-		return swiss.getOrigin().stream().collect(stringsToHashableList());
+		return swiss.getOrigin().stream().collect(HashableUtils.stringsToHashableList());
 	}
 
 	private static Hashable fromOccupationalTitleInformation(
@@ -427,7 +433,7 @@ public interface HashableContestConfigurationFactory {
 				HashableString.from(listUnion.getListUnionIdentification()),
 				fromListUnionDescriptions(listUnion.getListUnionDescription()),
 				HashableBigInteger.from(listUnion.getListUnionType()),
-				listUnion.getReferencedList().stream().collect(stringsToHashableList())
+				listUnion.getReferencedList().stream().collect(HashableUtils.stringsToHashableList())
 		);
 	}
 
@@ -617,8 +623,8 @@ public interface HashableContestConfigurationFactory {
 				HashableString.from(authorization.getAuthorizationName()),
 				HashableString.from(authorization.getAuthorizationAlias()),
 				HashableString.from(Boolean.toString(authorization.isAuthorizationTest())),
-				fromDate(authorization.getAuthorizationFromDate()),
-				fromDate(authorization.getAuthorizationToDate()),
+				HashableUtils.fromDate(authorization.getAuthorizationFromDate()),
+				HashableUtils.fromDate(authorization.getAuthorizationToDate()),
 				HashableBigInteger.from(authorization.getAuthorizationGracePeriod()),
 				fromAuthorizationObjects(authorization.getAuthorizationObject())
 		);
@@ -655,7 +661,7 @@ public interface HashableContestConfigurationFactory {
 		return register.getVoter().stream().map(HashableContestConfigurationFactory::fromVoter).collect(HashableList.toHashableList());
 	}
 
-	private static Hashable fromVoter(final VoterType voter) {
+	static Hashable fromVoter(final VoterType voter) {
 		return HashableList.of(
 				HashableString.from(voter.getVoterIdentification()),
 				HashableString.from(voter.getAuthorization()),
@@ -689,7 +695,7 @@ public interface HashableContestConfigurationFactory {
 					HashableString.from(person.getOfficialName()),
 					HashableString.from(person.getFirstName()),
 					HashableString.from(person.getSex()),
-					fromDate(person.getDateOfBirth()),
+					HashableUtils.fromDate(person.getDateOfBirth()),
 					fromLanguage(person.getLanguageOfCorrespondance()),
 					HashableString.from(person.getResidenceCountryId()),
 					fromMunicipality(person.getMunicipality()),
@@ -720,12 +726,12 @@ public interface HashableContestConfigurationFactory {
 				HashableString.from(physicalAddress.getZipCode()),
 				HashableString.from(physicalAddress.getTown()),
 				HashableString.from(physicalAddress.getCountry()),
-				physicalAddress.getBelowTitleLine().stream().collect(stringsToHashableList()),
-				physicalAddress.getBelowNameLine().stream().collect(stringsToHashableList()),
-				physicalAddress.getBelowStreetLine().stream().collect(stringsToHashableList()),
-				physicalAddress.getBelowPostOfficeBoxLine().stream().collect(stringsToHashableList()),
-				physicalAddress.getBelowTownLine().stream().collect(stringsToHashableList()),
-				physicalAddress.getBelowCountryLine().stream().collect(stringsToHashableList()),
+				physicalAddress.getBelowTitleLine().stream().collect(HashableUtils.stringsToHashableList()),
+				physicalAddress.getBelowNameLine().stream().collect(HashableUtils.stringsToHashableList()),
+				physicalAddress.getBelowStreetLine().stream().collect(HashableUtils.stringsToHashableList()),
+				physicalAddress.getBelowPostOfficeBoxLine().stream().collect(HashableUtils.stringsToHashableList()),
+				physicalAddress.getBelowTownLine().stream().collect(HashableUtils.stringsToHashableList()),
+				physicalAddress.getBelowCountryLine().stream().collect(HashableUtils.stringsToHashableList()),
 				HashableString.from(physicalAddress.getFrankingArea().value())
 		);
 	}

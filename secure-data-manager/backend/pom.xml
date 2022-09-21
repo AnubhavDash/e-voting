@@ -570,32 +570,6 @@
 							<episode>false</episode>
 						</configuration>
 					</execution>
-					<execution>
-						<id>evoting-decrypt</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-decrypt-1-2.xsd</schemaIncludes>
-							<generateDirectory>${basedir}/target/generated-sources/java/evotingdecrypt</generateDirectory>
-							<generatePackage>ch.post.it.evoting.securedatamanager.evotingdecrypt</generatePackage>
-							<episode>false</episode>
-						</configuration>
-					</execution>
-					<execution>
-						<id>evoting-config</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-config-4-3.xsd</schemaIncludes>
-							<generateDirectory>${basedir}/target/generated-sources/java/evotingconfig</generateDirectory>
-							<generatePackage>ch.post.it.evoting.securedatamanager.evotingconfig</generatePackage>
-							<episode>false</episode>
-						</configuration>
-					</execution>
 				</executions>
 			</plugin>
 			<plugin>

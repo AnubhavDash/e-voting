@@ -17,9 +17,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
-import ch.post.it.evoting.securedatamanager.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.tally.mixoffline.TallyComponentVotesService;

@@ -26,13 +26,5 @@
 			<source>${project.basedir}/src/main/resources/keys_config.json</source>
 			<outputDirectory>sdmConfig/</outputDirectory>
 		</file>
-		<file>
-			<source>${project.basedir}/src/main/resources/xsd/evoting-config-4-3.xsd</source>
-			<outputDirectory>sdmConfig/</outputDirectory>
-		</file>
-		<file>
-			<source>${project.basedir}/src/main/resources/xsd/evoting-decrypt-1-2.xsd</source>
-			<outputDirectory>sdmConfig/</outputDirectory>
-		</file>
 	</files>
 </assembly>

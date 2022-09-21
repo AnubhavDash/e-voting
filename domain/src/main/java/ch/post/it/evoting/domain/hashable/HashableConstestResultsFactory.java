@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally;
+package ch.post.it.evoting.domain.hashable;
 
 import java.util.List;
 
@@ -9,15 +9,14 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.securedatamanager.HashableUtils;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.BallotBoxType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.BallotElectionType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.BallotVoteType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.CountingCircleType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.DomainOfInfluenceType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.ElectionType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.Results;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.VoteType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotBoxType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotElectionType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotVoteType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.DomainOfInfluenceType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType;
 
 public interface HashableConstestResultsFactory {
 	static Hashable fromResults(final Results results) {

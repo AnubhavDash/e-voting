@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager;
+package ch.post.it.evoting.domain.hashable;
 
 import java.util.stream.Collector;
 import java.util.stream.Collectors;

@@ -21,10 +21,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.securedatamanager.HashableContestConfigurationFactory;
+import ch.post.it.evoting.domain.XsdConstants;
+import ch.post.it.evoting.domain.hashable.HashableContestConfigurationFactory;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
@@ -33,7 +34,6 @@ public class ContestConfigurationTallyFileRepository extends XmlFileRepository<C
 	private static final Logger LOGGER = LoggerFactory.getLogger(ContestConfigurationTallyFileRepository.class);
 
 	private static final String CONTEST_CONFIGURATION_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
-	private static final String CONTEST_CONFIGURATION_XSD = Constants.EVOTIN_CONFIG_XSD;
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
@@ -47,7 +47,7 @@ public class ContestConfigurationTallyFileRepository extends XmlFileRepository<C
 
 	/**
 	 * Loads the contest configuration for the given election event id and validates it against the related XSD. The contest configuration is located
-	 * in the {@value CONTEST_CONFIGURATION_XML} file and the related XSD in {@value CONTEST_CONFIGURATION_XSD}.
+	 * in the {@value CONTEST_CONFIGURATION_XML} file and the related XSD in {@value XsdConstants#EVOTING_CONFIG_XSD}.
 	 * <p>
 	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.
 	 *
@@ -69,14 +69,7 @@ public class ContestConfigurationTallyFileRepository extends XmlFileRepository<C
 			return Optional.empty();
 		}
 
-		final String xsdFilePath = pathResolver.resolveSdmConfigPath().resolve(CONTEST_CONFIGURATION_XSD).toString();
-
-		if (!new File(xsdFilePath).exists()) {
-			LOGGER.warn("The requested {} file does not exist.", xsdFilePath);
-			return Optional.empty();
-		}
-
-		final Configuration configuration = read(xmlFilePath, xsdFilePath, Configuration.class);
+		final Configuration configuration = read(xmlFilePath, XsdConstants.EVOTING_CONFIG_XSD, Configuration.class);
 
 		checkState(isSignatureValid(configuration, electionEventId));
 

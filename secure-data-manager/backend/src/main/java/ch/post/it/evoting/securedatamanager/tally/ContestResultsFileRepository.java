@@ -19,9 +19,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.XsdConstants;
+import ch.post.it.evoting.domain.hashable.HashableConstestResultsFactory;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
@@ -30,7 +32,6 @@ public class ContestResultsFileRepository extends XmlFileRepository<Results> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ContestResultsFileRepository.class);
 
 	private static final String CONTEST_RESULTS_XML = Constants.EVOTING_DECRYPT_XML;
-	private static final String CONTEST_RESULTS_XSD = Constants.EVOTING_DECRYPT_XSD;
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
@@ -43,7 +44,8 @@ public class ContestResultsFileRepository extends XmlFileRepository<Results> {
 	}
 
 	/**
-	 * Saves the given results in the {@value CONTEST_RESULTS_XML} file while validating it against the related {@value CONTEST_RESULTS_XSD}.
+	 * Saves the given results in the {@value CONTEST_RESULTS_XML} file while validating it against the related
+	 * {@value XsdConstants#EVOTING_DECRYPT_XSD}.
 	 *
 	 * @param results         the results. Must be non-null.
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
@@ -64,11 +66,10 @@ public class ContestResultsFileRepository extends XmlFileRepository<Results> {
 
 		LOGGER.debug("Saving file {}... [electionEventId: {}]", CONTEST_RESULTS_XML, electionEventId);
 
-		final String xsdFilePath = pathResolver.resolveSdmConfigPath().resolve(CONTEST_RESULTS_XSD).toString();
 		final String extendedFilename = String.format(CONTEST_RESULTS_XML, results.getContestIdentification());
 		final String xmlFilePath = pathResolver.resolveOutputPath(electionEventId).resolve(extendedFilename).toString();
 
-		write(results, xsdFilePath, xmlFilePath);
+		write(results, XsdConstants.EVOTING_DECRYPT_XSD, xmlFilePath);
 
 		LOGGER.debug("File {} successfully saved. [electionEventId: {}]", CONTEST_RESULTS_XML, electionEventId);
 	}

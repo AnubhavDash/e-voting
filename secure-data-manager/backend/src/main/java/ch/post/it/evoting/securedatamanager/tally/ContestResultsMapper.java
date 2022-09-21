@@ -20,27 +20,27 @@ import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
-import ch.post.it.evoting.securedatamanager.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.BallotType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.CandidateType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ContestType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ElectionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.ListType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.StandardAnswerType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.StandardBallotType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.StandardQuestionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.TieBreakQuestionType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.TiebreakAnswerType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VariantBallotType;
-import ch.post.it.evoting.securedatamanager.evotingconfig.VoteType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.BallotBoxType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.BallotElectionType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.BallotVoteType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.CountingCircleType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.DomainOfInfluenceType;
-import ch.post.it.evoting.securedatamanager.evotingdecrypt.Results;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidateType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ContestType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardAnswerType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardBallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardQuestionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.TiebreakAnswerType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VariantBallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotBoxType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotElectionType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotVoteType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.DomainOfInfluenceType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
 
 /**
  * Maps to {@link Results}.
@@ -138,27 +138,27 @@ public class ContestResultsMapper {
 		return ballotBoxType;
 	}
 
-	private static List<ch.post.it.evoting.securedatamanager.evotingdecrypt.VoteType> getVoteTypes(final String domainOfInfluenceId,
+	private static List<ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType> getVoteTypes(final String domainOfInfluenceId,
 			final ContestType contestType) {
 		return from(contestType)
 				.find(VoteType.class)
 				.filter(voteType -> voteType.getDomainOfInfluence().equals(domainOfInfluenceId))
 				.extract(VoteType::getVoteIdentification).stream()
 				.map(voteId -> {
-					final ch.post.it.evoting.securedatamanager.evotingdecrypt.VoteType voteType = new ch.post.it.evoting.securedatamanager.evotingdecrypt.VoteType();
+					final ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType voteType = new ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType();
 					voteType.setVoteIdentification(voteId);
 					return voteType;
 				}).toList();
 	}
 
-	private static List<ch.post.it.evoting.securedatamanager.evotingdecrypt.ElectionType> getElectionTypes(final String domainOfInfluenceId,
+	private static List<ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType> getElectionTypes(final String domainOfInfluenceId,
 			final ContestType contestType) {
 		return from(contestType)
 				.find(ElectionType.class)
 				.filter(electionType -> electionType.getDomainOfInfluence().equals(domainOfInfluenceId))
 				.extract(ElectionType::getElectionIdentification).stream()
 				.map(electionId -> {
-					final ch.post.it.evoting.securedatamanager.evotingdecrypt.ElectionType electionType = new ch.post.it.evoting.securedatamanager.evotingdecrypt.ElectionType();
+					final ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType electionType = new ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType();
 					electionType.setElectionIdentification(electionId);
 					return electionType;
 				}).toList();
@@ -211,12 +211,12 @@ public class ContestResultsMapper {
 		}
 
 		ballotVoteTypes.forEach((ids, ballotVoteType) -> {
-			final ch.post.it.evoting.securedatamanager.evotingdecrypt.VoteType vote =
+			final ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType vote =
 					from(ballotBoxType)
 							.find(DomainOfInfluenceType.class)
 							.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification()
 									.equals(ids.domainOfInfluenceIdentification()))
-							.find(ch.post.it.evoting.securedatamanager.evotingdecrypt.VoteType.class)
+							.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType.class)
 							.filter(voteType -> voteType.getVoteIdentification().equals(ids.typeIdentification())).stream()
 							.collect(MoreCollectors.onlyElement());
 
@@ -224,12 +224,12 @@ public class ContestResultsMapper {
 		});
 
 		ballotElectionTypes.forEach((ids, ballotElectionType) -> {
-			final ch.post.it.evoting.securedatamanager.evotingdecrypt.ElectionType election =
+			final ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType election =
 					from(ballotBoxType)
 							.find(DomainOfInfluenceType.class)
 							.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification()
 									.equals(ids.domainOfInfluenceIdentification()))
-							.find(ch.post.it.evoting.securedatamanager.evotingdecrypt.ElectionType.class)
+							.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType.class)
 							.filter(electionType -> electionType.getElectionIdentification().equals(ids.typeIdentification())).stream()
 							.collect(MoreCollectors.onlyElement());
 

@@ -121,11 +121,7 @@ public final class Constants {
 
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair.json";
 
-	public static final String EVOTIN_CONFIG_XSD = "evoting-config-4-3.xsd";
-
 	public static final String EVOTING_DECRYPT_XML = "evoting-decrypt_%s.xml";
-
-	public static final String EVOTING_DECRYPT_XSD = "evoting-decrypt-1-2.xsd";
 
 	// ////////////////////////////////////
 	//

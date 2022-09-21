@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager;
+package ch.post.it.evoting.domain.hashable;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -14,18 +14,17 @@ import javax.xml.bind.Unmarshaller;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.securedatamanager.evotingconfig.Configuration;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 
 class HashableContestConfigurationFactoryTest {
 
 	@Test
 	void fromConfiguration() throws JAXBException {
 		final InputStream inputXml = this.getClass().getClassLoader()
-				.getResourceAsStream("testdata/tools/DIS/Post_E2E_DEV/output/batch/configuration-anonymized.xml");
+				.getResourceAsStream("configuration-anonymized.xml");
 		final JAXBContext context = JAXBContext.newInstance(Configuration.class);
 		final Unmarshaller unmarshaller = context.createUnmarshaller();
 		final Configuration configuration = (Configuration) unmarshaller.unmarshal(inputXml);
-
 		final Hashable hashableConfiguration = HashableContestConfigurationFactory.fromConfiguration(configuration);
 
 		assertNotNull(hashableConfiguration);

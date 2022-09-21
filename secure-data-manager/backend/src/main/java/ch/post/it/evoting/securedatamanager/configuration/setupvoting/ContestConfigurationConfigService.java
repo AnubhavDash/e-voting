@@ -10,7 +10,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.evotingconfig.Configuration;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 
 @Service
 @ConditionalOnProperty("role.isConfig")
