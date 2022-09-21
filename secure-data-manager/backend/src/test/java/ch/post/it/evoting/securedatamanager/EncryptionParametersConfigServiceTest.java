@@ -32,7 +32,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @DisplayName("EncryptionParametersConfigService")
 class EncryptionParametersConfigServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
 	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 
 	private static EncryptionParametersConfigService encryptionParametersConfigService;

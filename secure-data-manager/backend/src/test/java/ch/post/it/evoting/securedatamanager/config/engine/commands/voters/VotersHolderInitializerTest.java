@@ -34,7 +34,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 
 class VotersHolderInitializerTest {
 
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
 	private static final String NUMBER_VOTING_CARDS = "10";
 	private static final String BALLOT_ID = "1234";
 	private static final String BALLOT_BOX_ID = "5678";

@@ -41,8 +41,8 @@
 		<awaitility.version>4.2.0</awaitility.version>
 		<bouncycastle.version>1.71</bouncycastle.version>
 		<build.version>${project.version}</build.version>
-		<crypto-primitives.version>0.15.2.5</crypto-primitives.version>
-		<crypto-primitives-domain.version>0.15.2.8</crypto-primitives-domain.version>
+		<crypto-primitives.version>0.15.2.6</crypto-primitives.version>
+		<crypto-primitives-domain.version>0.15.2.10</crypto-primitives-domain.version>
 		<crypto-primitives-ts.version>0.15.2.3</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>

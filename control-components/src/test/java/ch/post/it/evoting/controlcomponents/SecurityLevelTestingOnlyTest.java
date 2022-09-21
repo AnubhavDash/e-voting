@@ -20,7 +20,7 @@ class SecurityLevelTestingOnlyTest {
 
 	@Test
 	void defaultSecurityLevel() {
-		assertEquals("DEFAULT", SecurityLevel.getSystemSecurityLevel().toString());
+		assertEquals("EXTENDED", SecurityLevel.getSystemSecurityLevel().toString());
 	}
 
 }

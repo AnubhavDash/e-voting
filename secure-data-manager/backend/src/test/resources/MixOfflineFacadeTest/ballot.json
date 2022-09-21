@@ -1,97 +1,97 @@
 {
-	"contests": [
+  "contests": [
+	{
+	  "id": "bd974740656747e8a00a63c7d8c20b83",
+	  "defaultTitle": "Proposition (de)",
+	  "alias": "1000000000-2",
+	  "defaultDescription": "Proposition (de)",
+	  "electionEvent": {
+		"id": "b643acd93ccc453db5b1ed3ed910f4b2"
+	  },
+	  "template": "options",
+	  "fullBlank": "false",
+	  "options": [
 		{
-			"id": "e1326e71c2c34d289ebb6a2faf1a2cdf",
-			"defaultTitle": "Proposition (de)",
-			"alias": "1000000000-2",
-			"defaultDescription": "Proposition (de)",
-			"electionEvent": {
-				"id": "0aefe86c93b94af6b470f1c058c0c028"
-			},
-			"template": "options",
-			"fullBlank": "false",
-			"options": [
-				{
-					"id": "9bfe172e4655450cba1e1f2e3ddcd82a",
-					"representation": "7",
-					"attribute": "f585b727f9a347bb8e6c2adcc14513f6"
-				},
-				{
-					"id": "670b405364db4cfbbcb339d102385b29",
-					"representation": "29",
-					"attribute": "318924898ded48bbb182b1efd858f495"
-				},
-				{
-					"id": "3d7b402f2b194e0084d920882eafda43",
-					"representation": "31",
-					"attribute": "4c2a35f70d9242779911bb4ef2bff14e"
-				}
-			],
-			"attributes": [
-				{
-					"related": [
-						"ee568bbacfb940db94246da3f12ba458"
-					],
-					"id": "318924898ded48bbb182b1efd858f495",
-					"alias": "BLANK_c486af6e8e0d4dd294280cce500d5432",
-					"correctness": "false"
-				},
-				{
-					"related": [
-						"ee568bbacfb940db94246da3f12ba458"
-					],
-					"id": "b9a36ba5fa724f8c88dc539e4427549c",
-					"alias": "WRITE_IN_c486af6e8e0d4dd294280cce500d5432",
-					"correctness": "false"
-				},
-				{
-					"related": [],
-					"id": "ee568bbacfb940db94246da3f12ba458",
-					"alias": "1000000000-EVotingProposition",
-					"correctness": "true"
-				},
-				{
-					"related": [
-						"ee568bbacfb940db94246da3f12ba458"
-					],
-					"id": "4c2a35f70d9242779911bb4ef2bff14e",
-					"alias": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
-					"correctness": "false"
-				},
-				{
-					"related": [
-						"ee568bbacfb940db94246da3f12ba458"
-					],
-					"id": "f585b727f9a347bb8e6c2adcc14513f6",
-					"alias": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
-					"correctness": "false"
-				}
-			],
-			"questions": [
-				{
-					"id": "c486af6e8e0d4dd294280cce500d5432",
-					"max": "1",
-					"min": "0",
-					"accumulation": "1",
-					"writeIn": "false",
-					"blankAttribute": "318924898ded48bbb182b1efd858f495",
-					"writeInAttribute": "b9a36ba5fa724f8c88dc539e4427549c",
-					"attribute": "ee568bbacfb940db94246da3f12ba458",
-					"fusions": []
-				}
-			]
+		  "id": "0b117088c28d4ae7a6ca817d3fd72d86",
+		  "representation": "5",
+		  "attribute": "7b819ab74227441a9581d01c8f3dd26d"
+		},
+		{
+		  "id": "a7c1640a38ab4208b03c2c4cd0126336",
+		  "representation": "17",
+		  "attribute": "96101c2cf12f4b7ca069e30e0e28e2dc"
+		},
+		{
+		  "id": "4cba035a28134e4b8dfaf837b5e1e119",
+		  "representation": "19",
+		  "attribute": "dca1e7e73e8741b2aa59ace300e383fe"
 		}
-	],
-	"synchronized": "true",
-	"signedObject": "eyJhbGciOiJQUzI1NiJ9.eyJvYmplY3RUb1NpZ24iOiJ7XCJpZFwiOlwiMDAzZjQ0YzAzZjYwNDZlN2EzZGY1NTJhNjliY2Y0MmNcIixcImVsZWN0aW9uRXZlbnRcIjp7XCJpZFwiOlwiMGFlZmU4NmM5M2I5NGFmNmI0NzBmMWMwNThjMGMwMjhcIn0sXCJjb250ZXN0c1wiOlt7XCJpZFwiOlwiZTEzMjZlNzFjMmMzNGQyODllYmI2YTJmYWYxYTJjZGZcIixcImRlZmF1bHRUaXRsZVwiOlwiUHJvcG9zaXRpb24gKGRlKVwiLFwiZGVmYXVsdERlc2NyaXB0aW9uXCI6XCJQcm9wb3NpdGlvbiAoZGUpXCIsXCJhbGlhc1wiOlwiMTAwMDAwMDAwMC0yXCIsXCJ0ZW1wbGF0ZVwiOlwib3B0aW9uc1wiLFwib3B0aW9uc1wiOlt7XCJpZFwiOlwiOWJmZTE3MmU0NjU1NDUwY2JhMWUxZjJlM2RkY2Q4MmFcIixcInJlcHJlc2VudGF0aW9uXCI6XCI3XCIsXCJhdHRyaWJ1dGVcIjpcImY1ODViNzI3ZjlhMzQ3YmI4ZTZjMmFkY2MxNDUxM2Y2XCJ9LHtcImlkXCI6XCI2NzBiNDA1MzY0ZGI0Y2ZiYmNiMzM5ZDEwMjM4NWIyOVwiLFwicmVwcmVzZW50YXRpb25cIjpcIjI5XCIsXCJhdHRyaWJ1dGVcIjpcIjMxODkyNDg5OGRlZDQ4YmJiMTgyYjFlZmQ4NThmNDk1XCJ9LHtcImlkXCI6XCIzZDdiNDAyZjJiMTk0ZTAwODRkOTIwODgyZWFmZGE0M1wiLFwicmVwcmVzZW50YXRpb25cIjpcIjMxXCIsXCJhdHRyaWJ1dGVcIjpcIjRjMmEzNWY3MGQ5MjQyNzc5OTExYmI0ZWYyYmZmMTRlXCJ9XSxcImF0dHJpYnV0ZXNcIjpbe1wiaWRcIjpcIjMxODkyNDg5OGRlZDQ4YmJiMTgyYjFlZmQ4NThmNDk1XCIsXCJhbGlhc1wiOlwiQkxBTktfYzQ4NmFmNmU4ZTBkNGRkMjk0MjgwY2NlNTAwZDU0MzJcIixcInJlbGF0ZWRcIjpbXCJlZTU2OGJiYWNmYjk0MGRiOTQyNDZkYTNmMTJiYTQ1OFwiXSxcImNvcnJlY3RuZXNzXCI6ZmFsc2V9LHtcImlkXCI6XCJiOWEzNmJhNWZhNzI0ZjhjODhkYzUzOWU0NDI3NTQ5Y1wiLFwiYWxpYXNcIjpcIldSSVRFX0lOX2M0ODZhZjZlOGUwZDRkZDI5NDI4MGNjZTUwMGQ1NDMyXCIsXCJyZWxhdGVkXCI6W1wiZWU1NjhiYmFjZmI5NDBkYjk0MjQ2ZGEzZjEyYmE0NThcIl0sXCJjb3JyZWN0bmVzc1wiOmZhbHNlfSx7XCJpZFwiOlwiZWU1NjhiYmFjZmI5NDBkYjk0MjQ2ZGEzZjEyYmE0NThcIixcImFsaWFzXCI6XCIxMDAwMDAwMDAwLUVWb3RpbmdQcm9wb3NpdGlvblwiLFwicmVsYXRlZFwiOltdLFwiY29ycmVjdG5lc3NcIjp0cnVlfSx7XCJpZFwiOlwiNGMyYTM1ZjcwZDkyNDI3Nzk5MTFiYjRlZjJiZmYxNGVcIixcImFsaWFzXCI6XCI1N2EzMDU3MC0xNzIyLTNhN2UtYThmOS03ZGQ2NDNkN2YzMzlcIixcInJlbGF0ZWRcIjpbXCJlZTU2OGJiYWNmYjk0MGRiOTQyNDZkYTNmMTJiYTQ1OFwiXSxcImNvcnJlY3RuZXNzXCI6ZmFsc2V9LHtcImlkXCI6XCJmNTg1YjcyN2Y5YTM0N2JiOGU2YzJhZGNjMTQ1MTNmNlwiLFwiYWxpYXNcIjpcImI5YzU3YTQwLWE1NTUtMzVlMS05NzJjLWExYTZiN2UwMzM4MVwiLFwicmVsYXRlZFwiOltcImVlNTY4YmJhY2ZiOTQwZGI5NDI0NmRhM2YxMmJhNDU4XCJdLFwiY29ycmVjdG5lc3NcIjpmYWxzZX1dLFwicXVlc3Rpb25zXCI6W3tcImlkXCI6XCJjNDg2YWY2ZThlMGQ0ZGQyOTQyODBjY2U1MDBkNTQzMlwiLFwibWF4XCI6MSxcIm1pblwiOjAsXCJhY2N1bXVsYXRpb25cIjoxLFwiYmxhbmtBdHRyaWJ1dGVcIjpcIjMxODkyNDg5OGRlZDQ4YmJiMTgyYjFlZmQ4NThmNDk1XCIsXCJ3cml0ZUluQXR0cmlidXRlXCI6XCJiOWEzNmJhNWZhNzI0ZjhjODhkYzUzOWU0NDI3NTQ5Y1wiLFwiYXR0cmlidXRlXCI6XCJlZTU2OGJiYWNmYjk0MGRiOTQyNDZkYTNmMTJiYTQ1OFwiLFwiZnVzaW9uc1wiOltdLFwid3JpdGVJblwiOmZhbHNlfV0sXCJmdWxsQmxhbmtcIjpmYWxzZX1dfSJ9.U-gffoWU2dYvd_O6HZcsKeURmjS7swazIFXCs-by6qaBEKoW3lmg9IqYjyqb5x6sHBBiJOYlVck9t2nqP_j8nWjlfIXHw7hqyVv52S77n-vjG0N_akUuWSwId0FcZDKw4MfkB1nrEUph0SJHk_OwwpOTsuDHaRjpeDxAaHAy8pldIx9Kt4Zmr9n_i393NmulhU3iAgpK94xSTYTk_VgNqyqVj04HKnDm_vFfYxL6YzIbbtPckaaYm5cvMXIsBZ0s9u3DMcXS0cxdjZ_rg5kPfHFXV6wZAfqfOheISaBNlVVEPNAmg-QVNdbhh6sH_iKieojcatwLaZwJNM5uNWt80tSVs2cWpe2fYx6avNlqvGi6Zk_bMI8W6_3zbLE5mxzu5Dc0gJmSPnM1Z_TTBdYsmr8w-PFlF8OPX_VK7ejhues9PKh54IPv5rIuVWNWjSBQnl4ngZQEetKMYOg9v2VhsCFFhZvyVgzTGzYqbFbtfH9zOVFFKc6hpQgqbcIFcAbg",
-	"defaultTitle": "ballot_1000000000-2",
-	"alias": "ballot_2",
-	"details": "Synchronized",
-	"id": "003f44c03f6046e7a3df552a69bcf42c",
-	"defaultDescription": "ballot_1000000000-2",
-	"electionEvent": {
-		"id": "0aefe86c93b94af6b470f1c058c0c028"
-	},
-	"status": "SIGNED",
-	"ballotBoxes": "BE-CH-1|BE-MU-10002"
+	  ],
+	  "attributes": [
+		{
+		  "related": [
+			"502ea15afdd643feb0ff0bc47194b593"
+		  ],
+		  "id": "0c9ddf3b45b1496383c1e9108c962f37",
+		  "alias": "WRITE_IN_7ac8937b0c0548a09a74ff085ffff62c",
+		  "correctness": "false"
+		},
+		{
+		  "related": [
+			"502ea15afdd643feb0ff0bc47194b593"
+		  ],
+		  "id": "dca1e7e73e8741b2aa59ace300e383fe",
+		  "alias": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+		  "correctness": "false"
+		},
+		{
+		  "related": [],
+		  "id": "502ea15afdd643feb0ff0bc47194b593",
+		  "alias": "1000000000-EVotingProposition",
+		  "correctness": "true"
+		},
+		{
+		  "related": [
+			"502ea15afdd643feb0ff0bc47194b593"
+		  ],
+		  "id": "96101c2cf12f4b7ca069e30e0e28e2dc",
+		  "alias": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+		  "correctness": "false"
+		},
+		{
+		  "related": [
+			"502ea15afdd643feb0ff0bc47194b593"
+		  ],
+		  "id": "7b819ab74227441a9581d01c8f3dd26d",
+		  "alias": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+		  "correctness": "false"
+		}
+	  ],
+	  "questions": [
+		{
+		  "id": "7ac8937b0c0548a09a74ff085ffff62c",
+		  "max": "1",
+		  "min": "0",
+		  "accumulation": "1",
+		  "writeIn": "false",
+		  "blankAttribute": "dca1e7e73e8741b2aa59ace300e383fe",
+		  "writeInAttribute": "0c9ddf3b45b1496383c1e9108c962f37",
+		  "attribute": "502ea15afdd643feb0ff0bc47194b593",
+		  "fusions": []
+		}
+	  ]
+	}
+  ],
+  "synchronized": "true",
+  "signedObject": "eyJhbGciOiJQUzI1NiJ9.eyJvYmplY3RUb1NpZ24iOiJ7XCJpZFwiOlwiNDkxY2E3YzQ1ZGRhNDMxMzlhZTg4YTU4NDIwYjcwNzZcIixcImVsZWN0aW9uRXZlbnRcIjp7XCJpZFwiOlwiYjY0M2FjZDkzY2NjNDUzZGI1YjFlZDNlZDkxMGY0YjJcIn0sXCJjb250ZXN0c1wiOlt7XCJpZFwiOlwiYmQ5NzQ3NDA2NTY3NDdlOGEwMGE2M2M3ZDhjMjBiODNcIixcImRlZmF1bHRUaXRsZVwiOlwiUHJvcG9zaXRpb24gKGRlKVwiLFwiZGVmYXVsdERlc2NyaXB0aW9uXCI6XCJQcm9wb3NpdGlvbiAoZGUpXCIsXCJhbGlhc1wiOlwiMTAwMDAwMDAwMC0yXCIsXCJ0ZW1wbGF0ZVwiOlwib3B0aW9uc1wiLFwib3B0aW9uc1wiOlt7XCJpZFwiOlwiMGIxMTcwODhjMjhkNGFlN2E2Y2E4MTdkM2ZkNzJkODZcIixcInJlcHJlc2VudGF0aW9uXCI6XCI1XCIsXCJhdHRyaWJ1dGVcIjpcIjdiODE5YWI3NDIyNzQ0MWE5NTgxZDAxYzhmM2RkMjZkXCJ9LHtcImlkXCI6XCJhN2MxNjQwYTM4YWI0MjA4YjAzYzJjNGNkMDEyNjMzNlwiLFwicmVwcmVzZW50YXRpb25cIjpcIjE3XCIsXCJhdHRyaWJ1dGVcIjpcIjk2MTAxYzJjZjEyZjRiN2NhMDY5ZTMwZTBlMjhlMmRjXCJ9LHtcImlkXCI6XCI0Y2JhMDM1YTI4MTM0ZTRiOGRmYWY4MzdiNWUxZTExOVwiLFwicmVwcmVzZW50YXRpb25cIjpcIjE5XCIsXCJhdHRyaWJ1dGVcIjpcImRjYTFlN2U3M2U4NzQxYjJhYTU5YWNlMzAwZTM4M2ZlXCJ9XSxcImF0dHJpYnV0ZXNcIjpbe1wiaWRcIjpcIjBjOWRkZjNiNDViMTQ5NjM4M2MxZTkxMDhjOTYyZjM3XCIsXCJhbGlhc1wiOlwiV1JJVEVfSU5fN2FjODkzN2IwYzA1NDhhMDlhNzRmZjA4NWZmZmY2MmNcIixcInJlbGF0ZWRcIjpbXCI1MDJlYTE1YWZkZDY0M2ZlYjBmZjBiYzQ3MTk0YjU5M1wiXSxcImNvcnJlY3RuZXNzXCI6ZmFsc2V9LHtcImlkXCI6XCJkY2ExZTdlNzNlODc0MWIyYWE1OWFjZTMwMGUzODNmZVwiLFwiYWxpYXNcIjpcIkJMQU5LXzdhYzg5MzdiMGMwNTQ4YTA5YTc0ZmYwODVmZmZmNjJjXCIsXCJyZWxhdGVkXCI6W1wiNTAyZWExNWFmZGQ2NDNmZWIwZmYwYmM0NzE5NGI1OTNcIl0sXCJjb3JyZWN0bmVzc1wiOmZhbHNlfSx7XCJpZFwiOlwiNTAyZWExNWFmZGQ2NDNmZWIwZmYwYmM0NzE5NGI1OTNcIixcImFsaWFzXCI6XCIxMDAwMDAwMDAwLUVWb3RpbmdQcm9wb3NpdGlvblwiLFwicmVsYXRlZFwiOltdLFwiY29ycmVjdG5lc3NcIjp0cnVlfSx7XCJpZFwiOlwiOTYxMDFjMmNmMTJmNGI3Y2EwNjllMzBlMGUyOGUyZGNcIixcImFsaWFzXCI6XCI1N2EzMDU3MC0xNzIyLTNhN2UtYThmOS03ZGQ2NDNkN2YzMzlcIixcInJlbGF0ZWRcIjpbXCI1MDJlYTE1YWZkZDY0M2ZlYjBmZjBiYzQ3MTk0YjU5M1wiXSxcImNvcnJlY3RuZXNzXCI6ZmFsc2V9LHtcImlkXCI6XCI3YjgxOWFiNzQyMjc0NDFhOTU4MWQwMWM4ZjNkZDI2ZFwiLFwiYWxpYXNcIjpcImI5YzU3YTQwLWE1NTUtMzVlMS05NzJjLWExYTZiN2UwMzM4MVwiLFwicmVsYXRlZFwiOltcIjUwMmVhMTVhZmRkNjQzZmViMGZmMGJjNDcxOTRiNTkzXCJdLFwiY29ycmVjdG5lc3NcIjpmYWxzZX1dLFwicXVlc3Rpb25zXCI6W3tcImlkXCI6XCI3YWM4OTM3YjBjMDU0OGEwOWE3NGZmMDg1ZmZmZjYyY1wiLFwibWF4XCI6MSxcIm1pblwiOjAsXCJhY2N1bXVsYXRpb25cIjoxLFwiYmxhbmtBdHRyaWJ1dGVcIjpcImRjYTFlN2U3M2U4NzQxYjJhYTU5YWNlMzAwZTM4M2ZlXCIsXCJ3cml0ZUluQXR0cmlidXRlXCI6XCIwYzlkZGYzYjQ1YjE0OTYzODNjMWU5MTA4Yzk2MmYzN1wiLFwiYXR0cmlidXRlXCI6XCI1MDJlYTE1YWZkZDY0M2ZlYjBmZjBiYzQ3MTk0YjU5M1wiLFwiZnVzaW9uc1wiOltdLFwid3JpdGVJblwiOmZhbHNlfV0sXCJmdWxsQmxhbmtcIjpmYWxzZX1dfSJ9.VjMzJpkgOBF5gSx6ZUSqlHKa3LP-Stpk4WxzcA5ODwGIzcEzxPu90_q3hlMVw-6zrtrg5ETZ8GKdiaJjhr-jk2W3dxxQcFudw0ErKUhYGwbESxQGWo7-4zEXFMaEfwqg2qOSwdyLltBUxYdGLQDR5FCnc6vVeMtzisonYdl-1R1-vFNHzSKfny5y_opHrqpOsBZRxRu75XgGpMtWS2wtwl4tkAIyF8vafgFCqhUUFDaricDykGPz5ZEaB6H6wySS7lRRAShrVrHvU8ARpx42TFHCQKKjXneu0ZeqJ7BBTe3e-3lwBpP_tK-aTE-8e5Wq99duFs2bQiM8DosLXT_ltnX9CFOwcdHjJTJaXDicPl52ADTw941zi8BGk6HOjRT6FX7OeIQBhpoSsGBKkpVCZb-BWfBwTI1tAfGJv5R8lltMf77ORq-IxFocgCt6JgIg6k-wGPi4i7HVFzdeV_gHLgAbEz61ElcSIS94_8HaDw-SmvlH0i1CRVP3yJQ7Cl6D",
+  "defaultTitle": "ballot_1000000000-2",
+  "alias": "ballot_2",
+  "details": "Synchronized",
+  "id": "491ca7c45dda43139ae88a58420b7076",
+  "defaultDescription": "ballot_1000000000-2",
+  "electionEvent": {
+	"id": "b643acd93ccc453db5b1ed3ed910f4b2"
+  },
+  "status": "SIGNED",
+  "ballotBoxes": "BE-CH-1|BE-MU-10002"
 }

@@ -39,8 +39,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @DisplayName("SetupKeyPairService")
 class SetupKeyPairServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
+	private static final String WRONG_ELECTION_EVENT_ID = "ce658216a38b421b943457846c6a68f9";
 	private static final String INVALID_ELECTION_EVENT_ID = "invalidId";
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();

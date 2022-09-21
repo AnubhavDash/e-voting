@@ -61,7 +61,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 class ElectionEventContextPayloadFileRepositoryTest {
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ID = "a4b65058255041658506196e826f7a86";
+	private static final String EXISTING_ELECTION_EVENT_ID = "b643acd93ccc453db5b1ed3ed910f4b2";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
 	private static final Random RANDOM = RandomFactory.createRandom();
 
