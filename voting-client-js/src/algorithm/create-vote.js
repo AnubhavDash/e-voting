@@ -13,6 +13,7 @@ const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
 const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {integerToString} = require("crypto-primitives-ts/lib/cjs/conversions");
+const {validateActualVotingOptions} = require("../parsers/primitives-params")
 
 module.exports = (function () {
 	'use strict';
@@ -48,6 +49,7 @@ module.exports = (function () {
 		choiceReturnCodesEncryptionPublicKey,
 		verificationCardSecretKey,
 	) {
+		checkNotNull(context);
 		const ee = checkNotNull(context.electionEventId);
 		const p_tilde = checkNotNull(context.encodedVotingOptions);
 		const v_tilde = checkNotNull(context.actualVotingOptions);
@@ -66,18 +68,24 @@ module.exports = (function () {
 		const delta_hat = encodedWriteIns.size + 1;
 		const delta = EL_pk.size;
 
-		// Checks
+		// Checks.
+		checkArgument(p_tilde.size === v_tilde.length, "The encoded voting options and the actual voting options must have the same size.");
+		validateActualVotingOptions(v_tilde);
+		p_hat_id.forEach(p_hat_id_i => checkArgument(EL_pk.group.hasSameOrderAs(p_hat_id_i.group),
+			"The election public key and the selected encoded voting options must have the same group order."));
+		checkArgument(EL_pk.group.hasSameOrderAs(pk_CCR.group), "The election public key and the choice return codes" +
+			" encryption public key must have the same group.");
+		checkArgument(EL_pk.group.hasSameOrderAs(k_id.group), "The election public key and the verification card secret key" +
+			" must have the same group order.");
+		checkArgument(EL_pk.group.hasSameOrderAs(p_tilde.group), "The election public key and the encoded voting options" +
+			" must have the same group order.");
+
+		// Requires.
 		checkArgument(new Set(p_hat_id).size === p_hat_id.length, "The voter cannot select the same option twice.");
 		checkArgument(0 < psi && psi <= phi, "The number of selectable voting options must be greater than" +
 			" zero and less than or equal to the maximum value of voting options.");
-		checkArgument(delta_hat <= delta, "The number of encoded write-ins must be smaller than" +
-			" the number of election public key elements.")
-		checkArgument(p_tilde.size === v_tilde.length, "The number of encoded voting options must be equal to" +
-			" the number of actual voting options.");
-		checkArgument(EL_pk.group.equals(pk_CCR.group), "The election public key and the choice return codes" +
-			" encryption public key must have the same group.");
-		checkArgument(EL_pk.group.hasSameOrderAs(k_id.group), "The election public key and the verification" +
-			" card secret key must have same group order.");
+		checkArgument(0 < delta_hat && delta_hat <= delta, "The number of encoded write-ins must be smaller than" +
+			" the number of election public key elements.");
 
 		// Operation.
 		const identity = encryptionGroup.identity;

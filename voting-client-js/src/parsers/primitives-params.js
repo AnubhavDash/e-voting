@@ -7,11 +7,17 @@ const {ElGamalMultiRecipientPublicKey} = require("crypto-primitives-ts/lib/cjs/e
 const {GqGroup} = require("crypto-primitives-ts/lib/cjs/math/gq_group");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 const {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} = require("../model/primitives-deserializer");
+const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 
 module.exports = (function () {
 	'use strict';
+
+	const VALID_XML_TOKEN_PATTERN = new RegExp('^(?! )(?!.* {2,})[:A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D' +
+		'\\u037F-\\u1FFF\\u200C\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\uD800\\uDB7F-\\uDC00\\uDFFF' +
+		'\\-.0-9\\u00B7\\u0300-\\u036F\\u203F-\\u2040 ]{1,50}(?<! )$', 'gm');
+	const MAX_SIZE = 50;
 
 	/**
 	 * Computes the primitives parameters.
@@ -45,6 +51,8 @@ module.exports = (function () {
 			});
 		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
 
+		// Actual voting options
+		validateActualVotingOptions(tokenResponse.verificationCard.actualVotingOptions);
 
 		/**
 		 * @typedef {object} PrimitivesParams
@@ -67,7 +75,21 @@ module.exports = (function () {
 		};
 	}
 
-	return {
-		parsePrimitivesParams: parsePrimitivesParams
+	/**
+	 * @param {string[]} actualVotingOptions, the list of actual voting options. Must be non-null.
+	 */
+	function validateActualVotingOptions(actualVotingOptions) {
+		checkNotNull(actualVotingOptions);
+		actualVotingOptions.forEach(actualVotingOption => {
+			checkArgument(0 < actualVotingOption.length && actualVotingOption.length <= MAX_SIZE,
+				"The length of each actual voting option must be in between 1 and 50.");
+			checkArgument(actualVotingOption.match(VALID_XML_TOKEN_PATTERN), "The actual voting options must match a valid xml xs:token.");
+		});
 	}
+
+	return {
+		parsePrimitivesParams: parsePrimitivesParams,
+		validateActualVotingOptions: validateActualVotingOptions
+	};
+
 })();

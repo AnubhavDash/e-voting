@@ -88,10 +88,8 @@ describe('Create vote algorithm', function () {
 		const otherGqGroup = getGqGroup();
 		const otherGqGroupGenerator = new GqGroupGenerator(otherGqGroup);
 
-		const EL_pk_k_id_group_error = "The election public key and the verification card secret key must have same" +
-			" group order.";
-		const EL_pk_pk_ccr_group_error = "The election public key and the choice return codes" +
-			" encryption public key must have the same group.";
+		const EL_pk_k_id_group_error = "The election public key and the verification card secret key must have the same group order.";
+		const EL_pk_p_hat_id_group_error = "The election public key and the selected encoded voting options must have the same group order.";
 		const s_id_length_error = "The number of selectable voting options must be greater than zero and less than or" +
 			" equal to the maximum value of voting options.";
 
@@ -100,7 +98,7 @@ describe('Create vote algorithm', function () {
 			const differentGroupKey = new ElGamalMultiRecipientPublicKey(differentGroupGqElements);
 
 			expect(() => runCreateVote({electionPublicKey: differentGroupKey}))
-				.toThrow(new Error(EL_pk_pk_ccr_group_error));
+				.toThrow(new Error(EL_pk_p_hat_id_group_error));
 		});
 
 		it('a verification card secret key from a different group', function () {
