@@ -29,7 +29,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 
 /**
@@ -66,7 +65,6 @@ public class ProcessPlaintextsService {
 	 * @param numberOfSelectableVotingOptions the number of selectable voting options. Must be between 1 and 120 included.
 	 * @param numberOfAllowedWriteInsPlusOne  the number of write-ins + 1. Must be greater or equal to 1.
 	 * @param finalPayload                    the tally component shuffle payload. Must be non-null.
-	 * @param setupComponentTallyDataPayload  the setup component tally payload. Must be non-null.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1 or the number of selectable voting options is not in
@@ -74,12 +72,14 @@ public class ProcessPlaintextsService {
 	 */
 	public void processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final TallyComponentShufflePayload finalPayload,
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
+			final PrimesMappingTable primesMappingTable) {
+
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		checkNotNull(finalPayload);
-		checkNotNull(setupComponentTallyDataPayload);
+		checkNotNull(primesMappingTable);
+
 		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 		checkArgument(numberOfSelectableVotingOptions >= 1,
 				"The number of selectable voting options must be greater or equal to 1. [numberOfSelectableVotingOptions: %s]",
@@ -92,9 +92,10 @@ public class ProcessPlaintextsService {
 				"The final payload's election event ID must be the same as the given election event ID.");
 		checkArgument(ballotBoxId.equals(finalPayload.getBallotBoxId()),
 				"The final payload's ballot box ID must be the same as the given election event ID.");
+		checkArgument(finalPayload.getEncryptionGroup().equals(primesMappingTable.getPTable().getGroup()),
+				"The final payload and primes mapping table must have the same group.");
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();
-		final PrimesMappingTable primesMappingTable = setupComponentTallyDataPayload.getPrimesMappingTable();
 
 		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(
 				primesMappingTable, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);

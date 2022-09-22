@@ -143,6 +143,8 @@ public final class Constants {
 
 	public static final String CONFIG_DIR_NAME_OFFLINE = "OFFLINE";
 
+	public static final String PRIMES_MAPPING_TABLES_DIR = "primesMappingTables";
+
 	public static final String CONFIG_DIR_NAME_ONLINE = "ONLINE";
 
 	public static final String CONFIG_DIR_NAME_OUTPUT = "output";

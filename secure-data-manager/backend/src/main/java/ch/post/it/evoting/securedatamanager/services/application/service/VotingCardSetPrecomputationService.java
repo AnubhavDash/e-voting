@@ -29,6 +29,7 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
@@ -50,6 +51,7 @@ import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadServic
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
+import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
@@ -84,6 +86,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final StartVotingKeyService startVotingKeyService;
+	private final PrimesMappingTableService primesMappingTableService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
 
@@ -104,7 +107,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final StartVotingKeyService startVotingKeyService,
-			final VerificationCardSecretKeyService verificationCardSecretKeyService,
+			final PrimesMappingTableService primesMappingTableService, final VerificationCardSecretKeyService verificationCardSecretKeyService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
 
 		this.ballotService = ballotService;
@@ -116,6 +119,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.startVotingKeyService = startVotingKeyService;
+		this.primesMappingTableService = primesMappingTableService;
 		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 	}
@@ -199,9 +203,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		}
 
 		persistSetupComponentTallyDataPayload(genVerDatOutputs, electionEventId, verificationCardSetId, electionGqGroup);
+		persistPrimesMappingTable(genVerDatOutputs, electionEventId, verificationCardSetId);
 
-		LOGGER.info("Generation of {} voting cards for votingCardSetId {} successful.", numberOfVotingCardsToGenerate,
-				votingCardSetId);
+		LOGGER.info("Generation of {} voting cards for votingCardSetId {} successful.", numberOfVotingCardsToGenerate, votingCardSetId);
 
 		// Update the voting card set status to 'pre-computed'.
 		configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
@@ -311,8 +315,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 								.map(GenVerDatOutput::getVerificationCardKeyPairs)
 								.flatMap(Collection::stream)
 								.map(ElGamalMultiRecipientKeyPair::getPublicKey)
-								.collect(GroupVector.toGroupVector()),
-						genVerDatOutputs.get(0).getPTable()
+								.collect(GroupVector.toGroupVector())
 				);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
@@ -321,6 +324,17 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 				verificationCardSetId);
 
 		setupComponentTallyDataPayloadService.save(setupComponentTallyDataPayload);
+	}
+
+	private void persistPrimesMappingTable(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,
+			final String verificationCardSetId) {
+
+		// The pTable is the same across all chunks.
+		final PrimesMappingTable primesMappingTable = genVerDatOutputs.get(0).getPTable();
+
+		primesMappingTableService.save(electionEventId, verificationCardSetId, primesMappingTable);
+		LOGGER.info("Successfully saved the primes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId);
 	}
 
 	@VisibleForTesting

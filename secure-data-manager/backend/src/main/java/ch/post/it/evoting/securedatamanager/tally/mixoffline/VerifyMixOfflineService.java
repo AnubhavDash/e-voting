@@ -25,9 +25,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Iterables;
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -210,12 +212,16 @@ public class VerifyMixOfflineService {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
 				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
+		final PrimesMappingTable primesMappingTable = electionEventContext.verificationCardSetContexts().stream()
+				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
+				.collect(MoreCollectors.onlyElement())
+				.primesMappingTable();
 
 		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setElectionEventId(electionEventId)
 				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
-				.setPrimesMappingTable(setupComponentTallyDataPayload.getPrimesMappingTable())
+				.setPrimesMappingTable(primesMappingTable)
 				.build();
 		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
 				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)

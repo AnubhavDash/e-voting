@@ -28,6 +28,7 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
@@ -107,23 +108,17 @@ public class MixOfflineFacade {
 		validateConsistency(electionEventId, ballotId, ballotBoxId);
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		checkArgument(electionEventContext.verificationCardSetContexts().stream()
-						.anyMatch(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId)),
-				"The ballotBoxId should be in the election event context. [ballotBoxId: %s]", ballotBoxId);
-
-		final int numberOfAllowedWriteInsPlusOne = electionEventContext.verificationCardSetContexts().stream()
-				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
-				.findAny().orElseThrow(IllegalArgumentException::new)
-				.numberOfWriteInFields() + 1;
+		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
+				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
+				.collect(MoreCollectors.onlyElement());
 
 		final Ballot ballot = ballotService.getBallot(electionEventId, ballotId);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
 
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().stream()
-				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
-				.collect(MoreCollectors.onlyElement())
-				.verificationCardSetId();
+		final int numberOfAllowedWriteInsPlusOne = verificationCardSetContext.numberOfWriteInFields() + 1;
+
+		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 				verificationCardSetId);
 
@@ -138,8 +133,10 @@ public class MixOfflineFacade {
 		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
 
+		final PrimesMappingTable primesMappingTable = verificationCardSetContext.primesMappingTable();
+
 		processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, numberOfSelectableVotingOptions,
-				numberOfAllowedWriteInsPlusOne, tallyComponentShufflePayload, setupComponentTallyDataPayload);
+				numberOfAllowedWriteInsPlusOne, tallyComponentShufflePayload, primesMappingTable);
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 

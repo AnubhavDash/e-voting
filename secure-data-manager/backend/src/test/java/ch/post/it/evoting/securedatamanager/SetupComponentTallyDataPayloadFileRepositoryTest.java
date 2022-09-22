@@ -25,8 +25,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
@@ -35,10 +33,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
@@ -78,7 +74,6 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 	private static SetupComponentTallyDataPayload validSetupComponentTallyDataPayload(final String electionEventId,
 			final String verificationCardSetId) {
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final List<String> verificationCardIds = List.of(
 				random.genRandomBase16String(32).toLowerCase(),
 				random.genRandomBase16String(32).toLowerCase(),
@@ -87,12 +82,9 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
-		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
-				verificationCardSetId, encryptionGroup, verificationCardIds, verificationCardPublicKeys, primesMappingTable);
+				verificationCardSetId, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
 
 		final byte[] payloadHash = hashService.recursiveHash(setupComponentTallyDataPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);

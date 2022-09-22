@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -57,7 +56,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
-import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
@@ -166,17 +164,16 @@ class ElectoralBoardConstitutionServiceTest {
 		final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(
 				electoralBoardHashesPayloadFileRepository);
 
-		final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadServiceMock = mock(SetupComponentTallyDataPayloadService.class,
-				RETURNS_DEEP_STUBS);
+		final PrimesMappingTableService primesMappingTableServiceMock = mock(PrimesMappingTableService.class);
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				controlComponentPublicKeysList.get(0).ccmElectionPublicKey().getGroup(), 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
-		when(setupComponentTallyDataPayloadServiceMock.load(any(), any()).getPrimesMappingTable()).thenReturn(primesMappingTable);
+		when(primesMappingTableServiceMock.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
 
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, signatureKeystoreServiceSdmConfigEBMock,
-				electoralBoardHashesPayloadService, setupComponentTallyDataPayloadServiceMock);
+				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, primesMappingTableServiceMock,
+				signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
@@ -184,8 +181,8 @@ class ElectoralBoardConstitutionServiceTest {
 				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock);
 	}
 
-	@DisplayName("constitutes successfully and persists the payloads.")
 	@Test
+	@DisplayName("constitutes successfully and persists the payloads.")
 	void constituteHappyPath() {
 		assertDoesNotThrow(() -> electoralBoardConstitutionService.constitute(ELECTION_EVENT_ID, PASSWORDS, HASHES));
 
@@ -198,8 +195,8 @@ class ElectoralBoardConstitutionServiceTest {
 						.resolve("setupComponentElectoralBoardHashesPayload.json")));
 	}
 
-	@DisplayName("provided with non-valid election event id or null arguments throws.")
 	@Test
+	@DisplayName("provided with non-valid election event id or null arguments throws.")
 	void nonValidArguments() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> electoralBoardConstitutionService.constitute(null, PASSWORDS, HASHES)),

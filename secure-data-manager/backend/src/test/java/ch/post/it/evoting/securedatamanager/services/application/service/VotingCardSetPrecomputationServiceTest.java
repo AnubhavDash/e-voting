@@ -75,6 +75,7 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
+import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
@@ -143,6 +144,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private VotingCardSetRepository votingCardSetRepository;
 	@Mock
 	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
+	@Mock
+	private PrimesMappingTableService primesMappingTableService;
 
 	@BeforeAll
 	static void setUp() throws NoSuchAlgorithmException, NoSuchProviderException {
@@ -195,6 +198,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 						random.genRandomBase16String(32).toLowerCase()
 				));
 		doNothing().when(setupComponentTallyDataPayloadService).save(any());
+		doNothing().when(primesMappingTableService).save(anyString(), anyString(), any(PrimesMappingTable.class));
 		assertDoesNotThrow(
 				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,
 						ADMIN_BOARD_ID));
