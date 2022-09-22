@@ -39,7 +39,7 @@ public final class ProcessPlaintextsAlgorithm {
 	/**
 	 * Factorizes each plaintext vote to retrieve the voter's encoded voting options and decodes them to the actual voting options.
 	 *
-	 * @param primesMappingTable              pTable, the primes mapping table. Must be non-null.
+	 * @param primesMappingTable              pTable, the primes mapping table. Must be non-null.{@link PrimesMappingTableEntry} constructor validates actualVotingOption.
 	 * @param plaintextVotes                  m, the list of plaintext votes. Must be non-null.
 	 * @param numberOfSelectableVotingOptions psi, the number of selectable voting options. Must be between 1 and 120 inclusive.
 	 * @param numberOfAllowedWriteInsPlusOne  delta_hat, the number of write-ins + 1. Must be strictly positive.

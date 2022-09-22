@@ -9,9 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
+import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 @DisplayName("GenCredDatAlgorithm")
 class GenCredDatAlgorithmTest {
@@ -77,17 +82,7 @@ class GenCredDatAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		context = new GenCredDatContext
-				.Builder()
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.setEncodedVotingOptions(encodedVotingOptions)
-				.setActualVotingOptions(actualVotingOptions)
-				.setCorrectnessInformationSelections(ciSelections)
-				.setCorrectnessInformationVotingOptions(ciVotingOptions)
-				.build();
+		context = buildCredDataContextWithSuppliedVotingOptions(actualVotingOptions);
 		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
 
 		assertNotNull(hash, "hashService");
@@ -113,6 +108,55 @@ class GenCredDatAlgorithmTest {
 	@Test
 	void nullInputArgument() {
 		assertThrows(NullPointerException.class, () -> genCredDatAlgorithm.genCredDat(context, null));
+	}
+
+	@ParameterizedTest
+	@MethodSource("generateActualVotingOptionsData")
+	void test(List<String> actualVotingOptions ) {
+		context = buildCredDataContextWithSuppliedVotingOptions(actualVotingOptions);
+		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
+
+		assertNotNull(hash, "hashService");
+		assertNotNull(symmetric, "symmetricService");
+
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric);
+
+		IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, ()->genCredDatAlgorithm.genCredDat(context, input));
+		assertEquals(String.format("Voting options should match a valid xml xs:token",
+				actualVotingOptions), Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	static Stream<Arguments> generateActualVotingOptionsData() {
+		return Stream.of(
+				Arguments.of(Arrays.asList("a  b", "b", "c","d")),
+				Arguments.of(Arrays.asList("x", "<xyz>", "z", "a"))
+		);
+	}
+
+	@Test
+	void invalidActualVotingOptionsLengthCheck() {
+		List<String> fiftyOne = List.of("a","b","c", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY");
+
+		context = buildCredDataContextWithSuppliedVotingOptions(fiftyOne);
+
+		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
+		IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> genCredDatAlgorithm.genCredDat(context, input));
+		assertEquals(String.format("The actual voting option length must not exceed 50 characters.",
+				actualVotingOptions), Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	private GenCredDatContext buildCredDataContextWithSuppliedVotingOptions(List<String> actualVotingOptions) {
+		return new GenCredDatContext
+				.Builder()
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.setEncodedVotingOptions(encodedVotingOptions)
+				.setActualVotingOptions(actualVotingOptions)
+				.setCorrectnessInformationSelections(ciSelections)
+				.setCorrectnessInformationVotingOptions(ciVotingOptions)
+				.build();
 	}
 
 }

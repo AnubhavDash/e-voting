@@ -27,7 +27,7 @@ public class DecodeVotingOptionsAlgorithm {
 	 *
 	 * @param encodedVotingOptions (p&#771;<sub>0</sub>, ..., p&#771;<sub>m-1</sub>)</li>, the encoded voting options. Must be non-null and all
 	 *                             encoded voting options must be distinct.
-	 * @param primesMappingTable   pTable, the primes mapping table of size n. Must be non-null.
+	 * @param primesMappingTable   pTable, the primes mapping table of size n. Must be non-null. {@link PrimesMappingTableEntry} constructor validates actualVotingOption.
 	 * @return (v<sub>0</sub>, ..., v<sub>m-1</sub>), the list of decoded voting options.
 	 * @throws NullPointerException     if any input is null.
 	 * @throws IllegalArgumentException if

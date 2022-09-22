@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
+import static ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry.VALID_XML_TOKEN_PATTERN;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -95,6 +97,8 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(actualVotingOptions);
 		checkArgument(actualVotingOptions.stream().allMatch(Objects::nonNull), "The actual voting options must contains only non-null elements.");
+		checkArgument(actualVotingOptions.stream().allMatch(v-> v.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH), "The actual voting option length must not exceed 50 characters.");
+		checkArgument(actualVotingOptions.stream().allMatch(v-> VALID_XML_TOKEN_PATTERN.matcher(v).matches()), "Voting options should match a valid xml xs:token");
 
 		final List<PrimeGqElement> p_tilde = List.copyOf(encodedVotingOptions);
 		final List<String> v_tilde = List.copyOf(actualVotingOptions);
