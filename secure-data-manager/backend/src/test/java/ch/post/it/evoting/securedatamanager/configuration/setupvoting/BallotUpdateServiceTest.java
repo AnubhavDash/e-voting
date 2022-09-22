@@ -2,12 +2,13 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 
-package ch.post.it.evoting.securedatamanager.services.application.service;
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -40,9 +41,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -54,7 +57,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith({ SystemStubsExtension.class })
-class BallotOptionsRepresentationServiceTest {
+class BallotUpdateServiceTest {
 
 	private static final String encryptionParametersPayload_JSON = """
 			{
@@ -78,7 +81,7 @@ class BallotOptionsRepresentationServiceTest {
 	private static ObjectMapper objectMapper;
 	private JsonObject ballotObject1;
 	private JsonObject ballotObject2;
-	private BallotOptionsRepresentationService ballotOptionsRepresentationService;
+	private BallotUpdateService ballotUpdateService;
 
 	@BeforeAll
 	static void setAll(
@@ -97,7 +100,7 @@ class BallotOptionsRepresentationServiceTest {
 
 		Files.createDirectories(basePath);
 
-		final ClassLoader classLoader = BallotOptionsRepresentationServiceTest.class.getClassLoader();
+		final ClassLoader classLoader = BallotUpdateServiceTest.class.getClassLoader();
 		JSON_BALLOT_1 = IOUtils.toString(Objects.requireNonNull(classLoader.getResource("ballot.json")).openStream(),
 						StandardCharsets.UTF_8)
 				.replaceAll("(\"representation\": \"\\d+\")", "\"representation\": \"1\"");
@@ -126,8 +129,13 @@ class BallotOptionsRepresentationServiceTest {
 		final EncryptionParametersPayloadService encryptionParametersPayloadService = new EncryptionParametersPayloadService(
 				encryptionParametersPayloadFileRepository);
 
-		ballotOptionsRepresentationService = new BallotOptionsRepresentationService(encryptionParametersPayloadService,
-				objectMapper);
+		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
+		final ContestConfigurationConfigFileRepository contestConfigurationConfigFileRepository = new ContestConfigurationConfigFileRepository(
+				pathResolver, signatureKeystoreServiceSdmConfig);
+		final ContestConfigurationConfigService contestConfigurationConfigService = new ContestConfigurationConfigService(
+				contestConfigurationConfigFileRepository);
+
+		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper, contestConfigurationConfigService);
 	}
 
 	@Test
@@ -140,7 +148,7 @@ class BallotOptionsRepresentationServiceTest {
 		// Extract original representation values of ballot1
 		ballot.getOrderedElectionOptions().forEach(option -> mapRepresentation.put(option.getId(), option.getRepresentation()));
 
-		final JsonObject updatedBallotObject = ballotOptionsRepresentationService.updateOptionsRepresentation(electionEventId, ballotObject1);
+		final JsonObject updatedBallotObject = ballotUpdateService.updateOptionsRepresentation(electionEventId, ballotObject1);
 
 		assertNotNull(updatedBallotObject);
 
@@ -169,7 +177,7 @@ class BallotOptionsRepresentationServiceTest {
 		ballot1.getOrderedElectionOptions().forEach(option -> mapRepresentation.put(option.getId(), option.getRepresentation()));
 
 		// Update the representations of ballot1
-		final JsonObject updatedBallotObject1 = ballotOptionsRepresentationService.updateOptionsRepresentation(electionEventId, ballotObject1);
+		final JsonObject updatedBallotObject1 = ballotUpdateService.updateOptionsRepresentation(electionEventId, ballotObject1);
 		final Ballot updatedBallot1 = toBallot(updatedBallotObject1);
 
 		// Check that all representation of ballot1 have been set
@@ -205,7 +213,7 @@ class BallotOptionsRepresentationServiceTest {
 				.forEach(option -> mapRepresentation.put(option.getId(), option.getRepresentation()));
 
 		// Update the representations of ballot2
-		final JsonObject updatedBallotObject2 = ballotOptionsRepresentationService.updateOptionsRepresentation(electionEventId, ballotObject2);
+		final JsonObject updatedBallotObject2 = ballotUpdateService.updateOptionsRepresentation(electionEventId, ballotObject2);
 		final Ballot updatedBallot2 = toBallot(updatedBallotObject2);
 
 		// Check that all representation of ballot2 have been set
@@ -252,12 +260,12 @@ class BallotOptionsRepresentationServiceTest {
 
 		final GqGroup gqGroup = new GqGroup(new BigInteger("3B", 16), new BigInteger("1D", 16), new BigInteger("3", 16));
 		final EncryptionParametersPayload encryptionParametersPayload = new EncryptionParametersPayload(gqGroup, "13",
-				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 7), new CryptoPrimitivesSignature(new byte[]{}));
+				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 7), new CryptoPrimitivesSignature(new byte[] {}));
 		Files.deleteIfExists(payloadPath);
 		Files.write(payloadPath, objectMapper.writeValueAsBytes(encryptionParametersPayload));
 
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-				() -> ballotOptionsRepresentationService.updateOptionsRepresentation(electionEventId, ballotObject1));
+				() -> ballotUpdateService.updateOptionsRepresentation(electionEventId, ballotObject1));
 
 		final String message = "The Ballot total number of options number must not be greater than the number of available primes. [#options:432, #primes:7]";
 		assertEquals(message, ex.getMessage());

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.application.service;
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,7 +19,7 @@ import javax.json.JsonValue;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -41,26 +41,28 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
  * Service for operates with ballots.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class BallotService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotService.class);
 
 	private static final String BALLOT_ID_FIELD = "ballot.id";
 
-	@Autowired
-	private ConfigurationEntityStatusService statusService;
+	private final ConfigurationEntityStatusService statusService;
+	private final BallotRepository ballotRepository;
+	private final BallotTextRepository ballotTextRepository;
+	private final ObjectMapper objectMapper;
+	private final BallotUpdateService ballotUpdateService;
 
-	@Autowired
-	private BallotRepository ballotRepository;
-
-	@Autowired
-	private BallotTextRepository ballotTextRepository;
-
-	@Autowired
-	private ObjectMapper objectMapper;
-
-	@Autowired
-	private BallotOptionsRepresentationService ballotOptionsRepresentationService;
+	public BallotService(final ConfigurationEntityStatusService statusService, final BallotRepository ballotRepository,
+			final BallotTextRepository ballotTextRepository, final ObjectMapper objectMapper,
+			final BallotUpdateService ballotUpdateService) {
+		this.statusService = statusService;
+		this.ballotRepository = ballotRepository;
+		this.ballotTextRepository = ballotTextRepository;
+		this.objectMapper = objectMapper;
+		this.ballotUpdateService = ballotUpdateService;
+	}
 
 	/**
 	 * Sign the given ballot and related ballot texts, and change the state of the ballot from locked to SIGNED for a given election event and ballot
@@ -80,7 +82,8 @@ public class BallotService {
 		final JsonObject ballot = getValidBallot(electionEventId, ballotId);
 		final JsonObject modifiedBallot = removeBallotMetaData(ballot);
 
-		final JsonObject updatedBallot = ballotOptionsRepresentationService.updateOptionsRepresentation(electionEventId, modifiedBallot);
+		JsonObject updatedBallot = ballotUpdateService.updateOptionsRepresentation(electionEventId, modifiedBallot);
+		updatedBallot = ballotUpdateService.updateBlankVotingOptionsAlias(electionEventId, updatedBallot);
 		ballotRepository.updateBallotContests(ballotId, updatedBallot.getJsonArray(JsonConstants.BALLOT_CONTESTS).toString());
 		LOGGER.info("Updated ballot options representation. [ballotId:{}]", ballotId);
 
@@ -156,7 +159,7 @@ public class BallotService {
 	/**
 	 * Pre: there is just one matching element
 	 *
-	 * @return single {@link BallotBoxStatus.LOCKED} ballot in json object format
+	 * @return single {@link BallotBoxStatus#LOCKED} ballot in json object format
 	 */
 	private Optional<JsonObject> getPossibleValidBallot(final String electionEventId, final String ballotId) {
 

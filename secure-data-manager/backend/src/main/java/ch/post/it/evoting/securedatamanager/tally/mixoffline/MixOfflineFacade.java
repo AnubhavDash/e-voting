@@ -42,10 +42,10 @@ import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 
 /**
  * Handles the offline mixing steps.

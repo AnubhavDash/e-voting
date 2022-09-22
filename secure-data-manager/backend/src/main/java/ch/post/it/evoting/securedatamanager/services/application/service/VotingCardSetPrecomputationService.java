@@ -52,6 +52,7 @@ import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKey;

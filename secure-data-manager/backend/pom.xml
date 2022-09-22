@@ -83,7 +83,7 @@
 				<version>${jaxb-impl.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>li.chee.super</groupId>
+				<groupId>org.swisspush</groupId>
 				<artifactId>super-machine</artifactId>
 				<version>${super-machine.version}</version>
 			</dependency>
@@ -106,11 +106,8 @@
 			<artifactId>crypto-primitives-domain</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>li.chee.super</groupId>
+			<groupId>org.swisspush</groupId>
 			<artifactId>super-machine</artifactId>
-			<!-- Currently this library is not available in maven central. Once available we can remove it from lib folder. -->
-			<scope>system</scope>
-			<systemPath>${basedir}/lib/super-machine-${super-machine.version}.jar</systemPath>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -464,7 +461,6 @@
 					<!-- The main class to start by executing java -jar -->
 					<mainClass>ch.post.it.evoting.securedatamanager.SecureDataManagerApplication</mainClass>
 					<classifier>runnable</classifier>
-					<includeSystemScope>true</includeSystemScope>
 				</configuration>
 				<executions>
 					<execution>

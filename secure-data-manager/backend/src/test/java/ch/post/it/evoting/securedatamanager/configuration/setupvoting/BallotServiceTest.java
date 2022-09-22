@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.application.service;
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,6 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.application.service.SigningTestData;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballottext.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -48,7 +49,7 @@ class BallotServiceTest {
 	private static EnvironmentVariables environmentVariables;
 
 	@InjectMocks
-	private final BallotService ballotService = new BallotService();
+	private BallotService ballotService;
 
 	@Mock
 	private ConfigurationEntityStatusService statusServiceMock;
@@ -60,7 +61,7 @@ class BallotServiceTest {
 	private BallotTextRepository ballotTextRepositoryMock;
 
 	@Mock
-	private BallotOptionsRepresentationService ballotOptionsRepresentationService;
+	private BallotUpdateService ballotUpdateService;
 
 	@BeforeAll
 	public static void init() throws IOException {
@@ -76,7 +77,7 @@ class BallotServiceTest {
 	}
 
 	@Test
-	void sign() throws ResourceNotFoundException {
+	void sign() {
 
 		final String electionEventId = "db033b3f729c45719db8aba15d24043c";
 		final String ballotId = "8365b61d3f194c11bbd03e421462b6ad";
@@ -189,7 +190,8 @@ class BallotServiceTest {
 					""";
 		final JsonObject jsonObject = JsonUtils.getJsonObject(value);
 
-		when(ballotOptionsRepresentationService.updateOptionsRepresentation(anyString(), any())).thenReturn(jsonObject);
+		when(ballotUpdateService.updateOptionsRepresentation(anyString(), any())).thenReturn(jsonObject);
+		when(ballotUpdateService.updateBlankVotingOptionsAlias(anyString(), any())).thenReturn(jsonObject);
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn(JSON_BALLOT_WITHOUT_REPRESENTATIONS);
 		when(ballotTextRepositoryMock.list(anyMap())).thenReturn(BALLOT_TEXT);

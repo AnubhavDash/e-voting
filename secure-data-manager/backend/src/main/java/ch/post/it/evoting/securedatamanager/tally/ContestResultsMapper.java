@@ -5,7 +5,7 @@ package ch.post.it.evoting.securedatamanager.tally;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static li.chee.supermachine.BeanScanner.from;
+import static org.swisspush.supermachine.BeanScanner.from;
 
 import java.math.BigInteger;
 import java.util.Collection;

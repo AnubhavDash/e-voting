@@ -114,11 +114,13 @@ public class BallotRepository extends AbstractEntityRepository {
 			final JsonNode ballotContests = objectMapper.readTree(ballot.toJSON()).get(JsonConstants.BALLOT_CONTESTS);
 			final JsonNode newBallotContests = objectMapper.readTree(newBallotContestsJson);
 
-			IntStream.range(0, ballotContests.size())
-					.forEach(contestIdx -> {
-						final JsonNode newBallotOptions = newBallotContests.get(contestIdx).get(JsonConstants.BALLOT_OPTIONS);
-						((ObjectNode) ballotContests.get(contestIdx)).replace(JsonConstants.BALLOT_OPTIONS, newBallotOptions);
-					});
+			IntStream.range(0, ballotContests.size()).forEach(i -> {
+				final JsonNode newBallotOptions = newBallotContests.get(i).get(JsonConstants.BALLOT_OPTIONS);
+				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.BALLOT_OPTIONS, newBallotOptions);
+
+				final JsonNode newBallotAttributes = newBallotContests.get(i).get(JsonConstants.BALLOT_ATTRIBUTES);
+				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.BALLOT_ATTRIBUTES, newBallotAttributes);
+			});
 
 			final String updatedBallotJson = ((ObjectNode) objectMapper.readTree(ballot.toJSON()))
 					.set(JsonConstants.BALLOT_CONTESTS, ballotContests).toString();
