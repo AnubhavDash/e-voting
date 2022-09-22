@@ -96,6 +96,7 @@
 		<mockito.version>4.3.1</mockito.version>
 		<ojdbc8.version>21.5.0.0</ojdbc8.version>
 		<okhttp.version>4.9.3</okhttp.version>
+		<okio.version>3.2.0</okio.version>
 		<reproducible-build-maven-plugin.version>0.15</reproducible-build-maven-plugin.version>
 		<retrofit.version>2.9.0</retrofit.version>
 		<slf4j.version>1.7.36</slf4j.version>
@@ -565,6 +566,16 @@
 				<groupId>com.squareup.okhttp3</groupId>
 				<artifactId>logging-interceptor</artifactId>
 				<version>${okhttp.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.squareup.okio</groupId>
+				<artifactId>okio</artifactId>
+				<version>${okio.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.squareup.okio</groupId>
+				<artifactId>okio-jvm</artifactId>
+				<version>${okio.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.squareup.retrofit2</groupId>
