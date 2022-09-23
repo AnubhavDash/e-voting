@@ -44,6 +44,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.Ba
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
+
 /**
  * This implementation generates the voting card set data.
  */
@@ -130,8 +132,7 @@ public class VotingCardSetDataGeneratorService {
 			createVotingCardSetInput.setStart(ballotBox.getString(JsonConstants.DATE_FROM));
 			createVotingCardSetInput.setElectoralAuthorityID(electoralAuthorityId);
 			createVotingCardSetInput.setEnd(ballotBox.getString(JsonConstants.DATE_TO));
-			createVotingCardSetInput
-					.setValidityPeriod(electionEvent.getJsonObject(JsonConstants.SETTINGS).getInt(JsonConstants.CERTIFICATES_VALIDITY_PERIOD));
+			createVotingCardSetInput.setValidityPeriod(CERTIFICATES_VALIDITY_PERIOD_DEFAULT);
 			createVotingCardSetInput.setBasePath(configElectionEventPath.toString());
 			createVotingCardSetInput.setBallotBoxID(ballotBoxId);
 			createVotingCardSetInput.setBallotID(ballotId);

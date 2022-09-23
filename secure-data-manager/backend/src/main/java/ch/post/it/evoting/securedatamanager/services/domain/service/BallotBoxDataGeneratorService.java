@@ -33,6 +33,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstant
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
+
 /**
  * This implementation generates the ballot box data.
  */
@@ -111,8 +113,7 @@ public class BallotBoxDataGeneratorService {
 
 		input.setStart(ballotBox.getString(JsonConstants.DATE_FROM));
 		input.setEnd(ballotBox.getString(JsonConstants.DATE_TO));
-		input.setValidityPeriod(electionEvent.getJsonObject(JsonConstants.SETTINGS).getInt(JsonConstants.CERTIFICATES_VALIDITY_PERIOD));
-		input.setWriteInAlphabet(electionEvent.getJsonObject(JsonConstants.SETTINGS).getString(JsonConstants.WRITE_IN_ALPHABET));
+		input.setValidityPeriod(CERTIFICATES_VALIDITY_PERIOD_DEFAULT);
 
 		final BallotBoxParametersHolder holder = ballotBoxParametersHolderAdapter.adapt(input);
 		try {

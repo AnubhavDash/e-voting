@@ -75,6 +75,8 @@ public class PreconfigurationRepository {
 
 	private static final String EMPTY_SIGNATURE = "";
 
+	private static final String LOCKED = "LOCKED";
+
 	private static final String INPUT_DATE_FORMAT = "dd/MM/yyyy HH:mm";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreconfigurationRepository.class);
@@ -254,13 +256,16 @@ public class PreconfigurationRepository {
 	private void saveElectionEvents(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
 		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTION_EVENTS), electionEventRepository, Status.class);
 		jsonBuilderResult.add(JsonConstants.ELECTION_EVENTS, jsonArraySaved);
+
 	}
 
 	// save election events
 	private JsonNode enrichElectionEvents(final JsonNode rootNode) throws IOException {
 		final JsonArrayBuilder jsonArrayProcessed = Json.createArrayBuilder();
 		for (final JsonNode electionEventNode : rootNode.path(JsonConstants.ELECTION_EVENTS)) {
+
 			final String electionEventId = electionEventNode.get(JsonConstants.ID).textValue();
+			((ObjectNode)electionEventNode).put(JsonConstants.STATUS, Status.LOCKED.name());
 
 			for (final JsonNode settingNode : rootNode.path(JsonConstants.SETTINGS)) {
 				// add settings and status
