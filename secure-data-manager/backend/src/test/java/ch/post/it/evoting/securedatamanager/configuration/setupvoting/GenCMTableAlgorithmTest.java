@@ -466,7 +466,7 @@ class GenCMTableAlgorithmTest {
 	class GenCMTableTest {
 
 		private GenCMTableAlgorithm genCMTableAlgorithm;
-		private BallotService ballotService;
+		private BallotConfigService ballotConfigService;
 
 		@BeforeAll
 		void setup() {
@@ -475,9 +475,9 @@ class GenCMTableAlgorithmTest {
 			final ElGamal elGamal = ElGamalFactory.createElGamal();
 			final Symmetric symmetric = SymmetricFactory.createSymmetric();
 
-			ballotService = mock(BallotService.class);
+			ballotConfigService = mock(BallotConfigService.class);
 
-			genCMTableAlgorithm = new GenCMTableAlgorithm(keyDerivation, hash, ballotService, random, elGamal, symmetric);
+			genCMTableAlgorithm = new GenCMTableAlgorithm(keyDerivation, hash, ballotConfigService, random, elGamal, symmetric);
 		}
 
 		@Test
@@ -521,14 +521,14 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling genCMTable algorithm with valid input does not throw")
 		void genCMTableWithValidValues() throws IOException {
-			when(ballotService.getBallot(anyString(), anyString())).thenReturn(getBallot());
+			when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(getBallot());
 			assertDoesNotThrow(() -> genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput));
 		}
 
 		@Test
 		@DisplayName("calling genCMTable algorithm orders the CMTable by keys")
 		void genCMTableOrdersCMTable() throws IOException {
-			when(ballotService.getBallot(anyString(), anyString())).thenReturn(getBallot());
+			when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(getBallot());
 			final Set<String> keySetCMTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).getReturnCodesMappingTable().keySet();
 			final List<String> sortedKeyListCMTable = keySetCMTable.stream().sorted().collect(Collectors.toList());
 			assertEquals(sortedKeyListCMTable, new ArrayList<>(keySetCMTable));

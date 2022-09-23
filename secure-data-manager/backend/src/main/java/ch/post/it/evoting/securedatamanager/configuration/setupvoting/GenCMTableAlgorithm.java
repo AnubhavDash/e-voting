@@ -16,6 +16,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.primitives.Bytes;
@@ -42,6 +43,7 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
  * Implements the GenCMTable algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class GenCMTableAlgorithm {
 
 	static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
@@ -53,20 +55,20 @@ public class GenCMTableAlgorithm {
 
 	private final KeyDerivation keyDerivation;
 	private final Hash hash;
-	private final BallotService ballotService;
+	private final BallotConfigService ballotConfigService;
 	private final Random random;
 	private final ElGamal elGamal;
 	private final Symmetric symmetric;
 
 	public GenCMTableAlgorithm(final KeyDerivation keyDerivation,
 			final Hash hash,
-			final BallotService ballotService,
+			final BallotConfigService ballotConfigService,
 			final Random random,
 			final ElGamal elGamal,
 			final Symmetric symmetric) {
 		this.keyDerivation = keyDerivation;
 		this.hash = hash;
-		this.ballotService = ballotService;
+		this.ballotConfigService = ballotConfigService;
 		this.random = random;
 		this.elGamal = elGamal;
 		this.symmetric = symmetric;
@@ -178,7 +180,7 @@ public class GenCMTableAlgorithm {
 	}
 
 	private CombinedCorrectnessInformation getCombinedCorrectnessInformation(final String electionEventId, final String ballotId) {
-		final Ballot ballot = ballotService.getBallot(electionEventId, ballotId);
+		final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
 		return new CombinedCorrectnessInformation(ballot);
 	}
 

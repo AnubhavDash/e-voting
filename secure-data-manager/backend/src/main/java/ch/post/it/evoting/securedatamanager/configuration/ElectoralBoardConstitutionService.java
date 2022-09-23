@@ -87,30 +87,31 @@ public class ElectoralBoardConstitutionService {
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.load(electionEventId);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKeys = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
+				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey =
 				genVerCardSetKeysAlgorithm.genVerCardSetKeys(ccrjChoiceReturnCodesEncryptionPublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::schnorrProofs)
+		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmjSchnorrProofs = controlComponentPublicKeys.stream()
+				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 
 		final SetupTallyEBOutput setupTallyEBOutput =
 				setupTallyEBAlgorithm.setupTallyEB(
-						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
-								passwords), electionEventId);
+						new SetupTallyEBInput(ccmElectionPublicKeys, ccmjSchnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords),
+						electionEventId);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = setupTallyEBOutput.getElectoralBoardSchnorrProofs();
 
 		electoralBoardPersistenceService.persist(electionEventId, controlComponentPublicKeys, choiceReturnCodesEncryptionPublicKey, electionPublicKey,
-				electoralBoardPublicKey, passwordHashes);
+				electoralBoardPublicKey, electoralBoardSchnorrProofs, passwordHashes);
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
 

@@ -38,7 +38,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
-class BallotServiceTest {
+class BallotConfigServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "bf346e85f64747dda4f37a64439bc942";
 
@@ -49,7 +49,7 @@ class BallotServiceTest {
 	private static EnvironmentVariables environmentVariables;
 
 	@InjectMocks
-	private BallotService ballotService;
+	private BallotConfigService ballotConfigService;
 
 	@Mock
 	private ConfigurationEntityStatusService statusServiceMock;
@@ -68,7 +68,7 @@ class BallotServiceTest {
 
 		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 
-		final ClassLoader classLoader = BallotServiceTest.class.getClassLoader();
+		final ClassLoader classLoader = BallotConfigServiceTest.class.getClassLoader();
 		JSON_BALLOT_WITHOUT_REPRESENTATIONS = IOUtils
 				.toString(classLoader.getResource("ballot_result_without_representations.json").openStream(), StandardCharsets.UTF_8);
 		BALLOT_TEXT = IOUtils.toString(classLoader.getResource("ballotText_result.json").openStream(), StandardCharsets.UTF_8);
@@ -196,7 +196,7 @@ class BallotServiceTest {
 		when(ballotRepositoryMock.list(anyMap())).thenReturn(JSON_BALLOT_WITHOUT_REPRESENTATIONS);
 		when(ballotTextRepositoryMock.list(anyMap())).thenReturn(BALLOT_TEXT);
 
-		assertDoesNotThrow(() -> ballotService.sign(electionEventId, ballotId, SigningTestData.PRIVATE_KEY_PEM));
+		assertDoesNotThrow(() -> ballotConfigService.sign(electionEventId, ballotId, SigningTestData.PRIVATE_KEY_PEM));
 	}
 
 	@Test
@@ -205,7 +205,7 @@ class BallotServiceTest {
 
 		when(ballotRepositoryMock.list(anyMap())).thenThrow(DatabaseException.class);
 
-		assertThrows(DatabaseException.class, () -> ballotService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
+		assertThrows(DatabaseException.class, () -> ballotConfigService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
 	}
 
 	@Test
@@ -214,7 +214,7 @@ class BallotServiceTest {
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn("{}");
 
-		assertThrows(ResourceNotFoundException.class, () -> ballotService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
+		assertThrows(ResourceNotFoundException.class, () -> ballotConfigService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
 	}
 
 	@Test
@@ -223,7 +223,7 @@ class BallotServiceTest {
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn("");
 
-		assertThrows(ResourceNotFoundException.class, () -> ballotService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
+		assertThrows(ResourceNotFoundException.class, () -> ballotConfigService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
 	}
 
 	@Test
@@ -232,6 +232,6 @@ class BallotServiceTest {
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn(null);
 
-		assertThrows(ResourceNotFoundException.class, () -> ballotService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
+		assertThrows(ResourceNotFoundException.class, () -> ballotConfigService.sign(ELECTION_EVENT_ID, ballotId, SigningTestData.PRIVATE_KEY_PEM));
 	}
 }

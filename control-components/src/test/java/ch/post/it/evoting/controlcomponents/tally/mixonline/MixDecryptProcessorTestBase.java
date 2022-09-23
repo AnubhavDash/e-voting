@@ -134,16 +134,17 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 				.forEach(nodeId -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId, l)));
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = generateSchnorrProofs();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
+				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmEBElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmEBElectionPublicKeys);
@@ -152,20 +153,23 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
 		return new ElectionEventContext(electionEventId, verificationCardSetContexts, combinedControlComponentPublicKeys, electoralBoardPublicKey,
-				electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
+				electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
 	}
 
 	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId, final int l) {
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs();
+		final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesPublicKey = elGamalGenerator.genRandomPublicKey(l);
+
+		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesPublicKey, schnorrProofs,
+				ccmjElectionKeyPairs.get(nodeId - 1).getPublicKey(), schnorrProofs);
+	}
+
+	private static GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs() {
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqElement e = ZqElement.create(2, zqGroup);
 		final ZqElement z = ZqElement.create(2, zqGroup);
 		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = Collections.nCopies(5, schnorrProof).stream().collect(GroupVector.toGroupVector());
-
-		final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesPublicKey = elGamalGenerator.genRandomPublicKey(l);
-
-		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesPublicKey, ccmjElectionKeyPairs.get(nodeId - 1).getPublicKey(),
-				schnorrProofs);
+		return Collections.nCopies(5, schnorrProof).stream().collect(GroupVector.toGroupVector());
 	}
 
 	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final Message responseMessage) {

@@ -90,6 +90,7 @@ public class ElectionEventContextService {
 	private ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventContext electionEventContext) {
 		final byte[] serializedCombinedControlComponentPublicKeys;
 		final byte[] serializedElectoralBoardPublicKey;
+		final byte[] serializedElectoralBoardSchnorrProofs;
 		final byte[] serializedElectionPublicKey;
 		final byte[] serializedChoiceReturnCodesPublicKey;
 		final ElectionEventEntity electionEventEntity;
@@ -97,6 +98,7 @@ public class ElectionEventContextService {
 			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
 					electionEventContext.combinedControlComponentPublicKeys());
 			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey());
+			serializedElectoralBoardSchnorrProofs = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardSchnorrProofs());
 			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electionPublicKey());
 			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
 			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
@@ -108,7 +110,9 @@ public class ElectionEventContextService {
 					e);
 		}
 
-		return new ElectionEventContextEntity(electionEventEntity, serializedCombinedControlComponentPublicKeys, serializedElectoralBoardPublicKey, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey, electionEventContext.startTime(), electionEventContext.finishTime());
+		return new ElectionEventContextEntity(electionEventEntity, serializedCombinedControlComponentPublicKeys, serializedElectoralBoardPublicKey,
+				serializedElectoralBoardSchnorrProofs, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey,
+				electionEventContext.startTime(), electionEventContext.finishTime());
 	}
 
 	/**

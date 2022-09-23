@@ -91,16 +91,17 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		NODE_IDS.forEach((nodeId) -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = SerializationUtils.getSchnorrProofs(5);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
@@ -109,7 +110,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(EXISTING_ELECTION_EVENT_ID, verificationCardSetContexts,
-				combinedControlComponentPublicKeys, electoralBoardPublicKey, electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
+				combinedControlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey,
+				choiceReturnCodesPublicKey, startTime, finishTime);
 
 		return new ElectionEventContextPayload(electionPublicKey.getGroup(), electionEventContext);
 	}
@@ -134,7 +136,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
 		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(5);
-		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey, schnorrProofs);
+		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 	}
 
 	@Nested

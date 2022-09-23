@@ -21,8 +21,10 @@ import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCR
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 @Service
 class KeyGenerationService {
@@ -69,7 +71,13 @@ class KeyGenerationService {
 
 		ccmjElectionKeysService.save(electionEventId, setupTallyCCMOutput.getCcmjElectionKeyPair());
 
-		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey(),
+		// Temporary Schnorr Proof
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionParameters);
+		final ZqElement e = ZqElement.create(2, zqGroup);
+		final ZqElement z = ZqElement.create(2, zqGroup);
+		final GroupVector<SchnorrProof, ZqGroup> ccrjSchnorrProofs = GroupVector.of(new SchnorrProof(e, z));
+
+		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey(), ccrjSchnorrProofs,
 				setupTallyCCMOutput.getCcmjElectionKeyPair().getPublicKey(), setupTallyCCMOutput.getSchnorrProofs());
 	}
 

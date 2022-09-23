@@ -210,6 +210,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends VotingIntegrationTest
 				.setElectionEventEntity(savedElectionEventEntity)
 				.setCombinedControlComponentPublicKey(new byte[] {})
 				.setElectoralBoardPublicKey(new byte[] {})
+				.setElectoralBoardSchnorrProofs(new byte[] {})
 				.setElectionPublicKey(new byte[] {})
 				.setChoiceReturnCodesEncryptionPublicKey(new byte[] {})
 				.setStartTime(now.minusHours(1))

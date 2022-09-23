@@ -59,9 +59,9 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKey
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
-import ch.post.it.evoting.securedatamanager.services.application.service.EntityHelper;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @DisplayName("SetupComponentVerificationCardKeystoresPayloadGenerationService")

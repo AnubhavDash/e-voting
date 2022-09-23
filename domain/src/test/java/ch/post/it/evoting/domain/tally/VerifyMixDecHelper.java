@@ -64,14 +64,16 @@ public class VerifyMixDecHelper {
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
 
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs();
+
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
@@ -80,7 +82,7 @@ public class VerifyMixDecHelper {
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
 		return new ElectionEventContext(electionEventId, Collections.singletonList(verificationCardSetContext), combinedControlComponentPublicKeys,
-				electoralBoardPublicKey, electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
+				electoralBoardPublicKey, schnorrProofs, electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
 	}
 
 	public ShuffleArgument createShuffleArgument(final int N, final int l) {
@@ -91,13 +93,17 @@ public class VerifyMixDecHelper {
 		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(l);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = elGamalGenerator.genRandomPublicKey(l);
 
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs();
+
+		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
+	}
+
+	private GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs() {
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqElement e = ZqElement.create(2, zqGroup);
 		final ZqElement z = ZqElement.create(2, zqGroup);
 		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = Collections.nCopies(5, schnorrProof).stream().collect(GroupVector.toGroupVector());
-
-		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey, schnorrProofs);
+		return Collections.nCopies(5, schnorrProof).stream().collect(GroupVector.toGroupVector());
 	}
 
 }

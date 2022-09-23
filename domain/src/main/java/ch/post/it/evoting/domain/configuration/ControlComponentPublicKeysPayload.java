@@ -46,8 +46,8 @@ public class ControlComponentPublicKeysPayload implements SignedPayload {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.controlComponentPublicKeys = checkNotNull(controlComponentPublicKeys);
-		checkArgument(encryptionGroup.equals(controlComponentPublicKeys.ccmElectionPublicKey().getGroup()),
-				"The groups of the control component public keys payload and the ccm election public key of the control component public keys must be equal.");
+		checkArgument(encryptionGroup.equals(controlComponentPublicKeys.ccmjElectionPublicKey().getGroup()),
+				"The groups of the control component public keys payload and the CCMj election public key of the control component public keys must be equal.");
 	}
 
 	public GqGroup getEncryptionGroup() {

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -41,33 +42,34 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BaseVotingCardSetService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 
 /**
  * Implements the GenVerDat algorithm described in the cryptographic protocol.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 
 	private final ElGamal elGamal;
 	private final Hash hash;
-	private final BallotService ballotService;
+	private final BallotConfigService ballotConfigService;
 	private final Random random;
-	private final BallotBoxRepository ballotBoxRepository;
+	private final BallotBoxService ballotBoxService;
 
 	public GenVerDatAlgorithm(
 
 			final ElGamal elGamal,
 			final Hash hash,
-			final BallotService ballotService,
+			final BallotConfigService ballotConfigService,
 			final Random random,
-			final BallotBoxRepository ballotBoxRepository) {
+			final BallotBoxService ballotBoxService) {
 		this.elGamal = elGamal;
 		this.hash = hash;
-		this.ballotService = ballotService;
+		this.ballotConfigService = ballotConfigService;
 		this.random = random;
-		this.ballotBoxRepository = ballotBoxRepository;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
@@ -225,8 +227,8 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 	}
 
 	private Ballot getBallot(final VerificationCardSet precomputeContext) {
-		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.ballotBoxId());
-		return ballotService.getBallot(precomputeContext.electionEventId(), ballotId);
+		final String ballotId = ballotBoxService.getBallotId(precomputeContext.ballotBoxId());
+		return ballotConfigService.getBallot(precomputeContext.electionEventId(), ballotId);
 	}
 
 }

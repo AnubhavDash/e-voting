@@ -42,9 +42,9 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
  */
 @Service
 @ConditionalOnProperty("role.isConfig")
-public class BallotService {
+public class BallotConfigService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(BallotService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(BallotConfigService.class);
 
 	private static final String BALLOT_ID_FIELD = "ballot.id";
 
@@ -54,7 +54,7 @@ public class BallotService {
 	private final ObjectMapper objectMapper;
 	private final BallotUpdateService ballotUpdateService;
 
-	public BallotService(final ConfigurationEntityStatusService statusService, final BallotRepository ballotRepository,
+	public BallotConfigService(final ConfigurationEntityStatusService statusService, final BallotRepository ballotRepository,
 			final BallotTextRepository ballotTextRepository, final ObjectMapper objectMapper,
 			final BallotUpdateService ballotUpdateService) {
 		this.statusService = statusService;

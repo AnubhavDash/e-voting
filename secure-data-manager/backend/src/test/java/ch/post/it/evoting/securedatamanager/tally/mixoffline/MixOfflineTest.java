@@ -46,7 +46,6 @@ import ch.post.it.evoting.domain.election.BallotBox;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
@@ -277,8 +276,8 @@ class MixOfflineTest {
 				verificationCardSetContexts.get(2).ballotBoxId(),
 				verificationCardSetContexts.get(3).ballotBoxId()));
 
-		final BallotService ballotService = mock(BallotService.class);
-		when(ballotService.getBallot(electionEventId, ballotId)).thenReturn(ballot);
+		final BallotTallyService ballotTallyService = mock(BallotTallyService.class);
+		when(ballotTallyService.getBallot(electionEventId, ballotId)).thenReturn(ballot);
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
@@ -293,7 +292,7 @@ class MixOfflineTest {
 		when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
-		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotService, electionEventContextPayloadService, mixDecOfflineService,
+		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService, mixDecOfflineService,
 				processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystore, verifyMixOfflineService);
 	}
 

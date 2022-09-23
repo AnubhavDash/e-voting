@@ -64,6 +64,7 @@ class ElectionContextServiceTest {
 				.setElectionEventEntity(electionEventEntity)
 				.setCombinedControlComponentPublicKey(mapper.writeValueAsBytes(electionEventContext.combinedControlComponentPublicKeys()))
 				.setElectoralBoardPublicKey(mapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey()))
+				.setElectoralBoardSchnorrProofs(mapper.writeValueAsBytes(electionEventContext.electoralBoardSchnorrProofs()))
 				.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.electionPublicKey()))
 				.setChoiceReturnCodesEncryptionPublicKey(mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey()))
 				.setStartTime(electionEventContext.startTime())

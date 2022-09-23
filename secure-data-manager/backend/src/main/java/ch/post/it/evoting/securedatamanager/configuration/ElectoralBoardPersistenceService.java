@@ -31,7 +31,10 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
@@ -82,6 +85,7 @@ public class ElectoralBoardPersistenceService {
 	 * @param choiceReturnCodesEncryptionPublicKey the choice return codes encryption public key. Must be non-null.
 	 * @param electionPublicKey                    the election public key. Must be non-null.
 	 * @param electoralBoardPublicKey              the electoral board public key. Must be non-null.
+	 * @param electoralBoardSchnorrProofs          the electoral board schnorr proofs. Must be non-null.
 	 * @param electoralBoardMembersHashes          the hashes of the electoral board members' passwords. Must be non-null.
 	 * @throws FailedValidationException if the election event id is invalid.
 	 * @throws NullPointerException      if any of the inputs is null.
@@ -89,13 +93,15 @@ public class ElectoralBoardPersistenceService {
 	 */
 	public void persist(final String electionEventId, final List<ControlComponentPublicKeys> controlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, final List<byte[]> electoralBoardMembersHashes) {
+			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
+			final List<byte[]> electoralBoardMembersHashes) {
 
 		validateUUID(electionEventId);
 		checkNotNull(controlComponentPublicKeys);
 		checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		checkNotNull(electionPublicKey);
 		checkNotNull(electoralBoardPublicKey);
+		checkNotNull(electoralBoardSchnorrProofs);
 		final List<byte[]> immutableHashes = List.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
 		immutableHashes.forEach(Preconditions::checkNotNull);
 		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
@@ -111,8 +117,8 @@ public class ElectoralBoardPersistenceService {
 		final LocalDateTime finishTime = electionEventService.getDateTo(electionEventId);
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, verificationCardSetContexts,
-				controlComponentPublicKeys, electoralBoardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey, startTime,
-				finishTime);
+				controlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey,
+				choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
 		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(electionPublicKey.getGroup(),
 				electionEventContext);
 		electionEventContextPayloadService.save(electionEventContextPayload);

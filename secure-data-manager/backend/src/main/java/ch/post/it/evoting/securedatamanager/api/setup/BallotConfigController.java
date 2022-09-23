@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.ballot.BallotSignInputData;
 
@@ -36,10 +36,10 @@ public class BallotConfigController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotConfigController.class);
 
-	private final BallotService ballotService;
+	private final BallotConfigService ballotConfigService;
 
-	public BallotConfigController(final BallotService ballotService) {
-		this.ballotService = ballotService;
+	public BallotConfigController(final BallotConfigService ballotConfigService) {
+		this.ballotConfigService = ballotConfigService;
 	}
 
 	/**
@@ -74,7 +74,7 @@ public class BallotConfigController {
 
 		try {
 
-			ballotService.sign(electionEventId, ballotId, input.getPrivateKeyPEM());
+			ballotConfigService.sign(electionEventId, ballotId, input.getPrivateKeyPEM());
 
 		} catch (final ResourceNotFoundException e) {
 			LOGGER.error("An error occurred while fetching the ballot to sign", e);

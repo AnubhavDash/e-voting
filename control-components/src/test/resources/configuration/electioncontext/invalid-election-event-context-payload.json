@@ -19,15 +19,37 @@
 		"combinedControlComponentPublicKeys": [
 			{
 				"nodeId": 1,
-				"ccrChoiceReturnCodesEncryptionPublicKey": [
+				"ccrjChoiceReturnCodesEncryptionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"ccmElectionPublicKey": [
+				"ccrjSchnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				],
+				"ccmjElectionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"schnorrProofs": [
+				"ccmjSchnorrProofs": [
 					{
 						"_e": "0x2",
 						"_z": "0x2"
@@ -52,15 +74,37 @@
 			},
 			{
 				"nodeId": 2,
-				"ccrChoiceReturnCodesEncryptionPublicKey": [
+				"ccrjChoiceReturnCodesEncryptionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"ccmElectionPublicKey": [
+				"ccrjSchnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				],
+				"ccmjElectionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"schnorrProofs": [
+				"ccmjSchnorrProofs": [
 					{
 						"_e": "0x2",
 						"_z": "0x2"
@@ -85,15 +129,37 @@
 			},
 			{
 				"nodeId": 3,
-				"ccrChoiceReturnCodesEncryptionPublicKey": [
+				"ccrjChoiceReturnCodesEncryptionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"ccmElectionPublicKey": [
+				"ccrjSchnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				],
+				"ccmjElectionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"schnorrProofs": [
+				"ccmjSchnorrProofs": [
 					{
 						"_e": "0x2",
 						"_z": "0x2"
@@ -118,15 +184,37 @@
 			},
 			{
 				"nodeId": 4,
-				"ccrChoiceReturnCodesEncryptionPublicKey": [
+				"ccrjChoiceReturnCodesEncryptionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"ccmElectionPublicKey": [
+				"ccrjSchnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				],
+				"ccmjElectionPublicKey": [
 					"0x4",
 					"0x9"
 				],
-				"schnorrProofs": [
+				"ccmjSchnorrProofs": [
 					{
 						"_e": "0x2",
 						"_z": "0x2"
@@ -153,6 +241,28 @@
 		"electoralBoardPublicKey": [
 			"0x4",
 			"0x9"
+		],
+		"electoralBoardSchnorrProofs": [
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			},
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			},
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			},
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			},
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			}
 		],
 		"electionPublicKey": [
 			"0x1",

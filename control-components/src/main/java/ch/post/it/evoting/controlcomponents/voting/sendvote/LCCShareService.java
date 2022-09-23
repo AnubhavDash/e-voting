@@ -124,9 +124,9 @@ public class LCCShareService {
 
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = electionContextService.getCombinedControlComponentPublicKeys(
 				electionEventId);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrEncryptionPublicKeys = combinedControlComponentPublicKeys.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrjEncryptionPublicKeys = combinedControlComponentPublicKeys.stream()
 				.filter(ccpk -> ccpk.nodeId() != nodeId)
-				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
+				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
 		return new DecryptPCCInput.Builder()
@@ -134,7 +134,7 @@ public class LCCShareService {
 				.setExponentiatedGammaElements(exponentiatedGammas)
 				.setOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammas)
 				.setOtherCcrExponentiationProofs(otherCcrExponentiationProofs)
-				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrEncryptionPublicKeys)
+				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrjEncryptionPublicKeys)
 				.setEncryptedVote(encryptedVerifiableVote.encryptedVote())
 				.setExponentiatedEncryptedVote(encryptedVerifiableVote.exponentiatedEncryptedVote())
 				.setEncryptedPartialChoiceReturnCodes(encryptedVerifiableVote.encryptedPartialChoiceReturnCodes())

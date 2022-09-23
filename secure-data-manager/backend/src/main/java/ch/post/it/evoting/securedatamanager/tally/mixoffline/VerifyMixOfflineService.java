@@ -247,9 +247,9 @@ public class VerifyMixOfflineService {
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
 				.toList();
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKey = electionEventContext.combinedControlComponentPublicKeys()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKey = electionEventContext.combinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.electionPublicKey();
@@ -266,7 +266,7 @@ public class VerifyMixOfflineService {
 		final VerifyMixDecOfflineContext verifyMixDecOfflineContext = new VerifyMixDecOfflineContext(electionEventId, ballotBoxId,
 				numberOfAllowedWriteInsPlusOne);
 		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-				precedingVerifiableDecryptedVotes, electionPublicKey, ccmElectionPublicKey, electoralBoardPublicKey);
+				precedingVerifiableDecryptedVotes, electionPublicKey, ccmjElectionPublicKey, electoralBoardPublicKey);
 
 		checkState(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(verifyMixDecOfflineContext, verifyMixDecInput),
 				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",

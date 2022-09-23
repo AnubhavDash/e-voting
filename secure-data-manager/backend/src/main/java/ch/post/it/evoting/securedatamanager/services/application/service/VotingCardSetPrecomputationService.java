@@ -54,7 +54,7 @@ import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersCo
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKey;
@@ -77,7 +77,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationService.class);
 
-	private final BallotService ballotService;
+	private final BallotConfigService ballotConfigService;
 	private final GenVerDatAlgorithm genVerDatAlgorithm;
 	private final IdleStatusService idleStatusService;
 	private final BallotBoxRepository ballotBoxRepository;
@@ -97,7 +97,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	@Autowired
 	public VotingCardSetPrecomputationService(
-			final BallotService ballotService,
+			final BallotConfigService ballotConfigService,
 			final GenVerDatAlgorithm genVerDatAlgorithm,
 			final IdleStatusService idleStatusService,
 			final BallotBoxRepository ballotBoxRepository,
@@ -110,7 +110,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final PrimesMappingTableService primesMappingTableService, final VerificationCardSecretKeyService verificationCardSecretKeyService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
 
-		this.ballotService = ballotService;
+		this.ballotConfigService = ballotConfigService;
 		this.genVerDatAlgorithm = genVerDatAlgorithm;
 		this.idleStatusService = idleStatusService;
 		this.ballotBoxRepository = ballotBoxRepository;
@@ -425,7 +425,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	private Ballot getBallot(final VerificationCardSet precomputeContext) {
 		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.ballotBoxId());
-		return ballotService.getBallot(precomputeContext.electionEventId(), ballotId);
+		return ballotConfigService.getBallot(precomputeContext.electionEventId(), ballotId);
 	}
 
 	/**

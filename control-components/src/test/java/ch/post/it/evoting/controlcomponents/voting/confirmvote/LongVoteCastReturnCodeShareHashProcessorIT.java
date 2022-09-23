@@ -115,8 +115,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends VotingIntegrationTestBa
 		savedElectionEventEntity = electionEventService.save(electionEventId, gqGroup);
 
 		// Create verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity);
 		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
@@ -168,6 +167,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends VotingIntegrationTestBa
 				.setElectionEventEntity(savedElectionEventEntity)
 				.setCombinedControlComponentPublicKey(new byte[] {})
 				.setElectoralBoardPublicKey(new byte[] {})
+				.setElectoralBoardSchnorrProofs(new byte[] {})
 				.setElectionPublicKey(new byte[] {})
 				.setChoiceReturnCodesEncryptionPublicKey(new byte[] {})
 				.setStartTime(now.minusHours(1))

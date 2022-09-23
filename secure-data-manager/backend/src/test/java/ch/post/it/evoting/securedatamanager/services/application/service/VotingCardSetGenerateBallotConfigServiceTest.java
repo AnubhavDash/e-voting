@@ -30,7 +30,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)
-class VotingCardSetGenerateBallotServiceTest extends VotingCardSetServiceTestBase {
+class VotingCardSetGenerateBallotConfigServiceTest extends VotingCardSetServiceTestBase {
 
 	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
 

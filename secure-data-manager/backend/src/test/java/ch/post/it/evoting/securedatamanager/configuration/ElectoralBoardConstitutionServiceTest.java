@@ -144,7 +144,7 @@ class ElectoralBoardConstitutionServiceTest {
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
 
-		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).schnorrProofs().getGroup();
+		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).ccmjSchnorrProofs().getGroup();
 		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), anyList())).thenReturn(
 				new SchnorrProof(ZqElement.create(3, zqGroup), ZqElement.create(2, zqGroup)));
 		when(zeroKnowledgeProofServiceMock.verifySchnorrProof(any(), any(), any())).thenReturn(true);
@@ -166,7 +166,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 		final PrimesMappingTableService primesMappingTableServiceMock = mock(PrimesMappingTableService.class);
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				controlComponentPublicKeysList.get(0).ccmElectionPublicKey().getGroup(), 1);
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup(), 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
 		when(primesMappingTableServiceMock.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);

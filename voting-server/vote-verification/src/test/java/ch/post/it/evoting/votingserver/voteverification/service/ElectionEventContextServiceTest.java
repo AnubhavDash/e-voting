@@ -76,7 +76,7 @@ class ElectionEventContextServiceTest {
 		final byte[] electionPublicKey = mapper.writeValueAsBytes(electionEventContext.electionPublicKey());
 		final byte[] ccrEncryptionPublicKey = mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
 		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, new byte[] {},
-				new byte[] {}, electionPublicKey, ccrEncryptionPublicKey, LocalDateTime.now(), LocalDateTime.now());
+				new byte[] {}, new byte[] {}, electionPublicKey, ccrEncryptionPublicKey, LocalDateTime.now(), LocalDateTime.now());
 		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(electionEventContextEntity);
 
 		when(ENCRYPTION_PARAMETERS_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);

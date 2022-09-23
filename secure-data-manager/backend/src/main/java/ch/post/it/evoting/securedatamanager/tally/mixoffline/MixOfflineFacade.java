@@ -43,7 +43,6 @@ import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
@@ -58,7 +57,7 @@ public class MixOfflineFacade {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixOfflineFacade.class);
 
 	private final BallotBoxService ballotBoxService;
-	private final BallotService ballotService;
+	private final BallotTallyService ballotTallyService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final MixDecOfflineService mixDecOfflineService;
 	private final ProcessPlaintextsService processPlaintextsService;
@@ -68,7 +67,7 @@ public class MixOfflineFacade {
 
 	@Autowired
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
-			final BallotService ballotService,
+			final BallotTallyService ballotTallyService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final MixDecOfflineService mixDecOfflineService,
 			final ProcessPlaintextsService processPlaintextsService,
@@ -77,7 +76,7 @@ public class MixOfflineFacade {
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
 			final VerifyMixOfflineService verifyMixOfflineService) {
 		this.ballotBoxService = ballotBoxService;
-		this.ballotService = ballotService;
+		this.ballotTallyService = ballotTallyService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.mixDecOfflineService = mixDecOfflineService;
 		this.processPlaintextsService = processPlaintextsService;
@@ -112,7 +111,7 @@ public class MixOfflineFacade {
 				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
 				.collect(MoreCollectors.onlyElement());
 
-		final Ballot ballot = ballotService.getBallot(electionEventId, ballotId);
+		final Ballot ballot = ballotTallyService.getBallot(electionEventId, ballotId);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
 

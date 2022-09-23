@@ -42,6 +42,11 @@ public class ElectionEventContextEntity {
 	private byte[] electoralBoardPublicKey;
 
 	@Lob
+	@Column(name = "ELECTORAL_BOARD_SCHNORR_PROOFS")
+	@NotNull
+	private byte[] electoralBoardSchnorrProofs;
+
+	@Lob
 	@Column(name = "ELECTION_PUBLIC_KEY")
 	@NotNull
 	private byte[] electionPublicKey;
@@ -69,11 +74,12 @@ public class ElectionEventContextEntity {
 	}
 
 	public ElectionEventContextEntity(final ElectionEventEntity electionEventEntity, final byte[] combinedControlComponentPublicKeys,
-			final byte[] electoralBoardPublicKey, final byte[] electionPublicKey, final byte[] choiceReturnCodesEncryptionPublicKey,
-			final LocalDateTime startTime, final LocalDateTime finishTime) {
+			final byte[] electoralBoardPublicKey, final byte[] electoralBoardSchnorrProofs, final byte[] electionPublicKey,
+			final byte[] choiceReturnCodesEncryptionPublicKey, final LocalDateTime startTime, final LocalDateTime finishTime) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
 		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
+		this.electoralBoardSchnorrProofs = checkNotNull(electoralBoardSchnorrProofs);
 		this.electionPublicKey = checkNotNull(electionPublicKey);
 		this.choiceReturnCodesEncryptionPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		this.startTime = checkNotNull(startTime);
@@ -90,6 +96,10 @@ public class ElectionEventContextEntity {
 
 	public byte[] getElectoralBoardPublicKey() {
 		return electoralBoardPublicKey;
+	}
+
+	public byte[] getElectoralBoardSchnorrProofs() {
+		return electoralBoardSchnorrProofs;
 	}
 
 	public byte[] getElectionPublicKey() {
