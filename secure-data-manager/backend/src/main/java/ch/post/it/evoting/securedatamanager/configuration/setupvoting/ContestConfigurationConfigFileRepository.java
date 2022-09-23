@@ -80,10 +80,9 @@ public class ContestConfigurationConfigFileRepository extends XmlFileRepository<
 	private boolean isSignatureValid(final Configuration configuration, final String electionEventId) {
 		final byte[] signature = configuration.getSignature();
 		final Hashable hashable = HashableContestConfigurationFactory.fromConfiguration(configuration);
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig();
 		try {
-			// TODO: Temporary the signature is verified only if present.
-			return signature == null || signatureKeystoreServiceSdmConfig.verifySignature(Alias.SDM_CONFIG, hashable, additionalContextData,
+			return signatureKeystoreServiceSdmConfig.verifySignature(Alias.SDM_CONFIG, hashable, additionalContextData,
 					signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

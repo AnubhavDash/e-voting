@@ -431,17 +431,10 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message configuration XML.
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public static Hashable setupComponentConfig(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return HashableList.of(
-				HashableString.from("configuration"),
-				HashableString.from(electionEventId));
+	public static Hashable setupComponentConfig() {
+		return HashableString.from("configuration");
 	}
 
 	/**

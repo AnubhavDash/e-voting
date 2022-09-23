@@ -9,6 +9,9 @@ import java.util.List;
 
 import javax.xml.bind.Marshaller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -23,6 +26,8 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	private final SignatureKeystore<Alias> signatureService;
 	private final List<Hashable> voterHashes = new ArrayList<>();
 
+	private static final Logger log = LoggerFactory.getLogger(ConfigurationSignerListener.class);
+
 	public ConfigurationSignerListener(final Configuration configuration, final SignatureKeystore<Alias> signatureService) {
 		this.configuration = configuration;
 		this.signatureService = signatureService;
@@ -31,20 +36,26 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	@Override
 	public void beforeMarshal(final Object source) {
 		super.beforeMarshal(source);
+		if (source instanceof VoterType voterType) {
+			try {
+				voterHashes.add(calculateVoterHash(voterType));
+			} catch (final Exception e) {
+				throw new IllegalStateException("Unable to compute voter hash", e);
+			}
+		}
 	}
 
 	@Override
 	public void afterMarshal(final Object source) {
 		super.afterMarshal(source);
-
-		if (source.getClass().equals(VoterType.class)) {
-			voterHashes.add(calculateVoterHash(((VoterType) source)));
-		}
-
-		if (source.getClass().equals(RegisterType.class)) {
+		if (source instanceof RegisterType) {
 			final Hashable configurationHash = calculateConfigurationHash();
 			signConfiguration(configuration, configurationHash);
 		}
+	}
+
+	private Hashable calculateVoterHash(final VoterType source) {
+		return HashableContestConfigurationFactory.fromVoter(source);
 	}
 
 	private Hashable calculateConfigurationHash() {
@@ -52,17 +63,13 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 				HashableList.toHashableList()));
 	}
 
-	private Hashable calculateVoterHash(final VoterType source) {
-		return HashableContestConfigurationFactory.fromVoter(source);
-	}
-
 	private void signConfiguration(final Configuration configuration, final Hashable configurationHash) {
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig(configuration.getContest().getContestIdentification());
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig();
 		try {
+			log.info("Signing the configuration file");
 			configuration.setSignature(signatureService.generateSignature(configurationHash, additionalContextData));
 		} catch (final SignatureException e) {
-			throw new RuntimeException(e);
+			throw new IllegalStateException("Unable to generate the signature", e);
 		}
 	}
-
 }
