@@ -91,20 +91,14 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				HashableUtils.fromDate(header.getFileDate()),
 				HashableBigInteger.from(header.getVoterTotal()),
-				fromPartialDelivery(header.getPartialDelivery()));
+				HashableUtils.fromNullable(header.getPartialDelivery(), "partialDelivery", HashableContestConfigurationFactory::fromPartialDelivery));
 	}
 
-	private static Hashable fromPartialDelivery(
-			@Nullable
-			final HeaderType.PartialDelivery partialDelivery) {
-		if (partialDelivery == null) {
-			return HashableString.from("no partialDelivery value");
-		} else {
-			return HashableList.of(
-					HashableBigInteger.from(partialDelivery.getVoterFrom()),
-					HashableBigInteger.from(partialDelivery.getVoterTo())
-			);
-		}
+	private static Hashable fromPartialDelivery(final HeaderType.PartialDelivery partialDelivery) {
+		return HashableList.of(
+				HashableBigInteger.from(partialDelivery.getVoterFrom()),
+				HashableBigInteger.from(partialDelivery.getVoterTo())
+		);
 	}
 
 	private static Hashable fromContest(final ContestType contest) {
@@ -115,19 +109,15 @@ public interface HashableContestConfigurationFactory {
 				fromContestDescriptions(contest.getContestDescription()),
 				HashableUtils.fromDate(contest.getEvotingFromDate()),
 				HashableUtils.fromDate(contest.getEvotingToDate()),
-				contest.getElectoralAuthority() == null ?
-						HashableString.from("no electoralAuthority value") :
-						fromElectoralAuthority(contest.getElectoralAuthority()),
-				contest.getExtendedAuthenticationKeys() == null ?
-						HashableString.from("no extendedAuthenticationKeys value") :
-						fromExtendedAuthenticationKeyReferences(contest.getExtendedAuthenticationKeys()),
-				contest.getElectionInformation() == null || contest.getElectionInformation().isEmpty() ?
-						HashableString.from("no electionInformation value") :
-						fromElectionInformations(contest.getElectionInformation()),
-				contest.getVoteInformation() == null || contest.getVoteInformation().isEmpty() ?
-						HashableString.from("no voteInformation value") :
-						fromVoteInformations(contest.getVoteInformation()),
-				contest.getUiProperties() == null ? HashableString.from("no uiProperties value") : fromUiProperties(contest.getUiProperties())
+				HashableUtils.fromNullable(contest.getElectoralAuthority(), "electoralAuthority",
+						HashableContestConfigurationFactory::fromElectoralAuthority),
+				HashableUtils.fromNullable(contest.getExtendedAuthenticationKeys(), "electoralAuthority",
+						HashableContestConfigurationFactory::fromExtendedAuthenticationKeyReferences),
+				HashableUtils.fromNullableCollection(contest.getElectionInformation(), "electionInformation",
+						HashableContestConfigurationFactory::fromElectionInformations),
+				HashableUtils.fromNullableCollection(contest.getVoteInformation(), "voteInformation",
+						HashableContestConfigurationFactory::fromVoteInformations),
+				HashableUtils.fromNullable(contest.getUiProperties(), "uiProperties", HashableContestConfigurationFactory::fromUiProperties)
 		);
 	}
 
@@ -172,15 +162,11 @@ public interface HashableContestConfigurationFactory {
 	private static Hashable fromElectionInformation(final ElectionInformationType electionInformation) {
 		return HashableList.of(
 				fromElection(electionInformation.getElection()),
-				electionInformation.getCandidate() == null || electionInformation.getCandidate().isEmpty() ?
-						HashableString.from("no candidate value") :
-						fromCandidates(electionInformation.getCandidate()),
-				electionInformation.getList() == null || electionInformation.getList().isEmpty() ?
-						HashableString.from("no list value") :
-						fromLists(electionInformation.getList()),
-				electionInformation.getListUnion() == null || electionInformation.getListUnion().isEmpty() ?
-						HashableString.from("no listUnion value") :
-						fromListUnions(electionInformation.getListUnion())
+				HashableUtils.fromNullableCollection(electionInformation.getCandidate(), "candidate",
+						HashableContestConfigurationFactory::fromCandidates),
+				HashableUtils.fromNullableCollection(electionInformation.getList(), "list", HashableContestConfigurationFactory::fromLists),
+				HashableUtils.fromNullableCollection(electionInformation.getListUnion(), "listUnion",
+						HashableContestConfigurationFactory::fromListUnions)
 		);
 	}
 
@@ -194,10 +180,9 @@ public interface HashableContestConfigurationFactory {
 				HashableString.from(Boolean.toString(election.isWriteInsAllowed())),
 				HashableBigInteger.from(election.getCandidateAccumulation()),
 				HashableBigInteger.from(election.getMinimalCandidateSelectionInList()),
-				election.getReferencedElection() == null || election.getReferencedElection().isEmpty() ?
-						HashableString.from("no referencedElection value") :
-						fromReferencedElections(election.getReferencedElection()),
-				election.getUiProperties() == null ? HashableString.from("no uiProperties value") : fromUiProperties(election.getUiProperties())
+				HashableUtils.fromNullableCollection(election.getReferencedElection(), "referencedElection",
+						HashableContestConfigurationFactory::fromReferencedElections),
+				HashableUtils.fromNullable(election.getUiProperties(), "uiProperties", HashableContestConfigurationFactory::fromUiProperties)
 		);
 	}
 
@@ -210,11 +195,7 @@ public interface HashableContestConfigurationFactory {
 		final List<Hashable> elements = new ArrayList<>();
 		elements.add(fromLanguage(electionDescriptionInfo.getLanguage()));
 		elements.add(HashableString.from(electionDescriptionInfo.getElectionDescription()));
-		if (electionDescriptionInfo.getElectionDescriptionShort() != null) {
-			elements.add(HashableString.from(electionDescriptionInfo.getElectionDescriptionShort()));
-		} else {
-			elements.add(HashableString.from("no electionDescriptionShort value"));
-		}
+		elements.add(HashableUtils.fromNullableString(electionDescriptionInfo.getElectionDescriptionShort(), "electionDescriptionShort"));
 
 		return HashableList.from(elements);
 	}
@@ -249,29 +230,24 @@ public interface HashableContestConfigurationFactory {
 	private static Hashable fromCandidate(final CandidateType candidate) {
 		final List<Hashable> elements = new ArrayList<>();
 		elements.add(HashableString.from(candidate.getCandidateIdentification()));
-		elements.add(candidate.getMrMrs() == null ? HashableString.from("no mrMrs value") : HashableString.from(candidate.getMrMrs()));
-		elements.add(candidate.getTitle() == null ? HashableString.from("no title value") : HashableString.from(candidate.getTitle()));
-		elements.add(candidate.getFamilyName() == null ? HashableString.from("no familyName value") : HashableString.from(candidate.getFamilyName()));
-		elements.add(candidate.getFirstName() == null ? HashableString.from("no firstName value") : HashableString.from(candidate.getFirstName()));
+		elements.add(HashableUtils.fromNullableString(candidate.getMrMrs(), "mrMrs"));
+		elements.add(HashableUtils.fromNullableString(candidate.getTitle(), "title"));
+		elements.add(HashableUtils.fromNullableString(candidate.getFamilyName(), "familyName"));
+		elements.add(HashableUtils.fromNullableString(candidate.getFirstName(), "firstName"));
 		elements.add(HashableString.from(candidate.getCallName()));
 		elements.add(fromCandidateTextInformation(candidate.getCandidateText()));
 		elements.add(HashableUtils.fromDate(candidate.getDateOfBirth()));
 		elements.add(HashableString.from(candidate.getSex()));
 		elements.add(fromIncumbent(candidate.getIncumbent()));
-		elements.add(candidate.getDwellingAddress() == null ?
-				HashableString.from("no dwellingAddress value") :
-				fromDwellingAddress(candidate.getDwellingAddress()));
+		elements.add(HashableUtils.fromNullable(candidate.getDwellingAddress(), "dwellingAddress",
+				HashableContestConfigurationFactory::fromDwellingAddress));
 		elements.add(fromSwiss(candidate.getSwiss()));
-		elements.add(candidate.getOccupationalTitle() == null ?
-				HashableString.from("no occupationTitle value") :
-				fromOccupationalTitle(candidate.getOccupationalTitle()));
-		elements.add(candidate.getPosition() == null ? HashableString.from("no position value") : HashableBigInteger.from(candidate.getPosition()));
-		elements.add(candidate.getReferenceOnPosition() == null ?
-				HashableString.from("no referenceOnPosition value") :
-				HashableString.from(candidate.getReferenceOnPosition()));
-		elements.add(candidate.getPartyAffiliation() == null ?
-				HashableString.from("no partyAffiliation value") :
-				fromPartyAffiliationInformation(candidate.getPartyAffiliation()));
+		elements.add(HashableUtils.fromNullable(candidate.getOccupationalTitle(), "occupationTitle",
+				HashableContestConfigurationFactory::fromOccupationalTitle));
+		elements.add(HashableUtils.fromNullableBigInteger(candidate.getPosition(), "position"));
+		elements.add(HashableUtils.fromNullableString(candidate.getReferenceOnPosition(), "referenceOnPosition"));
+		elements.add(HashableUtils.fromNullable(candidate.getPartyAffiliation(), "partyAffiliation",
+				HashableContestConfigurationFactory::fromPartyAffiliationInformation));
 
 		return HashableList.from(elements);
 	}
@@ -296,12 +272,9 @@ public interface HashableContestConfigurationFactory {
 	private static Hashable fromIncumbentTexts(
 			@Nullable
 			final IncumbentTextType incumbentTexts) {
-		if (incumbentTexts == null) {
-			return HashableString.from("no incumbentText value");
-		} else {
-			return incumbentTexts.getIncumbentTextInfo().stream().map(HashableContestConfigurationFactory::fromIncumbentText)
-					.collect(HashableList.toHashableList());
-		}
+		return HashableUtils.fromNullable(incumbentTexts, "incumbentText",
+				f -> f.getIncumbentTextInfo().stream().map(HashableContestConfigurationFactory::fromIncumbentText)
+						.collect(HashableList.toHashableList()));
 	}
 
 	private static Hashable fromIncumbentText(final IncumbentTextInfoType incumbentText) {
@@ -313,37 +286,28 @@ public interface HashableContestConfigurationFactory {
 
 	private static Hashable fromDwellingAddress(final DwellingAddressType dwellingAddress) {
 		final List<Hashable> elements = new ArrayList<>();
-		elements.add(dwellingAddress.getStreet() == null ? HashableString.from("no street value") : HashableString.from(dwellingAddress.getStreet()));
-		elements.add(dwellingAddress.getHouseNumber() == null ?
-				HashableString.from("no houseNumber value") :
-				HashableString.from(dwellingAddress.getHouseNumber()));
+		elements.add(HashableUtils.fromNullableString(dwellingAddress.getStreet(), "street"));
+		elements.add(HashableUtils.fromNullableString(dwellingAddress.getHouseNumber(), "houseNumber"));
 		boolean hasSwissZipCode = dwellingAddress.getSwissZipCode() != null;
 		if (hasSwissZipCode) {
 			elements.add(HashableBigInteger.from(BigInteger.valueOf(dwellingAddress.getSwissZipCode())));
 		} else {
-			elements.add(dwellingAddress.getForeignZipCode() == null ?
-					HashableString.from("no foreignZipCode value") :
-					HashableString.from(dwellingAddress.getForeignZipCode()));
+			elements.add(HashableUtils.fromNullableString(dwellingAddress.getForeignZipCode(), "foreignZipCode"));
 		}
 		elements.add(HashableString.from(dwellingAddress.getTown()));
 		return HashableList.from(elements);
 	}
 
 	private static Hashable fromSwiss(final CandidateType.Swiss swiss) {
-		return swiss.getOrigin() == null || swiss.getOrigin().isEmpty() ?
-				HashableString.from("no origin value") :
-				swiss.getOrigin().stream().collect(HashableUtils.stringsToHashableList());
+		return HashableUtils.fromNullableCollection(swiss.getOrigin(), "origin", f -> f.stream().collect(HashableUtils.stringsToHashableList()));
 	}
 
 	private static Hashable fromOccupationalTitle(
 			@Nullable
 			final OccupationalTitleInformationType occupationalTitle) {
-		if (occupationalTitle == null) {
-			return HashableString.from("no occupationalTitle value");
-		} else {
-			return occupationalTitle.getOccupationalTitleInfo().stream().map(HashableContestConfigurationFactory::fromOccupationalTitleInfo)
-					.collect(HashableList.toHashableList());
-		}
+		return HashableUtils.fromNullable(occupationalTitle, "occupationalTitle",
+				f -> f.getOccupationalTitleInfo().stream().map(HashableContestConfigurationFactory::fromOccupationalTitleInfo)
+						.collect(HashableList.toHashableList()));
 	}
 
 	private static Hashable fromOccupationalTitleInfo(final OccupationalTitleInformationType.OccupationalTitleInfo occupationalTitle) {
@@ -362,9 +326,7 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				fromLanguage(partyAffiliation.getLanguage()),
 				HashableString.from(partyAffiliation.getPartyAffiliationShort()),
-				partyAffiliation.getPartyAffiliationLong() == null ?
-						HashableString.from("no partyAffiliationLong value") :
-						HashableString.from(partyAffiliation.getPartyAffiliationLong())
+				HashableUtils.fromNullableString(partyAffiliation.getPartyAffiliationLong(), "partyAffiliationLong")
 		);
 	}
 
@@ -379,11 +341,10 @@ public interface HashableContestConfigurationFactory {
 		elements.add(fromListDescriptionInformation(list.getListDescription()));
 		elements.add(HashableBigInteger.from(list.getListOrderOfPrecedence()));
 		elements.add(HashableString.from(Boolean.toString(list.isListEmpty())));
-		elements.add(list.getCandidatePosition() == null || list.getCandidatePosition().isEmpty() ?
-				HashableString.from("no candidatePosition value") :
-				fromCandidatePositions(list.getCandidatePosition()));
-		elements.add(list.getVarListText1() == null ? HashableString.from("no varListText1 value") : fromVarListTexts(list.getVarListText1()));
-		elements.add(list.getVarListText2() == null ? HashableString.from("no varListText2 value") : fromVarListTexts(list.getVarListText2()));
+		elements.add(HashableUtils.fromNullableCollection(list.getCandidatePosition(), "candidatePosition",
+				HashableContestConfigurationFactory::fromCandidatePositions));
+		elements.add(HashableUtils.fromNullable(list.getVarListText1(), "varListText1", HashableContestConfigurationFactory::fromVarListTexts));
+		elements.add(HashableUtils.fromNullable(list.getVarListText2(), "varListText2", HashableContestConfigurationFactory::fromVarListTexts));
 
 		return HashableList.from(elements);
 	}
@@ -410,9 +371,7 @@ public interface HashableContestConfigurationFactory {
 		elements.add(HashableString.from(candidatePosition.getCandidateListIdentification()));
 		elements.add(HashableBigInteger.from(candidatePosition.getPositionOnList()));
 		elements.add(HashableString.from(candidatePosition.getCandidateReferenceOnPosition()));
-		elements.add(candidatePosition.getCandidateIdentification() == null ?
-				HashableString.from("no candidateIdentification value") :
-				HashableString.from(candidatePosition.getCandidateReferenceOnPosition()));
+		elements.add(HashableUtils.fromNullableString(candidatePosition.getCandidateIdentification(), "candidateIdentification"));
 		elements.add(fromCandidateTextInformation(candidatePosition.getCandidateTextOnPosition()));
 
 		return HashableList.from(elements);
@@ -494,9 +453,8 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				HashableString.from(ballot.getBallotIdentification()),
 				HashableBigInteger.from(ballot.getBallotPosition()),
-				ballot.getBallotDescription() == null ?
-						HashableString.from("no ballotDescription value") :
-						fromBallotDescription(ballot.getBallotDescription()),
+				HashableUtils.fromNullable(ballot.getBallotDescription(), "ballotDescription",
+						HashableContestConfigurationFactory::fromBallotDescription),
 				isStandard ? fromStandardBallot(ballot.getStandardBallot()) : fromVariantBallot(ballot.getVariantBallot())
 		);
 	}
@@ -509,12 +467,8 @@ public interface HashableContestConfigurationFactory {
 	private static Hashable fromBallotDescriptionInfo(final BallotDescriptionInformationType.BallotDescriptionInfo ballotDescription) {
 		final List<Hashable> elements = new ArrayList<>();
 		elements.add(fromLanguage(ballotDescription.getLanguage()));
-		elements.add(ballotDescription.getBallotDescriptionLong() == null ?
-				HashableString.from("no ballotDescriptionLong value") :
-				HashableString.from(ballotDescription.getBallotDescriptionLong()));
-		elements.add(ballotDescription.getBallotDescriptionShort() == null ?
-				HashableString.from("no ballotDescriptionShort value") :
-				HashableString.from(ballotDescription.getBallotDescriptionShort()));
+		elements.add(HashableUtils.fromNullableString(ballotDescription.getBallotDescriptionLong(), "ballotDescriptionLong"));
+		elements.add(HashableUtils.fromNullableString(ballotDescription.getBallotDescriptionShort(), "ballotDescriptionShort"));
 
 		return HashableList.from(elements);
 	}
@@ -522,9 +476,7 @@ public interface HashableContestConfigurationFactory {
 	private static Hashable fromStandardBallot(final StandardBallotType standardBallot) {
 		return HashableList.of(
 				HashableString.from(standardBallot.getQuestionIdentification()),
-				standardBallot.getAnswerType() == null ?
-						HashableString.from("no answerType value") :
-						HashableBigInteger.from(standardBallot.getAnswerType()),
+				HashableUtils.fromNullableBigInteger(standardBallot.getAnswerType(), "answerType"),
 				fromBallotQuestions(standardBallot.getBallotQuestion()),
 				fromAnswers(standardBallot.getAnswer())
 		);
@@ -538,9 +490,7 @@ public interface HashableContestConfigurationFactory {
 	private static Hashable fromBallotQuestion(final BallotQuestionType.BallotQuestionInfo question) {
 		final List<Hashable> elements = new ArrayList<>();
 		elements.add(fromLanguage(question.getLanguage()));
-		elements.add(question.getBallotQuestionTitle() == null ?
-				HashableString.from("no ballotQuestionTitle value") :
-				HashableString.from(question.getBallotQuestionTitle()));
+		elements.add(HashableUtils.fromNullableString(question.getBallotQuestionTitle(), "ballotQuestionTitle"));
 		elements.add(HashableString.from(question.getBallotQuestion()));
 
 		return HashableList.from(elements);
@@ -555,9 +505,7 @@ public interface HashableContestConfigurationFactory {
 		elements.add(HashableString.from(answer.getAnswerIdentification()));
 		elements.add(HashableBigInteger.from(answer.getAnswerPosition()));
 		elements.add(HashableString.from(answer.getStandardAnswerType()));
-		elements.add(answer.isHiddenAnswer() == null ?
-				HashableString.from("no hiddenAnswer value") :
-				HashableString.from(Boolean.toString(answer.isHiddenAnswer())));
+		elements.add(HashableUtils.fromNullableBoolean(answer.isHiddenAnswer(), "hiddenAnswer"));
 		elements.add(fromAnswerInfos(answer.getAnswerInfo()));
 		return HashableList.from(elements);
 	}
@@ -577,10 +525,9 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				variantBallot.getStandardQuestion().stream().map(HashableContestConfigurationFactory::fromStandardQuestion)
 						.collect(HashableList.toHashableList()),
-				variantBallot.getTieBreakQuestion() == null || variantBallot.getTieBreakQuestion().isEmpty() ?
-						HashableString.from("no tieBreakQuestion value") :
-						variantBallot.getTieBreakQuestion().stream().map(HashableContestConfigurationFactory::fromTiebreakQuestion)
-								.collect(HashableList.toHashableList())
+				HashableUtils.fromNullableCollection(variantBallot.getTieBreakQuestion(), "tieBreakQuestion",
+						f -> f.stream().map(HashableContestConfigurationFactory::fromTiebreakQuestion)
+								.collect(HashableList.toHashableList()))
 		);
 	}
 
@@ -588,10 +535,8 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				HashableString.from(question.getQuestionIdentification()),
 				HashableBigInteger.from(question.getQuestionPosition()),
-				question.getQuestionNumber() == null ?
-						HashableString.from("no questionNumber value") :
-						HashableString.from(question.getQuestionNumber()),
-				question.getAnswerType() == null ? HashableString.from("no answerType value") : HashableBigInteger.from(question.getAnswerType()),
+				HashableUtils.fromNullableString(question.getQuestionNumber(), "questionNumber"),
+				HashableUtils.fromNullableBigInteger(question.getAnswerType(), "answerType"),
 				fromBallotQuestions(question.getBallotQuestion()),
 				fromAnswers(question.getAnswer())
 		);
@@ -601,10 +546,8 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				HashableString.from(question.getQuestionIdentification()),
 				HashableBigInteger.from(question.getQuestionPosition()),
-				question.getQuestionNumber() == null ?
-						HashableString.from("no questionNumber value") :
-						HashableString.from(question.getQuestionNumber()),
-				question.getAnswerType() == null ? HashableString.from("no answerType value") : HashableBigInteger.from(question.getAnswerType()),
+				HashableUtils.fromNullableString(question.getQuestionNumber(), "questionNumber"),
+				HashableUtils.fromNullableBigInteger(question.getAnswerType(), "answerType"),
 				fromBallotQuestions(question.getBallotQuestion()),
 				fromTiebreakAnswers(question.getAnswer())
 		);
@@ -618,12 +561,8 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				HashableString.from(answer.getAnswerIdentification()),
 				HashableBigInteger.from(answer.getAnswerPosition()),
-				answer.getStandardQuestionReference() == null ?
-						HashableString.from("no standardQuestionReference value") :
-						HashableString.from(answer.getStandardQuestionReference()),
-				answer.isHiddenAnswer() == null ?
-						HashableString.from("no hiddenAnswer value") :
-						HashableString.from(Boolean.toString(answer.isHiddenAnswer())),
+				HashableUtils.fromNullableString(answer.getStandardQuestionReference(), "standardQuestionReference"),
+				HashableUtils.fromNullableBoolean(answer.isHiddenAnswer(), "hiddenAnswer"),
 				fromAnswerInfos(answer.getAnswerInfo())
 		);
 	}
@@ -681,12 +620,11 @@ public interface HashableContestConfigurationFactory {
 		return HashableList.of(
 				HashableString.from(voter.getVoterIdentification()),
 				HashableString.from(voter.getAuthorization()),
-				voter.getExtendedAuthenticationKeys() == null ?
-						HashableString.from("no extendedAuthenticationKeys value") :
-						fromExtendedAuthenticationKeys(voter.getExtendedAuthenticationKeys()),
+				HashableUtils.fromNullable(voter.getExtendedAuthenticationKeys(), "extendedAuthenticationKeys",
+						HashableContestConfigurationFactory::fromExtendedAuthenticationKeys),
 				HashableString.from(voter.getSex().value()),
 				HashableString.from(voter.getVoterType().value()),
-				voter.getPerson() == null ? HashableString.from("no person value") : fromPerson(voter.getPerson())
+				HashableUtils.fromNullable(voter.getPerson(), "person", HashableContestConfigurationFactory::fromPerson)
 		);
 	}
 
@@ -712,12 +650,9 @@ public interface HashableContestConfigurationFactory {
 				fromLanguage(person.getLanguageOfCorrespondance()),
 				HashableString.from(person.getResidenceCountryId()),
 				fromMunicipality(person.getMunicipality()),
-				person.getPhysicalAddress() == null ?
-						HashableString.from("no physicalAddress value") :
-						fromPhysicalAddress(person.getPhysicalAddress()),
-				person.getElectronicAddress() == null || person.getElectronicAddress().isEmpty() ?
-						HashableString.from("no electronicAddress value") :
-						fromElectronicAddresses(person.getElectronicAddress())
+				HashableUtils.fromNullable(person.getPhysicalAddress(), "physicalAddress", HashableContestConfigurationFactory::fromPhysicalAddress),
+				HashableUtils.fromNullableCollection(person.getElectronicAddress(), "electronicAddress",
+						HashableContestConfigurationFactory::fromElectronicAddresses)
 		);
 	}
 
@@ -730,49 +665,31 @@ public interface HashableContestConfigurationFactory {
 
 	private static Hashable fromPhysicalAddress(final PhysicalAddressType physicalAddress) {
 		return HashableList.of(
-				physicalAddress.getMrMrs() == null ? HashableString.from("no mrMrs value") : HashableString.from(physicalAddress.getMrMrs()),
-				physicalAddress.getTitle() == null ? HashableString.from("no title value") : HashableString.from(physicalAddress.getTitle()),
-				physicalAddress.getFirstName() == null ?
-						HashableString.from("no firstName value") :
-						HashableString.from(physicalAddress.getFirstName()),
-				physicalAddress.getLastName() == null ? HashableString.from("no lastName value") : HashableString.from(physicalAddress.getLastName()),
-				physicalAddress.getStreet() == null ? HashableString.from("no street value") : HashableString.from(physicalAddress.getStreet()),
-				physicalAddress.getHouseNumber() == null ?
-						HashableString.from("no houseNumber value") :
-						HashableString.from(physicalAddress.getHouseNumber()),
-				physicalAddress.getDwellingNumber() == null ?
-						HashableString.from("no dwellingNumber value") :
-						HashableString.from(physicalAddress.getDwellingNumber()),
-				physicalAddress.getPostOfficeBoxText() == null ?
-						HashableString.from("no postOfficeBoxText value") :
-						HashableString.from(physicalAddress.getPostOfficeBoxText()),
-				physicalAddress.getPostOfficeBoxNumber() == null ?
-						HashableString.from("no postOfficeBoxNumber value") :
-						HashableBigInteger.from(BigInteger.valueOf(physicalAddress.getPostOfficeBoxNumber())),
-				physicalAddress.getZipCode() == null ? HashableString.from("no zipCode value") : HashableString.from(physicalAddress.getZipCode()),
-				physicalAddress.getTown() == null ? HashableString.from("no town value") : HashableString.from(physicalAddress.getTown()),
-				physicalAddress.getCountry() == null ? HashableString.from("no country value") : HashableString.from(physicalAddress.getCountry()),
-				physicalAddress.getBelowTownLine() == null || physicalAddress.getBelowTownLine().isEmpty() ?
-						HashableString.from("no belowTitleLine value") :
-						physicalAddress.getBelowTitleLine().stream().collect(HashableUtils.stringsToHashableList()),
-				physicalAddress.getBelowNameLine() == null || physicalAddress.getBelowNameLine().isEmpty() ?
-						HashableString.from("no belowNameLine value") :
-						physicalAddress.getBelowNameLine().stream().collect(HashableUtils.stringsToHashableList()),
-				physicalAddress.getBelowStreetLine() == null || physicalAddress.getBelowStreetLine().isEmpty() ?
-						HashableString.from("no belowStreetLine value") :
-						physicalAddress.getBelowStreetLine().stream().collect(HashableUtils.stringsToHashableList()),
-				physicalAddress.getBelowPostOfficeBoxLine() == null || physicalAddress.getBelowPostOfficeBoxLine().isEmpty() ?
-						HashableString.from("no belowPostOfficeBoxLine value") :
-						physicalAddress.getBelowPostOfficeBoxLine().stream().collect(HashableUtils.stringsToHashableList()),
-				physicalAddress.getBelowTownLine() == null || physicalAddress.getBelowTownLine().isEmpty() ?
-						HashableString.from("no belowTownLine value") :
-						physicalAddress.getBelowTownLine().stream().collect(HashableUtils.stringsToHashableList()),
-				physicalAddress.getBelowCountryLine() == null || physicalAddress.getBelowCountryLine().isEmpty() ?
-						HashableString.from("no belowCountryLine value") :
-						physicalAddress.getBelowCountryLine().stream().collect(HashableUtils.stringsToHashableList()),
-				physicalAddress.getFrankingArea() == null ?
-						HashableString.from("no frankingArea value") :
-						HashableString.from(physicalAddress.getFrankingArea().value())
+				HashableUtils.fromNullableString(physicalAddress.getMrMrs(), "mrMrs"),
+				HashableUtils.fromNullableString(physicalAddress.getTitle(), "title"),
+				HashableUtils.fromNullableString(physicalAddress.getFirstName(), "firstName"),
+				HashableUtils.fromNullableString(physicalAddress.getLastName(), "lastName"),
+				HashableUtils.fromNullableString(physicalAddress.getStreet(), "street"),
+				HashableUtils.fromNullableString(physicalAddress.getHouseNumber(), "houseNumber"),
+				HashableUtils.fromNullableString(physicalAddress.getDwellingNumber(), "dwellingNumber"),
+				HashableUtils.fromNullableString(physicalAddress.getPostOfficeBoxText(), "postOfficeBoxText"),
+				HashableUtils.fromNullableLong(physicalAddress.getPostOfficeBoxNumber(), "postOfficeBoxNumber"),
+				HashableUtils.fromNullableString(physicalAddress.getZipCode(), "zipCode"),
+				HashableUtils.fromNullableString(physicalAddress.getTown(), "town"),
+				HashableUtils.fromNullableString(physicalAddress.getCountry(), "country"),
+				HashableUtils.fromNullableCollection(physicalAddress.getBelowTitleLine(), "belowTownLine",
+						f -> f.stream().collect(HashableUtils.stringsToHashableList())),
+				HashableUtils.fromNullableCollection(physicalAddress.getBelowNameLine(), "belowNameLine",
+						f -> f.stream().collect(HashableUtils.stringsToHashableList())),
+				HashableUtils.fromNullableCollection(physicalAddress.getBelowStreetLine(), "belowStreetLine",
+						f -> f.stream().collect(HashableUtils.stringsToHashableList())),
+				HashableUtils.fromNullableCollection(physicalAddress.getBelowPostOfficeBoxLine(), "belowPostOfficeBoxLine",
+						f -> f.stream().collect(HashableUtils.stringsToHashableList())),
+				HashableUtils.fromNullableCollection(physicalAddress.getBelowTownLine(), "belowTownLine",
+						f -> f.stream().collect(HashableUtils.stringsToHashableList())),
+				HashableUtils.fromNullableCollection(physicalAddress.getBelowCountryLine(), "belowCountryLine",
+						f -> f.stream().collect(HashableUtils.stringsToHashableList())),
+				HashableUtils.fromNullable(physicalAddress.getFrankingArea(), "frankingArea", f -> HashableString.from(f.value()))
 		);
 	}
 
