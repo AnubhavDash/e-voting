@@ -23,31 +23,6 @@
 					-log #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log
 					]]>
 		</Plugin>
-		<!--voting_card_alias_to_id-->
-		<Plugin type="cmd" order="2">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar
-					-action voting_card_alias_to_id
-					-vca_in	#SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\voting_card_alias_#EE_ALIAS#.csv
-					-election_export_in #SDM_PATH#\sdmConfig\config.json
-					-folder #SDM_PATH#\config\#EE_ID#\ONLINE\printing
-					-pattern new_printingData_
-					-output #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\election_event_alias_to_id_#EE_ALIAS#.csv
-					-log #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log
-					]]>
-		</Plugin>
-		<!--spf-->
-		<Plugin type="cmd" order="3">
-			<![CDATA[java -jar #SDM_PATH#\eCH\eCH_file_converter\ech-file-converter.jar
-					-action spf
-					-folder #SDM_PATH#\config\#EE_ID#\ONLINE\printing
-					-pattern printingData_
-					-vca2id_in #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\voting_card_alias_to_id_#EE_ALIAS#.csv
-					-election_export_in #SDM_PATH#\sdmConfig\config.json
-					-results_counter_config #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\resultsCounterConfig_#EE_ALIAS#.json
-					-output  #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\output\spf_#EE_ALIAS#.xml
-					-log #SDM_PATH#\eCH\electionEvents\#EE_ALIAS#\logs\eCH_file_converter_#EE_ALIAS#.log
-					]]>
-		</Plugin>
 	</Phase>
 	<Phase name="tally">
 		<Plugin type="cmd" order="0"><![CDATA[fileConverter.bat 2 #SDM_PATH# #EE_ALIAS# #EE_ID# #PRIVATE_KEY# ]]></Plugin>

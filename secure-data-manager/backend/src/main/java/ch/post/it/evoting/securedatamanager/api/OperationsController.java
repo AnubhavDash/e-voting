@@ -31,13 +31,9 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.security.InvalidParameterException;
 import java.security.cert.CertificateException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import javax.xml.bind.JAXBException;
-import javax.xml.stream.XMLStreamException;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.cms.CMSException;
@@ -55,16 +51,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import org.xml.sax.SAXException;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.integration.plugin.PhaseName;
-import ch.post.it.evoting.securedatamanager.integration.plugin.PluginSequenceResolver;
-import ch.post.it.evoting.securedatamanager.integration.plugin.Plugins;
-import ch.post.it.evoting.securedatamanager.integration.plugin.XmlObjectsLoader;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExportImportService;
@@ -86,8 +75,6 @@ public class OperationsController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(OperationsController.class);
 	private static final String REQUEST_CAN_NOT_BE_PERFORMED = "The request can not be performed for the current resource";
-	private static final String PLUGIN_FILE_NAME = "plugin.xml";
-	private final PathResolver pathResolver;
 	private final ExportImportService exportImportService;
 	private final ElectionEventService electionEventService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
@@ -96,11 +83,9 @@ public class OperationsController {
 	private char[] importExportZipPassword;
 
 	public OperationsController(
-			final PathResolver pathResolver,
 			final ExportImportService exportImportService,
 			final ElectionEventService electionEventService,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService) {
-		this.pathResolver = pathResolver;
 		this.exportImportService = exportImportService;
 		this.electionEventService = electionEventService;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
@@ -237,22 +222,6 @@ public class OperationsController {
 			return handleException(e, code.value());
 		}
 		return new ResponseEntity<>(HttpStatus.OK);
-	}
-
-	protected List<String> getCommands(final PhaseName phaseName) throws IOException, JAXBException, SAXException, XMLStreamException {
-
-		Path pluginXmlPath = pathResolver.resolve(Constants.SDM_DIR_NAME).resolve(PLUGIN_FILE_NAME);
-		if (!pluginXmlPath.toFile().exists()) {
-			pluginXmlPath = pathResolver.resolve(Constants.SDM_DIR_NAME).resolve(Constants.SDM_CONFIG_DIR_NAME).resolve(PLUGIN_FILE_NAME);
-			if (!pluginXmlPath.toFile().exists()) {
-				LOGGER.error("The plugin.xml file is not found");
-				return new ArrayList<>();
-			}
-		}
-
-		final Plugins plugins = XmlObjectsLoader.unmarshal(pluginXmlPath);
-		final PluginSequenceResolver pluginSequence = new PluginSequenceResolver(plugins);
-		return pluginSequence.getActionsForPhase(phaseName);
 	}
 
 	private ResponseEntity<OperationResult> handleException(final Exception e, final int errorCode) {

@@ -4,22 +4,29 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.glassfish.jersey.internal.guava.Preconditions.checkArgument;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.Reader;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.StreamSupport;
+
+import javax.xml.bind.JAXBException;
+import javax.xml.stream.XMLStreamException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,21 +34,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.databind.MappingIterator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
-import com.fasterxml.jackson.dataformat.csv.CsvParser;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
+import ch.post.it.evoting.domain.XsdConstants;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignature;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignerService;
+import ch.post.it.evoting.securedatamanager.services.application.xml.XmlDataExtractor;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
 public class VotingCardSetPreparationService {
@@ -59,8 +66,6 @@ public class VotingCardSetPreparationService {
 	private static final CsvSchema CSV_SCHEMA_WITHOUT_QUOTE_CHAR = CSV_MAPPER.schemaFor(List.class).withColumnSeparator(SEMICOLON_SEPARATOR)
 			.withoutQuoteChar();
 	private static final ObjectWriter CSV_OBJECT_WRITER_WITHOUT_QUOTE_CHAR = CSV_MAPPER.writer(CSV_SCHEMA_WITHOUT_QUOTE_CHAR);
-	private final VotingCardSetRepository votingCardSetRepository;
-	private final ElectionEventService electionEventService;
 	private final PathResolver pathResolver;
 	private final FileSignerService fileSignerService;
 	private final ObjectMapper objectMapper;
@@ -72,19 +77,12 @@ public class VotingCardSetPreparationService {
 	@Value("${preparation.aliases.signature.file:aliases.metadata}")
 	private String aliasesSignatureFilename;
 
-	@Value("${preparation.votingcardalias.prefix:voting_card_alias_}")
-	private String votingCardAliasPrefix;
-
-	@Value("${preparation.votingcardalias.suffix:.csv}")
-	private String votingCardAliasSuffix;
-
 	@Autowired
-	public VotingCardSetPreparationService(final VotingCardSetRepository votingCardSetRepository, final ElectionEventService electionEventService,
-			final PathResolver pathResolver, final FileSignerService fileSignerService, final ObjectMapper objectMapper,
+	public VotingCardSetPreparationService(final PathResolver pathResolver,
+			final FileSignerService fileSignerService,
+			final ObjectMapper objectMapper,
 			@Value("${spring.profiles.active:}")
 			final String activeProfiles) {
-		this.votingCardSetRepository = votingCardSetRepository;
-		this.electionEventService = electionEventService;
 		this.pathResolver = pathResolver;
 		this.fileSignerService = fileSignerService;
 		this.objectMapper = objectMapper;
@@ -95,8 +93,8 @@ public class VotingCardSetPreparationService {
 	 * The "prepare" step creates the required directories and files to store the printing data related to the given election event and voting card
 	 * set.
 	 * <p>
-	 * The aliases file and its signature file are persisted in the corresponding voting card set directory located in the printing directory {@link
-	 * PathResolver#resolvePrintingPath}.
+	 * The aliases file and its signature file are persisted in the corresponding voting card set directory located in the printing directory
+	 * {@link PathResolver#resolvePrintingPath}.
 	 * <p>
 	 * The content of aliases file is printed separated with a semicolon (";").
 	 * <p>
@@ -128,12 +126,10 @@ public class VotingCardSetPreparationService {
 			final Path votingCardSetPath = printingPath.resolve(votingCardSetId);
 			createDirectory(votingCardSetPath);
 
-			// Election event and voting card set aliases
-			final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
-			final String votingCardSetAlias = votingCardSetRepository.getVotingCardSetAlias(votingCardSetId);
-
 			// Extract VC Alias and EA Code form csv
-			final List<List<String>> vcAliasesAndEaCodes = extractVcAliasesAndEaCodes(electionEventId, electionEventAlias, votingCardSetAlias);
+			final List<List<String>> vcAliasesAndEaCodes;
+			vcAliasesAndEaCodes = extractVcAliasesAndEaCodes(electionEventId);
+
 			if (vcAliasesAndEaCodes.isEmpty()) {
 				throw new IllegalArgumentException("The list of voting card alias and extended authentication code must not be empty.");
 			}
@@ -181,34 +177,27 @@ public class VotingCardSetPreparationService {
 	/**
 	 * Extracts a list of voting card alias and the extended authentication code related to the given election and voting card set.
 	 */
-	private List<List<String>> extractVcAliasesAndEaCodes(final String electionEventId, final String electionEventAlias,
-			final String votingCardSetAlias) {
-		// Voting Card Aliases file
-		final Path outputPath = pathResolver.resolveOutputPath(electionEventId);
-		final Path votingCardAliasPath = outputPath.resolve(votingCardAliasPrefix + electionEventAlias + votingCardAliasSuffix);
+	@VisibleForTesting
+	List<List<String>> extractVcAliasesAndEaCodes(final String electionEventAlias) {
+		try {
+			final Path inputPath = pathResolver.resolveInputPath(electionEventAlias);
+			final InputStream xsdContent = this.getClass().getResourceAsStream(XsdConstants.EVOTING_CONFIG_XSD);
+			final InputStream xmlContent = new FileInputStream(inputPath.resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED).toFile());
+			final XmlDataExtractor extractor = new XmlDataExtractor(xmlContent, xsdContent, VoterType.class);
 
-		// Csv file creation
-		final List<List<String>> vcAliasesAndEaCodes = new ArrayList<>();
-		try (final Reader reader = Files.newBufferedReader(votingCardAliasPath);
-				final MappingIterator<List<String>> iterator = CSV_MAPPER.readerForListOf(String.class).with(CsvParser.Feature.WRAP_AS_ARRAY)
-						.readValues(reader)) {
-
-			while (iterator.hasNextValue()) {
-				final List<String> row = iterator.nextValue();
-				// 0: electionEventAlias, 1: votingCardSetAlias, 2: votingCardAlias, 3: extendedAuthenticationCode
-				if (votingCardSetAlias.equals(row.get(1))) {
-					final List<String> columns = new ArrayList<>();
-					columns.add(row.get(2));
-					columns.add(row.get(3));
-					vcAliasesAndEaCodes.add(columns);
-				}
-			}
-
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Unable to parse Voting Card Aliases file %s.", votingCardAliasPath), e);
+			return StreamSupport.stream(extractor.process("/configuration/register/voter", VoterType.class).spliterator(), true)
+					.map(voter -> voter.getExtendedAuthenticationKeys().getExtendedAuthenticationKey().stream().findFirst()
+							.map(extendedAuthentication -> switch (extendedAuthentication.getName().trim()) {
+								case "birthDate" -> List.of(voter.getVoterIdentification(),
+										extendedAuthentication.getValue().replaceAll("(\\d{4})-(\\d{2})-(\\d{2})", "$3$2$1"));
+								case "birthYear" -> List.of(voter.getVoterIdentification(), extendedAuthentication.getValue());
+								default -> throw new IllegalArgumentException(
+										String.format("the extended method is not allowed. [name: %s]", extendedAuthentication.getName()));
+							}).orElseGet(Collections::emptyList))
+					.toList();
+		} catch (JAXBException | XMLStreamException | FileNotFoundException e) {
+			throw new IllegalStateException(e);
 		}
-
-		return vcAliasesAndEaCodes;
 	}
 
 	/**
