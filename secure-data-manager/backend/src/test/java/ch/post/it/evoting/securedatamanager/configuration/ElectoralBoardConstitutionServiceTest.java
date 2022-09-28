@@ -89,10 +89,9 @@ class ElectoralBoardConstitutionServiceTest {
 			ControlComponentPublicKeysConfigService.class);
 	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
 	private static final GenVerCardSetKeysAlgorithm GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM =
-			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal());
+			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock);
 	private static final SetupTallyEBAlgorithm SETUP_TALLY_EB_ALGORITHM = new SetupTallyEBAlgorithm(HashFactory.createHash(),
-			ElGamalFactory.createElGamal(),
-			zeroKnowledgeProofServiceMock);
+			ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock);
 
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);

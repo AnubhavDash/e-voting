@@ -90,8 +90,12 @@ public class ElectoralBoardConstitutionService {
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
+		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrjSchnorrProofs = controlComponentPublicKeys.stream()
+				.map(ControlComponentPublicKeys::ccrjSchnorrProofs)
+				.collect(GroupVector.toGroupVector());
+
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey =
-				genVerCardSetKeysAlgorithm.genVerCardSetKeys(ccrjChoiceReturnCodesEncryptionPublicKeys);
+				genVerCardSetKeysAlgorithm.genVerCardSetKeys(electionEventId, ccrjChoiceReturnCodesEncryptionPublicKeys, ccrjSchnorrProofs);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)

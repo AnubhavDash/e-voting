@@ -94,9 +94,9 @@ public class PathResolver {
 	public Path resolvePrimesMappingTablesPath(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Path electionEventPath = resolveElectionEventPath(electionEventId);
+		final Path offlinePath = resolveOfflinePath(electionEventId);
 
-		return electionEventPath.resolve(Constants.PRIMES_MAPPING_TABLES_DIR);
+		return offlinePath.resolve(Constants.PRIMES_MAPPING_TABLES_DIR);
 	}
 
 	/**

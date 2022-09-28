@@ -51,7 +51,7 @@ class KeyGenerationService {
 	@Transactional
 	ControlComponentPublicKeys generateCCKeys(final String electionEventId, final GqGroup encryptionParameters) {
 		// Generate ccrj keys and save them.
-		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters);
+		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters, electionEventId);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = genKeysCCROutput.ccrjChoiceReturnCodesEncryptionKeyPair();
 
@@ -71,11 +71,7 @@ class KeyGenerationService {
 
 		ccmjElectionKeysService.save(electionEventId, setupTallyCCMOutput.getCcmjElectionKeyPair());
 
-		// Temporary Schnorr Proof
-		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionParameters);
-		final ZqElement e = ZqElement.create(2, zqGroup);
-		final ZqElement z = ZqElement.create(2, zqGroup);
-		final GroupVector<SchnorrProof, ZqGroup> ccrjSchnorrProofs = GroupVector.of(new SchnorrProof(e, z));
+		final GroupVector<SchnorrProof, ZqGroup> ccrjSchnorrProofs = genKeysCCROutput.ccrjSchnorrProofs();
 
 		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey(), ccrjSchnorrProofs,
 				setupTallyCCMOutput.getCcmjElectionKeyPair().getPublicKey(), setupTallyCCMOutput.getSchnorrProofs());
