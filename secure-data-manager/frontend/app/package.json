@@ -5,8 +5,8 @@
   "main": "main.js",
   "dependencies": {
     "@electron/get": "1.14.1",
-    "winston": "3.7.2",
+    "winston": "3.8.2",
     "minimal-request-promise": "1.5.0",
-    "date-format": "4.0.7"
+    "date-format": "4.0.14"
   }
 }
