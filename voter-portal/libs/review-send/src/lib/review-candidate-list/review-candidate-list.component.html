@@ -1,0 +1,10 @@
+<swp-list
+    *ngIf="showList"
+    [contest]="contestAndValues?.contest"
+    [contestUserData]="contestAndValues?.contestUserData"
+></swp-list>
+
+<swp-candidates
+    [contest]="contestAndValues?.contest"
+    [contestUserData]="contestAndValues?.contestUserData"
+></swp-candidates>
