@@ -13,6 +13,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.PrivateKey;
@@ -33,6 +34,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.swisspush.xml.extractor.XmlDataExtractor;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
@@ -47,7 +49,6 @@ import ch.post.it.evoting.domain.XsdConstants;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignature;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignerService;
-import ch.post.it.evoting.securedatamanager.services.application.xml.XmlDataExtractor;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Service
@@ -181,9 +182,9 @@ public class VotingCardSetPreparationService {
 	List<List<String>> extractVcAliasesAndEaCodes(final String electionEventAlias) {
 		try {
 			final Path inputPath = pathResolver.resolveInputPath(electionEventAlias);
-			final InputStream xsdContent = this.getClass().getResourceAsStream(XsdConstants.EVOTING_CONFIG_XSD);
 			final InputStream xmlContent = new FileInputStream(inputPath.resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED).toFile());
-			final XmlDataExtractor extractor = new XmlDataExtractor(xmlContent, xsdContent, VoterType.class);
+			final URL xsdLocation = this.getClass().getResource(XsdConstants.EVOTING_CONFIG_XSD);
+			final XmlDataExtractor extractor = new XmlDataExtractor(xmlContent, xsdLocation, VoterType.class);
 
 			return StreamSupport.stream(extractor.process("/configuration/register/voter", VoterType.class).spliterator(), true)
 					.map(voter -> voter.getExtendedAuthenticationKeys().getExtendedAuthenticationKey().stream().findFirst()
