@@ -32,7 +32,6 @@ describe('ChooseCandidateListComponent', () => {
     fixture = TestBed.createComponent(ChooseCandidatesComponent);
     component = fixture.componentInstance;
 
-    //todo: create testing lib
     component.electionContest = {
       id: 'contestId',
       template: 'contestTemplate',

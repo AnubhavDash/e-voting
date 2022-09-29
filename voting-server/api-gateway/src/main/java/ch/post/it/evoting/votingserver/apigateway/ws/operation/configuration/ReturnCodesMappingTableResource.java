@@ -113,7 +113,7 @@ public class ReturnCodesMappingTableResource {
 	 */
 	private RequestBody createRequestBody(final byte[] setupComponentCMTablePayloadBytes) {
 		return new RequestBody() {
-			@org.jetbrains.annotations.NotNull
+			@NotNull
 			@Override
 			public okhttp3.MediaType contentType() {
 				return okhttp3.MediaType.get(javax.ws.rs.core.MediaType.APPLICATION_JSON);
@@ -121,7 +121,7 @@ public class ReturnCodesMappingTableResource {
 
 			@Override
 			public void writeTo(
-					@org.jetbrains.annotations.NotNull
+					@NotNull
 					BufferedSink bufferedSink) throws IOException {
 				try (final Source source = Okio.source(new ByteArrayInputStream(setupComponentCMTablePayloadBytes))) {
 					bufferedSink.writeAll(source);
