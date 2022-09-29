@@ -22,6 +22,7 @@
 		<module>voter-portal</module>
 		<module>tools/tools-commons</module>
 		<module>tools/config-cryptographic-parameters-tool</module>
+		<module>tools/xml-signer</module>
 		<module>database</module>
 	</modules>
 
