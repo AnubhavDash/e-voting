@@ -31,8 +31,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @Service
 public class PrintingDataGenerationService {
 
-	// Partial printing line structure: (votingCardId, (verificationCardId), electionEventId), (ballotCastingKey), (ballotId, [svk2, alias | startVotingKey])
-	private static final String PARTIAL_PRINTING_LINE_REGEXP = "([0-9a-f]{32};([0-9a-f]{32});[0-9a-f]{32});(\\d{9});(.*)";
+	// Partial printing line structure: (verificationCardSetId, votingCardId, (verificationCardId), electionEventId), (ballotCastingKey), (ballotId, [svk2, alias | startVotingKey])
+	private static final String PARTIAL_PRINTING_LINE_REGEXP = "([0-9a-f]{32};[0-9a-f]{32};([0-9a-f]{32});[0-9a-f]{32});(\\d{9});(.*)";
 	private static final Pattern PARTIAL_PRINTING_LINE_PATTERN = Pattern.compile(PARTIAL_PRINTING_LINE_REGEXP);
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PrintingDataGenerationService.class);

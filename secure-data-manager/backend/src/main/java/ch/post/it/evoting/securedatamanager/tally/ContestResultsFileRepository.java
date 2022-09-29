@@ -6,6 +6,10 @@ package ch.post.it.evoting.securedatamanager.tally;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -47,15 +51,14 @@ public class ContestResultsFileRepository extends XmlFileRepository<Results> {
 	 * Saves the given results in the {@value CONTEST_RESULTS_XML} file while validating it against the related
 	 * {@value XsdConstants#EVOTING_DECRYPT_XSD}.
 	 *
-	 * @param results         the results. Must be non-null.
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param results         the results. Must be non-null.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public void save(final Results results, final String electionEventId) {
-
-		checkNotNull(results);
+	public void save(final String electionEventId, final Results results) {
 		validateUUID(electionEventId);
+		checkNotNull(results);
 
 		LOGGER.debug("Signing contest results... [electionEventId: {}]", electionEventId);
 
@@ -67,11 +70,19 @@ public class ContestResultsFileRepository extends XmlFileRepository<Results> {
 		LOGGER.debug("Saving file {}... [electionEventId: {}]", CONTEST_RESULTS_XML, electionEventId);
 
 		final String extendedFilename = String.format(CONTEST_RESULTS_XML, results.getContestIdentification());
-		final String xmlFilePath = pathResolver.resolveOutputPath(electionEventId).resolve(extendedFilename).toString();
+		final Path xmlFilePath = pathResolver.resolveOutputPath(electionEventId).resolve(extendedFilename);
 
-		write(results, XsdConstants.EVOTING_DECRYPT_XSD, xmlFilePath);
+		final URI schemaUri;
+		try {
+			schemaUri = this.getClass().getResource(XsdConstants.EVOTING_DECRYPT_XSD).toURI();
+		} catch (final URISyntaxException e) {
+			throw new IllegalStateException(String.format("Failed to load the xsd schema. [electionEventId: %s, schema: %s]", electionEventId,
+					XsdConstants.EVOTING_DECRYPT_XSD), e);
+		}
 
-		LOGGER.debug("File {} successfully saved. [electionEventId: {}]", CONTEST_RESULTS_XML, electionEventId);
+		final Path writePath = write(results, Paths.get(schemaUri), xmlFilePath);
+
+		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
 	}
 
 	private byte[] getSignature(final Results results, final String electionEventId) {

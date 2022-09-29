@@ -59,7 +59,7 @@ public class ContestResultsMapper {
 	 *                                                          payload as value.
 	 * @return the results built with the inputs.
 	 * @throws NullPointerException     if any input is null.
-	 * @throws IllegalArgumentException if the input map does not contain exactly one entry per authorzation.
+	 * @throws IllegalArgumentException if the input map does not contain exactly one entry per authorization.
 	 */
 	public static Results toResults(final Configuration configuration,
 			final Map<String, TallyComponentVotesPayload> authorizationAliasToTallyComponentVotesPayloadMap) {

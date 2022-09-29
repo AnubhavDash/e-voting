@@ -202,6 +202,35 @@
 							</plugins>
 						</configuration>
 					</execution>
+					<execution>
+						<id>evoting-print</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
+							<schemaIncludes>evoting-print-1-2.xsd</schemaIncludes>
+							<generateDirectory>${basedir}/target/generated-sources/java/evotingprint</generateDirectory>
+							<generatePackage>ch.post.it.evoting.domain.xmlns.evotingprint</generatePackage>
+							<episode>false</episode>
+							<args>
+								<arg>-Xfluent-api</arg>
+								<arg>-Xsetters</arg>
+							</args>
+							<plugins>
+								<plugin>
+									<groupId>org.jvnet.jaxb2_commons</groupId>
+									<artifactId>jaxb2-fluent-api</artifactId>
+									<version>3.0</version>
+								</plugin>
+								<plugin>
+									<groupId>org.jvnet.jaxb2_commons</groupId>
+									<artifactId>jaxb2-basics</artifactId>
+									<version>0.11.1</version>
+								</plugin>
+							</plugins>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 			<plugin>

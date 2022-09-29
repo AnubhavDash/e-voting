@@ -94,8 +94,7 @@ public class PathResolver {
 	 * Provides the directory path in the SDM workspace to the primes mapping tables.
 	 * <p>
 	 * The path corresponds to the location
-	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value
-	 * Constants#PRIMES_MAPPING_TABLES_DIR}.
+	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value Constants#PRIMES_MAPPING_TABLES_DIR}.
 	 *
 	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
 	 * @return the primes mapping tables path.

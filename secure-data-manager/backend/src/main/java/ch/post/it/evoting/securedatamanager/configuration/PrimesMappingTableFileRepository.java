@@ -10,7 +10,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -111,6 +113,38 @@ class PrimesMappingTableFileRepository {
 					String.format("Failed to deserialize primes mapping table entity. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
 							electionEventId, verificationCardSetId, primesMappingTablePath), e);
 		}
+	}
+
+	/**
+	 * Retrieves from the file system all the primes mapping table for this {@code electionEventId}.
+	 *
+	 * @param electionEventId the corresponding election event id.
+	 * @return the list of primes mapping table for the given id or an empty list if none found.
+	 * @throws FailedValidationException if either {@code electionEventId} or {@code verificationCardSetId}.
+	 * @throws UncheckedIOException      if the deserialization of the primes mapping table fails.
+	 */
+	List<PrimesMappingTableFileEntity> findAll(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final List<Path> verificationCarSetIdPaths;
+		final Path primesMappingTablesPath = pathResolver.resolvePrimesMappingTablesPath(electionEventId);
+
+		try (final Stream<Path> paths = Files.walk(primesMappingTablesPath, 1)) {
+			verificationCarSetIdPaths = paths
+					.filter(path -> !primesMappingTablesPath.equals(path))
+					.filter(Files::isDirectory)
+					.toList();
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Unable to find primes mapping table entity. [electionEventId: %s, path: %s]", electionEventId,
+							primesMappingTablesPath), e);
+		}
+
+		return verificationCarSetIdPaths.stream()
+				.map(verificationCarSetIdPath -> findByVerificationCardSetId(electionEventId,
+						verificationCarSetIdPath.getFileName().toString()))
+				.flatMap(Optional::stream)
+				.toList();
 	}
 
 }

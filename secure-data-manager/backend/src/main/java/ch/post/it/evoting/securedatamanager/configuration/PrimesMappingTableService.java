@@ -6,8 +6,13 @@ package ch.post.it.evoting.securedatamanager.configuration;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
@@ -52,7 +57,7 @@ public class PrimesMappingTableService {
 	}
 
 	/**
-	 * Load a primes mapping tables corresponding to the given election event id and verification card set id.
+	 * Loads a primes mapping table corresponding to the given election event id and verification card set id.
 	 *
 	 * @param electionEventId       the corresponding election event id.
 	 * @param verificationCardSetId the corresponding verification card set id.
@@ -60,6 +65,7 @@ public class PrimesMappingTableService {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 * @throws IllegalStateException     if no primes mapping table is found for the given ids.
 	 */
+	@Cacheable("PrimesMappingTables")
 	public PrimesMappingTable load(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -73,6 +79,36 @@ public class PrimesMappingTableService {
 		LOGGER.debug("Loaded primes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
 		return primesMappingTable;
+	}
+
+	/**
+	 * Loads a map of verificationCardSetId and primes mapping tables corresponding to the given election event id.
+	 *
+	 * @param electionEventId the corresponding election event id.
+	 * @return the map of verificationCardSetIds and primes mapping tables.
+	 * @throws FailedValidationException if {@code electionEventId} is invalid.
+	 * @throws IllegalStateException     if no map of verificationCardSetIds and primes mapping tables is found for the given id.
+	 */
+	@Cacheable("AllPrimesMappingTables")
+	public Map<String, PrimesMappingTable> loadAll(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final List<PrimesMappingTableFileEntity> primesMappingTableFileEntities = primesMappingTableFileRepository.findAll(electionEventId);
+
+		if (primesMappingTableFileEntities.isEmpty()) {
+			throw new IllegalStateException(
+					String.format("Map of verificationCardSetIds and primes mapping tables not found. [electionEventId: %s]", electionEventId));
+		}
+
+		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableFileEntities.stream()
+				.collect(Collectors.toMap(
+						PrimesMappingTableFileEntity::verificationCardSetId,
+						PrimesMappingTableFileEntity::primesMappingTable
+				));
+
+		LOGGER.debug("Loaded the map of primes mapping table. [electionEventId: {}]", electionEventId);
+
+		return primesMappingTableMap;
 	}
 
 }

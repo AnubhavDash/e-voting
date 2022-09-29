@@ -6,10 +6,10 @@ package ch.post.it.evoting.securedatamanager;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.URL;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import javax.xml.XMLConstants;
 import javax.xml.bind.JAXBContext;
@@ -53,23 +53,27 @@ public abstract class XmlFileRepository<T> {
 	 *                                      <li>the schema file has not the XSD extension or does not exist.</li>
 	 *                                  </ul>
 	 */
-	protected T read(final String sourceFilePath, final String schemaFilePath, final Class<T> clazz) {
+	protected T read(final Path sourceFilePath, final Path schemaFilePath, final Class<T> clazz) {
 		checkNotNull(sourceFilePath);
-		checkArgument(sourceFilePath.toLowerCase().endsWith(XML_EXTENSION),
-				"The provided source file path does not target an XML file. [sourceFilePath: %s]", sourceFilePath);
-		final File sourceFile = new File(sourceFilePath);
-		checkArgument(sourceFile.exists(), "The provided source file does not exist. [sourceFilePath: %s]", sourceFilePath);
-
+		checkNotNull(schemaFilePath);
 		checkNotNull(clazz);
+
+		checkArgument(sourceFilePath.toString().toLowerCase().endsWith(XML_EXTENSION),
+				"The provided source file path does not target an XML file. [sourceFilePath: %s]", sourceFilePath);
+		checkArgument(Files.exists(sourceFilePath), "The provided source file does not exist. [sourceFilePath: %s]", sourceFilePath);
+
+		checkArgument(schemaFilePath.toString().toLowerCase().endsWith(XSD_EXTENSION),
+				"The provided schema file path does not target an XSD file. [schemaFilePath: %s]", schemaFilePath);
+		checkArgument(Files.exists(schemaFilePath), "The provided schema file does not exist. [schemaFilePath: %s]", schemaFilePath);
 
 		final JAXBContext jaxbContext = newJaxbContext(clazz);
 		final Schema schema = loadSchema(schemaFilePath);
 		final Unmarshaller jaxbUnmarshaller = createUnmarshaller(jaxbContext, schema);
 
 		try {
-			return clazz.cast(jaxbUnmarshaller.unmarshal(sourceFile));
+			return clazz.cast(jaxbUnmarshaller.unmarshal(sourceFilePath.toFile()));
 		} catch (final JAXBException e) {
-			throw new IllegalStateException(e);
+			throw new IllegalStateException(String.format("Failed to read xml file. [sourceFilePath: %s]", sourceFilePath), e);
 		}
 	}
 
@@ -86,11 +90,16 @@ public abstract class XmlFileRepository<T> {
 	 *                                      <li>the destination file has not the XML extension.</li>
 	 *                                  </ul>
 	 */
-	protected void write(final T object, final String schemaFilePath, final String destinationFilePath) {
+	protected Path write(final T object, final Path schemaFilePath, final Path destinationFilePath) {
 		checkNotNull(object);
-
+		checkNotNull(schemaFilePath);
 		checkNotNull(destinationFilePath);
-		checkArgument(destinationFilePath.toLowerCase().endsWith(XML_EXTENSION),
+
+		checkArgument(schemaFilePath.toString().toLowerCase().endsWith(XSD_EXTENSION),
+				"The provided schema file path does not target an XSD file. [schemaFilePath: %s]", schemaFilePath);
+		checkArgument(Files.exists(schemaFilePath), "The provided schema file does not exist. [schemaFilePath: %s]", schemaFilePath);
+
+		checkArgument(destinationFilePath.toString().toLowerCase().endsWith(XML_EXTENSION),
 				"The provided destination file path does not target an XML file. [destinationFilePath: %s]", destinationFilePath);
 
 		final JAXBContext jaxbContext = newJaxbContext(object.getClass());
@@ -106,13 +115,15 @@ public abstract class XmlFileRepository<T> {
 
 		final Transformer transformer = newTransformer();
 
-		try (final FileOutputStream fileOutput = new FileOutputStream(destinationFilePath)) {
+		try (final OutputStream fileOutput = Files.newOutputStream(destinationFilePath)) {
 			transformer.transform(new DOMSource(document), new StreamResult(fileOutput));
 		} catch (final TransformerException e) {
-			throw new IllegalStateException("Unable to create XML file. Cause: " + e.getLocalizedMessage(), e);
+			throw new IllegalStateException("Unable to create XML file.", e);
 		} catch (final IOException e) {
-			throw new IllegalStateException("Filed to create xml output file. Cause: " + e.getLocalizedMessage(), e);
+			throw new IllegalStateException("Failed to create xml output file.", e);
 		}
+
+		return destinationFilePath;
 	}
 
 	private static Unmarshaller createUnmarshaller(final JAXBContext jaxbContext, final Schema schema) {
@@ -120,28 +131,21 @@ public abstract class XmlFileRepository<T> {
 		try {
 			jaxbUnmarshaller = jaxbContext.createUnmarshaller();
 		} catch (final JAXBException e) {
-			throw new IllegalStateException(e);
+			throw new IllegalStateException("Failed to create unmarshaller", e);
 		}
 		jaxbUnmarshaller.setSchema(schema);
 		return jaxbUnmarshaller;
 	}
 
-	private Schema loadSchema(String xsdLocation) {
-		checkNotNull(xsdLocation);
-		checkArgument(xsdLocation.toLowerCase().endsWith(XSD_EXTENSION),
-				"The provided schema file path does not target an XSD file. [xsdLocation: %s]", xsdLocation);
-
-		final URL schemaUrl = this.getClass().getResource(xsdLocation);
-		checkNotNull(schemaUrl, "The provided schema file does not exist. [xsdLocation: %s]", xsdLocation);
-
+	private Schema loadSchema(final Path xsdLocation) {
 		try {
 			final SchemaFactory schemaFactory = SchemaFactory.newDefaultInstance();
 			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
 			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
 
-			return schemaFactory.newSchema(schemaUrl);
+			return schemaFactory.newSchema(xsdLocation.toFile());
 		} catch (final SAXException e) {
-			throw new IllegalStateException(String.format("Could not create new schema for %s. ", xsdLocation), e);
+			throw new IllegalStateException(String.format("Could not create new schema. [xsdLocation: %s]", xsdLocation), e);
 		}
 
 	}
@@ -155,7 +159,7 @@ public abstract class XmlFileRepository<T> {
 		try {
 			transformer = transformerFactory.newTransformer();
 		} catch (final TransformerConfigurationException e) {
-			throw new IllegalStateException(e);
+			throw new IllegalStateException("Failed to create transformer.", e);
 		}
 		transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
 		transformer.setOutputProperty(OutputKeys.INDENT, "yes");
@@ -167,7 +171,7 @@ public abstract class XmlFileRepository<T> {
 		try {
 			jaxbMarshaller = jaxbContext.createMarshaller();
 		} catch (final JAXBException e) {
-			throw new IllegalStateException(e);
+			throw new IllegalStateException("Failed to create marshaller.", e);
 		}
 		jaxbMarshaller.setSchema(schema);
 		return jaxbMarshaller;
@@ -178,7 +182,7 @@ public abstract class XmlFileRepository<T> {
 		try {
 			jaxbContext = JAXBContext.newInstance(clazz);
 		} catch (final JAXBException e) {
-			throw new IllegalStateException(e);
+			throw new IllegalStateException("Failed to create JAXBContext.", e);
 		}
 		return jaxbContext;
 	}
@@ -188,7 +192,7 @@ public abstract class XmlFileRepository<T> {
 		try {
 			document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
 		} catch (final ParserConfigurationException e) {
-			throw new IllegalStateException(e);
+			throw new IllegalStateException("Failed to create Document.", e);
 		}
 		return document;
 	}

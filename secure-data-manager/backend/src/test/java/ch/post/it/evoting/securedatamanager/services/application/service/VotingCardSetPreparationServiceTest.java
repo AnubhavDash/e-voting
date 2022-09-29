@@ -45,6 +45,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignerService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VotingCardSetPreparationServiceTest.PrivateConfiguration.class)
@@ -57,6 +58,9 @@ class VotingCardSetPreparationServiceTest {
 
 	@Mock
 	private PathResolver pathResolverMock;
+
+	@Mock
+	private VotingCardSetRepository votingCardSetRepositoryMock;
 
 	@Autowired
 	private FileSignerService fileSignerService;
@@ -74,14 +78,14 @@ class VotingCardSetPreparationServiceTest {
 		privateKeyPEM = PemUtils.privateKeyToPem(privateKey);
 
 		votingCardSetPreparationService = new VotingCardSetPreparationService(pathResolverMock, fileSignerService,
-				objectMapper, CHALLENGE_PROFILE);
+				objectMapper, CHALLENGE_PROFILE, votingCardSetRepositoryMock);
 	}
 
 	@Test
 	@DisplayName("with an invalid profiles")
 	void prepareInvalidProfileTest() {
 		votingCardSetPreparationService = new VotingCardSetPreparationService(pathResolverMock,
-				fileSignerService, objectMapper, "invalidProfile1,invalidProfile2");
+				fileSignerService, objectMapper, "invalidProfile1,invalidProfile2", votingCardSetRepositoryMock);
 
 		votingCardSetPreparationService.prepare(electionEventId, votingCardSetId, privateKeyPEM);
 
@@ -92,7 +96,7 @@ class VotingCardSetPreparationServiceTest {
 	@DisplayName("with an empty profile")
 	void prepareEmptyProfileTest() {
 		votingCardSetPreparationService = new VotingCardSetPreparationService(pathResolverMock, fileSignerService,
-				objectMapper, "");
+				objectMapper, "", votingCardSetRepositoryMock);
 
 		votingCardSetPreparationService.prepare(electionEventId, votingCardSetId, privateKeyPEM);
 
@@ -128,7 +132,7 @@ class VotingCardSetPreparationServiceTest {
 		when(pathResolverMock.resolveInputPath(anyString())).thenReturn(pathMock);
 
 		// when
-		List<List<String>> actual = votingCardSetPreparationService.extractVcAliasesAndEaCodes("a12");
+		List<List<String>> actual = votingCardSetPreparationService.extractVcAliasesAndEaCodes("a12", "vcs_BE-CH-1|BE-MU-10004");
 
 		// then
 		Assertions.assertThat(actual).containsExactly(
@@ -148,7 +152,7 @@ class VotingCardSetPreparationServiceTest {
 		when(pathResolverMock.resolveInputPath(anyString())).thenReturn(pathMock);
 
 		// when
-		List<List<String>> actual = votingCardSetPreparationService.extractVcAliasesAndEaCodes("a12");
+		List<List<String>> actual = votingCardSetPreparationService.extractVcAliasesAndEaCodes("a12", "vcs_BE-CH-1|BE-MU-10004");
 
 		// then
 		Assertions.assertThat(actual).containsExactly(

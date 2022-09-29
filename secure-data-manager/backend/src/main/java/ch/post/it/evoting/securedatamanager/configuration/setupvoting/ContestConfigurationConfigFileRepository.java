@@ -7,6 +7,11 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.File;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.SignatureException;
 import java.util.Optional;
 
@@ -59,20 +64,26 @@ public class ContestConfigurationConfigFileRepository extends XmlFileRepository<
 
 		validateUUID(electionEventId);
 
-		LOGGER.debug("Loading file {}...", CONTEST_CONFIGURATION_XML);
+		LOGGER.debug("Loading configuration anonymized file. [electionEventId: {}]", electionEventId);
 
-		final String xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CONTEST_CONFIGURATION_XML).toString();
+		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CONTEST_CONFIGURATION_XML);
 
-		if (!new File(xmlFilePath).exists()) {
-			LOGGER.warn("The requested {} file does not exist.", xmlFilePath);
+		if (!Files.exists(xmlFilePath)) {
+			LOGGER.debug("The requested file does not exist. [electionEventId: {}, xmlFilePath: {}]", electionEventId, xmlFilePath);
 			return Optional.empty();
 		}
 
-		final Configuration configuration = read(xmlFilePath, XsdConstants.EVOTING_CONFIG_XSD, Configuration.class);
+		final URI schemaUri;
+		try {
+			schemaUri = this.getClass().getResource(XsdConstants.EVOTING_CONFIG_XSD).toURI();
+		} catch (final URISyntaxException e) {
+			throw new IllegalStateException(String.format("Failed to load the xsd schema. [schema: %s]", XsdConstants.EVOTING_CONFIG_XSD), e);
+		}
+		final Configuration configuration = read(xmlFilePath, Paths.get(schemaUri), Configuration.class);
 
 		checkState(isSignatureValid(configuration, electionEventId));
 
-		LOGGER.debug("File {} successfully loaded.", CONTEST_CONFIGURATION_XML);
+		LOGGER.debug("File successfully loaded. [file: {}]", CONTEST_CONFIGURATION_XML);
 
 		return Optional.of(configuration);
 	}
@@ -82,8 +93,7 @@ public class ContestConfigurationConfigFileRepository extends XmlFileRepository<
 		final Hashable hashable = HashableContestConfigurationFactory.fromConfiguration(configuration);
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig();
 		try {
-			return signatureKeystoreServiceSdmConfig.verifySignature(Alias.SDM_CONFIG, hashable, additionalContextData,
-					signature);
+			return signatureKeystoreServiceSdmConfig.verifySignature(Alias.SDM_CONFIG, hashable, additionalContextData, signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Unable to verify contest configuration signature. [electionEventId: %s]", electionEventId), e);

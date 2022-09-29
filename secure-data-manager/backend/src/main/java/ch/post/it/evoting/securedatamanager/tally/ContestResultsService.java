@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
@@ -49,21 +50,20 @@ public class ContestResultsService {
 	 * Generates and persists the contest results tally file.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @throws NullPointerException                                                             if the election event id is null.
-	 * @throws ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException if the election event id is not a valid UUID.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	public void generate(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		LOGGER.info("Generating contest results file...");
-
 		final Configuration configuration = contestConfigurationTallyService.load(electionEventId);
+		LOGGER.info("Configuration file loaded. [electionEventId: {}]", electionEventId);
 
 		final Results results = ContestResultsMapper.toResults(configuration, getAuthorizationAliasToTallyComponentVotesPayloadMap(electionEventId));
 
-		contestResultsFileRepository.save(results, electionEventId);
+		contestResultsFileRepository.save(electionEventId, results);
 
-		LOGGER.info("Contest results file successfully generated.");
+		LOGGER.info("Contest results file successfully generated. [electionEventId: {}]", electionEventId);
 	}
 
 	private Map<String, TallyComponentVotesPayload> getAuthorizationAliasToTallyComponentVotesPayloadMap(final String electionEventId) {

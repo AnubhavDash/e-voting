@@ -123,6 +123,8 @@ public final class Constants {
 
 	public static final String EVOTING_DECRYPT_XML = "evoting-decrypt_%s.xml";
 
+	public static final String EVOTING_PRINT_XML = "evoting-print_%s.xml";
+
 	// ////////////////////////////////////
 	//
 	// directories
