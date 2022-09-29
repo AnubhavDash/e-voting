@@ -14,7 +14,7 @@ describe('Primitives params parser', function () {
 	});
 
 	it('should fail with invalid XML xs:token actual voting option', function () {
-		const invalidXMLTokens = ['apéosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', 'sfasdfa ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
+		const invalidXMLTokens = ['aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', 'sfasdfa ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
 
 		const temp = authResponse.verificationCard.actualVotingOptions[0];
 		invalidXMLTokens.forEach(invalidXMLToken => {
@@ -26,7 +26,7 @@ describe('Primitives params parser', function () {
 	});
 
 	it('should accept actual voting option when valid XML xs:token', function () {
-		const validXMLTokens = ['as dfoublaj', 'vaner82', 'xyz', 'a token', '這是一個有效的令牌'];
+		const validXMLTokens = ['asdfoublaj', 'vaner82', 'xyz', 'a_token', 'another-token'];
 
 		const temp = authResponse.verificationCard.actualVotingOptions[0];
 		validXMLTokens.forEach(validXMLToken => {

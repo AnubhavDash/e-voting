@@ -13,6 +13,7 @@
 	</xs:simpleType>
 	<xs:simpleType name="identifierType">
 		<xs:restriction base="xs:token">
+			<xs:pattern value="[\w\-_]{1,50}"/>
 			<xs:maxLength value="50"/>
 			<xs:minLength value="1"/>
 		</xs:restriction>
