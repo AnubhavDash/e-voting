@@ -89,8 +89,9 @@ class SetupComponentTallyDataPayloadServiceTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
 
+		final String ballotBoxAlias = random.genRandomBase16String(32).toLowerCase();
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
-				verificationCardSetId, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+				verificationCardSetId, ballotBoxAlias, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
 
 		final byte[] payloadHash = hashService.recursiveHash(setupComponentTallyDataPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);

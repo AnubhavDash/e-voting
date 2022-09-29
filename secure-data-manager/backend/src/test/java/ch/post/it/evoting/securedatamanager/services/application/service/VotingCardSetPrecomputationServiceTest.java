@@ -84,6 +84,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatO
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -244,8 +245,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
 
-		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID, "verificationCardSetId",
-				ADMIN_BOARD_ID);
+		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
+				"verificationCardSetId", ADMIN_BOARD_ID);
 		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistBallotCastingKeys(precomputeContext, genVerDatOutput));
 
 		final Stream<Path> streamedFiles = Files.list(
@@ -276,8 +277,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
 
-		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID, "verificationCardSetId",
-				ADMIN_BOARD_ID);
+		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
+				"verificationCardSetId", ADMIN_BOARD_ID);
 		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistStartVotingKeys(precomputeContext, genVerDatOutput));
 
 		final Stream<Path> streamedFiles = Files.list(
@@ -301,7 +302,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
 
-		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID,
+		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
 				random.genRandomBase16String(32).toLowerCase(), ADMIN_BOARD_ID);
 		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistVerificationCardSecretKeys(precomputeContext, genVerDatOutput));
 
@@ -313,8 +314,17 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		when(pathResolver.resolve(any())).thenReturn(getPathOfFileInResources(Paths.get(RESOURCES_FOLDER_NAME)));
 		when(ballotBoxRepository.getBallotId(any())).thenReturn(BALLOT_ID);
+		final String prefix = "{\"" + JsonConstants.RESULT + "\":[";
+		final String ballotBox = "{ \"id\": \"" + BALLOT_BOX_ID
+				+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \"Ballot Box Alias\", "
+				+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\"," + "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
+				+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralAuthority\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
+				+ "}";
+		final String suffix = "]}";
+		when(ballotBoxRepository.listByElectionEvent(any())).thenReturn(prefix + ballotBox + suffix);
 		when(votingCardSetRepository.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 		when(votingCardSetRepository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(10);
+		when(votingCardSetRepository.getBallotBoxId(any())).thenReturn(BALLOT_BOX_ID);
 		when(ballotConfigService.getBallot(ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(getBallotFromResourceFolder());
 		doNothing().when(startVotingKeyService).save(any(), any(), any(), any());
 	}

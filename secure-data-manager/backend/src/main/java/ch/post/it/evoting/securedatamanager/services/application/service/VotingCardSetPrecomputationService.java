@@ -17,6 +17,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import javax.json.JsonArray;
+import javax.json.JsonObject;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +29,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -50,6 +54,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
@@ -61,6 +66,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setupvoting.Verificati
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
@@ -202,7 +208,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			genVerDatOutputs.add(generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, fullChunkCount, lastChunkSize));
 		}
 
-		persistSetupComponentTallyDataPayload(genVerDatOutputs, electionEventId, verificationCardSetId, electionGqGroup);
+		final String ballotBoxAlias = getBallotBoxAlias(precomputeContext);
+
+		persistSetupComponentTallyDataPayload(genVerDatOutputs, electionEventId, verificationCardSetId, ballotBoxAlias, electionGqGroup);
 		persistPrimesMappingTable(genVerDatOutputs, electionEventId, verificationCardSetId);
 
 		LOGGER.info("Generation of {} voting cards for votingCardSetId {} successful.", numberOfVotingCardsToGenerate, votingCardSetId);
@@ -301,11 +309,12 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	private void persistSetupComponentTallyDataPayload(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,
-			final String verificationCardSetId, final GqGroup encryptionGroup) {
+			final String verificationCardSetId, final String ballotBoxAlias, final GqGroup encryptionGroup) {
 
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
 				new SetupComponentTallyDataPayload(electionEventId,
 						verificationCardSetId,
+						ballotBoxAlias,
 						encryptionGroup,
 						genVerDatOutputs.stream()
 								.map(GenVerDatOutput::getVerificationCardIds)
@@ -426,6 +435,20 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private Ballot getBallot(final VerificationCardSet precomputeContext) {
 		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.ballotBoxId());
 		return ballotConfigService.getBallot(precomputeContext.electionEventId(), ballotId);
+	}
+
+	private String getBallotBoxAlias(final VerificationCardSet precomputeContext) {
+		final String electionEventId = precomputeContext.electionEventId();
+		final String ballotBoxId = precomputeContext.ballotBoxId();
+
+		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxRepository.listByElectionEvent(electionEventId))
+				.getJsonArray(JsonConstants.RESULT);
+
+		return ballotBoxesJsonArray.stream()
+				.map(JsonObject.class::cast)
+				.filter(ballotBoxJsonObject -> ballotBoxId.equals(ballotBoxJsonObject.getString(JsonConstants.ID)))
+				.map(ballotBoxJsonObject -> ballotBoxJsonObject.getString(JsonConstants.ALIAS))
+				.collect(MoreCollectors.onlyElement());
 	}
 
 	/**

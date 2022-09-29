@@ -77,6 +77,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
 	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+	private final String ballotBoxAlias = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
 	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
 	private final String verificationCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
 	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
@@ -182,7 +183,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption)));
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
-					verificationCardSetId, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
+					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
 
 			final byte[] payloadHash = HashService.getInstance().recursiveHash(setupComponentTallyDataPayload);
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
