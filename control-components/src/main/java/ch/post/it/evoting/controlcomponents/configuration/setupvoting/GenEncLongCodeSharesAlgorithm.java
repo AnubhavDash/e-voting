@@ -31,7 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
-@SuppressWarnings("java:S117")
 @Service
 public class GenEncLongCodeSharesAlgorithm {
 
@@ -58,40 +57,45 @@ public class GenEncLongCodeSharesAlgorithm {
 	 * @throws NullPointerException     if any of the context or input are null.
 	 * @throws IllegalArgumentException if any of the voting cards has already been generated.
 	 */
+	@SuppressWarnings("java:S117")
 	public GenEncLongCodeSharesOutput genEncLongCodeShares(final GenEncLongCodeSharesContext context, final GenEncLongCodeSharesInput input) {
-
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Context
-		final GqElement g = context.getGqGroup().getGenerator();
-		final int j = context.getNodeID();
+		// Context.
+		final BigInteger q = context.getEncryptionGroup().getQ();
+		final GqElement g = context.getEncryptionGroup().getGenerator();
+		final int j = context.getNodeId();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
 
-		// Input
+		// Input.
 		final ZqElement k_prime_j = input.getReturnCodesGenerationSecretKey();
 		final List<String> vc = input.getVerificationCardIds();
-		final List<ElGamalMultiRecipientCiphertext> c_pCC = input.getEncryptedHashedPartialChoiceReturnCodes();
-		final List<ElGamalMultiRecipientCiphertext> c_ck = input.getEncryptedHashedConfirmationKeys();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pCC = input.getEncryptedHashedPartialChoiceReturnCodes();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_ck = input.getEncryptedHashedConfirmationKeys();
 
-		final int N_E = vc.size();
-		final BigInteger q = g.getGroup().getQ();
+		// Cross-checks.
+		checkArgument(context.getEncryptionGroup().equals(input.getVerificationCardPublicKeys().getGroup()),
+				"The context and input must have the same group.");
+
+		final int n = context.getNumberOfVotingOptions();
+		checkArgument(n == c_pCC.getElementSize(),
+				"The encrypted hashed partial choice return codes must have n elements. [expected: %s, actual: %s]", n, c_pCC.getElementSize());
 
 		record EncLongCodeShare(GqElement K_j_id, GqElement Kc_j_id, ElGamalMultiRecipientCiphertext c_expPCC_j_id,
 								ExponentiationProof pi_expPCC_j_id,
 								ElGamalMultiRecipientCiphertext c_expCK_j_id,
 								ExponentiationProof pi_expCK_j_id,
 								VerificationCard l_genVC_j_id) {
-
 		}
 
-		final List<ElGamalMultiRecipientPublicKey> vcPublicKeys = input.getVerificationCardPublicKeys();
+		final int N_E = vc.size();
 
 		// Require
 		vc.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
 
-		// Algorithm.
+		// Operation.
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
 
 		final List<EncLongCodeShare> encLongCodeShares = IntStream.range(0, N_E).parallel()
@@ -130,13 +134,15 @@ public class GenEncLongCodeSharesAlgorithm {
 					final ExponentiationProof pi_expCK_j_id = zeroKnowledgeProof.genExponentiationProof(g_c_ck_id, kc_j_id, Kc_j_id_c_expCK_j_id,
 							i_aux);
 
-					// L_genVC,j ← L_genVC,j ∪ vc_id
-					final VerificationCard verificationCard = new VerificationCard(vc_id, vcs, vcPublicKeys.get(id));
+					// Create verification card for vc_id.
+					final ElGamalMultiRecipientPublicKey verificationCardPublicKey = input.getVerificationCardPublicKeys().get(id);
+					final VerificationCard verificationCard = new VerificationCard(vc_id, vcs, verificationCardPublicKey);
 
 					return new EncLongCodeShare(K_j_id, Kc_j_id, c_expPCC_j_id, pi_expPCC_j_id, c_expCK_j_id, pi_expCK_j_id, verificationCard);
 				})
 				.toList();
 
+		// Save all verification cards. Equivalent to performing L_genVC,j ← L_genVC,j ∪ vc_id for all id.
 		verificationCardService.saveAll(encLongCodeShares.stream().map(EncLongCodeShare::l_genVC_j_id).toList());
 
 		return new GenEncLongCodeSharesOutput.Builder()
