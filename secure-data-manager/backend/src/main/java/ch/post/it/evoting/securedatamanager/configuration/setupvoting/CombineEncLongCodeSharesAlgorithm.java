@@ -46,33 +46,38 @@ public class CombineEncLongCodeSharesAlgorithm {
 	/**
 	 * Combines the control components’ encrypted long return code shares.
 	 *
-	 * @param context the {@link CombineEncLongCodeSharesContext}. Non-null.
-	 * @param input   the {@link CombineEncLongCodeSharesInput} containing all needed inputs. Non-null.
+	 * @param context the {@link CombineEncLongCodeSharesContext}. Must be non-null.
+	 * @param input   the {@link CombineEncLongCodeSharesInput} containing all needed inputs. Must be non-null.
 	 * @return the combined control components’ encrypted long return code shares in a {@link CombineEncLongCodeSharesOutput}.
 	 * @throws NullPointerException if the context or input is null.
 	 */
 	@SuppressWarnings("java:S117")
 	public CombineEncLongCodeSharesOutput combineEncLongCodeShares(final CombineEncLongCodeSharesContext context,
 			final CombineEncLongCodeSharesInput input) {
-		checkNotNull(context, "The context cannot be null.");
-		checkNotNull(input, "The input cannot be null.");
+		checkNotNull(context);
+		checkNotNull(input);
 
-		// Context
+		// Context.
+		final GqGroup group = context.getEncryptionGroup();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
 		final ElGamalMultiRecipientPrivateKey sk_setup = context.getSetupSecretKey();
+		final int n = context.getNumberOfVotingOptions();
+		final int N_E = context.getNumberOfEligibleVoters();
 
-		// Input
+		// Input.
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expPCC = input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expCK = input.getExponentiatedEncryptedHashedConfirmationKeysMatrix();
 		final List<String> vc = input.getVerificationCardIds();
 
-		// Variables
-		final int N_E = C_expPCC.numRows();
-		final int n = C_expPCC.get(0, 0).size();
-		final GqGroup group = C_expPCC.getGroup();
+		// Cross-checks.
+		checkArgument(group.equals(C_expPCC.getGroup()), "The context and input must have the same encryption group.");
+		checkArgument(C_expPCC.get(0, 0).size() == n,
+				"The size of each ciphertext in C_expPCC must be equal to the number of voting options.");
+		checkArgument(C_expPCC.numRows() == N_E,
+				"The number of rows of the matrices C_expPCC and C_expCK must be equal to the number of eligible voters.");
 
-		// Operation
+		// Operation.
 		record VoterCombinedCodes(ElGamalMultiRecipientCiphertext c_pC_id, GqElement pVCC_id, String hlVCC_id) {
 		}
 
