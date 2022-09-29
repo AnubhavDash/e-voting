@@ -3,15 +3,23 @@
  */
 package ch.post.it.evoting.securedatamanager.config.commons.utils;
 
+import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptolib.certificates.bean.X509CertificateType;
+import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
+import ch.post.it.evoting.securedatamanager.config.commons.config.commons.ChainValidator;
+import org.bouncycastle.cms.CMSException;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.util.io.pem.PemObject;
+import org.bouncycastle.util.io.pem.PemReader;
+import org.springframework.stereotype.Service;
+
 import java.io.ByteArrayInputStream;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.NoSuchProviderException;
-import java.security.PublicKey;
 import java.security.Security;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
@@ -19,24 +27,9 @@ import java.security.cert.CertificateFactory;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.bouncycastle.cms.CMSException;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.openssl.jcajce.JcaPEMWriter;
-import org.bouncycastle.util.io.pem.PemObject;
-import org.bouncycastle.util.io.pem.PemReader;
-import org.springframework.stereotype.Service;
-
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.certificates.bean.X509CertificateType;
-import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
-import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
-import ch.post.it.evoting.securedatamanager.config.commons.config.commons.ChainValidator;
-import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
-
 @Service
 public class SignatureVerifier {
 
-	private static final ConfigObjectMapper mapper = new ConfigObjectMapper();
 	private final CertificateFactory cf;
 
 	public SignatureVerifier() throws CertificateException, NoSuchProviderException {
@@ -50,9 +43,6 @@ public class SignatureVerifier {
 	 * @param filePath      path to file to verity
 	 * @param signaturePath the path where the signatures are stored
 	 * @return a certificate chain
-	 * @throws IOException
-	 * @throws CMSException
-	 * @throws GeneralCryptoLibException
 	 */
 	public Certificate[] verifyPkcs7(final Path filePath, final Path signaturePath, final Path trustedCAPath)
 			throws IOException, CMSException, GeneralCryptoLibException, CertificateException {
@@ -85,30 +75,10 @@ public class SignatureVerifier {
 	}
 
 	/**
-	 * Save the trusted chain in files for use in JWT verifying.
-	 *
-	 * @param trustedChain     the certificate chain to be saved
-	 * @param trustedChainPath path on which to save the secured trusted chain
-	 * @throws IOException
-	 */
-	public void saveOfflineTrustedChain(final Certificate[] trustedChain, final Path trustedChainPath) throws IOException {
-
-		try (final JcaPEMWriter pemWriter = new JcaPEMWriter(new FileWriter(trustedChainPath.toFile()))) {
-			for (final Certificate chainElem : trustedChain) {
-				pemWriter.writeObject(chainElem);
-				pemWriter.flush();
-			}
-		}
-
-	}
-
-	/**
 	 * Reads a pem file containing a certificate chain
 	 *
 	 * @param filePath the path from which to read the certificates
 	 * @return a list of certificates
-	 * @throws IOException
-	 * @throws CertificateException
 	 */
 	public List<Certificate> readPemCertificates(final Path filePath) throws IOException, CertificateException {
 		final List<Certificate> certificates = new ArrayList<>();

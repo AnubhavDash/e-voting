@@ -5,17 +5,15 @@ package ch.post.it.evoting.securedatamanager.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
-
-import java.io.IOException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +21,10 @@ import org.springframework.mock.web.MockMultipartFile;
 
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.services.application.service.ExportImportService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationResult;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsData;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsOutputCode;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.ImportExportService;
 
 @ExtendWith(MockitoExtension.class)
 class OperationsControllerTest {
@@ -36,34 +34,32 @@ class OperationsControllerTest {
 	private static final String ELECTION_EVENT_ALIAS = "eeAlias";
 	private static final String ELECTION_EVENT_ID = "a9d805a0d9ef4deeb4b14838f7e8ed8a";
 	@Mock
-	private ExportImportService exportImportService;
+	private ImportExportService importExportService;
 	@Mock
 	private ElectionEventService electionEventService;
 	@Mock
 	private ControlComponentPublicKeysService controlComponentPublicKeysService;
 
-	@Spy
 	@InjectMocks
 	private OperationsController operationsController;
 
 	@Test
 	void testExportOperationPathParameterIsRequired() {
-		final OperationsData requestBody = new OperationsData();
-
-		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
+		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, new OperationsData());
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
 	}
 
 	@Test
 	void testExportOperationElectionEventNotFound() {
+		// given
 		final String electionEventId = "17ccbe962cf341bc93208c26e911090c";
-		final OperationsData requestBody = new OperationsData();
-
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 
-		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(electionEventId, requestBody);
+		// when
+		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(electionEventId, new OperationsData());
 
+		// then
 		assertEquals(HttpStatus.NOT_FOUND, exportOperation.getStatusCode());
 	}
 
@@ -79,20 +75,13 @@ class OperationsControllerTest {
 	}
 
 	@Test
-	void testExportOperationWhenExportElectionEventError() throws IOException {
+	void testExportOperationErrorInService() {
 		final OperationsData requestBody = new OperationsData();
-		requestBody.setElectionEventData(true);
+		doThrow(new IllegalStateException("test")).when(importExportService).exportSdmData(anyString(), any());
 
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
+		final ResponseEntity<byte[]> importOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
 
-		doThrow(new IOException("Export Election Event Error")).when(exportImportService)
-				.exportElectionEventWithoutElectionInformation(anyString(), anyString(), anyString());
-
-		when(electionEventService.getElectionEventAlias(anyString())).thenReturn("electionEventAlias");
-
-		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
-
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
+		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOperation.getStatusCode());
 	}
 
 	@Test
@@ -118,26 +107,14 @@ class OperationsControllerTest {
 	}
 
 	@Test
-	void testImportOperationLoadDatabaseError() throws IOException {
-
-		doThrow(new IOException(ERROR)).when(exportImportService).importDatabase();
-
-		final MockMultipartFile multipartFile = new MockMultipartFile("test", new byte[] { 1, 2, 3, 4 });
-		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(multipartFile);
-
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOperation.getStatusCode());
-		assertEquals(OperationsOutputCode.ERROR_IO_OPERATIONS.value(), importOperation.getBody().getError());
-	}
-
-	@Test
-	void testImportOperationWhenCallBackError() throws IOException {
-		doThrow(new IOException(ERROR)).when(exportImportService).importData(anyString());
+	void testImportOperationErrorInService() {
+		doThrow(new IllegalStateException("test")).when(importExportService).importSdmData(any());
 
 		final MockMultipartFile multipartFile = new MockMultipartFile("test", new byte[] { 1, 2, 3, 4 });
 		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(multipartFile);
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOperation.getStatusCode());
-		assertEquals(OperationsOutputCode.ERROR_IO_OPERATIONS.value(), importOperation.getBody().getError());
+		assertEquals(OperationsOutputCode.GENERAL_ERROR.value(), importOperation.getBody().getError());
 	}
 
 	@Test

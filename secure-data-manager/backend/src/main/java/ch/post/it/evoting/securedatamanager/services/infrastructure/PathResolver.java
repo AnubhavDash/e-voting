@@ -3,17 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 @Service
 public class PathResolver {
@@ -21,9 +20,19 @@ public class PathResolver {
 	private final String workspace;
 
 	public PathResolver(
-			@Value("${sdm.workspace}")
-			final String workspace) {
+			@Value("${sdm.workspace}") final String workspace) {
 		this.workspace = workspace;
+	}
+
+	/**
+	 * Provides the sdm directory path in the SDM workspace.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#SDM_DIR_NAME}.
+	 *
+	 * @return the sdm directory path.
+	 */
+	public Path resolveSdmPath() {
+		return Paths.get(workspace, Constants.SDM_DIR_NAME);
 	}
 
 	/**
@@ -256,5 +265,4 @@ public class PathResolver {
 		return Paths.get(workspace, Constants.INTEGRATION_FILES_BASE_DIR, Constants.INTEGRATION_DIR_NAME_ELECTION_EVENTS, electionEventAlias,
 				Constants.INTEGRATION_DIR_NAME_INPUT);
 	}
-
 }

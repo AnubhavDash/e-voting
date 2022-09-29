@@ -3,19 +3,18 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import java.io.IOException;
-import java.nio.file.Path;
-import java.security.cert.Certificate;
-import java.security.cert.CertificateException;
-
-import org.bouncycastle.cms.CMSException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
+import org.bouncycastle.cms.CMSException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateException;
 
 /**
  * This implementation reads the prime numbers and encryption parameters' associated files and validates their signature.
@@ -32,10 +31,7 @@ public class SignaturesVerifierService {
 	/**
 	 * Verify a file and its chain. P7
 	 *
-	 * @param filePath
-	 * @param signaturePath
 	 * @return The trusted chain
-	 * @throws IOException, CMSException, GeneralCryptoLibException, CertificateException
 	 */
 	public Certificate[] verifyPkcs7(final Path filePath, final Path signaturePath)
 			throws IOException, CMSException, GeneralCryptoLibException, CertificateException {
