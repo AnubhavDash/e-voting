@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {
   BallotResponseStatus,
   IBackendConfig,
@@ -12,16 +15,15 @@ import {
   IOvApi,
   ErrorMessage,
 } from '@swiss-post/types';
-import {BackendService} from './backend.service';
-import {TranslateService} from '@ngx-translate/core';
-import {Injectable} from '@angular/core';
-import {RepresentationBuilderService} from './representation-builder.service';
+import { BackendService } from './backend.service';
+import { TranslateService } from '@ngx-translate/core';
+import { Injectable } from '@angular/core';
+import { RepresentationBuilderService } from './representation-builder.service';
 
 declare global {
   const OvApi: (config: IBackendConfig) => IOvApi;
-
   interface Window {
-    ovApi: IOvApi
+    ovApi: IOvApi;
   }
 }
 
@@ -42,7 +44,9 @@ export class OvBackendService implements BackendService {
 
   private get ovApi(): IOvApi {
     if (this._ovApi === undefined) {
-      throw {validationErrorMsg: ErrorMessage.OV_NOT_INITIALIZED} as BackendError;
+      throw new BackendError({
+        validationErrorMsg: ErrorMessage.OV_NOT_INITIALIZED,
+      });
     }
     return this._ovApi;
   }
@@ -50,8 +54,7 @@ export class OvBackendService implements BackendService {
   constructor(
     private readonly translate: TranslateService,
     private readonly representationBuilder: RepresentationBuilderService
-  ) {
-  }
+  ) {}
 
   async authenticate(voter: IVoter, config: IBackendConfig): Promise<string> {
     try {
@@ -68,7 +71,6 @@ export class OvBackendService implements BackendService {
   }
 
   async requestBallot(startVotingKey: string): Promise<IBallotResponse> {
-
     try {
       const rawBallot = await this.ovApi.requestBallot(startVotingKey);
       this.ballot = this.ovApi.parseBallot(rawBallot);
@@ -76,10 +78,14 @@ export class OvBackendService implements BackendService {
       throw new BackendError(error);
     }
 
-    if (this.ballot && [BallotResponseStatus.BLOCKED, BallotResponseStatus.WRONG_BALLOT_CASTING_KEY].includes(this.ballot.status)) {
-      const error = new BackendError();
-      Object.assign(error, {validationErrorMsg: ErrorMessage.INACTIVE_KEY})
-      throw error;
+    if (
+      this.ballot &&
+      [
+        BallotResponseStatus.BLOCKED,
+        BallotResponseStatus.WRONG_BALLOT_CASTING_KEY,
+      ].includes(this.ballot.status)
+    ) {
+      throw new BackendError({ validationErrorMsg: ErrorMessage.INACTIVE_KEY });
     }
 
     // this object has cyclic properties (parent), so it can not be 'serialized'.
@@ -89,7 +95,7 @@ export class OvBackendService implements BackendService {
 
     // The object has to be cloned because it will be immutable after inserted in the ngrx state store.
     // The ovApi does an "in place" translate.
-    return {ballot: deepClone(this.ballot)};
+    return { ballot: deepClone(this.ballot) };
   }
 
   async translateBallot(
@@ -98,7 +104,7 @@ export class OvBackendService implements BackendService {
   ): Promise<IBallotResponse> {
     if (this.ballot) {
       this.ovApi.translateBallot(this.ballot, `${lang}-CH`);
-      return {ballot: deepClone(this.ballot)};
+      return { ballot: deepClone(this.ballot) };
     }
 
     return ballot;
@@ -108,10 +114,18 @@ export class OvBackendService implements BackendService {
     ballotResponse: IBallotResponse,
     ballotUserData: IBallotUserData
   ): Promise<ISendVoteResponse> {
-    const {primes, writeIns} = this.representationBuilder.getPrimesAndWriteIns(ballotResponse.ballot, ballotUserData);
+    const { primes, writeIns } =
+      this.representationBuilder.getPrimesAndWriteIns(
+        ballotResponse.ballot,
+        ballotUserData
+      );
     try {
-      const choiceCodes = await this.ovApi.sendVote(primes, writeIns, ballotResponse.ballot.correctnessIds);
-      return {choiceCodes};
+      const choiceCodes = await this.ovApi.sendVote(
+        primes,
+        writeIns,
+        ballotResponse.ballot.correctnessIds
+      );
+      return { choiceCodes };
     } catch (error) {
       throw new BackendError(error);
     }
@@ -119,8 +133,10 @@ export class OvBackendService implements BackendService {
 
   async confirmVote(confirmVote: IConfirmVote): Promise<IConfirmVoteResponse> {
     try {
-      const {voteCastCode} = await this.ovApi.confirmVote(confirmVote.ballotCastingKey);
-      return {voteCastCode};
+      const { voteCastCode } = await this.ovApi.confirmVote(
+        confirmVote.ballotCastingKey
+      );
+      return { voteCastCode };
     } catch (error) {
       throw new BackendError(error);
     }
@@ -129,7 +145,7 @@ export class OvBackendService implements BackendService {
   async requestChoiceCodes(): Promise<ISendVoteResponse> {
     try {
       const choiceCodes = await this.ovApi.requestChoiceCodes();
-      return {choiceCodes};
+      return { choiceCodes };
     } catch (error) {
       throw new BackendError(error);
     }
@@ -137,8 +153,8 @@ export class OvBackendService implements BackendService {
 
   async requestVoteCastCode(): Promise<IConfirmVoteResponse> {
     try {
-      const {voteCastCode} = await this.ovApi.requestVoteCastCode();
-      return {voteCastCode};
+      const { voteCastCode } = await this.ovApi.requestVoteCastCode();
+      return { voteCastCode };
     } catch (error) {
       throw new BackendError(error);
     }

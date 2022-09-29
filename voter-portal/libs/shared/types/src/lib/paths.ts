@@ -1,7 +1,6 @@
 /*
  * Copyright 2022 by Swiss Post, Information Technology
  */
-
 type ObjectKey = string | number | symbol;
 
 type Join<L extends ObjectKey | undefined,

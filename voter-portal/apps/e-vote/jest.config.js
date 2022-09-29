@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 module.exports = {
   displayName: 'e-vote',
   preset: '../../jest.preset.js',

@@ -1,7 +1,6 @@
 /*
  * Copyright 2022 by Swiss Post, Information Technology
  */
-
 import {Injectable} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@swiss-post/shared/configuration';

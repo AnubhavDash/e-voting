@@ -1,4 +1,6 @@
-import {HttpClientModule} from '@angular/common/http';
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {TestBed} from '@angular/core/testing';
 import {HttpClientTestingModule} from '@angular/common/http/testing';
 

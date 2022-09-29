@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {ICandidateList, ICandidateListDetails} from '@swiss-post/types';
 

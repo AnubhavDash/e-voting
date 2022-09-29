@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Renderer} from 'marked';
 
 export interface Environment {

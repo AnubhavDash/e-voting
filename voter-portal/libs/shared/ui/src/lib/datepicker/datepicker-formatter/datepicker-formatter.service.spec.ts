@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {formatDate} from '@angular/common';
 import {TestBed} from '@angular/core/testing';
 import {NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';

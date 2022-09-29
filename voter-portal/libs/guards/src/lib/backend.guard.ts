@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Injectable} from '@angular/core';
 import {CanLoad, Router, UrlTree} from '@angular/router';
 import {Store} from '@ngrx/store';

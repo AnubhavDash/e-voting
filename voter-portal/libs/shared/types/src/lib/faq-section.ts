@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 export enum FAQSection {
   HowToStart = 'how-to-start',
   WhatIsVotingCard = 'what-is-voting-card',

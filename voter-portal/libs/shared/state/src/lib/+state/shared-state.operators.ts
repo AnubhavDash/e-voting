@@ -1,7 +1,6 @@
 /*
  * Copyright 2022 by Swiss Post, Information Technology
  */
-
 import {select} from '@ngrx/store';
 import {pipe} from 'rxjs';
 import {filter, map} from 'rxjs/operators';

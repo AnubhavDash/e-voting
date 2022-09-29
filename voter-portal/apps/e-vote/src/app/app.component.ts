@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {LocationStrategy} from '@angular/common';
 import {Component, HostListener, OnInit} from '@angular/core';
 import {Store} from '@ngrx/store';

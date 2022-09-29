@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {createReducer, on, Action} from '@ngrx/store';
 import {
   IBackendConfig,

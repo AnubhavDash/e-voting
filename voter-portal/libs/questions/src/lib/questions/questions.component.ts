@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Component, Input, OnChanges, SimpleChanges, TemplateRef} from '@angular/core';
 import {IContest, IContestUserData, IQuestion} from '@swiss-post/types';
 

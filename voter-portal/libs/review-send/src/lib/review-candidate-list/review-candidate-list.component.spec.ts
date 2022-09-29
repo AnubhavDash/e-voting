@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {CandidatesComponent} from '@swiss-post/candidate';
 import {MockComponent} from 'ng-mocks';

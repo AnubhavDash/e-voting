@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Component, Input, OnChanges, SimpleChanges, TemplateRef} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
 import {ElectionContest, ICandidate, ICandidateDetail, IContest, IContestUserData} from '@swiss-post/types';

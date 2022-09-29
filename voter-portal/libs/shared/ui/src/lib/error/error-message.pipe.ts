@@ -1,11 +1,9 @@
 /*
  * Copyright 2022 by Swiss Post, Information Technology
  */
-
 import {Pipe, PipeTransform} from '@angular/core';
 import {ConfigurationService} from '@swiss-post/shared/configuration';
 import {BackendError, ErrorMessage} from '@swiss-post/types';
-
 
 @Pipe({
   name: 'errorMessage',

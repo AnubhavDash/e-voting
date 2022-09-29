@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {IBallot} from '@swiss-post/types';
 
 let choiceCodeIndex = 0;

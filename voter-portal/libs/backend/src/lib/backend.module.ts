@@ -1,4 +1,7 @@
 /*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+/*
  * To mock the backend, use the MockBackendService class
  * to provide the BackendService.
  */

@@ -1,9 +1,12 @@
-import {Component, HostBinding, Input} from '@angular/core';
-import {DomSanitizer, SafeHtml} from '@angular/platform-browser';
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+import { Component, HostBinding, Input } from '@angular/core';
 import bootstrapIcons from 'bootstrap-icons/font/bootstrap-icons.json';
-import customIcons from './custom-icons';
-import {BootstrapIconName} from './types/bootstrap-icon-name.type';
-import {CustomIconName} from './types/custom-icon-name.type';
+import votingCardIcons from './voting-card-icons';
+
+type BootstrapIconName = keyof typeof bootstrapIcons;
+type VotingCardIconName = keyof typeof votingCardIcons;
 
 @Component({
   selector: 'swp-icon',
@@ -11,16 +14,11 @@ import {CustomIconName} from './types/custom-icon-name.type';
   styleUrls: ['./icon.component.scss'],
 })
 export class IconComponent {
-  @Input() name!: BootstrapIconName | CustomIconName;
+  @Input() name!: BootstrapIconName | VotingCardIconName;
 
   @HostBinding('attr.aria-label') @Input() label: string | undefined;
 
   @HostBinding('attr.role') role = 'img';
-
-  constructor(
-    private readonly sanitizer: DomSanitizer
-  ) {
-  }
 
   @HostBinding('attr.aria-hidden') get hidden() {
     return String(!this.label);
@@ -30,12 +28,11 @@ export class IconComponent {
     return Object.keys(bootstrapIcons).includes(this.name);
   }
 
-  get isCustomIcon(): boolean {
-    return Object.keys(customIcons).includes(this.name);
+  get isVotingCardIcon(): boolean {
+    return Object.keys(votingCardIcons).includes(this.name);
   }
 
-  get customIconPath(): SafeHtml {
-    const customIcon = customIcons[this.name as CustomIconName];
-    return this.sanitizer.bypassSecurityTrustHtml(customIcon);
+  get votingCardIconPath(): string {
+    return votingCardIcons[this.name as VotingCardIconName];
   }
 }

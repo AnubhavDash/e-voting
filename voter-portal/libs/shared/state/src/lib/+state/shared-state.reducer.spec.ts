@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Action} from '@ngrx/store';
 
 import * as StartVotingActions from './shared-state.actions';

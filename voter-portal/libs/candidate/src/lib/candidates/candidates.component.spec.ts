@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 

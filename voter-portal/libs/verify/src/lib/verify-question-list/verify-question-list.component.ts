@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Component, Input} from '@angular/core';
 import {IContestVerifyData} from '@swiss-post/types';
 

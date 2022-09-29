@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {RandomString} from "./random";
 
 export const RandomElectionEventId = () => {

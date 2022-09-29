@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Environment} from '@swiss-post/types';
 
 export const environment: Environment = {

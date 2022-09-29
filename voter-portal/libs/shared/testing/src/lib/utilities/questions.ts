@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {BallotResponseStatus, IBallot, IContest, IContestUserData, IOption, IQuestion, IQuestionUserData, TemplateType} from '@swiss-post/types';
 import {RandomArray, RandomBetween, RandomItem} from './random';
 

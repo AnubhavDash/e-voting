@@ -1,7 +1,6 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 import {NgModule} from '@angular/core';
 import {ChooseComponent} from './choose/choose.component';
 import {RouterModule, Routes} from '@angular/router';

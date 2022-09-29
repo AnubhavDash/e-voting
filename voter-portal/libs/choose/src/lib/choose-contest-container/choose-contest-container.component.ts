@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {FormArray, FormGroup} from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';

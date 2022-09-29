@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
 
 export interface ConfirmationModalConfig {

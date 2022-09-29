@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Identification} from '@swiss-post/types';
 import {ErrorMessagePipe} from './error-message.pipe';
 import {TestBed} from '@angular/core/testing';

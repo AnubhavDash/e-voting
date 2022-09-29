@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 export * from './lib/shared-ui.module';
 
 export * from './lib/accordion/accordion.component';

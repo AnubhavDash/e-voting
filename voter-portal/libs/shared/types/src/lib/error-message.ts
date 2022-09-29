@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 export enum ErrorMessage {
   OV_NOT_INITIALIZED = 'OV_NOT_INITIALIZED',
   INACTIVE_KEY = 'INACTIVE_KEY',

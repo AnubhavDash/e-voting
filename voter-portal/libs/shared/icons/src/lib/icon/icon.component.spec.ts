@@ -1,10 +1,11 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {RandomKey} from '@swiss-post/shared/testing';
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RandomKey } from '@swiss-post/shared/testing';
 import bootstrapIcons from 'bootstrap-icons/font/bootstrap-icons.json';
-import customIcons from './custom-icons';
-import {IconComponent} from './icon.component';
-import {BootstrapIconName} from './types/bootstrap-icon-name.type';
-import {CustomIconName} from './types/custom-icon-name.type';
+import votingCardIcons from './voting-card-icons';
+import { IconComponent } from './icon.component';
 
 describe('IconComponent', () => {
   let hostElement: HTMLElement
@@ -60,16 +61,16 @@ describe('IconComponent', () => {
   });
 
   describe('bootstrap icons', () => {
-    let bootstrapIconName: BootstrapIconName;
+    let bootstrapIconName: string;
     let bootstrapIconElement: HTMLElement;
 
     beforeEach(() => {
-      bootstrapIconName = RandomKey(bootstrapIcons) as BootstrapIconName;
+      bootstrapIconName = RandomKey(bootstrapIcons);
       setComponentName(bootstrapIconName);
       bootstrapIconElement = hostElement.children.item(0) as HTMLElement;
     });
 
-    it('should show exactly one <i> element', () => {
+    it('should show exactly one "i" element', () => {
       expect(hostElement.children.length).toBe(1);
       expect(bootstrapIconElement.tagName).toBe('I');
     });
@@ -83,27 +84,35 @@ describe('IconComponent', () => {
     });
   });
 
-  describe('custom icons', () => {
-    let customIconName: CustomIconName;
-    let customIconElement: HTMLElement;
+  describe('voting card icons', () => {
+    let votingCardIconName: string;
+    let votingCardIconElement: HTMLElement;
+    let votingCardIconPath: HTMLElement;
 
     beforeEach(() => {
-      customIconName = RandomKey(customIcons) as CustomIconName;
-      setComponentName(customIconName);
-      customIconElement = hostElement.children.item(0) as HTMLElement;
+      votingCardIconName = RandomKey(votingCardIcons);
+      setComponentName(votingCardIconName);
+      votingCardIconElement = hostElement.children.item(0) as HTMLElement;
+      votingCardIconPath = votingCardIconElement.children.item(0) as HTMLElement;
     });
 
-    it('should show exactly one <svg> element', () => {
+    it('should show exactly one "svg" element', () => {
       expect(hostElement.children.length).toBe(1);
-      expect(customIconElement.tagName).toBe('svg');
+      expect(votingCardIconElement.tagName).toBe('svg');
     });
 
     it('should be aria-hidden', () => {
-      expect(customIconElement.getAttribute('aria-hidden')).toBe('true');
+      expect(votingCardIconElement.getAttribute('aria-hidden')).toBe('true');
     });
 
-    it('should have the desired path content', () => {
-      expect(customIconElement.innerHTML).toBe(customIcons[customIconName]);
+    it('should show exactly one "path" element', () => {
+      expect(votingCardIconElement.children.length).toBe(1);
+      expect(votingCardIconPath.tagName).toBe('path');
+    });
+
+    it('should have the desired path definition', () => {
+      const expectedPath = votingCardIcons[votingCardIconName as keyof typeof votingCardIcons];
+      expect(votingCardIconPath.getAttribute('d')).toBe(expectedPath);
     });
   });
 });

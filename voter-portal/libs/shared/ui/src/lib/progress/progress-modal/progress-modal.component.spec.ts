@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {ComponentFixture, fakeAsync, TestBed, tick} from '@angular/core/testing';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import {of, Subject} from 'rxjs';

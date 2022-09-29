@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 module.exports = {
   displayName: 'verify',
   preset: '../../jest.preset.js',

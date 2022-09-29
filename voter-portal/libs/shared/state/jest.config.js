@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 module.exports = {
   displayName: 'shared-state',
   preset: '../../../jest.preset.js',

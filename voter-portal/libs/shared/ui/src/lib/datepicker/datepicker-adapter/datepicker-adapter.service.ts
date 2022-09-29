@@ -1,5 +1,8 @@
-import {Injectable} from '@angular/core';
-import {NgbDateAdapter, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+import { Injectable } from '@angular/core';
+import { NgbDateAdapter, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
 
 /**
  * This Service handles how the date is represented in scripts i.e. ngModel.
@@ -7,11 +10,11 @@ import {NgbDateAdapter, NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
 @Injectable()
 export class SwpDateAdapter extends NgbDateAdapter<string> {
   fromModel(value: string): NgbDateStruct | null {
-    if (value && new RegExp('[0-9]{8}').test(value)) {
+    if (value && /\d{8}/.test(value)) {
       return {
-        day: parseInt(value.substring(0, 2), 10),
-        month: parseInt(value.substring(2, 4), 10),
-        year: parseInt(value.substring(4, 8), 10)
+        day : parseInt(value.substring(0, 2), 10),
+        month : parseInt(value.substring(2, 4), 10),
+        year : parseInt(value.substring(4, 8), 10)
       };
     }
 

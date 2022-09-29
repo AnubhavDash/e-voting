@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Injectable} from '@angular/core';
 import {IVoterPortalConfig} from '@swiss-post/types';
 import {HttpClient} from '@angular/common/http';

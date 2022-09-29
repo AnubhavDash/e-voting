@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Pipe, PipeTransform} from '@angular/core';
 import {environment} from '@swiss-post/backend';
 import createDOMPurify from 'dompurify';

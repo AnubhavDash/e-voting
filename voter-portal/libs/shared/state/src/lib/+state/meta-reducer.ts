@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {ActionReducer, INIT, MetaReducer, UPDATE} from '@ngrx/store';
 import {Paths} from '@swiss-post/types';
 import {get, merge, set} from 'lodash';

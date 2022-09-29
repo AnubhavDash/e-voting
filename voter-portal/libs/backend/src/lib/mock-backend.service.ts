@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {RandomInt} from '@swiss-post/shared/testing';
 import {
   BackendError,

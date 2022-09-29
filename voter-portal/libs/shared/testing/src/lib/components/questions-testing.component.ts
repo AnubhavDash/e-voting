@@ -1,7 +1,6 @@
 /*
  * Copyright 2022 by Swiss Post, Information Technology
  */
-
 import {Component, Input, TemplateRef} from '@angular/core';
 
 @Component({

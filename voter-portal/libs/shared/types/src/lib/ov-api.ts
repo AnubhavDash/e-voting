@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {IBallot} from './ballot-response';
 
 export interface IOvApi {

@@ -1,8 +1,12 @@
-import {Component, OnDestroy, OnInit} from '@angular/core';
-import {ActivatedRoute, NavigationEnd, Route, Router} from '@angular/router';
-import {Subscription} from 'rxjs';
-import {filter} from 'rxjs/operators';
-import {routes} from '../app-routing.module';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Route, Router } from '@angular/router';
+import { Nullable } from "@swiss-post/types";
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+import { routes } from '../app-routing.module';
 
 @Component({
   selector: 'swp-stepper',
@@ -11,7 +15,7 @@ import {routes} from '../app-routing.module';
 })
 export class StepperComponent implements OnInit, OnDestroy {
   steps!: Route[];
-  currentStep: Route | undefined | null;
+  currentStep: Nullable<Route>;
   progress!: { nbSteps: number, currStep: number };
   routerEventsSubscription!: Subscription;
 
@@ -42,11 +46,11 @@ export class StepperComponent implements OnInit, OnDestroy {
     this.routerEventsSubscription.unsubscribe();
   }
 
-  getStepName(route: Route | undefined | null): string | undefined {
+  getStepName(route: Nullable<Route>): string | undefined {
     return route?.data?.stepName;
   }
 
-  private readonly isCurrentStep = (route: Route | undefined | null): boolean => {
+  private readonly isCurrentStep = (route: Nullable<Route>): boolean => {
     return this.getStepName(route) === this.getStepName(this.currentStep);
   }
 }

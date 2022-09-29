@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Observable} from 'rxjs';
 
 export interface IProgressData {

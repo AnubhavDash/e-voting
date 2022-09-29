@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {Component} from '@angular/core';
 import {PlaceholderService} from '@swiss-post/shared/ui';
 

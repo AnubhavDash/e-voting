@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {BallotResponseStatus, IContest} from '@swiss-post/types';
 import {SharedState, initialState} from './shared-state.reducer';
 import * as SharedStateSelectors from './shared-state.selectors';

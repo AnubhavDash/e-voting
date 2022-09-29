@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 import {createFeatureSelector, createSelector} from '@ngrx/store';
 import {SHARED_FEATURE_KEY, SharedState} from './shared-state.reducer';
 
