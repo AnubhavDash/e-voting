@@ -64,7 +64,7 @@ public class VerifyMixDecHelper {
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
 
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs();
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs(l);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
@@ -93,17 +93,17 @@ public class VerifyMixDecHelper {
 		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(l);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = elGamalGenerator.genRandomPublicKey(l);
 
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs();
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs(l);
 
 		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 	}
 
-	private GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs() {
+	private GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs(final int l) {
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqElement e = ZqElement.create(2, zqGroup);
 		final ZqElement z = ZqElement.create(2, zqGroup);
 		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
-		return Collections.nCopies(5, schnorrProof).stream().collect(GroupVector.toGroupVector());
+		return Collections.nCopies(l, schnorrProof).stream().collect(GroupVector.toGroupVector());
 	}
 
 }

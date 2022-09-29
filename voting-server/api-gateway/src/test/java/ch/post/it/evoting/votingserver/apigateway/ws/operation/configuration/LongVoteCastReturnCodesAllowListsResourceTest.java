@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Base64;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.client.Entity;
@@ -94,8 +95,10 @@ class LongVoteCastReturnCodesAllowListResourceTest extends JerseyTest {
 		final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 		final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 
+		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[]{78});
+		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[]{49});
 		final SetupComponentLVCCAllowListPayload request = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
-				Arrays.asList("1", "2"), new CryptoPrimitivesSignature(new byte[0]));
+				Arrays.asList(lVCC1, lVCC2), new CryptoPrimitivesSignature(new byte[0]));
 
 		@SuppressWarnings("unchecked")
 		final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);

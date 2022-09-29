@@ -134,7 +134,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 				.forEach(nodeId -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId, l)));
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
-		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = generateSchnorrProofs();
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = generateSchnorrProofs(l);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
@@ -157,19 +157,19 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 	}
 
 	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId, final int l) {
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs();
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs(l);
 		final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesPublicKey = elGamalGenerator.genRandomPublicKey(l);
 
 		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesPublicKey, schnorrProofs,
 				ccmjElectionKeyPairs.get(nodeId - 1).getPublicKey(), schnorrProofs);
 	}
 
-	private static GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs() {
+	private static GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs(final int l) {
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqElement e = ZqElement.create(2, zqGroup);
 		final ZqElement z = ZqElement.create(2, zqGroup);
 		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
-		return Collections.nCopies(5, schnorrProof).stream().collect(GroupVector.toGroupVector());
+		return Collections.nCopies(l, schnorrProof).stream().collect(GroupVector.toGroupVector());
 	}
 
 	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final Message responseMessage) {

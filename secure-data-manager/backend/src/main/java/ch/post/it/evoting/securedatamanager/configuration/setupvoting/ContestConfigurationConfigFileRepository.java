@@ -73,13 +73,7 @@ public class ContestConfigurationConfigFileRepository extends XmlFileRepository<
 			return Optional.empty();
 		}
 
-		final URI schemaUri;
-		try {
-			schemaUri = this.getClass().getResource(XsdConstants.EVOTING_CONFIG_XSD).toURI();
-		} catch (final URISyntaxException e) {
-			throw new IllegalStateException(String.format("Failed to load the xsd schema. [schema: %s]", XsdConstants.EVOTING_CONFIG_XSD), e);
-		}
-		final Configuration configuration = read(xmlFilePath, Paths.get(schemaUri), Configuration.class);
+		final Configuration configuration = read(xmlFilePath, XsdConstants.EVOTING_CONFIG_XSD, Configuration.class);
 
 		checkState(isSignatureValid(configuration, electionEventId));
 

@@ -16,8 +16,10 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Base64;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -113,7 +115,10 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
 						combinedCorrectnessInformation.getTotalNumberOfVotingOptions() * setupComponentVerificationData.size())
-				.mapToObj(Integer::toString).toList();
+				.mapToObj(Integer::toString)
+				.map(value -> value.getBytes(StandardCharsets.UTF_8))
+				.map(Base64.getEncoder()::encodeToString)
+				.toList();
 
 		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData,

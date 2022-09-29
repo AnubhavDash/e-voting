@@ -72,15 +72,7 @@ public class ContestResultsFileRepository extends XmlFileRepository<Results> {
 		final String extendedFilename = String.format(CONTEST_RESULTS_XML, results.getContestIdentification());
 		final Path xmlFilePath = pathResolver.resolveOutputPath(electionEventId).resolve(extendedFilename);
 
-		final URI schemaUri;
-		try {
-			schemaUri = this.getClass().getResource(XsdConstants.EVOTING_DECRYPT_XSD).toURI();
-		} catch (final URISyntaxException e) {
-			throw new IllegalStateException(String.format("Failed to load the xsd schema. [electionEventId: %s, schema: %s]", electionEventId,
-					XsdConstants.EVOTING_DECRYPT_XSD), e);
-		}
-
-		final Path writePath = write(results, Paths.get(schemaUri), xmlFilePath);
+		final Path writePath = write(results, XsdConstants.EVOTING_DECRYPT_XSD, xmlFilePath);
 
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
 	}

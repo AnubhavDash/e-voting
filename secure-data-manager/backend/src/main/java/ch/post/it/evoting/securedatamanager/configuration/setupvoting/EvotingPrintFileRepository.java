@@ -73,14 +73,7 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 		final String extendedFilename = String.format(VOTING_CARD_LIST_XML, votingCardList.getContest().getContestIdentification());
 		final Path xmlFilePath = pathResolver.resolvePrintingPath(electionEventId).resolve(extendedFilename);
 
-		final URI schemaUri;
-		try {
-			schemaUri = this.getClass().getResource(XsdConstants.EVOTING_PRINT_XSD).toURI();
-		} catch (final URISyntaxException e) {
-			throw new IllegalStateException(String.format("Failed to load the xsd schema. [schema: %s]", XsdConstants.EVOTING_PRINT_XSD), e);
-		}
-
-		final Path writePath = write(votingCardList, Paths.get(schemaUri), xmlFilePath);
+		final Path writePath = write(votingCardList, XsdConstants.EVOTING_PRINT_XSD, xmlFilePath);
 
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
 	}

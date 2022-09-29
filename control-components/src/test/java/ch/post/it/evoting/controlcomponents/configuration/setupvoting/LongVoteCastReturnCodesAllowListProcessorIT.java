@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import java.io.IOException;
 import java.security.SignatureException;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -58,7 +59,9 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestBase {
 
 	private static final String VERIFICATION_CARD_SET_ID = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList("A", "B");
+	private static final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 05 });
+	private static final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 17 });
+	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList(lVCC1, lVCC2);
 
 	private static SetupComponentLVCCAllowListPayload signedSetupComponentLVCCAllowListPayload;
 
@@ -97,7 +100,8 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 		// Request payload.
 		signedSetupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
-		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "PKCS12",
+		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(),
+				"PKCS12",
 				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG);
 		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
 				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, VERIFICATION_CARD_SET_ID));
