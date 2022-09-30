@@ -4,12 +4,10 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.securedatamanager.commons.Constants.SETUP_COMPONENT_EVOTING_PRINT_XML;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -32,15 +30,13 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 
 @Repository
 @ConditionalOnProperty("role.isConfig")
-public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(EvotingPrintFileRepository.class);
-
-	private static final String VOTING_CARD_LIST_XML = Constants.EVOTING_PRINT_XML;
+public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
+	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintFileRepository.class);
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 
-	public EvotingPrintFileRepository(
+	public SetupComponentEvotingPrintFileRepository(
 			final PathResolver pathResolver,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig) {
@@ -49,8 +45,8 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 	}
 
 	/**
-	 * Saves the given voting card list in the {@value VOTING_CARD_LIST_XML} file while validating it against the related
-	 * {@value XsdConstants#EVOTING_PRINT_XSD}.
+	 * Saves the given voting card list in the {@value Constants#SETUP_COMPONENT_EVOTING_PRINT_XML} file while validating it against the related
+	 * {@value XsdConstants#SETUP_COMPONENT_EVOTING_PRINT_XSD}.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @param votingCardList  the voting card list. Must be non-null.
@@ -61,31 +57,31 @@ public class EvotingPrintFileRepository extends XmlFileRepository<VotingCardList
 		validateUUID(electionEventId);
 		checkNotNull(votingCardList);
 
-		LOGGER.debug("Signing evoting-print... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Signing setup component evoting print... [electionEventId: {}]", electionEventId);
 
 		final byte[] signature = getSignature(votingCardList, electionEventId);
 		votingCardList.setSignature(signature);
 
-		LOGGER.debug("Evoting-print successfully signed. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Setup component evoting print successfully signed. [electionEventId: {}]", electionEventId);
 
-		LOGGER.debug("Saving file {}... [electionEventId: {}]", VOTING_CARD_LIST_XML, electionEventId);
+		LOGGER.debug("Saving file {}... [electionEventId: {}]", SETUP_COMPONENT_EVOTING_PRINT_XML, electionEventId);
 
-		final String extendedFilename = String.format(VOTING_CARD_LIST_XML, votingCardList.getContest().getContestIdentification());
+		final String extendedFilename = String.format(SETUP_COMPONENT_EVOTING_PRINT_XML, votingCardList.getContest().getContestIdentification());
 		final Path xmlFilePath = pathResolver.resolvePrintingPath(electionEventId).resolve(extendedFilename);
 
-		final Path writePath = write(votingCardList, XsdConstants.EVOTING_PRINT_XSD, xmlFilePath);
+		final Path writePath = write(votingCardList, XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD, xmlFilePath);
 
 		LOGGER.debug("File successfully saved. [electionEventId: {}, path: {}]", electionEventId, writePath);
 	}
 
 	private byte[] getSignature(final VotingCardList votingCardList, final String electionEventId) {
 		final Hashable hashable = HashableVotingCardListFactory.fromVotingCardList(votingCardList);
-		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentDecrypt(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentEvotingPrint();
 
 		try {
 			return signatureKeystoreServiceSdmConfig.generateSignature(hashable, additionalContextData);
 		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign voting card list. [electionEventId: %s]", electionEventId));
+			throw new IllegalStateException(String.format("Could not sign setup component evoting print. [electionEventId: %s]", electionEventId));
 		}
 	}
 

@@ -3,13 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.config.shares.shares.service;
 
-import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
-import ch.post.it.evoting.securedatamanager.config.shares.shares.EncryptedShare;
-import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
-import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SmartcardException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +14,14 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
+import ch.post.it.evoting.securedatamanager.config.shares.shares.EncryptedShare;
+import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
+import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SmartcardException;
 
 /**
  * Implementation of the Smart Cards Services using the file system to write and read the Shares. The reason for the existence of this class is only

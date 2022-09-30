@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
+
 import java.nio.file.Path;
 
 import javax.json.JsonObject;
@@ -32,8 +34,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.impl.BallotB
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
 
 /**
  * This implementation generates the ballot box data.

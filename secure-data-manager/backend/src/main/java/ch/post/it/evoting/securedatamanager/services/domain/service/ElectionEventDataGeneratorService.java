@@ -3,6 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.AUTH_TOKEN_EXPIRATION_TIME_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CHALLENGE_LENGTH_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CHALLENGE_RESPONSE_EXPIRATION_TIME_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NAME_MAXIMUM_NUMBER_OF_ATTEMPTS_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NUMBER_VOTES_PER_AUTH_TOKEN_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NUMBER_VOTES_PER_VOTING_CARD_DEFAULT;
+
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -41,8 +49,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.impl.CreateE
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-
-import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.*;
 
 /**
  * This implementation generates the election event data.

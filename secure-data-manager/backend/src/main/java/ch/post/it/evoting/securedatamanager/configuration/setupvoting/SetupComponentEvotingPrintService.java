@@ -21,28 +21,28 @@ import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableServ
 
 @Service
 @ConditionalOnProperty("role.isConfig")
-public class EvotingPrintService {
+public class SetupComponentEvotingPrintService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(EvotingPrintService.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintService.class);
 
 	private final VoterPrintingDataService voterPrintingDataService;
 	private final PrimesMappingTableService primesMappingTableService;
-	private final EvotingPrintFileRepository evotingPrintFileRepository;
-	private final ContestConfigurationConfigService contestConfigurationConfigService;
+	private final SetupComponentConfigConfigService setupComponentConfigConfigService;
+	private final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository;
 
-	public EvotingPrintService(
+	public SetupComponentEvotingPrintService(
 			final VoterPrintingDataService voterPrintingDataService,
 			final PrimesMappingTableService primesMappingTableService,
-			final EvotingPrintFileRepository evotingPrintFileRepository,
-			final ContestConfigurationConfigService contestConfigurationConfigService) {
+			final SetupComponentConfigConfigService setupComponentConfigConfigService,
+			final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository) {
 		this.voterPrintingDataService = voterPrintingDataService;
 		this.primesMappingTableService = primesMappingTableService;
-		this.evotingPrintFileRepository = evotingPrintFileRepository;
-		this.contestConfigurationConfigService = contestConfigurationConfigService;
+		this.setupComponentConfigConfigService = setupComponentConfigConfigService;
+		this.setupComponentEvotingPrintFileRepository = setupComponentEvotingPrintFileRepository;
 	}
 
 	/**
-	 * Generates and persists the evoting-print file.
+	 * Generates and persists the setup component evoting print file.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @throws NullPointerException      if the election event id is null.
@@ -51,15 +51,17 @@ public class EvotingPrintService {
 	public void generate(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final Configuration configuration = contestConfigurationConfigService.load(electionEventId);
+		LOGGER.debug("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
+
+		final Configuration configuration = setupComponentConfigConfigService.load(electionEventId);
 		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableService.loadAll(electionEventId);
 
 		final List<VoterPrintingData> printingDataLines = voterPrintingDataService.loadAll(electionEventId);
 
-		final VotingCardList votingCardList = EvotingPrintMapper.toVotingCardList(configuration, printingDataLines, primesMappingTableMap);
+		final VotingCardList votingCardList = VotingCardListMapper.toVotingCardList(configuration, printingDataLines, primesMappingTableMap);
 
-		evotingPrintFileRepository.save(electionEventId, votingCardList);
+		setupComponentEvotingPrintFileRepository.save(electionEventId, votingCardList);
 
-		LOGGER.info("The evoting-print file successfully generated. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Setup component evoting print file successfully generated. [electionEventId: {}]", electionEventId);
 	}
 }

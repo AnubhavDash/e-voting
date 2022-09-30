@@ -61,17 +61,17 @@ public class BallotUpdateService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotUpdateService.class);
 
 	private final ObjectMapper objectMapper;
-	private final ContestConfigurationConfigService contestConfigurationConfigService;
+	private final SetupComponentConfigConfigService setupComponentConfigConfigService;
 
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 	private final Map<String, GroupVector<PrimeGqElement, GqGroup>> electionEventRepresentationMap = new ConcurrentHashMap<>();
 	private final Map<String, RepresentationValue> optionIdRepresentationMap = new ConcurrentHashMap<>();
 
 	public BallotUpdateService(final EncryptionParametersPayloadService encryptionParametersPayloadService,
-			final ObjectMapper objectMapper, final ContestConfigurationConfigService contestConfigurationConfigService) {
+			final ObjectMapper objectMapper, final SetupComponentConfigConfigService setupComponentConfigConfigService) {
 		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 		this.objectMapper = objectMapper;
-		this.contestConfigurationConfigService = contestConfigurationConfigService;
+		this.setupComponentConfigConfigService = setupComponentConfigConfigService;
 	}
 
 	/**
@@ -106,7 +106,7 @@ public class BallotUpdateService {
 		validateUUID(electionEventId);
 		checkNotNull(ballotJsonObject);
 
-		final Configuration configuration = contestConfigurationConfigService.load(electionEventId);
+		final Configuration configuration = setupComponentConfigConfigService.load(electionEventId);
 		final Ballot ballot = toBallot(ballotJsonObject);
 
 		ballot.contests().forEach(contest -> {

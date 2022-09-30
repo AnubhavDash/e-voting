@@ -3,18 +3,19 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
-import org.bouncycastle.cms.CMSException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
+
+import org.bouncycastle.cms.CMSException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
+import ch.post.it.evoting.securedatamanager.commons.PathResolver;
+import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 
 /**
  * This implementation reads the prime numbers and encryption parameters' associated files and validates their signature.

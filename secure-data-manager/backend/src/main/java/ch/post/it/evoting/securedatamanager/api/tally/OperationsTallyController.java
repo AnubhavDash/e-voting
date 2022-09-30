@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.tally.ContestResultsService;
+import ch.post.it.evoting.securedatamanager.tally.TallyComponentFilesService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -24,10 +24,11 @@ import io.swagger.annotations.ApiParam;
 @Api(value = "SDM Operations REST API for Tally phase")
 @ConditionalOnProperty("role.isTally")
 public class OperationsTallyController {
-	private final ContestResultsService contestResultsService;
 
-	public OperationsTallyController(final ContestResultsService contestResultsService) {
-		this.contestResultsService = contestResultsService;
+	private final TallyComponentFilesService tallyComponentFilesService;
+
+	public OperationsTallyController(final TallyComponentFilesService tallyComponentFilesService) {
+		this.tallyComponentFilesService = tallyComponentFilesService;
 	}
 
 	/**
@@ -44,7 +45,7 @@ public class OperationsTallyController {
 
 		validateUUID(electionEventId);
 
-		contestResultsService.generate(electionEventId);
+		tallyComponentFilesService.generate(electionEventId);
 
 		return new ResponseEntity<>(HttpStatus.OK);
 	}

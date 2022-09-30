@@ -14,30 +14,30 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 
 @Service
 @ConditionalOnProperty("role.isConfig")
-public class ContestConfigurationConfigService {
+public class SetupComponentConfigConfigService {
 
-	private final ContestConfigurationConfigFileRepository contestConfigurationConfigFileRepository;
+	private final SetupComponentConfigConfigFileRepository setupComponentConfigConfigFileRepository;
 
-	public ContestConfigurationConfigService(final ContestConfigurationConfigFileRepository contestConfigurationConfigFileRepository) {
-		this.contestConfigurationConfigFileRepository = contestConfigurationConfigFileRepository;
+	public SetupComponentConfigConfigService(final SetupComponentConfigConfigFileRepository setupComponentConfigConfigFileRepository) {
+		this.setupComponentConfigConfigFileRepository = setupComponentConfigConfigFileRepository;
 	}
 
 	/**
-	 * Loads the contest configuration for the given election event id.
+	 * Loads the setup component config for the given election event id and validates its signature.
 	 * <p>
 	 * The result of this method is cached.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @return the contest configuration.
+	 * @return the setup component config.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	@Cacheable("contestsConfigurationsConfig")
+	@Cacheable("setupComponentConfigConfigs")
 	public Configuration load(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return contestConfigurationConfigFileRepository.load(electionEventId)
+		return setupComponentConfigConfigFileRepository.load(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested contest configuration file. [electionEventId: %s]", electionEventId)));
+						String.format("Could not find the requested setup component config file. [electionEventId: %s]", electionEventId)));
 	}
 }

@@ -288,7 +288,7 @@ public interface HashableContestConfigurationFactory {
 		final List<Hashable> elements = new ArrayList<>();
 		elements.add(HashableUtils.fromNullableString(dwellingAddress.getStreet(), "street"));
 		elements.add(HashableUtils.fromNullableString(dwellingAddress.getHouseNumber(), "houseNumber"));
-		boolean hasSwissZipCode = dwellingAddress.getSwissZipCode() != null;
+		final boolean hasSwissZipCode = dwellingAddress.getSwissZipCode() != null;
 		if (hasSwissZipCode) {
 			elements.add(HashableBigInteger.from(BigInteger.valueOf(dwellingAddress.getSwissZipCode())));
 		} else {

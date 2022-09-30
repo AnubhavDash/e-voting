@@ -38,9 +38,9 @@ import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardType;
 /**
  * Maps to {@link VotingCardList}.
  */
-public class EvotingPrintMapper {
+public class VotingCardListMapper {
 
-	private EvotingPrintMapper() {
+	private VotingCardListMapper() {
 		// static usage only.
 	}
 

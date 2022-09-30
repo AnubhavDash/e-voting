@@ -3,16 +3,17 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 @Service
 public class PathResolver {

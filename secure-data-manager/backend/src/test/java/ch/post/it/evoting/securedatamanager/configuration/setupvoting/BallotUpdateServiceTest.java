@@ -130,12 +130,12 @@ class BallotUpdateServiceTest {
 				encryptionParametersPayloadFileRepository);
 
 		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
-		final ContestConfigurationConfigFileRepository contestConfigurationConfigFileRepository = new ContestConfigurationConfigFileRepository(
+		final SetupComponentConfigConfigFileRepository setupComponentConfigConfigFileRepository = new SetupComponentConfigConfigFileRepository(
 				pathResolver, signatureKeystoreServiceSdmConfig);
-		final ContestConfigurationConfigService contestConfigurationConfigService = new ContestConfigurationConfigService(
-				contestConfigurationConfigFileRepository);
+		final SetupComponentConfigConfigService setupComponentConfigConfigService = new SetupComponentConfigConfigService(
+				setupComponentConfigConfigFileRepository);
 
-		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper, contestConfigurationConfigService);
+		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper, setupComponentConfigConfigService);
 	}
 
 	@Test

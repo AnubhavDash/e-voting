@@ -417,17 +417,10 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message evoting-decrypt.
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @return The additional context data for the message evoting print XML.
 	 */
-	public static Hashable tallyComponentDecrypt(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return HashableList.of(
-				HashableString.from("evoting decrypt"),
-				HashableString.from(electionEventId));
+	public static Hashable setupComponentEvotingPrint() {
+		return HashableString.from("evoting print");
 	}
 
 	/**
@@ -438,17 +431,17 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message eCH 0110.
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @return The additional context data for the message evoting decrypt XML.
 	 */
-	public static Hashable tallyComponentEch0110(final String electionEventId) {
-		validateUUID(electionEventId);
+	public static Hashable tallyComponentDecrypt() {
+		return HashableString.from("evoting decrypt");
+	}
 
-		return HashableList.of(
-				HashableString.from("eCH 0110"),
-				HashableString.from(electionEventId));
+	/**
+	 * @return The additional context data for the message eCH 0110 XML.
+	 */
+	public static Hashable tallyComponentEch0110() {
+		return HashableString.from("eCH 0110");
 	}
 
 }

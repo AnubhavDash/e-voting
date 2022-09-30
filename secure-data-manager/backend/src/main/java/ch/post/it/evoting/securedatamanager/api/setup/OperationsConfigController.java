@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EvotingPrintService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentEvotingPrintService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -25,10 +25,10 @@ import io.swagger.annotations.ApiParam;
 @ConditionalOnProperty("role.isConfig")
 public class OperationsConfigController {
 
-	private final EvotingPrintService evotingPrintService;
+	private final SetupComponentEvotingPrintService setupComponentEvotingPrintService;
 
-	public OperationsConfigController(final EvotingPrintService evotingPrintService) {
-		this.evotingPrintService = evotingPrintService;
+	public OperationsConfigController(final SetupComponentEvotingPrintService setupComponentEvotingPrintService) {
+		this.setupComponentEvotingPrintService = setupComponentEvotingPrintService;
 	}
 
 	/**
@@ -45,7 +45,7 @@ public class OperationsConfigController {
 
 		validateUUID(electionEventId);
 
-		evotingPrintService.generate(electionEventId);
+		setupComponentEvotingPrintService.generate(electionEventId);
 
 		return new ResponseEntity<>(HttpStatus.OK);
 	}

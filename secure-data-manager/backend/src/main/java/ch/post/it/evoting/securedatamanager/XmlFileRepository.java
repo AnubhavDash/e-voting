@@ -140,7 +140,7 @@ public abstract class XmlFileRepository<T> {
 		try {
 			final SchemaFactory schemaFactory = SchemaFactory.newDefaultInstance();
 			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
 
 			final URL schemaUrl = this.getClass().getResource(schemaResourceName);
 			return schemaFactory.newSchema(schemaUrl);

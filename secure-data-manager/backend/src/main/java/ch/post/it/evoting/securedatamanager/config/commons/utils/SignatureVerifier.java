@@ -3,16 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.config.commons.utils;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.certificates.bean.X509CertificateType;
-import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
-import ch.post.it.evoting.securedatamanager.config.commons.config.commons.ChainValidator;
-import org.bouncycastle.cms.CMSException;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.util.io.pem.PemObject;
-import org.bouncycastle.util.io.pem.PemReader;
-import org.springframework.stereotype.Service;
-
 import java.io.ByteArrayInputStream;
 import java.io.FileReader;
 import java.io.IOException;
@@ -26,6 +16,17 @@ import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.util.ArrayList;
 import java.util.List;
+
+import org.bouncycastle.cms.CMSException;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.util.io.pem.PemObject;
+import org.bouncycastle.util.io.pem.PemReader;
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptolib.certificates.bean.X509CertificateType;
+import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
+import ch.post.it.evoting.securedatamanager.config.commons.config.commons.ChainValidator;
 
 @Service
 public class SignatureVerifier {

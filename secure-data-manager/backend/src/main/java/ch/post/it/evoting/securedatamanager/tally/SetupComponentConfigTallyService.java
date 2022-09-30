@@ -14,30 +14,30 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 
 @Service
 @ConditionalOnProperty("role.isTally")
-public class ContestConfigurationTallyService {
+public class SetupComponentConfigTallyService {
 
-	private final ContestConfigurationTallyFileRepository contestConfigurationTallyFileRepository;
+	private final SetupComponentConfigTallyFileRepository setupComponentConfigTallyFileRepository;
 
-	public ContestConfigurationTallyService(final ContestConfigurationTallyFileRepository contestConfigurationTallyFileRepository) {
-		this.contestConfigurationTallyFileRepository = contestConfigurationTallyFileRepository;
+	public SetupComponentConfigTallyService(final SetupComponentConfigTallyFileRepository setupComponentConfigTallyFileRepository) {
+		this.setupComponentConfigTallyFileRepository = setupComponentConfigTallyFileRepository;
 	}
 
 	/**
-	 * Loads the contest configuration for the given election event id.
+	 * Loads the setup component config for the given election event id and validates its signature.
 	 * <p>
 	 * The result of this method is cached.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @return the contest configuration.
+	 * @return the setup component config.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	@Cacheable("contestsConfigurationsTally")
+	@Cacheable("setupComponentConfigTallys")
 	public Configuration load(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return contestConfigurationTallyFileRepository.load(electionEventId)
+		return setupComponentConfigTallyFileRepository.load(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested contest configuration file. [electionEventId: %s]", electionEventId)));
+						String.format("Could not find the requested setup component config file. [electionEventId: %s]", electionEventId)));
 	}
 }

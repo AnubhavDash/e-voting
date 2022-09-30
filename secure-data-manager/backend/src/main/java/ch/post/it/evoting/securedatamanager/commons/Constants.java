@@ -121,9 +121,11 @@ public final class Constants {
 
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair.json";
 
-	public static final String EVOTING_DECRYPT_XML = "evoting-decrypt_%s.xml";
+	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s.xml";
 
-	public static final String EVOTING_PRINT_XML = "evoting-print_%s.xml";
+	public static final String TALLY_COMPONENT_DECRYPT_XML = "evoting-decrypt_%s.xml";
+
+	public static final String TALLY_COMPONENT_ECH_0110_XML = "eCH-0110_%s.xml";
 
 	// ////////////////////////////////////
 	//

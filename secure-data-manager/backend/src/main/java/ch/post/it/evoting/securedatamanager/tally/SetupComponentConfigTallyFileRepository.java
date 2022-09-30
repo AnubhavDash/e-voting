@@ -6,11 +6,8 @@ package ch.post.it.evoting.securedatamanager.tally;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.SignatureException;
 import java.util.Optional;
 
@@ -34,15 +31,15 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 
 @Repository
 @ConditionalOnProperty("role.isTally")
-public class ContestConfigurationTallyFileRepository extends XmlFileRepository<Configuration> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ContestConfigurationTallyFileRepository.class);
+public class SetupComponentConfigTallyFileRepository extends XmlFileRepository<Configuration> {
+	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentConfigTallyFileRepository.class);
 
-	private static final String CONTEST_CONFIGURATION_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
+	private static final String SETUP_COMPONENT_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
-	public ContestConfigurationTallyFileRepository(final PathResolver pathResolver,
+	public SetupComponentConfigTallyFileRepository(final PathResolver pathResolver,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
 		this.pathResolver = pathResolver;
@@ -50,34 +47,37 @@ public class ContestConfigurationTallyFileRepository extends XmlFileRepository<C
 	}
 
 	/**
-	 * Loads the contest configuration for the given election event id and validates it against the related XSD. The contest configuration is located
-	 * in the {@value CONTEST_CONFIGURATION_XML} file and the related XSD in {@value XsdConstants#EVOTING_CONFIG_XSD}.
+	 * Loads the setup component config for the given election event id and validates it against the related XSD. The setup component config is
+	 * located in the {@value SETUP_COMPONENT_CONFIG_XML} file and the related XSD in {@value XsdConstants#SETUP_COMPONENT_CONFIG_XSD}.
 	 * <p>
 	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.
+	 * <p>
+	 * This method also validates the signature of the loaded file.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the contest configuration as an {@link Optional}.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @throws IllegalStateException     if the signature is invalid, or it could not be verified.
 	 */
 	public Optional<Configuration> load(final String electionEventId) {
 
 		validateUUID(electionEventId);
 
-		LOGGER.debug("Loading configuration anonymized file. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Loading setup component config file. [electionEventId: {}]", electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CONTEST_CONFIGURATION_XML);
+		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(SETUP_COMPONENT_CONFIG_XML);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [electionEventId: {}, xmlFilePath: {}]", electionEventId, xmlFilePath);
 			return Optional.empty();
 		}
 
-		final Configuration configuration = read(xmlFilePath, XsdConstants.EVOTING_CONFIG_XSD, Configuration.class);
+		final Configuration configuration = read(xmlFilePath, XsdConstants.SETUP_COMPONENT_CONFIG_XSD, Configuration.class);
 
 		checkState(isSignatureValid(configuration, electionEventId));
 
-		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, CONTEST_CONFIGURATION_XML);
+		LOGGER.debug("File successfully loaded. [electionEventId: {}, file: {}]", electionEventId, SETUP_COMPONENT_CONFIG_XML);
 
 		return Optional.of(configuration);
 	}
@@ -89,7 +89,7 @@ public class ContestConfigurationTallyFileRepository extends XmlFileRepository<C
 		try {
 			return signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, hashable, additionalContextData, signature);
 		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Unable to verify contest configuration signature. [electionEventId: %s]", electionEventId),
+			throw new IllegalStateException(String.format("Unable to verify setup component config signature. [electionEventId: %s]", electionEventId),
 					e);
 		}
 	}
