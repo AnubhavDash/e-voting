@@ -40,7 +40,7 @@ To improve code quality, we focus on the following tools:
 
 We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the evoting code reveals 0 bugs and 0 vulnerabilities.
 Moreover, we manually reviewed the security hotspots and identified no security issues. While we significantly reduced the number from the source code
-of 2019, we still have >500 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
+of 2019, we still have >400 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
 maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
 robustness. An example would be a method that contains too many if/else statements, therefore has a high cognitive complexity, hence is difficult to
 maintain. We plan to fix code smells continuously in future versions of the e-voting solution.
@@ -49,19 +49,23 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (June 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
-However, the voter portal and the Secure Data Manager Frontend use AngularJS, which contains a known vulnerability (see [GitLab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/7)). Based on our analysis, the vulnerability cannot be exploited in the Swiss Post Voting System. We will migrate the Voter Portal and the Secure Data Manager frontend from AngularJS to Angular (see known issues), making the issue obsolete.
+At the time of writing (September 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
+However, the Secure Data Manager Frontend uses AngularJS, which contains a known vulnerability (see [GitLab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/7)). 
+Based on our analysis, the vulnerability cannot be exploited in the Swiss Post Voting System. 
+We will migrate the Secure Data Manager frontend from AngularJS to Angular (see known issues), making the issue obsolete.
 
 ## Known Issues
 
-Release 0.15 contains the following known issues:
+Release 1.0 contains the following known issues:
 
-* The implementation of the algorithms GenCredDat and GetKey omit the invocation of the memory-hard key derivation function Argon2id due to browser-specific problems with WebAssembly code.
 * Support write-in elections.
-* The voter portal (a component considered untrustworthy in our threat model) and the Secure Data Manager frontend are built using AngularJS. We will migrate these components from AngularJS to Angular.
-* Implement an allow list when copying files from USB keys (
-  fixes [Gitlab issue #5](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/5))
-  
+* Implement the generation of the eCH-0222 file in the Secure Data Manager.
+* The Secure Data Manager frontend is built using AngularJS. We will migrate this component from AngularJS to Angular.
+
+## Changelog
+
+An overview of all major changes within the published releases is available [here.](CHANGELOG.md)
+
 ## Future Work
 
 We plan the following work for future releases.

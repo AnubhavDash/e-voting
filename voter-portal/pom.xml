@@ -9,12 +9,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.15.3.1-SNAPSHOT</version>
+		<version>1.0.0.1-SNAPSHOT</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voter-portal</artifactId>
-	<version>0.15.3.1-SNAPSHOT</version>
+	<version>1.0.0.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
 	<name>SwissPost Voting Portal Frontend</name>
 
@@ -166,6 +166,23 @@
 							</environmentVariables>
 							<executable>npm</executable>
 							<arguments>
+								<argument>install</argument>
+								<argument>--package-lock=false</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm ci (initialize)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>initialize</phase>
+						<configuration>
+							<environmentVariables>
+								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
+							</environmentVariables>
+							<executable>npm</executable>
+							<arguments>
 								<argument>ci</argument>
 							</arguments>
 						</configuration>
@@ -181,6 +198,19 @@
 							<arguments>
 								<argument>run</argument>
 								<argument>build:without-cache</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>reproducible (compile)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>compile</phase>
+						<configuration>
+							<executable>bash</executable>
+							<arguments>
+								<argument>reproducible.sh</argument>
 							</arguments>
 						</configuration>
 					</execution>

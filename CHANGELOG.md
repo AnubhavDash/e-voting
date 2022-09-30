@@ -1,15 +1,43 @@
 # Changelog
 
-## Release 0.15
+## Release 1.0
 
-Release 0.15 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
+Release 1.0 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
 for their high-quality, constructive remarks:
 
 * Vanessa Teague (Thinking Cybersecurity), Olivier Pereira (Université catholique Louvain), Thomas Edmund Haines (Australian National University)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
 
-Release 0.15 includes the following functionalities and improvements:
+Release 1.0 includes the following functionalities and improvements:
+
+* Switched the security level to EXTENDED (3072 bit modulus) (feedback from
+  Aleksander Essex, Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Added the memory-hard key derivation function Argon2id to the algorithms GenCredDat and GetKey.
+* Added the Schnorr Proofs to the GenKeysCCR and SetupTallyEB algorithms and added the verification to GenVerCardSetKeys.
+* Implemented an allow list when copying files from USB keys (
+  fixes #YWH-PGM2323-49 [Gitlab issue #5](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/5) and
+  #YWH-PGM2323-72 in [GitLab Issue #37](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/37))
+* Improved the handling and separation of the three Secure Data Manager instances (config, tally, and online).
+* Improved the sanitization of HTTP Request parameters (fixes #YWH-PGM2323-66 in [GitLab Issue #35](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/35))
+* Included the primes mapping table in the voting client proofs to ensure that all parties have a consistent view (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric
+  Dubuis).
+* Implemented the GetElectionEventEncryptionParameters algorithm.
+* Implemented the DecodeVotingOptions algorithm and included it in the ProcessPlaintexts algorithm (feedback from
+  Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Implemented the generation of the evoting-decrypt and eCH-0110 file in the Secure Data Manager.
+* Extended the direct trust signatures to the configuration, decryption and eCH-0110 file.
+* Removed the legacy orchestrator and moved the compute functionality to the new message-broker-orchestrator.
+* Enforced the domain of the actual voting options.
+* Migrated the JKS keystores to the standard PKCS12 keystores.
+* Updated dependencies and third-party libraries.
+
+---
+
+## Release 0.15
+
+Release 0.15 incorporates feedback from the Federal Chancellery's mandated experts (see above), improves the alignment of the Swiss Post Voting
+System, and contains the following changes:
 
 * Implemented the new confirmation phase protocol, enabling the control components to determine the confirmation status of each voter. This issue is part of the solution to fix [Gitlab issue #11](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/11).
 * Implemented the new tally phase algorithms. Each control component verifies the shuffle and decryption proofs of the preceding control components before mixing and decrypting the votes. This issue is part of the solution to fix [Gitlab issue #11](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/11).
@@ -27,6 +55,8 @@ Release 0.15 includes the following functionalities and improvements:
 * Updated the system to Java 17.
 * Updated dependencies and third-party libraries.
 * Ensured reproducible builds.
+
+---
 
 ## Release 0.14
 
@@ -53,6 +83,8 @@ System, and contains the following changes:
 * Updated the version of H2 database, fixing the vulnerability [CVE-2022-23221](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-23221).
 * Updated outdated and vulnerable dependencies.
 * Various minor improvements.
+
+---
 
 ## Release 0.13
 
@@ -87,6 +119,8 @@ System, and contains the following changes:
 * Merged both Secure Data Manager backends and removed the second dependency on an external Tomcat application server (plus its associated WAR
   artifacts).
 * Updated outdated and vulnerable dependencies.
+
+---
 
 ## Release 0.12
 

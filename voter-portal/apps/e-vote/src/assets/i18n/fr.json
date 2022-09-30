@@ -88,7 +88,7 @@
   "backenderror.ERROR_RETRY.dob": "Saisie incorrecte. Il vous reste {{retries}} tentatives. Veuillez contrôler la clé inscrite sur {{voting_card_1}} ainsi que la date de naissance et réessayer.",
   "backenderror.ERROR_RETRY.yob": "Saisie incorrecte. Il vous reste {{retries}} tentative(s). Vérifiez le code inscrit sur {{voting_card_1}} et l’année de naissance et réessayez.",
   "backenderror.ERROR_NORETRIES": "Vous avez atteint le nombre maximal de tentatives autorisées pour saisir votre code. Veuillez contacter {{support}}.",
-  "backenderror.INACTIVE_KEY": "{{voting_card_3}}. Veuillez contacter {{support}} pour plus de détails.",
+  "backenderror.INACTIVE_KEY": "{{voting_card_3}} est inactive. Veuillez contacter {{support}} pour plus de détails.",
   "backenderror.CONNECTION_ERROR": "La connexion à Internet a été perdue. Veuillez réessayer ultérieurement.",
   "backenderror.WRONG_BALLOT_CASTING_KEY_FORMAT": "Utilisez uniquement des chiffres (0 à 9)",
   "backenderror.WRONG_BALLOT_CASTING_KEY": "Code incorrect. Il vous reste {{retries}} tentative(s). Vérifiez le code inscrit sur {{voting_card_1}} et réessayez.",
