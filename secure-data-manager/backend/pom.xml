@@ -601,26 +601,6 @@
 				</configuration>
 			</plugin>
 			<plugin>
-				<groupId>org.jvnet.jaxb2.maven2</groupId>
-				<artifactId>maven-jaxb2-plugin</artifactId>
-				<version>${maven-jaxb2-plugin.version}</version>
-				<executions>
-					<execution>
-						<id>plugins</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>plugins.xsd</schemaIncludes>
-							<generateDirectory>${basedir}/target/generated-sources/java/plugins</generateDirectory>
-							<generatePackage>ch.post.it.evoting.securedatamanager.integration.plugin</generatePackage>
-							<episode>false</episode>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
 				<groupId>io.github.zlika</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
