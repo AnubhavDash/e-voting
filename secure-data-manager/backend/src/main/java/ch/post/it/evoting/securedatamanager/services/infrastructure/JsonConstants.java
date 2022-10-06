@@ -40,7 +40,7 @@ public final class JsonConstants {
 
 	public static final String STATUS = "status";
 
-	public static final String HOST_MODE = "hostMode";
+	public static final String SERVER_MODE = "serverMode";
 
 	public static final String TEST = "test";
 
