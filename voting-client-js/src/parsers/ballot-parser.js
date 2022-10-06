@@ -51,7 +51,6 @@ module.exports = (function () {
 		});
 
 		ballot.correctnessIds = correctnessIds;
-		ballot.writeInAlphabet = ballotJson.writeInAlphabet;
 
 		return ballot;
 	};

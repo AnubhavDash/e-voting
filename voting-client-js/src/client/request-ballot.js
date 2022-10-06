@@ -102,14 +102,6 @@ module.exports = (function () {
 			jsrsasign.jws.JWS.parse(tokensResponse.ballot.signature).payloadObj.objectToSign,
 		);
 
-		// store the ballot box alphabet decoded
-		if (typeof tokensResponse.ballotBox.writeInAlphabet === 'string') {
-			ballot.writeInAlphabet = Buffer.from(
-				codec.base64Decode(tokensResponse.ballotBox.writeInAlphabet.toString()),
-			).toString('utf8');
-			session('writeInAlphabet', ballot.writeInAlphabet);
-		}
-
 		const ballotTexts = tokensResponse.ballotTextsSignature.map(function (item) {
 			return JSON.parse(
 				jsrsasign.jws.JWS.parse(item.signedObject).payloadObj.objectToSign,

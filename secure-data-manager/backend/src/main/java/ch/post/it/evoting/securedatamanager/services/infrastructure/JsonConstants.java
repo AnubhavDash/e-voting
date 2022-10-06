@@ -98,8 +98,6 @@ public final class JsonConstants {
 
 	public static final java.lang.String BALLOT_ALIAS = "ballotAlias";
 
-	public static final String WRITE_IN_ALPHABET = "writeInAlphabet";
-
 	public static final String NUMBER_OF_VOTING_CARDS_TO_GENERATE = "numberOfVotingCardsToGenerate";
 
 	private JsonConstants() {
