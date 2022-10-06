@@ -43,17 +43,14 @@ public class ProcessPlaintextsService {
 	private final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final TallyComponentVotesService tallyComponentVotesService;
-	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
 
 	public ProcessPlaintextsService(final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final TallyComponentVotesService tallyComponentVotesService,
-			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository) {
+			final TallyComponentVotesService tallyComponentVotesService) {
 		this.processPlaintextsAlgorithm = processPlaintextsAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.tallyComponentVotesService = tallyComponentVotesService;
-		this.votePrimeFactorsFileRepository = votePrimeFactorsFileRepository;
 	}
 
 	/**
@@ -102,9 +99,6 @@ public class ProcessPlaintextsService {
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_votes();
 		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_decodedVotes();
-
-		votePrimeFactorsFileRepository.saveDecompressedVotes(encodedSelectedVotingOptions, electionEventId, ballotId, ballotBoxId);
-		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
 				decryptedVotes.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions);

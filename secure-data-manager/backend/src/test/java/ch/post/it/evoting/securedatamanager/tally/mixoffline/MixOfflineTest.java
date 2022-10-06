@@ -74,7 +74,6 @@ class MixOfflineTest {
 			TallyComponentShufflePayloadFileRepository.class);
 	private final TallyComponentVotesService tallyComponentVotesService = mock(TallyComponentVotesService.class);
 	private final SignatureKeystore<Alias> signatureKeystore = mock(SignatureKeystore.class);
-	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository = mock(VotePrimeFactorsFileRepository.class);
 	private VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private VerifyMixOfflineService verifyMixOfflineService;
 	private MixDecOfflineService mixDecOfflineService;
@@ -166,7 +165,6 @@ class MixOfflineTest {
 		passwords.forEach(pw -> assertArrayEquals(new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' }, pw));
 		verify(tallyComponentShufflePayloadFileRepository, times(1)).savePayload(any(), any(), any(), any());
 		verify(tallyComponentVotesService, times(1)).save(any());
-		verify(votePrimeFactorsFileRepository, times(1)).saveDecompressedVotes(any(), any(), any(), any());
 	}
 
 	private static void loadTestData() throws IOException {
@@ -259,7 +257,7 @@ class MixOfflineTest {
 				elGamal);
 
 		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm,
-				signatureKeystore, tallyComponentVotesService, votePrimeFactorsFileRepository);
+				signatureKeystore, tallyComponentVotesService);
 	}
 
 	void setUpMixOfflineFacade() throws SignatureException {
