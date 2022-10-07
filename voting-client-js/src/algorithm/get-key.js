@@ -12,7 +12,8 @@ const {byteArrayToInteger, stringToByteArray} = require("crypto-primitives-ts/li
 const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
 const {Argon2Service} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_service");
-const {validateActualVotingOptions} = require("../parsers/primitives-params")
+const {validateActualVotingOptions} = require("../parsers/primitives-params");
+const {Base64Service} = require("crypto-primitives-ts/lib/cjs/math/base64_service");
 
 
 module.exports = (function () {
@@ -75,9 +76,10 @@ module.exports = (function () {
 		validateActualVotingOptions(v_tilde);
 		checkArgument(ciVotingOptions.length === v_tilde.length, "The correctness information voting options and the actual voting options" +
 			" must have the same size.");
-		checkArgument(SVK_id.length === l_SVK, "The start voting key must have exactly l_SVK characters. [l_SVK: %s]", l_SVK);
+		checkArgument(SVK_id.length === l_SVK, `The start voting key must have exactly l_SVK characters. [l_SVK: ${l_SVK}]`);
 
 		const hashService = new HashService();
+		const base64Service = new Base64Service();
 		const symmetricService = new SymmetricService();
 		const nonceLength = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
 		const argon2Service = new Argon2Service({m: 14, p: 1, i: 2});
@@ -89,9 +91,9 @@ module.exports = (function () {
 			"VotingOptions", ...v_tilde,
 			"ciSelections", ...ciSelections,
 			"ciVotingOptions", ...ciVotingOptions);
-		const i_aux = Buffer.from(hashService.recursiveHash(h_aux).value()).toString('base64');
+		const i_aux = base64Service.base64Encode(hashService.recursiveHash(h_aux).value());
 
-		const VCks_id_combined = Uint8Array.from(Buffer.from(VCks_id, 'base64'));
+		const VCks_id_combined = base64Service.base64Decode(VCks_id);
 
 		const length = VCks_id_combined.byteLength;
 		const split_ciphertext = length - (nonceLength + saltLength);
