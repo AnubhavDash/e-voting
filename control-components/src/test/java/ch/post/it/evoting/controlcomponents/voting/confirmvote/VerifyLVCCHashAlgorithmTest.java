@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,6 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -41,6 +42,7 @@ class VerifyLVCCHashAlgorithmTest {
 
 	private static final int NODE_ID = 1;
 	private static final Hash hash = HashFactory.createHash();
+	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 
 	private static VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm;
@@ -53,7 +55,7 @@ class VerifyLVCCHashAlgorithmTest {
 
 	@BeforeAll
 	static void setupAll() {
-		verifyLVCCHashAlgorithm = new VerifyLVCCHashAlgorithm(hash, verificationCardStateServiceMock, NODE_ID);
+		verifyLVCCHashAlgorithm = new VerifyLVCCHashAlgorithm(hash, base64, verificationCardStateServiceMock, NODE_ID);
 	}
 
 	@BeforeEach
@@ -151,7 +153,7 @@ class VerifyLVCCHashAlgorithmTest {
 		final HashableString hlVCC_id_2 = HashableString.from(otherCCRhlVCC.get(0));
 		final HashableString hlVCC_id_3 = HashableString.from(otherCCRhlVCC.get(1));
 		final HashableString hlVCC_id_4 = HashableString.from(otherCCRhlVCC.get(2));
-		final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
+		final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
 		inputBuilder.setLongVoteCastReturnCodesAllowList(Collections.singletonList(hhlVCC_id));
 		final VerifyLVCCHashInput input = inputBuilder.build();

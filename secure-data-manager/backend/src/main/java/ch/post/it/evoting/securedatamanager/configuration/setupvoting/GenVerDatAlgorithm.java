@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -33,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -57,6 +57,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 	private final BallotConfigService ballotConfigService;
 	private final Random random;
 	private final BallotBoxService ballotBoxService;
+	private final Base64 base64;
 
 	public GenVerDatAlgorithm(
 
@@ -64,12 +65,14 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 			final Hash hash,
 			final BallotConfigService ballotConfigService,
 			final Random random,
-			final BallotBoxService ballotBoxService) {
+			final BallotBoxService ballotBoxService,
+			final Base64 base64) {
 		this.elGamal = elGamal;
 		this.hash = hash;
 		this.ballotConfigService = ballotConfigService;
 		this.random = random;
 		this.ballotBoxService = ballotBoxService;
+		this.base64 = base64;
 	}
 
 	/**
@@ -153,7 +156,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 						final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);
 						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(ci));
-						L_pCC_id.add(Base64.getEncoder().encodeToString(lpCC_id_k));
+						L_pCC_id.add(base64.base64Encode(lpCC_id_k));
 
 						hpCC_id_elements.add(hpCC_id_k);
 					}

@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -43,6 +45,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 	private static final int NODE_ID = 1;
 	private static final int l_ID = 32;
 	private static final Hash hash = spy(Hash.class);
+	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
@@ -51,7 +54,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		createLVCCShareAlgorithm = new CreateLVCCShareAlgorithm(keyDerivation, hash, zeroKnowledgeProof,
+		createLVCCShareAlgorithm = new CreateLVCCShareAlgorithm(keyDerivation, hash, base64, zeroKnowledgeProof,
 				verificationCardStateService);
 	}
 

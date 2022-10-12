@@ -47,6 +47,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -474,10 +476,11 @@ class GenCMTableAlgorithmTest {
 			final Hash hash = HashFactory.createHash();
 			final ElGamal elGamal = ElGamalFactory.createElGamal();
 			final Symmetric symmetric = SymmetricFactory.createSymmetric();
+			final Base64 base64 = BaseEncodingFactory.createBase64();
 
 			ballotConfigService = mock(BallotConfigService.class);
 
-			genCMTableAlgorithm = new GenCMTableAlgorithm(keyDerivation, hash, ballotConfigService, random, elGamal, symmetric);
+			genCMTableAlgorithm = new GenCMTableAlgorithm(keyDerivation, hash, ballotConfigService, random, elGamal, symmetric, base64);
 		}
 
 		@Test

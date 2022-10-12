@@ -15,7 +15,6 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,6 +34,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformatio
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -59,6 +60,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 	private static final String CORRECTNESS_ID = "1";
 	private static final Hash hash = spy(HashFactory.createHash());
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
+	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
@@ -66,7 +68,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		createLCCShareAlgorithm = new CreateLCCShareAlgorithm(keyDerivation, hash, zeroKnowledgeProof, verificationCardSetServiceMock,
+		createLCCShareAlgorithm = new CreateLCCShareAlgorithm(keyDerivation, hash, zeroKnowledgeProof, base64, verificationCardSetServiceMock,
 				verificationCardStateServiceMock);
 	}
 
@@ -117,7 +119,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
 					.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId),
 							HashableString.from(electionEventId)))
-					.map(lpCC_id_id -> Base64.getEncoder().encodeToString(lpCC_id_id))
+					.map(base64::base64Encode)
 					.toList();
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));

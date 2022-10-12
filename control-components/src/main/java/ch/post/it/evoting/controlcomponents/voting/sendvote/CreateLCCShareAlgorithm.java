@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -25,6 +24,7 @@ import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -42,6 +42,7 @@ public class CreateLCCShareAlgorithm {
 	private final KeyDerivation keyDerivation;
 	private final Hash hash;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
+	private final Base64 base64;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 
@@ -49,11 +50,13 @@ public class CreateLCCShareAlgorithm {
 			final KeyDerivation keyDerivation,
 			final Hash hash,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
+			final Base64 base64,
 			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService) {
 		this.keyDerivation = keyDerivation;
 		this.hash = hash;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
+		this.base64 = base64;
 		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 	}
@@ -148,7 +151,7 @@ public class CreateLCCShareAlgorithm {
 			final String ci = combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(i);
 			final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
 					HashableString.from(ci));
-			if (!L_pCC.contains(Base64.getEncoder().encodeToString(lpCC_id_i))) {
+			if (!L_pCC.contains(base64.base64Encode(lpCC_id_i))) {
 				throw new IllegalStateException("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
 			} else {
 				final GqElement lCC_j_id_i = hpCC_id_i.exponentiate(k_j_id);

@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -20,6 +19,7 @@ import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -38,16 +38,19 @@ public class CreateLVCCShareAlgorithm {
 
 	private final KeyDerivation keyDerivation;
 	private final Hash hash;
+	private final Base64 base64;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardStateService verificationCardStateService;
 
 	public CreateLVCCShareAlgorithm(
 			final KeyDerivation keyDerivation,
 			final Hash hash,
+			final Base64 base64,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardStateService verificationCardStateService) {
 		this.keyDerivation = keyDerivation;
 		this.hash = hash;
+		this.base64 = base64;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardStateService = verificationCardStateService;
 	}
@@ -102,7 +105,7 @@ public class CreateLVCCShareAlgorithm {
 		final String ee = electionEventId;
 		final String vcs = verificationCardSetId;
 		final ZqElement k_prime_j = ccrjReturnCodesGenerationSecretKey;
-		final int nodeId = context.nodeId();
+		final int j = context.nodeId();
 
 		// Operation.
 		final int attempts_id = verificationCardStateService.getConfirmationAttempts(verificationCardId);
@@ -121,10 +124,10 @@ public class CreateLVCCShareAlgorithm {
 
 		final GqElement lVCC_id_j = hCK_id.exponentiate(kc_j_id);
 
-		final List<String> i_aux_1 = List.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(nodeId));
+		final List<String> i_aux_1 = List.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(j));
 
 		final HashableList i_aux_1_hashable = HashableList.from(i_aux_1.stream().map(HashableString::from).toList());
-		final String hlVCC_id_j = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_1_hashable, lVCC_id_j));
+		final String hlVCC_id_j = base64.base64Encode(hash.recursiveHash(i_aux_1_hashable, lVCC_id_j));
 
 		final List<String> i_aux_2 = Stream.concat(i_aux_1.stream(), Stream.of(integerToString(attempts_id))).toList();
 

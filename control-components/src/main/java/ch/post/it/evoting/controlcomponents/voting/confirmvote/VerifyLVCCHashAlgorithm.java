@@ -7,7 +7,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -20,20 +19,24 @@ import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 
 @Service
 public class VerifyLVCCHashAlgorithm {
 
 	private final Hash hash;
+	private final Base64 base64;
 	private final VerificationCardStateService verificationCardStateService;
 	private final int nodeId;
 
 	public VerifyLVCCHashAlgorithm(
 			final Hash hash,
+			final Base64 base64,
 			final VerificationCardStateService verificationCardStateService,
 			@Value("${nodeID}")
 			final int nodeId) {
 		this.hash = hash;
+		this.base64 = base64;
 		this.verificationCardStateService = verificationCardStateService;
 		this.nodeId = nodeId;
 	}
@@ -71,7 +74,7 @@ public class VerifyLVCCHashAlgorithm {
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC_id.get(1));
 		final HashableString hlVCC_id_3 = HashableString.from(hlVCC_id.get(2));
 		final HashableString hlVCC_id_4 = HashableString.from(hlVCC_id.get(3));
-		final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
+		final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 		if (L_lVCC.contains(hhlVCC_id)) {
 			// L_confirmedVotes,j = L_confirmedVotes,j ∪ (vc_id)
 			verificationCardStateService.setConfirmedVote(vc_id);
