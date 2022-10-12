@@ -4,10 +4,10 @@
 /* global require */
 /* global OV */
 
-const codec = require('cryptolib-js/src/codec');
 const XMLHttpRequest = XMLHttpRequest || require('xhr2');
 const primitivesParamsParser = require("../parsers/primitives-params");
 const getKeyAlgorithm = require("../algorithm/get-key");
+const {validateUUID} = require("../validations/validations");
 
 module.exports = (function () {
 	'use strict';
@@ -79,20 +79,21 @@ module.exports = (function () {
 
 		// Retrieve the verification card secret key
 		getKeyAlgorithm.getKey(
-			session('startVotingKey'),
-			tokensResponse.verificationCard.verificationCardKeystore,
-			tokensResponse.verificationCard.id,
 			{
 				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: tokensResponse.authenticationToken.voterInformation.electionEventId,
+				electionEventId: validateUUID(tokensResponse.authenticationToken.voterInformation.electionEventId),
 				verificationCardSetId: tokensResponse.authenticationToken.voterInformation.verificationCardSetId,
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
 				actualVotingOptions: primitivesParams.actualVotingOptions,
-				correctnessInformationSelections: primitivesParams.correctnessInformationSelections,
-				correctnessInformationVotingOptions: primitivesParams.correctnessInformationVotingOptions
-			}
+				ciSelections: primitivesParams.correctnessInformationSelections,
+				ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
+				characterLengthOfTheStartVotingKey: 24
+			},
+			session('startVotingKey'),
+			tokensResponse.verificationCard.verificationCardKeystore,
+			tokensResponse.verificationCard.id
 		).then(
 			verificationCardSecretKey => session('verificationCardSecretKey', verificationCardSecretKey)
 		);

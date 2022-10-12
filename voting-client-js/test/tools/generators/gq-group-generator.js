@@ -46,8 +46,8 @@ module.exports = function (gqGroup) {
     }
 
     return {
-        genRandomMembers,
-        genRandomGqElements,
+        genRandomMembers: genRandomMembers,
+        genRandomGqElements: genRandomGqElements,
     };
 
 };

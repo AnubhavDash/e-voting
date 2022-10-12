@@ -10,6 +10,7 @@ const {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaint
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
+const {validateUUID} = require("../validations/validations");
 
 module.exports = (function () {
 	'use strict';
@@ -39,11 +40,12 @@ module.exports = (function () {
 
 		const primitivesParams = session('primitivesParams');
 		const gqGroup = primitivesParams.encryptionGroup;
-		const selectedEncodedVotingOptions = selectedEncodedVotingOptionsInt.map(function (o) {
+		const selectedEncodedVotingOptionList = selectedEncodedVotingOptionsInt.map(function (o) {
 			// Avoid type coercion in the voter's selections
 			const votersSelection = ImmutableBigInteger.fromNumber(parseInt(o, 10));
 			return GqElement.fromValue(votersSelection, gqGroup);
 		});
+		const selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionList);
 
 		const writeInsList = encodedWriteIns.map(function (o) {
 			const writeIn = ImmutableBigInteger.fromNumber(parseInt(o, 10));
@@ -54,11 +56,13 @@ module.exports = (function () {
 
 		const createVoteOutput = createVoteAlgorithm.createVote(
 			{
-				electionEventId: config('electionEventId'),
+				encryptionGroup: primitivesParams.encryptionGroup,
+				electionEventId: validateUUID(config('electionEventId')),
+				numberOfSelectableVotingOptions: primitivesParams.correctnessInformationSelections.length,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
 				actualVotingOptions: primitivesParams.actualVotingOptions
 			},
-			session('verificationCardId'),
+			validateUUID(session('verificationCardId')),
 			selectedEncodedVotingOptions,
 			writeIns,
 			primitivesParams.electionPublicKey,
