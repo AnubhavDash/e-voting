@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.tools.xmlsigner.keystore;
+package ch.post.it.evoting.tools.xmlsignature.keystore;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,19 +18,19 @@ public class KeystoreRepository {
 	private final String keystorePasswordLocation;
 
 	public KeystoreRepository(
-			@Value("${direct.trust.keystore.location.config}")
+			@Value("${direct.trust.keystore.location}")
 			final String keystoreLocation,
-			@Value("${direct.trust.keystore.password.location.config}")
+			@Value("${direct.trust.keystore.password.location}")
 			final String keystorePasswordLocation) {
 		this.keystoreLocation = keystoreLocation;
 		this.keystorePasswordLocation = keystorePasswordLocation;
 	}
 
-	public InputStream getConfigKeyStore() throws IOException {
+	public InputStream getKeyStore() throws IOException {
 		return Files.newInputStream(Paths.get(keystoreLocation));
 	}
 
-	public char[] getConfigKeystorePassword() throws IOException {
+	public char[] getKeystorePassword() throws IOException {
 		return Files.readString(Paths.get(keystorePasswordLocation)).toCharArray();
 	}
 }

@@ -12,7 +12,7 @@
 	</parent>
 
 	<groupId>ch.post.it.evoting.tools</groupId>
-	<artifactId>xml-signer</artifactId>
+	<artifactId>xml-signature</artifactId>
 	<version>1.0.0.3-SNAPSHOT</version>
 	<packaging>jar</packaging>
 
@@ -81,8 +81,11 @@
 							</descriptorRefs>
 							<archive>
 								<manifest>
-									<mainClass>ch.post.it.evoting.tools.xmlsigner.Main</mainClass>
+									<mainClass>ch.post.it.evoting.tools.xmlsignature.Main</mainClass>
 								</manifest>
+								<manifestEntries>
+									<Multi-Release>true</Multi-Release>
+								</manifestEntries>
 							</archive>
 							<appendAssemblyId>false</appendAssemblyId>
 						</configuration>

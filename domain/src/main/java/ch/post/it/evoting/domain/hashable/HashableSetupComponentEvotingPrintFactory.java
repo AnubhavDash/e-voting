@@ -19,22 +19,22 @@ import ch.post.it.evoting.domain.xmlns.evotingprint.VoteType;
 import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardType;
 
-public interface HashableVotingCardListFactory {
+public interface HashableSetupComponentEvotingPrintFactory {
 	static Hashable fromVotingCardList(final VotingCardList votingCardList) {
 		return HashableList.of(
-				HashableVotingCardListFactory.fromContest(votingCardList.getContest())
+				HashableSetupComponentEvotingPrintFactory.fromContest(votingCardList.getContest())
 		);
 	}
 
 	private static Hashable fromContest(final ContestType contest) {
 		return HashableList.of(
 				HashableString.from(contest.getContestIdentification()),
-				HashableVotingCardListFactory.fromVotingCards(contest.getVotingCard())
+				HashableSetupComponentEvotingPrintFactory.fromVotingCards(contest.getVotingCard())
 		);
 	}
 
 	private static Hashable fromVotingCards(final List<VotingCardType> votingCards) {
-		return votingCards.stream().map(HashableVotingCardListFactory::fromVotingCard).collect(HashableList.toHashableList());
+		return votingCards.stream().map(HashableSetupComponentEvotingPrintFactory::fromVotingCard).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromVotingCard(final VotingCardType votingCard) {
@@ -44,35 +44,35 @@ public interface HashableVotingCardListFactory {
 				HashableString.from(votingCard.getStartVotingKey()),
 				HashableString.from(votingCard.getBallotCastingKey()),
 				HashableString.from(votingCard.getVoteCastCode()),
-				HashableVotingCardListFactory.fromVotes(votingCard.getVote()),
-				HashableVotingCardListFactory.fromElections(votingCard.getElection())
+				HashableSetupComponentEvotingPrintFactory.fromVotes(votingCard.getVote()),
+				HashableSetupComponentEvotingPrintFactory.fromElections(votingCard.getElection())
 		);
 	}
 
 	private static Hashable fromVotes(final List<VoteType> votes) {
-		return votes.stream().map(HashableVotingCardListFactory::fromVote).collect(HashableList.toHashableList());
+		return votes.stream().map(HashableSetupComponentEvotingPrintFactory::fromVote).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromVote(final VoteType vote) {
 		return HashableList.of(
 				HashableString.from(vote.getVoteIdentification()),
-				HashableVotingCardListFactory.fromQuestions(vote.getQuestion())
+				HashableSetupComponentEvotingPrintFactory.fromQuestions(vote.getQuestion())
 		);
 	}
 
 	private static Hashable fromQuestions(final List<QuestionType> ballots) {
-		return ballots.stream().map(HashableVotingCardListFactory::fromQuestion).collect(HashableList.toHashableList());
+		return ballots.stream().map(HashableSetupComponentEvotingPrintFactory::fromQuestion).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromQuestion(final QuestionType question) {
 		return HashableList.of(
 				HashableString.from(question.getQuestionIdentification()),
-				HashableVotingCardListFactory.fromAnswers(question.getAnswer())
+				HashableSetupComponentEvotingPrintFactory.fromAnswers(question.getAnswer())
 		);
 	}
 
 	private static Hashable fromAnswers(final List<AnswerType> answers) {
-		return answers.stream().map(HashableVotingCardListFactory::fromAnswer).collect(HashableList.toHashableList());
+		return answers.stream().map(HashableSetupComponentEvotingPrintFactory::fromAnswer).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromAnswer(final AnswerType answer) {
@@ -83,32 +83,32 @@ public interface HashableVotingCardListFactory {
 	}
 
 	private static Hashable fromElections(final List<ElectionType> elections) {
-		return elections.stream().map(HashableVotingCardListFactory::fromElection).collect(HashableList.toHashableList());
+		return elections.stream().map(HashableSetupComponentEvotingPrintFactory::fromElection).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromElection(final ElectionType election) {
 		return HashableList.of(
 				HashableString.from(election.getElectionIdentification()),
-				HashableVotingCardListFactory.fromLists(election.getList()),
-				HashableVotingCardListFactory.fromCandidates(election.getCandidate()),
+				HashableSetupComponentEvotingPrintFactory.fromLists(election.getList()),
+				HashableSetupComponentEvotingPrintFactory.fromCandidates(election.getCandidate()),
 				election.getWriteInsChoiceCode().stream().collect(HashableUtils.stringsToHashableList())
 		);
 	}
 
 	private static Hashable fromLists(final List<ListType> lists) {
-		return lists.stream().map(HashableVotingCardListFactory::fromList).collect(HashableList.toHashableList());
+		return lists.stream().map(HashableSetupComponentEvotingPrintFactory::fromList).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromList(final ListType list) {
 		return HashableList.of(
 				HashableString.from(list.getListIdentification()),
 				HashableUtils.fromNullableString(list.getChoiceCode(), "choiceCode"),
-				HashableVotingCardListFactory.fromCandidateLists(list.getCandidate())
+				HashableSetupComponentEvotingPrintFactory.fromCandidateLists(list.getCandidate())
 		);
 	}
 
 	private static Hashable fromCandidates(final List<CandidateType> candidates) {
-		return candidates.stream().map(HashableVotingCardListFactory::fromCandidate).collect(HashableList.toHashableList());
+		return candidates.stream().map(HashableSetupComponentEvotingPrintFactory::fromCandidate).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromCandidate(final CandidateType candidate) {
@@ -119,7 +119,7 @@ public interface HashableVotingCardListFactory {
 	}
 
 	private static Hashable fromCandidateLists(final List<CandidateListType> candidateLists) {
-		return candidateLists.stream().map(HashableVotingCardListFactory::fromCandidateList).collect(HashableList.toHashableList());
+		return candidateLists.stream().map(HashableSetupComponentEvotingPrintFactory::fromCandidateList).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromCandidateList(final CandidateListType candidateList) {
