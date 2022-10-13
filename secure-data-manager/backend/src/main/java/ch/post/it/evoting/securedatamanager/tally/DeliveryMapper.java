@@ -204,24 +204,26 @@ public interface DeliveryMapper {
 
 	private static BigInteger getCountOfVotersTotal(final RegisterType registerType, final String countingCircleIdentification,
 			final String domainOfInfluenceIdentification, final List<AuthorizationType> authorizations) {
-		final String authorizationIdentification = getAuthorizationIdentification(countingCircleIdentification, domainOfInfluenceIdentification,
+		final List<String> authorizationIdentificationList = getAuthorizationIdentificationList(countingCircleIdentification,
+				domainOfInfluenceIdentification,
 				authorizations);
 
 		return BigInteger.valueOf(registerType.getVoter().stream()
-				.filter(voterType -> voterType.getAuthorization().equals(authorizationIdentification))
+				.filter(voterType -> authorizationIdentificationList.stream()
+						.anyMatch(authorizationIdentification -> voterType.getAuthorization().equals(authorizationIdentification)))
 				.count());
 	}
 
-	private static String getAuthorizationIdentification(final String countingCircleIdentification, final String domainOfInfluenceIdentification,
-			final List<AuthorizationType> authorizations) {
+	private static List<String> getAuthorizationIdentificationList(final String countingCircleIdentification,
+			final String domainOfInfluenceIdentification, final List<AuthorizationType> authorizations) {
 
 		return authorizations.stream()
 				.filter(authorizationType -> authorizationType.getAuthorizationObject().stream()
 						.anyMatch(authorizationObjectType ->
 								authorizationObjectType.getDomainOfInfluence().getId().equals(domainOfInfluenceIdentification) &&
 										authorizationObjectType.getCountingCircle().getId().equals(countingCircleIdentification)))
-				.collect(MoreCollectors.onlyElement())
-				.getAuthorizationIdentification();
+				.map(AuthorizationType::getAuthorizationIdentification)
+				.toList();
 	}
 
 	default List<BallotResultType> mapToBallotResultTypes(final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType voteType,
