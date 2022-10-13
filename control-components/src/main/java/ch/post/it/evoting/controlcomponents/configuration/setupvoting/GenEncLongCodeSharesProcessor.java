@@ -16,7 +16,9 @@ import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.locks.Lock;
 
 import javax.annotation.PostConstruct;
 
@@ -26,6 +28,9 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.integration.support.locks.LockRegistry;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -38,6 +43,8 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.keymanagement.LockKey;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
@@ -57,6 +64,7 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 
 @Service
 public class GenEncLongCodeSharesProcessor {
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenEncLongCodeSharesProcessor.class);
 
 	@SuppressWarnings("java:S115")
@@ -67,8 +75,8 @@ public class GenEncLongCodeSharesProcessor {
 	private final ObjectMapper objectMapper;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
-	private final VerificationCardSetService verificationCardSetService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final RetryableUpdateAllowList retryableUpdateAllowList;
 
 	private String responseQueue;
 	@Value("${nodeID}")
@@ -80,15 +88,15 @@ public class GenEncLongCodeSharesProcessor {
 			final ObjectMapper objectMapper,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm,
-			final VerificationCardSetService verificationCardSetService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final RetryableUpdateAllowList retryableUpdateAllowList) {
 		this.rabbitTemplate = rabbitTemplate;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.objectMapper = objectMapper;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
-		this.verificationCardSetService = verificationCardSetService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.retryableUpdateAllowList = retryableUpdateAllowList;
 	}
 
 	@PostConstruct
@@ -135,11 +143,10 @@ public class GenEncLongCodeSharesProcessor {
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
+
 		// Sanity check the partial Choice Return Codes allow list before saving.
 		final List<String> payloadAllowList = validateAllowList(payload);
-
-		verificationCardSetService.updateAllowList(electionEventId, verificationCardSetId, payloadAllowList,
-				payload.getCombinedCorrectnessInformation());
+		retryableUpdateAllowList.pessimisticUpdate(payload, payloadAllowList);
 
 		final GenEncLongCodeSharesContext genEncLongCodeSharesContext = new GenEncLongCodeSharesContext.Builder()
 				.setElectionEventId(electionEventId)
@@ -170,6 +177,65 @@ public class GenEncLongCodeSharesProcessor {
 			throw new UncheckedIOException(String.format(
 					"Could not serialize EncLongCodeShares response payload. [electionEventId: %s, verificationCardSetId: %s,  chunkId: %s]",
 					electionEventId, verificationCardSetId, chunkId), e);
+		}
+	}
+
+	@Service
+	static class RetryableUpdateAllowList {
+
+		private final LockRegistry lockRegistry;
+		private final VerificationCardSetService verificationCardSetService;
+
+		RetryableUpdateAllowList(
+				final LockRegistry lockRegistry,
+				final VerificationCardSetService verificationCardSetService) {
+			this.lockRegistry = lockRegistry;
+			this.verificationCardSetService = verificationCardSetService;
+		}
+
+		@Retryable(value = TimeoutException.class, maxAttempts = 500, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
+		void pessimisticUpdate(final SetupComponentVerificationDataPayload payload, final List<String> payloadAllowList)
+				throws TimeoutException {
+
+			final String electionEventId = payload.getElectionEventId();
+			final String verificationCardSetId = payload.getVerificationCardSetId();
+			final int chunkId = payload.getChunkId();
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = payload.getCombinedCorrectnessInformation();
+
+			// A node level lock across all instances for this verificationCardSetId.
+			final Lock nodeLock = lockRegistry.obtain(LockKey.NODE_KEY.getKey() + "-" + verificationCardSetId);
+
+			final boolean lockAcquired;
+			try {
+				lockAcquired = nodeLock.tryLock(5, TimeUnit.SECONDS);
+			} catch (final InterruptedException e) {
+				// Restore thread interrupt status.
+				Thread.currentThread().interrupt();
+
+				final String errorMessage = String.format(
+						"Interrupted while trying to acquire lock. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId,
+						verificationCardSetId, chunkId);
+				throw new IllegalStateException(errorMessage);
+			}
+
+			if (lockAcquired) {
+				LOGGER.debug("Successfully acquired lock. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
+						verificationCardSetId, chunkId);
+				try {
+					verificationCardSetService.updateAllowList(electionEventId, verificationCardSetId, payloadAllowList,
+							combinedCorrectnessInformation);
+					LOGGER.info("Updated allowlist. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
+							verificationCardSetId, chunkId);
+				} finally {
+					nodeLock.unlock();
+				}
+			} else {
+				LOGGER.warn("Could not obtain lock during time period. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+						electionEventId, verificationCardSetId, chunkId);
+				throw new TimeoutException(
+						String.format("Could not obtain lock during time period. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+								electionEventId, verificationCardSetId, chunkId));
+			}
 		}
 	}
 

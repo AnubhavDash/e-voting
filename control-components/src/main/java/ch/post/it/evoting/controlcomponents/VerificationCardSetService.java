@@ -8,20 +8,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.concurrent.locks.Lock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.integration.support.locks.LockRegistry;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.controlcomponents.keymanagement.LockKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
 @Service
@@ -29,14 +21,12 @@ public class VerificationCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetService.class);
 
-	private final LockRegistry lockRegistry;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetRepository verificationCardSetRepository;
 
-	public VerificationCardSetService(final LockRegistry lockRegistry,
+	public VerificationCardSetService(
 			final ElectionEventService electionEventService,
 			final VerificationCardSetRepository verificationCardSetRepository) {
-		this.lockRegistry = lockRegistry;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetRepository = verificationCardSetRepository;
 	}
@@ -72,66 +62,42 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	@Retryable(value = TimeoutException.class, maxAttempts = 500, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
 	public VerificationCardSetEntity updateAllowList(final String electionEventId, final String verificationCardSetId,
-			final List<String> payloadAllowList, final CombinedCorrectnessInformation combinedCorrectnessInformation) throws TimeoutException {
+			final List<String> payloadAllowList, final CombinedCorrectnessInformation combinedCorrectnessInformation) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(payloadAllowList);
 
-		//A node level lock across all instances for this verificationCardSetId.
-		final Lock nodeLock = lockRegistry.obtain(LockKey.NODE_KEY.getKey() + "-" + verificationCardSetId);
+		if (exists(verificationCardSetId)) {
+			final VerificationCardSetEntity verificationCardSetEntity = getVerificationCardSet(verificationCardSetId);
 
-		final boolean lockAcquired;
-		try {
-			lockAcquired = nodeLock.tryLock(5, TimeUnit.SECONDS);
-		} catch (final InterruptedException e) {
-			Thread.currentThread().interrupt();
-			throw new CompletionException(
-					String.format("Failed to acquire lock on verification card set. [verificationCardSetId: %s]", verificationCardSetId), e);
-		}
+			// Update allow list.
+			final List<String> existingAllowList = verificationCardSetEntity.getPartialChoiceReturnCodesAllowList();
+			final List<String> mergedAllowList = new ArrayList<>(existingAllowList);
+			mergedAllowList.addAll(payloadAllowList);
+			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(mergedAllowList);
 
-		if (!lockAcquired) {
-			LOGGER.warn("Failed to acquire lock for [verificationCardSetId: {}]", verificationCardSetId);
-			throw new TimeoutException("Failed to acquire node lock");
-		}
+			final VerificationCardSetEntity savedVerificationCardSetEntity = save(verificationCardSetEntity);
+			LOGGER.debug("Allow list updated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		// Retrieve or create verification card set if it is the first chunk.
-		try {
-			if (exists(verificationCardSetId)) {
-				final VerificationCardSetEntity verificationCardSetEntity = getVerificationCardSet(verificationCardSetId);
+			return savedVerificationCardSetEntity;
+		} else {
+			// Create a new verification card set.
+			final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
+			final VerificationCardSetEntity newVerificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+					electionEventEntity);
 
-				// Update allow list.
-				final List<String> existingAllowList = verificationCardSetEntity.getPartialChoiceReturnCodesAllowList();
-				final List<String> mergedAllowList = new ArrayList<>(existingAllowList);
-				mergedAllowList.addAll(payloadAllowList);
-				verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(mergedAllowList);
+			// Set combined correctness information.
+			newVerificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 
-				final VerificationCardSetEntity savedVerificationCardSetEntity = save(verificationCardSetEntity);
-				LOGGER.info("Allow list updated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
+			// Set allow list.
+			newVerificationCardSetEntity.setPartialChoiceReturnCodesAllowList(payloadAllowList);
 
-				return savedVerificationCardSetEntity;
-			} else {
-				// Create a new verification card set.
-				final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-				final VerificationCardSetEntity newVerificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-						electionEventEntity);
+			final VerificationCardSetEntity savedVerificationCardSetEntity = save(newVerificationCardSetEntity);
+			LOGGER.debug("New verification card set saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-				// Set combined correctness information.
-				newVerificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-
-				// Set allow list.
-				newVerificationCardSetEntity.setPartialChoiceReturnCodesAllowList(payloadAllowList);
-
-				final VerificationCardSetEntity savedVerificationCardSetEntity = save(newVerificationCardSetEntity);
-				LOGGER.info("New verification card set saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-						verificationCardSetId);
-
-				return savedVerificationCardSetEntity;
-			}
-		} finally {
-			nodeLock.unlock();
+			return savedVerificationCardSetEntity;
 		}
 	}
 
