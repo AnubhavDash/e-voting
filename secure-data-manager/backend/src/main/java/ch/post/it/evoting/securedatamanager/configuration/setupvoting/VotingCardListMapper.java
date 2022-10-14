@@ -10,6 +10,7 @@ import static org.swisspush.supermachine.BeanScanner.from;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 import com.google.common.collect.MoreCollectors;
 
@@ -232,8 +233,12 @@ public class VotingCardListMapper {
 					electionType.setElectionIdentification(configurationElectionInformationType.getElection().getElectionIdentification());
 
 					// Candidates
-					electionType.getCandidate()
-							.addAll(toCandidates(configurationElectionInformationType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
+					// Escape proportional election
+					if (configurationElectionInformationType.getList().stream()
+							.allMatch(ch.post.it.evoting.domain.xmlns.evotingconfig.ListType::isListEmpty)) {
+						electionType.getCandidate()
+								.addAll(toCandidates(configurationElectionInformationType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
+					}
 
 					// Lists
 					electionType.getList()
@@ -272,9 +277,13 @@ public class VotingCardListMapper {
 					final String choiceCode = getChoiceCodeFromActualVotingOption(configListType.getListIdentification(), primesMappingTable,
 							encodedVotingOptionToChoiceCodeMap)
 							.orElse(null);
+					final List<CandidateListType> candidateListTypes;
 
-					final List<CandidateListType> candidateListTypes = toCandidateLists(configListType, primesMappingTable,
-							encodedVotingOptionToChoiceCodeMap);
+					if (!configListType.isListEmpty()) {
+						candidateListTypes = toCandidateLists(configListType, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+					} else {
+						candidateListTypes = toCandidateEmptyLists(configListType, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+					}
 
 					return new ListType()
 							.withListIdentification(configListType.getListIdentification())
@@ -299,6 +308,27 @@ public class VotingCardListMapper {
 							.withCandidateListIdentification(candidatePositionType.getCandidateListIdentification())
 							.withChoiceCode(choiceCodeList);
 				})
+				.toList();
+	}
+
+	private static List<CandidateListType> toCandidateEmptyLists(final ch.post.it.evoting.domain.xmlns.evotingconfig.ListType configListType,
+			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
+
+		final List<CandidatePositionType> candidatePositionTypeList = from(configListType)
+				.find(CandidatePositionType.class).stream()
+				.toList();
+
+		final List<String> choiceCodesList = getCandidateChoiceCodeListFromActualVotingOption(
+				candidatePositionTypeList.get(0).getCandidateListIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+
+		checkState(candidatePositionTypeList.size() == choiceCodesList.size(), "CandidateEmptyList and choice code list must have the same size.");
+
+		return IntStream.range(0, candidatePositionTypeList.size())
+				.mapToObj(i ->
+						new CandidateListType()
+								.withCandidateListIdentification(candidatePositionTypeList.get(i).getCandidateListIdentification())
+								.withChoiceCode(choiceCodesList.get(i))
+				)
 				.toList();
 	}
 
