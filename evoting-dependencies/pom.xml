@@ -36,7 +36,7 @@
 
 		<!-- Other properties -->
 		<awaitility.version>4.2.0</awaitility.version>
-		<bouncycastle.version>1.71.1</bouncycastle.version>
+		<bouncycastle.version>1.72</bouncycastle.version>
 		<build.version>${project.version}</build.version>
 		<crypto-primitives.version>1.0.0.3</crypto-primitives.version>
 		<crypto-primitives-domain.version>1.0.0.2</crypto-primitives-domain.version>
@@ -193,6 +193,22 @@
 				<artifactId>voting-client-js</artifactId>
 				<version>${voting-client-js.version}</version>
 				<type>zip</type>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.controlcomponents</groupId>
+				<artifactId>control-components</artifactId>
+				<version>${control-components.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.securedatamanager</groupId>
+				<artifactId>backend</artifactId>
+				<version>${secure-data-manager.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.votingserver.voteverification</groupId>
+				<artifactId>vote-verification</artifactId>
+				<version>${voting-server.version}</version>
+				<classifier>jar</classifier>
 			</dependency>
 
 			<!-- Other dependencies -->
