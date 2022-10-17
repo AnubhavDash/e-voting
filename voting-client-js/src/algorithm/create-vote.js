@@ -27,7 +27,7 @@ module.exports = (function () {
    * @property {GqGroup} encryptionGroup, the encryption parameters p, q and g.
    * @property {string} electionEventId, ee the election event id.
    * @property {number} numberOfSelectableVotingOptions, psi the number of selectable voting options.
-   * @property {GroupVector<GqElement>} encodedVotingOptions, p_tilde the encoded voting options.
+   * @property {GroupVector<PrimeGqElement>} encodedVotingOptions, p_tilde the encoded voting options.
    * @property {string[]} actualVotingOptions, v_tilde the actual voting options.
    */
 
@@ -36,7 +36,7 @@ module.exports = (function () {
    *
    * @param {CreateVoteContext} context, the createVote context.
    * @param {string} verificationCardId, vc_id the verification card id.
-   * @param {GroupVector<GqElement>} selectedEncodedVotingOptions, p_hat_id the voter's selected encoded voting options.
+   * @param {GroupVector<PrimeGqElement>} selectedEncodedVotingOptions, p_hat_id the voter's selected encoded voting options.
    * @param {GroupVector<GqElement>} encodedWriteIns, w_id the vector of encoded write-ins.
    * @param {ElGamalMultiRecipientPublicKey} electionPublicKey, EL_pk the election public key.
    * @param {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, pk_CCR the choice return codes encryption public key.

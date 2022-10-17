@@ -9,6 +9,7 @@ const createVoteAlgorithm = require('../algorithm/create-vote');
 const {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaintextEqualityProof} = require("../model/primitives-serializer");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
+const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 const {validateUUID} = require("../validations/validations");
 
@@ -42,8 +43,8 @@ module.exports = (function () {
 		const gqGroup = primitivesParams.encryptionGroup;
 		const selectedEncodedVotingOptionList = selectedEncodedVotingOptionsInt.map(function (o) {
 			// Avoid type coercion in the voter's selections
-			const votersSelection = ImmutableBigInteger.fromNumber(parseInt(o, 10));
-			return GqElement.fromValue(votersSelection, gqGroup);
+			const votersSelection = parseInt(o, 10);
+			return PrimeGqElement.fromValue(votersSelection, gqGroup);
 		});
 		const selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionList);
 

@@ -29,7 +29,7 @@ module.exports = (function () {
    * @property {string} verificationCardSetId vcs, the identifier of the verification card set.
    * @property {ElGamalMultiRecipientPublicKey} electionPublicKey EL_pk, the election public key.
    * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey pk_CCR, the Choice Return Codes encryption public key.
-   * @property {GroupVector<GqElement>} encodedVotingOptions p_tilde, the encoded voting options.
+   * @property {GroupVector<PrimeGqElement>} encodedVotingOptions p_tilde, the encoded voting options.
    * @property {string[]} actualVotingOptions v_tilde, the actual voting options.
    * @property {string[]} ciSelections ciSelections, the correctness information for selections.
    * @property {string[]} ciVotingOptions ciVotingOptions, the correctness information for voting options.

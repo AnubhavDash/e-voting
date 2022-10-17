@@ -13,9 +13,8 @@ const {ElGamalMultiRecipientCiphertext} = require("crypto-primitives-ts/lib/cjs/
 const {ExponentiationProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledgeproofs/exponentiation_proof");
 const {PlaintextEqualityProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledgeproofs/plaintext_equality_proof");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
-const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
-const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const primitivesParamsParser = require("../../src/parsers/primitives-params");
+const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
 
 describe('Create vote algorithm', function () {
   'use strict';
@@ -33,33 +32,23 @@ describe('Create vote algorithm', function () {
   const zqGroupGenerator = new ZqGroupGenerator(zqGroup);
   const verificationCardSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-  function getRawEncodedVotingOptions(length) {
-    return gqGroupGenerator.genRandomMembers(length).map(member => member.intValue());
+  function getEncodedVotingOptionsList(length) {
+    return gqGroupGenerator.getSmallPrimeMembers(length);
   }
 
-  function convertToGqElementArray(rawEncodedVotingOptions, length) {
-    const array = rawEncodedVotingOptions
-      .slice(0, length)
-      .map(prime => {
-        const immutablePrime = ImmutableBigInteger.fromNumber(prime);
-        return GqElement.fromValue(immutablePrime, primitivesParams.encryptionGroup);
-      });
-    return array;
-  }
-
-  function getSelectedEncodedVotingOptions(rawEncodedVotingOptions, length) {
-    return GroupVector.from(convertToGqElementArray(rawEncodedVotingOptions, length));
+  function getSelectedEncodedVotingOptions(encodedVotingOptions, length) {
+    return GroupVector.from(encodedVotingOptions.slice(0, length));
   }
 
   function getEncodedVotingOptions(rawEncodedVotingOptions) {
-    return GroupVector.from(convertToGqElementArray(rawEncodedVotingOptions, rawEncodedVotingOptions.length));
+    return GroupVector.from(rawEncodedVotingOptions);
   }
 
   function getEncodedWriteIns(length) {
     return new GroupVector(gqGroupGenerator.genRandomGqElements(length));
   }
 
-  const rawEncodedVotingOptions = getRawEncodedVotingOptions(9);
+  const encodedVotingOptionsList = getEncodedVotingOptionsList(9);
 
   function runCreateVote(testParameters = {}) {
     return createVoteAlgorithm.createVote(
@@ -67,11 +56,11 @@ describe('Create vote algorithm', function () {
         encryptionGroup: primitivesParams.encryptionGroup,
         electionEventId: testParameters.electionEventId || authResponse.authenticationToken.voterInformation.electionEventId,
         numberOfSelectableVotingOptions: 2,
-        encodedVotingOptions: getEncodedVotingOptions(rawEncodedVotingOptions),
+        encodedVotingOptions: getEncodedVotingOptions(encodedVotingOptionsList),
         actualVotingOptions: primitivesParams.actualVotingOptions,
       },
       testParameters.verificationCardId || authResponse.verificationCard.id,
-      testParameters.selectedEncodedVotingOptions || getSelectedEncodedVotingOptions(rawEncodedVotingOptions, 2),
+      testParameters.selectedEncodedVotingOptions || getSelectedEncodedVotingOptions(encodedVotingOptionsList, 2),
       testParameters.encodedWriteIns || getEncodedWriteIns(1),
       testParameters.electionPublicKey || electionPublicKey,
       testParameters.choiceReturnCodesEncryptionPublicKey || choiceReturnCodesEncryptionPublicKey,
@@ -132,30 +121,30 @@ describe('Create vote algorithm', function () {
     });
 
     it('no selections', function () {
-      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(rawEncodedVotingOptions, 0)}))
+      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(encodedVotingOptionsList, 0)}))
         .toThrow(new Error(s_id_length_error));
     });
 
     it('more than phi selections', function () {
-      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(rawEncodedVotingOptions, 3)}))
+      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(encodedVotingOptionsList, 3)}))
         .toThrow(new Error(s_id_length_error));
     });
 
     it('duplicate selections', function () {
-      const selectionWithDuplicates = [rawEncodedVotingOptions[0], ...rawEncodedVotingOptions];
+      const selectionWithDuplicates = [encodedVotingOptionsList[0], ...encodedVotingOptionsList];
 
       expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithDuplicates, 2)}))
         .toThrow(new Error("The voter cannot select the same option twice."));
     });
 
     it('negative selections', function () {
-      const selectionWithNegativeElements = [-1 * rawEncodedVotingOptions[0], rawEncodedVotingOptions.slice(1)];
+      const selectionWithNegativeElements = [-1 * encodedVotingOptionsList[0], encodedVotingOptionsList.slice(1)];
 
       expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithNegativeElements, 2)})).toThrow();
     });
 
     it('a zero selected', function () {
-      const selectionWithAZero = [0, ...rawEncodedVotingOptions];
+      const selectionWithAZero = [0, ...encodedVotingOptionsList];
       expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithAZero, 2)})).toThrow();
     });
 

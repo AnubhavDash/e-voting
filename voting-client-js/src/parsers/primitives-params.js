@@ -10,6 +10,7 @@ const {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} = require(
 const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
+const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
 
 module.exports = (function () {
 	'use strict';
@@ -44,8 +45,8 @@ module.exports = (function () {
 		// Encoded voting options
 		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions
 			.map(encodedVotingOptionString => {
-				const encodedVotingOption = ImmutableBigInteger.fromNumber(parseInt(encodedVotingOptionString, 10));
-				return GqElement.fromValue(encodedVotingOption, encryptionParameters);
+				const encodedVotingOption = parseInt(encodedVotingOptionString, 10);
+				return PrimeGqElement.fromValue(encodedVotingOption, encryptionParameters);
 			});
 		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
 
