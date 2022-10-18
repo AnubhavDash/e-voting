@@ -44,12 +44,16 @@ import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
@@ -60,6 +64,8 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptP
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
+	private static final int ID_STRING_LENGTH = 32;
+	private static final Random random = RandomFactory.createRandom();
 	private static byte[] encryptedVotePayloadBytes;
 
 	@Autowired
@@ -79,6 +85,9 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 	@Autowired
 	private ElectionContextService electionContextService;
+
+	@Autowired
+	private BallotBoxService ballotBoxService;
 
 	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
@@ -101,7 +110,8 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		// Save verification card set.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetEntity.setCombinedCorrectnessInformation(
+				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("1", 5, 5))));
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save verification card.

@@ -21,7 +21,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -50,12 +49,12 @@ class VerifyLVCCHashAlgorithmTest {
 	private String hlVCC1;
 	private List<String> otherCCRhlVCC;
 	private String verificationCardId;
-	private ReturnCodesNodeContext context;
+	private LVCCContext context;
 	private VerifyLVCCHashInput.Builder inputBuilder;
 
 	@BeforeAll
 	static void setupAll() {
-		verifyLVCCHashAlgorithm = new VerifyLVCCHashAlgorithm(hash, base64, verificationCardStateServiceMock, NODE_ID);
+		verifyLVCCHashAlgorithm = new VerifyLVCCHashAlgorithm(hash, base64, verificationCardStateServiceMock);
 	}
 
 	@BeforeEach
@@ -66,7 +65,7 @@ class VerifyLVCCHashAlgorithmTest {
 		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase();
 		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase();
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-		context = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, encryptionGroup);
+		context = new LVCCContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId);
 		inputBuilder = new VerifyLVCCHashInput.Builder()
 				.setLongVoteCastReturnCodesAllowList(Collections.singletonList(random.genRandomBase64String(HLVCC_LENGTH)))
 				.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
@@ -87,20 +86,22 @@ class VerifyLVCCHashAlgorithmTest {
 	@DisplayName("verifyLVCCHash with too few other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooFewOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(2).collect(Collectors.toList());
+		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC));
-		assertEquals("There must be exactly 3 other CCRs hashed long vote cast return codes.", exception.getMessage());
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
+		assertEquals("There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
+				exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("verifyLVCCHash with too many other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooManyOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(4).collect(Collectors.toList());
+		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC));
-		assertEquals("There must be exactly 3 other CCRs hashed long vote cast return codes.", exception.getMessage());
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
+		assertEquals("There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
+				exception.getMessage());
 	}
 
 	@Test
@@ -114,7 +115,7 @@ class VerifyLVCCHashAlgorithmTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));
-		assertEquals(String.format("The CCR_j did not compute the long Choice Return Code shares for the verification card. [verificationCardId: %s]",
+		assertEquals(String.format("The CCR_j did not compute the long Choice Return Code shares for the verification card. [vc_id: %s]",
 						verificationCardId),
 				exception.getMessage());
 	}
@@ -131,7 +132,7 @@ class VerifyLVCCHashAlgorithmTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));
 		assertEquals(
-				String.format("The CCR_j did already confirm the long Choice Return Code shares for the verification card. [verificationCardId: %s]",
+				String.format("The CCR_j did already confirm the long Choice Return Code shares for the verification card. [vc_id: %s]",
 						verificationCardId),
 				exception.getMessage());
 	}
