@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -52,8 +53,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
@@ -64,9 +63,8 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptP
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
-	private static final int ID_STRING_LENGTH = 32;
-	private static final Random random = RandomFactory.createRandom();
 	private static byte[] encryptedVotePayloadBytes;
+	private static final List<BigInteger> listOfWriteInOptions = Collections.emptyList();
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
@@ -111,7 +109,7 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 		verificationCardSetEntity.setCombinedCorrectnessInformation(
-				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("1", 5, 5))));
+				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("1", 5, 5, listOfWriteInOptions))));
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save verification card.

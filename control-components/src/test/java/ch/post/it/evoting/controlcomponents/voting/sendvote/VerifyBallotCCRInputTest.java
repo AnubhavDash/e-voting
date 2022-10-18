@@ -35,7 +35,6 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 	private final Random random = RandomFactory.createRandom();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 
 	private String verificationCardId;
 	private ElGamalMultiRecipientCiphertext encryptedVote;

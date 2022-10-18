@@ -14,6 +14,7 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
@@ -56,6 +57,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
 	private static final int l_ID = 32;
+	private static final List<BigInteger> LIST_OF_WRITE_IN_OPTIONS = Collections.emptyList();
 	private static final String CORRECTNESS_ID = "1";
 	private static final Hash hash = spy(HashFactory.createHash());
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
@@ -131,7 +133,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@DisplayName("valid parameters does not throw")
 		void validParameters() {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
+					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(context.verificationCardSetId())).thenReturn(verificationCardSetEntity);
@@ -187,7 +189,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		void didNotYetPartiallyDecrypt() {
 			final String verificationCardSetId = context.verificationCardSetId();
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI)));
+					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
@@ -207,7 +209,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		void alreadyGeneratedLongChoiceReturnCodesShare() {
 			final String verificationCardSetId = context.verificationCardSetId();
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI)));
+					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
@@ -227,7 +229,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		void pccNotInAllowList() {
 			final List<String> allowList = Collections.singletonList(base64.base64Encode("asdasd".getBytes(StandardCharsets.UTF_8)));
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
+					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(context.verificationCardSetId())).thenReturn(verificationCardSetEntity);

@@ -45,7 +45,6 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static final int PSI = 5;
 	private static final int DELTA = 1;
 	private static final int l_ID = 32;
-	private static final String CORRECTNESS_ID = "1";
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 
 	private static VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
