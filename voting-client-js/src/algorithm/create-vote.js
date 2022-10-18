@@ -99,8 +99,8 @@ module.exports = (function () {
       "The voter cannot select the same option twice.");
     checkArgument(0 < psi && psi <= phi,
       "The number of selectable voting options must be greater than zero and less than or equal to the maximum value of voting options.");
-    checkArgument(0 < delta_hat && delta_hat <= psi && psi <= delta,
-      "The number of encoded write-ins must be smaller than or equal to the number of election public key elements and to the number of selectable voting options.");
+    checkArgument(0 < delta_hat && delta_hat <= delta,
+      "The number of encoded write-ins must be smaller than or equal to the number of election public key elements.");
 
     // Operation.
     const identity = encryptionGroup.identity;

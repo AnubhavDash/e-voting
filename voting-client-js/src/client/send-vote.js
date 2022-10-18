@@ -6,11 +6,10 @@
 /* zglobal OV */
 
 const createVoteAlgorithm = require('../algorithm/create-vote');
+const writeInToQuadraticResidueAlgorithm = require('../algorithm/write-in-to-quadratic-residue');
 const {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaintextEqualityProof} = require("../model/primitives-serializer");
-const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
-const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 const {validateUUID} = require("../validations/validations");
 
 module.exports = (function () {
@@ -40,19 +39,16 @@ module.exports = (function () {
 	) {
 
 		const primitivesParams = session('primitivesParams');
-		const gqGroup = primitivesParams.encryptionGroup;
 		const selectedEncodedVotingOptionList = selectedEncodedVotingOptionsInt.map(function (o) {
 			// Avoid type coercion in the voter's selections
 			const votersSelection = parseInt(o, 10);
-			return PrimeGqElement.fromValue(votersSelection, gqGroup);
+			return PrimeGqElement.fromValue(votersSelection, primitivesParams.encryptionGroup);
 		});
 		const selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionList);
 
 		const writeInsList = encodedWriteIns.map(function (o) {
-			const writeIn = ImmutableBigInteger.fromNumber(parseInt(o, 10));
-			return GqElement.fromValue(writeIn, gqGroup);
+			return writeInToQuadraticResidueAlgorithm.writeInToQuadraticResidue({encryptionGroup: primitivesParams.encryptionGroup}, o);
 		});
-
 		const writeIns = GroupVector.from(writeInsList);
 
 		const createVoteOutput = createVoteAlgorithm.createVote(
