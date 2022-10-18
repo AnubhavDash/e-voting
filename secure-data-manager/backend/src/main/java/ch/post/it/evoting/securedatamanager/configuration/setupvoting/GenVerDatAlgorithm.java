@@ -148,7 +148,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 					// Compute hpCC_id.
 					final List<GqElement> hpCC_id_elements = new ArrayList<>();
 					final ZqElement k_id = verificationCardKeyPair.getPrivateKey().get(0);
-					List<String> L_pCC_id = new ArrayList<>();
+					final List<String> L_pCC_id = new ArrayList<>();
 					for (int k = 0; k < n; k++) {
 						final PrimeGqElement p_k = p_tilde.get(k);
 						final GqElement pCC_id_k = p_k.exponentiate(k_id);
@@ -160,7 +160,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 
 						hpCC_id_elements.add(hpCC_id_k);
 					}
-					final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(hpCC_id_elements);
+					final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(GroupVector.from(hpCC_id_elements));
 
 					// Compute c_pCC_id.
 					final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
@@ -179,7 +179,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 					final GqElement CK_id = hBCK_id.exponentiate(k_id);
 
 					final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
-							Collections.singletonList(hash.hashAndSquare(CK_id.getValue(), gqGroup)));
+							GroupVector.of(hash.hashAndSquare(CK_id.getValue(), gqGroup)));
 
 					final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 					final ElGamalMultiRecipientCiphertext c_ck_id = elGamal.getCiphertext(hCK_id, hCKExponent, pk_setup);

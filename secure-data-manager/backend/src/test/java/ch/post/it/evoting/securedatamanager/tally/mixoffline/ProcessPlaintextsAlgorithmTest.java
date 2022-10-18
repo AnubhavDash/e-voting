@@ -110,8 +110,8 @@ class ProcessPlaintextsAlgorithmTest {
 
 		final GqElement gqElement = GqElement.GqElementFactory.fromValue(BigInteger.valueOf(21), gqGroup);
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
-				new ElGamalMultiRecipientMessage(List.of(gqElement)),
-				new ElGamalMultiRecipientMessage(List.of(gqElement)));
+				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)),
+				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)));
 
 		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(pTable, plaintextVotes, 2, 1));

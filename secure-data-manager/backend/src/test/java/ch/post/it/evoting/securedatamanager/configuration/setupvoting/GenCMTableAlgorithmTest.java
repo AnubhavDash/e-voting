@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -91,7 +92,9 @@ class GenCMTableAlgorithmTest {
 		group = GroupTestData.getGqGroup();
 		otherGroup = GroupTestData.getDifferentGqGroup(group);
 		zqElement = ZqElement.create(BigInteger.ONE, ZqGroup.sameOrderAs(group));
-		setupSecretKey = new ElGamalMultiRecipientPrivateKey(Collections.nCopies(OMEGA, zqElement));
+		setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, OMEGA)
+				.mapToObj(i -> zqElement)
+				.collect(GroupVector.toGroupVector()));
 
 		elGamalGenerator = new ElGamalGenerator(group);
 		otherElGamalGenerator = new ElGamalGenerator(otherGroup);
@@ -179,7 +182,7 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling GenCMTableContext constructor with invalid setup secret key size throws IllegalArgumentException")
 		void genCMTableContextWithInvalidSetupSecretKeySizeThrows() {
-			final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(Collections.singletonList(zqElement));
+			final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(GroupVector.of(zqElement));
 			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID)
 					.setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(invalidSetupSecretKey);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
@@ -532,7 +535,8 @@ class GenCMTableAlgorithmTest {
 		@DisplayName("calling genCMTable algorithm orders the CMTable by keys")
 		void genCMTableOrdersCMTable() throws IOException {
 			when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(getBallot());
-			final Set<String> keySetCMTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).getReturnCodesMappingTable().keySet();
+			final Set<String> keySetCMTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).getReturnCodesMappingTable()
+					.keySet();
 			final List<String> sortedKeyListCMTable = keySetCMTable.stream().sorted().collect(Collectors.toList());
 			assertEquals(sortedKeyListCMTable, new ArrayList<>(keySetCMTable));
 		}

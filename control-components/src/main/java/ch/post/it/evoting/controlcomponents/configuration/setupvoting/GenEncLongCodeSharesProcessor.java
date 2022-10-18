@@ -262,8 +262,8 @@ public class GenEncLongCodeSharesProcessor {
 
 			final ControlComponentCodeShare returnCodeGenerationOutput = new ControlComponentCodeShare(
 					vc_id,
-					new ElGamalMultiRecipientPublicKey(Collections.singletonList(voterChoiceReturnCodeGenerationPublicKeys)),
-					new ElGamalMultiRecipientPublicKey(Collections.singletonList(voterVoteCastReturnCodeGenerationPublicKeys)),
+					new ElGamalMultiRecipientPublicKey(GroupVector.of(voterChoiceReturnCodeGenerationPublicKeys)),
+					new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
 					exponentiatedEncryptedHashedPartialChoiceReturnCodes,
 					proofsCorrectExponentiationPartialChoiceReturnCodes,
 					exponentiatedEncryptedHashedConfirmationKeys,
