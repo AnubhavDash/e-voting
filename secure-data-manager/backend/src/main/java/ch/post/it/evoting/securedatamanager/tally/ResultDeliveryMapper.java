@@ -45,14 +45,14 @@ import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
 /**
  * Maps to {@link Results}.
  */
-public class ContestResultsMapper {
+public class ResultDeliveryMapper {
 
-	private ContestResultsMapper() {
+	private ResultDeliveryMapper() {
 		// static usage only.
 	}
 
 	/**
-	 * Returns the contest results tally output.
+	 * Returns the tally component decrypt output.
 	 *
 	 * @param configuration                                     the configuration of the event.
 	 * @param authorizationAliasToTallyComponentVotesPayloadMap a map with the authorization alias as key, and the related tally component votes
