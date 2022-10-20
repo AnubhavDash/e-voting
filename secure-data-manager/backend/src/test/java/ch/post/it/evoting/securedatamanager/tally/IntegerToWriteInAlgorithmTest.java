@@ -47,31 +47,23 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Test
-	@DisplayName("null values throws NullPointerException")
+	@DisplayName("null input throws NullPointerException")
 	void verifyIntegerToWriteInWithNullValues() {
-		assertThrows(NullPointerException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(gqGroup, null));
-		assertThrows(NullPointerException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(null, x));
+		assertThrows(NullPointerException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(null));
 	}
 
 	@Test
 	@DisplayName("invalid x throws IllegalArgumentException")
 	void verifyIntegerToWriteInWithInvalidX() {
 		final ZqElement invalidX = ZqElement.create(BigInteger.ZERO, zqGroup);
-		assertThrows(IllegalArgumentException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(gqGroup, invalidX));
-	}
-
-	@Test
-	@DisplayName("different groups throws IllegalArgumentException")
-	void verifyIntegerToWriteInWithDifferentGroups() {
-		final ZqElement invalidX = ZqElement.create(BigInteger.ZERO, otherZqGroup);
-		assertThrows(IllegalArgumentException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(gqGroup, invalidX));
+		assertThrows(IllegalArgumentException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(invalidX));
 	}
 
 	@Test
 	@DisplayName("valid values gives expected output")
 	void verifyIntegerToWriteInWithValidValues() {
 		final String expected = "'"; // ' (U+0027) -> 002
-		final String actual = integerToWriteInAlgorithm.integerToWriteIn(gqGroup, x);
+		final String actual = integerToWriteInAlgorithm.integerToWriteIn(x);
 
 		assertEquals(expected, actual);
 	}
@@ -79,8 +71,8 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	@ParameterizedTest()
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("real values gives expected result")
-	void verifyIntegerToWriteInWithRealValues(final GqGroup gqGroup, final ZqElement x, final String expected, final String description) {
-		final String actual = integerToWriteInAlgorithm.integerToWriteIn(gqGroup, x);
+	void verifyIntegerToWriteInWithRealValues(final ZqElement x, final String expected, final String description) {
+		final String actual = integerToWriteInAlgorithm.integerToWriteIn(x);
 
 		assertEquals(expected, actual, String.format("assertion failed for: %s", description));
 	}
@@ -109,7 +101,7 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 				final JsonData output = testParameters.getOutput();
 				final String s = output.get("output", String.class);
 
-				return Arguments.of(gqGroup, x, s, testParameters.getDescription());
+				return Arguments.of(x, s, testParameters.getDescription());
 			}
 		});
 	}

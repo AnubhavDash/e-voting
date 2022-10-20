@@ -294,6 +294,14 @@ public class SerializationUtils {
 		}
 	}
 
+	public static JsonNode createDecodedWriteInVotesNode(final List<List<String>> decodedWriteInVotes) {
+		try {
+			return mapper.readTree(mapper.writeValueAsString(decodedWriteInVotes));
+		} catch (JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct decoded write-in votes node.", e);
+		}
+	}
+
 	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		rootNode.put("electionEventId", requestPayload.getElectionEventId());

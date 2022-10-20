@@ -37,35 +37,24 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParamete
 class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 
 	private QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm;
-	private GqElement y;
 
 	@BeforeAll
 	void setUp() {
 		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
 		quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(integerToWriteInAlgorithm);
-
-		y = gqGroupGenerator.genMember();
 	}
 
 	@Test
-	@DisplayName("null values throws NullPointerException")
+	@DisplayName("null input throw NullPointerException")
 	void verifyQrToWriteInWithNullValues() {
-		assertThrows(NullPointerException.class, () -> quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(gqGroup, null));
-		assertThrows(NullPointerException.class, () -> quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(null, y));
-	}
-
-	@Test
-	@DisplayName("different groups throws IllegalArgumentException")
-	void verifyQrToWriteInWithDifferentGroups() {
-		final GqElement invalidY = otherGqGroupGenerator.genMember();
-		assertThrows(IllegalArgumentException.class, () -> quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(gqGroup, invalidY));
+		assertThrows(NullPointerException.class, () -> quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(null));
 	}
 
 	@ParameterizedTest()
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("with real values gives expected result")
-	void verifyQrToWriteInWithRealValues(final GqGroup gqGroup, final GqElement y, final String expected, final String description) {
-		final String actual = quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(gqGroup, y);
+	void verifyQrToWriteInWithRealValues(final GqElement y, final String expected, final String description) {
+		final String actual = quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(y);
 
 		assertEquals(expected, actual, String.format("assertion failed for: %s", description));
 	}
@@ -93,7 +82,7 @@ class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 				final JsonData output = testParameters.getOutput();
 				final String s = output.get("output", String.class);
 
-				return Arguments.of(gqGroup, y, s, testParameters.getDescription());
+				return Arguments.of(y, s, testParameters.getDescription());
 			}
 		});
 	}

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
-import static ch.post.it.evoting.securedatamanager.tally.WriteInAlphabet.WRITE_IN_ALPHABET;
+import static ch.post.it.evoting.domain.election.WriteInAlphabet.WRITE_IN_ALPHABET;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 
 /**
@@ -25,26 +24,17 @@ public class IntegerToWriteInAlgorithm {
 	/**
 	 * Maps a {@link ZqElement} to a write-in string.
 	 *
-	 * @param encryptionGroup the encryption group. Must be non-null.
-	 * @param encoding        x, the encoding as a {@link ZqElement}. Must be non-null and different from zero.
+	 * @param encoding x, the encoding as a {@link ZqElement}. Must be non-null and different from zero.
 	 * @return the write-in string.
 	 * @throws NullPointerException     if any parameter is null.
-	 * @throws IllegalArgumentException if
-	 *                                  <ul>
-	 *                                  	<li>the encoding's value is zero.</li>
-	 *                                  	<li>the group of the encoding is not equal to the encryption group.</li>
-	 *                                  </ul>
+	 * @throws IllegalArgumentException if the encoding's value is zero.
 	 */
 	@SuppressWarnings("java:S117")
-	public String integerToWriteIn(final GqGroup encryptionGroup, final ZqElement encoding) {
-		checkNotNull(encryptionGroup);
+	public String integerToWriteIn(final ZqElement encoding) {
 
 		// Input.
 		BigInteger x = checkNotNull(encoding).getValue();
 		checkArgument(!x.equals(BigInteger.ZERO), "The encoding x value must not be zero.");
-
-		// Cross-group check.
-		checkArgument(encoding.getGroup().hasSameOrderAs(encryptionGroup), "The encoding x must have same order as the encryption group.");
 
 		final BigInteger a = BigInteger.valueOf(WRITE_IN_ALPHABET.size());
 

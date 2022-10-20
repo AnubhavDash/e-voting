@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally;
+package ch.post.it.evoting.domain.election;
 
 import java.util.List;
 

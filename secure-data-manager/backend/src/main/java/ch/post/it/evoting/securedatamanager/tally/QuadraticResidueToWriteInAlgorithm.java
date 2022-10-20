@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -31,33 +30,28 @@ public class QuadraticResidueToWriteInAlgorithm {
 	/**
 	 * Maps a quadratic residue to a write-in string.
 	 *
-	 * @param encryptionGroup  the encryption group. Must be non-null.
 	 * @param quadraticResidue y, the quadratic residue as a {@link GqElement}. Must be non-null.
 	 * @return the corresponding write-in string.
-	 * @throws NullPointerException     if any parameter is null.
-	 * @throws IllegalArgumentException if the group of the quadratic residue is not equal to the encryption group.
+	 * @throws NullPointerException if the input is null.
 	 */
-	public String quadraticResidueToWriteIn(final GqGroup encryptionGroup, final GqElement quadraticResidue) {
-		checkNotNull(encryptionGroup);
+	public String quadraticResidueToWriteIn(final GqElement quadraticResidue) {
 
 		// Input.
 		final GqElement y = checkNotNull(quadraticResidue);
 
-		// Cross-group check.
-		checkArgument(y.getGroup().equals(encryptionGroup), "The quadratic residue group must be equal to the encryption group.");
-
 		// Operation.
-		final ZqElement x = sqrtAndMod(encryptionGroup, y);
+		final ZqElement x = sqrtAndMod(y);
 
-		return integerToWriteInAlgorithm.integerToWriteIn(encryptionGroup, x);
+		return integerToWriteInAlgorithm.integerToWriteIn(x);
 	}
 
 	/**
 	 * @return the square root mod p of {@code y} in {@link ZqGroup} of same order as {@code encryptionGroup}.
 	 */
-	private ZqElement sqrtAndMod(final GqGroup encryptionGroup, final GqElement y) {
-		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
-		final BigInteger p = encryptionGroup.getP();
+	private ZqElement sqrtAndMod(final GqElement y) {
+		final GqGroup gqGroup = y.getGroup();
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+		final BigInteger p = gqGroup.getP();
 
 		// Computes sqrt(y) mod p
 		final BigInteger x = IntegerFunctions.ressol(y.getValue(), p);
