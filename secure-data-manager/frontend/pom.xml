@@ -36,12 +36,6 @@
 								<fileset>
 									<directory>dist</directory>
 								</fileset>
-								<fileset>
-									<directory>electron-tmp</directory>
-								</fileset>
-								<fileset>
-									<directory>server</directory>
-								</fileset>
 							</filesets>
 						</configuration>
 					</plugin>
