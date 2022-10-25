@@ -26,6 +26,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
@@ -105,8 +106,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
 			final List<String> allowList = partialChoiceReturnCodes.stream()
 					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
-					.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId),
-							HashableString.from(electionEventId)))
+					.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId), HashableString.from(electionEventId)))
 					.map(base64::base64Encode)
 					.toList();
 
@@ -132,11 +132,12 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid parameters does not throw")
 		void validParameters() {
+			final String verificationCardSetId = context.verificationCardSetId();
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(context.verificationCardSetId())).thenReturn(verificationCardSetEntity);
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+					new ElectionEventEntity(), combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
@@ -153,10 +154,8 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@DisplayName("any null parameter throws NullPointerException")
 		void nullParameters() {
 			assertAll(
-					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgorithm
-							.createLCCShare(null, input)),
-					() -> assertThrows(NullPointerException.class,
-							() -> createLCCShareAlgorithm.createLCCShare(context, null))
+					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgorithm.createLCCShare(null, input)),
+					() -> assertThrows(NullPointerException.class, () -> createLCCShareAlgorithm.createLCCShare(context, null))
 			);
 		}
 
@@ -190,15 +189,15 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			final String verificationCardSetId = context.verificationCardSetId();
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+					new ElectionEventEntity(), combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(false);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgorithm
-					.createLCCShare(context, input));
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> createLCCShareAlgorithm.createLCCShare(context, input));
 			assertEquals(
 					String.format("The partial Choice Return Codes have not yet been partially decrypted. [vc_id: %s].",
 							verificationCardId), exception.getMessage());
@@ -210,15 +209,15 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			final String verificationCardSetId = context.verificationCardSetId();
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation("1", PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+					new ElectionEventEntity(), combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(false);
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareAlgorithm
-					.createLCCShare(context, input));
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> createLCCShareAlgorithm.createLCCShare(context, input));
 			assertEquals(
 					String.format("The CCR_j already generated the long Choice Return Code share in a previous attempt. [vc_id: %s].",
 							verificationCardId), exception.getMessage());
@@ -227,20 +226,21 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("partial choice return code not in allow list throws IllegalArgumentException")
 		void pccNotInAllowList() {
+			final String verificationCardSetId = context.verificationCardSetId();
 			final List<String> allowList = Collections.singletonList(base64.base64Encode("asdasd".getBytes(StandardCharsets.UTF_8)));
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI, LIST_OF_WRITE_IN_OPTIONS)));
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(context.verificationCardSetId())).thenReturn(verificationCardSetEntity);
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+					new ElectionEventEntity(), combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
 
 			final CreateLCCShareContext otherContext = new CreateLCCShareContext(context.encryptionGroup(), context.nodeId(),
 					context.electionEventId(), context.verificationCardSetId(), context.numberOfSelectableVotingOptions(), allowList);
-			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareAlgorithm
-					.createLCCShare(otherContext, input));
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> createLCCShareAlgorithm.createLCCShare(otherContext, input));
 			assertEquals("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.", exception.getMessage());
 		}
 	}

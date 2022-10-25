@@ -227,9 +227,7 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 			final VerificationCardService verificationCardService) {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity);
-		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+				savedElectionEventEntity, new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 		for (int i = 0; i < 10; i++) {
 			final VerificationCard verificationCard = new VerificationCard(genValidUUID(), verificationCardSetId,

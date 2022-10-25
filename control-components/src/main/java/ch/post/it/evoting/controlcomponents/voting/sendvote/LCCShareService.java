@@ -116,7 +116,7 @@ public class LCCShareService {
 		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCAlgorithm.decryptPCC(decryptPCCContext, decryptPCCInput);
 
 		// Create LCC shares.
-		final List<String> allowList = verificationCardSetEntity.getPartialChoiceReturnCodesAllowList();
+		final List<String> allowList = verificationCardSetService.getPartialChoiceReturnCodesAllowList(verificationCardSetId);
 		checkState(!allowList.isEmpty(),
 				"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",
 				verificationCardSetId);

@@ -6,7 +6,7 @@ package ch.post.it.evoting.controlcomponents;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -14,6 +14,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.controlcomponents.configuration.setupvoting.PCCAllowListChunkEntity;
+import ch.post.it.evoting.controlcomponents.configuration.setupvoting.PCCAllowListChunkService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
 @Service
@@ -22,12 +24,15 @@ public class VerificationCardSetService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetService.class);
 
 	private final ElectionEventService electionEventService;
+	private final PCCAllowListChunkService pccAllowListChunkService;
 	private final VerificationCardSetRepository verificationCardSetRepository;
 
 	public VerificationCardSetService(
 			final ElectionEventService electionEventService,
+			final PCCAllowListChunkService pccAllowListChunkService,
 			final VerificationCardSetRepository verificationCardSetRepository) {
 		this.electionEventService = electionEventService;
+		this.pccAllowListChunkService = pccAllowListChunkService;
 		this.verificationCardSetRepository = verificationCardSetRepository;
 	}
 
@@ -62,43 +67,47 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	public VerificationCardSetEntity updateAllowList(final String electionEventId, final String verificationCardSetId,
-			final List<String> payloadAllowList, final CombinedCorrectnessInformation combinedCorrectnessInformation) {
+	public VerificationCardSetEntity getOrCreateVerificationCardSet(final String electionEventId, final String verificationCardSetId,
+			final CombinedCorrectnessInformation combinedCorrectnessInformation) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(payloadAllowList);
+		checkNotNull(combinedCorrectnessInformation);
 
 		if (exists(verificationCardSetId)) {
-			final VerificationCardSetEntity verificationCardSetEntity = getVerificationCardSet(verificationCardSetId);
-
-			// Update allow list.
-			final List<String> existingAllowList = verificationCardSetEntity.getPartialChoiceReturnCodesAllowList();
-			final List<String> mergedAllowList = new ArrayList<>(existingAllowList);
-			mergedAllowList.addAll(payloadAllowList);
-			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(mergedAllowList);
-
-			final VerificationCardSetEntity savedVerificationCardSetEntity = save(verificationCardSetEntity);
-			LOGGER.debug("Allow list updated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
-
-			return savedVerificationCardSetEntity;
+			LOGGER.debug("Found existing verification card set. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+					verificationCardSetId);
+			return getVerificationCardSet(verificationCardSetId);
 		} else {
 			// Create a new verification card set.
 			final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-			final VerificationCardSetEntity newVerificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-					electionEventEntity);
-
-			// Set combined correctness information.
-			newVerificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-
-			// Set allow list.
-			newVerificationCardSetEntity.setPartialChoiceReturnCodesAllowList(payloadAllowList);
-
+			final VerificationCardSetEntity newVerificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
+					combinedCorrectnessInformation);
 			final VerificationCardSetEntity savedVerificationCardSetEntity = save(newVerificationCardSetEntity);
 			LOGGER.debug("New verification card set saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
 			return savedVerificationCardSetEntity;
 		}
+	}
+
+	/**
+	 * Gets the partial Choice Return Codes allow list for the given verification card set id.
+	 * <p>
+	 * WARNING: This will not return the complete allow list if called before all chunks have been processed and saved.
+	 *
+	 * @param verificationCardSetId the verification card set id. Must be a valid UUID.
+	 * @return the partial Choice Return Codes allow list.
+	 */
+	@Transactional
+	public List<String> getPartialChoiceReturnCodesAllowList(final String verificationCardSetId) {
+		validateUUID(verificationCardSetId);
+
+		final List<PCCAllowListChunkEntity> chunksByVerificationCardId = pccAllowListChunkService.getPCCAllowLists(verificationCardSetId);
+
+		return chunksByVerificationCardId.stream()
+				.map(PCCAllowListChunkEntity::getPartialChoiceReturnCodesAllowList)
+				.flatMap(Collection::stream)
+				.toList();
 	}
 
 	/**

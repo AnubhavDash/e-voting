@@ -45,7 +45,6 @@ import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -85,9 +84,6 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	private ElectionContextService electionContextService;
 
 	@Autowired
-	private BallotBoxService ballotBoxService;
-
-	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
 
 	@MockBean
@@ -106,10 +102,10 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntity.setCombinedCorrectnessInformation(
-				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("1", 5, 5, listOfWriteInOptions))));
+		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+				Collections.singletonList(new CorrectnessInformation("1", 5, 5, listOfWriteInOptions)));
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
+				combinedCorrectnessInformation);
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save verification card.
