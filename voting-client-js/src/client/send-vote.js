@@ -11,170 +11,181 @@ const {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaint
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
 const {validateUUID} = require("../validations/validations");
+const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
+const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 
 module.exports = (function () {
-	'use strict';
+  'use strict';
 
-	const XMLHttpRequest = XMLHttpRequest || require('xhr2');
-	const Q = require('q');
-	const config = require('./config.js');
-	const session = require('./session.js');
+  const XMLHttpRequest = XMLHttpRequest || require('xhr2');
+  const Q = require('q');
+  const config = require('./config.js');
+  const session = require('./session.js');
 
-	// lenient json parse
+  // lenient json parse
 
-	const jsonparse = function (x) {
-		try {
-			return JSON.parse(x);
-		} catch (ignore) {
-			return {};
-		}
-	};
+  const jsonparse = function (x) {
+    try {
+      return JSON.parse(x);
+    } catch (ignore) {
+      return {};
+    }
+  };
 
-	// create a vote request
+  // create a vote request
 
-	const createVoteRequest = function (
-		selectedEncodedVotingOptionsInt,
-		encodedWriteIns,
-		correctness
-	) {
+  const createVoteRequest = function (
+    selectedEncodedVotingOptionsInt,
+    encodedWriteIns,
+    correctness
+  ) {
 
-		const primitivesParams = session('primitivesParams');
-		const selectedEncodedVotingOptionList = selectedEncodedVotingOptionsInt.map(function (o) {
-			// Avoid type coercion in the voter's selections
-			const votersSelection = parseInt(o, 10);
-			return PrimeGqElement.fromValue(votersSelection, primitivesParams.encryptionGroup);
-		});
-		const selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionList);
+    const primitivesParams = session('primitivesParams');
+    const encryptionGroup = primitivesParams.encryptionGroup;
 
-		const writeInsList = encodedWriteIns.map(function (o) {
-			return writeInToQuadraticResidueAlgorithm.writeInToQuadraticResidue({encryptionGroup: primitivesParams.encryptionGroup}, o);
-		});
-		const writeIns = GroupVector.from(writeInsList);
+    // Selected encoded voting options
+    const selectedEncodedVotingOptionList = selectedEncodedVotingOptionsInt.map(function (o) {
+      // Avoid type coercion in the voter's selections
+      const votersSelection = parseInt(o, 10);
+      return PrimeGqElement.fromValue(votersSelection, encryptionGroup);
+    });
+    const selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionList);
 
-		const createVoteOutput = createVoteAlgorithm.createVote(
-			{
-				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: validateUUID(config('electionEventId')),
-				numberOfSelectableVotingOptions: primitivesParams.correctnessInformationSelections.length,
-				encodedVotingOptions: primitivesParams.encodedVotingOptions,
-				actualVotingOptions: primitivesParams.actualVotingOptions
-			},
-			validateUUID(session('verificationCardId')),
-			selectedEncodedVotingOptions,
-			writeIns,
-			primitivesParams.electionPublicKey,
-			primitivesParams.choiceReturnCodesEncryptionPublicKey,
-			session('verificationCardSecretKey'),
-		);
+    // Write-ins
+    const writeInsQuadraticResidues = encodedWriteIns.map(function (o) {
+      return writeInToQuadraticResidueAlgorithm.writeInToQuadraticResidue({encryptionGroup: encryptionGroup}, o);
+    });
+    const writeInsDummies = [];
+    const dummyValue = GqElement.fromValue(ImmutableBigInteger.ONE, encryptionGroup);
+    for (let i = 0; i < primitivesParams.totalNumberOfWriteIns - writeInsQuadraticResidues.length; i++) {
+      writeInsDummies[i] = dummyValue;
+    }
+    const writeIns = GroupVector.of(...writeInsQuadraticResidues, ...writeInsDummies);
 
-		const correctnessIds = selectedEncodedVotingOptionsInt.map(function (o) {
-			return correctness[o] || [];
-		});
+    const createVoteOutput = createVoteAlgorithm.createVote(
+      {
+        encryptionGroup: encryptionGroup,
+        electionEventId: validateUUID(config('electionEventId')),
+        numberOfSelectableVotingOptions: primitivesParams.correctnessInformationSelections.length,
+        encodedVotingOptions: primitivesParams.encodedVotingOptions,
+        actualVotingOptions: primitivesParams.actualVotingOptions
+      },
+      validateUUID(session('verificationCardId')),
+      selectedEncodedVotingOptions,
+      writeIns,
+      primitivesParams.electionPublicKey,
+      primitivesParams.choiceReturnCodesEncryptionPublicKey,
+      session('verificationCardSecretKey'),
+    );
 
-		// serialize vote elements
+    const correctnessIds = selectedEncodedVotingOptionsInt.map(function (o) {
+      return correctness[o] || [];
+    });
 
-		const serializedEncryptedVote = serializeElGamalCiphertext(createVoteOutput.encryptedVote);
-		const serializedEncryptedPartialChoiceReturnCodes = serializeElGamalCiphertext(createVoteOutput.encryptedPartialChoiceReturnCodes);
-		const serializedExponentiatedEncryptedVote = serializeElGamalCiphertext(createVoteOutput.exponentiatedEncryptedVote);
-		const serializedExponentiationProof = serializeExponentiationProof(createVoteOutput.exponentiationProof);
-		const serializedPlaintextEqualityProof = serializePlaintextEqualityProof(createVoteOutput.plaintextEqualityProof);
+    // serialize vote elements
 
-		const serializedCorrectnessIds = JSON.stringify(correctnessIds);
+    const serializedEncryptedVote = serializeElGamalCiphertext(createVoteOutput.encryptedVote);
+    const serializedEncryptedPartialChoiceReturnCodes = serializeElGamalCiphertext(createVoteOutput.encryptedPartialChoiceReturnCodes);
+    const serializedExponentiatedEncryptedVote = serializeElGamalCiphertext(createVoteOutput.exponentiatedEncryptedVote);
+    const serializedExponentiationProof = serializeExponentiationProof(createVoteOutput.exponentiationProof);
+    const serializedPlaintextEqualityProof = serializePlaintextEqualityProof(createVoteOutput.plaintextEqualityProof);
 
-		return {
-			encryptedVote: serializedEncryptedVote,
-			encryptedPartialChoiceReturnCodes: serializedEncryptedPartialChoiceReturnCodes,
-			correctnessIds: serializedCorrectnessIds,
-			credentialId: session('credentials').credentialId,
-			exponentiationProof: serializedExponentiationProof,
-			plaintextEqualityProof: serializedPlaintextEqualityProof,
-			exponentiatedEncryptedVote: serializedExponentiatedEncryptedVote
-		};
-	};
+    const serializedCorrectnessIds = JSON.stringify(correctnessIds);
 
-	// process vote response
+    return {
+      encryptedVote: serializedEncryptedVote,
+      encryptedPartialChoiceReturnCodes: serializedEncryptedPartialChoiceReturnCodes,
+      correctnessIds: serializedCorrectnessIds,
+      credentialId: session('credentials').credentialId,
+      exponentiationProof: serializedExponentiationProof,
+      plaintextEqualityProof: serializedPlaintextEqualityProof,
+      exponentiatedEncryptedVote: serializedExponentiatedEncryptedVote
+    };
+  };
 
-	const processVoteResponse = function (response) {
-		return response.choiceCodes.split(';');
-	};
+  // process vote response
 
-	// process vote
+  const processVoteResponse = function (response) {
+    return response.choiceCodes.split(';');
+  };
 
-	const processVote = function (deferred, response) {
-		if (response.valid && response.choiceCodes) {
-			try {
-				const result = processVoteResponse(response);
-				deferred.resolve(result);
-			} catch (e) {
-				deferred.reject(e.message);
-			}
-		} else {
-			if (response.validationError) {
-				deferred.reject(response);
-			} else {
-				deferred.reject('invalid vote');
-			}
-		}
-	};
+  // process vote
 
-	// encrypt and send the vote
+  const processVote = function (deferred, response) {
+    if (response.valid && response.choiceCodes) {
+      try {
+        const result = processVoteResponse(response);
+        deferred.resolve(result);
+      } catch (e) {
+        deferred.reject(e.message);
+      }
+    } else {
+      if (response.validationError) {
+        deferred.reject(response);
+      } else {
+        deferred.reject('invalid vote');
+      }
+    }
+  };
 
-	const sendVote = function (
-		options,
-		writeIns,
-		correctness
-	) {
-		const deferred = Q.defer();
+  // encrypt and send the vote
 
-		const voteRequestData = createVoteRequest(
-			options,
-			writeIns,
-			correctness
-		);
+  const sendVote = function (
+    options,
+    writeIns,
+    correctness
+  ) {
+    const deferred = Q.defer();
 
-		// send vote
+    const voteRequestData = createVoteRequest(
+      options,
+      writeIns,
+      correctness
+    );
 
-		const endpoint = config('endpoints.votes')
-			.replace('{tenantId}', config('tenantId'))
-			.replace('{electionEventId}', config('electionEventId'))
-			.replace('{votingCardId}', session('votingCardId'));
+    // send vote
 
-		const xhr = new XMLHttpRequest();
-		xhr.open('POST', config('host') + endpoint);
-		xhr.onreadystatechange = function () {
-			if (xhr.readyState === 4) {
-				if (xhr.status === 200) {
-					processVote(deferred, JSON.parse(this.responseText));
-				} else {
-					let response = jsonparse(this.responseText);
-					if (!response || typeof response !== 'object') {
-						response = {};
-					}
-					response.httpStatus = xhr.status;
-					response.httpStatusText = xhr.statusText;
-					deferred.reject(response);
-				}
-			}
-		};
-		xhr.onerror = function () {
-			try {
-				deferred.reject(xhr.status);
-			} catch (e) {
-				//This block is intentionally left blank
-			}
-		};
-		xhr.setRequestHeader('Accept', 'application/json');
-		xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
-		xhr.setRequestHeader(
-			'authenticationToken',
-			JSON.stringify(session('authenticationToken')),
-		);
-		xhr.send(JSON.stringify(voteRequestData));
+    const endpoint = config('endpoints.votes')
+      .replace('{tenantId}', config('tenantId'))
+      .replace('{electionEventId}', config('electionEventId'))
+      .replace('{votingCardId}', session('votingCardId'));
 
-		return deferred.promise;
-	};
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', config('host') + endpoint);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          processVote(deferred, JSON.parse(this.responseText));
+        } else {
+          let response = jsonparse(this.responseText);
+          if (!response || typeof response !== 'object') {
+            response = {};
+          }
+          response.httpStatus = xhr.status;
+          response.httpStatusText = xhr.statusText;
+          deferred.reject(response);
+        }
+      }
+    };
+    xhr.onerror = function () {
+      try {
+        deferred.reject(xhr.status);
+      } catch (e) {
+        //This block is intentionally left blank
+      }
+    };
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+    xhr.setRequestHeader(
+      'authenticationToken',
+      JSON.stringify(session('authenticationToken')),
+    );
+    xhr.send(JSON.stringify(voteRequestData));
 
-	return {
-		sendVote: sendVote
-	};
+    return deferred.promise;
+  };
+
+  return {
+    sendVote: sendVote
+  };
 })();

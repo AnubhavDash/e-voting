@@ -62,6 +62,7 @@ module.exports = (function () {
 		 * @property {string[]} actualVotingOptions actualVotingOptions, the ballot actual voting options.
 		 * @property {string[]} correctnessInformationSelections ciSelections, the correctness information for selections.
 		 * @property {string[]} correctnessInformationVotingOptions ciVotingOptions, the correctness information for voting options.
+		 * @property {number} totalNumberOfWriteIns totalNumberOfWriteIns, the total number write-ins.
 		 */
 		return {
 			electionPublicKey: electionPublicKey,
@@ -70,7 +71,8 @@ module.exports = (function () {
 			encodedVotingOptions: encodedVotingOptions,
 			actualVotingOptions: tokenResponse.verificationCard.actualVotingOptions,
 			correctnessInformationSelections: tokenResponse.verificationCard.ciSelections,
-			correctnessInformationVotingOptions: tokenResponse.verificationCard.ciVotingOptions
+			correctnessInformationVotingOptions: tokenResponse.verificationCard.ciVotingOptions,
+			totalNumberOfWriteIns: tokenResponse.verificationCard.totalNumberOfWriteIns,
 		};
 	}
 

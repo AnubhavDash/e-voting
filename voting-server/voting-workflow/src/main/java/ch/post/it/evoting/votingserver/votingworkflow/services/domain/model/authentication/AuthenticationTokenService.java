@@ -55,6 +55,7 @@ public class AuthenticationTokenService {
 	private static final String ACTUAL_VOTING_OPTIONS = "actualVotingOptions";
 	private static final String ENCODED_VOTING_OPTIONS = "encodedVotingOptions";
 	private static final String BALLOT_TEXTS_SIGNATURE = "ballotTextsSignature";
+	private static final String TOTAL_NUMBER_OF_WRITE_INS = "totalNumberOfWriteIns";
 	private static final String VOTING_CLIENT_PUBLIC_KEYS = "votingClientPublicKeys";
 	private static final String VERIFICATION_CARD_KEYSTORE = "verificationCardKeystore";
 
@@ -209,6 +210,7 @@ public class AuthenticationTokenService {
 		final JsonArray encodedVotingOptionsJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(ballot.getEncodedVotingOptions()));
 		final JsonArray actualVotingOptionsJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(ballot.getActualVotingOptions()));
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+
 		final JsonArray ciSelectionsJson = JsonUtils.getJsonArray(
 				objectMapper.writeValueAsString(getCorrectnessInformationSelections(combinedCorrectnessInformation)));
 		final JsonArray ciVotingOptionsJson = JsonUtils.getJsonArray(
@@ -220,6 +222,7 @@ public class AuthenticationTokenService {
 				.add(ACTUAL_VOTING_OPTIONS, actualVotingOptionsJson)
 				.add(CI_SELECTIONS, ciSelectionsJson)
 				.add(CI_VOTING_OPTIONS, ciVotingOptionsJson)
+				.add(TOTAL_NUMBER_OF_WRITE_INS, combinedCorrectnessInformation.getTotalNumberOfWriteInOptions())
 				.build();
 
 		authTokenObjectBuilder
