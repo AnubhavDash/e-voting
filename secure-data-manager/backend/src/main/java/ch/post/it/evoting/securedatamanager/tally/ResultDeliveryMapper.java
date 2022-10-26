@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.google.common.collect.MoreCollectors;
@@ -132,8 +133,12 @@ public class ResultDeliveryMapper {
 		ballotBoxType.setBallotBoxIdentification(ballotBoxIdentification);
 		ballotBoxType.getCountingCircle().addAll(countingCircles);
 
-		tallyComponentVotesPayload.getActualSelectedVotingOptions().forEach(listOfSelectedVotingOptionsPerVoter ->
-				updateBallotBoxTypeWithSelectedVotingOptions(contestType, ballotBoxType, listOfSelectedVotingOptionsPerVoter));
+		IntStream.range(0, tallyComponentVotesPayload.getActualSelectedVotingOptions().size())
+				.forEach(i -> updateBallotTypeWithSelectedVotingOptions(
+						contestType,
+						ballotBoxType,
+						tallyComponentVotesPayload.getActualSelectedVotingOptions().get(i),
+						tallyComponentVotesPayload.getDecodedWriteInVotes().get(i)));
 
 		return ballotBoxType;
 	}
@@ -164,13 +169,14 @@ public class ResultDeliveryMapper {
 				}).toList();
 	}
 
-	private static void updateBallotBoxTypeWithSelectedVotingOptions(final ContestType contestType, final BallotBoxType ballotBoxType,
-			final List<String> listOfSelectedVotingOptionsPerVoter) {
+	private static void updateBallotTypeWithSelectedVotingOptions(final ContestType contestType, final BallotBoxType ballotBoxType,
+			final List<String> listOfActualSelectedVotingOptionsPerVoter, final List<String> listOfDecodedWriteInsPerVoter) {
+
 		final Map<IdentificationIds, BallotVoteType> ballotVoteTypes = new HashMap<>();
 		final Map<IdentificationIds, BallotElectionType> ballotElectionTypes = new HashMap<>();
 
-		for (final String answer : listOfSelectedVotingOptionsPerVoter) {
-
+		int currentWriteInIndex = 0;
+		for (final String answer : listOfActualSelectedVotingOptionsPerVoter) {
 			final AnswerAdditionalInformation answerAdditionalInformation = getAnswerAdditionalInformation(contestType, answer);
 
 			switch (answerAdditionalInformation.type) {
@@ -206,6 +212,16 @@ public class ResultDeliveryMapper {
 				}
 				ballotElectionType.setChosenListIdentification(answer);
 			}
+			case WRITE_INS_CANDIDATE_VALUE -> {
+				BallotElectionType ballotElectionType = ballotElectionTypes.get(answerAdditionalInformation.identificationIds());
+				if (ballotElectionType == null) {
+					ballotElectionType = new BallotElectionType();
+					ballotElectionTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionType);
+				}
+				// It is assumed all dummy values across elections are at the end.
+				final String decodedWriteIn = listOfDecodedWriteInsPerVoter.get(currentWriteInIndex++);
+				ballotElectionType.getChosenWriteInsCandidateValue().add(decodedWriteIn.substring(decodedWriteIn.indexOf("#") + 1));
+			}
 			default -> throw new IllegalStateException(String.format("No matching found for answer. [answer: %s]", answer));
 			}
 		}
@@ -240,6 +256,7 @@ public class ResultDeliveryMapper {
 
 	private static AnswerAdditionalInformation getAnswerAdditionalInformation(final ContestType contestType,
 			final String actualSelectedVotingOption) {
+
 		final Optional<AnswerAdditionalInformation> optionalVoteAnswerAdditionalInformation = from(contestType)
 				.find(VoteType.class).stream()
 				// Keep votes if any of their answer (either standard, variant or tie-break) matches the voter selection.
@@ -256,6 +273,7 @@ public class ResultDeliveryMapper {
 		for (final ElectionInformationType electionInformation : contestType.getElectionInformation()) {
 			final String domainOfInfluence = electionInformation.getElection().getDomainOfInfluence();
 
+			// Candidate identification.
 			final Optional<CandidateType> optionalCandidateMatch = electionInformation.getCandidate().stream()
 					.filter(candidateType -> actualSelectedVotingOption.equals(candidateType.getCandidateIdentification()))
 					.findAny();
@@ -265,6 +283,7 @@ public class ResultDeliveryMapper {
 						new IdentificationIds(domainOfInfluence, electionInformation.getElection().getElectionIdentification()));
 			}
 
+			// Candidate list identification.
 			final Optional<ListType> optionalCandidatePositionMatch = electionInformation.getList().stream()
 					.filter(list -> list.getCandidatePosition().stream()
 							.anyMatch(candidatePositionType -> candidatePositionType.getCandidateListIdentification()
@@ -276,6 +295,7 @@ public class ResultDeliveryMapper {
 						new IdentificationIds(domainOfInfluence, electionInformation.getElection().getElectionIdentification()));
 			}
 
+			// List identification.
 			final Optional<ListType> optionalListIdentificationMatch = electionInformation.getList().stream()
 					.filter(list -> list.getListIdentification().equals(actualSelectedVotingOption))
 					.findAny();
@@ -285,6 +305,11 @@ public class ResultDeliveryMapper {
 						new IdentificationIds(domainOfInfluence, electionInformation.getElection().getElectionIdentification()));
 			}
 
+			// Write ins candidate value.
+			if (actualSelectedVotingOption.startsWith("WRITE_IN_")) {
+				return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.WRITE_INS_CANDIDATE_VALUE,
+						new IdentificationIds(domainOfInfluence, electionInformation.getElection().getElectionIdentification()));
+			}
 		}
 
 		return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.UNKNOWN, new IdentificationIds(null, null));
@@ -317,6 +342,7 @@ public class ResultDeliveryMapper {
 		CANDIDATE_IDENTIFICATION,
 		CANDIDATE_LIST_IDENTIFICATION,
 		LIST_IDENTIFICATION,
+		WRITE_INS_CANDIDATE_VALUE,
 		UNKNOWN
 	}
 
