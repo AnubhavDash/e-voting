@@ -84,11 +84,6 @@ public class AuthenticationTokenService {
 	 * @param credentialId         - the credential Identifier.
 	 * @param challengeInformation - the challenge information including client challenge, server challenge, and server timestamp.
 	 * @return json object represeting the authentication token.
-	 * @throws ApplicationException
-	 * @throws ResourceNotFoundException
-	 * @throws IOException
-	 * @throws DuplicateEntryException
-	 * @throws EntryPersistenceException
 	 */
 	public JsonObject getAuthenticationToken(
 			final String tenantId, final String electionEventId, final String credentialId, final ChallengeInformation challengeInformation)
@@ -141,8 +136,7 @@ public class AuthenticationTokenService {
 
 	// Gets the verification card keystore json.
 	private VerificationCardKeystore getVerificationCardKeystore(final String electionEventId, final String verificationCardSetId,
-			final String verificationCardId)
-			throws ResourceNotFoundException, IOException {
+			final String verificationCardId) throws ResourceNotFoundException {
 		return verificationCardKeystoreRepository.findByElectionEventIdAndVerificationCardSetIdAndVerificationCardId(
 				electionEventId, verificationCardSetId, verificationCardId);
 	}
@@ -178,8 +172,6 @@ public class AuthenticationTokenService {
 	 * @param electionEventId        the election
 	 * @param authToken              the original authentication token
 	 * @param authTokenObjectBuilder the resulting authentication object
-	 * @throws ResourceNotFoundException
-	 * @throws IOException
 	 */
 	private void addBallotAndVerificationDataToAuthToken(final String tenantId, final String electionEventId, final AuthenticationToken authToken,
 			final JsonObjectBuilder authTokenObjectBuilder) throws ResourceNotFoundException, IOException {

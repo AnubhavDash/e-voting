@@ -44,7 +44,6 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
