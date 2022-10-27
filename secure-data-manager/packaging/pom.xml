@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.0.0.2</version>
+		<version>1.1.0.0</version>
 	</parent>
 
 
@@ -117,7 +117,7 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>io.github.zlika</groupId>
+				<groupId>ch.galinet</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
 			<plugin>
