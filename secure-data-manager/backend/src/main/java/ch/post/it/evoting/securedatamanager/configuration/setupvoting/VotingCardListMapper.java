@@ -240,7 +240,7 @@ public class VotingCardListMapper {
 					electionType.setElectionIdentification(configurationElectionInformationType.getElection().getElectionIdentification());
 
 					// Candidates
-					// Escape proportional election
+					// Only for elections without defined lists
 					if (configurationElectionInformationType.getList().stream()
 							.allMatch(ch.post.it.evoting.domain.xmlns.evotingconfig.ListType::isListEmpty)) {
 						electionType.getCandidate()
