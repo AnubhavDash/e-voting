@@ -31,7 +31,7 @@ import retrofit2.Call;
  * Test class for
  */
 @RunWith(MockitoJUnitRunner.class)
-public class VoteInformationRepositoryImplTest {
+public class VoterInformationRepositoryImplTest {
 
 	private static final String TENANT_ID = "100";
 
