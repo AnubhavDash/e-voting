@@ -260,6 +260,7 @@
 		"Confirm": "Confirmer",
 		"Unexpected error, please check the Integration tools logs": "Erreur inattendue. Veuillez vérifier les journaux des outils d’intégration.",
 		"Usb not found": "USB introuvable",
+		"Validating password...": "Validation du mot de passe...",
 		"View": "Afficher",
 		"View ballot": "Afficher le bulletin de vote",
 		"View ballot(s)": "Afficher le(s) bulletin(s) de vote",
