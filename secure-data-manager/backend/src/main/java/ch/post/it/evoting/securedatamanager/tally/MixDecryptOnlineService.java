@@ -42,7 +42,7 @@ public class MixDecryptOnlineService {
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
-			@Value("${voting.portal.enabled:true}")
+			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;

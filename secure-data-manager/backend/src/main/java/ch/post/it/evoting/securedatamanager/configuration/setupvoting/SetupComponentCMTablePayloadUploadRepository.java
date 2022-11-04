@@ -44,7 +44,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 
 	private final ObjectMapper objectMapper;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	@Value("${VV_URL}")

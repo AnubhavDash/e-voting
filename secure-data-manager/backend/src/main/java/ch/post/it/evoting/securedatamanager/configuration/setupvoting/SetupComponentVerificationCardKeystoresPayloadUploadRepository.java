@@ -26,7 +26,7 @@ import retrofit2.Retrofit;
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 	private final KeyStoreService keystoreService;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	@Value("${VV_URL}")

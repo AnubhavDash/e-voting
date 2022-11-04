@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
@@ -11,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.google.gson.JsonArray;
@@ -34,14 +38,18 @@ public class EncryptedLongReturnCodeSharesService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private final boolean isVotingPortalEnabled;
 
 	public EncryptedLongReturnCodeSharesService(
 			final VotingCardSetRepository votingCardSetRepository,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
+			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -49,6 +57,10 @@ public class EncryptedLongReturnCodeSharesService {
 	 * Return Code shares and encrypted long Vote Cast Return Code shares).
 	 */
 	public void computeGenEncLongCodeShares(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+
+		checkNotNull(setupComponentVerificationDataPayload);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
 		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
@@ -71,6 +83,10 @@ public class EncryptedLongReturnCodeSharesService {
 	 * to the number of Setup Component verification data (number of chunks) in the SDM.
 	 */
 	public void updateVotingCardSetsComputationStatus(final String electionEventId) throws IOException {
+
+		validateUUID(electionEventId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
 		votingCardSetsParams.put(JsonConstants.STATUS, ComputingStatus.COMPUTING.name());
 		votingCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
@@ -108,6 +124,11 @@ public class EncryptedLongReturnCodeSharesService {
 	 */
 	public List<ControlComponentCodeSharesPayload> downloadGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
 			final int chunkId) throws IOException {
+
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkArgument(chunkId >= 0);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final Response<List<ControlComponentCodeSharesPayload>> response = messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
 				electionEventId, verificationCardSetId, chunkId).execute();

@@ -41,7 +41,7 @@ public class VotingCardSetUploadRepository {
 	@Value("${tenantID}")
 	private String tenantId;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	public VotingCardSetUploadRepository(

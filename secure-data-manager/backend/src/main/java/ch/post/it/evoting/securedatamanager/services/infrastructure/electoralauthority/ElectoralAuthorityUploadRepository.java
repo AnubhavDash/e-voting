@@ -48,7 +48,7 @@ public class ElectoralAuthorityUploadRepository {
 
 	private final KeyStoreService keystoreService;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	@Value("${AU_URL}")
@@ -73,6 +73,9 @@ public class ElectoralAuthorityUploadRepository {
 	 *                        Otherwise, false.
 	 */
 	public boolean uploadAuthenticationContextData(final String electionEventId, final String adminBoardId, final JsonObject json) {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		return uploadContextData(electionEventId, adminBoardId, json, authenticationURL);
 	}
 
@@ -88,11 +91,14 @@ public class ElectoralAuthorityUploadRepository {
 	/**
 	 * Checks if there is information for the specific election event ID in the authentication (AU) context.
 	 *
-	 * @param electionEvent - identifier of the election event
+	 * @param electionEventId - identifier of the election event
 	 * @return true if there is information, false otherwise.
 	 */
-	public boolean checkEmptyElectionEventDataInAU(final String electionEvent) {
-		return checkResult(electionEvent, authenticationURL);
+	public boolean checkEmptyElectionEventDataInAU(final String electionEventId) {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
+		return checkResult(electionEventId, authenticationURL);
 	}
 
 	private boolean checkResult(final String electionEvent, final String url) {
@@ -131,7 +137,7 @@ public class ElectoralAuthorityUploadRepository {
 		final retrofit2.Response<Void> response;
 		try {
 			response = getVoteVerificationClient().uploadElectionEventContext(electionEventId, electionEventContextPayload).execute();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
 		}
 
