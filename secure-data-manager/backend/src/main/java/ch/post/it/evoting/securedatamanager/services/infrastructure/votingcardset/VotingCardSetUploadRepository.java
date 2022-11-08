@@ -16,8 +16,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
+import ch.post.it.evoting.domain.configuration.VoterInformationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.InputStreamTypedOutput;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
@@ -80,10 +80,11 @@ public class VotingCardSetUploadRepository {
 
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
-		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
+		final byte[] byteArray = IOUtils.toByteArray(stream);
+		VoterInformationDataPayload voterInformationDataPayload = new VoterInformationDataPayload(byteArray);
 
 		final Response<ResponseBody> response = voterMaterialClient
-				.saveVoterInformationData(tenantId, electionEventId, votingCardSetId, adminBoardId, body).execute();
+				.saveVoterInformationData(tenantId, electionEventId, votingCardSetId, adminBoardId, voterInformationDataPayload).execute();
 
 		handleErrorResponse(response, "Failed to upload voter information: ");
 	}
