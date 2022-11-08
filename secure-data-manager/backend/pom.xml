@@ -29,7 +29,7 @@
 		<super-machine.version>0.1.0</super-machine.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
 		<xml-extractor.version>1.4</xml-extractor.version>
-		<zip4j.version>2.10.0</zip4j.version>
+		<zip4j.version>2.11.2</zip4j.version>
 	</properties>
 
 	<dependencyManagement>
