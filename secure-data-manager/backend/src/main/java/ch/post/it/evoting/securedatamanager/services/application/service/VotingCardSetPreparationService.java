@@ -117,10 +117,7 @@ public class VotingCardSetPreparationService {
 	 * @param privateKeyPEM   the signing key. Must be non-null.
 	 */
 	public void prepare(final String electionEventId, final String votingCardSetId, final String privateKeyPEM) {
-		checkNotNull(electionEventId);
 		validateUUID(electionEventId);
-
-		checkNotNull(votingCardSetId);
 		validateUUID(votingCardSetId);
 
 		checkNotNull(privateKeyPEM);
