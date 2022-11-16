@@ -32,7 +32,17 @@
 		<!-- OpenJDK jre -->
 		<fileSet>
 			<directory>${project.build.directory}/install/OpenJDK-win64</directory>
+			<excludes>
+				<exclude>${openjdk-jre.version}/conf/security/java.security</exclude>
+			</excludes>
 			<outputDirectory/>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/../../security/windows</directory>
+			<includes>
+				<include>java.security</include>
+			</includes>
+			<outputDirectory>${openjdk-jre.version}/conf/security</outputDirectory>
 		</fileSet>
 		<fileSet>
 			<directory>${project.basedir}/resources</directory>
