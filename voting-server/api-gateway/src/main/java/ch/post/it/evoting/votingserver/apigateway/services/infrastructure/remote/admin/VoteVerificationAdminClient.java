@@ -56,7 +56,7 @@ public interface VoteVerificationAdminClient {
 			final String trackingId);
 
 	@POST("api/v1/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
-	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
 	Call<Void> uploadSetupComponentVerificationCardKeystores(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
