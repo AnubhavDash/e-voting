@@ -35,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -50,6 +51,7 @@ import ch.post.it.evoting.domain.election.BallotBox;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
@@ -69,6 +71,7 @@ class MixOfflineTest {
 	private static BallotBox ballotBox;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static EncryptionParametersPayload encryptionParametersPayload;
+	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 	private static Ballot ballot;
 	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
@@ -191,6 +194,10 @@ class MixOfflineTest {
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
 		ballotBoxId = verificationCardSetContexts.get(2).ballotBoxId();
 
+		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");
+		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl, SetupComponentPublicKeysPayload.class);
+
 		final Resource invalidVotingClientProofsResource = new ClassPathResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/controlComponentBallotBoxPayloads_invalidVotingClientProofs.json");
 		invalidVotingClientProofsPayloads = mapper.readValue(invalidVotingClientProofsResource.getFile(), new TypeReference<>() {
@@ -300,6 +307,9 @@ class MixOfflineTest {
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
 
+		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = mock(SetupComponentPublicKeysPayloadService.class);
+		when(setupComponentPublicKeysPayloadService.load(electionEventId)).thenReturn(setupComponentPublicKeysPayload);
+
 		final String verificationCardSetId = verificationCardSetContexts.stream()
 				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
 				.collect(MoreCollectors.onlyElement())
@@ -310,8 +320,9 @@ class MixOfflineTest {
 		when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
-		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService, mixDecOfflineService,
-				processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystore, verifyMixOfflineService,
+		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
+				setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,
+				signatureKeystore, verifyMixOfflineService,
 				encryptionParametersTallyService);
 	}
 

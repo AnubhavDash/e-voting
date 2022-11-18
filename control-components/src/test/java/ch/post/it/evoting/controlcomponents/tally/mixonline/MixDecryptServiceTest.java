@@ -35,6 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
+import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
@@ -50,6 +51,8 @@ class MixDecryptServiceTest {
 	private BallotBoxService ballotBoxService;
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private ElectionContextService electionContextService;
+	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
+	private SetupComponentPublicKeysService setupComponentPublicKeysService;
 	@InjectMocks
 	private MixDecryptService mixDecryptService;
 
@@ -129,7 +132,7 @@ class MixDecryptServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
+			when(setupComponentPublicKeysService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
 		}
 
 		@ParameterizedTest

@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.services.infrastructure.clients;
 import javax.ws.rs.core.MediaType;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 import okhttp3.RequestBody;
@@ -25,6 +26,14 @@ public interface VoteVerificationClient {
 			final String electionEventId,
 			@Body
 			final ElectionEventContextPayload electionEventContextPayload);
+
+	@POST("api/v1/configuration/setupkeys/electionevent/{electionEventId}")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<Void> uploadSetupComponentPublicKeys(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Body
+			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload);
 
 	@POST("api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })

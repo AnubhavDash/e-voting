@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
@@ -138,6 +139,29 @@ public class ElectoralAuthorityUploadRepository {
 		try {
 			response = getVoteVerificationClient().uploadElectionEventContext(electionEventId, electionEventContextPayload).execute();
 		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
+		}
+
+		return response.isSuccessful();
+	}
+
+	/**
+	 * Uploads the setup component public keys payload to the vote verification.
+	 *
+	 * @param setupComponentPublicKeysPayload the setup component public keys payload to upload. Must be non-null.
+	 * @return true if the upload was successful, false otherwise.
+	 * @throws NullPointerException if the setup component public keys payload is null.
+	 */
+	public boolean uploadSetupComponentPublicKeysData(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+		checkNotNull(setupComponentPublicKeysPayload);
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
+		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
+		final retrofit2.Response<Void> response;
+		try {
+			response = getVoteVerificationClient().uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload).execute();
+		} catch (IOException e) {
 			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
 		}
 

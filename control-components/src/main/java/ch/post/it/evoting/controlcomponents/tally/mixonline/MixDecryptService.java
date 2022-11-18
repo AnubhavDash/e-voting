@@ -29,6 +29,7 @@ import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -48,6 +49,7 @@ class MixDecryptService {
 
 	private final BallotBoxService ballotBoxService;
 	private final ElectionContextService electionContextService;
+	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final MixDecOnlineAlgorithm mixDecOnlineAlgorithm;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
@@ -60,6 +62,7 @@ class MixDecryptService {
 	MixDecryptService(
 			final BallotBoxService ballotBoxService,
 			final ElectionContextService electionContextService,
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final MixDecOnlineAlgorithm mixDecOnlineAlgorithm,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm,
@@ -67,6 +70,7 @@ class MixDecryptService {
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
+		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.mixDecOnlineAlgorithm = mixDecOnlineAlgorithm;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.verifyMixDecOnlineAlgorithm = verifyMixDecOnlineAlgorithm;
@@ -87,7 +91,7 @@ class MixDecryptService {
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 		final int numberOfWriteInsPlusOne = ballotBoxEntity.getNumberOfWriteInsPlusOne();
 		final String verificationCardSetId = ballotBoxEntity.getVerificationCardSetEntity().getVerificationCardSetId();
-		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 		final List<EncryptedVerifiableVote> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
 
 		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotes = confirmedVotes.stream()
@@ -97,8 +101,8 @@ class MixDecryptService {
 				numberOfWriteInsPlusOne, confirmedEncryptedVotes, electionPublicKey);
 		LOGGER.info("Mixnet initial ciphertexts retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionContextService.getElectoralBoardPublicKey(electionEventId);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionContextService.getCcmElectionPublicKeys(
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeysService.getElectoralBoardPublicKey(electionEventId);
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeysService.getCcmElectionPublicKeys(
 				electionEventId);
 		final List<VerifiableDecryptions> precedingVerifiableDecryptions = controlComponentShufflePayloadsCopy.stream()
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
@@ -172,7 +176,7 @@ class MixDecryptService {
 		checkArgument(shufflePayloads.size() == nodeId - 1,
 				"There must be exactly the expected number of shuffle payloads. [expected: %s, actual: %s]", nodeId - 1, shufflePayloads.size());
 
-		final GqGroup expectedGqGroup = electionContextService.getElectionPublicKey(electionEventId).getGroup();
+		final GqGroup expectedGqGroup = setupComponentPublicKeysService.getElectionPublicKey(electionEventId).getGroup();
 
 		shufflePayloads.forEach(payload -> {
 			checkState(electionEventId.equals(payload.getElectionEventId()),

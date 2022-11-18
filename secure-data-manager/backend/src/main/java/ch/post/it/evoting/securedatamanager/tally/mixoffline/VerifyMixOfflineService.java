@@ -30,6 +30,7 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -102,11 +103,12 @@ public class VerifyMixOfflineService {
 	 */
 	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final ElectionEventContext electionEventContext,
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
+			final SetupComponentPublicKeys setupComponentPublicKeys, final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		checkNotNull(electionEventContext);
+		checkNotNull(setupComponentPublicKeys);
 		checkNotNull(setupComponentTallyDataPayload);
 		checkArgument(numberOfSelectableVotingOptions >= 1,
 				"The number of selectable voting options must be greater or equal to 1. [numberOfSelectableVotingOptions: %s]",
@@ -148,13 +150,13 @@ public class VerifyMixOfflineService {
 		// The algorithm VerifyVotingClientProofs runs with at least one confirmed vote
 		if (!confirmedEncryptedVotes.isEmpty()) {
 			verifyVotingClientProofs(ballotId, ballotBoxId, confirmedEncryptedVotes, setupComponentTallyDataPayload, electionEventContext,
-					numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+					setupComponentPublicKeys, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 					electionEventId, ballotId, ballotBoxId);
 		}
 
 		verifyMixDecOffline(ballotId, ballotBoxId, controlComponentBallotBoxPayloads, controlComponentShufflePayloads, electionEventContext,
-				numberOfAllowedWriteInsPlusOne);
+				setupComponentPublicKeys, numberOfAllowedWriteInsPlusOne);
 
 		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
@@ -205,7 +207,7 @@ public class VerifyMixOfflineService {
 
 	private void verifyVotingClientProofs(final String ballotId, final String ballotBoxId, List<EncryptedVerifiableVote> confirmedEncryptedVotes,
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload, final ElectionEventContext electionEventContext,
-			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
+			final SetupComponentPublicKeys setupComponentPublicKeys, final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
 
 		final String electionEventId = electionEventContext.electionEventId();
 		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
@@ -226,8 +228,8 @@ public class VerifyMixOfflineService {
 		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
 				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)
 				.setVerificationCardPublicKeys(verificationCardPublicKeysMap)
-				.setElectionPublicKey(electionEventContext.electionPublicKey())
-				.setChoiceReturnCodesEncryptionPublicKey(electionEventContext.choiceReturnCodesEncryptionPublicKey())
+				.setElectionPublicKey(setupComponentPublicKeys.electionPublicKey())
+				.setChoiceReturnCodesEncryptionPublicKey(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey())
 				.build();
 
 		checkState(verifyVotingClientProofsAlgorithm.verifyVotingClientProofs(verifyVotingClientProofsContext, verifyVotingClientProofsInput),
@@ -238,6 +240,7 @@ public class VerifyMixOfflineService {
 	private void verifyMixDecOffline(final String ballotId, final String ballotBoxId,
 			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
 			final List<ControlComponentShufflePayload> controlComponentShufflePayloads, final ElectionEventContext electionEventContext,
+			final SetupComponentPublicKeys setupComponentPublicKeys,
 			final int numberOfAllowedWriteInsPlusOne) {
 		final String electionEventId = electionEventContext.electionEventId();
 		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
@@ -247,12 +250,12 @@ public class VerifyMixOfflineService {
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
 				.toList();
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKey = electionEventContext.combinedControlComponentPublicKeys()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKey = setupComponentPublicKeys.combinedControlComponentPublicKeys()
 				.stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
-		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.electionPublicKey();
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
+		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 
 		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = controlComponentBallotBoxPayloads.get(0)
 				.getConfirmedEncryptedVotes()

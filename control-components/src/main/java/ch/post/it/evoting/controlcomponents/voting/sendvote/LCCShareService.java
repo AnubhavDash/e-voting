@@ -20,6 +20,7 @@ import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
@@ -50,7 +51,7 @@ public class LCCShareService {
 	private final CreateLCCShareAlgorithm createLCCShareAlgorithm;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
-	private final ElectionContextService electionContextService;
+	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final BallotBoxService ballotBoxService;
@@ -66,12 +67,13 @@ public class LCCShareService {
 			final ElectionContextService electionContextService,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
-			final BallotBoxService ballotBoxService) {
+			final BallotBoxService ballotBoxService,
+			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
 		this.createLCCShareAlgorithm = createLCCShareAlgorithm;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
-		this.electionContextService = electionContextService;
+		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.ballotBoxService = ballotBoxService;
@@ -160,7 +162,7 @@ public class LCCShareService {
 
 		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVoteService.getEncryptedVerifiableVote(verificationCardId);
 
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = electionContextService.getCombinedControlComponentPublicKeys(
+		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = setupComponentPublicKeysService.getCombinedControlComponentPublicKeys(
 				electionEventId);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrjEncryptionPublicKeys = combinedControlComponentPublicKeys.stream()
 				.filter(ccpk -> ccpk.nodeId() != nodeId)

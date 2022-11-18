@@ -42,8 +42,7 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 	public void testFindByElectionEventId() throws ResourceNotFoundException {
 		final byte[] bytes = {};
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, bytes);
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, bytes, bytes, bytes, bytes,
-				bytes, LocalDateTime.now(), LocalDateTime.now());
+		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(), LocalDateTime.now());
 		when(entityManagerMock.createQuery(anyString(), eq(ElectionEventContextEntity.class))).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenReturn(electionEventContextEntity);
 
