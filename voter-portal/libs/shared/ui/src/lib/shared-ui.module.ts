@@ -6,8 +6,7 @@ import {CommonModule} from '@angular/common';
 import {RouterModule} from '@angular/router';
 import {NgbAccordionModule, NgbModalModule, NgbTooltipModule} from '@ng-bootstrap/ng-bootstrap';
 import {ConfirmationModalComponent} from './confirmation/confirmation-modal/confirmation-modal.component';
-import {BackendErrorComponent} from './error/backend-error/backend-error.component';
-import {ErrorMessagePipe} from './error/error-message.pipe';
+import {BackendErrorComponent} from './backend-error/backend-error.component';
 import {FAQModalComponent} from './faq/faq-modal/faq-modal.component';
 import {ProgressModalComponent} from './progress/progress-modal/progress-modal.component';
 import {TranslateModule} from '@ngx-translate/core';
@@ -16,6 +15,7 @@ import {MarkdownPipe} from './markdown/markdown.pipe';
 import {SharedConfigurationModule} from '@swiss-post/shared/configuration';
 import {AccordionComponent} from './accordion/accordion.component';
 import {ClearableInputComponent} from './clearable-input/clearable-input.component';
+import { ParagraphsDirective } from './paragraphs/paragraphs.directive';
 
 @NgModule({
   imports: [
@@ -32,21 +32,21 @@ import {ClearableInputComponent} from './clearable-input/clearable-input.compone
     FAQModalComponent,
     BackendErrorComponent,
     ProgressModalComponent,
-    ErrorMessagePipe,
     MarkdownPipe,
     AccordionComponent,
     ClearableInputComponent,
     ConfirmationModalComponent,
+    ParagraphsDirective,
   ],
   exports: [
     FAQModalComponent,
     BackendErrorComponent,
     ProgressModalComponent,
-    ErrorMessagePipe,
     MarkdownPipe,
     AccordionComponent,
     ClearableInputComponent,
     ConfirmationModalComponent,
+    ParagraphsDirective,
   ],
 })
 export class SharedUiModule {

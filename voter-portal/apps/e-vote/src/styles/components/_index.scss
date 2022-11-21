@@ -5,10 +5,13 @@
 @use "./resets";
 @use "./typography";
 
+@use "./accordion";
 @use "./buttons";
 @use "./cards";
+@use "./close";
 @use "./datepicker";
 @use "./dropdown";
-@use "./form-controls";
+@use "./form-check";
+@use "apps/e-vote/src/styles/components/form-control";
 @use "./modal";
 @use "./symbols";

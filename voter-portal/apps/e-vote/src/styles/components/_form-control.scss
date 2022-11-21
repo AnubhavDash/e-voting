@@ -3,6 +3,7 @@
  */
 @use "sass:map";
 @use "styles/bootstrap-overrides" as app;
+@use "styles/mixins/outline";
 
 .form-control {
   &-monospace {
@@ -16,6 +17,22 @@
     @include app.media-breakpoint-down(sm) {
       font-size: app.$font-size-sm;
       letter-spacing: 1px;
+    }
+  }
+
+  &:focus-visible {
+    @include outline.outer
+  }
+
+  @media (forced-colors: active) {
+    &,
+    &:focus-visible {
+      border-color: ButtonText;
+    }
+
+    &:hover,
+    &:focus:not(:focus-visible) {
+      border-color: Highlight;
     }
   }
 }

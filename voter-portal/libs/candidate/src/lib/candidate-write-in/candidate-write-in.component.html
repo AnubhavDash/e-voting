@@ -21,14 +21,14 @@
       id="writeIn--invalid-characters"
   >
     {{ 'listandcandidates.writein.invalidcharacters' | translate }}
-    <a
+    <button
         (click)="showWriteInsFAQ()"
-        [routerLink]="[]"
         class="btn btn-link"
+        type="button"
     >
       <swp-icon name="question-circle"></swp-icon>
       <span>{{ 'listandcandidates.writein.invalidcharacters.seevalidones' | translate }}</span>
-    </a>
+    </button>
   </div>
 
   <div
@@ -37,13 +37,13 @@
       id="writeIn--invalid-format"
   >
     {{ 'listandcandidates.writein.invalidformat' | translate }}
-    <a
+    <button
         (click)="showWriteInsFAQ()"
-        [routerLink]="[]"
         class="btn btn-link"
+        type="button"
     >
       <swp-icon name="question-circle"></swp-icon>
       <span>{{ 'listandcandidates.instructions.howtousewriteins' | translate }}</span>
-    </a>
+    </button>
   </div>
 </ng-container>

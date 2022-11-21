@@ -6,14 +6,14 @@
     <ng-container *ngIf="electionContest.candidatesQuestion?.hasWriteIns; else noWriteIns">
       <span>{{ 'listandcandidates.instructions.writeins.supported' | translate }}</span>
       <br>
-      <a
+      <button
           (click)="showWriteInsFAQ()"
-          [routerLink]="[]"
           class="btn btn-link aligned-with-text"
+          type="button"
       >
         <swp-icon name="question-circle"></swp-icon>
         <span>{{ 'listandcandidates.instructions.howtousewriteins' | translate }}</span>
-      </a>
+      </button>
     </ng-container>
 
     <ng-template #noWriteIns>
