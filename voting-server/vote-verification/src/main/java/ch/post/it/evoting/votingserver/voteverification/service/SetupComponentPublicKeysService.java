@@ -16,9 +16,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -142,13 +144,13 @@ public class SetupComponentPublicKeysService {
 		}
 
 		// retrieve group
-		final byte[] encryptionGroupBytes = electionEventEntity.getEncryptionGroup();
-		final GqGroup gqGroup;
+		final JsonNode encryptionGroupNode;
 		try {
-			gqGroup = objectMapper.readValue(encryptionGroupBytes, GqGroup.class);
+			encryptionGroupNode = objectMapper.readTree(electionEventEntity.getEncryptionGroup());
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Could not retrieve the group.", e);
 		}
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
 		LOGGER.info("Successfully retrieved the group.");
 
 		// deserialize the voting client public keys
@@ -156,10 +158,10 @@ public class SetupComponentPublicKeysService {
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 		try {
 			electionPublicKey = objectMapper.reader()
-					.withAttribute(GROUP, gqGroup)
+					.withAttribute(GROUP, encryptionGroup)
 					.readValue(setupComponentPublicKeysEntity.getElectionPublicKey(), ElGamalMultiRecipientPublicKey.class);
 			choiceReturnCodesEncryptionPublicKey = objectMapper.reader()
-					.withAttribute(GROUP, gqGroup)
+					.withAttribute(GROUP, encryptionGroup)
 					.readValue(setupComponentPublicKeysEntity.getChoiceReturnCodesEncryptionPublicKey(), ElGamalMultiRecipientPublicKey.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize the voting client public keys. [electionEventId: %s]",
@@ -167,6 +169,6 @@ public class SetupComponentPublicKeysService {
 		}
 
 		LOGGER.info("Voting client public keys recovered. [electionEventId: {}]", electionEventId);
-		return new VotingClientPublicKeys(gqGroup, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+		return new VotingClientPublicKeys(encryptionGroup, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 	}
 }
