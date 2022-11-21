@@ -901,6 +901,7 @@ public interface DeliveryMapper {
 
 		for (final ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType tieBreakQuestionType : variantBallotType.getTieBreakQuestion()) {
 			final TiebreakAnswerType emptyAnswerType = tieBreakQuestionType.getAnswer().stream()
+					.filter(a -> Objects.nonNull(a.isHiddenAnswer()))
 					.filter(TiebreakAnswerType::isHiddenAnswer)
 					.collect(MoreCollectors.onlyElement());
 
@@ -908,12 +909,17 @@ public interface DeliveryMapper {
 				return BLANK_STR;
 			}
 
-			for (final TiebreakAnswerType tiebreakAnswerType : tieBreakQuestionType.getAnswer()) {
+			final List<TiebreakAnswerType> nonBlankTieBreakAnswerTypes = tieBreakQuestionType.getAnswer().stream()
+					.filter(a -> Objects.isNull(a.isHiddenAnswer()) || !a.isHiddenAnswer())
+					.toList();
+
+			for (final TiebreakAnswerType tiebreakAnswerType : nonBlankTieBreakAnswerTypes) {
 				final String questionIdentification = tiebreakAnswerType.getStandardQuestionReference();
+				final String answerIdentification = tiebreakAnswerType.getAnswerIdentification();
 
 				checkState(questionIdentification != null, "The question identification cannot be null.");
 
-				if (answer.equals(questionIdentification)) {
+				if (answer.equals(answerIdentification)) {
 					return questionIdentification;
 				}
 			}
@@ -1010,6 +1016,7 @@ public interface DeliveryMapper {
 				.map(tieBreakQuestion -> {
 
 					final TiebreakAnswerType emptyAnswerType = tieBreakQuestion.getAnswer().stream()
+							.filter(a -> Objects.nonNull(a.isHiddenAnswer()))
 							.filter(TiebreakAnswerType::isHiddenAnswer)
 							.collect(MoreCollectors.onlyElement());
 
@@ -1036,6 +1043,7 @@ public interface DeliveryMapper {
 			final List<String> answersIdentifications) {
 
 		return tieBreakQuestionType.getAnswer().stream()
+				.filter(a -> Objects.isNull(a.isHiddenAnswer()) || !a.isHiddenAnswer())
 				.map(tiebreakAnswerType -> {
 
 					final String questionIdentification = tiebreakAnswerType.getStandardQuestionReference();
