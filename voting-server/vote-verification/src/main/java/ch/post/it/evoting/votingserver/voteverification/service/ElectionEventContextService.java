@@ -63,7 +63,7 @@ public class ElectionEventContextService {
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		// save election event context in vote verification
-		electionEventContextRepository.save(getElectionEventContextEntity(electionEventContextPayload.getElectionEventContext()));
+		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContextPayload.getElectionEventContext()));
 		LOGGER.info("Election event context successfully saved in vote verification. [electionEventId: {}]", electionEventId);
 
 		// upload election event context to control components
@@ -73,7 +73,22 @@ public class ElectionEventContextService {
 		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 	}
 
-	private ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventContext electionEventContext) {
+	/**
+	 * Gets the election event context entity.
+	 *
+	 * @param electionEventEntity 			the related election event entity. Must be non-null.
+	 * @throws NullPointerException         if {@code ElectionEventEntity} is null.
+	 * @throws IllegalStateException 		if the election event context entity does not exist.
+	 * @return the election event context entity.
+	 */
+	public ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventEntity electionEventEntity) {
+		checkNotNull(electionEventEntity);
+		return electionEventContextRepository.findByElectionEvent(electionEventEntity)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("No election event context entity found. [electionEventId: %s]", electionEventEntity.getElectionEventId())));
+	}
+
+	private ElectionEventContextEntity createElectionEventContextEntity(final ElectionEventContext electionEventContext) {
 		final ElectionEventEntity electionEventEntity;
 		try {
 			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());

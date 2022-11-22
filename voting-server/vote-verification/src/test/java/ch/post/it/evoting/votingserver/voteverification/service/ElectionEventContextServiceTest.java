@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.net.URL;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -61,7 +62,7 @@ class ElectionEventContextServiceTest {
 		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(electionEventContextPayload.getEncryptionGroup());
 		electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
 		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(), LocalDateTime.now());
-		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(electionEventContextEntity);
+		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(Optional.of(electionEventContextEntity));
 
 		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 	}

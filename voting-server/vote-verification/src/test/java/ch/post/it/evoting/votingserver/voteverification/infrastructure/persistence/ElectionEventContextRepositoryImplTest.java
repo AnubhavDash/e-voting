@@ -3,12 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
@@ -54,9 +56,7 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 		when(entityManagerMock.createQuery(anyString(), eq(ElectionEventContextEntity.class))).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenThrow(new NoResultException());
 
-		expectedException.expect(ResourceNotFoundException.class);
-
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, new byte[] {});
-		assertNotNull(electionEventContextRepository.findByElectionEvent(electionEventEntity));
+		assertEquals(Optional.empty(), electionEventContextRepository.findByElectionEvent(electionEventEntity));
 	}
 }

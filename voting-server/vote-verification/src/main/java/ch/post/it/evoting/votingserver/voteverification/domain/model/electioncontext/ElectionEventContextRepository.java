@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext;
 
+import java.util.Optional;
+
 import javax.ejb.Local;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
@@ -21,6 +23,6 @@ public interface ElectionEventContextRepository extends BaseRepository<ElectionE
 	 * @return an entity representing the election event context
 	 * @throws ResourceNotFoundException if the election event context with the given election event id is not found.
 	 */
-	ElectionEventContextEntity findByElectionEvent(final ElectionEventEntity electionEventEntity) throws ResourceNotFoundException;
+	Optional<ElectionEventContextEntity> findByElectionEvent(final ElectionEventEntity electionEventEntity);
 
 }
