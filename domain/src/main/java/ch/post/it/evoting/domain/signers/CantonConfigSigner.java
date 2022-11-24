@@ -7,19 +7,19 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.XsdConstants;
-import ch.post.it.evoting.domain.hashable.HashableSetupComponentConfigFactory;
+import ch.post.it.evoting.domain.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 
-public class SetupComponentConfigSigner extends XmlSigner<Configuration> {
+public class CantonConfigSigner extends XmlSigner<Configuration> {
 
-	public SetupComponentConfigSigner(final SignatureKeystore<Alias> signatureKeystore) {
+	public CantonConfigSigner(final SignatureKeystore<Alias> signatureKeystore) {
 		super(signatureKeystore,
 				Configuration::setSignature,
 				Configuration::getSignature,
-				HashableSetupComponentConfigFactory::fromConfiguration,
-				configuration -> ChannelSecurityContextData.setupComponentConfig(),
-				Alias.SDM_CONFIG,
+				HashableCantonConfigFactory::fromConfiguration,
+				configuration -> ChannelSecurityContextData.cantonConfig(),
+				Alias.CANTON,
 				Configuration.class,
-				SetupComponentConfigSigner.class.getResource(XsdConstants.SETUP_COMPONENT_CONFIG_XSD));
+				CantonConfigSigner.class.getResource(XsdConstants.CANTON_CONFIG_XSD));
 	}
 }

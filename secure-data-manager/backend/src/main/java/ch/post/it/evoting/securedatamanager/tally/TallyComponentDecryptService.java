@@ -36,17 +36,17 @@ public class TallyComponentDecryptService {
 
 	private final BallotBoxRepository ballotBoxRepository;
 	private final TallyComponentVotesService tallyComponentVotesService;
-	private final SetupComponentConfigTallyService setupComponentConfigTallyService;
+	private final CantonConfigTallyService cantonConfigTallyService;
 	private final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository;
 
 	public TallyComponentDecryptService(
 			final BallotBoxRepository ballotBoxRepository,
 			final TallyComponentVotesService tallyComponentVotesService,
-			final SetupComponentConfigTallyService setupComponentConfigTallyService,
+			final CantonConfigTallyService cantonConfigTallyService,
 			final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository) {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.tallyComponentVotesService = tallyComponentVotesService;
-		this.setupComponentConfigTallyService = setupComponentConfigTallyService;
+		this.cantonConfigTallyService = cantonConfigTallyService;
 		this.tallyComponentDecryptFileRepository = tallyComponentDecryptFileRepository;
 	}
 
@@ -62,7 +62,7 @@ public class TallyComponentDecryptService {
 
 		LOGGER.debug("Generating tally component decrypt file... [electionEventId: {}]", electionEventId);
 
-		final Configuration configuration = setupComponentConfigTallyService.load(electionEventId);
+		final Configuration configuration = cantonConfigTallyService.load(electionEventId);
 		final Results results = ResultDeliveryMapper.toResults(configuration, getAuthorizationAliasToTallyComponentVotesPayloadMap(electionEventId));
 
 		tallyComponentDecryptFileRepository.save(electionEventId, results);

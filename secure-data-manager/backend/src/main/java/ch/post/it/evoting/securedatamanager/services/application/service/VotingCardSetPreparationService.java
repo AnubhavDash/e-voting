@@ -190,7 +190,7 @@ public class VotingCardSetPreparationService {
 	List<List<String>> extractVcAliasesAndEaCodes(final String electionEventId, final String votingCardSetAlias) {
 		try {
 			final Path inputPath = pathResolver.resolveInputPath(electionEventId);
-			final URL xsdLocation = this.getClass().getResource(XsdConstants.SETUP_COMPONENT_CONFIG_XSD);
+			final URL xsdLocation = this.getClass().getResource(XsdConstants.CANTON_CONFIG_XSD);
 			final Supplier<InputStream> xmlContent = () -> {
 				try {
 					return new FileInputStream(inputPath.resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED).toFile());

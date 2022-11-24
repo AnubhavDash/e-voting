@@ -68,7 +68,7 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 
-public interface HashableSetupComponentConfigFactory {
+public interface HashableCantonConfigFactory {
 	static Hashable fromConfiguration(final Configuration configuration) {
 		return HashableList.of(
 				fromHeader(configuration.getHeader()),
@@ -91,7 +91,7 @@ public interface HashableSetupComponentConfigFactory {
 		return HashableList.of(
 				HashableUtils.fromDate(header.getFileDate()),
 				HashableBigInteger.from(header.getVoterTotal()),
-				HashableUtils.fromNullable(header.getPartialDelivery(), "partialDelivery", HashableSetupComponentConfigFactory::fromPartialDelivery));
+				HashableUtils.fromNullable(header.getPartialDelivery(), "partialDelivery", HashableCantonConfigFactory::fromPartialDelivery));
 	}
 
 	private static Hashable fromPartialDelivery(final HeaderType.PartialDelivery partialDelivery) {
@@ -110,14 +110,14 @@ public interface HashableSetupComponentConfigFactory {
 				HashableUtils.fromDate(contest.getEvotingFromDate()),
 				HashableUtils.fromDate(contest.getEvotingToDate()),
 				HashableUtils.fromNullable(contest.getElectoralAuthority(), "electoralAuthority",
-						HashableSetupComponentConfigFactory::fromElectoralAuthority),
+						HashableCantonConfigFactory::fromElectoralAuthority),
 				HashableUtils.fromNullable(contest.getExtendedAuthenticationKeys(), "electoralAuthority",
-						HashableSetupComponentConfigFactory::fromExtendedAuthenticationKeyReferences),
+						HashableCantonConfigFactory::fromExtendedAuthenticationKeyReferences),
 				HashableUtils.fromNullableCollection(contest.getElectionInformation(), "electionInformation",
-						HashableSetupComponentConfigFactory::fromElectionInformations),
+						HashableCantonConfigFactory::fromElectionInformations),
 				HashableUtils.fromNullableCollection(contest.getVoteInformation(), "voteInformation",
-						HashableSetupComponentConfigFactory::fromVoteInformations),
-				HashableUtils.fromNullable(contest.getUiProperties(), "uiProperties", HashableSetupComponentConfigFactory::fromUiProperties)
+						HashableCantonConfigFactory::fromVoteInformations),
+				HashableUtils.fromNullable(contest.getUiProperties(), "uiProperties", HashableCantonConfigFactory::fromUiProperties)
 		);
 	}
 
@@ -126,7 +126,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromContestDescriptions(final ContestDescriptionInformationType contestDescriptions) {
-		return contestDescriptions.getContestDescriptionInfo().stream().map(HashableSetupComponentConfigFactory::fromContestDescription)
+		return contestDescriptions.getContestDescriptionInfo().stream().map(HashableCantonConfigFactory::fromContestDescription)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -156,17 +156,17 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromElectionInformations(final List<ElectionInformationType> electionInformations) {
-		return electionInformations.stream().map(HashableSetupComponentConfigFactory::fromElectionInformation).collect(HashableList.toHashableList());
+		return electionInformations.stream().map(HashableCantonConfigFactory::fromElectionInformation).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromElectionInformation(final ElectionInformationType electionInformation) {
 		return HashableList.of(
 				fromElection(electionInformation.getElection()),
 				HashableUtils.fromNullableCollection(electionInformation.getCandidate(), "candidate",
-						HashableSetupComponentConfigFactory::fromCandidates),
-				HashableUtils.fromNullableCollection(electionInformation.getList(), "list", HashableSetupComponentConfigFactory::fromLists),
+						HashableCantonConfigFactory::fromCandidates),
+				HashableUtils.fromNullableCollection(electionInformation.getList(), "list", HashableCantonConfigFactory::fromLists),
 				HashableUtils.fromNullableCollection(electionInformation.getListUnion(), "listUnion",
-						HashableSetupComponentConfigFactory::fromListUnions)
+						HashableCantonConfigFactory::fromListUnions)
 		);
 	}
 
@@ -181,13 +181,13 @@ public interface HashableSetupComponentConfigFactory {
 				HashableBigInteger.from(election.getCandidateAccumulation()),
 				HashableBigInteger.from(election.getMinimalCandidateSelectionInList()),
 				HashableUtils.fromNullableCollection(election.getReferencedElection(), "referencedElection",
-						HashableSetupComponentConfigFactory::fromReferencedElections),
-				HashableUtils.fromNullable(election.getUiProperties(), "uiProperties", HashableSetupComponentConfigFactory::fromUiProperties)
+						HashableCantonConfigFactory::fromReferencedElections),
+				HashableUtils.fromNullable(election.getUiProperties(), "uiProperties", HashableCantonConfigFactory::fromUiProperties)
 		);
 	}
 
 	private static Hashable fromElectionDescriptions(final ElectionDescriptionInformationType electionDescriptions) {
-		return electionDescriptions.getElectionDescriptionInfo().stream().map(HashableSetupComponentConfigFactory::fromElectionDescription)
+		return electionDescriptions.getElectionDescriptionInfo().stream().map(HashableCantonConfigFactory::fromElectionDescription)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -201,7 +201,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromReferencedElections(final List<ReferencedElectionInformationType> referencedElections) {
-		return referencedElections.stream().map(HashableSetupComponentConfigFactory::fromReferencedElection).collect(HashableList.toHashableList());
+		return referencedElections.stream().map(HashableCantonConfigFactory::fromReferencedElection).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromReferencedElection(final ReferencedElectionInformationType referencedElection) {
@@ -212,7 +212,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromUiProperties(final UiPropertiesType uiProperties) {
-		return uiProperties.getProperty().stream().map(HashableSetupComponentConfigFactory::fromUiProperty)
+		return uiProperties.getProperty().stream().map(HashableCantonConfigFactory::fromUiProperty)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -224,7 +224,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromCandidates(final List<CandidateType> candidates) {
-		return candidates.stream().map(HashableSetupComponentConfigFactory::fromCandidate).collect(HashableList.toHashableList());
+		return candidates.stream().map(HashableCantonConfigFactory::fromCandidate).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromCandidate(final CandidateType candidate) {
@@ -240,20 +240,20 @@ public interface HashableSetupComponentConfigFactory {
 		elements.add(HashableString.from(candidate.getSex()));
 		elements.add(fromIncumbent(candidate.getIncumbent()));
 		elements.add(HashableUtils.fromNullable(candidate.getDwellingAddress(), "dwellingAddress",
-				HashableSetupComponentConfigFactory::fromDwellingAddress));
+				HashableCantonConfigFactory::fromDwellingAddress));
 		elements.add(fromSwiss(candidate.getSwiss()));
 		elements.add(HashableUtils.fromNullable(candidate.getOccupationalTitle(), "occupationTitle",
-				HashableSetupComponentConfigFactory::fromOccupationalTitle));
+				HashableCantonConfigFactory::fromOccupationalTitle));
 		elements.add(HashableUtils.fromNullableBigInteger(candidate.getPosition(), "position"));
 		elements.add(HashableUtils.fromNullableString(candidate.getReferenceOnPosition(), "referenceOnPosition"));
 		elements.add(HashableUtils.fromNullable(candidate.getPartyAffiliation(), "partyAffiliation",
-				HashableSetupComponentConfigFactory::fromPartyAffiliationInformation));
+				HashableCantonConfigFactory::fromPartyAffiliationInformation));
 
 		return HashableList.from(elements);
 	}
 
 	private static Hashable fromCandidateTextInformation(final CandidateTextInformationType candidateTexts) {
-		return candidateTexts.getCandidateTextInfo().stream().map(HashableSetupComponentConfigFactory::fromCandidateText)
+		return candidateTexts.getCandidateTextInfo().stream().map(HashableCantonConfigFactory::fromCandidateText)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -273,7 +273,7 @@ public interface HashableSetupComponentConfigFactory {
 			@Nullable
 			final IncumbentTextType incumbentTexts) {
 		return HashableUtils.fromNullable(incumbentTexts, "incumbentText",
-				f -> f.getIncumbentTextInfo().stream().map(HashableSetupComponentConfigFactory::fromIncumbentText)
+				f -> f.getIncumbentTextInfo().stream().map(HashableCantonConfigFactory::fromIncumbentText)
 						.collect(HashableList.toHashableList()));
 	}
 
@@ -306,7 +306,7 @@ public interface HashableSetupComponentConfigFactory {
 			@Nullable
 			final OccupationalTitleInformationType occupationalTitle) {
 		return HashableUtils.fromNullable(occupationalTitle, "occupationalTitle",
-				f -> f.getOccupationalTitleInfo().stream().map(HashableSetupComponentConfigFactory::fromOccupationalTitleInfo)
+				f -> f.getOccupationalTitleInfo().stream().map(HashableCantonConfigFactory::fromOccupationalTitleInfo)
 						.collect(HashableList.toHashableList()));
 	}
 
@@ -318,7 +318,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromPartyAffiliationInformation(final PartyAffiliationformationType partyAffiliationformation) {
-		return partyAffiliationformation.getPartyAffiliationInfo().stream().map(HashableSetupComponentConfigFactory::fromPartyAffiliation)
+		return partyAffiliationformation.getPartyAffiliationInfo().stream().map(HashableCantonConfigFactory::fromPartyAffiliation)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -331,7 +331,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromLists(final List<ListType> lists) {
-		return lists.stream().map(HashableSetupComponentConfigFactory::fromList).collect(HashableList.toHashableList());
+		return lists.stream().map(HashableCantonConfigFactory::fromList).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromList(final ListType list) {
@@ -342,15 +342,15 @@ public interface HashableSetupComponentConfigFactory {
 		elements.add(HashableBigInteger.from(list.getListOrderOfPrecedence()));
 		elements.add(HashableString.from(Boolean.toString(list.isListEmpty())));
 		elements.add(HashableUtils.fromNullableCollection(list.getCandidatePosition(), "candidatePosition",
-				HashableSetupComponentConfigFactory::fromCandidatePositions));
-		elements.add(HashableUtils.fromNullable(list.getVarListText1(), "varListText1", HashableSetupComponentConfigFactory::fromVarListTexts));
-		elements.add(HashableUtils.fromNullable(list.getVarListText2(), "varListText2", HashableSetupComponentConfigFactory::fromVarListTexts));
+				HashableCantonConfigFactory::fromCandidatePositions));
+		elements.add(HashableUtils.fromNullable(list.getVarListText1(), "varListText1", HashableCantonConfigFactory::fromVarListTexts));
+		elements.add(HashableUtils.fromNullable(list.getVarListText2(), "varListText2", HashableCantonConfigFactory::fromVarListTexts));
 
 		return HashableList.from(elements);
 	}
 
 	private static Hashable fromListDescriptionInformation(final ListDescriptionInformationType listDescriptionInformation) {
-		return listDescriptionInformation.getListDescriptionInfo().stream().map(HashableSetupComponentConfigFactory::fromListDescription)
+		return listDescriptionInformation.getListDescriptionInfo().stream().map(HashableCantonConfigFactory::fromListDescription)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -363,7 +363,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromCandidatePositions(final List<CandidatePositionType> candidatePositions) {
-		return candidatePositions.stream().map(HashableSetupComponentConfigFactory::fromCandidatePosition).collect(HashableList.toHashableList());
+		return candidatePositions.stream().map(HashableCantonConfigFactory::fromCandidatePosition).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromCandidatePosition(final CandidatePositionType candidatePosition) {
@@ -378,7 +378,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromVarListTexts(final VarListTextType varListTexts) {
-		return varListTexts.getVarListTextInfo().stream().map(HashableSetupComponentConfigFactory::fromVarListTextInfo)
+		return varListTexts.getVarListTextInfo().stream().map(HashableCantonConfigFactory::fromVarListTextInfo)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -390,7 +390,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromListUnions(final List<ListUnionType> listUnions) {
-		return listUnions.stream().map(HashableSetupComponentConfigFactory::fromListUnion).collect(HashableList.toHashableList());
+		return listUnions.stream().map(HashableCantonConfigFactory::fromListUnion).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromListUnion(final ListUnionType listUnion) {
@@ -403,7 +403,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromListUnionDescriptions(final ListUnionDescriptionType listUnionDescriptions) {
-		return listUnionDescriptions.getListUnionDescriptionInfo().stream().map(HashableSetupComponentConfigFactory::fromListUnionDescription)
+		return listUnionDescriptions.getListUnionDescriptionInfo().stream().map(HashableCantonConfigFactory::fromListUnionDescription)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -417,7 +417,7 @@ public interface HashableSetupComponentConfigFactory {
 	private static Hashable fromVoteInformations(final List<VoteInformationType> voteInformations) {
 		return voteInformations.stream()
 				.map(VoteInformationType::getVote)
-				.map(HashableSetupComponentConfigFactory::fromVote).collect(HashableList.toHashableList());
+				.map(HashableCantonConfigFactory::fromVote).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromVote(final VoteType vote) {
@@ -430,7 +430,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromVoteDescriptionInformation(final VoteDescriptionInformationType voteDescriptionInformation) {
-		return voteDescriptionInformation.getVoteDescriptionInfo().stream().map(HashableSetupComponentConfigFactory::fromVoteDescription)
+		return voteDescriptionInformation.getVoteDescriptionInfo().stream().map(HashableCantonConfigFactory::fromVoteDescription)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -442,7 +442,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromBallots(final List<BallotType> ballots) {
-		return ballots.stream().map(HashableSetupComponentConfigFactory::fromBallot).collect(HashableList.toHashableList());
+		return ballots.stream().map(HashableCantonConfigFactory::fromBallot).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromBallot(final BallotType ballot) {
@@ -454,13 +454,13 @@ public interface HashableSetupComponentConfigFactory {
 				HashableString.from(ballot.getBallotIdentification()),
 				HashableBigInteger.from(ballot.getBallotPosition()),
 				HashableUtils.fromNullable(ballot.getBallotDescription(), "ballotDescription",
-						HashableSetupComponentConfigFactory::fromBallotDescription),
+						HashableCantonConfigFactory::fromBallotDescription),
 				isStandard ? fromStandardBallot(ballot.getStandardBallot()) : fromVariantBallot(ballot.getVariantBallot())
 		);
 	}
 
 	private static Hashable fromBallotDescription(final BallotDescriptionInformationType ballotDescriptionInformation) {
-		return ballotDescriptionInformation.getBallotDescriptionInfo().stream().map(HashableSetupComponentConfigFactory::fromBallotDescriptionInfo)
+		return ballotDescriptionInformation.getBallotDescriptionInfo().stream().map(HashableCantonConfigFactory::fromBallotDescriptionInfo)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -483,7 +483,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromBallotQuestions(final BallotQuestionType ballotQuestions) {
-		return ballotQuestions.getBallotQuestionInfo().stream().map(HashableSetupComponentConfigFactory::fromBallotQuestion)
+		return ballotQuestions.getBallotQuestionInfo().stream().map(HashableCantonConfigFactory::fromBallotQuestion)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -497,7 +497,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromAnswers(final List<StandardAnswerType> answers) {
-		return answers.stream().map(HashableSetupComponentConfigFactory::fromAnswer).collect(HashableList.toHashableList());
+		return answers.stream().map(HashableCantonConfigFactory::fromAnswer).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromAnswer(final StandardAnswerType answer) {
@@ -511,7 +511,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromAnswerInfos(final List<AnswerInformationType> answerInformations) {
-		return answerInformations.stream().map(HashableSetupComponentConfigFactory::fromAnswerInfo).collect(HashableList.toHashableList());
+		return answerInformations.stream().map(HashableCantonConfigFactory::fromAnswerInfo).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromAnswerInfo(final AnswerInformationType answerInformation) {
@@ -523,10 +523,10 @@ public interface HashableSetupComponentConfigFactory {
 
 	private static Hashable fromVariantBallot(final VariantBallotType variantBallot) {
 		return HashableList.of(
-				variantBallot.getStandardQuestion().stream().map(HashableSetupComponentConfigFactory::fromStandardQuestion)
+				variantBallot.getStandardQuestion().stream().map(HashableCantonConfigFactory::fromStandardQuestion)
 						.collect(HashableList.toHashableList()),
 				HashableUtils.fromNullableCollection(variantBallot.getTieBreakQuestion(), "tieBreakQuestion",
-						f -> f.stream().map(HashableSetupComponentConfigFactory::fromTiebreakQuestion)
+						f -> f.stream().map(HashableCantonConfigFactory::fromTiebreakQuestion)
 								.collect(HashableList.toHashableList()))
 		);
 	}
@@ -554,7 +554,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromTiebreakAnswers(final List<TiebreakAnswerType> answers) {
-		return answers.stream().map(HashableSetupComponentConfigFactory::fromTiebreakAnswer).collect(HashableList.toHashableList());
+		return answers.stream().map(HashableCantonConfigFactory::fromTiebreakAnswer).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromTiebreakAnswer(final TiebreakAnswerType answer) {
@@ -568,7 +568,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromAuthorizations(final AuthorizationsType authorizations) {
-		return authorizations.getAuthorization().stream().map(HashableSetupComponentConfigFactory::fromAuthorization)
+		return authorizations.getAuthorization().stream().map(HashableCantonConfigFactory::fromAuthorization)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -586,7 +586,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromAuthorizationObjects(final List<AuthorizationObjectType> authorizationObjects) {
-		return authorizationObjects.stream().map(HashableSetupComponentConfigFactory::fromAuthorizationObject).collect(HashableList.toHashableList());
+		return authorizationObjects.stream().map(HashableCantonConfigFactory::fromAuthorizationObject).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromAuthorizationObject(final AuthorizationObjectType authorizationObject) {
@@ -613,7 +613,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromRegister(final RegisterType register) {
-		return register.getVoter().stream().map(HashableSetupComponentConfigFactory::fromVoter).collect(HashableList.toHashableList());
+		return register.getVoter().stream().map(HashableCantonConfigFactory::fromVoter).collect(HashableList.toHashableList());
 	}
 
 	static Hashable fromVoter(final VoterType voter) {
@@ -621,16 +621,16 @@ public interface HashableSetupComponentConfigFactory {
 				HashableString.from(voter.getVoterIdentification()),
 				HashableString.from(voter.getAuthorization()),
 				HashableUtils.fromNullable(voter.getExtendedAuthenticationKeys(), "extendedAuthenticationKeys",
-						HashableSetupComponentConfigFactory::fromExtendedAuthenticationKeys),
+						HashableCantonConfigFactory::fromExtendedAuthenticationKeys),
 				HashableString.from(voter.getSex().value()),
 				HashableString.from(voter.getVoterType().value()),
-				HashableUtils.fromNullable(voter.getPerson(), "person", HashableSetupComponentConfigFactory::fromPerson)
+				HashableUtils.fromNullable(voter.getPerson(), "person", HashableCantonConfigFactory::fromPerson)
 		);
 	}
 
 	private static Hashable fromExtendedAuthenticationKeys(final ExtendedAuthenticationKeysType extendedAuthenticationKeys) {
 		return extendedAuthenticationKeys.getExtendedAuthenticationKey().stream()
-				.map(HashableSetupComponentConfigFactory::fromExtendedAuthenticationKey)
+				.map(HashableCantonConfigFactory::fromExtendedAuthenticationKey)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -650,9 +650,9 @@ public interface HashableSetupComponentConfigFactory {
 				fromLanguage(person.getLanguageOfCorrespondance()),
 				HashableString.from(person.getResidenceCountryId()),
 				fromMunicipality(person.getMunicipality()),
-				HashableUtils.fromNullable(person.getPhysicalAddress(), "physicalAddress", HashableSetupComponentConfigFactory::fromPhysicalAddress),
+				HashableUtils.fromNullable(person.getPhysicalAddress(), "physicalAddress", HashableCantonConfigFactory::fromPhysicalAddress),
 				HashableUtils.fromNullableCollection(person.getElectronicAddress(), "electronicAddress",
-						HashableSetupComponentConfigFactory::fromElectronicAddresses)
+						HashableCantonConfigFactory::fromElectronicAddresses)
 		);
 	}
 
@@ -694,7 +694,7 @@ public interface HashableSetupComponentConfigFactory {
 	}
 
 	private static Hashable fromElectronicAddresses(final List<ElectronicAddressType> electronicAddresses) {
-		return electronicAddresses.stream().map(HashableSetupComponentConfigFactory::fromElectronicAddress).collect(HashableList.toHashableList());
+		return electronicAddresses.stream().map(HashableCantonConfigFactory::fromElectronicAddress).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromElectronicAddress(final ElectronicAddressType electronicAddress) {

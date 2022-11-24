@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.tally;
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
@@ -13,31 +13,31 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 
 @Service
-@ConditionalOnProperty("role.isTally")
-public class SetupComponentConfigTallyService {
+@ConditionalOnProperty("role.isConfig")
+public class CantonConfigConfigService {
 
-	private final SetupComponentConfigTallyFileRepository setupComponentConfigTallyFileRepository;
+	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
 
-	public SetupComponentConfigTallyService(final SetupComponentConfigTallyFileRepository setupComponentConfigTallyFileRepository) {
-		this.setupComponentConfigTallyFileRepository = setupComponentConfigTallyFileRepository;
+	public CantonConfigConfigService(final CantonConfigConfigFileRepository cantonConfigConfigFileRepository) {
+		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
 	}
 
 	/**
-	 * Loads the setup component config for the given election event id and validates its signature.
+	 * Loads the canton config for the given election event id and validates its signature.
 	 * <p>
 	 * The result of this method is cached.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @return the setup component config.
+	 * @return the canton config.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	@Cacheable("setupComponentConfigTallys")
+	@Cacheable("cantonConfigConfigs")
 	public Configuration load(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return setupComponentConfigTallyFileRepository.load(electionEventId)
+		return cantonConfigConfigFileRepository.load(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("Could not find the requested setup component config file. [electionEventId: %s]", electionEventId)));
+						String.format("Could not find the requested canton config file. [electionEventId: %s]", electionEventId)));
 	}
 }

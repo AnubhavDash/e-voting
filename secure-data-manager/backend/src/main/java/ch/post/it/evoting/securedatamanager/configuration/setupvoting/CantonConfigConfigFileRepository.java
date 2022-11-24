@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.XsdConstants;
-import ch.post.it.evoting.domain.hashable.HashableSetupComponentConfigFactory;
+import ch.post.it.evoting.domain.hashable.HashableCantonConfigFactory;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -31,14 +31,14 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 
 @Repository
 @ConditionalOnProperty("role.isConfig")
-public class SetupComponentConfigConfigFileRepository extends XmlFileRepository<Configuration> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentConfigConfigFileRepository.class);
+public class CantonConfigConfigFileRepository extends XmlFileRepository<Configuration> {
+	private static final Logger LOGGER = LoggerFactory.getLogger(CantonConfigConfigFileRepository.class);
 
-	private static final String SETUP_COMPONENT_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
+	private static final String CANTON_CONFIG_XML = Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 	private final PathResolver pathResolver;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 
-	public SetupComponentConfigConfigFileRepository(final PathResolver pathResolver,
+	public CantonConfigConfigFileRepository(final PathResolver pathResolver,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig) {
 		this.pathResolver = pathResolver;
@@ -46,10 +46,10 @@ public class SetupComponentConfigConfigFileRepository extends XmlFileRepository<
 	}
 
 	/**
-	 * Loads the setup component config for the given election event id and validates it against the related XSD. The setup component config is
-	 * located in the {@value SETUP_COMPONENT_CONFIG_XML} file and the related XSD in {@value XsdConstants#SETUP_COMPONENT_CONFIG_XSD}.
+	 * Loads the canton config for the given election event id and validates it against the related XSD. The canton config is
+	 * located in the {@value CANTON_CONFIG_XML} file and the related XSD in {@value XsdConstants#CANTON_CONFIG_XSD}.
 	 * <p>
-	 * If the setup component config file or the related XSD does not exist this method returns an empty Optional.
+	 * If the canton config file or the related XSD does not exist this method returns an empty Optional.
 	 * <p>
 	 * This method also validates the signature of the loaded file.
 	 *
@@ -63,33 +63,33 @@ public class SetupComponentConfigConfigFileRepository extends XmlFileRepository<
 
 		validateUUID(electionEventId);
 
-		LOGGER.debug("Loading setup component config file. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Loading canton config file. [electionEventId: {}]", electionEventId);
 
-		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(SETUP_COMPONENT_CONFIG_XML);
+		final Path xmlFilePath = pathResolver.resolveInputPath(electionEventId).resolve(CANTON_CONFIG_XML);
 
 		if (!Files.exists(xmlFilePath)) {
 			LOGGER.debug("The requested file does not exist. [electionEventId: {}, xmlFilePath: {}]", electionEventId, xmlFilePath);
 			return Optional.empty();
 		}
 
-		final Configuration configuration = read(xmlFilePath, XsdConstants.SETUP_COMPONENT_CONFIG_XSD, Configuration.class);
+		final Configuration configuration = read(xmlFilePath, XsdConstants.CANTON_CONFIG_XSD, Configuration.class);
 
 		checkState(isSignatureValid(configuration, electionEventId));
 
-		LOGGER.debug("File successfully loaded. [file: {}]", SETUP_COMPONENT_CONFIG_XML);
+		LOGGER.debug("File successfully loaded. [file: {}]", CANTON_CONFIG_XML);
 
 		return Optional.of(configuration);
 	}
 
 	private boolean isSignatureValid(final Configuration configuration, final String electionEventId) {
 		final byte[] signature = configuration.getSignature();
-		final Hashable hashable = HashableSetupComponentConfigFactory.fromConfiguration(configuration);
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig();
+		final Hashable hashable = HashableCantonConfigFactory.fromConfiguration(configuration);
+		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
 		try {
-			return signatureKeystoreServiceSdmConfig.verifySignature(Alias.SDM_CONFIG, hashable, additionalContextData, signature);
+			return signatureKeystoreServiceSdmConfig.verifySignature(Alias.CANTON, hashable, additionalContextData, signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Unable to verify setup component config signature. [electionEventId: %s]", electionEventId), e);
+					String.format("Unable to verify canton config signature. [electionEventId: %s]", electionEventId), e);
 		}
 	}
 
