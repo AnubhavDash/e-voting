@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -23,6 +22,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
@@ -82,8 +82,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		verifyConsistency(electionEventId, verificationCardSetId, nodeContributionsResponses);
 
-		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream)
-						.allMatch(this::verifySignature),
+		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream).allMatch(this::verifySignature),
 				"All return code generation response payloads must have a valid signature. [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, verificationCardSetId);
 
@@ -137,20 +136,21 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				.build();
 	}
 
+	/**
+	 * Verifies:
+	 * <ul>
+	 *     <li>there is at least one node contribution response.</li>
+	 *     <li>the election event id and verification card set id of all the ControlComponentCodeSharesPayloads are correct.</li>
+	 *     <li>there is no node id or chunk id missing.</li>
+	 *     <li>the chunk count is the same for the SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads.</li>
+	 *     <li>the chunks' consistency using {@link EncryptedNodeLongReturnCodeSharesService#verifyConsistencyChunk}.</li>
+	 * </ul>
+	 */
 	private void verifyConsistency(final String electionEventId, final String verificationCardSetId,
 			final List<List<ControlComponentCodeSharesPayload>> nodeContributionsResponses) {
 
-		if (nodeContributionsResponses.isEmpty()) {
-			throw new IllegalStateException(
-					String.format("No node contributions responses. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
-							verificationCardSetId));
-		}
-
-		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream)
-						.allMatch(payload -> electionEventId.equals(payload.getElectionEventId()) && verificationCardSetId.equals(
-								payload.getVerificationCardSetId())),
-				"All return code generation response payload must be related to the correct election event id and "
-						+ "verification card set id. [electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId);
+		checkState(!nodeContributionsResponses.isEmpty(), "No node contributions responses. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
 
 		checkState(IntStream.range(0, nodeContributionsResponses.size()).parallel()
 						.allMatch(i -> nodeContributionsResponses.get(i).size() == NODE_IDS.size() && nodeContributionsResponses.get(i).stream()
@@ -158,52 +158,79 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				"The chunk ID sequence is interrupted or incomplete. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 				verificationCardSetId);
 
-		verifyConsistencyVerificationCardId(electionEventId, verificationCardSetId, nodeContributionsResponses);
+		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream)
+						.allMatch(payload -> electionEventId.equals(payload.getElectionEventId()) && verificationCardSetId.equals(
+								payload.getVerificationCardSetId())),
+				"All return code generation response payloads must be related to the correct election event id and "
+						+ "verification card set id. [electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId);
+
+		final int chunkCount;
+		try {
+			chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
+		} catch (final PayloadStorageException e) {
+			throw new IllegalStateException(String.format(
+					"No chunk count found for the SetupComponentVerificationDataPayload. [electionEventId: %s, verificationCardSetId: %s]",
+					electionEventId, verificationCardSetId), e);
+		}
+
+		checkState(chunkCount == nodeContributionsResponses.size(),
+				"The SetupComponentVerificationDataPayloads and ControlComponentCodeSharesPayloads have different chunk counts. "
+						+ "[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId);
+
+		IntStream.range(0, chunkCount)
+				.parallel()
+				.forEach(chunkId -> verifyConsistencyChunk(electionEventId, verificationCardSetId, nodeContributionsResponses, chunkId));
 	}
 
 	/**
 	 * Verifies:
 	 * <ul>
+	 *     <li>the ControlComponentCodeSharesPayloads have the same encryption group as the SetupComponentVerificationDataPayloads.</li>
 	 *     <li>the verification card ids are unique among the ControlComponentCodeSharesPayload chunks.</li>
 	 *     <li>the ControlComponentCodeSharesPayloads' verification card ids have the same content and order across all nodes.</li>
 	 *     <li>the verification card ids of the SetupComponentVerificationDataPayload's chunks have the same content and order than the
 	 *     verification card ids of the ControlComponentCodeSharesPayload's chunks.</li>
 	 * </ul>
 	 */
-	private void verifyConsistencyVerificationCardId(final String electionEventId, final String verificationCardSetId,
-			final List<List<ControlComponentCodeSharesPayload>> nodeContributionsResponses) {
+	private void verifyConsistencyChunk(final String electionEventId, final String verificationCardSetId,
+			final List<List<ControlComponentCodeSharesPayload>> nodeContributionsResponses, final int chunkId) {
+
+		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
 		try {
-			final int chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
-			for (int chunkId = 0; chunkId < chunkCount; chunkId++) {
-				final List<String> setupComponentVerificationCardIds = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(
-								electionEventId, verificationCardSetId, chunkId)
-						.getSetupComponentVerificationData().stream()
-						.map(SetupComponentVerificationData::verificationCardId)
-						.toList();
-
-				nodeContributionsResponses.get(chunkId)
-						.forEach(nodePayload -> {
-							final List<String> controlComponentVerificationCardIds = nodePayload.getControlComponentCodeShares().stream()
-									.map(ControlComponentCodeShare::verificationCardId)
-									.toList();
-
-							checkState(new HashSet<>(controlComponentVerificationCardIds).size() == controlComponentVerificationCardIds.size(),
-									"The verification card ids in the ControlComponentCodeSharesPayload contain duplicates. "
-											+ "[electionEventId: %s, verificationCardSetId: %s, chunkId: %s, nodeId: %s]",
-									electionEventId, verificationCardSetId, nodePayload.getChunkId(), nodePayload.getNodeId());
-
-							checkState(setupComponentVerificationCardIds.equals(controlComponentVerificationCardIds),
-									"The ControlComponentCodeSharesPayload does not have the same verification card ids as the SetupComponentVerificationDataPayload. "
-											+ "[electionEventId: %s, verificationCardSetId: %s, chunkId: %s, nodeId: %s]",
-									electionEventId, verificationCardSetId, nodePayload.getChunkId(), nodePayload.getNodeId());
-						});
-			}
+			setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(electionEventId,
+					verificationCardSetId, chunkId);
 		} catch (final PayloadStorageException e) {
 			throw new IllegalStateException(
-					String.format(
-							"No chunk count or payload found for the SetupComponentVerificationDataPayload. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId), e);
+					String.format("No SetupComponentVerificationDataPayload found. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+							electionEventId, verificationCardSetId, chunkId), e);
 		}
+
+		final List<String> setupComponentVerificationCardIds = setupComponentVerificationDataPayload.getSetupComponentVerificationData()
+				.stream()
+				.map(SetupComponentVerificationData::verificationCardId)
+				.toList();
+
+		nodeContributionsResponses.get(chunkId)
+				.stream()
+				.parallel()
+				.forEach(nodePayload -> {
+					final int nodeId = nodePayload.getNodeId();
+
+					checkState(setupComponentVerificationDataPayload.getEncryptionGroup().equals(nodePayload.getEncryptionGroup()),
+							"The ControlComponentCodeSharesPayload does not have the same encryption group as the "
+									+ "SetupComponentVerificationDataPayload. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s, nodeId: %s]",
+							electionEventId, verificationCardSetId, chunkId, nodeId);
+
+					final List<String> controlComponentVerificationCardIds = nodePayload.getControlComponentCodeShares().stream()
+							.map(ControlComponentCodeShare::verificationCardId)
+							.toList();
+					// The ControlComponentCodeShare payload ensures no verificationCardId duplicates.
+
+					checkState(setupComponentVerificationCardIds.equals(controlComponentVerificationCardIds),
+							"The ControlComponentCodeSharesPayload does not have the same verification card ids as the "
+									+ "SetupComponentVerificationDataPayload. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s, nodeId: %s]",
+							electionEventId, verificationCardSetId, chunkId, nodeId);
+				});
 	}
 
 	private boolean verifySignature(final ControlComponentCodeSharesPayload payload) {
