@@ -28,6 +28,7 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
@@ -47,6 +48,7 @@ class MixDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptService.class);
 
+	private final ElectionEventService electionEventService;
 	private final BallotBoxService ballotBoxService;
 	private final ElectionContextService electionContextService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
@@ -60,6 +62,7 @@ class MixDecryptService {
 	private int nodeId;
 
 	MixDecryptService(
+			final ElectionEventService electionEventService,
 			final BallotBoxService ballotBoxService,
 			final ElectionContextService electionContextService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
@@ -68,6 +71,7 @@ class MixDecryptService {
 			final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
+		this.electionEventService = electionEventService;
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
@@ -84,6 +88,7 @@ class MixDecryptService {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
+		validateIdsCorrectness(electionEventId, ballotBoxId);
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloadsCopy = List.copyOf(checkNotNull(controlComponentShufflePayloads));
 
 		validateConsistency(electionEventId, ballotBoxId, controlComponentShufflePayloadsCopy);
@@ -168,6 +173,14 @@ class MixDecryptService {
 			final List<ControlComponentShufflePayload> shufflePayloads) {
 		validateShufflePayload(electionEventId, ballotBoxId, shufflePayloads);
 		validateMixIsAllowed(electionEventId, ballotBoxId, LocalDateTime::now);
+	}
+
+	private void validateIdsCorrectness(final String electionEventId, final String ballotBoxId) {
+		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
+				electionEventId);
+		checkArgument(ballotBoxService.existsForElectionEventId(ballotBoxId, electionEventId),
+				"The given ballot box ID does not exist for the given election event ID. [ballotBoxId: %s, electionEventId: %s]", ballotBoxId,
+				electionEventId);
 	}
 
 	@VisibleForTesting

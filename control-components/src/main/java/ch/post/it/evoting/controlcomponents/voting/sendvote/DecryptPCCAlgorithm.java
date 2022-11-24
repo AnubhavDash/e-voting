@@ -39,6 +39,9 @@ public class DecryptPCCAlgorithm {
 
 	/**
 	 * Decrypts the partial Choice Return Codes.
+	 * <p>
+	 *     By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the {@link DecryptPCCContext} containing necessary ids and group. Non-null.
 	 * @param input   the {@link DecryptPCCInput} containing all needed inputs. Non-null.

@@ -43,6 +43,9 @@ public class VerifyBallotCCRAlgorithm {
 
 	/**
 	 * Checks the voting client's encrypted vote by verifying the zero-knowledge proofs.
+	 * <p>
+	 * By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the {@link VerifyBallotCCRContext} containing necessary ids and group.
 	 * @param input   the {@link VerifyBallotCCRInput} containing all needed inputs. Non-null.
