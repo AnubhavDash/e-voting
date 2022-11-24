@@ -6,6 +6,8 @@
 @use "apps/e-vote/src/styles/functions/forced-colors";
 
 .accordion-button {
+  @include app.font-size(app.$font-size-lg);
+
   &:focus-visible {
     @include outline.inner;
   }

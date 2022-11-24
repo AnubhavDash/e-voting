@@ -3,7 +3,7 @@
  */
 export * from './lib/shared-ui.module';
 
-export * from './lib/accordion/accordion.component';
+export * from './lib/accordion/contest-accordion/contest-accordion.component';
 export * from './lib/clearable-input/clearable-input.component';
 export * from './lib/confirmation/confirmation.service';
 export * from './lib/confirmation/confirmation-modal/confirmation-modal.component';

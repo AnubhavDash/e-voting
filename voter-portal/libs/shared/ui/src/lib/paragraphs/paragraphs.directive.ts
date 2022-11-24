@@ -20,7 +20,7 @@ export class ParagraphsDirective {
     }
 
     if (this.translationExists(translationKey)) {
-      this.viewContainer.createEmbeddedView(this.templateRef);
+      this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey: translationKey });
     } else {
       let paragraphKey: string;
       let position = 1;

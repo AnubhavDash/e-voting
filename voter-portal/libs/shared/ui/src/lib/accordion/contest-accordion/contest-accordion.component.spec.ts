@@ -7,18 +7,18 @@ import {By} from '@angular/platform-browser';
 import {NgbAccordionModule} from '@ng-bootstrap/ng-bootstrap';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
-import {AccordionComponent} from './accordion.component';
+import {ContestAccordionComponent} from './contest-accordion.component';
 
 let accordionIndex = 0;
 
 @Component({
   template: `
-    <swp-accordion
+    <swp-contest-accordion
       [id]="id"
       [title]="title"
       [subtitle]="subtitle"
       [cardClass]="cardClass"
-    >{{contents}}</swp-accordion>
+    >{{contents}}</swp-contest-accordion>
   `,
 })
 class TestHostComponent {
@@ -38,7 +38,7 @@ describe('AccordionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        AccordionComponent,
+        ContestAccordionComponent,
         TestHostComponent,
       ],
       imports: [
@@ -75,7 +75,7 @@ describe('AccordionComponent', () => {
 
     fixture.detectChanges();
 
-    const displayedTitle = accordionHeader.query(By.css('h2')).nativeElement as HTMLElement;
+    const displayedTitle = accordionHeader.query(By.css('.h4')).nativeElement as HTMLElement;
     expect(displayedTitle.textContent).toBe(inputTitle);
   });
 
@@ -84,7 +84,7 @@ describe('AccordionComponent', () => {
 
     fixture.detectChanges();
 
-    const displayedSubtitle = accordionHeader.query(By.css('h2 + span')).nativeElement as HTMLElement;
+    const displayedSubtitle = accordionHeader.query(By.css('.h4 + span')).nativeElement as HTMLElement;
     expect(displayedSubtitle.textContent).toBe(inputSubtitle);
   });
 
@@ -93,7 +93,7 @@ describe('AccordionComponent', () => {
 
     fixture.detectChanges();
 
-    const accordionSubtitle = accordionHeader.query(By.css('h2 + span'));
+    const accordionSubtitle = accordionHeader.query(By.css('.h4 + span'));
     expect(accordionSubtitle).toBeFalsy();
   });
 

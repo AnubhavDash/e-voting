@@ -45,9 +45,6 @@ $dropdown-link-hover-color: $white;
 $dropdown-link-hover-bg: tint-color($dropdown-link-color, $link-shade-percentage);
 $dropdown-item-padding-y: map.get($spacers, 2);
 
-// Alerts
-$alert-color-scale: 0;
-
 // Cards
 $card-cap-padding-y: $card-spacer-y;
 $card-cap-bg: map.get($grays, '200');

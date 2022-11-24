@@ -1,7 +1,7 @@
 <!--
   (c) Copyright 2022 Swiss Post Ltd.
 -->
-<!-- Full birthdate authentification -->
+<!-- Full birthdate authentication -->
 <div class="mt-5" *ngIf="identification === Identification.DATE_OF_BIRTH">
   <label class="form-label h4" for="dateOfBirth">
     {{ 'startvoting.dob' | translate }}
@@ -18,6 +18,8 @@
           [placeholder]="'datepicker.placeholder' | translate"
           [inputMask]="dateOfBirthMask"
           (dateSelect)="setDateOfBirth($event)"
+          aria-describedby="dateOfBirth-required"
+          required
       >
     </swp-clearable-input>
     <button class="btn btn-outline-dark" (click)="d.toggle()" type="button">
@@ -26,13 +28,13 @@
     </button>
   </div>
 
-  <div
+  <p
       id="dateOfBirth-required"
       class="alert alert-warning mt-3"
       *ngIf="showErrors && dobOrYob?.invalid"
   >
     {{ 'startvoting.validation.dob.required' | translate }}
-  </div>
+  </p>
 </div>
 
 <!-- Year of birth authentification -->
@@ -51,14 +53,15 @@
         [formControl]="dobOrYob"
         [inputMask]="yearOfBirthMask"
         [class.is-invalid]="showErrors && dobOrYob?.invalid"
+        required
     />
   </swp-clearable-input>
 
-  <div
+  <p
       id="yearOfBirth-required"
       class="alert alert-warning mt-3"
       *ngIf="showErrors && dobOrYob?.invalid"
   >
     {{ 'startvoting.validation.yob.required' | translate }}
-  </div>
+  </p>
 </div>

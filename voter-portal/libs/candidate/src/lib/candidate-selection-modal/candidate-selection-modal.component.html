@@ -2,7 +2,7 @@
   (c) Copyright 2022 Swiss Post Ltd.
 -->
 <div class="modal-header">
-  <h4 class="modal-title">{{ 'candidateselection.title' | translate }}</h4>
+  <h1 class="h4 modal-title">{{ 'candidateselection.title' | translate }}</h1>
   <button
       type="button"
       class="btn-close"
@@ -13,9 +13,12 @@
 
 <div class="modal-body">
   <form class="mb-3" (submit)="searchTerm.setValue(searchTermInput.value)">
-    <label role="heading" aria-level="5" class="form-label" for="candidate-search--term">
-      {{ 'candidateselection.namefilter.label' | translate }}
-    </label>
+    <h2 class="no-styling">
+      <label class="form-label" for="candidate-search--term">
+        {{ 'candidateselection.namefilter.label' | translate }}
+      </label>
+    </h2>
+
     <div class="input-group">
       <swp-clearable-input buttonLabel="candidateselection.namefilter.clear">
         <input
@@ -37,9 +40,12 @@
 
   <ng-container [formGroup]="filters">
     <div *ngIf="contest.hasListQuestion" class="mb-3">
-      <label role="heading" aria-level="5" class="form-label" for="candidate-filter--list">
-        {{ 'candidateselection.listfilter.label' | translate }}
-      </label>
+      <h2 class="no-styling">
+        <label class="form-label" for="candidate-filter--list">
+          {{ 'candidateselection.listfilter.label' | translate }}
+        </label>
+      </h2>
+
       <select id="candidate-filter--list" class="form-select" formControlName="listId">
         <option [ngValue]="null">{{ 'candidateselection.listfilter.alllists' | translate }}</option>
         <option *ngFor="let list of contest.realLists" [ngValue]="list.id">{{ list.details?.listType_attribute1 }}</option>
@@ -54,12 +60,12 @@
           id="candidate-filter--selected"
           formControlName="selectedCandidatesOnly"
       >
-      <label
-          role="heading"
-          aria-level="5"
-          class="form-check-label"
-          for="candidate-filter--selected"
-      >{{ 'candidateselection.selectedonlyfilter' | translate }}</label>
+      <h2 class="no-styling">
+        <label
+            class="form-check-label"
+            for="candidate-filter--selected"
+        >{{ 'candidateselection.selectedonlyfilter' | translate }}</label>
+      </h2>
     </div>
   </ng-container>
 
@@ -86,14 +92,14 @@
     </ng-container>
   </p>
 
-  <h5 class="visually-hidden">
+  <h2 class="visually-hidden">
     <ng-container *ngIf="searchTerm.value; else noSearchTitle">
       {{ 'candidateselection.searchresults.title' | translate }}
     </ng-container>
     <ng-template #noSearchTitle>
       {{ 'candidateselection.searchresults.title.nosearch' | translate }}
     </ng-template>
-  </h5>
+  </h2>
 
   <ul class="list-group list-group-flush">
     <li class="list-group-item" *ngFor="let candidate of filteredCandidates">
