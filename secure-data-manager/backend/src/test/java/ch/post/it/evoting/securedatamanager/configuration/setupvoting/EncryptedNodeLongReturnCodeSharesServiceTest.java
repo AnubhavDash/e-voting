@@ -163,7 +163,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 
-		assertTrue(exception.getMessage().startsWith(
+		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith(
 				"The ControlComponentCodeSharesPayload does not have the same verification card ids as the SetupComponentVerificationDataPayload."));
 	}
 
