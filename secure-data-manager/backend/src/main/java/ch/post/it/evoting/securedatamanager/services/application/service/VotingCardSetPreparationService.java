@@ -127,9 +127,7 @@ public class VotingCardSetPreparationService {
 		if (isChallengeProfileActive()) {
 			LOGGER.info("The challenge profile is activated, preparation step should be executed");
 
-			// Create printing directory
 			final Path printingPath = pathResolver.resolvePrintingPath(electionEventId);
-			createDirectory(printingPath);
 
 			// Create voting card set directory
 			final Path votingCardSetPath = printingPath.resolve(votingCardSetId);

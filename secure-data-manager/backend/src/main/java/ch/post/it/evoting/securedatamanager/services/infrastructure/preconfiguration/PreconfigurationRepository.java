@@ -483,24 +483,14 @@ public class PreconfigurationRepository {
 					filteredElectionEvents.add(electionEvent);
 
 					final String electionEventId = electionEvent.get(JsonConstants.ID).asText();
-
-					// Output directory creation
 					final Path electionEventOutputFolder = pathResolver.resolveOutputPath(electionEventId);
-					if (!Files.exists(electionEventOutputFolder)) {
-						Files.createDirectories(electionEventOutputFolder);
-						LOGGER.info("Election event output directory created: {}", electionEventOutputFolder);
-					}
 
 					// Integration files copy
 					copyIntegrationElectionEventOutputFiles(sourceIntegrationOutputPath, electionEventOutputFolder);
 					LOGGER.info("Integration output files copied for election event: {}", electionEventId);
 
-					// Input directory creation
 					final Path electionEventInputFolder = pathResolver.resolveInputPath(electionEventId);
-					if (!Files.exists(electionEventInputFolder)) {
-						Files.createDirectories(electionEventInputFolder);
-						LOGGER.info("Election event input directory created: {}", electionEventInputFolder);
-					}
+
 					copyConfigurationAnonymizedFiles(electionEventAlias, electionEventInputFolder);
 					copyEncryptionParametersPayloadFile(electionEventId);
 				}
