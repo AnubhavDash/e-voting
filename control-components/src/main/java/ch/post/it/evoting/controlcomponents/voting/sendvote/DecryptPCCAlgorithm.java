@@ -126,7 +126,7 @@ public class DecryptPCCAlgorithm {
 
 		final GroupVector<GqElement, GqGroup> Phi_2 = E2.getPhis();
 		return IntStream.range(0, psi)
-				.mapToObj(i -> Phi_2.get(i).multiply(d.get(i).invert()))
+				.mapToObj(i -> Phi_2.get(i).divide(d.get(i)))
 				.collect(GroupVector.toGroupVector());
 	}
 }
