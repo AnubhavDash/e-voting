@@ -45,15 +45,6 @@
 		"parentName": "servicesca",
 		"credentialType": "SIGN"
 	},
-	"ballotBox": {
-		"name": "ballotBox",
-		"alias": {
-			"privateKey": "privatekey"
-		},
-		"propertiesFile": "properties/ballotBoxCertificate.properties",
-		"parentName": "servicesca",
-		"credentialType": "SIGN"
-	},
 	"credentialAuth": {
 		"name": "credentialAuth",
 		"alias": {
@@ -62,23 +53,5 @@
 		"propertiesFile": "properties/credentialAuthX509Certificate.properties",
 		"parentName": "credentialsca",
 		"credentialType": "SIGN"
-	},
-	"verificationCardSet": {
-		"name": "verificationCardSet",
-		"alias": {
-			"privateKey": "elgamalprivatekey"
-		},
-		"propertiesFile": "properties/verificationCardSetX509Certificate.properties",
-		"parentName": "servicesca",
-		"credentialType": "SIGN"
-	},
-	"verificationCard": {
-		"name": "verificationCard",
-		"alias": {
-			"privateKey": "elgamalprivatekey"
-		},
-		"propertiesFile": null,
-		"parentName": null,
-		"credentialType": null
 	}
 }
