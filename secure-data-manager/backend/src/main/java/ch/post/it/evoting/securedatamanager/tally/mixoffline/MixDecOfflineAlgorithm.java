@@ -14,10 +14,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
+import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -107,14 +109,14 @@ public class MixDecOfflineAlgorithm {
 
 		// Input
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = partiallyDecryptedVotes;
-		final HashableList PW = passwords.stream()
+		final List<HashableByteArray> PW = passwords.stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
-				.collect(HashableList.toHashableList());
+				.toList();
 
 		// Requires
 		final int N_c_hat = c_dec_4.size();
 		final int l = c_dec_4.getElementSize();
-		final int k = PW.toHashableForm().size();
+		final int k = PW.size();
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
 		checkArgument(l == delta_hat,
 				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
@@ -127,8 +129,8 @@ public class MixDecOfflineAlgorithm {
 		final List<ZqElement> EB_sk_elements = new ArrayList<>();
 		for (int i = 0; i < delta_hat; i++) {
 			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
-					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
-							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
+					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
+							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
 			EB_sk_elements.add(EB_sk_i);
 			// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
 		}
@@ -153,7 +155,7 @@ public class MixDecOfflineAlgorithm {
 		ballotBoxService.setDecrypted(ballotBoxId);
 
 		// Wipe the passwords after usage
-		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
+		PW.forEach(PW_i -> Arrays.fill(PW_i.toHashableForm(), (byte) 0));
 		passwords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);
