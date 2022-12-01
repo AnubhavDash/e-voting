@@ -53,6 +53,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 
+/**
+ * Tests of MixnetInitialCiphertextsAlgorithm.
+ */
 @DisplayName("A MixnetInitialCiphertextsAlgorithm calling")
 class MixnetInitialCiphertextsAlgorithmTest {
 

@@ -36,6 +36,9 @@ import ch.post.it.evoting.securedatamanager.tally.DecodeVotingOptionsAlgorithm;
 import ch.post.it.evoting.securedatamanager.tally.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.securedatamanager.tally.QuadraticResidueToWriteInAlgorithm;
 
+/**
+ * Tests of ProcessPlaintextsAlgorithm.
+ */
 @SecurityLevelTestingOnly
 @DisplayName("ProcessPlaintexts with")
 class ProcessPlaintextsAlgorithmTest {

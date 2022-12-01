@@ -44,6 +44,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
+/**
+ * Tests of SetupTallyEBAlgorithm.
+ */
 @DisplayName("A SetupTallyEBAlgorithm calling setupTallyEB with")
 class SetupTallyEBAlgorithmTest {
 

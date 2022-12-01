@@ -32,6 +32,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
+/**
+ * Tests of MixDecOfflineAlgorithm.
+ */
 @DisplayName("MixDecOfflineAlgorithm calling mixDecOffline with")
 class MixDecOfflineAlgorithmTest {
 

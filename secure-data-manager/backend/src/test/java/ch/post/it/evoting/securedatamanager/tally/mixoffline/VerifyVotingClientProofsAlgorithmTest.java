@@ -41,6 +41,9 @@ import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
+/**
+ * Tests of VerifyVotingClientProofsAlgorithm.
+ */
 class VerifyVotingClientProofsAlgorithmTest {
 
 	private static final SecureRandom SRAND = new SecureRandom();

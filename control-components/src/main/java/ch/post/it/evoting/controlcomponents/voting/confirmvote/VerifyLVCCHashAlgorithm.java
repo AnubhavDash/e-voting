@@ -19,6 +19,9 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 
+/**
+ * Implements the VerifyLVCCHash algorithm.
+ */
 @Service
 @SuppressWarnings("java:S117")
 public class VerifyLVCCHashAlgorithm {

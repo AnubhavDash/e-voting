@@ -43,6 +43,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 
+/**
+ * Tests of VerifyMixDecOfflineAlgorithm.
+ */
 @DisplayName("VerifyMixDecOnline with")
 class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 

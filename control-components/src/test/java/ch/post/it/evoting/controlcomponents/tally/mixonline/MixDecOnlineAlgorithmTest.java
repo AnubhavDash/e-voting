@@ -35,6 +35,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
+/**
+ * Tests of MixDecOnlineAlgorithm.
+ */
 @DisplayName("mixDecOnline with")
 class MixDecOnlineAlgorithmTest {
 

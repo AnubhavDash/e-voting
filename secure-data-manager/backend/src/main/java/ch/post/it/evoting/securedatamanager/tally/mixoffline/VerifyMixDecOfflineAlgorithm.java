@@ -31,6 +31,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 
+/**
+ * Implements the VerifyMixDecOffline algorithm.
+ */
 @Service
 public class VerifyMixDecOfflineAlgorithm {
 
