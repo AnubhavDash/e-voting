@@ -120,6 +120,6 @@ public class MixDecOnlineAlgorithm {
 		// Corresponds to L_bb_j ← L_bb_j ∪ bb
 		ballotBoxService.setMixed(bb);
 
-		return new MixDecOnlineOutput(c_mix_j_pi_mix_j, c_dec_j_pi_dec_j, EL_pk_bar);
+		return new MixDecOnlineOutput(c_mix_j_pi_mix_j, c_dec_j_pi_dec_j);
 	}
 }
