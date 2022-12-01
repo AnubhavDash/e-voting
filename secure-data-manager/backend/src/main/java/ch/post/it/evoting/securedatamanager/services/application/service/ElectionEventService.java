@@ -199,6 +199,12 @@ public class ElectionEventService {
 		return LocalDateTime.parse(electionEventRepository.getDateTo(electionEventId), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
+	public boolean exists(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return electionEventRepository.exists(electionEventId);
+	}
+
 	public boolean existingCCKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 

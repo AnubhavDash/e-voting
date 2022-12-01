@@ -35,6 +35,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConf
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -47,6 +48,7 @@ public class ElectoralBoardConstitutionService {
 	private final SetupTallyEBAlgorithm setupTallyEBAlgorithm;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
+	private final ElectionEventService electionEventService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final BallotConfigService ballotConfigService;
@@ -58,6 +60,7 @@ public class ElectoralBoardConstitutionService {
 			final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
 			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
+			final ElectionEventService electionEventService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final BallotBoxRepository ballotBoxRepository,
 			final BallotConfigService ballotConfigService,
@@ -67,6 +70,7 @@ public class ElectoralBoardConstitutionService {
 		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
+		this.electionEventService = electionEventService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.ballotConfigService = ballotConfigService;
@@ -87,6 +91,7 @@ public class ElectoralBoardConstitutionService {
 			final List<byte[]> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
 		checkNotNull(electoralBoardMembersPasswords);
+		checkArgument(electionEventService.exists(electionEventId));
 		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
 		final List<char[]> passwords = electoralBoardMembersPasswords.stream().parallel().map(char[]::clone).toList();
 		passwords.stream().parallel().forEach(Preconditions::checkNotNull);

@@ -50,6 +50,7 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
+import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 
@@ -68,6 +69,7 @@ public class VerifyMixOfflineService {
 	private final SignatureKeystore<Alias> signatureKeystore;
 	private final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
+	private final IdentifierValidationService identifierValidationService;
 
 	VerifyMixOfflineService(
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
@@ -76,13 +78,15 @@ public class VerifyMixOfflineService {
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystore,
 			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm,
-			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm) {
+			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm,
+			final IdentifierValidationService identifierValidationService) {
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.mixnetInitialCiphertextsAlgorithm = mixnetInitialCiphertextsAlgorithm;
 		this.signatureKeystore = signatureKeystore;
 		this.verifyMixDecOfflineAlgorithm = verifyMixDecOfflineAlgorithm;
 		this.verifyVotingClientProofsAlgorithm = verifyVotingClientProofsAlgorithm;
+		this.identifierValidationService = identifierValidationService;
 	}
 
 	/**
@@ -107,6 +111,8 @@ public class VerifyMixOfflineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
+		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
+		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
 		checkNotNull(electionEventContext);
 		checkNotNull(setupComponentPublicKeys);
 		checkNotNull(setupComponentTallyDataPayload);
@@ -207,7 +213,8 @@ public class VerifyMixOfflineService {
 
 	private void verifyVotingClientProofs(final String ballotId, final String ballotBoxId, List<EncryptedVerifiableVote> confirmedEncryptedVotes,
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload, final ElectionEventContext electionEventContext,
-			final SetupComponentPublicKeys setupComponentPublicKeys, final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
+			final SetupComponentPublicKeys setupComponentPublicKeys, final int numberOfSelectableVotingOptions,
+			final int numberOfAllowedWriteInsPlusOne) {
 
 		final String electionEventId = electionEventContext.electionEventId();
 		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();

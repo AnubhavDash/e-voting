@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.File;
@@ -86,6 +87,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final BallotConfigService ballotConfigService;
 	private final GenVerDatAlgorithm genVerDatAlgorithm;
 	private final IdleStatusService idleStatusService;
+	private final ElectionEventService electionEventService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
@@ -106,6 +108,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final BallotConfigService ballotConfigService,
 			final GenVerDatAlgorithm genVerDatAlgorithm,
 			final IdleStatusService idleStatusService,
+			final ElectionEventService electionEventService,
 			final BallotBoxRepository ballotBoxRepository,
 			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
@@ -119,6 +122,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.ballotConfigService = ballotConfigService;
 		this.genVerDatAlgorithm = genVerDatAlgorithm;
 		this.idleStatusService = idleStatusService;
+		this.electionEventService = electionEventService;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
@@ -162,6 +166,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	private void performPrecompute(final VerificationCardSet precomputeContext)
 			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException {
+		checkArgument(electionEventService.exists(precomputeContext.electionEventId()),
+				"The election event ID of the given context does not exist. [electionEventId: %s]", precomputeContext.electionEventId());
 
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();

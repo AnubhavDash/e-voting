@@ -32,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
 
 /**
  * Handles the mixing and decryption step of the offline mixing.
@@ -45,14 +46,17 @@ public class MixDecOfflineService {
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
+	private final IdentifierValidationService identifierValidationService;
 
 	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
 			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
+			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
+			final IdentifierValidationService identifierValidationService) {
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.identifierValidationService = identifierValidationService;
 	}
 
 	/**
@@ -74,6 +78,8 @@ public class MixDecOfflineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
+		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
+		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
 		checkNotNull(lastNodePayload);
 		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 

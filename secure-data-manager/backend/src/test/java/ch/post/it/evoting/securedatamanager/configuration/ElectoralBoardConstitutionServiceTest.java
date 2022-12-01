@@ -157,6 +157,7 @@ class ElectoralBoardConstitutionServiceTest {
 		when(ballotBoxRepositoryMock.isTestBallotBox(any())).thenReturn(true);
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
+		when(electionEventServiceMock.exists(ELECTION_EVENT_ID)).thenReturn(true);
 
 		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).ccmjSchnorrProofs().getGroup();
 		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), anyList())).thenReturn(
@@ -198,7 +199,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, votingCardSetRepositoryMock,
+				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock, votingCardSetRepositoryMock,
 				ballotBoxRepositoryMock, ballotConfigServiceMock, primesMappingTableServiceMock);
 	}
 

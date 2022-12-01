@@ -48,6 +48,7 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
@@ -56,6 +57,10 @@ import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyServi
 class MixOfflineFacadeTest {
 
 	private static ElectionEventContextPayload electionEventContextPayload;
+
+	@Mock
+	private IdentifierValidationService identifierValidationService;
+
 	@Mock
 	private BallotBoxService ballotBoxService;
 
@@ -115,7 +120,7 @@ class MixOfflineFacadeTest {
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
 			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
 					controlComponentShufflePayloadFileRepository, mixnetInitialCiphertextsAlgorithm, signatureKeystoreSdmTallyService,
-					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm);
+					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
 					setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,

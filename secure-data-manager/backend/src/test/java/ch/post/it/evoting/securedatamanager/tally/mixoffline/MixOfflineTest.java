@@ -55,6 +55,8 @@ import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKe
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.DecodeVotingOptionsAlgorithm;
@@ -78,7 +80,9 @@ class MixOfflineTest {
 	private static List<ControlComponentBallotBoxPayload> invalidVotingClientProofsPayloads;
 	private static List<ControlComponentBallotBoxPayload> invalidNodeIdsPayloads;
 	private static List<ControlComponentShufflePayload> controlComponentShufflePayloads;
+	private final ElectionEventService electionEventService = mock(ElectionEventService.class);
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
+	private final IdentifierValidationService identifierValidationService = new IdentifierValidationService(electionEventService, ballotBoxService);
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository = mock(
 			ControlComponentBallotBoxPayloadFileRepository.class);
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository = mock(
@@ -253,9 +257,11 @@ class MixOfflineTest {
 		final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm = new MixnetInitialCiphertextsAlgorithm(
 				ElGamalFactory.createElGamal());
 
+		when(electionEventService.exists(electionEventId)).thenReturn(true);
+
 		verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
 				controlComponentShufflePayloadFileRepository, mixnetInitialCiphertextsAlgorithm, signatureKeystore,
-				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm);
+				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService);
 	}
 
 	void setUpMixDecOffline() {
@@ -265,7 +271,7 @@ class MixOfflineTest {
 		final MixDecOfflineAlgorithm mixDecOfflineAlgorithm = new MixDecOfflineAlgorithm(hash, mixnet, ballotBoxService, zeroKnowledgeProof);
 
 		mixDecOfflineService = new MixDecOfflineService(tallyComponentShufflePayloadFileRepository, mixDecOfflineAlgorithm,
-				signatureKeystore);
+				signatureKeystore, identifierValidationService);
 	}
 
 	void setUpProcessPlaintexts() {
