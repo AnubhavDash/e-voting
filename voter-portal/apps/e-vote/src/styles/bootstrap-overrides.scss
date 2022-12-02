@@ -73,6 +73,8 @@ $form-switch-focus-bg-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.o
 $form-select-focus-border-color: $input-focus-border-color;
 $accordion-button-focus-border-color: $input-focus-border-color;
 
+$form-check-margin-bottom: map.get($spacers, 1);
+
 @import "bootstrap/scss/maps";
 @import "bootstrap/scss/mixins";
 @import "bootstrap/scss/utilities";
