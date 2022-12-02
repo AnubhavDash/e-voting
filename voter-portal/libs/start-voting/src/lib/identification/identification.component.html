@@ -9,16 +9,17 @@
   <div class="input-group input-group-lg">
     <swp-clearable-input buttonLabel="startvoting.dob.clear">
       <input
-          id="dateOfBirth"
-          class="form-control form-control-lg form-control-monospace"
-          ngbDatepicker
           #d="ngbDatepicker"
-          [formControl]="dobOrYob"
-          [class.is-invalid]="showErrors && dobOrYob.invalid"
-          [placeholder]="'datepicker.placeholder' | translate"
-          [inputMask]="dateOfBirthMask"
           (dateSelect)="setDateOfBirth($event)"
+          [class.is-invalid]="showErrors && dobOrYob.invalid"
+          [formControl]="dobOrYob"
+          [inputMask]="dateOfBirthMask"
+          [placeholder]="'datepicker.placeholder' | translate"
           aria-describedby="dateOfBirth-required"
+          class="form-control form-control-lg form-control-monospace"
+          id="dateOfBirth"
+          inputmode="numeric"
+          ngbDatepicker
           required
       >
     </swp-clearable-input>
@@ -45,15 +46,16 @@
 
   <swp-clearable-input buttonLabel="startvoting.yob.clear">
     <input
-        id="yearOfBirth"
-        class="form-control form-control-lg form-control-monospace"
-        type="text"
-        placeholder="____"
-        aria-describedby="yearOfBirth-required"
+        [class.is-invalid]="showErrors && dobOrYob?.invalid"
         [formControl]="dobOrYob"
         [inputMask]="yearOfBirthMask"
-        [class.is-invalid]="showErrors && dobOrYob?.invalid"
+        aria-describedby="yearOfBirth-required"
+        class="form-control form-control-lg form-control-monospace"
+        id="yearOfBirth"
+        inputmode="numeric"
+        placeholder="____"
         required
+        type="text"
     />
   </swp-clearable-input>
 

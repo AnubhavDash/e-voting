@@ -56,9 +56,8 @@ export class VerifyComponent {
 
   ballotCastingKeyForm: FormGroup;
   bckMask = createMask('9999 9999 9');
-  bckFocused = false;
 
-  sendVoteResponeAndContests$ = this.store
+  sendVoteResponseAndContests$ = this.store
     .select(getVerifyData)
     .pipe(map((data) => this.buildModel(data)));
 

@@ -54,7 +54,7 @@
         </button>
       </div>
       <div
-          *ngIf="sendVoteResponeAndContests$ | async as data"
+          *ngIf="sendVoteResponseAndContests$ | async as data"
           class="card-body"
       >
         <div
@@ -117,16 +117,17 @@
         <div class="card-body">
           <swp-clearable-input buttonLabel="verify.bck.clear">
             <input
-                type="text"
-                id="bck"
-                class="form-control form-control-lg form-control-monospace"
-                placeholder="____ ____ _"
-                aria-describedby="bck-required"
+                #bckInput
                 [class.is-invalid]="bck?.invalid && keyForm.submitted"
                 [inputMask]="bckMask"
+                aria-describedby="bck-required"
+                class="form-control form-control-lg form-control-monospace"
                 formControlName="ballotCastingKey"
-                #bckInput
+                id="bck"
+                inputmode="numeric"
+                placeholder="____ ____ _"
                 required
+                type="text"
             />
           </swp-clearable-input>
 
