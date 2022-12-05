@@ -115,8 +115,9 @@ class MixDecryptService {
 
 		// The first node has nothing to verify.
 		if (nodeId != 1) {
-			final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(nodeId, electionEventId, ballotBoxId,
-					numberOfWriteInsPlusOne);
+			final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+			final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(encryptionGroup, nodeId, electionEventId,
+					ballotBoxId, numberOfWriteInsPlusOne);
 
 			final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloadsCopy.stream()
 					.map(ControlComponentShufflePayload::getVerifiableShuffle)

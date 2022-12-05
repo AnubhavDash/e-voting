@@ -77,7 +77,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
 		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
-		context = new VerifyMixDecOnlineContext(NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
+		context = new VerifyMixDecOnlineContext(gqGroup, NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -108,7 +108,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void validParamsNode3() {
 		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
 		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
-		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(3, electionEventId, ballotBoxId,
+		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(gqGroup, 3, electionEventId, ballotBoxId,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -145,6 +145,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 
 		final VerifyMixDecInput notEnoughVotesInput = mock(VerifyMixDecInput.class);
 		when(notEnoughVotesInput.initialCiphertexts()).thenReturn(initialCiphertexts);
+		when(notEnoughVotesInput.electionPublicKey()).thenReturn(input.electionPublicKey());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, notEnoughVotesInput));
@@ -158,6 +159,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 
 		final VerifyMixDecInput notMatchingCiphertextSizeInput = mock(VerifyMixDecInput.class);
 		when(notMatchingCiphertextSizeInput.initialCiphertexts()).thenReturn(notMatchingCiphertextSize);
+		when(notMatchingCiphertextSizeInput.electionPublicKey()).thenReturn(input.electionPublicKey());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, notMatchingCiphertextSizeInput));
@@ -184,6 +186,18 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, wrongShufflesInput));
 		final String errorMessage = String.format("Wrong number of verifiable shuffles. [expected: %s, actual: %s]", NODE_ID - 1, 2);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("context and input having different groups throws an IllegalArgumentException")
+	void contextAndInputDifferentGroupsThrows() {
+		final VerifyMixDecOnlineContext differentGroupContext = new VerifyMixDecOnlineContext(otherGqGroup, context.nodeId(),
+				context.electionEventId(), context.ballotBoxId(), context.numberOfAllowedWriteInsPlusOne());
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(differentGroupContext, input));
+		final String expectedMessage = String.format("The context and the input must have the same group. [context group: %s, input group: %s]", otherGqGroup,
+				gqGroup);
+		assertEquals(expectedMessage, exception.getMessage());
 	}
 
 }
