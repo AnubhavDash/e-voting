@@ -121,11 +121,12 @@ public interface DeliveryMapper {
 	ElectionDescriptionInformationType.ElectionDescriptionInfo mapToElectionGroupDescription(
 			final ElectionDescriptionInfo electionDescriptionInfo);
 
-	default Delivery map(final String electionEventId, final Configuration configuration, final Results results) {
+	default Delivery map(final String electionEventId, final Configuration configuration, final Results results,
+			final List<AuthorizationType> authorizationTypes) {
 
 		return new Delivery()
 				.withDeliveryHeader(mapToDeliveryHeader(electionEventId))
-				.withResultDelivery(mapToResultDelivery(configuration, results));
+				.withResultDelivery(mapToResultDelivery(configuration, results, authorizationTypes));
 	}
 
 	private static HeaderType mapToDeliveryHeader(final String electionEventId) {
@@ -150,12 +151,13 @@ public interface DeliveryMapper {
 				.withTestDeliveryFlag(false);
 	}
 
-	private EventResultDelivery mapToResultDelivery(final Configuration configuration, final Results results) {
+	private EventResultDelivery mapToResultDelivery(final Configuration configuration, final Results results,
+			final List<AuthorizationType> authorizationTypes) {
 
 		return new EventResultDelivery()
 				.withReportingBody(mapToReportingBodyType())
 				.withContestInformation(mapToContestInformation(configuration.getContest()))
-				.withCountingCircleResults(mapToCountingCircleResultsTypes(configuration, results));
+				.withCountingCircleResults(mapToCountingCircleResultsTypes(configuration, results, authorizationTypes));
 	}
 
 	private ReportingBodyType mapToReportingBodyType() {
@@ -172,12 +174,13 @@ public interface DeliveryMapper {
 				.withCreationDateTime(creationDateTime);
 	}
 
-	private List<CountingCircleResultsType> mapToCountingCircleResultsTypes(final Configuration configuration, final Results results) {
+	private List<CountingCircleResultsType> mapToCountingCircleResultsTypes(final Configuration configuration, final Results results,
+			final List<AuthorizationType> authorizationTypes) {
 
 		record CountingCircleTypeRecord(String id, String name) {
 		}
 
-		return configuration.getAuthorizations().getAuthorization().stream()
+		return authorizationTypes.stream()
 				.map(AuthorizationType::getAuthorizationObject)
 				.flatMap(Collection::stream)
 				.map(AuthorizationObjectType::getCountingCircle)
@@ -189,8 +192,9 @@ public interface DeliveryMapper {
 				.map(countingCircleType -> new CountingCircleResultsType()
 						.withCountingCircle(countingCircleType)
 						.withVotingCardsInformation(mapToVotingCardsInformationType(countingCircleType.getCountingCircleId(), results))
-						.withVoteResults(mapToVoteResults(configuration, results, countingCircleType.getCountingCircleId()))
-						.withElectionGroupResults(mapToElectionGroupResultsType(configuration, results, countingCircleType.getCountingCircleId()))
+						.withVoteResults(mapToVoteResults(configuration, results, countingCircleType.getCountingCircleId(), authorizationTypes))
+						.withElectionGroupResults(
+								mapToElectionGroupResultsType(configuration, results, countingCircleType.getCountingCircleId(), authorizationTypes))
 				)
 				.toList();
 	}
@@ -216,9 +220,8 @@ public interface DeliveryMapper {
 	}
 
 	private List<VoteResultType> mapToVoteResults(final Configuration configuration, final Results results,
-			final String countingCircleIdentification) {
+			final String countingCircleIdentification, final List<AuthorizationType> authorizationTypes) {
 
-		final List<AuthorizationType> authorizationTypes = configuration.getAuthorizations().getAuthorization();
 		final List<VoteInformationType> voteInformationTypes = configuration.getContest().getVoteInformation();
 		final RegisterType registerType = configuration.getRegister();
 
@@ -243,9 +246,8 @@ public interface DeliveryMapper {
 	}
 
 	private List<ElectionGroupResultsType> mapToElectionGroupResultsType(final Configuration configuration, final Results results,
-			final String countingCircleIdentification) {
+			final String countingCircleIdentification, final List<AuthorizationType> authorizationTypes) {
 
-		final List<AuthorizationType> authorizationTypes = configuration.getAuthorizations().getAuthorization();
 		final RegisterType registerType = configuration.getRegister();
 		final List<ElectionInformationType> electionInformationTypes = configuration.getContest().getElectionInformation();
 
@@ -254,8 +256,7 @@ public interface DeliveryMapper {
 				.filter(electionType -> isDomainOfInfluenceInCountingCircle(electionType.getDomainOfInfluence(), countingCircleIdentification,
 						authorizationTypes))
 				.map(electionType -> mapToElectionGroupResultsType(results, countingCircleIdentification, electionInformationTypes,
-						authorizationTypes, registerType,
-						electionType))
+						authorizationTypes, registerType, electionType))
 				.toList();
 	}
 

@@ -221,7 +221,7 @@
 		"Synchronize": "Synchronisieren",
 		"Synchronized": "Synchronisiert",
 		"Tally files generation": "DE: Generate tally files",
-		"Tally files generation button hint" : "DE: All ballot boxes must be decrypted and synchronized",
+		"Tally files generation button hint" : "DE: At least one ballot box must be decrypted and synchronized",
 		"Tally files generation started" : "DE: Tally files generation started...",
 		"Tally files generation success": "DE: Tally files successfully generated",
 		"Test": "Test",
