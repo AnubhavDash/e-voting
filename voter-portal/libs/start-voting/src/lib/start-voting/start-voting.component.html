@@ -11,63 +11,47 @@
     <div
         class="alert alert-danger"
         role="alert"
-        *ngIf="
-        errorStream.error && !errorStream.loading && !errorStream.error.badKey
-      "
+        *ngIf="errorStream.error && !errorStream.loading && !errorStream.error.badKey"
     >
-      <swp-backenderror id="backend_error" [error]="errorStream.error">
-      </swp-backenderror>
+      <swp-backenderror id="backend_error" [error]="errorStream.error"></swp-backenderror>
     </div>
 
-    <p
-        *ngIf="cancelProcessService.cancelState === CancelState.CANCEL_VOTE"
-        class="alert alert-success"
-        role="alert"
-    >
-      <swp-icon name="check2"></swp-icon>
-      {{ 'startvoting.cancel' | translate }}
-    </p>
-
-    <ng-container
-        *ngIf="cancelProcessService.cancelState === CancelState.LEAVE_PROCESS"
-    >
+    <ng-container [ngSwitch]="cancelProcessService.cancelState">
       <p
-          id="leaveMessage_dob"
-          *ngIf="identification === Identification.DATE_OF_BIRTH"
+          *ngSwitchCase="CancelState.CANCEL_VOTE"
           class="alert alert-success"
+          id="cancelMessage"
           role="alert"
       >
         <swp-icon name="check2"></swp-icon>
-        {{ 'startvoting.leave.dob' | translate }}
+        {{ 'startvoting.cancel' | translate }}
       </p>
 
-      <p
-          id="leaveMessage_yob"
-          *ngIf="identification === Identification.YEAR_OF_BIRTH"
-          class="alert alert-success"
-          role="alert"
-      >
-        <swp-icon name="check2"></swp-icon>
-        {{ 'startvoting.leave.yob' | translate }}
-      </p>
-    </ng-container>
-
-    <p
-            *ngIf="cancelProcessService.cancelState === CancelState.QUIT"
-            [innerHTML]="'startvoting.quittedsuccessfully' | translate"
-            id="quitMessage"
+      <ng-container *ngSwitchCase="CancelState.LEAVE_PROCESS">
+        <p
+            *ngIf="identification"
+            [ngSwitch]="cancelProcessService.cancelState"
             class="alert alert-success"
+            id="leaveMessage"
             role="alert"
-    ></p>
+        >
+          <swp-icon name="check2"></swp-icon>
+          {{ 'startvoting.leave.' + identification | translate }}
+        </p>
+      </ng-container>
+
+      <p
+          *ngSwitchCase="CancelState.QUIT"
+          [innerHTML]="'startvoting.quittedsuccessfully' | translate"
+          class="alert alert-success"
+          id="quitMessage"
+          role="alert"
+      ></p>
+    </ng-container>
 
     <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
     <p id="enterIdentificationCodeMessage" class="mt-3">
-      <span *ngIf="identification === Identification.DATE_OF_BIRTH">{{
-          'startvoting.enterinitializationcode.dob' | translate
-        }}</span>
-      <span *ngIf="identification === Identification.YEAR_OF_BIRTH">{{
-          'startvoting.enterinitializationcode.yob' | translate
-        }}</span>
+      <span *ngIf="identification">{{ ('startvoting.enterinitializationcode.' + identification) | translate }}</span>
       <span>{{ 'startvoting.browserinstructions' | translate }}</span>
     </p>
 
