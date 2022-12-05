@@ -23,6 +23,12 @@
     @include outline.outer;
     border-color: var(--bs-btn-border-color);
   }
+
+  &:disabled,
+  &.disabled,
+  fieldset:disabled & {
+    text-decoration: none;
+  }
 }
 
 .btn-check:focus + .btn,

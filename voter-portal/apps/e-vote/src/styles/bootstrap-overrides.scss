@@ -25,10 +25,6 @@ $font-family-monospace: "Roboto Mono", ui-monospace, monospace;
 $h6-font-size: $font-size-base * 1.125;
 $font-sizes: map.merge($font-sizes, (6: $h6-font-size));
 
-// Links
-$link-decoration: none;
-$link-hover-decoration: underline;
-
 // Navbar
 $navbar-padding-y: 0;
 $navbar-nav-link-padding-x: map.get($spacers, 3);
