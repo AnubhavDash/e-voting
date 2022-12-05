@@ -74,13 +74,6 @@ describe('ContestReviewContainerComponent', () => {
     expect(accordionComponent.componentInstance.cardClass).toBeFalsy();
   });
 
-  it('should pass a card class to the accordion component if all questions are blank', () => {
-    setContestUserData(MockContestUserData(questions, {blankAnswerOnly: true}));
-
-    accordionComponent = fixture.debugElement.query(By.css('swp-contest-accordion'));
-    expect(accordionComponent.componentInstance.cardClass).toBe('bg-warning bg-opacity-10');
-  });
-
   it('should not show the question list component if the provided contest has candidate choices', () => {
     contestAndValues.contest.template = TemplateType.LISTS_AND_CANDIDATES;
 
