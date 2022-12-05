@@ -35,6 +35,7 @@ import retrofit2.Response;
 @Service
 public class EncryptedLongReturnCodeSharesService {
 
+	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
@@ -59,7 +60,7 @@ public class EncryptedLongReturnCodeSharesService {
 	public void computeGenEncLongCodeShares(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 
 		checkNotNull(setupComponentVerificationDataPayload);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
@@ -85,7 +86,7 @@ public class EncryptedLongReturnCodeSharesService {
 	public void updateVotingCardSetsComputationStatus(final String electionEventId) throws IOException {
 
 		validateUUID(electionEventId);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
 		votingCardSetsParams.put(JsonConstants.STATUS, ComputingStatus.COMPUTING.name());
@@ -128,7 +129,7 @@ public class EncryptedLongReturnCodeSharesService {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkId >= 0);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final Response<List<ControlComponentCodeSharesPayload>> response = messageBrokerOrchestratorClient.downloadGenEncLongCodeShares(
 				electionEventId, verificationCardSetId, chunkId).execute();

@@ -32,6 +32,7 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 	 * @param seed                                 the seed to be used for generating the encryption group. Must be non-null.
 	 * @return the {@link GetElectionEventEncryptionParametersOutput} containing the encryption group and the small primes.
 	 */
+	@SuppressWarnings("java:S117")
 	public GetElectionEventEncryptionParametersOutput getElectionEventEncryptionParameters(final int maximumNumberOfPossibleVotingOptions,
 			final String seed) {
 		checkNotNull(seed);

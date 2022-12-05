@@ -40,8 +40,8 @@ public class SetupComponentPublicKeysRepositoryImplTest extends BaseRepositoryIm
 	public void testFindByElectionEventId() throws ResourceNotFoundException {
 		final byte[] bytes = {};
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, bytes);
-		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity, bytes, bytes, bytes,
-				bytes, bytes);
+		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity, bytes, bytes,
+				bytes, bytes, bytes);
 		when(entityManagerMock.createQuery(anyString(), eq(SetupComponentPublicKeysEntity.class))).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenReturn(setupComponentPublicKeysEntity);
 
@@ -56,6 +56,6 @@ public class SetupComponentPublicKeysRepositoryImplTest extends BaseRepositoryIm
 		expectedException.expect(ResourceNotFoundException.class);
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, new byte[] {});
-		assertNotNull(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(electionEventEntity));
+		SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(electionEventEntity);
 	}
 }

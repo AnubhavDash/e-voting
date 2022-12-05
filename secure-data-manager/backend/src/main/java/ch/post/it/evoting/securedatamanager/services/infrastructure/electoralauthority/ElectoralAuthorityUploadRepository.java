@@ -41,6 +41,7 @@ import retrofit2.Retrofit;
 public class ElectoralAuthorityUploadRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthorityUploadRepository.class);
 
+	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 	private static final String ADMIN_BOARD_ID_PARAM = "adminBoardId";
 	private static final String ENDPOINT_CHECK_IF_EMPTY = "/electioneventdata/tenant/{tenantId}/electionevent/{electionEventId}/status";
 	private static final String ELECTION_EVENT_ID_PARAM = "electionEventId";
@@ -75,7 +76,7 @@ public class ElectoralAuthorityUploadRepository {
 	 */
 	public boolean uploadAuthenticationContextData(final String electionEventId, final String adminBoardId, final JsonObject json) {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		return uploadContextData(electionEventId, adminBoardId, json, authenticationURL);
 	}
@@ -97,7 +98,7 @@ public class ElectoralAuthorityUploadRepository {
 	 */
 	public boolean checkEmptyElectionEventDataInAU(final String electionEventId) {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		return checkResult(electionEventId, authenticationURL);
 	}
@@ -132,7 +133,7 @@ public class ElectoralAuthorityUploadRepository {
 	public boolean uploadElectionEventContextData(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final retrofit2.Response<Void> response;
@@ -155,7 +156,7 @@ public class ElectoralAuthorityUploadRepository {
 	public boolean uploadSetupComponentPublicKeysData(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		final retrofit2.Response<Void> response;

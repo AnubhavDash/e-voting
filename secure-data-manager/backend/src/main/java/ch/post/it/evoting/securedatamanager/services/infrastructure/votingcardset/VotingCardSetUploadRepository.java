@@ -9,8 +9,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 
-import javax.ws.rs.core.MediaType;
-
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
@@ -33,7 +31,7 @@ import retrofit2.Retrofit;
 @Repository
 public class VotingCardSetUploadRepository {
 
-	private static final MediaType TEXT_CSV_TYPE = new MediaType("text", "csv");
+	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 
 	private final VoterMaterialClient voterMaterialClient;
 	private final ExtendedAuthenticationClient extendedAuthenticationClient;
@@ -78,7 +76,7 @@ public class VotingCardSetUploadRepository {
 	public void uploadVoterInformation(final String electionEventId, final String votingCardSetId, final String adminBoardId,
 			final InputStream stream) throws IOException {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final byte[] byteArray = IOUtils.toByteArray(stream);
 		VoterInformationDataPayload voterInformationDataPayload = new VoterInformationDataPayload(byteArray);
@@ -100,7 +98,7 @@ public class VotingCardSetUploadRepository {
 	public void uploadCredentialData(final String electionEventId, final String votingCardSetId, final String adminBoardId, final InputStream stream)
 			throws IOException {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final byte[] byteArray = IOUtils.toByteArray(stream);
 		CredentialDataPayload credentialDataPayload = new CredentialDataPayload(byteArray);
@@ -121,7 +119,7 @@ public class VotingCardSetUploadRepository {
 	 */
 	public void uploadExtendedAuthData(final String electionEventId, final String adminBoardId, final InputStream stream) throws IOException {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final byte[] byteArray = IOUtils.toByteArray(stream);
 		final ExtendedAuthenticationDataPayload extendedAuthenticationDataPayload = new ExtendedAuthenticationDataPayload(byteArray);
