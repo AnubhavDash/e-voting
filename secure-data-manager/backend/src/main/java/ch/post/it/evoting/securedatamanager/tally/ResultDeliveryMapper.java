@@ -81,7 +81,7 @@ public final class ResultDeliveryMapper {
 		final int castBallots = authorizationsToTallyComponentVotesPayloadMap.values().stream()
 				.map(TallyComponentVotesPayload::getVotes)
 				.mapToInt(List::size)
-				.sum();
+				.reduce(0, Math::addExact);
 
 		final List<BallotBoxType> ballotBoxes = authorizationsToTallyComponentVotesPayloadMap.entrySet().stream().parallel()
 				.map(entry -> toBallotBoxType(entry.getKey(), contest, entry.getValue()))
