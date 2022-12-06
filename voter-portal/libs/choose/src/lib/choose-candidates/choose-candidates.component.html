@@ -58,16 +58,14 @@
           <ng-container *ngIf="candidate; else chooseCandidate">
             {{ 'listandcandidates.change' | translate }}
             <span class="visually-hidden">
-            {{ 'listandcandidates.currentcandidateis' | translate }}
+              {{ 'listandcandidates.currentcandidateis' | translate }}
               {{ candidate?.details?.candidateType_attribute1 }}
-          </span>
+            </span>
           </ng-container>
 
           <ng-template #chooseCandidate>
-            {{ 'listandcandidates.choose' | translate }}
-            <span class="visually-hidden">
-            {{ electionContest.blankCandidate?.details?.text || ('listandcandidates.nocandidatechosen' | translate) }}
-          </span>
+            <span aria-hidden="true">{{ 'listandcandidates.choose' | translate }}</span>
+            <span class="visually-hidden">{{ 'listandcandidates.choosecandidate.screenreader' | translate }}</span>
           </ng-template>
         </button>
 
@@ -80,10 +78,11 @@
               type="button"
           >
             <swp-icon name="plus-lg"></swp-icon>
-            <span aria-hidden="true">{{ 'listandcandidates.cumulate' | translate }}</span>
+            {{ 'listandcandidates.cumulate' | translate }}
             <span class="visually-hidden">
-            {{ 'listandcandidates.cumulate.screenreader' | translate }}
-          </span>
+              {{ 'listandcandidates.currentcandidateis' | translate }}
+              {{ candidate?.details?.candidateType_attribute1 }}
+            </span>
           </button>
 
           <button
@@ -93,8 +92,11 @@
               type="button"
           >
             <swp-icon name="x-lg"></swp-icon>
-            <span aria-hidden="true">{{ 'listandcandidates.clear' | translate }}</span>
-            <span class="visually-hidden">{{ 'listandcandidates.clear.screenreader' | translate }}</span>
+            {{ 'listandcandidates.clear' | translate }}
+            <span class="visually-hidden">
+              {{ 'listandcandidates.currentcandidateis' | translate }}
+              {{ candidate?.details?.candidateType_attribute1 }}
+            </span>
           </button>
         </div>
       </div>

@@ -13,11 +13,6 @@
     @include app.media-breakpoint-down(md) {
       letter-spacing: map.get(app.$spacers, 1);
     }
-
-    @include app.media-breakpoint-down(sm) {
-      font-size: app.$font-size-sm;
-      letter-spacing: 1px;
-    }
   }
 
   &:focus-visible {

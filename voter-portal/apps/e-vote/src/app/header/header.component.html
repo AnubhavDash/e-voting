@@ -18,7 +18,6 @@
     <ul
         *ngIf="currentLang$ | async as currentLang"
         class="navbar-nav language-selector"
-        role="group"
         [attr.aria-label]="'common.appLanguage' | translate"
     >
       <li *ngFor="let lang of availableLanguages" class="nav-item">
