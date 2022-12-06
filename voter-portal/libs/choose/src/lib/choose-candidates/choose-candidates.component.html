@@ -71,7 +71,7 @@
           </ng-template>
         </button>
 
-        <div class="d-flex align-items-center justify-content-between gap-2">
+        <div *ngIf="candidate" class="d-flex align-items-center justify-content-between gap-2">
           <button
               (click)="cumulateCandidate(candidate)"
               *ngIf="getCandidateMaxCumul(candidate) > 1"
