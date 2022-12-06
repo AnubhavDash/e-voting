@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setuptally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -58,10 +57,10 @@ public class SetupTallyEBAlgorithm {
 	 * Generates the last key pair (electoral board key pair (EB<sub>pk</sub>, EB<sub>sk</sub>)) and combines the CCMs' election public keys to yield
 	 * the election public key (EL<sub>pk</sub>).
 	 *
-	 * @param input           the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
-	 * @param electionEventId ee, the identifier of the election event. Must be non-null and a valid UUID.
+	 * @param context the {@link SetupTallyEBContext} containing all needed context. Non-null.
+	 * @param input   the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
 	 * @return the election public key and the electoral board public key encapsulated in a {@link SetupTallyEBOutput}.
-	 * @throws NullPointerException     if the input parameter or the {@code electionEventId} is null.
+	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>δ is not smaller or equal to μ.</li>
@@ -69,23 +68,28 @@ public class SetupTallyEBAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public SetupTallyEBOutput setupTallyEB(final SetupTallyEBInput input, final String electionEventId) {
+	public SetupTallyEBOutput setupTallyEB(final SetupTallyEBContext context, final SetupTallyEBInput input) {
+		checkNotNull(context);
 		checkNotNull(input);
 
 		// Context.
-		final GqGroup group = input.ccmElectionPublicKeys().getGroup();
-		final BigInteger q = group.getQ();
-		final String ee = validateUUID(electionEventId);
+		final GqGroup encryptionGroup = context.encryptionGroup();
+		final BigInteger q = encryptionGroup.getQ();
+		final String ee = context.electionEventId();
 
 		// Variables.
-		final List<ElGamalMultiRecipientPublicKey> EL_pk_list = input.ccmElectionPublicKeys();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_list = input.ccmElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_EL_pk = input.schnorrProofs();
 		final int delta = input.maxWriteInsInAllVerificationCardSets() + 1;
 		final List<HashableByteArray> PW = input.electoralBoardMembersPasswords().stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
 				.toList();
 		final int k = PW.size();
-		final int mu = EL_pk_list.get(0).getKeyElements().size();
+		final int mu = EL_pk_list.getElementSize();
+
+		// Group cross-check
+		checkArgument(EL_pk_list.getGroup().equals(encryptionGroup),
+				"The group of the CCM election public keys must be equal to the context group.");
 
 		// Require.
 		checkArgument(delta <= mu, "Requires delta <= mu.");
@@ -122,9 +126,9 @@ public class SetupTallyEBAlgorithm {
 			}
 
 			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
-					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
+					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
 							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
-			final GqElement EB_pk_i = group.getGenerator().exponentiate(EB_sk_i);
+			final GqElement EB_pk_i = encryptionGroup.getGenerator().exponentiate(EB_sk_i);
 			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB);
 
 			EB_pk_elements.add(EB_pk_i);

@@ -105,6 +105,7 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final BallotConfigService ballotConfigServiceMock = mock(BallotConfigService.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
+	private static final EncryptionParametersConfigService encryptionParametersConfigServiceMock = mock(EncryptionParametersConfigService.class);
 
 	private static final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
 			mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
@@ -197,10 +198,13 @@ class ElectoralBoardConstitutionServiceTest {
 				signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
+		when(encryptionParametersConfigServiceMock.loadEncryptionGroup(ELECTION_EVENT_ID)).thenReturn(
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup());
+
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
 				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock, votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, ballotConfigServiceMock, primesMappingTableServiceMock);
+				ballotBoxRepositoryMock, ballotConfigServiceMock, primesMappingTableServiceMock, encryptionParametersConfigServiceMock);
 	}
 
 	@Test
