@@ -70,7 +70,7 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
 		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
 		final int l = RANDOM.nextInt(5) + 1;
-		context = new VerifyMixDecOfflineContext(electionEventId, ballotBoxId, l);
+		context = new VerifyMixDecOfflineContext(gqGroup, electionEventId, ballotBoxId, l);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -110,6 +110,17 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Test
+	@DisplayName("different group in context and input throws an IllegalArgumentException")
+	void verifyMixDecOfflineWithDifferentGroupThrows() {
+		final VerifyMixDecOfflineContext otherGroupContext = spy(context);
+		final GqGroup otherGroup = GroupTestData.getDifferentGqGroup(gqGroup);
+		doReturn(otherGroup).when(otherGroupContext).encryptionGroup();
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(otherGroupContext, input));
+		assertEquals("The context and input must have the same encryption group.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
 	@DisplayName("with valid parameters does not throw")
 	void verifyMixDecOfflineValidParametersDoesNotThrow() {
 		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
@@ -133,6 +144,8 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
 				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions), electionPublicKey,
 				ccmElectionPublicKeys, electoralBoardPublicKey);
+		context = new VerifyMixDecOfflineContext(largeGqGroup, context.electionEventId(), context.ballotBoxId(),
+				context.numberOfAllowedWriteInsPlusOne());
 
 		assertDoesNotThrow(() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, input));
 	}

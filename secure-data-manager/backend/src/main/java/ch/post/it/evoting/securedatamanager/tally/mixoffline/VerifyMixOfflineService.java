@@ -49,10 +49,13 @@ import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsContext;
+import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsInput;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
 
 /**
  * Handles the verifying steps of the offline mixing: verifying voting client proofs and verifying mixing and decryption.
@@ -65,28 +68,31 @@ public class VerifyMixOfflineService {
 
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
-	private final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm;
+	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystore;
 	private final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
 	private final IdentifierValidationService identifierValidationService;
+	private final EncryptionParametersTallyService encryptionParametersTallyService;
 
 	VerifyMixOfflineService(
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
-			final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm,
+			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystore,
 			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm,
 			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm,
-			final IdentifierValidationService identifierValidationService) {
+			final IdentifierValidationService identifierValidationService,
+			final EncryptionParametersTallyService encryptionParametersTallyService) {
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
-		this.mixnetInitialCiphertextsAlgorithm = mixnetInitialCiphertextsAlgorithm;
+		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
 		this.signatureKeystore = signatureKeystore;
 		this.verifyMixDecOfflineAlgorithm = verifyMixDecOfflineAlgorithm;
 		this.verifyVotingClientProofsAlgorithm = verifyVotingClientProofsAlgorithm;
 		this.identifierValidationService = identifierValidationService;
+		this.encryptionParametersTallyService = encryptionParametersTallyService;
 	}
 
 	/**
@@ -148,7 +154,8 @@ public class VerifyMixOfflineService {
 								ballotId, ballotBoxId)));
 
 		// Verify mixnet payloads consistency.
-		verifyConsistency(controlComponentBallotBoxPayloads, controlComponentShufflePayloads);
+		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
+		verifyConsistency(encryptionGroup, controlComponentBallotBoxPayloads, controlComponentShufflePayloads);
 
 		// After consistency checks, we know all payloads have the same votes, so we can pick one (first here).
 		final List<EncryptedVerifiableVote> confirmedEncryptedVotes = controlComponentBallotBoxPayloads.get(0).getConfirmedEncryptedVotes();
@@ -161,8 +168,8 @@ public class VerifyMixOfflineService {
 					electionEventId, ballotId, ballotBoxId);
 		}
 
-		verifyMixDecOffline(ballotId, ballotBoxId, controlComponentBallotBoxPayloads, controlComponentShufflePayloads, electionEventContext,
-				setupComponentPublicKeys, numberOfAllowedWriteInsPlusOne);
+		verifyMixDecOffline(encryptionGroup, ballotId, ballotBoxId, controlComponentBallotBoxPayloads, controlComponentShufflePayloads,
+				electionEventContext, setupComponentPublicKeys, numberOfAllowedWriteInsPlusOne);
 
 		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
@@ -170,7 +177,7 @@ public class VerifyMixOfflineService {
 		return Iterables.getLast(controlComponentShufflePayloads);
 	}
 
-	private void verifyConsistency(final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
+	private void verifyConsistency(final GqGroup encryptionGroup, final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
 			final List<ControlComponentShufflePayload> controlComponentShufflePayloads) {
 
 		checkState(allEqual(controlComponentBallotBoxPayloads.stream(), ControlComponentBallotBoxPayload::getEncryptionGroup),
@@ -204,6 +211,8 @@ public class VerifyMixOfflineService {
 		// Cross-checks.
 		checkState(controlComponentBallotBoxPayloads.get(0).getEncryptionGroup().equals(controlComponentShufflePayloads.get(0).getEncryptionGroup()),
 				"The control component ballot box and shuffle payloads must have the same group.");
+		checkState(controlComponentBallotBoxPayloads.get(0).getEncryptionGroup().equals(encryptionGroup),
+				"The control component ballot box and shuffle payloads must have the expected group.");
 		checkState(controlComponentBallotBoxPayloads.get(0).getElectionEventId().equals(controlComponentShufflePayloads.get(0).getElectionEventId()),
 				"The control component ballot box and shuffle payloads must have the same election event id.");
 		checkState(controlComponentBallotBoxPayloads.get(0).getBallotBoxId().equals(controlComponentShufflePayloads.get(0).getBallotBoxId()),
@@ -244,11 +253,10 @@ public class VerifyMixOfflineService {
 				electionEventId, ballotId, ballotBoxId);
 	}
 
-	private void verifyMixDecOffline(final String ballotId, final String ballotBoxId,
+	private void verifyMixDecOffline(final GqGroup encryptionGroup, final String ballotId, final String ballotBoxId,
 			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
 			final List<ControlComponentShufflePayload> controlComponentShufflePayloads, final ElectionEventContext electionEventContext,
-			final SetupComponentPublicKeys setupComponentPublicKeys,
-			final int numberOfAllowedWriteInsPlusOne) {
+			final SetupComponentPublicKeys setupComponentPublicKeys, final int numberOfAllowedWriteInsPlusOne) {
 		final String electionEventId = electionEventContext.electionEventId();
 		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getVerifiableShuffle)
@@ -270,10 +278,15 @@ public class VerifyMixOfflineService {
 				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
 
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
-				numberOfAllowedWriteInsPlusOne, confirmedEncryptedVotesMap, electionPublicKey);
+		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
+				electionEventId, ballotBoxId);
+		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(numberOfAllowedWriteInsPlusOne,
+				confirmedEncryptedVotesMap, electionPublicKey);
 
-		final VerifyMixDecOfflineContext verifyMixDecOfflineContext = new VerifyMixDecOfflineContext(electionEventId, ballotBoxId,
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
+				getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);
+
+		final VerifyMixDecOfflineContext verifyMixDecOfflineContext = new VerifyMixDecOfflineContext(encryptionGroup, electionEventId, ballotBoxId,
 				numberOfAllowedWriteInsPlusOne);
 		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
 				precedingVerifiableDecryptedVotes, electionPublicKey, ccmjElectionPublicKey, electoralBoardPublicKey);

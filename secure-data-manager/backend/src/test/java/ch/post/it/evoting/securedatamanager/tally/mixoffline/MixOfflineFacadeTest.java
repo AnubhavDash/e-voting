@@ -114,13 +114,13 @@ class MixOfflineFacadeTest {
 
 		@BeforeEach
 		void setUp() {
-			final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm = new MixnetInitialCiphertextsAlgorithm(
+			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(
 					ElGamalFactory.createElGamal());
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
 			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
-					controlComponentShufflePayloadFileRepository, mixnetInitialCiphertextsAlgorithm, signatureKeystoreSdmTallyService,
-					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService);
+					controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystoreSdmTallyService,
+					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
 					setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,

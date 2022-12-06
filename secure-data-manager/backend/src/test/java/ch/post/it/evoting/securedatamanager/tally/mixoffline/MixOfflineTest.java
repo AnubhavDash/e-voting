@@ -254,14 +254,14 @@ class MixOfflineTest {
 		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
 		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(true);
 
-		final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm = new MixnetInitialCiphertextsAlgorithm(
+		final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(
 				ElGamalFactory.createElGamal());
 
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 
 		verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
-				controlComponentShufflePayloadFileRepository, mixnetInitialCiphertextsAlgorithm, signatureKeystore,
-				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService);
+				controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystore,
+				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService);
 	}
 
 	void setUpMixDecOffline() {

@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
@@ -20,7 +22,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineAlgorithm.VerifyMixDecOnlineContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -143,9 +144,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void notEnoughVotesThrows() {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(1, l);
 
-		final VerifyMixDecInput notEnoughVotesInput = mock(VerifyMixDecInput.class);
-		when(notEnoughVotesInput.initialCiphertexts()).thenReturn(initialCiphertexts);
-		when(notEnoughVotesInput.electionPublicKey()).thenReturn(input.electionPublicKey());
+		final VerifyMixDecInput notEnoughVotesInput = spy(input);
+		doReturn(initialCiphertexts).when(notEnoughVotesInput).initialCiphertexts();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, notEnoughVotesInput));
@@ -157,15 +157,25 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void ciphertextSizeNotMatchingWriteInsThrows() {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> notMatchingCiphertextSize = elGamalGenerator.genRandomCiphertextVector(N, 2);
 
-		final VerifyMixDecInput notMatchingCiphertextSizeInput = mock(VerifyMixDecInput.class);
-		when(notMatchingCiphertextSizeInput.initialCiphertexts()).thenReturn(notMatchingCiphertextSize);
-		when(notMatchingCiphertextSizeInput.electionPublicKey()).thenReturn(input.electionPublicKey());
+		final VerifyMixDecInput notMatchingCiphertextSizeInput = spy(input);
+		doReturn(notMatchingCiphertextSize).when(notMatchingCiphertextSizeInput).initialCiphertexts();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, notMatchingCiphertextSizeInput));
 		final String errorMessage = String.format("The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]", 2,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("different group context and input throws IllegalArgumentException")
+	void differentGroupThrows() {
+		final VerifyMixDecOnlineContext otherGroupContext = spy(context);
+		doReturn(otherGqGroup).when(otherGroupContext).encryptionGroup();
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(otherGroupContext, input));
+		assertEquals("The context and input must have the same encryption group.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -186,18 +196,6 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, wrongShufflesInput));
 		final String errorMessage = String.format("Wrong number of verifiable shuffles. [expected: %s, actual: %s]", NODE_ID - 1, 2);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("context and input having different groups throws an IllegalArgumentException")
-	void contextAndInputDifferentGroupsThrows() {
-		final VerifyMixDecOnlineContext differentGroupContext = new VerifyMixDecOnlineContext(otherGqGroup, context.nodeId(),
-				context.electionEventId(), context.ballotBoxId(), context.numberOfAllowedWriteInsPlusOne());
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(differentGroupContext, input));
-		final String expectedMessage = String.format("The context and the input must have the same group. [context group: %s, input group: %s]", otherGqGroup,
-				gqGroup);
-		assertEquals(expectedMessage, exception.getMessage());
 	}
 
 }

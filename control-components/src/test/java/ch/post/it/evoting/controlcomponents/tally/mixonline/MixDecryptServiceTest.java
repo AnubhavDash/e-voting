@@ -144,7 +144,8 @@ class MixDecryptServiceTest {
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId);
 
 			// when
-			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID,
+					shufflePayloads);
 
 			// then
 			assertThatCode(validation).doesNotThrowAnyException();
@@ -161,7 +162,8 @@ class MixDecryptServiceTest {
 					.forEach(value -> shufflePayloads.add(createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId)));
 
 			// when
-			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID,
+					shufflePayloads);
 
 			// then
 			assertThatThrownBy(validation)
@@ -192,7 +194,8 @@ class MixDecryptServiceTest {
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, wrongElectionEventId, BALLOT_BOX_ID, nodeId);
 
 			// when
-			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID,
+					shufflePayloads);
 
 			// then
 			assertThatThrownBy(validation)
@@ -211,7 +214,8 @@ class MixDecryptServiceTest {
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, wrongBallotBoxId, nodeId);
 
 			// when
-			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID,
+					shufflePayloads);
 
 			// then
 			assertThatThrownBy(validation)
@@ -230,7 +234,8 @@ class MixDecryptServiceTest {
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(wrongGqGroup, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId);
 
 			// when
-			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID,
+					shufflePayloads);
 
 			// then
 			assertThatThrownBy(validation)
@@ -251,7 +256,8 @@ class MixDecryptServiceTest {
 			final int[] actualNodeIds = new int[] { nodeId };
 
 			// when
-			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID,
+					shufflePayloads);
 
 			// then
 			assertThatThrownBy(validation)
