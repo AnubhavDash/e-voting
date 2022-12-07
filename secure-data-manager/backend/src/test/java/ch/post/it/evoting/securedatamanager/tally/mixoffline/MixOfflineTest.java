@@ -258,6 +258,7 @@ class MixOfflineTest {
 				ElGamalFactory.createElGamal());
 
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
+		when(encryptionParametersTallyService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionParametersPayload.getEncryptionGroup());
 
 		verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
 				controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystore,
@@ -270,8 +271,8 @@ class MixOfflineTest {
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final MixDecOfflineAlgorithm mixDecOfflineAlgorithm = new MixDecOfflineAlgorithm(hash, mixnet, ballotBoxService, zeroKnowledgeProof);
 
-		mixDecOfflineService = new MixDecOfflineService(tallyComponentShufflePayloadFileRepository, mixDecOfflineAlgorithm,
-				signatureKeystore, identifierValidationService);
+		mixDecOfflineService = new MixDecOfflineService(tallyComponentShufflePayloadFileRepository, encryptionParametersTallyService,
+				mixDecOfflineAlgorithm, signatureKeystore, identifierValidationService);
 	}
 
 	void setUpProcessPlaintexts() {

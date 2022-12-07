@@ -118,9 +118,8 @@ class MixOfflineFacadeTest {
 					ElGamalFactory.createElGamal());
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
-			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
-					controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystoreSdmTallyService,
-					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService);
+			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository, controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm,
+					signatureKeystoreSdmTallyService, verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
 					setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,

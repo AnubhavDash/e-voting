@@ -53,8 +53,12 @@ public class VerifyVotingClientProofsAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check
+		checkArgument(context.getEncryptionGroup().equals(input.getElectionPublicKey().getGroup()),
+				"The context and the input must have the same group.");
+
 		// Variables.
-		final GqGroup gqGroup = input.getElectionPublicKey().getGroup();
+		final GqGroup gqGroup = context.getEncryptionGroup();
 		final GqElement g = gqGroup.getGenerator();
 		final String ee = context.getElectionEventId();
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = context.getPrimesMappingTable();

@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -39,6 +38,7 @@ import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
+import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
 
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
@@ -49,6 +49,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	private static String ballotBoxId;
 	final List<char[]> ELECTORAL_AUTHORITY_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 	private MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
+	private EncryptionParametersTallyService encryptionParametersTallyService;
 	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;
 	private MixDecOfflineService mixDecOfflineService;
 	private ElectionEventService electionEventService;
@@ -66,13 +67,14 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	void setUp() {
 		final TallyComponentShufflePayloadFileRepository finalPayloadFileRepository = mock(TallyComponentShufflePayloadFileRepository.class);
 		mixDecOfflineAlgorithm = mock(MixDecOfflineAlgorithm.class);
+		encryptionParametersTallyService = mock(EncryptionParametersTallyService.class);
 		signatureKeystoreSdmTallyService = mock(SignatureKeystore.class);
 		electionEventService = mock(ElectionEventService.class);
 		ballotBoxService = mock(BallotBoxService.class);
 		identifierValidationService = new IdentifierValidationService(electionEventService, ballotBoxService);
 
-		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, mixDecOfflineAlgorithm, signatureKeystoreSdmTallyService,
-				identifierValidationService);
+		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, encryptionParametersTallyService, mixDecOfflineAlgorithm,
+				signatureKeystoreSdmTallyService, identifierValidationService);
 	}
 
 	@Test
@@ -96,7 +98,8 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 				verifiableDecryptions, verifiableShuffle);
 
 		final MixDecOfflineOutput mixDecOfflineOutput = new MixDecOfflineOutput(verifiableShuffle, decryptedVotes, decryptionProofs);
-		when(mixDecOfflineAlgorithm.mixDecOffline(any(), any(), anyInt(), any(), any())).thenReturn(mixDecOfflineOutput);
+		when(mixDecOfflineAlgorithm.mixDecOffline(any(), any())).thenReturn(mixDecOfflineOutput);
+		when(encryptionParametersTallyService.loadEncryptionGroup(electionEventId)).thenReturn(gqGroup);
 		when(signatureKeystoreSdmTallyService.generateSignature(any(), any())).thenThrow(SignatureException.class);
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(List.of(ballotBoxId));
@@ -188,9 +191,9 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 				() -> mixDecOfflineService.mixDecrypt(electionEventId, nonExistingBallotId, ballotBoxId, 1, lastPayload,
 						ELECTORAL_AUTHORITY_PASSWORDS));
 
-		final String expectedMesage = String.format(
+		final String expectedMessage = String.format(
 				"The given ballot ID does not belong to the given ballot box ID. [ballotId: %s, ballotBoxId: %s]", nonExistingBallotId, ballotBoxId);
-		assertEquals(expectedMesage, exception.getMessage());
+		assertEquals(expectedMessage, exception.getMessage());
 	}
 
 	private static String genValidUUID() {

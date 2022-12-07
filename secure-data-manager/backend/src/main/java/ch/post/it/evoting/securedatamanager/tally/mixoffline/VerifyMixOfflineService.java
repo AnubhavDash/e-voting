@@ -236,6 +236,7 @@ public class VerifyMixOfflineService {
 				.primesMappingTable();
 
 		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
+				.setEncryptionGroup(encryptionParametersTallyService.loadEncryptionGroup(electionEventId))
 				.setElectionEventId(electionEventId)
 				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)

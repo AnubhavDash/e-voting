@@ -80,6 +80,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());
 		final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(), getValidUUID(), getValidUUID());
 		verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
+				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(contextIds1.electionEventId())
 				.setNumberOfSelectableVotingOptions(PSI)
 				.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
