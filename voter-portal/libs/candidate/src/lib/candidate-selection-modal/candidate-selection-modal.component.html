@@ -12,32 +12,30 @@
 </div>
 
 <div class="modal-body">
-  <fieldset aria-controls="resultCount">
-    <form class="mb-3" (submit)="searchTerm.setValue(searchTermInput.value)">
-      <h2 class="no-styling">
-        <label class="form-label" for="candidate-search--term">
-          {{ 'candidateselection.namefilter.label' | translate }}
-        </label>
-      </h2>
+  <form aria-controls="resultCount" (submit)="searchTerm.setValue(searchTermInput.value)">
+    <h2 class="no-styling">
+      <label class="form-label" for="candidate-search--term">
+        {{ 'candidateselection.namefilter.label' | translate }}
+      </label>
+    </h2>
 
-      <div class="input-group">
-        <swp-clearable-input buttonLabel="candidateselection.namefilter.clear">
-          <input
-              class="form-control"
-              id="candidate-search--term"
-              type="text"
-              ngModel
-              [ngModelOptions]="{ standalone: true }"
-              #searchTermInput="ngModel"
-          >
-        </swp-clearable-input>
-        <button id="candidate-search--submit" class="btn btn-outline-dark" type="submit">
-          <swp-icon name="search"></swp-icon>
-          <span class="d-none d-sm-inline">{{ 'candidateselection.namefilter.search' | translate }}</span>
-          <span class="d-sm-none visually-hidden">{{ 'candidateselection.namefilter.search' | translate }}</span>
-        </button>
-      </div>
-    </form>
+    <div class="input-group mb-3">
+      <swp-clearable-input buttonLabel="candidateselection.namefilter.clear">
+        <input
+            class="form-control"
+            id="candidate-search--term"
+            type="text"
+            ngModel
+            [ngModelOptions]="{ standalone: true }"
+            #searchTermInput="ngModel"
+        >
+      </swp-clearable-input>
+      <button id="candidate-search--submit" class="btn btn-outline-dark" type="submit">
+        <swp-icon name="search"></swp-icon>
+        <span class="d-none d-sm-inline">{{ 'candidateselection.namefilter.search' | translate }}</span>
+        <span class="d-sm-none visually-hidden">{{ 'candidateselection.namefilter.search' | translate }}</span>
+      </button>
+    </div>
 
     <ng-container [formGroup]="filters">
       <div *ngIf="contest.hasListQuestion" class="mb-3">
@@ -69,7 +67,7 @@
         </h2>
       </div>
     </ng-container>
-  </fieldset>
+  </form>
 
   <p
       [class.visually-hidden]="contest.candidatesQuestion?.hasWriteIns"

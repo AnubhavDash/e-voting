@@ -12,32 +12,30 @@
 </div>
 
 <div class="modal-body">
-  <form class="mb-3" (submit)="searchTerm.setValue(searchTermInput.value)">
-    <fieldset aria-controls="resultCount">
-      <h2 class="no-styling">
-        <label class="form-label" for="list-search--term">
-          {{ 'listselection.namefilter.label' | translate }}
-        </label>
-      </h2>
+  <form aria-controls="resultCount" class="mb-3" (submit)="searchTerm.setValue(searchTermInput.value)">
+    <h2 class="no-styling">
+      <label class="form-label" for="list-search--term">
+        {{ 'listselection.namefilter.label' | translate }}
+      </label>
+    </h2>
 
-      <div class="input-group">
-        <swp-clearable-input buttonLabel="listselection.namefilter.clear">
-          <input
-              class="form-control"
-              id="list-search--term"
-              type="text"
-              ngModel
-              [ngModelOptions]="{ standalone: true }"
-              #searchTermInput="ngModel"
-          >
-        </swp-clearable-input>
-        <button id="list-search--submit" class="btn btn-outline-dark" type="submit">
-          <swp-icon name="search"></swp-icon>
-          <span class="d-none d-sm-inline">{{ 'listselection.namefilter.search' | translate }}</span>
-          <span class="d-sm-none visually-hidden">{{ 'listselection.namefilter.search' | translate }}</span>
-        </button>
-      </div>
-    </fieldset>
+    <div class="input-group">
+      <swp-clearable-input buttonLabel="listselection.namefilter.clear">
+        <input
+            class="form-control"
+            id="list-search--term"
+            type="text"
+            ngModel
+            [ngModelOptions]="{ standalone: true }"
+            #searchTermInput="ngModel"
+        >
+      </swp-clearable-input>
+      <button id="list-search--submit" class="btn btn-outline-dark" type="submit">
+        <swp-icon name="search"></swp-icon>
+        <span class="d-none d-sm-inline">{{ 'listselection.namefilter.search' | translate }}</span>
+        <span class="d-sm-none visually-hidden">{{ 'listselection.namefilter.search' | translate }}</span>
+      </button>
+    </div>
   </form>
 
   <p aria-live="polite" class="small fst-italic" id="resultCount">
