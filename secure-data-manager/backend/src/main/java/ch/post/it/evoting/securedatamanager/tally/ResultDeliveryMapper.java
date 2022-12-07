@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,11 +80,14 @@ public final class ResultDeliveryMapper {
 		final ContestType contest = configuration.getContest();
 		final String contestIdentification = contest.getContestIdentification();
 		final int castBallots = authorizationsToTallyComponentVotesPayloadMap.values().stream()
+				.parallel()
 				.map(TallyComponentVotesPayload::getVotes)
 				.mapToInt(List::size)
 				.reduce(0, Math::addExact);
 
-		final List<BallotBoxType> ballotBoxes = authorizationsToTallyComponentVotesPayloadMap.entrySet().stream().parallel()
+		final List<BallotBoxType> ballotBoxes = authorizationsToTallyComponentVotesPayloadMap.entrySet().stream()
+				.parallel()
+				.sorted(Comparator.comparing(entry -> entry.getKey().getAuthorizationName()))
 				.map(entry -> toBallotBoxType(entry.getKey(), contest, entry.getValue()))
 				.toList();
 

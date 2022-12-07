@@ -214,9 +214,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			genVerDatOutputs.add(generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, fullChunkCount, lastChunkSize));
 		}
 
-		final String ballotBoxAlias = getBallotBoxAlias(precomputeContext);
+		final String ballotBoxDefaultTitle = getBallotBoxDefaultTitle(precomputeContext);
 
-		persistSetupComponentTallyDataPayload(genVerDatOutputs, electionEventId, verificationCardSetId, ballotBoxAlias, electionGqGroup);
+		persistSetupComponentTallyDataPayload(genVerDatOutputs, electionEventId, verificationCardSetId, ballotBoxDefaultTitle, electionGqGroup);
 		persistPrimesMappingTable(genVerDatOutputs, electionEventId, verificationCardSetId);
 
 		LOGGER.info("Generation of {} voting cards for votingCardSetId {} successful.", numberOfVotingCardsToGenerate, votingCardSetId);
@@ -315,12 +315,12 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	private void persistSetupComponentTallyDataPayload(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,
-			final String verificationCardSetId, final String ballotBoxAlias, final GqGroup encryptionGroup) {
+			final String verificationCardSetId, final String ballotBoxDefaultTitle, final GqGroup encryptionGroup) {
 
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
 				new SetupComponentTallyDataPayload(electionEventId,
 						verificationCardSetId,
-						ballotBoxAlias,
+						ballotBoxDefaultTitle,
 						encryptionGroup,
 						genVerDatOutputs.stream()
 								.map(GenVerDatOutput::getVerificationCardIds)
@@ -443,7 +443,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		return ballotConfigService.getBallot(precomputeContext.electionEventId(), ballotId);
 	}
 
-	private String getBallotBoxAlias(final VerificationCardSet precomputeContext) {
+	private String getBallotBoxDefaultTitle(final VerificationCardSet precomputeContext) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String ballotBoxId = precomputeContext.ballotBoxId();
 
@@ -453,7 +453,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		return ballotBoxesJsonArray.stream()
 				.map(JsonObject.class::cast)
 				.filter(ballotBoxJsonObject -> ballotBoxId.equals(ballotBoxJsonObject.getString(JsonConstants.ID)))
-				.map(ballotBoxJsonObject -> ballotBoxJsonObject.getString(JsonConstants.ALIAS))
+				.map(ballotBoxJsonObject -> ballotBoxJsonObject.getString(JsonConstants.DEFAULT_TITLE))
 				.collect(MoreCollectors.onlyElement());
 	}
 
