@@ -17,36 +17,36 @@
     </div>
 
     <ng-container [ngSwitch]="cancelProcessService.cancelState">
-      <p
-          *ngSwitchCase="CancelState.CANCEL_VOTE"
-          class="alert alert-success"
-          id="cancelMessage"
-          role="alert"
-      >
-        <swp-icon name="check2"></swp-icon>
-        {{ 'startvoting.cancel' | translate }}
-      </p>
-
-      <ng-container *ngSwitchCase="CancelState.LEAVE_PROCESS">
+      <ng-template #cancellationMessage let-contentKey="contentKey" let-messageId="messageId">
         <p
-            *ngIf="identification"
-            [ngSwitch]="cancelProcessService.cancelState"
-            class="alert alert-success"
-            id="leaveMessage"
+            [id]="messageId"
+            class="alert alert-success d-flex align-items-center gap-3"
             role="alert"
         >
-          <swp-icon name="check2"></swp-icon>
-          {{ 'startvoting.leave.' + identification | translate }}
+          <swp-icon name="check-lg"></swp-icon>
+          <span [innerHTML]="contentKey | translate"></span>
         </p>
+      </ng-template>
+
+      <ng-container
+          *ngSwitchCase="CancelState.CANCEL_VOTE"
+          [ngTemplateOutletContext]="{ messageId: 'cancelMessage', contentKey: 'startvoting.cancel' }"
+          [ngTemplateOutlet]="cancellationMessage"
+      ></ng-container>
+
+      <ng-container *ngSwitchCase="CancelState.LEAVE_PROCESS">
+        <ng-container
+            *ngIf="identification"
+            [ngTemplateOutletContext]="{ messageId: 'leaveMessage', contentKey: 'startvoting.leave.' + identification }"
+            [ngTemplateOutlet]="cancellationMessage"
+        ></ng-container>
       </ng-container>
 
-      <p
+      <ng-container
           *ngSwitchCase="CancelState.QUIT"
-          [innerHTML]="'startvoting.quittedsuccessfully' | translate"
-          class="alert alert-success"
-          id="quitMessage"
-          role="alert"
-      ></p>
+          [ngTemplateOutletContext]="{ messageId: 'quitMessage', contentKey: 'startvoting.quittedsuccessfully' }"
+          [ngTemplateOutlet]="cancellationMessage"
+      ></ng-container>
     </ng-container>
 
     <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>

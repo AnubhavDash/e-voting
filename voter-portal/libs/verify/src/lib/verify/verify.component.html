@@ -9,16 +9,11 @@
 >
   <div class="container">
     <div
-        *ngIf="
-        errorStream.error && !errorStream.loading && !errorStream.error.badKey
-      "
+        *ngIf="errorStream.error && !errorStream.loading && !errorStream.error.badKey"
         class="alert alert-danger"
         role="alert"
     >
-      <swp-backenderror
-          id="backend_error"
-          [error]="errorStream.error"
-      ></swp-backenderror>
+      <swp-backenderror id="backend_error" [error]="errorStream.error"></swp-backenderror>
     </div>
 
     <p
@@ -147,10 +142,7 @@
             "
           >
             <div id="svk-invalid" class="alert alert-danger mt-3">
-              <swp-backenderror
-                  id="backend_error_key_related"
-                  [error]="errorStream.error"
-              ></swp-backenderror>
+              <swp-backenderror id="backend_error_key_related" [error]="errorStream.error"></swp-backenderror>
             </div>
           </ng-container>
         </div>

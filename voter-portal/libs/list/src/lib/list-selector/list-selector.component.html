@@ -36,7 +36,7 @@
 </div>
 
 <div #collapse="ngbCollapse" [(ngbCollapse)]="areDetailsCollapsed">
-  <div class="border mt-2 py-2 px-3">
+  <div class="card card-body">
     <ul class="list-unstyled m-0">
       <li *ngFor="let candidate of candidates">
         {{candidate.details.candidateType_attribute1}}
