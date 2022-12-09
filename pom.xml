@@ -144,14 +144,4 @@
 		</plugins>
 	</build>
 
-	<profiles>
-		<profile>
-			<id>with-final-packaging</id>
-			<activation>
-				<activeByDefault>false</activeByDefault>
-			</activation>
-			<modules>
-			</modules>
-		</profile>
-	</profiles>
 </project>
