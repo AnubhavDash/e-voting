@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.AbstractMap;
@@ -232,9 +234,13 @@ public class RawDataDeliveryMapper {
 								final String questionId = findQuestionIdentification(answerId, voteConfig);
 								final BigInteger answerType = findAnswerType(answerId, voteConfig);
 
+								final String ballotIdentification = findBallotIdentificationFromQuestionIdentification(questionId, voteConfig);
 								if (StringUtils.isEmpty(ballotRawData.getBallotIdentification())) {
-									final String ballotIdentification = findBallotIdentificationFromQuestionIdentification(questionId, voteConfig);
 									ballotRawData.setBallotIdentification(ballotIdentification);
+								} else {
+									checkState(ballotRawData.getBallotIdentification().equals(ballotIdentification),
+											"Inconsistent ballotIdentification found [ballotId: %s, questionId: %s]",
+											ballotRawData.getBallotIdentification(), questionId);
 								}
 
 								final VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData questionRawData = new VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData();
