@@ -214,15 +214,4 @@ public class CertificateValidationServiceImpl implements CertificateValidationSe
 		return wrappedCertificate.getSubjectDn();
 	}
 
-	@Override
-	public boolean validateCertificateChain(X509Certificate leafCert, X509DistinguishedName leafCertSubjectDn, X509CertificateType leafCertType,
-			X509Certificate[] intermediateCertChain, X509DistinguishedName[] intermediateCertSubjectDns, X509Certificate rootCert)
-			throws GeneralCryptoLibException {
-		X509CertificateChainValidator certificateChainValidator = new X509CertificateChainValidator(leafCert, leafCertType, leafCertSubjectDn,
-				intermediateCertChain, intermediateCertSubjectDns, rootCert);
-		final List<String> errors = certificateChainValidator.validate();
-		return errors.isEmpty();
-
-	}
-
 }

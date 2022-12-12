@@ -40,8 +40,6 @@ import retrofit2.converter.jackson.JacksonConverterFactory;
 public class RestClientService {
 
 	private static final Logger LOG = LoggerFactory.getLogger(RestClientService.class);
-	private static final OkHttpClient okHttpClient = null;
-	private static final OkHttpClient okHttpClientWithInterceptor = null;
 	private static RestClientService instance = null;
 	private static InfrastructureConfig infrastructureConfig;
 
@@ -64,7 +62,7 @@ public class RestClientService {
 	}
 
 	public Retrofit getRestClientWithJacksonConverter(String url) {
-		return createRestClient(url, false, okHttpClient, null, null);
+		return createRestClient(url, false, null, null);
 	}
 
 	/**
@@ -80,22 +78,17 @@ public class RestClientService {
 	 * @return a HTTP Rest Client for making rest calls to a server.
 	 */
 	public Retrofit getRestClientWithInterceptorAndJacksonConverter(final String url, final PrivateKey privateKey, final String nodeIdentifier) {
-		return createRestClient(url, true, okHttpClientWithInterceptor, privateKey, nodeIdentifier);
+		return createRestClient(url, true, privateKey, nodeIdentifier);
 	}
 
-	private Retrofit createRestClient(String url, boolean withInterceptor, OkHttpClient client, PrivateKey privateKey, String nodeIdentifier) {
+	private Retrofit createRestClient(String url, boolean withInterceptor, PrivateKey privateKey, String nodeIdentifier) {
 
-		// Check if the client is already created, if not, then initialize it.
-		OkHttpClient restClient = client;
+		LOG.debug("A new RestClient has been created.");
+		OkHttpClient restClient = new OkHttpClient();
 
-		if (restClient == null) {
-			LOG.debug("A new RestClient has been created.");
-			restClient = new OkHttpClient();
-
-			if (withInterceptor) {
-				LOG.debug("A signature will be included in all requests header.");
-				restClient = new Builder().addInterceptor(new RestClientInterceptor(privateKey, nodeIdentifier)).build();
-			}
+		if (withInterceptor) {
+			LOG.debug("A signature will be included in all requests header.");
+			restClient = new Builder().addInterceptor(new RestClientInterceptor(privateKey, nodeIdentifier)).build();
 		}
 
 		LOG.debug("A non SSL RestClient has been served.");

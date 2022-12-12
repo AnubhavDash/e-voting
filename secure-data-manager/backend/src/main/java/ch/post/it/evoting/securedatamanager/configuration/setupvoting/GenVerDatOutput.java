@@ -63,7 +63,7 @@ public class GenVerDatOutput {
 
 		this.size = verificationCardIdsCopy.size();
 		checkArgument(
-				size() == verificationCardKeyPairsCopy.size() && this.size == startVotingKeysCopy.size() && this.size == ballotCastingKeysCopy.size()
+				this.size == verificationCardKeyPairsCopy.size() && this.size == startVotingKeysCopy.size() && this.size == ballotCastingKeysCopy.size()
 						&& this.size == encryptedHashedPartialChoiceReturnCodes.size() && this.size == encryptedHashedConfirmationKeys.size(),
 				"All vectors must have the same size.");
 
