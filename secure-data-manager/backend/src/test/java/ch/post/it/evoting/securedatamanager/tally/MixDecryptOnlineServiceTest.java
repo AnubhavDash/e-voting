@@ -58,6 +58,7 @@ import retrofit2.Response;
 @DisplayName("Use MixDecryptOnlineService to ")
 class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
+	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 	private static final int N = 2;
 	private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -79,6 +80,23 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	@Nested
 	@DisplayName("Test startOnlineMixing calls")
 	class StartOnlineMixing {
+
+		@Test
+		@DisplayName("startOnlineMixing with null arguments throws a NullPointerException")
+		void startOnlineMixingWithNullArgumentsThrows() {
+			assertThrows(NullPointerException.class, () -> sut.startOnlineMixing(null, ballotBoxId));
+			assertThrows(NullPointerException.class, () -> sut.startOnlineMixing(electionEventId, null));
+		}
+
+		@Test
+		@DisplayName("startOnlineMixing with voting portal not enabled throws an IllegalStateException")
+		void startOnlineMixingWithIsVotingPortalEnabledFalseThrows() {
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
+					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId));
+			assertEquals(VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
+		}
 
 		@Test
 		@DisplayName("startOnlineMixing raises UncheckedIOException")
@@ -128,6 +146,23 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	@Nested
 	@DisplayName("Test startOnlineMixing calls")
 	class GetOnlineStatus {
+
+		@Test
+		@DisplayName("getOnlineStatus with null arguments throws a NullPointerException")
+		void getOnlineStatusWithNullArgumentsThrows() {
+			assertThrows(NullPointerException.class, () -> sut.getOnlineStatus(null, ballotBoxId));
+			assertThrows(NullPointerException.class, () -> sut.getOnlineStatus(electionEventId, null));
+		}
+
+		@Test
+		@DisplayName("getOnlineStatus with voting portal not enabled throws an IllegalStateException")
+		void getOnlineStatusWithIsVotingPortalEnabledFalseThrows() {
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
+					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId));
+			assertEquals(VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
+		}
 
 		@Test
 		@DisplayName("getOnlineStatus raises UncheckedIOException")
@@ -200,6 +235,23 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 			mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayloads,
 					controlComponentShufflePayloads);
+		}
+
+		@Test
+		@DisplayName("downloadOnlineMixnetPayloads with null arguments throws a NullPointerException")
+		void downloadOnlineMixnetPayloadsWithNullArgumentsThrows() {
+			assertThrows(NullPointerException.class, () -> sut.downloadOnlineMixnetPayloads(null, ballotBoxId));
+			assertThrows(NullPointerException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, null));
+		}
+
+		@Test
+		@DisplayName("downloadOnlineMixnetPayloads with voting portal not enabled throws an IllegalStateException")
+		void downloadOnlineMixnetPayloadsWithIsVotingPortalEnabledFalseThrows() {
+			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
+					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
+			assertEquals(VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
 		}
 
 		@Test
