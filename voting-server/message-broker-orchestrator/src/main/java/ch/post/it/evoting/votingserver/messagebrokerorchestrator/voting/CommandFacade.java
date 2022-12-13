@@ -50,6 +50,10 @@ public class CommandFacade {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveResponse(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
+		if (!commandService.isRequestForContextIdAndContextAndNodeIdPresent(contextId, context.toString(), nodeId)) {
+			LOGGER.warn("No request corresponding to this response found. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId,
+					nodeId);
+		}
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
