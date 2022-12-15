@@ -54,7 +54,7 @@ public class FactorizeService {
 
 		final GqElement product = factors.stream().reduce(gqGroup.getIdentity(), GqElement::multiply, GqElement::multiply);
 		if (!x.equals(product)) {
-			throw new IllegalArgumentException("The message x could not be factorized using the provided encoding primes.");
+			throw new IllegalArgumentException(String.format("The message x could not be factorized using the provided encoding primes. [x: %s, encoding primes: %s]", x, encodingPrimes));
 		}
 
 		if (factors.size() != psi) {
