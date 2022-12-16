@@ -26,8 +26,10 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.retry.RetryContext;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -131,6 +133,14 @@ public class GenEncLongCodeSharesProcessor {
 
 		LOGGER.info("Received GenEncLongCodeShares request. [contextId: {}, correlationId: {}, chunkId: {}]", contextId, correlationId, chunkId);
 
+		final RetryContext retryContext = RetrySynchronizationManager.getContext();
+		final int retryNumber = retryContext.getRetryCount();
+		if (retryNumber != 0) {
+			LOGGER.warn(
+					"Above SQL Error 23505 is expected. Retrying operation because multiple chunks tried to create the initial verification card set at the same time. "
+							+ "[retryNumber: {}, chunkId: {}]", retryNumber, chunkId);
+		}
+
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
@@ -149,7 +159,8 @@ public class GenEncLongCodeSharesProcessor {
 
 	private byte[] genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload payload, final String electionEventId,
 			final String verificationCardSetId) {
-		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]", electionEventId);
+		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
+				electionEventId);
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
