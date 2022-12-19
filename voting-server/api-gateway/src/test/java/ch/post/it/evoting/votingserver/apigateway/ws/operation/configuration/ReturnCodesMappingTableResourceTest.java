@@ -82,7 +82,7 @@ class ReturnCodesMappingTableResourceTest extends JerseyTest {
 		when(servletRequest.getLocalAddr()).thenReturn("");
 		when(trackIdGenerator.generate()).thenReturn(trackId);
 		when(voteVerificationAdminClient
-				.saveReturnCodesMappingTable(eq(electionEventId), eq(verificationCardSetId), any(), any(), any(), eq(X_FORWARDER_VALUE), eq(trackId)))
+				.saveReturnCodesMappingTable(eq(electionEventId), eq(verificationCardSetId), any(), eq(X_FORWARDER_VALUE), eq(trackId)))
 				.thenReturn(callMock);
 		when(objectMapper.writeValueAsBytes(any())).thenReturn(new byte[] { 1, 2 });
 

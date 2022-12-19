@@ -37,10 +37,7 @@ public class CertificateValidationTest extends ValidationTestBase {
 
 	@Test
 	public void testCertificateOK() throws GeneralCryptoLibException {
-
 		final AuthenticationToken token = generateToken(TENANT_ID, ELECTION_EVENT_ID);
-		final AuthTokenCryptoInfo tokenKeys = getTokenKeys();
-		signToken(tokenKeys.getPrivateKey(), token);
 		final CertificateParameters certificateParameters = createCertificateParameters(token.getVoterInformation().getCredentialId());
 		final KeyPair keyPairForSigning = getKeyPairForSigning();
 		final CryptoAPIX509Certificate certificate = certificateGenerator
@@ -54,8 +51,6 @@ public class CertificateValidationTest extends ValidationTestBase {
 	public void testInvalidCredentialInCertificate() throws GeneralCryptoLibException {
 		expectedException.expect(ExtendedAuthValidationException.class);
 		final AuthenticationToken token = generateToken(TENANT_ID, ELECTION_EVENT_ID);
-		final AuthTokenCryptoInfo tokenKeys = getTokenKeys();
-		signToken(tokenKeys.getPrivateKey(), token);
 		final CertificateParameters certificateParameters = createCertificateParameters(token.getVoterInformation().getCredentialId());
 		token.getVoterInformation().setCredentialId(OTHER);
 		final KeyPair keyPairForSigning = getKeyPairForSigning();

@@ -14,7 +14,6 @@ import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -29,7 +28,6 @@ import org.slf4j.LoggerFactory;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 
@@ -60,8 +58,6 @@ public class LongVoteCastReturnCodesAllowListResource {
 	 *
 	 * @param electionEventId       the election event id
 	 * @param verificationCardSetId the verification card set id
-	 * @param originator            the originator
-	 * @param signature             the signature
 	 * @return the status of the request
 	 */
 	@POST
@@ -73,10 +69,6 @@ public class LongVoteCastReturnCodesAllowListResource {
 			final String electionEventId,
 			@PathParam(RestApplication.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
 			@NotNull
 			@Body
 			final InputStream longVoteCastReturnCodesAllowListRequestPayload,

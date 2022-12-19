@@ -13,7 +13,6 @@ import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -26,7 +25,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 
 import retrofit2.Response;
 import retrofit2.http.Body;
@@ -50,17 +48,13 @@ public class GenEncLongCodeSharesResource {
 			final String verificationCardSetId,
 			@PathParam(RestApplication.PARAMETER_VALUE_CHUNK_ID)
 			final int chunkId,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
 			@Body
 			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload,
 			@Context
 			final HttpServletRequest request) throws IOException {
 
-		return messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId,
-				chunkId, setupComponentVerificationDataPayload).execute();
+		return messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
+				setupComponentVerificationDataPayload).execute();
 
 	}
 

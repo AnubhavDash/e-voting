@@ -74,7 +74,7 @@ class ElectionEventContextResourceTest extends JerseyTest {
 		when(servletRequest.getLocalAddr()).thenReturn("");
 		when(trackIdGenerator.generate()).thenReturn(trackId);
 		when(voteVerificationAdminClient
-				.uploadElectionEventContext(eq(electionEventId), any(), any(), any(), eq(X_FORWARDER_VALUE), eq(trackId)))
+				.uploadElectionEventContext(eq(electionEventId), any(), eq(X_FORWARDER_VALUE), eq(trackId)))
 				.thenReturn(call);
 
 		final int status = target("/vv/api/v1/configuration/electioncontext/electionevent/{electionEventId}").resolveTemplate(

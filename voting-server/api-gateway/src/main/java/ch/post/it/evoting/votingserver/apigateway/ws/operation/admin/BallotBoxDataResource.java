@@ -65,7 +65,7 @@ public class BallotBoxDataResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	BallotBoxDataResource(ElectionInformationAdminClient electionInformationAdminClient, TrackIdGenerator trackIdGenerator) {
+	BallotBoxDataResource(final ElectionInformationAdminClient electionInformationAdminClient, final TrackIdGenerator trackIdGenerator) {
 		this.electionInformationAdminClient = electionInformationAdminClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -87,16 +87,16 @@ public class BallotBoxDataResource {
 			final InputStream info,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		final String trackingId = trackIdGenerator.generate();
 
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, info);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, info);
 
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(electionInformationAdminClient
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(electionInformationAdminClient
 				.addBallotBoxInformation(BALLOT_BOX_DATA_PATH, tenantId, electionEventId, ballotBoxId, adminBoardId, xForwardedFor,
 						trackingId, body))) {
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to process ballot boxes.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}

@@ -11,7 +11,6 @@ import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.GET;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -31,7 +30,6 @@ import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 
@@ -45,10 +43,9 @@ import retrofit2.http.Body;
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
 public class MixDecryptOnlineResource {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineResource.class);
-
 	@SuppressWarnings("java:S1075")
 	static final String RESOURCE_PATH = "/mo/api/v1/tally/";
+	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineResource.class);
 	private static final String BASE_PATH = "mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}";
 	static final String MIXONLINE_MIX_PATH = BASE_PATH + "/mix";
 	static final String MIXONLINE_STATUS_PATH = BASE_PATH + "/status";
@@ -56,9 +53,8 @@ public class MixDecryptOnlineResource {
 
 	private static final String PATH_PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 	private static final String PATH_PARAMETER_BALLOT_BOX_ID = "ballotBoxId";
-
-	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private static final ObjectMapper domainMapper = DomainObjectMapper.getNewInstance();
+	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 
 	@Inject
 	public MixDecryptOnlineResource(final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
@@ -70,8 +66,6 @@ public class MixDecryptOnlineResource {
 	 *
 	 * @param electionEventId the election event the ballot box belongs to
 	 * @param ballotBoxId     the identifier of the ballot box
-	 * @param originator      the originator
-	 * @param signature       the signature
 	 * @return the status of the request
 	 */
 	@PUT
@@ -82,10 +76,6 @@ public class MixDecryptOnlineResource {
 			final String electionEventId,
 			@PathParam(PATH_PARAMETER_BALLOT_BOX_ID)
 			final String ballotBoxId,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
 			@Body
 			final Reader bodyReader,
 			@Context
@@ -110,8 +100,6 @@ public class MixDecryptOnlineResource {
 	 *
 	 * @param electionEventId the election event the ballot box belongs to
 	 * @param ballotBoxId     the identifier of the ballot box
-	 * @param originator      the originator
-	 * @param signature       the signature
 	 * @return the status of the creation of Mixnet
 	 */
 	@GET
@@ -122,10 +110,6 @@ public class MixDecryptOnlineResource {
 			final String electionEventId,
 			@PathParam(PATH_PARAMETER_BALLOT_BOX_ID)
 			final String ballotBoxId,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
 			@Context
 			final HttpServletRequest request) {
 
@@ -148,8 +132,6 @@ public class MixDecryptOnlineResource {
 	 *
 	 * @param electionEventId the election event the ballot box belongs to
 	 * @param ballotBoxId     the identifier of the ballot box
-	 * @param originator      the originator
-	 * @param signature       the signature
 	 * @return the Mixnet payload
 	 */
 	@GET
@@ -160,10 +142,6 @@ public class MixDecryptOnlineResource {
 			final String electionEventId,
 			@PathParam(PATH_PARAMETER_BALLOT_BOX_ID)
 			final String ballotBoxId,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
 			@Context
 			final HttpServletRequest request) {
 

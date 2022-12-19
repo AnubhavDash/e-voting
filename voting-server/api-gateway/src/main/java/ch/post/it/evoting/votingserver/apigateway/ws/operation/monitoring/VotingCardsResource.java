@@ -32,7 +32,6 @@ import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
@@ -69,7 +68,7 @@ public class VotingCardsResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	VotingCardsResource(VotingWorkflowVotingClient votingWorkflowVotingClient, TrackIdGenerator trackIdGenerator) {
+	VotingCardsResource(final VotingWorkflowVotingClient votingWorkflowVotingClient, final TrackIdGenerator trackIdGenerator) {
 		this.votingWorkflowVotingClient = votingWorkflowVotingClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -87,18 +86,15 @@ public class VotingCardsResource {
 			final InputStream cards,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
-
-		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
-		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, cards);
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, cards);
 
 		try {
-			JsonArray processResponse = RetrofitConsumer.processResponse(votingWorkflowVotingClient
-					.getStatusOfVotingCards(VOTE_PATH, tenantId, electionEventId, xForwardedFor, trackingId, originator, signature, body));
+			final JsonArray processResponse = RetrofitConsumer.processResponse(
+					votingWorkflowVotingClient.getStatusOfVotingCards(VOTE_PATH, tenantId, electionEventId, xForwardedFor, trackingId, body));
 			return Response.ok().entity(processResponse.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to get status of voting cards.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -114,33 +110,31 @@ public class VotingCardsResource {
 			final String electionEventId,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
-		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
-		String trackingId = trackIdGenerator.generate();
+		final String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		try {
-			retrofit2.Response<ResponseBody> processResponse = RetrofitConsumer.executeCall(votingWorkflowVotingClient
-					.getIdAndStateOfInactiveVotingCards(VOTE_PATH, tenantId, electionEventId, trackingId, xForwardedFor, originator, signature));
+			final retrofit2.Response<ResponseBody> processResponse = RetrofitConsumer.executeCall(
+					votingWorkflowVotingClient.getIdAndStateOfInactiveVotingCards(VOTE_PATH, tenantId, electionEventId, trackingId, xForwardedFor));
 			return handleFileResponse(processResponse);
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to get Id and state of inactive voting cards.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
 	}
 
-	private Response handleFileResponse(retrofit2.Response<ResponseBody> response) {
-		ResponseBody body = response.body();
+	private Response handleFileResponse(final retrofit2.Response<ResponseBody> response) {
+		final ResponseBody body = response.body();
 		if (body == null || body.contentLength() == 0) {
 			return Response.noContent().build();
 		}
-		InputStream byteStream = body.byteStream();
+		final InputStream byteStream = body.byteStream();
 
 		// use the original status of the retrofit Response
-		ResponseBuilder builder = Response.status(response.code());
+		final ResponseBuilder builder = Response.status(response.code());
 
-		okhttp3.Headers headers = response.headers();
+		final okhttp3.Headers headers = response.headers();
 
-		for (String header : headers.names()) {
+		for (final String header : headers.names()) {
 			if (INACTIVE_VOTING_CARDS_FILENAME.equals(header)) {
 				builder.header(header, headers.get(header));
 			}
@@ -162,18 +156,16 @@ public class VotingCardsResource {
 			final InputStream cards,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
-		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
-		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, cards);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, cards);
 
 		try {
-			JsonArray processResponse = RetrofitConsumer.processResponse(votingWorkflowVotingClient
-					.blockVotingCards(VOTE_PATH, tenantId, electionEventId, xForwardedFor, trackingId, originator, signature, body));
+			final JsonArray processResponse = RetrofitConsumer.processResponse(
+					votingWorkflowVotingClient.blockVotingCards(VOTE_PATH, tenantId, electionEventId, xForwardedFor, trackingId, body));
 			return Response.ok().entity(processResponse.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to block voting cards.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}

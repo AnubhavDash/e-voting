@@ -34,8 +34,6 @@ import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 import ch.post.it.evoting.securedatamanager.services.application.service.HashService;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreServiceForTesting;
 import ch.post.it.evoting.securedatamanager.services.application.service.SignaturesVerifierService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
@@ -112,11 +110,6 @@ public class Config {
 	DatabaseManager databaseManager() {
 		final String name = UUID.randomUUID().toString();
 		return databaseManagerFactory.newDatabaseManager(name);
-	}
-
-	@Bean
-	KeyStoreService getKeyStoreService() {
-		return new KeyStoreServiceForTesting();
 	}
 
 	@Bean

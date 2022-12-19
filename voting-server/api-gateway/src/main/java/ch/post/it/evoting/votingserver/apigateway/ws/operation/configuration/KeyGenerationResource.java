@@ -12,7 +12,6 @@ import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -31,7 +30,6 @@ import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
@@ -62,10 +60,6 @@ public class KeyGenerationResource {
 			final String electionEventId,
 			@NotNull
 			final InputStream controlComponentKeyGenerationRequestPayload,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
 			@Context
 			final HttpServletRequest request) {
 
@@ -77,7 +71,7 @@ public class KeyGenerationResource {
 		try {
 
 			response = RetrofitConsumer.processResponse(
-					messageBrokerOrchestratorClient.generateCCKeys(electionEventId, body, originator, signature, xForwardedFor, trackingId));
+					messageBrokerOrchestratorClient.generateCCKeys(electionEventId, body, xForwardedFor, trackingId));
 			return Response.ok().entity(response.toString()).build();
 		} catch (final RetrofitException e) {
 			LOGGER.error("Error trying request control component keys.", e);

@@ -30,7 +30,6 @@ import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
@@ -72,7 +71,7 @@ public class CertificatesDataResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	CertificatesDataResource(CertificateServiceClient certificateServiceClient, TrackIdGenerator trackIdGenerator) {
+	CertificatesDataResource(final CertificateServiceClient certificateServiceClient, final TrackIdGenerator trackIdGenerator) {
 		this.certificateServiceClient = certificateServiceClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -98,18 +97,15 @@ public class CertificatesDataResource {
 			final InputStream certificate,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
-		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
-		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, certificate);
 
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, certificate);
-
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(certificateServiceClient
-				.saveCertificate(CERTIFICATES_DATA_PATH, tenantId, electionEventId, xForwardedFor, trackingId, originator, signature, body))) {
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(certificateServiceClient
+				.saveCertificate(CERTIFICATES_DATA_PATH, tenantId, electionEventId, xForwardedFor, trackingId, body))) {
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to save certificate for election event.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -133,18 +129,15 @@ public class CertificatesDataResource {
 			final InputStream certificate,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
-		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
-		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, certificate);
 
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, certificate);
-
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(
-				certificateServiceClient.saveCertificate(CERTIFICATES_DATA_PATH, tenantId, xForwardedFor, trackingId, originator, signature, body))) {
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(
+				certificateServiceClient.saveCertificate(CERTIFICATES_DATA_PATH, tenantId, xForwardedFor, trackingId, body))) {
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to save certificate for Tenant.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -164,19 +157,16 @@ public class CertificatesDataResource {
 			final InputStream certificate,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
-		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
-		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
-
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, certificate);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, certificate);
 
 		try {
 			RetrofitConsumer.processResponse(
-					certificateServiceClient.saveCertificate(CERTIFICATES_DATA_PATH, xForwardedFor, trackingId, originator, signature, body));
+					certificateServiceClient.saveCertificate(CERTIFICATES_DATA_PATH, xForwardedFor, trackingId, body));
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to save certificate.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -196,14 +186,14 @@ public class CertificatesDataResource {
 			final String certificateName,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		try {
-			JsonObject processResponse = RetrofitConsumer
+			final JsonObject processResponse = RetrofitConsumer
 					.processResponse(certificateServiceClient.getCertificate(CERTIFICATES_DATA_PATH, certificateName, xForwardedFor, trackingId));
 			return Response.ok().entity(processResponse.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to get certificate.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -227,14 +217,14 @@ public class CertificatesDataResource {
 			final String certificateName,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		try {
-			JsonObject processResponse = RetrofitConsumer.processResponse(
+			final JsonObject processResponse = RetrofitConsumer.processResponse(
 					certificateServiceClient.getCertificate(CERTIFICATES_DATA_PATH, tenantId, certificateName, xForwardedFor, trackingId));
 			return Response.ok().entity(processResponse.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to get certificate for tenant.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -257,14 +247,14 @@ public class CertificatesDataResource {
 			final String name,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		try {
-			JsonObject processResponse = RetrofitConsumer.processResponse(
+			final JsonObject processResponse = RetrofitConsumer.processResponse(
 					certificateServiceClient.checkIfCertificateExists(CERTIFICATES_DATA_PATH, tenantId, name, xForwardedFor, trackingId));
 			return Response.ok().entity(processResponse.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to check if certificate exist.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}

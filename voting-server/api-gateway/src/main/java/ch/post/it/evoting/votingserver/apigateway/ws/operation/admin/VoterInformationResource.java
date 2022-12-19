@@ -25,7 +25,6 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
@@ -62,7 +61,7 @@ public class VoterInformationResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	VoterInformationResource(VoterMaterialAdminClient voterMaterialAdminClient, TrackIdGenerator trackIdGenerator) {
+	VoterInformationResource(final VoterMaterialAdminClient voterMaterialAdminClient, final TrackIdGenerator trackIdGenerator) {
 		this.voterMaterialAdminClient = voterMaterialAdminClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -93,18 +92,15 @@ public class VoterInformationResource {
 			final String sizeLimit,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
-
-		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
-		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		try {
-			JsonObject processResponse = RetrofitConsumer.processResponse(voterMaterialAdminClient
-					.getVotingCardsByQuery(CREDENTIAL_INFORMATION_PATH, tenantId, electionEventId, termVotingcardId, offset, sizeLimit, xForwardedFor,
-							trackingId, originator, signature));
+			final JsonObject processResponse = RetrofitConsumer.processResponse(
+					voterMaterialAdminClient.getVotingCardsByQuery(CREDENTIAL_INFORMATION_PATH, tenantId, electionEventId, termVotingcardId, offset,
+							sizeLimit, xForwardedFor, trackingId));
 			return Response.ok().entity(processResponse.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to get voting cards by query.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}

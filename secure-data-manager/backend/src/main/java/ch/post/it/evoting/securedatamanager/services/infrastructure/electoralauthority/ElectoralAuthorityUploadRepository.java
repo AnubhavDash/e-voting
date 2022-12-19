@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.security.PrivateKey;
 
 import javax.json.JsonObject;
 import javax.ws.rs.client.ClientBuilder;
@@ -28,11 +27,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
-
-import retrofit2.Retrofit;
 
 /**
  * Implements the repository for electoral authority uploadDataInContext.
@@ -48,8 +44,6 @@ public class ElectoralAuthorityUploadRepository {
 	private static final String TENANT_ID_PARAM = "tenantId";
 	private static final String UPLOAD_ELECTION_EVENT_DATA_URL = "/electioneventdata/tenant/{tenantId}/electionevent/{electionEventId}/adminboard/{adminBoardId}";
 
-	private final KeyStoreService keystoreService;
-
 	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
@@ -61,10 +55,6 @@ public class ElectoralAuthorityUploadRepository {
 
 	@Value("${tenantID}")
 	private String tenantId;
-
-	public ElectoralAuthorityUploadRepository(final KeyStoreService keystoreService) {
-		this.keystoreService = keystoreService;
-	}
 
 	/**
 	 * Uploads the authentication context data.
@@ -173,9 +163,8 @@ public class ElectoralAuthorityUploadRepository {
 	 * Gets the vote verification Retrofit client
 	 */
 	private VoteVerificationClient getVoteVerificationClient() {
-		final PrivateKey privateKey = keystoreService.getPrivateKey();
-		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(voteVerificationUrl, privateKey, "SECURE_DATA_MANAGER");
-		return restAdapter.create(VoteVerificationClient.class);
+		return RestClientService.getInstance()
+				.getRestClientWithJacksonConverter(voteVerificationUrl)
+				.create(VoteVerificationClient.class);
 	}
 }

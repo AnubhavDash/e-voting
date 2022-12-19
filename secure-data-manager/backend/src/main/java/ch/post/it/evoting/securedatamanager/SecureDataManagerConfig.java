@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager;
 
 import java.io.IOException;
-import java.security.PrivateKey;
 import java.util.Base64;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -79,8 +78,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseMana
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
-
-import retrofit2.Retrofit;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -223,13 +220,13 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-automatic" )
+	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-automatic")
 	public SmartCardConfig getSmartCardConfigE2EAutomatic() {
 		return SmartCardConfig.FILE;
 	}
 
 	@Bean
-	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-manual" )
+	@ConditionalOnProperty(name = "smartcards.profile", havingValue = "e2e-manual")
 	public SmartCardConfig getSmartCardConfigE2EManual() {
 		return SmartCardConfig.FILE;
 	}
@@ -331,13 +328,11 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	MessageBrokerOrchestratorClient getMessageBrokerOrchestratorClient(
-			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService sdmKeyStoreService,
 			@Value("${MO_URL}")
 			final String orchestratorUrl) {
-		final PrivateKey privateKey = sdmKeyStoreService.getPrivateKey();
-		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(orchestratorUrl, privateKey, "SECURE_DATA_MANAGER");
-		return restAdapter.create(MessageBrokerOrchestratorClient.class);
+		return RestClientService.getInstance()
+				.getRestClientWithJacksonConverter(orchestratorUrl)
+				.create(MessageBrokerOrchestratorClient.class);
 	}
 
 	@Bean

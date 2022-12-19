@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remot
 
 import com.google.gson.JsonObject;
 
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import jakarta.validation.constraints.NotNull;
@@ -27,71 +26,65 @@ public interface VoterMaterialAdminClient {
 	@POST("{pathCredentialdata}/tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveCredentialData(
 			@Path(Constants.PARAMETER_PATH_CREDENTIALDATA)
-					String pathCredentialdata,
+			String pathCredentialdata,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_SET_ID)
-					String votingCardSetId,
+			String votingCardSetId,
 			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-					String adminBoardId,
+			String adminBoardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@NotNull
 			@Body
-					RequestBody credentials);
+			RequestBody credentials);
 
 	@POST("{pathVoterInformationData}/tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveVoterInformationData(
 			@Path(Constants.PARAMETER_PATH_VOTERINFORMATIONDATA)
-					String pathVoterInformationData,
+			String pathVoterInformationData,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_SET_ID)
-					String votingCardSetId,
+			String votingCardSetId,
 			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-					String adminBoardId,
+			String adminBoardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@NotNull
 			@Body
-					RequestBody voterInformations);
+			RequestBody voterInformations);
 
 	@GET("{pathVoterinformation}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/query")
 	Call<JsonObject> getVotingCardsByQuery(
 			@Path(Constants.PARAMETER_PATH_VOTERINFORMATION)
-					String pathVoterinformation,
+			String pathVoterinformation,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@Query(Constants.QUERY_PARAMETER_SEARCH_WITH_VOTING_CARD_ID)
-					String termVotingCardId,
+			String termVotingCardId,
 			@Query(Constants.QUERY_PARAMETER_OFFSET)
-					String offset,
+			String offset,
 			@Query(Constants.QUERY_PARAMETER_SIZE)
-					String sizeLimit,
+			String sizeLimit,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
-					String originator,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_SIGNATURE)
-					String signature);
+			String trackingId);
 }

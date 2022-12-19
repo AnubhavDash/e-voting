@@ -69,7 +69,7 @@ public class ExtendedAuthDataResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	ExtendedAuthDataResource(ExtendedAuthenticationVotingClient extendedAuthenticationVotingClient, TrackIdGenerator trackIdGenerator) {
+	ExtendedAuthDataResource(final ExtendedAuthenticationVotingClient extendedAuthenticationVotingClient, final TrackIdGenerator trackIdGenerator) {
 		this.client = extendedAuthenticationVotingClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -90,15 +90,15 @@ public class ExtendedAuthDataResource {
 			@Context
 			final HttpServletRequest request) {
 
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, extendedAuthenticationDataPayload);
 
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(
 				client.saveExtendedAuthentication(EXT_AUTH_PATH, tenantId, electionEventId, adminBoardId, xForwardedFor, trackingId, body))) {
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to put extended authentication.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -117,32 +117,32 @@ public class ExtendedAuthDataResource {
 			@Context
 			final HttpServletRequest request) {
 
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		try {
-			retrofit2.Response<ResponseBody> processResponse = RetrofitConsumer
+			final retrofit2.Response<ResponseBody> processResponse = RetrofitConsumer
 					.executeCall(client.getBlockedExtendedAuthentications(EXT_AUTH_PATH, tenantId, electionEventId, trackingId, xForwardedFor));
 			return handleFileResponse(processResponse);
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to download blocked extended authentication.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
 	}
 
-	private Response handleFileResponse(retrofit2.Response<ResponseBody> response) {
-		ResponseBody body = response.body();
+	private Response handleFileResponse(final retrofit2.Response<ResponseBody> response) {
+		final ResponseBody body = response.body();
 		if (body == null || body.contentLength() == 0) {
 			return Response.noContent().build();
 		}
-		InputStream byteStream = body.byteStream();
+		final InputStream byteStream = body.byteStream();
 
 		// use the original status of the retrofit Response
-		ResponseBuilder builder = Response.status(response.code());
+		final ResponseBuilder builder = Response.status(response.code());
 
-		okhttp3.Headers headers = response.headers();
+		final okhttp3.Headers headers = response.headers();
 
-		for (String header : headers.names()) {
+		for (final String header : headers.names()) {
 			if (header.equalsIgnoreCase(HEADER_CONTENT_DISPOSITION)) {
 				builder.header(header, headers.get(header));
 			}

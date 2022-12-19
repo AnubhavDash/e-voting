@@ -23,7 +23,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.exception.Vo
 
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import retrofit2.Retrofit;
 
 /**
  * implementation of the repository using a REST CLIENT
@@ -131,13 +130,15 @@ public class VotingCardSetUploadRepository {
 	}
 
 	private VoterMaterialClient getVoterMaterialClient(final String voterMaterialURL) {
-		final Retrofit restAdapter = RestClientService.getInstance().getRestClientWithJacksonConverter(voterMaterialURL);
-		return restAdapter.create(VoterMaterialClient.class);
+		return RestClientService.getInstance()
+				.getRestClientWithJacksonConverter(voterMaterialURL)
+				.create(VoterMaterialClient.class);
 	}
 
 	private ExtendedAuthenticationClient getExtendedAuthenticationClient(final String extendedAuthenticationURL) {
-		final Retrofit restAdapter = RestClientService.getInstance().getRestClientWithJacksonConverter(extendedAuthenticationURL);
-		return restAdapter.create(ExtendedAuthenticationClient.class);
+		return RestClientService.getInstance()
+				.getRestClientWithJacksonConverter(extendedAuthenticationURL)
+				.create(ExtendedAuthenticationClient.class);
 	}
 
 	private void setTimeouts(final String connectionTimeOut, final String readTimeOut, final String writeTimeOut) {

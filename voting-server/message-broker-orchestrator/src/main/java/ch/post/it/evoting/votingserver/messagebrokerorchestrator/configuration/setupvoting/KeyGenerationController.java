@@ -38,7 +38,7 @@ public class KeyGenerationController {
 	private final ObjectMapper objectMapper;
 	private final BroadcastCommandProducer broadcastCommandProducer;
 
-	public KeyGenerationController(final ObjectMapper objectMapper, BroadcastCommandProducer broadcastCommandProducer) {
+	public KeyGenerationController(final ObjectMapper objectMapper, final BroadcastCommandProducer broadcastCommandProducer) {
 		this.broadcastCommandProducer = broadcastCommandProducer;
 		this.objectMapper = objectMapper;
 	}

@@ -12,7 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.PrivateKey;
 import java.text.MessageFormat;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -49,7 +48,6 @@ import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
-import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.EntityRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -112,9 +110,6 @@ public class PreconfigurationRepository {
 
 	@Autowired
 	private ObjectMapper objectMapper;
-
-	@Autowired
-	private KeyStoreService keystoreService;
 
 	@Autowired
 	private ObjectReader jsonReader;
@@ -560,8 +555,8 @@ public class PreconfigurationRepository {
 	 */
 	@VisibleForTesting
 	AdminPortalClient getAdminPortalClient(final String uri) {
-		final PrivateKey privateKey = keystoreService.getPrivateKey();
-		return RestClientService.getInstance().getRestClientWithInterceptorAndJacksonConverter(uri, privateKey, "SECURE_DATA_MANAGER")
+		return RestClientService.getInstance()
+				.getRestClientWithJacksonConverter(uri)
 				.create(AdminPortalClient.class);
 	}
 

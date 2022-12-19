@@ -14,7 +14,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import okhttp3.RequestBody;
@@ -36,10 +35,6 @@ public interface MessageBrokerOrchestratorClient {
 			final String electionEventId,
 			@Body
 			final RequestBody controlComponentKeyGenerationRequestPayload,
-			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@Header(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
 			final String xForwardedFor,
 			@Header(Constants.PARAMETER_X_REQUEST_ID)

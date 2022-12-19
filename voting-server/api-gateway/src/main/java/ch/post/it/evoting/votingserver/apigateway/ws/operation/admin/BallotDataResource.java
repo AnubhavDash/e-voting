@@ -63,7 +63,7 @@ public class BallotDataResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	BallotDataResource(ElectionInformationAdminClient electionInformationAdminClient, TrackIdGenerator trackIdGenerator) {
+	BallotDataResource(final ElectionInformationAdminClient electionInformationAdminClient, final TrackIdGenerator trackIdGenerator) {
 		this.electionInformationAdminClient = electionInformationAdminClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -84,15 +84,15 @@ public class BallotDataResource {
 			final InputStream data,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, data);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, data);
 
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(electionInformationAdminClient
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(electionInformationAdminClient
 				.saveBallotData(BALLOTDATA_PATH, tenantId, electionEventId, ballotId, adminBoardId, xForwardedFor, trackingId, body))) {
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to save ballot data.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}

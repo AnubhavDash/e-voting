@@ -8,7 +8,6 @@ import javax.ws.rs.core.MediaType;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import jakarta.validation.constraints.NotNull;
@@ -167,12 +166,6 @@ public interface VotingWorkflowVotingClient {
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId,
 			@NotNull
-			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
-					String originator,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_SIGNATURE)
-					String signature,
-			@NotNull
 			@Body
 					RequestBody votingCardsJsonString);
 
@@ -191,13 +184,7 @@ public interface VotingWorkflowVotingClient {
 					String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
-					String originator,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_SIGNATURE)
-					String signature);
+					String trackingId);
 
 	@PUT("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/block")
 	Call<JsonArray> blockVotingCards(
@@ -213,12 +200,6 @@ public interface VotingWorkflowVotingClient {
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
-					String originator,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_SIGNATURE)
-					String signature,
 			@NotNull
 			@Body
 					RequestBody blockVotingCardsJsonString);

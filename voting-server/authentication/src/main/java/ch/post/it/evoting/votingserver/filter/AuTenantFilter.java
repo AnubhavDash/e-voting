@@ -29,8 +29,6 @@ public final class AuTenantFilter implements Filter {
 
 	private static final String SEARCH_STRING = "/tenant/";
 
-	private static final String PART_OF_LOGGING_REQUEST = "/platformdata/";
-
 	private static final String PART_OF_ACTIVATE_TENANT_REQUEST = "/tenantdata/";
 
 	private static final String PART_OF_CHECK_RESOURCE = "/check";
@@ -73,11 +71,6 @@ public final class AuTenantFilter implements Filter {
 			} else if (uri.contains(PART_OF_ACTIVATE_TENANT_REQUEST)) {
 
 				LOGGER.info("Forwarding tenant request");
-				filterChain.doFilter(request, response);
-
-			} else if (uri.contains(PART_OF_LOGGING_REQUEST)) {
-
-				LOGGER.info("Forwarding platform request");
 				filterChain.doFilter(request, response);
 
 			} else if (uri.contains(PART_OF_CHECK_RESOURCE)) {

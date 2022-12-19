@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,7 +50,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.Cert
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 
 import okhttp3.ResponseBody;
-import retrofit2.Retrofit;
 
 /**
  * Service for uploading the Admin board information.
@@ -93,7 +91,7 @@ public class AdminBoardUploadService {
 	/**
 	 * Uploads admin board certificates of all adminBoards pending to synchronize
 	 */
-	public void uploadSynchronizableAdminBoards(final String electionEventId, final PrivateKey requestSigningKey) {
+	public void uploadSynchronizableAdminBoards(final String electionEventId) {
 
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
@@ -119,7 +117,7 @@ public class AdminBoardUploadService {
 
 				if (checkAdminBoardCertificateIsEmpty(tenantId, certificateName)) {
 					LOGGER.info("Uploading administration board certificate");
-					uploadCertificate(adminBoardId, tenantId, content, certificateName, requestSigningKey);
+					uploadCertificate(adminBoardId, tenantId, content, certificateName);
 				} else {
 
 					LOGGER.info("The administration board certificate was already uploaded");
@@ -163,14 +161,13 @@ public class AdminBoardUploadService {
 	/**
 	 * Uploads certificated
 	 */
-	private void uploadCertificate(final String adminBoardId, final String tenantId, final String content, final String certName, final PrivateKey requestSigningKey) {
+	private void uploadCertificate(final String adminBoardId, final String tenantId, final String content, final String certName) {
 
 		LOGGER.info("Trying to upload Certificate...");
 
-		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(certificateRegistryURL, requestSigningKey, "SECURE_DATA_MANAGER");
-
-		final CertificateRegistryClient crClient = restAdapter.create(CertificateRegistryClient.class);
+		final CertificateRegistryClient crClient = RestClientService.getInstance()
+				.getRestClientWithJacksonConverter(certificateRegistryURL)
+				.create(CertificateRegistryClient.class);
 
 		final Certificate certificate = new Certificate();
 		certificate.setCertificateName(certName);

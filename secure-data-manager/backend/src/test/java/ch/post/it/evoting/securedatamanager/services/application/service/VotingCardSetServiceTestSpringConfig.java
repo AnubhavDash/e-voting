@@ -125,11 +125,6 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public KeyStoreService keyStoreService() {
-		return new KeyStoreServiceForTesting();
-	}
-
-	@Bean
 	public ElectoralAuthorityRepository electoralAuthorityRepository() {
 		return mock(ElectoralAuthorityRepository.class);
 	}

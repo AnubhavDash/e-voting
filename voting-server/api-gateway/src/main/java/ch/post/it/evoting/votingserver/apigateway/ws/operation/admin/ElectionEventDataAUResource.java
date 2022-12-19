@@ -57,7 +57,7 @@ public class ElectionEventDataAUResource {
 
 	private static final PropertiesFileReader PROPERTIES = PropertiesFileReader.getInstance();
 
-	static final String ELECION_EVENT_DATA_PATH = PROPERTIES.getPropertyValue("ELECION_EVENT_DATA_PATH");
+	static final String ELECTION_EVENT_DATA_PATH = PROPERTIES.getPropertyValue("ELECTION_EVENT_DATA_PATH");
 
 	private static final String QUERY_PARAMETER_ADMIN_BOARD_ID = "adminBoardId";
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventDataAUResource.class);
@@ -66,7 +66,7 @@ public class ElectionEventDataAUResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	ElectionEventDataAUResource(AuthenticationAdminClient authenticationAdminClient, TrackIdGenerator trackIdGenerator) {
+	ElectionEventDataAUResource(final AuthenticationAdminClient authenticationAdminClient, final TrackIdGenerator trackIdGenerator) {
 		this.authenticationAdminClient = authenticationAdminClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -85,15 +85,15 @@ public class ElectionEventDataAUResource {
 			final InputStream data,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, data);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, data);
 
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(authenticationAdminClient
-				.saveElectionEventData(ELECION_EVENT_DATA_PATH, tenantId, electionEventId, adminBoardId, xForwardedFor, trackingId, body))) {
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(authenticationAdminClient
+				.saveElectionEventData(ELECTION_EVENT_DATA_PATH, tenantId, electionEventId, adminBoardId, xForwardedFor, trackingId, body))) {
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to save election event data.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
@@ -116,14 +116,14 @@ public class ElectionEventDataAUResource {
 			final String electionEventId,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		try {
-			JsonObject processResponse = RetrofitConsumer.processResponse(authenticationAdminClient
-					.checkIfElectionEventDataIsEmpty(ELECION_EVENT_DATA_PATH, tenantId, electionEventId, xForwardedFor, trackingId));
+			final JsonObject processResponse = RetrofitConsumer.processResponse(authenticationAdminClient
+					.checkIfElectionEventDataIsEmpty(ELECTION_EVENT_DATA_PATH, tenantId, electionEventId, xForwardedFor, trackingId));
 			return Response.ok().entity(processResponse.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to check if election event data is empty.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}

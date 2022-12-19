@@ -63,7 +63,7 @@ public class CredentialDataResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	CredentialDataResource(VoterMaterialAdminClient voterMaterialAdminClient, TrackIdGenerator trackIdGenerator) {
+	CredentialDataResource(final VoterMaterialAdminClient voterMaterialAdminClient, final TrackIdGenerator trackIdGenerator) {
 		this.voterMaterialAdminClient = voterMaterialAdminClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -84,16 +84,16 @@ public class CredentialDataResource {
 			final InputStream credentialDataPayload,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 
 		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, credentialDataPayload);
 
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(voterMaterialAdminClient
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(voterMaterialAdminClient
 				.saveCredentialData(CREDENTIAL_DATA_PATH, tenantId, electionEventId, votingCardSetId, adminBoardId, xForwardedFor, trackingId,
 						body))) {
 			return Response.ok().build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to save credential data.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}

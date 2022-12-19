@@ -50,8 +50,8 @@ public class AgTenantDataResource {
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	AgTenantDataResource(AuthenticationAdminClient authenticationAdminClient,
-			TrackIdGenerator trackIdGenerator) {
+	AgTenantDataResource(final AuthenticationAdminClient authenticationAdminClient,
+			final TrackIdGenerator trackIdGenerator) {
 		this.authenticationAdminClient = authenticationAdminClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
@@ -70,17 +70,17 @@ public class AgTenantDataResource {
 			final String tenantId,
 			@Context
 			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
+		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
+		final String trackingId = trackIdGenerator.generate();
 		try {
-			JsonObject au = RetrofitConsumer
+			final JsonObject au = RetrofitConsumer
 					.processResponse(authenticationAdminClient.checkTenantActivation(PATH_TENANT_DATA, tenantId, xForwardedFor, trackingId));
 
-			JsonArray array = new JsonArray();
+			final JsonArray array = new JsonArray();
 			array.add(au);
 
 			return Response.ok(array.toString()).build();
-		} catch (RetrofitException rfE) {
+		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to check tenant activation.", rfE);
 			return Response.status(rfE.getHttpCode()).build();
 		}
