@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
-import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
+import ch.post.it.evoting.votingserver.commons.beans.challenge.CredentialInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
@@ -35,14 +35,10 @@ import okhttp3.ResponseBody;
 @RunWith(MockitoJUnitRunner.class)
 public class AuthenticationTokenRepositoryDecoratorTest {
 
-	private final String TENANT_ID = "100";
-
-	private final String ELECTION_EVENT_ID = "1";
-
-	private final String CREDENTIAL_ID = "1";
-
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-
+	private final String TENANT_ID = "100";
+	private final String ELECTION_EVENT_ID = "1";
+	private final String CREDENTIAL_ID = "1";
 	@InjectMocks
 	AuthenticationTokenRepositoryDecorator rut;
 
@@ -56,48 +52,48 @@ public class AuthenticationTokenRepositoryDecoratorTest {
 
 	@Test
 	public void testGetAuthenticationTokenSuccessful() throws ResourceNotFoundException, ApplicationException {
-		ChallengeInformation challengeInformation = new ChallengeInformation();
+		CredentialInformation credentialInformation = new CredentialInformation();
 		AuthenticationTokenMessage authTokenMessageMock = new AuthenticationTokenMessage();
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
-		AuthenticationTokenMessage authTokenMessage = rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		AuthenticationTokenMessage authTokenMessage = rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation);
 
 		assertEquals(authTokenMessageMock, authTokenMessage);
 	}
 
 	@Test(expected = ResourceNotFoundException.class)
 	public void testGetAuthenticationTokenResourceNotFoundException() throws ResourceNotFoundException, ApplicationException {
-		ChallengeInformation challengeInformation = new ChallengeInformation();
+		CredentialInformation credentialInformation = new CredentialInformation();
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
-		rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation);
 	}
 
 	@Test(expected = ResourceNotFoundException.class)
 	public void testGetAuthenticationTokenResource404Error() throws ResourceNotFoundException, ApplicationException {
-		ChallengeInformation challengeInformation = new ChallengeInformation();
+		CredentialInformation credentialInformation = new CredentialInformation();
 
 		RetrofitException retrofitErrorMock = new RetrofitException(404, ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0]));
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenThrow(retrofitErrorMock);
 
-		rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation);
 	}
 
 	@Test(expected = ApplicationException.class)
 	public void testGetAuthenticationTokenResource500Error() throws ResourceNotFoundException, ApplicationException {
-		ChallengeInformation challengeInformation = new ChallengeInformation();
+		CredentialInformation credentialInformation = new CredentialInformation();
 
 		RetrofitException retrofitErrorMock = new RetrofitException(500, ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0]));
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenThrow(retrofitErrorMock);
 
-		rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		rut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation);
 	}
 
 	@Test

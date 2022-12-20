@@ -74,20 +74,18 @@ public class AuthenticationTokenResource {
 			final String tenantId, //
 			@PathParam(RestApplication.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId, //
-			@PathParam(RestApplication.PARAMETER_VALUE_CREDENTIAL_ID)
-			final String credentialId,
 			@NotNull
-			final InputStream challengeInformation,
+			final InputStream credentialInformation,
 			@Context
 			final HttpServletRequest request) {
 		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		String trackingId = trackIdGenerator.generate();
 
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, challengeInformation);
+		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, credentialInformation);
 
 		try {
 			JsonObject processResponse = RetrofitConsumer.processResponse(votingWorkflowVotingClient
-					.getAuthenticationToken(AUTHENTICATION_TOKEN_PATH, tenantId, electionEventId, credentialId, xForwardedFor, trackingId, body));
+					.getAuthenticationToken(AUTHENTICATION_TOKEN_PATH, tenantId, electionEventId, xForwardedFor, trackingId, body));
 			return Response.ok().entity(processResponse.toString()).build();
 		} catch (RetrofitException rfE) {
 			LOGGER.error("Error trying to get authentication token.", rfE);

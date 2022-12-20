@@ -19,7 +19,7 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
-import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
+import ch.post.it.evoting.votingserver.commons.beans.challenge.CredentialInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -44,9 +44,6 @@ public class AuthenticationTokenResource {
 	// The name of the parameter value tenant id.
 	private static final String PARAMETER_VALUE_TENANT_ID = "tenantId";
 
-	// The name of the parameter value credential id.
-	private static final String PARAMETER_VALUE_CREDENTIAL_ID = "credentialId";
-
 	// The name of the parameter value election event id.
 	private static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 
@@ -60,21 +57,18 @@ public class AuthenticationTokenResource {
 	/**
 	 * Gets the authentication token which matches with the given parameters.
 	 *
-	 * @param tenantId             - the tenant identifier.
-	 * @param electionEventId      - the election event identifier.
-	 * @param credentialId         - the credential Identifier.
-	 * @param challengeInformation - the challenge information including client challenge, server challenge, and server timestamp.
-	 * @param request              - the http servlet request.
+	 * @param tenantId              - the tenant identifier.
+	 * @param electionEventId       - the election event identifier.
+	 * @param credentialInformation - the credential information.
+	 * @param request               - the http servlet request.
 	 * @return if the operation is successfully performed, the associated authentication token
 	 * @throws ApplicationException      if parameter validation fails
 	 * @throws ResourceNotFoundException if the voter information is not found
-	 * @throws SemanticErrorException    if there are semantic problems during validation of input parameters.
-	 * @throws SyntaxErrorException      if there are syntax problems during validation of input parameters.
 	 * @throws DuplicateEntryException   if the unique constraint is violated.
 	 * @throws EntryPersistenceException if fails trying to update an entity.
 	 */
 	@POST
-	@Path("/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}")
+	@Path("/tenant/{tenantId}/electionevent/{electionEventId}")
 	@Produces(MediaType.APPLICATION_JSON)
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response getAuthenticationInformation(
@@ -84,26 +78,24 @@ public class AuthenticationTokenResource {
 			final String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
-			@PathParam(PARAMETER_VALUE_CREDENTIAL_ID)
-			final String credentialId,
 			@NotNull
-			final ChallengeInformation challengeInformation,
+			final CredentialInformation credentialInformation,
 			@Context
 			final HttpServletRequest request)
-			throws ApplicationException, ResourceNotFoundException, IOException, SyntaxErrorException, SemanticErrorException,
-			DuplicateEntryException, EntryPersistenceException {
+			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException,
+			SemanticErrorException, SyntaxErrorException {
 
 		trackIdInstance.setTrackId(trackingId);
 
-		validateInput(tenantId, electionEventId, credentialId);
+		// validate input credentialInformation for syntax or semantic errors
+		ValidationUtils.validate(credentialInformation);
 
-		// validate input challengeInformation for syntax or semantic errors
-		ValidationUtils.validate(challengeInformation);
+		final String credentialId = credentialInformation.getCredentialId();
+		validateInput(tenantId, electionEventId, credentialId);
 
 		// generates the authentication token message with auth token and
 		// validation error
-		final JsonObject authTokenMessage = authenticationTokenService
-				.getAuthenticationToken(tenantId, electionEventId, credentialId, challengeInformation);
+		final JsonObject authTokenMessage = authenticationTokenService.getAuthenticationToken(tenantId, electionEventId, credentialInformation);
 
 		// Returns authentication token
 		return Response.ok().entity(authTokenMessage.toString()).build();

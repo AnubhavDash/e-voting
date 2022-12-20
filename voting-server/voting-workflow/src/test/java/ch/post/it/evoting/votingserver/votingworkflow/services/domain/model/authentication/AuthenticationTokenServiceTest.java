@@ -38,7 +38,7 @@ import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
 import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
-import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
+import ch.post.it.evoting.votingserver.commons.beans.challenge.CredentialInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotRepository;
@@ -110,7 +110,7 @@ class AuthenticationTokenServiceTest {
 
 	@Test
 	void testGetAuthenticationTokenSuccessful() throws Exception {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
 		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
@@ -152,7 +152,7 @@ class AuthenticationTokenServiceTest {
 				Paths.get(AuthenticationTokenServiceTest.class.getClassLoader()
 						.getResource(RESOURCES_FOLDER_NAME + File.separator + RESOURCES_FILE_NAME).toURI()));
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(ballotString);
@@ -167,24 +167,24 @@ class AuthenticationTokenServiceTest {
 				VERIFICATION_CARD_SET_ID)).thenReturn(
 				votingClientPublicKeysData);
 
-		final JsonObject authToken = sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		final JsonObject authToken = sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation);
 		Assertions.assertNotNull(authToken);
 	}
 
 	@Test
 	void testGetAuthenticationToken_AuthTokenNotFound() throws ApplicationException, ResourceNotFoundException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
 		assertThrows(ResourceNotFoundException.class,
-				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
 	}
 
 	@Test
 	void testGetAuthenticationToken_VoteCardStateNotFound() throws ApplicationException, ResourceNotFoundException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
 		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
@@ -197,17 +197,17 @@ class AuthenticationTokenServiceTest {
 		authTokenMessageMock.setAuthenticationToken(new AuthenticationToken(voterInformationMock, "base64authToken", "timestamp", "signature"));
 		authTokenMessageMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID))
 				.thenThrow(new ApplicationException("exception"));
 
-		assertThrows(ApplicationException.class, () -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
+		assertThrows(ApplicationException.class, () -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
 	}
 
 	@Test
 	void testGetAuthenticationToken_BallotNotFound() throws ApplicationException, ResourceNotFoundException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
 		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
@@ -223,19 +223,19 @@ class AuthenticationTokenServiceTest {
 		final VotingCardState votingCardStateMock = new VotingCardState();
 		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
 		assertThrows(ResourceNotFoundException.class,
-				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
 	}
 
 	@Test
 	void testGetAuthenticationToken_BallotTextNotFound() throws ApplicationException, ResourceNotFoundException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
 		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
@@ -251,7 +251,7 @@ class AuthenticationTokenServiceTest {
 		final VotingCardState votingCardStateMock = new VotingCardState();
 		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
@@ -259,12 +259,12 @@ class AuthenticationTokenServiceTest {
 				.thenThrow(new ResourceNotFoundException("exception"));
 
 		assertThrows(ResourceNotFoundException.class,
-				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
 	}
 
 	@Test
 	void testGetAuthenticationToken_BallotBoxInfoNotFound() throws ApplicationException, ResourceNotFoundException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
 		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
@@ -280,7 +280,7 @@ class AuthenticationTokenServiceTest {
 		final VotingCardState votingCardStateMock = new VotingCardState();
 		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
@@ -290,12 +290,12 @@ class AuthenticationTokenServiceTest {
 				.thenThrow(new ResourceNotFoundException("exception"));
 
 		assertThrows(ResourceNotFoundException.class,
-				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
 	}
 
 	@Test
 	void testGetAuthenticationToken_VerificationNotFound() throws Exception {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
 		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
@@ -328,7 +328,7 @@ class AuthenticationTokenServiceTest {
 		votingClientPublicKeysData.setElectionPublicKey(publicKey);
 		votingClientPublicKeysData.setChoiceReturnCodesEncryptionPublicKey(publicKey);
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
@@ -344,12 +344,12 @@ class AuthenticationTokenServiceTest {
 				.thenThrow(new ResourceNotFoundException("exception"));
 
 		assertThrows(ResourceNotFoundException.class,
-				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
 	}
 
 	@Test
 	void testGetAuthenticationToken_VotingClientPublicKeysNotFound() throws ApplicationException, ResourceNotFoundException, IOException {
-		final ChallengeInformation challengeInformation = new ChallengeInformation();
+		final CredentialInformation credentialInformation = new CredentialInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
 		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
@@ -365,7 +365,7 @@ class AuthenticationTokenServiceTest {
 		final VotingCardState votingCardStateMock = new VotingCardState();
 		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
+		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
 				.thenReturn(authTokenMessageMock);
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
@@ -378,7 +378,7 @@ class AuthenticationTokenServiceTest {
 				new ResourceNotFoundException("exception"));
 
 		assertThrows(ResourceNotFoundException.class,
-				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
 	}
 
 }

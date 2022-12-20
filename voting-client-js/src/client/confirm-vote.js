@@ -38,7 +38,7 @@ module.exports = (function () {
 		// prepare and return request
 
 		return {
-			credentialId: session('credentials').credentialId,
+			credentialId: session('credentialId'),
 			confirmationMessage: {
 				confirmationKey: encodedConfirmationKey,
 			}

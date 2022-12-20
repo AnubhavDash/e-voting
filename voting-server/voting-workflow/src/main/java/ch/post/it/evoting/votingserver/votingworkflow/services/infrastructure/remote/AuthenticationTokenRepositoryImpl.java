@@ -15,7 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
-import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
+import ch.post.it.evoting.votingserver.commons.beans.challenge.CredentialInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
@@ -55,19 +55,17 @@ public class AuthenticationTokenRepositoryImpl implements AuthenticationTokenRep
 	/**
 	 * Gets the associated AuthenticationToken using a Rest client.
 	 *
-	 * @param tenantId             - the identifier of the tenant.
-	 * @param electionEventId      - the identifier of the election event.
-	 * @param credentialId         - the identifier of the credential.
-	 * @param challengeInformation - the challenge information including client challenge, server challenge, and server timestamp.
+	 * @param tenantId              - the identifier of the tenant.
+	 * @param electionEventId       - the identifier of the election event.
+	 * @param credentialInformation - the credential information.
 	 * @return An AuthenticationToken.
 	 * @throws ResourceNotFoundException if authentication token can not be successfully build.
 	 */
 	@Override
-	public AuthenticationTokenMessage getAuthenticationToken(String tenantId, String electionEventId, String credentialId,
-			ChallengeInformation challengeInformation) throws ResourceNotFoundException {
+	public AuthenticationTokenMessage getAuthenticationToken(String tenantId, String electionEventId, CredentialInformation credentialInformation)
+			throws ResourceNotFoundException {
 		return RetrofitConsumer.processResponse(authenticationClient
-				.getAuthenticationToken(AUTHENTICATION_TOKEN_PATH, tenantId, electionEventId, credentialId, trackId.getTrackId(),
-						challengeInformation));
+				.getAuthenticationToken(AUTHENTICATION_TOKEN_PATH, tenantId, electionEventId, trackId.getTrackId(), credentialInformation));
 	}
 
 	/**

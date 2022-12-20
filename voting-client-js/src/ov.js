@@ -80,15 +80,10 @@ const OV = {
 	OptionsParser: require('./parsers/options.js'),
 	ListsAndCandidatesParser: require('./parsers/lists-and-candidates.js'),
 	parseStartVotingKey: require('./parsers/start-voting-key.js'),
-	parseServerChallenge: require('./parsers/challenge.js'),
 	parseBallotResponse: require('./parsers/ballot-response.js'),
 	parseTokenResponse: require('./parsers/auth-token.js').validateAuthTokenResponse,
 	parseToken: require('./parsers/auth-token.js').validateAuthToken,
 	parseCastResponse: require('./parsers/cast-response.js'),
-	parseCredentials: require('./parsers/credential-extractor.js'),
-
-	// certificate chain validation
-	validateCertificateChain: require('./certificate/certificate-chain.js'),
 };
 
 if (typeof self !== 'undefined') {

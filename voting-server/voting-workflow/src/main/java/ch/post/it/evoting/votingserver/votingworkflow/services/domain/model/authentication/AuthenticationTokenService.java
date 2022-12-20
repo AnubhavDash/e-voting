@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
-import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
+import ch.post.it.evoting.votingserver.commons.beans.challenge.CredentialInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
@@ -79,18 +79,17 @@ public class AuthenticationTokenService {
 	/**
 	 * Gets the authentication token which matches with the given parameters.
 	 *
-	 * @param tenantId             - the tenant identifier.
-	 * @param electionEventId      - the election event identifier.
-	 * @param credentialId         - the credential Identifier.
-	 * @param challengeInformation - the challenge information including client challenge, server challenge, and server timestamp.
-	 * @return json object represeting the authentication token.
+	 * @param tenantId              - the tenant identifier.
+	 * @param electionEventId       - the election event identifier.
+	 * @param credentialInformation - the credential information.
+	 * @return json object representing the authentication token.
 	 */
 	public JsonObject getAuthenticationToken(
-			final String tenantId, final String electionEventId, final String credentialId, final ChallengeInformation challengeInformation)
+			final String tenantId, final String electionEventId, final CredentialInformation credentialInformation)
 			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
 
 		// build the authentication token
-		final AuthenticationTokenMessage authTokenMessage = buildAuthenticationToken(tenantId, electionEventId, credentialId, challengeInformation);
+		final AuthenticationTokenMessage authTokenMessage = buildAuthenticationToken(tenantId, electionEventId, credentialInformation);
 
 		// assuming the authToken is always present even if it fails 'validation'
 		// auth token
@@ -128,9 +127,9 @@ public class AuthenticationTokenService {
 	}
 
 	// Generate authentication token.
-	private AuthenticationTokenMessage buildAuthenticationToken(final String tenantId, final String electionEventId, final String credentialId,
-			final ChallengeInformation challengeInformation) throws ResourceNotFoundException, ApplicationException {
-		return authenticationTokenRepository.getAuthenticationToken(tenantId, electionEventId, credentialId, challengeInformation);
+	private AuthenticationTokenMessage buildAuthenticationToken(final String tenantId, final String electionEventId,
+			final CredentialInformation credentialInformation) throws ResourceNotFoundException, ApplicationException {
+		return authenticationTokenRepository.getAuthenticationToken(tenantId, electionEventId, credentialInformation);
 	}
 
 	// Gets the verification card keystore json.

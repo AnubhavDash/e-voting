@@ -96,7 +96,7 @@ module.exports = (function () {
       encryptedVote: serializedEncryptedVote,
       encryptedPartialChoiceReturnCodes: serializedEncryptedPartialChoiceReturnCodes,
       correctnessIds: serializedCorrectnessIds,
-      credentialId: session('credentials').credentialId,
+      credentialId: session('credentialId'),
       exponentiationProof: serializedExponentiationProof,
       plaintextEqualityProof: serializedPlaintextEqualityProof,
       exponentiatedEncryptedVote: serializedExponentiatedEncryptedVote

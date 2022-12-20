@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.votermaterial.infrastructure.persistence
 
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -15,7 +14,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.Credential;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.CredentialRepository;
 
@@ -44,18 +42,6 @@ public class CredentialRepositoryDecoratorTest {
 
 	@Mock
 	private CredentialRepository credentialRepository;
-
-	@Test
-	public void testFindByTenantIdElectionEventIdCredentialIdSuccessful() throws ResourceNotFoundException {
-		Credential credentialMock = new Credential();
-		credentialMock.setCredentialId("credentialId");
-
-		Mockito.when(credentialRepository.findByTenantIdElectionEventIdCredentialId(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID))
-				.thenReturn(credentialMock);
-		Credential credential = sut.findByTenantIdElectionEventIdCredentialId(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID);
-
-		assertEquals(credentialMock, credential);
-	}
 
 	@Test
 	public void testHasWithTenantIdElectionEventIdCredentialIdSuccessful() {

@@ -8,7 +8,6 @@ import javax.decorator.Delegate;
 import javax.inject.Inject;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.Credential;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.CredentialRepository;
 
@@ -25,12 +24,6 @@ public abstract class CredentialRepositoryDecorator implements CredentialReposit
 	@Override
 	public Credential save(final Credential entity) throws DuplicateEntryException {
 		return credentialRepository.save(entity);
-	}
-
-	@Override
-	public Credential findByTenantIdElectionEventIdCredentialId(final String tenantId, final String electionEventId, final String credentialId)
-			throws ResourceNotFoundException {
-		return credentialRepository.findByTenantIdElectionEventIdCredentialId(tenantId, electionEventId, credentialId);
 	}
 
 	@Override

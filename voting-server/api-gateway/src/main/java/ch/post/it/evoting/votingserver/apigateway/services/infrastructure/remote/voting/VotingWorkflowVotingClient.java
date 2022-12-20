@@ -28,180 +28,161 @@ import retrofit2.http.Streaming;
  */
 public interface VotingWorkflowVotingClient {
 
-	@GET("{pathInformations}/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}")
-	Call<JsonObject> findInformationsByTenantElectionEventCredential(
-			@Path(Constants.PARAMETER_PATH_INFORMATIONS)
-					String pathInformations,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
-					String credentialId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
-
-	@POST("{pathTokens}/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}")
+	@POST("{pathTokens}/tenant/{tenantId}/electionevent/{electionEventId}")
 	Call<JsonObject> getAuthenticationToken(
 			@Path(Constants.PARAMETER_PATH_TOKENS)
-					String pathTokens,
+			String pathTokens,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
-					String credentialId,
+			String electionEventId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@NotNull
 			@Body
-					RequestBody challengeInformationJsonString);
+			RequestBody credentialInformationJsonString);
 
 	@POST("{pathConfirmations}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
 	Call<JsonObject> validateConfirmationMessage(
 			@Path(Constants.PARAMETER_PATH_CONFIRMATIONS)
-					String pathConfirmations,
+			String pathConfirmations,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			String votingCardId,
 			@NotNull
 			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-					String authenticationTokenJsonString,
+			String authenticationTokenJsonString,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@NotNull
 			@Body
-					RequestBody confirmationInformationJsonString);
+			RequestBody confirmationInformationJsonString);
 
 	@POST("{pathVotes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
 	Call<JsonObject> validateVoteAndStore(
 			@Path(Constants.PARAMETER_PATH_VOTES)
-					String pathVotes,
+			String pathVotes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			String votingCardId,
 			@NotNull
 			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-					String authenticationTokenJsonString,
+			String authenticationTokenJsonString,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@NotNull
 			@Body
-					RequestBody voteJsonString);
+			RequestBody voteJsonString);
 
 	@GET("{pathChoicecodes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
 	Call<JsonObject> getChoiceCodes(
 			@Path(Constants.PARAMETER_PATH_CHOICECODES)
-					String pathChoicecodes,
+			String pathChoicecodes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			String votingCardId,
 			@NotNull
 			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-					String authenticationTokenJsonString,
+			String authenticationTokenJsonString,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
+			String trackingId);
 
 	@GET("{pathCastcodes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
 	Call<JsonObject> getCastCodeMessage(
 			@Path(Constants.PARAMETER_PATH_CASTCODES)
-					String pathCastcodes,
+			String pathCastcodes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			String votingCardId,
 			@NotNull
 			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-					String authenticationTokenJsonString,
+			String authenticationTokenJsonString,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
+			String trackingId);
 
 	@POST("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/states")
 	Call<JsonArray> getStatusOfVotingCards(
 			@Path(Constants.PARAMETER_PATH_VOTES)
-					String pathVotes,
+			String pathVotes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
 			final String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@NotNull
 			@Body
-					RequestBody votingCardsJsonString);
+			RequestBody votingCardsJsonString);
 
 	@GET("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/states/inactive")
 	@Headers("Accept:" + MediaType.APPLICATION_OCTET_STREAM)
 	@Streaming
 	Call<ResponseBody> getIdAndStateOfInactiveVotingCards(
 			@Path(Constants.PARAMETER_PATH_VOTES)
-					String pathVotes,
+			String pathVotes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
 			final String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
+			String trackingId);
 
 	@PUT("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/block")
 	Call<JsonArray> blockVotingCards(
 			@Path(Constants.PARAMETER_PATH_VOTES)
-					String pathVotes,
+			String pathVotes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
 			final String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@NotNull
 			@Body
-					RequestBody blockVotingCardsJsonString);
+			RequestBody blockVotingCardsJsonString);
 
 }

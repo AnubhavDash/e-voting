@@ -14,10 +14,8 @@ module.exports = (function () {
 
 		'endpoints.authentication':
 			'/tenant/{tenantId}/electionevent/{electionEventId}/extended_authenticate',
-		'endpoints.informations':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}/auth/request-token',
 		'endpoints.tokens':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}/auth/authenticate-token',
+			'/tenant/{tenantId}/electionevent/{electionEventId}/auth/authenticate-token',
 		'endpoints.votes':
 			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/vote',
 		'endpoints.confirmations':
