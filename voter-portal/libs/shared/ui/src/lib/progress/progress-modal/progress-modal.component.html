@@ -4,7 +4,7 @@
 <div class="modal-body m-5">
   <h1 class="mb-5" id="progress-title">
     <span [class.visually-hidden]="progressIsSlow">{{ titleLabel | translate }}</span>
-    <span *ngIf="progressIsSlow" aria-hidden="true">{{ titleSlowLabel + '.slow' | translate }}</span>
+    <span *ngIf="progressIsSlow" aria-hidden="true">{{ titleSlowLabel | translate }}</span>
   </h1>
 
   <progress [value]="estimatedProgress" aria-labelledby="progress-title" class="visually-hidden" max="100">
