@@ -83,17 +83,17 @@ public class CastCodeResource {
 	@Path(STORE_CAST_CODE_PATH)
 	public Response storeCastCode(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@PathParam(PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			String votingCardId,
 			@NotNull
-					ShortVoteCastReturnCodeAndComputeResults voteCastCode,
+			ShortVoteCastReturnCodeAndComputeResults voteCastCode,
 			@Context
-					HttpServletRequest request) {
+			HttpServletRequest request) {
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
 
@@ -129,15 +129,15 @@ public class CastCodeResource {
 	@Path(GET_CAST_CODE_PATH)
 	public Response getVoteCastCode(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@PathParam(PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			String votingCardId,
 			@Context
-					HttpServletRequest request) throws ResourceNotFoundException {
+			HttpServletRequest request) throws ResourceNotFoundException {
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
 
@@ -156,15 +156,15 @@ public class CastCodeResource {
 	@Path(CHECK_CAST_CODE_PATH)
 	public Response checkVoteCastCode(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			String electionEventId,
 			@PathParam(PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			String votingCardId,
 			@Context
-					HttpServletRequest request) {
+			HttpServletRequest request) {
 		try {
 			getVoteCastCode(trackingId, tenantId, electionEventId, votingCardId, request);
 			// no exception, we found it. ignore result.

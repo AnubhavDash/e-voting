@@ -92,46 +92,6 @@ public interface VotingWorkflowVotingClient {
 			@Body
 			RequestBody voteJsonString);
 
-	@GET("{pathChoicecodes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
-	Call<JsonObject> getChoiceCodes(
-			@Path(Constants.PARAMETER_PATH_CHOICECODES)
-			String pathChoicecodes,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-			String votingCardId,
-			@NotNull
-			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-			String authenticationTokenJsonString,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			String trackingId);
-
-	@GET("{pathCastcodes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
-	Call<JsonObject> getCastCodeMessage(
-			@Path(Constants.PARAMETER_PATH_CASTCODES)
-			String pathCastcodes,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-			String votingCardId,
-			@NotNull
-			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-			String authenticationTokenJsonString,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			String trackingId);
-
 	@POST("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/states")
 	Call<JsonArray> getStatusOfVotingCards(
 			@Path(Constants.PARAMETER_PATH_VOTES)

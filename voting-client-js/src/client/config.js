@@ -20,10 +20,6 @@ module.exports = (function () {
 			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/vote',
 		'endpoints.confirmations':
 			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/confirm',
-		'endpoints.choicecodes':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/choicecodes',
-		'endpoints.votecastcodes':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/castcode',
 	};
 
 	// get/set values in cfg
