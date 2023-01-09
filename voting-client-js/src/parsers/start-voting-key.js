@@ -22,24 +22,16 @@ module.exports = (function () {
 	};
 
 	// Takes as input the Start Voting Key and the Election Event ID.
-	// returns: { credentialId, keystoreSymmetricEncryptionKey } if valid
+	// returns: { credentialId } if valid
 
 	const validateStartVotingKey = function (startVotingKey, eeid) {
 		// derive voting card Id
 		const credentialId = derive(startVotingKey, 'credentialid' + eeid);
 
-		// derive keystoreSymmetricEncryptionKey
-		const keystoreSymmetricEncryptionKey = derive(
-			startVotingKey,
-			'keystorepin' + eeid,
-		);
-
-		session('keystoreSymmetricEncryptionKey', keystoreSymmetricEncryptionKey);
 		session('credentialId', credentialId);
 
 		return {
 			credentialId: credentialId,
-			keystoreSymmetricEncryptionKey: keystoreSymmetricEncryptionKey,
 		};
 	};
 

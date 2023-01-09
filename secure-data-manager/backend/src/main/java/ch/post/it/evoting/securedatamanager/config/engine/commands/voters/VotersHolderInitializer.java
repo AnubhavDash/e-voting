@@ -35,7 +35,6 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.Cre
 import ch.post.it.evoting.securedatamanager.config.commons.domain.common.ConfigurationInput;
 import ch.post.it.evoting.securedatamanager.config.commons.readers.ConfigurationInputReader;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.X509CertificateLoader;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialInputDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardSetCredentialInputDataPack;
 
 @Component
@@ -71,11 +70,8 @@ public class VotersHolderInitializer {
 	public VotersParametersHolder init(final VotersParametersHolder holder, final InputStream configurationInputStream)
 			throws GeneralCryptoLibException {
 
-		final VotingCardCredentialInputDataPack votingCardCredentialInputDataPack;
 		final VotingCardSetCredentialInputDataPack votingCardSetCredentialInputDataPack;
-		final PrivateKey credentialCAPrivKey;
 		final PrivateKey servicesCAPrivKey;
-		final CryptoAPIX509Certificate credentialsCACert;
 		final CryptoAPIX509Certificate electionCACert;
 		final CryptoAPIX509Certificate servicesCACert;
 
@@ -86,52 +82,30 @@ public class VotersHolderInitializer {
 
 		final ConfigurationInput configurationInput = loadConfigurationInput(configurationInputStream);
 
-		final CredentialProperties credentialPropertiesCredentialsCA = configurationInput.getConfigProperties()
-				.get(Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG);
-
 		final CredentialProperties credentialPropertiesElectionCA = configurationInput.getConfigProperties()
 				.get(Constants.CONFIGURATION_ELECTION_CA_JSON_TAG);
 
 		final CredentialProperties credentialPropertiesServicesCA = configurationInput.getConfigProperties()
 				.get(Constants.CONFIGURATION_SERVICES_CA_JSON_TAG);
 
-		final String aliasCredentialsCAPrivateKey = credentialPropertiesCredentialsCA.getAlias()
-				.get(Constants.CONFIGURATION_CREDENTIALS_CA_PRIVATE_KEY_JSON_TAG);
-
 		final String aliasServicesCAPrivateKey = credentialPropertiesServicesCA.getAlias()
 				.get(Constants.CONFIGURATION_SERVICES_CA_PRIVATE_KEY_JSON_TAG);
-
-		final String nameCredentialsCA = credentialPropertiesCredentialsCA.getName();
 
 		final String nameElectionCA = credentialPropertiesElectionCA.getName();
 
 		final String nameServicesCA = credentialPropertiesServicesCA.getName();
-
-		final String pemFileCredentialsCA = nameCredentialsCA + Constants.PEM;
 
 		final String pemFileElectionCA = nameElectionCA + Constants.PEM;
 
 		final String pemFileServicesCA = nameServicesCA + Constants.PEM;
 
 		try {
-			LOGGER.info("Obtaining the CredentialsCA certificate {} ...", pemFileCredentialsCA);
-			credentialsCACert = loadCertificate(absoluteBasePath, pemFileCredentialsCA);
 			LOGGER.info("Obtaining the ElectionCA certificate {} ...", pemFileElectionCA);
 			electionCACert = loadCertificate(absoluteBasePath, pemFileElectionCA);
 			LOGGER.info("Obtaining the ServicesCA certificate {} ...", pemFileServicesCA);
 			servicesCACert = loadCertificate(absoluteBasePath, pemFileServicesCA);
 		} catch (final GeneralSecurityException | GeneralCryptoLibException e) {
 			throw new CreateVotingCardSetException("An error occurred while loading the CA certificates: " + e.getMessage(), e);
-		}
-
-		try {
-			LOGGER.info("Obtaining the CredentialsCA private key from its keystore {} with alias \"{}\" ...", nameCredentialsCA,
-					aliasCredentialsCAPrivateKey);
-			credentialCAPrivKey = getCredentialsCAPrivateKey(absoluteBasePath, nameCredentialsCA, aliasCredentialsCAPrivateKey);
-		} catch (final IOException | GeneralCryptoLibException e) {
-			throw new CreateVotingCardSetException(
-					String.format("An error occurred while retrieving the private key of %s with the alias \"%s\": %s", nameCredentialsCA,
-							aliasCredentialsCAPrivateKey, e.getMessage()), e);
 		}
 
 		try {
@@ -145,14 +119,8 @@ public class VotersHolderInitializer {
 		}
 
 		LOGGER.info("Loading the datapacks properties...");
-		votingCardCredentialInputDataPack = initializeVotingCardCredentialInputDataPack(eeID, credentialCAPrivKey, credentialsCACert,
-				configurationInput);
-
 		votingCardSetCredentialInputDataPack = initializeVotingCardSetCredentialInputDataPack(eeID, servicesCAPrivKey, servicesCACert,
 				configurationInput);
-
-		votingCardCredentialInputDataPack.setStartDate(startValidityPeriod);
-		votingCardCredentialInputDataPack.setEndDate(endValidityPeriod);
 
 		votingCardSetCredentialInputDataPack.setStartDate(startValidityPeriod);
 		votingCardSetCredentialInputDataPack.setEndDate(endValidityPeriod);
@@ -161,11 +129,8 @@ public class VotersHolderInitializer {
 		final EncryptionParameters encryptionParameters = new EncryptionParameters(encryptionGroup.getP().toString(),
 				encryptionGroup.getQ().toString(), encryptionGroup.getGenerator().getValue().toString());
 
-		holder.setVotingCardCredentialInputDataPack(votingCardCredentialInputDataPack);
 		holder.setVotingCardSetCredentialInputDataPack(votingCardSetCredentialInputDataPack);
-		holder.setCredentialCAPrivKey(credentialCAPrivKey);
 		holder.setServicesCAPrivKey(servicesCAPrivKey);
-		holder.setCredentialsCACert(credentialsCACert);
 		holder.setElectionCACert(electionCACert);
 		holder.setEncryptionParameters(encryptionParameters);
 
@@ -189,19 +154,6 @@ public class VotersHolderInitializer {
 			throw new CreateVotingCardSetException("An error occurred while fetching the configuration json of the api: " + e.getMessage(), e);
 		}
 		return configurationInput;
-	}
-
-	private PrivateKey getCredentialsCAPrivateKey(final Path absolutePath, final String passwordTag, final String alias)
-			throws IOException, GeneralCryptoLibException {
-
-		final Path credentialsKeyStorePath = Paths
-				.get(absolutePath.toString(), Constants.CONFIG_DIR_NAME_OFFLINE, Constants.CREDENTIAL_SIGNER_SKS_FILENAME);
-		final CryptoAPIExtendedKeyStore ks;
-		try (final InputStream in = new FileInputStream(credentialsKeyStorePath.toFile())) {
-			final char[] password = getPassword(Paths.get(absolutePath.toString(), Constants.CONFIG_DIR_NAME_OFFLINE, Constants.PW_TXT), passwordTag);
-			ks = storesService.loadKeyStore(in, new KeyStore.PasswordProtection(password));
-			return ks.getPrivateKeyEntry(alias, password);
-		}
 	}
 
 	private PrivateKey getServicesCAPrivateKey(final Path absolutePath, final String passwordTag, final String alias)
@@ -235,22 +187,6 @@ public class VotersHolderInitializer {
 		}
 
 		return password.toCharArray();
-	}
-
-	private VotingCardCredentialInputDataPack initializeVotingCardCredentialInputDataPack(final String eeID, final PrivateKey credentialCAPrivKey,
-			final CryptoAPIX509Certificate credentialsCACert, final ConfigurationInput configurationInput) {
-		final CredentialProperties credentialAuthProperties;
-
-		final VotingCardCredentialInputDataPack inputDataPack;
-
-		credentialAuthProperties = configurationInput.getCredentialAuth();
-
-		inputDataPack = new VotingCardCredentialInputDataPack(credentialAuthProperties);
-		inputDataPack.setParentKeyPair(new KeyPair(credentialsCACert.getPublicKey(), credentialCAPrivKey));
-
-		inputDataPack.setEeid(eeID);
-
-		return inputDataPack;
 	}
 
 	private VotingCardSetCredentialInputDataPack initializeVotingCardSetCredentialInputDataPack(final String eeID, final PrivateKey servicesCAPrivKey,

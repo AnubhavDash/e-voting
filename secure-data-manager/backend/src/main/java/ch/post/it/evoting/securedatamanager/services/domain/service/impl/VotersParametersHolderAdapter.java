@@ -83,7 +83,7 @@ public class VotersParametersHolderAdapter {
 
 		holder = new VotersParametersHolder(numberVotingCards, ballotID, ballot, ballotBoxID, votingCardSetID, verificationCardSetID,
 				electoralAuthorityID, absoluteBasePath, eeID, startValidityPeriod, endValidityPeriod, input.getVotingCardSetAlias(),
-				platformRootCACertificate, input.getCreateVotingCardSetCertificateProperties());
+				platformRootCACertificate);
 
 		return holder;
 	}

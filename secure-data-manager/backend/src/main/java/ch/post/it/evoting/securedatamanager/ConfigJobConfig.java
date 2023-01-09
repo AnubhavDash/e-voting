@@ -34,7 +34,6 @@ import ch.post.it.evoting.securedatamanager.batch.batch.readers.NodeContribution
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.OutputQueueReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.VerificationCardIdValuesReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.CompositeOutputWriter;
-import ch.post.it.evoting.securedatamanager.batch.batch.writers.CredentialDataWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.ExtendedAuthenticationWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.GeneratedVotingCardOutputWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.VoterInformationWriter;
@@ -246,13 +245,6 @@ public class ConfigJobConfig {
 		final Path path = commonBatchInfrastructure.getDataSerializationProvider(basePath, votingCardSetId, verificationCardSetId)
 				.getTempExtendedAuth("");
 		return new ExtendedAuthenticationWriter(path, maxNumCredentialsPerFile);
-	}
-
-	protected CredentialDataWriter credentialDataWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String basePath,
-			final String votingCardSetId, final String verificationCardSetId, final int maxNumCredentialsPerFile) {
-		final Path path = commonBatchInfrastructure.getDataSerializationProvider(basePath, votingCardSetId, verificationCardSetId)
-				.getCredentialsData();
-		return new CredentialDataWriter(path, maxNumCredentialsPerFile);
 	}
 
 	protected VoterInformationWriter voterInformationWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String basePath,

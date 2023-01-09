@@ -158,9 +158,6 @@ public class VotingCardSetUploadService {
 				if (name.startsWith(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION)) {
 					LOGGER.info("Uploading voter information file {} and its signature", name);
 					uploadVoterInformationFromCSV(electionEventId, votingCardSetId, adminBoardId, file);
-				} else if (name.startsWith(Constants.CONFIG_FILE_NAME_CREDENTIAL_DATA)) {
-					LOGGER.info("Uploading credential data file {} and its signature", name);
-					uploadCredentialDataFromCSV(electionEventId, votingCardSetId, adminBoardId, file);
 				}
 			}
 		}
@@ -172,16 +169,6 @@ public class VotingCardSetUploadService {
 		try (final InputStream stream = signatureService.newCSVAndSignatureInputStream(filePath)) {
 
 			votingCardSetUploadRepository.uploadVoterInformation(electionEventId, votingCardSetId, adminBoardId, stream);
-
-		}
-	}
-
-	private void uploadCredentialDataFromCSV(final String electionEventId, final String votingCardSetId, final String adminBoardId,
-			final Path filePath) throws IOException {
-
-		try (final InputStream stream = signatureService.newCSVAndSignatureInputStream(filePath)) {
-
-			votingCardSetUploadRepository.uploadCredentialData(electionEventId, votingCardSetId, adminBoardId, stream);
 
 		}
 	}

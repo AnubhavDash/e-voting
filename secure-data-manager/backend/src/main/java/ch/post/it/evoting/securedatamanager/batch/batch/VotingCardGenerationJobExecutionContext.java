@@ -135,14 +135,6 @@ public class VotingCardGenerationJobExecutionContext {
 		setExecutionContextValue(Constants.SALT_CREDENTIAL_ID, value);
 	}
 
-	public String getSaltKeystoreSymmetricEncryptionKey() {
-		return getExecutionContextValue(Constants.SALT_KEYSTORE_SYM_ENC_KEY);
-	}
-
-	public void setSaltKeystoreSymmetricEncryptionKey(final String value) {
-		setExecutionContextValue(Constants.SALT_KEYSTORE_SYM_ENC_KEY, value);
-	}
-
 	public void setVotingCardSetName(final String value) {
 		setExecutionContextValue(Constants.VOTING_CARD_SET_NAME, value);
 	}

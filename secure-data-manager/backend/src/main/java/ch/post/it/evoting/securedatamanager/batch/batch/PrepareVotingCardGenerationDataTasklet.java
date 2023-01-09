@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CREDENTIAL_ID;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.KEYSTORE_PIN;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -60,9 +59,6 @@ public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 
 			final byte[] saltCredentialId = primitivesService.getHash((CREDENTIAL_ID + electionEventId).getBytes(StandardCharsets.UTF_8));
 			jobExecutionContext.setSaltCredentialId(Base64.getEncoder().encodeToString(saltCredentialId));
-			final byte[] saltKeystoreSymmetricEncryptionKey = primitivesService.getHash(
-					(KEYSTORE_PIN + electionEventId).getBytes(StandardCharsets.UTF_8));
-			jobExecutionContext.setSaltKeystoreSymmetricEncryptionKey(Base64.getEncoder().encodeToString(saltKeystoreSymmetricEncryptionKey));
 
 		} catch (final CreateVotingCardSetException e) {
 			LOGGER.error("Failed to generate card set data pack.", e);

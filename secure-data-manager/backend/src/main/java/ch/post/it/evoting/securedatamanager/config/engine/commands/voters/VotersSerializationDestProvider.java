@@ -41,10 +41,6 @@ public class VotersSerializationDestProvider {
 		return Paths.get(voterMaterialOnlinePath.toString(), Constants.CONFIG_FILE_NAME_VOTER_INFORMATION + version + Constants.CSV);
 	}
 
-	public Path getTempCredentialsData(final String version) {
-		return Paths.get(voterMaterialOnlinePath.toString(), Constants.CONFIG_FILE_NAME_CREDENTIAL_DATA + version + Constants.CSV);
-	}
-
 	/**
 	 * Obtain a map of paths, where each key in the map represents the path of file containing the output data from the compute operation, and each
 	 * value in the map represents the path of the file containing the inputs for the compute operation.
@@ -115,10 +111,6 @@ public class VotersSerializationDestProvider {
 
 	public Path getVoterInformation() {
 		return getTempVoterInformation(Constants.EMPTY);
-	}
-
-	public Path getCredentialsData() {
-		return getTempCredentialsData(Constants.EMPTY);
 	}
 
 	public Path getProvidedChallenge() {

@@ -103,8 +103,6 @@ public final class Constants {
 
 	public static final String CONFIG_START_VOTING_KEYS_DIRECTORY = "startVotingKeys";
 
-	public static final String CREDENTIAL_SIGNER_SKS_FILENAME = "credentialsca.sks";
-
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
 
 	public static final String DBDUMP_SIGNATURE_FILE_NAME = DBDUMP_FILE_NAME + ".p7";
@@ -227,8 +225,6 @@ public final class Constants {
 
 	public static final String SETUP_COMPONENT_VERIFICATION_DATA_FILENAME = "setupComponentVerificationDataPayload";
 
-	public static final String CONFIG_FILE_NAME_CREDENTIAL_DATA = "credentialData";
-
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 
 	public static final String CONFIG_FILE_NAME_VOTER_INFORMATION = "voterInformation";
@@ -238,10 +234,6 @@ public final class Constants {
 	public static final String CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG = "authTokenSigner";
 
 	public static final String CONFIGURATION_BALLOTBOX_JSON_TAG = "ballotBox";
-
-	public static final String CONFIGURATION_CREDENTIALS_CA_JSON_TAG = "credentialsca";
-
-	public static final String CONFIGURATION_CREDENTIALS_CA_PRIVATE_KEY_JSON_TAG = "privateKey";
 
 	public static final String CONFIGURATION_ELECTION_CA_JSON_TAG = "electioneventca";
 
@@ -271,8 +263,6 @@ public final class Constants {
 
 	public static final String JOB_INSTANCE_ID = "jobInstanceId";
 
-	public static final String KEYSTORE_PIN = "keystorepin";
-
 	public static final String MESSAGE_DIGEST_ALGORITHM = "SHA-256";
 
 	public static final String NUMBER_VOTING_CARDS = "numberVotingCards";
@@ -286,8 +276,6 @@ public final class Constants {
 	public static final String PROVIDED_CHALLENGE = "aliases";
 
 	public static final String SALT_CREDENTIAL_ID = "saltCredentialId";
-
-	public static final String SALT_KEYSTORE_SYM_ENC_KEY = "saltKeystoreSymmetricEncryptionKey";
 
 	public static final String SAVING_SIGNATURE = "Saving signature";
 

@@ -93,10 +93,6 @@ module.exports = (function () {
 				startVotingKey,
 				config('electionEventId'),
 			);
-			session(
-				'keystoreSymmetricEncryptionKey',
-				derived.keystoreSymmetricEncryptionKey,
-			);
 			session('credentialId', derived.credentialId);
 			session('startVotingKey', startVotingKey);
 

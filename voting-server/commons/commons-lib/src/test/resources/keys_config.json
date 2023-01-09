@@ -18,15 +18,6 @@
 			"parentName": "electioneventca",
 			"credentialType": "INTERMEDIATE"
 		},
-		"credentialsca": {
-			"name": "credentialsca",
-			"alias": {
-				"privateKey": "privatekey"
-			},
-			"propertiesFile": "properties/credentialsCAX509Certificate.properties",
-			"parentName": "electioneventca",
-			"credentialType": "INTERMEDIATE"
-		},
 		"adminboard": {
 			"name": "adminboard",
 			"alias": {
@@ -43,15 +34,6 @@
 		},
 		"propertiesFile": "properties/authTokenSignerX509Certificate.properties",
 		"parentName": "servicesca",
-		"credentialType": "SIGN"
-	},
-	"credentialAuth": {
-		"name": "credentialAuth",
-		"alias": {
-			"privateKey": "auth_sign"
-		},
-		"propertiesFile": "properties/credentialAuthX509Certificate.properties",
-		"parentName": "credentialsca",
 		"credentialType": "SIGN"
 	}
 }

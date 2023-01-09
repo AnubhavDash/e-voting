@@ -11,7 +11,6 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.ELECTORAL_A
 import static ch.post.it.evoting.securedatamanager.commons.Constants.JOB_INSTANCE_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.NUMBER_VOTING_CARDS;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.SALT_CREDENTIAL_ID;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.SALT_KEYSTORE_SYM_ENC_KEY;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.TENANT_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VALIDITY_PERIOD_END;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VALIDITY_PERIOD_START;
@@ -21,11 +20,7 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.VOTING_CARD
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Properties;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -51,7 +46,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.support.AnnotationConfigContextLoader;
 
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
-import ch.post.it.evoting.securedatamanager.commons.domain.CreateVotingCardSetCertificatePropertiesContainer;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersHolderInitializer;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
@@ -70,29 +64,6 @@ class PrepareVotingCardGenerationDataTaskletTest {
 	@Autowired
 	private JobLauncherTestUtils jobLauncherTestUtils;
 
-	private static CreateVotingCardSetCertificatePropertiesContainer getCreateVotingCardSetCertificateProperties() throws IOException {
-
-		final CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties = new CreateVotingCardSetCertificatePropertiesContainer();
-
-		final String credentialAuthCertificatePropertiesPath = "sdmConfig/certificateProperties/credentialAuthX509Certificate.properties";
-		final Properties loadedCredentialAuthCertificateProperties = getCertificateParameters(credentialAuthCertificatePropertiesPath);
-
-		createVotingCardSetCertificateProperties.setCredentialAuthCertificateProperties(loadedCredentialAuthCertificateProperties);
-
-		return createVotingCardSetCertificateProperties;
-	}
-
-	private static Properties getCertificateParameters(final String path) throws IOException {
-
-		final Properties props = new Properties();
-
-		try (final InputStream input = Thread.currentThread().getContextClassLoader().getResourceAsStream(path)) {
-			props.load(input);
-		}
-
-		return props;
-	}
-
 	@Test
 	void generateAndAddSaltParametersToJobExecutionContext() {
 
@@ -107,9 +78,6 @@ class PrepareVotingCardGenerationDataTaskletTest {
 
 		final String saltCredentialId = ExecutionContextTestUtils.getValueFromJob(jobExecution, SALT_CREDENTIAL_ID);
 		assertNotNull(saltCredentialId);
-
-		final String saltKeystoreSymmetricEncryptionKey = ExecutionContextTestUtils.getValueFromJob(jobExecution, SALT_KEYSTORE_SYM_ENC_KEY);
-		assertNotNull(saltKeystoreSymmetricEncryptionKey);
 	}
 
 	private JobParameters getJobInputParameters() {
@@ -163,10 +131,8 @@ class PrepareVotingCardGenerationDataTaskletTest {
 		}
 
 		@Bean
-		VotersParametersHolder holder() throws IOException {
-			final VotersParametersHolder holder = mock(VotersParametersHolder.class);
-			when(holder.getCreateVotingCardSetCertificateProperties()).thenReturn(getCreateVotingCardSetCertificateProperties());
-			return holder;
+		VotersParametersHolder holder() {
+			return mock(VotersParametersHolder.class);
 		}
 	}
 }

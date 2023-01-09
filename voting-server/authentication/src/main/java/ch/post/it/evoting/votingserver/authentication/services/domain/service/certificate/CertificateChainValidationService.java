@@ -42,8 +42,6 @@ public class CertificateChainValidationService {
 
 	private static final String ELECTION_ROOT_CA = "electionRootCA";
 
-	private static final String CREDENTIALS_CA = "credentialsCA";
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(CertificateChainValidationService.class);
 
 	@Inject
@@ -53,7 +51,7 @@ public class CertificateChainValidationService {
 	private CertificateFactory cf;
 
 	/**
-	 * Validates a certificate chain. CredentialID Auth Certificate vs CredentialsCA.
+	 * Validates a certificate chain.
 	 *
 	 * @param tenantId          - the tenant id.
 	 * @param electionEventId   - the election event id.
@@ -91,41 +89,9 @@ public class CertificateChainValidationService {
 
 			LOGGER.info("Certificate root chain validation. [result: {}]", validateCertRootResult);
 
-			if (validateCertRootResult) {
-				// Leaf certificate -> CredentialId Auth Certificate
-				// Get X509 certificate
-				final X509Certificate credentialIdAuthCert = getX509Cert(certificateString);
-				final X509DistinguishedName subjectDnCredentialAuthCert = getDistinguishName(credentialIdAuthCert);
+			result.setResult(validateCertRootResult);
 
-				// Intermediate certificate -> Credentials CA
-				final String credentialsCAString = JsonUtils.getJsonObject(authCertsJson).getString(CREDENTIALS_CA);
-
-				// Get X509 certificate
-				final X509Certificate credentialsCA = getX509Cert(credentialsCAString);
-				final X509DistinguishedName distinguishedNameCredentialsCA = getDistinguishName(credentialsCA);
-
-				// CredentialID Auth Certificate vs CredentialsCA chain validation
-				final X509Certificate[] certificateChainCredential = { credentialsCA };
-				final X509DistinguishedName[] subjectDnsCredential = { distinguishedNameCredentialsCA };
-
-				// Validate
-				final boolean validateCertResult = validateCert(credentialIdAuthCert, subjectDnCredentialAuthCert, X509CertificateType.SIGN,
-						certificateChainCredential, subjectDnsCredential, electionRootCA);
-
-				result.setResult(validateCertResult);
-
-				if (validateCertResult) {
-					LOGGER.info("Certificate chain validation. [result: {}]", validateCertResult);
-
-				} else {
-					LOGGER.warn("Certificate chain validation. [result: {}]", validateCertResult);
-
-					final ValidationError validationError = new ValidationError();
-					validationError.setValidationErrorType(ValidationErrorType.INVALID_CERTIFICATE_CHAIN);
-					result.setValidationError(validationError);
-				}
-
-			} else {
+			if (!validateCertRootResult) {
 				result.setResult(false);
 				result.setValidationError(new ValidationError(ValidationErrorType.INVALID_CERTIFICATE_ROOT_CA));
 			}

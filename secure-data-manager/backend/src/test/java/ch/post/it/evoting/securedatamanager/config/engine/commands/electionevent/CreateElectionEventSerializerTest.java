@@ -136,7 +136,7 @@ class CreateElectionEventSerializerTest {
 				() -> assertTrue(electionInformationFolder.exists()),
 
 				// check number of files generated
-				() -> assertEquals(7, offLineFolder.list().length),
+				() -> assertEquals(5, offLineFolder.list().length),
 				() -> assertEquals(2, authenticationFolder.list().length),
 				() -> assertEquals(0, electionInformationFolder.list().length));
 	}
@@ -153,21 +153,18 @@ class CreateElectionEventSerializerTest {
 
 		final String servicesCaCertificateProperties = "sdmConfig/certificateProperties/servicesCAX509Certificate.properties";
 		final String electionCaCertificateProperties = "sdmConfig/certificateProperties/electionCAX509Certificate.properties";
-		final String credentialsCaCertificateProperties = "sdmConfig/certificateProperties/credentialsCAX509Certificate.properties";
 		final String authTokenSignerCertificateProperties = "sdmConfig/certificateProperties/authTokenSignerX509Certificate.properties";
 
 		final CreateElectionEventCertificatePropertiesContainer createElectionEventCertificatePropertiesContainer = new CreateElectionEventCertificatePropertiesContainer();
 
 		final Properties loadedServicesCaCertificatePropertiesAsString = getCertificateParameters(servicesCaCertificateProperties);
 		final Properties loadedElectionCaCertificatePropertiesAsString = getCertificateParameters(electionCaCertificateProperties);
-		final Properties loadedCredentialsCaCertificatePropertiesAsString = getCertificateParameters(credentialsCaCertificateProperties);
 
 		final Properties loadedAuthTokenSignerCertificatePropertiesAsString = getCertificateParameters(authTokenSignerCertificateProperties);
 
 		final Map<String, Properties> configProperties = new HashMap<>();
 		configProperties.put("electioneventca", loadedElectionCaCertificatePropertiesAsString);
 		configProperties.put("servicesca", loadedServicesCaCertificatePropertiesAsString);
-		configProperties.put("credentialsca", loadedCredentialsCaCertificatePropertiesAsString);
 
 		createElectionEventCertificatePropertiesContainer.setAuthTokenSignerCertificateProperties(loadedAuthTokenSignerCertificatePropertiesAsString);
 		createElectionEventCertificatePropertiesContainer.setNameToCertificateProperties(configProperties);

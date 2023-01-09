@@ -286,7 +286,7 @@ if (isWorker) {
              Parses the 'start voting key' and derives its components.
              @memberof! OvApi
              @param {string} startVotingKey The start voting key
-             @returns {promise|Object} An object of type {keystoreSymmetricEncryptionKey: '', credentialId: ''}
+             @returns {promise|Object} An object of type {credentialId: ''}
 			 */
 
 			parseStartVotingKey: function (startVotingKey) {

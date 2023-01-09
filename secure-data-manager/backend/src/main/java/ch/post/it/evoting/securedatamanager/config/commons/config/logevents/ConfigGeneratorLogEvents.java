@@ -19,12 +19,7 @@ public enum ConfigGeneratorLogEvents {
 	GENABK_ERROR_GENERATING_AB_CERTIFICATE("GENERATOR", "GENABK", "517", "error generating the AB certificate"),
 
 	GENSVPK_ERROR_GENERATING_VCID("GENERATOR", "GENSVPK", "525", "error - error generating the Voting Card Id"),
-	GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY("GENERATOR", "GENSVPK", "526",
-			"error - error deriving the keystore symmetric encryption key"),
 	GENSVPK_SUCCESS_VCIDS_GENERATED("GENERATOR", "GENSVPK", "000", "success - Voting Card IDs successfuly generated"),
-	GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED("GENERATOR", "GENSVPK", "000",
-			"success - Keystore symmetric encryption key successfully derived"),
-
 	GENCREDAT_ERROR_DERIVING_CREDENTIAL_ID("GENERATOR", "GENCREDAT", "527", "error - error deriving the Credential ID"),
 	GENCREDAT_SUCCESS_CREDENTIAL_ID_DERIVED("GENERATOR", "GENCREDAT", "000", "success - Credential ID successfully derived"),
 	GENCREDAT_ERROR_GENERATING_CREDENTIAL_ID_AUTHENTICATION_KEYPAIR("GENERATOR", "GENCREDAT", "529",

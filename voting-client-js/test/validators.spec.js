@@ -14,7 +14,6 @@ describe('Validators api', function () {
 		const eeid = TD.eventId;
 		const expected = {
 			credentialId: TD.infoResponse.credentialId,
-			keystoreSymmetricEncryptionKey: '4df144b2c04b0b45ec1035adbba89e22',
 		};
 		expect(OV.parseStartVotingKey(testKey, eeid)).toEqual(expected);
 	});

@@ -133,8 +133,7 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 					boolean failed = false;
 					try {
 						final String name = csvPath.getFileName().toString();
-						if ((name.startsWith(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION) && name.endsWith(Constants.CSV)) || (
-								name.startsWith(Constants.CONFIG_FILE_NAME_CREDENTIAL_DATA) && name.endsWith(Constants.CSV))) {
+						if ((name.startsWith(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION) && name.endsWith(Constants.CSV))) {
 
 							LOGGER.info(TWO_PARAMETERS_LOGGER_STRING, Constants.SIGNING_FILE, name);
 							final String signatureB64 = signatureService.signCSV(privateKey, csvPath.toFile());

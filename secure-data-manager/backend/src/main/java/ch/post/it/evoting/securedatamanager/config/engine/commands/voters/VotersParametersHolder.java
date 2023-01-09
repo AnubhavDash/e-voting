@@ -10,8 +10,6 @@ import java.time.ZonedDateTime;
 import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
-import ch.post.it.evoting.securedatamanager.commons.domain.CreateVotingCardSetCertificatePropertiesContainer;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialInputDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardSetCredentialInputDataPack;
 
 public class VotersParametersHolder {
@@ -28,21 +26,15 @@ public class VotersParametersHolder {
 	private final ZonedDateTime certificatesStartValidityPeriod;
 	private final ZonedDateTime certificatesEndValidityPeriod;
 	private final String platformRootCACertificate;
-	private final CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties;
-
-	private VotingCardCredentialInputDataPack votingCardInputDataPack;
 	private VotingCardSetCredentialInputDataPack votingCardSetInputDataPack;
-	private PrivateKey credentialCAPrivKey;
 	private PrivateKey servicesCAPrivKey;
-	private CryptoAPIX509Certificate credentialCACert;
 	private CryptoAPIX509Certificate electionCACert;
 	private EncryptionParameters encryptionParameters;
 
 	public VotersParametersHolder(final int numberVotingCards, final String ballotID, final Ballot ballot, final String ballotBoxID,
 			final String votingCardSetID, final String verificationCardSetID, final String electoralAuthorityID, final Path absoluteBasePath,
 			final String eeID, final ZonedDateTime certificatesStartValidityPeriod, final ZonedDateTime certificatesEndValidityPeriod,
-			final String votingCardSetAlias, final String platformRootCACertificate,
-			final CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties) {
+			final String votingCardSetAlias, final String platformRootCACertificate) {
 		super();
 		this.numberVotingCards = numberVotingCards;
 		this.ballotID = ballotID;
@@ -57,7 +49,6 @@ public class VotersParametersHolder {
 		this.certificatesEndValidityPeriod = certificatesEndValidityPeriod;
 		this.votingCardSetAlias = votingCardSetAlias;
 		this.platformRootCACertificate = platformRootCACertificate;
-		this.createVotingCardSetCertificateProperties = createVotingCardSetCertificateProperties;
 	}
 
 	public PrivateKey getServicesCAPrivKey() {
@@ -105,36 +96,12 @@ public class VotersParametersHolder {
 		return eeID;
 	}
 
-	public VotingCardCredentialInputDataPack getVotingCardCredentialInputDataPack() {
-		return votingCardInputDataPack;
-	}
-
-	public void setVotingCardCredentialInputDataPack(final VotingCardCredentialInputDataPack votingCardInputDataPack) {
-		this.votingCardInputDataPack = votingCardInputDataPack;
-	}
-
 	public VotingCardSetCredentialInputDataPack getVotingCardSetCredentialInputDataPack() {
 		return votingCardSetInputDataPack;
 	}
 
 	public void setVotingCardSetCredentialInputDataPack(final VotingCardSetCredentialInputDataPack votingCardSetInputDataPack) {
 		this.votingCardSetInputDataPack = votingCardSetInputDataPack;
-	}
-
-	public PrivateKey getCredentialCAPrivKey() {
-		return credentialCAPrivKey;
-	}
-
-	public void setCredentialCAPrivKey(final PrivateKey credentialCAPrivKey) {
-		this.credentialCAPrivKey = credentialCAPrivKey;
-	}
-
-	public CryptoAPIX509Certificate getCredentialCACert() {
-		return credentialCACert;
-	}
-
-	public void setCredentialsCACert(final CryptoAPIX509Certificate credentialCACert) {
-		this.credentialCACert = credentialCACert;
 	}
 
 	public CryptoAPIX509Certificate getElectionCACert() {
@@ -167,9 +134,5 @@ public class VotersParametersHolder {
 
 	public String getPlatformRootCACertificate() {
 		return platformRootCACertificate;
-	}
-
-	public CreateVotingCardSetCertificatePropertiesContainer getCreateVotingCardSetCertificateProperties() {
-		return createVotingCardSetCertificateProperties;
 	}
 }

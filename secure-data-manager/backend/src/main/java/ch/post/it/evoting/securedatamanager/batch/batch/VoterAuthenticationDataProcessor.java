@@ -5,11 +5,8 @@ package ch.post.it.evoting.securedatamanager.batch.batch;
 
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENCREDAT_ERROR_DERIVING_CREDENTIAL_ID;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENCREDAT_SUCCESS_CREDENTIAL_ID_DERIVED;
-import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_GENERATING_VCID;
-import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_VCIDS_GENERATED;
-import static java.util.Arrays.fill;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -33,20 +30,15 @@ import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateCredentialIdException;
-import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateSVKVotingCardIdPassKeystoreException;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateVotingcardIdException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
-import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.CreateVotingCardSetException;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.StartVotingKey;
 import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VotingCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 
 /**
@@ -67,13 +59,11 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 	private final VotersParametersHolder holder;
 	private final ExtendedAuthenticationService extendedAuthenticationService;
 	private final StartVotingKeyService startVotingKeyService;
-	private final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator;
 
 	public VoterAuthenticationDataProcessor(
 			@Qualifier("extendedAuthenticationServiceWithJobScope")
 			final ExtendedAuthenticationService extendedAuthenticationService,
 			final StartVotingKeyService startVotingKeyService,
-			final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator,
 			final PrimitivesServiceAPI primitivesService,
 			@Qualifier("jobExecutionObjectContext")
 			final JobExecutionObjectContext objectContext,
@@ -82,7 +72,6 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 			final Random random) {
 		this.extendedAuthenticationService = extendedAuthenticationService;
 		this.startVotingKeyService = startVotingKeyService;
-		this.votingCardCredentialDataPackGenerator = votingCardCredentialDataPackGenerator;
 		this.pbkdfDeriver = primitivesService.getPBKDFDeriver();
 		this.jobExecutionContext = new VotingCardGenerationJobExecutionContext(jobExecution.getExecutionContext());
 		this.random = random;
@@ -116,61 +105,26 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 		final String verificationCardId = verificationCardIdValues.getVerificationCardId();
 		final String electionEventId = jobExecutionContext.getElectionEventId();
 		final byte[] saltCredentialId = Base64.getDecoder().decode(jobExecutionContext.getSaltCredentialId());
-		final byte[] saltKeystoreSymmetricEncryptionKey = Base64.getDecoder().decode(jobExecutionContext.getSaltKeystoreSymmetricEncryptionKey());
 
 		LOGGER.debug("Generating voting and verification card... [electionEventId {}, verificationCardId {}]", electionEventId, verificationCardId);
 
-		char[] keystoreSymmetricEncryptionKey = null;
-		try {
+		final String votingCardId = generateVotingCardId(electionEventId);
+		final String ballotId = jobExecutionContext.getBallotId();
+		final String ballotBoxId = jobExecutionContext.getBallotBoxId();
+		final String startVotingKey = startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId);
+		final String credentialId = generateCredentialId(pbkdfDeriver, electionEventId, saltCredentialId, startVotingKey);
 
-			final String votingCardId = generateVotingCardId(electionEventId);
-			final String ballotId = jobExecutionContext.getBallotId();
-			final String ballotBoxId = jobExecutionContext.getBallotBoxId();
-			final String startVotingKey = startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId);
-			final String credentialId = generateCredentialId(pbkdfDeriver, electionEventId, saltCredentialId, startVotingKey);
+		final String ballotCastingKey = retrieveBallotCastingKey(verificationCardSetId, verificationCardId, holder.getAbsoluteBasePath());
 
-			keystoreSymmetricEncryptionKey = generateKeystoreSymmetricEncryptionKey(pbkdfDeriver, electionEventId, saltKeystoreSymmetricEncryptionKey,
-					startVotingKey);
+		final ExtendedAuthInformation extendedAuthInformation = getExtendedAuthInformation(electionEventId, startVotingKey);
 
-			final VotingCardCredentialDataPack voterCredentialDataPack = generateVotersCredentialDataPack(keystoreSymmetricEncryptionKey,
-					credentialId);
-
-			final String ballotCastingKey = retrieveBallotCastingKey(verificationCardSetId, verificationCardId, holder.getAbsoluteBasePath());
-
-			final ExtendedAuthInformation extendedAuthInformation = getExtendedAuthInformation(electionEventId, startVotingKey);
-
-			return GeneratedVotingCardOutput.success(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId,
-					verificationCardId, verificationCardSetId, startVotingKey, ballotCastingKey, voterCredentialDataPack, extendedAuthInformation);
-
-		} finally {
-			if (keystoreSymmetricEncryptionKey != null) {
-				fill(keystoreSymmetricEncryptionKey, ' ');
-			}
-		}
+		return GeneratedVotingCardOutput.success(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId,
+				verificationCardId, verificationCardSetId, startVotingKey, ballotCastingKey, extendedAuthInformation);
 	}
 
 	private ExtendedAuthInformation getExtendedAuthInformation(final String electionEventId, final String startVotingKey) {
 		// generates the authentication key and derives the ID
 		return extendedAuthenticationService.create(StartVotingKey.ofValue(startVotingKey), electionEventId);
-	}
-
-	private VotingCardCredentialDataPack generateVotersCredentialDataPack(final char[] keystoreSymmetricEncryptionKey, final String credentialId) {
-		final VotingCardCredentialDataPack voterCredentialDataPack;
-
-		// create replacementHolder with eeid and credential ID
-		final ReplacementsHolder replacementsHolder = new ReplacementsHolder(holder.getVotingCardCredentialInputDataPack().getEeid(), credentialId);
-
-		try {
-			voterCredentialDataPack = votingCardCredentialDataPackGenerator
-					.generate(holder.getVotingCardCredentialInputDataPack(), replacementsHolder, keystoreSymmetricEncryptionKey, credentialId,
-							holder.getVotingCardSetID(),
-							holder.getCreateVotingCardSetCertificateProperties().getCredentialAuthCertificateProperties(),
-							holder.getCredentialCACert(), holder.getElectionCACert());
-
-		} catch (final GeneralCryptoLibException e) {
-			throw new CreateVotingCardSetException("An error occurred while generating the voters credential data pack: " + e.getMessage(), e);
-		}
-		return voterCredentialDataPack;
 	}
 
 	private String generateVotingCardId(final String electionEventId) {
@@ -202,26 +156,6 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 				electionEventId, votingCardSetId, credentialId);
 
 		return credentialId;
-	}
-
-	private char[] generateKeystoreSymmetricEncryptionKey(final CryptoAPIPBKDFDeriver pbkdfDeriver, final String electionEventId, final byte[] salt,
-			final String startVotingKey) {
-		final char[] keystoreSymmetricEncryptionKey;
-
-		try {
-			keystoreSymmetricEncryptionKey = getDerivedBytesInHEX(pbkdfDeriver, salt, startVotingKey);
-		} catch (final Exception e) {
-			// error deriving the keystore symmetric encryption key KSKey
-			LOGGER.error(ERROR_MESSAGE_LOG,
-					GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY.getInfo(), electionEventId, votingCardSetId, numberOfVotingCards);
-			throw new GenerateSVKVotingCardIdPassKeystoreException(GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY.getInfo(), e);
-		}
-
-		// success - Keystore symmetric encryption key KSKey successfully derived
-		LOGGER.debug(ERROR_MESSAGE_LOG,
-				GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED.getInfo(), electionEventId, votingCardSetId, numberOfVotingCards);
-
-		return keystoreSymmetricEncryptionKey;
 	}
 
 	private char[] getDerivedBytesInHEX(final CryptoAPIPBKDFDeriver derived, final byte[] salt, final String inputString)

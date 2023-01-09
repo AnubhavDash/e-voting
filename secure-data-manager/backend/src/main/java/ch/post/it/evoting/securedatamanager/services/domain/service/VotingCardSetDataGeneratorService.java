@@ -5,10 +5,7 @@ package ch.post.it.evoting.securedatamanager.services.domain.service;
 
 import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
 
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Properties;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -27,7 +24,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.commons.domain.CreateVotingCardSetCertificatePropertiesContainer;
 import ch.post.it.evoting.securedatamanager.commons.domain.CreateVotingCardSetInput;
 import ch.post.it.evoting.securedatamanager.commons.domain.StartVotingCardGenerationJobResponse;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
@@ -66,8 +62,6 @@ public class VotingCardSetDataGeneratorService {
 	private final ApplicationEventPublisher applicationEventPublisher;
 	@Value("${tenantID}")
 	private String tenantId;
-	@Value("${credential.auth.certificate.properties}")
-	private String credentialAuthCertificateProperties;
 	private ExecutorService jobCompletionExecutor;
 
 	public VotingCardSetDataGeneratorService(final VotingCardSetRepository votingCardSetRepository, final BallotBoxRepository ballotBoxRepository,
@@ -136,7 +130,6 @@ public class VotingCardSetDataGeneratorService {
 			createVotingCardSetInput.setVotingCardSetID(votingCardSetId);
 			createVotingCardSetInput.setVotingCardSetAlias(votingCardSet.getString(JsonConstants.ALIAS, ""));
 			createVotingCardSetInput.setPlatformRootCACertificate(PemUtils.certificateToPem(platformRootCAService.load()));
-			createVotingCardSetInput.setCreateVotingCardSetCertificateProperties(getCertificateProperties());
 
 			final VotersParametersHolder holder = votersParametersHolderAdapter.adapt(createVotingCardSetInput);
 			final StartVotingCardGenerationJobResponse startJobResponse;
@@ -165,30 +158,6 @@ public class VotingCardSetDataGeneratorService {
 			result.setSuccessful(false);
 		}
 		return result;
-	}
-
-	private CreateVotingCardSetCertificatePropertiesContainer getCertificateProperties() throws IOException {
-
-		LOGGER.info("Obtaining certificate properties from the following paths:");
-		LOGGER.info(" {}", credentialAuthCertificateProperties);
-
-		final CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties = new CreateVotingCardSetCertificatePropertiesContainer();
-
-		final Properties loadedCredentialAuthCertificateProperties = getCertificateParameters(credentialAuthCertificateProperties);
-
-		createVotingCardSetCertificateProperties.setCredentialAuthCertificateProperties(loadedCredentialAuthCertificateProperties);
-
-		LOGGER.info("Obtained certificate properties");
-
-		return createVotingCardSetCertificateProperties;
-	}
-
-	private Properties getCertificateParameters(final String path) throws IOException {
-		final Properties props = new Properties();
-		try (final FileInputStream fis = new FileInputStream(path)) {
-			props.load(fis);
-		}
-		return props;
 	}
 
 	private void waitForJobCompletion(final String electionEventId, final String votingCardSetId, final String jobId,

@@ -26,8 +26,6 @@ public class AuthenticationUtils {
 
 	public static final String TENANT_ID = "100";
 
-	private static final String CREDENTIALS_CA = "credentialsCA";
-
 	private static final String ELECTION_ROOT_CA = "electionRootCA";
 
 	// Create a credential factory to convert string to X509 certificate
@@ -61,12 +59,6 @@ public class AuthenticationUtils {
 	public static X509DistinguishedName getDistinguishName(X509Certificate x509Cert) throws GeneralCryptoLibException {
 		CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate(x509Cert);
 		return wrappedCertificate.getSubjectDn();
-	}
-
-	public static String getCredentialCA(String authCertsJson) {
-		// Intermediate certificate -> Credentials CA
-		return JsonUtils.getJsonObject(authCertsJson).getString(CREDENTIALS_CA);
-
 	}
 
 	public static String getRootCA(String authCertsJson) {

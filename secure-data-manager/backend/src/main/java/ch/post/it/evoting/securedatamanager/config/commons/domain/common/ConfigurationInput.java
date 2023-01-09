@@ -17,10 +17,6 @@ public class ConfigurationInput {
 
 	private CredentialProperties authTokenSigner;
 
-	private CredentialProperties credentialSign;
-
-	private CredentialProperties credentialAuth;
-
 	private CredentialProperties votingCardSet;
 
 	public CredentialProperties getAuthTokenSigner() {
@@ -37,22 +33,6 @@ public class ConfigurationInput {
 
 	public void setConfigProperties(final Map<String, CredentialProperties> configProperties) {
 		this.configProperties = configProperties;
-	}
-
-	public CredentialProperties getCredentialSign() {
-		return credentialSign;
-	}
-
-	public void setCredentialSign(final CredentialProperties credentialSign) {
-		this.credentialSign = credentialSign;
-	}
-
-	public CredentialProperties getCredentialAuth() {
-		return credentialAuth;
-	}
-
-	public void setCredentialAuth(final CredentialProperties credentialAuth) {
-		this.credentialAuth = credentialAuth;
 	}
 
 	public CredentialProperties getVotingCardSet() {

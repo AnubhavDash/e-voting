@@ -17,25 +17,7 @@
 			"propertiesFile": "certificateProperties/servicesCAX509Certificate.properties",
 			"parentName": "electioneventca",
 			"credentialType": "INTERMEDIATE"
-		},
-		"credentialsca": {
-			"name": "credentialsca",
-			"alias": {
-				"privateKey": "privatekey"
-			},
-			"propertiesFile": "certificateProperties/credentialsCAX509Certificate.properties",
-			"parentName": "electioneventca",
-			"credentialType": "INTERMEDIATE"
 		}
-	},
-	"credentialAuth": {
-		"name": "credentialAuth",
-		"alias": {
-			"privateKey": "auth_sign"
-		},
-		"propertiesFile": "certificateProperties/credentialAuthX509Certificate.properties",
-		"parentName": "credentialsca",
-		"credentialType": "SIGN"
 	},
 	"votingCardSet": {
 		"name": "votingCardSet",

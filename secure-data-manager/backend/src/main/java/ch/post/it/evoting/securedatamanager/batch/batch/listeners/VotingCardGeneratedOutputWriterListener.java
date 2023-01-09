@@ -66,9 +66,6 @@ public class VotingCardGeneratedOutputWriterListener implements ItemWriteListene
 
 				progressManager.updateProgress(jobId, 1);
 
-				// clear passwords
-				item.getVoterCredentialDataPack().clearPassword();
-
 			}
 		});
 	}

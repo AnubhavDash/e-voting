@@ -14,8 +14,6 @@ public class AuthenticationVoterData {
 
 	private String servicesCA;
 
-	private String credentialsCA;
-
 	private String adminBoard;
 
 	private String authenticationTokenSignerCert;
@@ -42,14 +40,6 @@ public class AuthenticationVoterData {
 
 	public void setServicesCA(final String servicesCA) {
 		this.servicesCA = servicesCA;
-	}
-
-	public String getCredentialsCA() {
-		return credentialsCA;
-	}
-
-	public void setCredentialsCA(final String credentialsCA) {
-		this.credentialsCA = credentialsCA;
 	}
 
 	public String getAdminBoard() {

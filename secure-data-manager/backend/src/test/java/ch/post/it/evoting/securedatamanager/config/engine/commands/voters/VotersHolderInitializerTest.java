@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.config.engine.commands.voters;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.BufferedReader;
@@ -94,12 +93,10 @@ class VotersHolderInitializerTest {
 		VotersParametersHolder holder = new VotersParametersHolder(Integer.parseInt(NUMBER_VOTING_CARDS), BALLOT_ID, getBallot(root), BALLOT_BOX_ID,
 				VOTING_CARD_SET_ID, VERIFICATION_CARD_SET_ID, ELECTORAL_AUTHORITY_ID,
 				Path.of(root.toString(), OUTPUT_PATH, "sdm", "config", ELECTION_EVENT_ID),
-				ELECTION_EVENT_ID, startValidityPeriod, endValidityPeriod, VOTING_CARD_SET_ALIAS, PLATFORM_ROOT_CA_PEM, null);
+				ELECTION_EVENT_ID, startValidityPeriod, endValidityPeriod, VOTING_CARD_SET_ALIAS, PLATFORM_ROOT_CA_PEM);
 
 		holder = votersHolderInitializer.init(holder, getConfigurationFile(root));
 
-		assertNotNull(holder.getVotingCardCredentialInputDataPack());
-		assertEquals("auth_sign", holder.getVotingCardCredentialInputDataPack().getCredentialAuthProperties().getAlias().get("privateKey"));
 		assertNotNull(holder.getVotingCardSetCredentialInputDataPack());
 	}
 

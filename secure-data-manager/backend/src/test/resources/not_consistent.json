@@ -17,15 +17,6 @@
 			"propertiesFile": "certificateProperties/servicesCAX509Certificate.properties",
 			"parentName": "electioneventca",
 			"credentialType": "INTERMEDIATE"
-		},
-		"credenPISTOLStialsca": {
-			"name": "credentialsca",
-			"alias": {
-				"privateKey": "privatekey"
-			},
-			"propertiesFile": "certificateProperties/credentialsCAX509Certificate.properties",
-			"parentName": "electioneventca",
-			"credentialType": "INTERMEDIATE"
 		}
 	},
 	"authTokenSigner": {
@@ -35,15 +26,6 @@
 		},
 		"propertiesFile": "certificateProperties/authTokenSignerX509Certificate.properties",
 		"parentName": "servicesca",
-		"credentialType": "SIGN"
-	},
-	"credentialAuth": {
-		"name": "credentialAuth",
-		"alias": {
-			"privateKey": "auth_sign"
-		},
-		"propertiesFile": "certificateProperties/credentialAuthX509Certificate.properties",
-		"parentName": "credentialsca",
 		"credentialType": "SIGN"
 	},
 	"votingCardSet": {

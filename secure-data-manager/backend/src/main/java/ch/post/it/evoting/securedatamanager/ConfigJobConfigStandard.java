@@ -75,7 +75,6 @@ public class ConfigJobConfigStandard extends ConfigJobConfig {
 		final CompositeOutputWriter writer = new CompositeOutputWriter();
 		writer.setDelegates(Arrays.asList(
 				voterInformationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
-				credentialDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				printingDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId),
 				extendedAuthenticationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId,
 						maxNumCredentialsPerFile)));

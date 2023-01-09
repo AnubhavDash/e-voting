@@ -3,11 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch.writers;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.stream.Stream;
 
 import org.apache.commons.io.FilenameUtils;
 import org.slf4j.Logger;
@@ -17,7 +13,6 @@ import org.springframework.batch.item.file.FlatFileItemWriter;
 import org.springframework.batch.item.file.transform.LineAggregator;
 import org.springframework.core.io.FileSystemResource;
 
-import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateVerificationCardCodesException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 public class MultiFileDataWriter<T> extends FlatFileItemWriter<T> {
@@ -63,25 +58,6 @@ public class MultiFileDataWriter<T> extends FlatFileItemWriter<T> {
 		return new FileSystemResource(path);
 	}
 
-	private void deletePreExistingOutputFiles() {
-		final Path baseParentPath = basePath.getParent();
-
-		final File baseParentDirectory = new File(baseParentPath.toString());
-		if (!baseParentDirectory.exists()) {
-			return;
-		}
-
-		try (final Stream<Path> pathStream = Files.walk(baseParentPath)) {
-			pathStream.map(Path::toFile)
-					.filter(file -> (file.getName().startsWith(Constants.CONFIG_FILE_NAME_CREDENTIAL_DATA) && file.getName().endsWith(Constants.CSV)))
-					.forEach(File::delete);
-		} catch (final IOException e) {
-			final String errorMsg = "Error - could not delete all pre-existing credential data files. " + e.getMessage();
-			LOGGER.error(errorMsg);
-			throw new GenerateVerificationCardCodesException(errorMsg);
-		}
-	}
-
 	private void initialize() {
 		numLinesRead = 0;
 		fileNumber = 0;
@@ -93,7 +69,6 @@ public class MultiFileDataWriter<T> extends FlatFileItemWriter<T> {
 		// These lines are necessary for the Spring FlatFileItemWriter base
 		// class to work properly after resetting the resource (for the case of
 		// writing the credential data to multiple files).
-		deletePreExistingOutputFiles();
 		setAppendAllowed(true);
 		setShouldDeleteIfExists(false);
 	}

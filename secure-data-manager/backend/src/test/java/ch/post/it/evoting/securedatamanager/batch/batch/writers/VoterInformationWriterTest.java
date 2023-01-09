@@ -63,7 +63,7 @@ public class VoterInformationWriterTest {
 			final List<String> elemsFile = Files.readAllLines(tempPath);
 			strings.addAll(elemsFile);
 			if (i == numFiles - 1) {
-				assertEquals(numCredentials - (numFiles - 1) * maxNumCredsPerFile, elemsFile.size());
+				assertEquals(numCredentials - maxNumCredsPerFile, elemsFile.size());
 			} else {
 				assertEquals(maxNumCredsPerFile, elemsFile.size());
 			}
@@ -86,7 +86,7 @@ public class VoterInformationWriterTest {
 	private GeneratedVotingCardOutput createOutput() {
 		return GeneratedVotingCardOutput
 				.success(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId, verificationCardId,
-						verificationCardSetId, null, null, null, null);
+						verificationCardSetId, null, null, null);
 	}
 
 }

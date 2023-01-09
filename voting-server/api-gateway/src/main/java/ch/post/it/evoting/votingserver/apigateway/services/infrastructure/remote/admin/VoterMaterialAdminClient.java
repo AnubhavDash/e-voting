@@ -23,28 +23,6 @@ import retrofit2.http.Query;
  */
 public interface VoterMaterialAdminClient {
 
-	@POST("{pathCredentialdata}/tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
-	Call<ResponseBody> saveCredentialData(
-			@Path(Constants.PARAMETER_PATH_CREDENTIALDATA)
-			String pathCredentialdata,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_SET_ID)
-			String votingCardSetId,
-			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-			String adminBoardId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			String trackingId,
-			@NotNull
-			@Body
-			RequestBody credentials);
-
 	@POST("{pathVoterInformationData}/tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveVoterInformationData(
 			@Path(Constants.PARAMETER_PATH_VOTERINFORMATIONDATA)

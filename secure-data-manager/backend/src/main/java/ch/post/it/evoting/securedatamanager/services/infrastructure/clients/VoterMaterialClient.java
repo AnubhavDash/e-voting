@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.clients;
 
-import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
 import ch.post.it.evoting.domain.configuration.VoterInformationDataPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
@@ -28,17 +27,4 @@ public interface VoterMaterialClient {
 			String adminBoardId, @NotNull
 	@Body
 	VoterInformationDataPayload voterInformationDataPayload);
-
-	@POST("credentialdata/tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
-	Call<ResponseBody> saveCredentialData(
-			@Path(Constants.TENANT_ID)
-			String tenantId,
-			@Path(Constants.ELECTION_EVENT_ID)
-			String electionEventId,
-			@Path(Constants.VOTING_CARD_SET_ID)
-			String votingCardSetId,
-			@Path(Constants.ADMIN_BOARD_ID)
-			String adminBoardId, @NotNull
-	@Body
-	CredentialDataPayload credentialDataPayload);
 }

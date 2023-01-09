@@ -19,7 +19,6 @@ public class CreateVotingCardSetInput {
 	private String eeID;
 	private String ballotPath;
 	private String platformRootCACertificate;
-	private CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties;
 
 	public String getStart() {
 		return start;
@@ -131,14 +130,5 @@ public class CreateVotingCardSetInput {
 
 	public void setPlatformRootCACertificate(final String platformRootCACertificate) {
 		this.platformRootCACertificate = platformRootCACertificate;
-	}
-
-	public CreateVotingCardSetCertificatePropertiesContainer getCreateVotingCardSetCertificateProperties() {
-		return createVotingCardSetCertificateProperties;
-	}
-
-	public void setCreateVotingCardSetCertificateProperties(
-			final CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties) {
-		this.createVotingCardSetCertificateProperties = createVotingCardSetCertificateProperties;
 	}
 }

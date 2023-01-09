@@ -13,7 +13,6 @@ import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
 import ch.post.it.evoting.domain.configuration.VoterInformationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
@@ -84,28 +83,6 @@ public class VotingCardSetUploadRepository {
 				.saveVoterInformationData(tenantId, electionEventId, votingCardSetId, adminBoardId, voterInformationDataPayload).execute();
 
 		handleErrorResponse(response, "Failed to upload voter information: ");
-	}
-
-	/**
-	 * Uploads the credential data represented by a given stream. Client is responsible for closing the stream.
-	 *
-	 * @param electionEventId the election event identifier
-	 * @param votingCardSetId the voting card set identifier
-	 * @param stream          the data
-	 * @throws IOException failed to upload the data.
-	 */
-	public void uploadCredentialData(final String electionEventId, final String votingCardSetId, final String adminBoardId, final InputStream stream)
-			throws IOException {
-
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
-
-		final byte[] byteArray = IOUtils.toByteArray(stream);
-		CredentialDataPayload credentialDataPayload = new CredentialDataPayload(byteArray);
-
-		final Response<ResponseBody> response = voterMaterialClient.saveCredentialData(tenantId, electionEventId, votingCardSetId, adminBoardId,
-				credentialDataPayload).execute();
-
-		handleErrorResponse(response, "Failed to upload credential data: ");
 	}
 
 	/**

@@ -49,15 +49,11 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.commons.domain.CreateVotingCardSetCertificatePropertiesContainer;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
 import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialInputDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VotingCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 
 @ExtendWith(SpringExtension.class)
@@ -101,7 +97,6 @@ class VoterAuthenticationDataProcessorTest {
 		assertNotNull(output.getExtendedAuthInformation());
 		assertNotNull(output.getStartVotingKey());
 		assertNotNull(output.getVerificationCardId());
-		assertNotNull(output.getVoterCredentialDataPack());
 		assertNotNull(output.getVotingCardId());
 		assertNotNull(output.getVotingCardSetId());
 		assertEquals(Constants.NUM_DIGITS_BALLOT_CASTING_KEY, output.getBallotCastingKey().length());
@@ -141,15 +136,11 @@ class VoterAuthenticationDataProcessorTest {
 			final VotersParametersHolder votersParametersHolderMock = mock(VotersParametersHolder.class);
 			final EncryptionParameters encryptionParameters = new EncryptionParameters(P, Q, G);
 
-			when(votersParametersHolderMock.getVotingCardCredentialInputDataPack()).thenReturn(mock(VotingCardCredentialInputDataPack.class));
-			when(votersParametersHolderMock.getVotingCardCredentialInputDataPack().getEeid()).thenReturn("1");
 			when(votersParametersHolderMock.getBallot()).thenReturn(getBallotFromResources());
 			when(votersParametersHolderMock.getEncryptionParameters()).thenReturn(encryptionParameters);
 			when(votersParametersHolderMock.getAbsoluteBasePath())
 					.thenReturn(Paths.get(VoterAuthenticationDataProcessorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME).toURI())
 							.resolve("1"));
-			when(votersParametersHolderMock.getCreateVotingCardSetCertificateProperties())
-					.thenReturn(mock(CreateVotingCardSetCertificatePropertiesContainer.class));
 
 			when(jobExecutionObjectContextMock.get(anyString(), eq(VotersParametersHolder.class))).thenReturn(votersParametersHolderMock);
 
@@ -163,16 +154,6 @@ class VoterAuthenticationDataProcessorTest {
 			when(extendedAuthenticationServiceMock.create(any(), any())).thenReturn(mock(ExtendedAuthInformation.class));
 
 			return extendedAuthenticationServiceMock;
-		}
-
-		@Bean
-		VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator() throws GeneralCryptoLibException {
-			final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGeneratorMock = mock(VotingCardCredentialDataPackGenerator.class);
-
-			when(votingCardCredentialDataPackGeneratorMock.generate(any(), any(), any(), any(), any(), any(), any(), any()))
-					.thenReturn(mock(VotingCardCredentialDataPack.class));
-
-			return votingCardCredentialDataPackGeneratorMock;
 		}
 
 		@Bean
@@ -213,7 +194,6 @@ class VoterAuthenticationDataProcessorTest {
 			when(executionContextMock.get(Constants.VERIFICATION_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(executionContextMock.get(Constants.VOTING_CARD_SET_ID)).thenReturn("1");
 			when(executionContextMock.get(Constants.NUMBER_VOTING_CARDS)).thenReturn(1);
-			when(executionContextMock.get(Constants.SALT_KEYSTORE_SYM_ENC_KEY)).thenReturn("11");
 			when(executionContextMock.get(Constants.SALT_CREDENTIAL_ID)).thenReturn("11");
 			when(executionContextMock.get(Constants.BALLOT_ID)).thenReturn("1");
 			when(executionContextMock.get(Constants.BALLOT_BOX_ID)).thenReturn("1");
@@ -239,13 +219,12 @@ class VoterAuthenticationDataProcessorTest {
 		VoterAuthenticationDataProcessor voterAuthenticationDataProcessor(
 				final ExtendedAuthenticationService extendedAuthenticationService,
 				final StartVotingKeyService startVotingKeyService,
-				final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator,
 				final PrimitivesServiceAPI primitivesService,
 				@Qualifier("executionObjectContext")
 				final JobExecutionObjectContext objectContext,
 				final JobExecution jobExecution,
 				final Random random) {
-			return new VoterAuthenticationDataProcessor(extendedAuthenticationService, startVotingKeyService, votingCardCredentialDataPackGenerator,
+			return new VoterAuthenticationDataProcessor(extendedAuthenticationService, startVotingKeyService,
 					primitivesService, objectContext, jobExecution, random);
 		}
 

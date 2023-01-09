@@ -40,7 +40,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.commons.domain.StartVotingCardGenerationJobResponse;
@@ -67,8 +66,6 @@ class VotingCardSetDataGeneratorServiceTest {
 	private static final String ballotBoxRepositoryPath = "/ballotBoxRepository.json";
 	private static final String PLATFORM_ROOT_CA_PEM = "platformRootCA.pem";
 	private static final String certificatePropertiesDirname = "certificateProperties";
-	private static final String credentialAuthCertificatePropertiessFilename = "credentialAuthX509Certificate.properties";
-
 	private static PathResolver resourcesPathResolver;
 	private static JsonObject votingCardSetRepositoryJson;
 	private static JsonObject ballotBoxRepositoryJson;
@@ -125,7 +122,6 @@ class VotingCardSetDataGeneratorServiceTest {
 	@BeforeEach
 	void setUp() {
 		setDefaultMockedMethods();
-		setDefaultMockedValues();
 	}
 
 	@Test
@@ -177,14 +173,5 @@ class VotingCardSetDataGeneratorServiceTest {
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "ballotBoxRepository", ballotBoxRepositoryMock);
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "platformRootCAService", platformRootCAServiceMock);
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "jobCompletionExecutor", mock(ExecutorService.class));
-	}
-
-	private void setDefaultMockedValues() {
-		Path certificatePropertiesPath = resourcesPathResolver.resolve(Constants.SDM_CONFIG_DIR_NAME, certificatePropertiesDirname);
-		String credentialAuthCertificatePropertiesMock = resourcesPathResolver
-				.resolve(certificatePropertiesPath.toString(), credentialAuthCertificatePropertiessFilename).toString();
-
-		ReflectionTestUtils
-				.setField(votingCardSetDataGeneratorService, "credentialAuthCertificateProperties", credentialAuthCertificatePropertiesMock);
 	}
 }

@@ -47,8 +47,6 @@ public final class Constants {
 
 	public static final String QUERY_PARAMETER_SIZE = "size";
 
-	public static final String PARAMETER_PATH_CREDENTIALDATA = "pathCredentialdata";
-
 	public static final String PARAMETER_PATH_VOTERINFORMATIONDATA = "pathVoterInformationData";
 
 	public static final String PARAMETER_VALUE_VOTING_CARD_SET_ID = "votingCardSetId";
