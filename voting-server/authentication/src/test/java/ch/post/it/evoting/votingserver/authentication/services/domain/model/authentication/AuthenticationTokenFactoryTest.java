@@ -22,12 +22,10 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformationRepository;
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.exception.AuthenticationTokenGenerationException;
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.exception.AuthenticationTokenSigningException;
-import ch.post.it.evoting.votingserver.authentication.services.infrastructure.remote.ValidationRepositoryImpl;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.crypto.SignatureForObjectService;
 
@@ -47,8 +45,6 @@ public class AuthenticationTokenFactoryTest {
 	@Mock
 	private VoterInformationRepository voterInformationRepositoryMock;
 	@Mock
-	private ValidationRepositoryImpl validationRepository;
-	@Mock
 	private VoterInformation voterInformationMock;
 	@Mock
 	private SignatureForObjectService signatureService;
@@ -67,7 +63,6 @@ public class AuthenticationTokenFactoryTest {
 
 		when(voterInformationRepositoryMock.findByTenantIdElectionEventIdCredentialId(anyString(), anyString(), anyString()))
 				.thenReturn(voterInformationMock);
-		when(validationRepository.validateElectionInDates(anyString(), anyString(), any())).thenReturn(new ValidationResult(true));
 		when(signatureService.sign(anyString(), anyString(), anyString(), anyString(), any())).thenReturn(signatureBytes);
 
 		final AuthenticationTokenMessage authenticationTokenMessage = factory.buildAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID);
@@ -82,7 +77,6 @@ public class AuthenticationTokenFactoryTest {
 		expectedException.expect(AuthenticationTokenSigningException.class);
 		when(voterInformationRepositoryMock.findByTenantIdElectionEventIdCredentialId(anyString(), anyString(), anyString()))
 				.thenReturn(voterInformationMock);
-		when(validationRepository.validateElectionInDates(anyString(), anyString(), any())).thenReturn(new ValidationResult(true));
 		when(signatureService.sign(anyString(), anyString(), anyString(), anyString(), any()))
 				.thenThrow(new CryptographicOperationException("exception"));
 
@@ -98,7 +92,6 @@ public class AuthenticationTokenFactoryTest {
 		expectedException.expect(AuthenticationTokenSigningException.class);
 		when(voterInformationRepositoryMock.findByTenantIdElectionEventIdCredentialId(anyString(), anyString(), anyString()))
 				.thenReturn(voterInformationMock);
-		when(validationRepository.validateElectionInDates(anyString(), anyString(), any())).thenReturn(new ValidationResult(true));
 		when(signatureService.sign(anyString(), anyString(), anyString(), anyString(), any()))
 				.thenThrow(new CryptographicOperationException("exception"));
 

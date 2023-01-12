@@ -17,7 +17,6 @@ module.exports = (function () {
 			!voterInformation.votingCardId ||
 			!voterInformation.ballotId ||
 			!voterInformation.credentialId ||
-			!voterInformation.ballotBoxId ||
 			!voterInformation.verificationCardId ||
 			!voterInformation.verificationCardSetId ||
 			!voterInformation.votingCardSetId
@@ -45,7 +44,6 @@ module.exports = (function () {
 			voterInformation.credentialId !== credentialId ||
 			voterInformation.electionEventId !== electionEventId ||
 			voterInformation.ballotId !== ballot.id ||
-			voterInformation.ballotBoxId !== response.ballotBox.id ||
 			voterInformation.verificationCardId !== response.verificationCard.id
 		) {
 			throw new Error('TOKEN_ERROR');

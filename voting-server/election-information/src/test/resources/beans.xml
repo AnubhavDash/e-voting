@@ -10,12 +10,6 @@
 		<class>
 			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageCredentialIdValidationDecorator
 		</class>
-		<class>
-			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageElectionDatesValidationDecorator
-		</class>
-		<class>
-			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageMathematicalGroupValidationDecorator
-		</class>
 	</decorators>
 
 </beans>

@@ -10,12 +10,10 @@ import javax.inject.Inject;
 
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformationRepository;
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.exception.AuthenticationTokenGenerationException;
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.exception.AuthenticationTokenSigningException;
-import ch.post.it.evoting.votingserver.authentication.services.infrastructure.remote.ValidationRepositoryImpl;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.crypto.SignatureForObjectService;
 import ch.post.it.evoting.votingserver.commons.util.DateUtils;
@@ -41,9 +39,6 @@ public class AuthenticationTokenFactoryImpl implements AuthenticationTokenFactor
 	@Inject
 	private SignatureForObjectService signatureService;
 
-	@Inject
-	private ValidationRepositoryImpl validationRepository;
-
 	/**
 	 * @see AuthenticationTokenFactory#buildAuthenticationToken(String, String, String)
 	 */
@@ -57,11 +52,6 @@ public class AuthenticationTokenFactoryImpl implements AuthenticationTokenFactor
 
 			// validates that election is in dates
 			AuthenticationTokenMessage authenticationTokenMessage = new AuthenticationTokenMessage();
-			ValidationResult validateIfElectionIsOpen = validationRepository
-					.validateElectionInDates(tenantId, electionEventId, voterInformation.getBallotBoxId());
-
-			// always include the auth-message and validation-error in the auth-token
-			authenticationTokenMessage.setValidationError(validateIfElectionIsOpen.getValidationError());
 
 			String base64AuthenticationTokenId = random.genRandomBase64String(LENGTH_TOKEN_ID);
 			String currentTimestamp = DateUtils.getTimestamp();

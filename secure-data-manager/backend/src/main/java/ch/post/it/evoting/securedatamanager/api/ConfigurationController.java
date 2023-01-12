@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.services.application.service.AdminBoardUploadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxInformationUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralAuthoritiesUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetUploadService;
@@ -41,7 +40,6 @@ public class ConfigurationController {
 	private final BallotUploadService ballotUploadService;
 	private final AdminBoardUploadService adminBoardUploadService;
 	private final VotingCardSetUploadService votingCardSetUploadService;
-	private final BallotBoxInformationUploadService ballotBoxInformationUploadService;
 	private final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService;
 
 	@Value("${voting.portal.enabled}")
@@ -51,12 +49,10 @@ public class ConfigurationController {
 			final BallotUploadService ballotUploadService,
 			final AdminBoardUploadService adminBoardUploadService,
 			final VotingCardSetUploadService votingCardSetUploadService,
-			final BallotBoxInformationUploadService ballotBoxInformationUploadService,
 			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService) {
 		this.ballotUploadService = ballotUploadService;
 		this.adminBoardUploadService = adminBoardUploadService;
 		this.votingCardSetUploadService = votingCardSetUploadService;
-		this.ballotBoxInformationUploadService = ballotBoxInformationUploadService;
 		this.electoralAuthoritiesUploadService = electoralAuthoritiesUploadService;
 	}
 
@@ -107,8 +103,6 @@ public class ConfigurationController {
 		adminBoardUploadService.uploadSynchronizableAdminBoards(electionEventId);
 		LOGGER.info("Uploading ballots");
 		ballotUploadService.uploadSynchronizableBallots(electionEventId);
-		LOGGER.info("Uploading ballot boxes");
-		ballotBoxInformationUploadService.uploadSynchronizableBallotBoxInformation(electionEventId);
 		LOGGER.info("Uploading voting card sets");
 		votingCardSetUploadService.uploadSynchronizableVotingCardSets(electionEventId);
 		LOGGER.info("Uploading electoral authorities");

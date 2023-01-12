@@ -42,49 +42,6 @@ public class ValidationRepositoryDecoratorTest {
 	}
 
 	@Test
-	public void testValidateElectionDatesInEISuccessful() throws ResourceNotFoundException {
-		String tenantId = "100";
-		String electionEventId = "1";
-		String ballotBoxId = "1";
-
-		ValidationResult validationResultMock = new ValidationResult();
-		validationResultMock.setResult(true);
-		validationResultMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
-
-		when(validationRepository.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId)).thenReturn(validationResultMock);
-		ValidationResult validationResult = rut.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId);
-
-		assertEquals(validationResultMock.isResult(), validationResult.isResult());
-	}
-
-	@Test
-	public void testValidateElectionDatesInEIResultFalseSuccessful() throws ResourceNotFoundException {
-		String tenantId = "100";
-		String electionEventId = "1";
-		String ballotBoxId = "1";
-
-		ValidationResult validationResultMock = new ValidationResult();
-		validationResultMock.setResult(false);
-		validationResultMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
-
-		when(validationRepository.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId)).thenReturn(validationResultMock);
-		ValidationResult validationResult = rut.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId);
-
-		assertEquals(validationResultMock.isResult(), validationResult.isResult());
-	}
-
-	@Test(expected = ResourceNotFoundException.class)
-	public void testValidateElectionDatesInEIResultNotFoundException() throws ResourceNotFoundException {
-		String tenantId = "100";
-		String electionEventId = "1";
-		String ballotBoxId = "1";
-
-		when(validationRepository.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId))
-				.thenThrow(new ResourceNotFoundException("exception"));
-		rut.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId);
-	}
-
-	@Test
 	public void testValidateVoteInEISuccessful() throws ResourceNotFoundException {
 		String tenantId = "100";
 		String electionEventId = "1";

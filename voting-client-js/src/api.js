@@ -223,11 +223,9 @@ if (isWorker) {
 	 * @property {string} ballot.defaultDescription The ballot default description
 	 * @property {string} ballot.alias The ballot alias
 	 * @property {Contest[]} ballot.contests An array of the contests in the ballot
-	 * @property {string} ballot.ballotBoxes The ballot boxes
 	 * @property {string} ballot.signature The signature of the ballot
 	 * @property {Object[]} ballotTexts An array of ballot texts, one per locale
 	 * @property {Object[]} ballotTextsSignature An array of signatures, one per ballot text
-	 * @property {Object} ballotBox The ballot box
 	 * @property {Object} verificationCard The verification card
 	 * @property {Object} verificationCardSet The verification card set
 	 */

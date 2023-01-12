@@ -28,17 +28,6 @@ public interface ValidationRepository {
 	ValidationResult validateVoteInEI(String tenantId, String electionEventId, Vote vote) throws ResourceNotFoundException;
 
 	/**
-	 * Validates the election dates given of a ballot box
-	 *
-	 * @param tenantId        - Tenant Identifier
-	 * @param electionEventId - electionEvent identifier
-	 * @param ballotBoxId     - identifier of the ballot Box
-	 * @return the result of the validation.
-	 * @throws ResourceNotFoundException
-	 */
-	ValidationResult validateElectionDatesInEI(String tenantId, String electionEventId, String ballotBoxId) throws ResourceNotFoundException;
-
-	/**
 	 * Validates the vote in both election information and vote verification contexts.
 	 *
 	 * @param tenantId        - Tenant Identifier

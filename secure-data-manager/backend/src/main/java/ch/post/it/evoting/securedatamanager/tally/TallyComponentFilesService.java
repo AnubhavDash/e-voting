@@ -93,7 +93,6 @@ public class TallyComponentFilesService {
 		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxRepository.listByElectionEvent(electionEventId))
 				.getJsonArray(JsonConstants.RESULT);
 
-		final Predicate<JsonObject> isSynchronized = bb -> Boolean.parseBoolean(bb.getString(JsonConstants.SYNCHRONIZED));
 		final Predicate<JsonObject> isDecrypted = bb -> BallotBoxStatus.DECRYPTED.name().equals(bb.getString(JsonConstants.STATUS));
 
 		record TallyComponentVotesTuple(AuthorizationType authorization, TallyComponentVotesPayload tallyComponentVotesPayload) {
@@ -102,7 +101,7 @@ public class TallyComponentFilesService {
 		final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap = ballotBoxesJsonArray.stream()
 				.parallel()
 				.map(JsonObject.class::cast)
-				.filter(ballotBoxJsonObject -> isSynchronized.and(isDecrypted).test(ballotBoxJsonObject))
+				.filter(isDecrypted::test)
 				.map(ballotBoxJsonObject -> {
 
 					final String ballotId = ballotBoxJsonObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);

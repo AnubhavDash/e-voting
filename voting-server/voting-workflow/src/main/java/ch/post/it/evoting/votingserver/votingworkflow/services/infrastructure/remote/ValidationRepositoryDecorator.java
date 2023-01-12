@@ -40,22 +40,6 @@ public abstract class ValidationRepositoryDecorator implements ValidationReposit
 	}
 
 	/**
-	 * @see ValidationRepository#validateElectionDatesInEI(String, String, String)
-	 */
-	@Override
-	public ValidationResult validateElectionDatesInEI(String tenantId, String electionEventId, String ballotBoxId) throws ResourceNotFoundException {
-		try {
-			LOGGER.info("Validating election dates in authentication");
-			ValidationResult ballotBoxStatus = validationRepository.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId);
-			LOGGER.info("Ballot box status is: {}", ballotBoxStatus.getValidationError().getValidationErrorType());
-			return ballotBoxStatus;
-		} catch (ResourceNotFoundException e) {
-			LOGGER.error("Error validating dates", e);
-			throw e;
-		}
-	}
-
-	/**
 	 * @see ValidationRepository#validateVote(String, String, Vote)
 	 */
 	@Override

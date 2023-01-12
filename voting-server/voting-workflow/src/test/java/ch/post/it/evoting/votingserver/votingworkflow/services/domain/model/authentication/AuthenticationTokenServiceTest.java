@@ -43,7 +43,6 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExcep
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotTextRepository;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballotbox.BallotBoxInformationRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardState;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
@@ -75,9 +74,6 @@ class AuthenticationTokenServiceTest {
 
 	@Mock
 	private BallotRepository ballotRepository;
-
-	@Mock
-	private BallotBoxInformationRepository ballotBoxInformationRepository;
 
 	@Mock
 	private VerificationCardKeystoreRepository verificationCardKeystoreRepository;
@@ -158,8 +154,6 @@ class AuthenticationTokenServiceTest {
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(ballotString);
 		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
 				.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
-		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
-				.thenReturn("{}");
 		when(verificationCardKeystoreRepository.findByElectionEventIdAndVerificationCardSetIdAndVerificationCardId(ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID))
 				.thenReturn(verificationCardKeystoreMock);
@@ -263,37 +257,6 @@ class AuthenticationTokenServiceTest {
 	}
 
 	@Test
-	void testGetAuthenticationToken_BallotBoxInfoNotFound() throws ApplicationException, ResourceNotFoundException {
-		final CredentialInformation credentialInformation = new CredentialInformation();
-
-		final VoterInformation voterInformationMock = new VoterInformation();
-		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
-		voterInformationMock.setBallotId(BALLOT_ID);
-		voterInformationMock.setBallotBoxId(BALLOT_BOX_ID);
-		voterInformationMock.setVerificationCardId(VERIFICATION_CARD_ID);
-		voterInformationMock.setVerificationCardSetId(VERIFICATION_CARD_SET_ID);
-
-		final AuthenticationTokenMessage authTokenMessageMock = new AuthenticationTokenMessage();
-		authTokenMessageMock.setAuthenticationToken(new AuthenticationToken(voterInformationMock, "base64authToken", "timestamp", "signature"));
-		authTokenMessageMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
-
-		final VotingCardState votingCardStateMock = new VotingCardState();
-		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
-
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation))
-				.thenReturn(authTokenMessageMock);
-		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
-		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
-		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
-				.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
-		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
-				.thenThrow(new ResourceNotFoundException("exception"));
-
-		assertThrows(ResourceNotFoundException.class,
-				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, credentialInformation));
-	}
-
-	@Test
 	void testGetAuthenticationToken_VerificationNotFound() throws Exception {
 		final CredentialInformation credentialInformation = new CredentialInformation();
 
@@ -334,8 +297,6 @@ class AuthenticationTokenServiceTest {
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
 		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
 				.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
-		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
-				.thenReturn("{}");
 		when(votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID)).thenReturn(
 				votingClientPublicKeysData);
@@ -371,8 +332,6 @@ class AuthenticationTokenServiceTest {
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
 		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
 				.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
-		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
-				.thenReturn("{}");
 		when(votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID)).thenThrow(
 				new ResourceNotFoundException("exception"));

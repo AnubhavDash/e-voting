@@ -41,26 +41,4 @@ public interface ElectionInformationAdminClient {
 			@Body
 			RequestBody ballotData);
 
-	@POST("{pathBallotboxdata}/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/adminboard/{adminBoardId}")
-	Call<ResponseBody> addBallotBoxInformation(
-			@Path(Constants.PARAMETER_PATH_BALLOTBOXDATA)
-			String pathBallotboxdata,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_BALLOT_BOX_ID)
-			String ballotBoxId,
-			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-			String adminBoardId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			String trackingId,
-			@NotNull
-			@Body
-			RequestBody ballotBoxData);
-
 }

@@ -45,23 +45,13 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String CONFIG_DIR_NAME_BALLOTBOX_JSON = "ballotBox.json";
-
-	public static final String CONFIG_FILE_NAME_AUDITABLE_VOTES = "auditableVotes.csv";
-
 	public static final String CONFIG_FILE_NAME_AUTH_CONTEXT_DATA = "authenticationContextData.json";
 
 	public static final String CONFIG_FILE_NAME_AUTH_VOTER_DATA = "authenticationVoterData.json";
 
 	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot.json";
 
-	public static final String CONFIG_FILE_NAME_ELECTION_INFORMATION_DOWNLOADED_BALLOT_BOX = "downloadedBallotBox.csv";
-
 	public static final String CONFIG_FILE_NAME_ELECTION_OPTION_REPRESENTATIONS = "electionOptionRepresentations.csv";
-
-	public static final String CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON = "elections_config.json";
-
-	public static final String CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON_SIGN = CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON + ".p7";
 
 	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON = "encryptionParametersPayload.json";
 
@@ -74,8 +64,6 @@ public final class Constants {
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD = "setupComponentVerificationCardKeystoresPayload.json";
 
 	public static final String CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY = "verificationCardSecretKey-%s.json";
-
-	public static final String CONFIG_FILE_NAME_PREFIX_CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD = "controlComponentPublicKeysPayload.";
 
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
 
@@ -91,8 +79,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_SIGNED_AUTH_VOTER_DATA = CONFIG_FILE_NAME_AUTH_VOTER_DATA + SIGN;
 
-	public static final String CONFIG_FILE_NAME_SIGNED_BALLOTBOX_JSON = CONFIG_DIR_NAME_BALLOTBOX_JSON + SIGN;
-
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
 	public static final String CONFIG_FILE_NAME_TRUSTED_CA_PEM = "integrationCA.pem";
@@ -104,8 +90,6 @@ public final class Constants {
 	public static final String CONFIG_START_VOTING_KEYS_DIRECTORY = "startVotingKeys";
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
-
-	public static final String DBDUMP_SIGNATURE_FILE_NAME = DBDUMP_FILE_NAME + ".p7";
 
 	public static final String INTEGRATION_KEYSTORE_ONLINE_FILE = "integration_online.p12";
 
@@ -165,8 +149,6 @@ public final class Constants {
 
 	public static final String CSR_FOLDER = "csr";
 
-	public static final String SDM_CONFIG_DIR_NAME = "sdmConfig";
-
 	public static final String SDM_DIR_NAME = "sdm";
 
 	public static final String SDM_LANGS_DIR_NAME = "langs";
@@ -174,8 +156,6 @@ public final class Constants {
 	public static final String SYSTEM_TENANT_KEYS = SDM_DIR_NAME + "/systemKeys";
 
 	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";
-
-	public static final String SDMCONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/" + SDM_CONFIG_DIR_NAME;
 
 	public static final String INTEGRATION_FILES_BASE_DIR = SDM_DIR_NAME + "/integration";
 

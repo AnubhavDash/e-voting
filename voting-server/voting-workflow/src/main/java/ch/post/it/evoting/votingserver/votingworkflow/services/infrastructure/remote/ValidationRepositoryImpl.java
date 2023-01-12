@@ -46,21 +46,6 @@ public class ValidationRepositoryImpl implements ValidationRepository {
 				.processResponse(electionInformationClient.validateVote(trackId.getTrackId(), VALIDATIONS_PATH, tenantId, electionEventId, vote));
 	}
 
-	/**
-	 * Validates if an election is in dates.
-	 *
-	 * @param tenantId        - the tenant id
-	 * @param electionEventId - the election event id.
-	 * @param ballotBoxId     - the ballot box id.
-	 * @return the result of the validation.
-	 * @throws ResourceNotFoundException
-	 */
-	@Override
-	public ValidationResult validateElectionDatesInEI(String tenantId, String electionEventId, String ballotBoxId) throws ResourceNotFoundException {
-		return RetrofitConsumer.processResponse(
-				electionInformationClient.validateElectionInDates(trackId.getTrackId(), VALIDATIONS_PATH, tenantId, electionEventId, ballotBoxId));
-	}
-
 	@Override
 	public ValidationVoteResult validateVote(String tenantId, String electionEventId, Vote vote) throws ResourceNotFoundException {
 		// result of vote validation

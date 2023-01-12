@@ -30,11 +30,6 @@ import ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent
 public class BallotBoxGeneratorTestSpringConfig {
 
 	@Bean
-	public BallotBoxGenerator ballotBoxGenerator() {
-		return new BallotBoxGenerator();
-	}
-
-	@Bean
 	public ElectionCredentialDataPackGenerator electionCredentialDataPackGenerator() throws GeneralCryptoLibException {
 
 		final ElectionCredentialDataPackGenerator electionCredentialDataPackGeneratorMock = mock(ElectionCredentialDataPackGenerator.class);

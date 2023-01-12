@@ -26,33 +26,6 @@ import retrofit2.http.Path;
 public interface ElectionInformationClient {
 
 	/**
-	 * Gets the ballot box information.
-	 *
-	 * @param acceptType      the content type which is accepted
-	 * @param trackId         the track id
-	 * @param pathBallotBox   the path ballot box
-	 * @param tenantId        the tenant id
-	 * @param electionEventId the election event id
-	 * @param ballotBoxId     the ballot box id
-	 * @return the ballot box information
-	 * @throws ResourceNotFoundException the resource not found exception
-	 */
-	@GET("{pathBallotBox}/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}")
-	Call<String> getBallotBoxInformation(
-			@Header(Constants.PARAMETER_ACCEPT)
-					String acceptType,
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackId,
-			@Path(Constants.PARAMETER_PATH_BALLOT_BOX)
-					String pathBallotBox,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_BALLOT_BOX_ID)
-					String ballotBoxId) throws ResourceNotFoundException;
-
-	/**
 	 * Gets the ballot.
 	 *
 	 * @param trackId         the track id
@@ -151,30 +124,6 @@ public interface ElectionInformationClient {
 					String electionEventId,
 			@Body
 					Vote vote);
-
-	/**
-	 * The endpoint to validate if an election is in dates.
-	 *
-	 * @param requestId       - the request id for logging purposes.
-	 * @param pathBallotBoxes the path materials
-	 * @param tenantId        - the tenant id
-	 * @param electionEventId - the election event id
-	 * @param ballotBoxId     - the ballot box id
-	 * @return the validation error for a given tenant, election event and ballot box ids.
-	 * @throws ResourceNotFoundException if the rest operation fails.
-	 */
-	@POST("{pathValidations}/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}")
-	Call<ValidationResult> validateElectionInDates(
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String requestId,
-			@Path(Constants.PATH_VALIDATIONS)
-					String pathBallotBoxes,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_BALLOT_BOX_ID)
-					String ballotBoxId) throws ResourceNotFoundException;
 
 	/**
 	 * Save vote.

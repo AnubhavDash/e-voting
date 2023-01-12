@@ -58,10 +58,6 @@ public class ConfirmationMessageValidationServiceImpl implements ConfirmationMes
 				LOGGER.info("Fail validation of: {}.", validation.getClass().getSimpleName());
 				confirmationInformationResult.setValid(false);
 				confirmationInformationResult.setValidationError(validationErrorResult);
-
-				if (!(validation instanceof ConfirmationMessageMathematicalGroupValidation)) {
-					break;
-				}
 			}
 		}
 

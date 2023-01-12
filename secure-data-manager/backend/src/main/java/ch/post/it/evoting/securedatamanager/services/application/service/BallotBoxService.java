@@ -7,22 +7,16 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Path;
-import java.security.PrivateKey;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.json.Json;
 import javax.json.JsonArray;
-import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,13 +27,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.domain.election.BallotBox;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -74,26 +64,13 @@ public class BallotBoxService {
 	}
 
 	/**
-	 * Sign the ballot box configuration and change the state of the ballot box from ready to SIGNED for a given election event and ballot box id.
+	 * Sign the ballot box configuration and change the state of the ballot box from ready to SIGNED for a given ballot box id.
 	 *
-	 * @param electionEventId the election event id.
-	 * @param ballotBoxId     the ballot box id.
-	 * @param privateKeyPEM   the administration board private key in PEM format.
+	 * @param ballotBoxId the ballot box id.
 	 * @throws ResourceNotFoundException if the ballot box is not found.
 	 * @throws GeneralCryptoLibException if the private key cannot be read.
 	 */
-	public void sign(final String electionEventId, final String ballotBoxId, final String privateKeyPEM)
-			throws ResourceNotFoundException, GeneralCryptoLibException, IOException {
-
-		final PrivateKey privateKey = PemUtils.privateKeyFromPem(privateKeyPEM);
-
-		final JsonObject ballotBoxJsonObject = getValidBallotBox(electionEventId, ballotBoxId);
-		final String ballotId = ballotBoxJsonObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
-
-		final Path ballotBoxConfigurationFilesPath = pathResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
-
-		signBallotBoxJSON(privateKey, ballotBoxConfigurationFilesPath);
-		LOGGER.info("Ballot box signed. [ballotBoxId: {}]", ballotBoxId);
+	public void sign(final String ballotBoxId) throws ResourceNotFoundException, GeneralCryptoLibException, IOException {
 
 		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}]", ballotBoxId);
@@ -310,53 +287,6 @@ public class BallotBoxService {
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize ballot box. [ballotBoxId: %s] ", ballotBoxId), e);
 		}
-	}
-
-	private void signBallotBoxJSON(final PrivateKey privateKey, final Path ballotBoxConfigurationFilesPath) throws IOException {
-		final Path ballotBoxJSONPath = ballotBoxConfigurationFilesPath.resolve(Constants.CONFIG_DIR_NAME_BALLOTBOX_JSON).toAbsolutePath();
-		final Path signedBallotBoxJSONPath = ballotBoxConfigurationFilesPath.resolve(Constants.CONFIG_FILE_NAME_SIGNED_BALLOTBOX_JSON)
-				.toAbsolutePath();
-
-		final BallotBox ballotBox = objectMapper.readValue(new File(ballotBoxJSONPath.toString()), BallotBox.class);
-
-		final String signedBallotBox = JsonSignatureService.sign(privateKey, ballotBox);
-		final SignedObject signedBallotBoxObject = new SignedObject();
-		signedBallotBoxObject.setSignature(signedBallotBox);
-		objectMapper.writeValue(new File(signedBallotBoxJSONPath.toString()), signedBallotBoxObject);
-	}
-
-	private JsonObject getValidBallotBox(final String electionEventId, final String ballotBoxId) throws ResourceNotFoundException {
-
-		final Optional<JsonObject> possibleBallotBox = getPossibleValidBallotBox(electionEventId, ballotBoxId);
-
-		if (!possibleBallotBox.isPresent()) {
-			throw new ResourceNotFoundException("Ballot box not found");
-		}
-
-		return possibleBallotBox.get();
-	}
-
-	private Optional<JsonObject> getPossibleValidBallotBox(final String electionEventId, final String ballotBoxId) {
-
-		Optional<JsonObject> ballotBox = Optional.empty();
-
-		final Map<String, Object> attributeValueMap = new HashMap<>();
-		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
-		attributeValueMap.put(JsonConstants.ID, ballotBoxId);
-		attributeValueMap.put(JsonConstants.STATUS, BallotBoxStatus.READY.name());
-		final String ballotBoxResultListAsJson = ballotBoxRepository.list(attributeValueMap);
-		if (StringUtils.isEmpty(ballotBoxResultListAsJson)) {
-			return ballotBox;
-		} else {
-			final JsonArray ballotBoxResultList = JsonUtils.getJsonObject(ballotBoxResultListAsJson).getJsonArray(JsonConstants.RESULT);
-			// Assume that there is just one element as result of the search.
-			if (ballotBoxResultList != null && !ballotBoxResultList.isEmpty()) {
-				ballotBox = Optional.of(ballotBoxResultList.getJsonObject(0));
-			} else {
-				return ballotBox;
-			}
-		}
-		return ballotBox;
 	}
 
 }
