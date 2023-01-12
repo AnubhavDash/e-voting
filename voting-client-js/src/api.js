@@ -296,22 +296,18 @@ if (isWorker) {
 			},
 
 			/**
-             First step in the extended authentication process. Takes as input an initialization code (20-digits)
-             and an extended authentication factor.
+             The extended authentication process is deprecated.
+			 Takes as input an initialization code (20-digits) and an extended authentication factor.
              @memberof! OvApi
-             @param {string} authenticationKey An initialization code for the extended authentication service
-             @param {string} challenge An extended authentication factor, such as a year of birth OR date of birth
+             @param {string} startVotingKey An initialization code for the extended authentication service
+             @param {string} challenge An extended authentication factor, such as a year of birth OR date of birth.
              @returns {promise|Object} The Start Voting Key to be used in subsequent requests
 			 */
 
-			authenticate: function (authenticationKey, challenge) {
-				return workers.main.invoke(
-					'authenticate',
-					authenticationKey,
-					challenge || '',
-					OV.config('tenantId'),
-					OV.config('electionEventId'),
-				);
+			authenticate: function (startVotingKey, challenge) {
+				const deferred = Q.defer();
+				deferred.resolve(startVotingKey);
+				return deferred.promise;
 			},
 
 			/**

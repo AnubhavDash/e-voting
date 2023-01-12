@@ -35,12 +35,6 @@
 			<directory>${project.basedir}/../voting-server/election-information/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
-		<!-- Voting server - Extended authentication -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration
-			</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
 		<!-- Voting server - Message Broker Orchestrator -->
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/main/resources/db/migration</directory>

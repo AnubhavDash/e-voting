@@ -21,7 +21,6 @@ import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.PrintingDataGenerationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
-import ch.post.it.evoting.securedatamanager.services.application.service.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.SignatureService;
@@ -105,9 +104,8 @@ public class SdmDatabaseConfig {
 	@Bean
 	public VotingCardSetSignService votingCardSetSignService(
 			final SignatureService signatureService,
-			final ExtendedAuthenticationService extendedAuthenticationService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetSignService(signatureService, extendedAuthenticationService, configurationEntityStatusService);
+		return new VotingCardSetSignService(signatureService, configurationEntityStatusService);
 	}
 
 	@Bean

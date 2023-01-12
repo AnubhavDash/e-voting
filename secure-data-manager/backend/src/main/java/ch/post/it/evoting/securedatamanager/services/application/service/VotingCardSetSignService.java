@@ -34,15 +34,12 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 	private static final String TWO_PARAMETERS_LOGGER_STRING = "{} {}";
 
 	private final SignatureService signatureService;
-	private final ExtendedAuthenticationService extendedAuthenticationService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public VotingCardSetSignService(
 			final SignatureService signatureService,
-			final ExtendedAuthenticationService extendedAuthenticationService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		this.signatureService = signatureService;
-		this.extendedAuthenticationService = extendedAuthenticationService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
@@ -68,13 +65,9 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 
 				final PrivateKey privateKey = PemUtils.privateKeyFromPem(privateKeyPEM);
 
-				final String verificationCardSetId = votingCardSetJson.getString(JsonConstants.VERIFICATION_CARD_SET_ID);
-
 				LOGGER.info("Signing voting card set {}", votingCardSetId);
 				LOGGER.info("Signing voter material configuration");
 				signVoterMaterial(electionEventId, votingCardSetId, privateKey);
-				LOGGER.info("Signing the extended authentication");
-				signExtendedAuthentication(electionEventId, votingCardSetId, verificationCardSetId, privateKey);
 				LOGGER.info("Signing the printing");
 				signPrinting(electionEventId, votingCardSetId, privateKey);
 				LOGGER.info("Changing the status of the voting card set");
@@ -89,26 +82,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 
 	private static boolean evaluateUploadResult(final BooleanSupplier arg) {
 		return arg.getAsBoolean();
-	}
-
-	private void signExtendedAuthentication(final String electionEventId, final String votingCardSetId, final String verificationCardSetId,
-			final PrivateKey privateKey) throws IOException {
-
-		final boolean signatureResult = extendedAuthenticationService.signExtendedAuthentication(electionEventId, votingCardSetId, privateKey);
-
-		if (!signatureResult) {
-
-			LOGGER.error("An error occurred while signing the extended authentication , rolling back to its original state");
-			final Path voteVerificationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
-					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId);
-			signatureService.deleteSignaturesFromCSVs(voteVerificationPath);
-
-			final Path voterMaterialPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
-					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL).resolve(votingCardSetId);
-
-			signatureService.deleteSignaturesFromCSVs(voterMaterialPath);
-		}
-
 	}
 
 	private void signVoterMaterial(final String electionEventId, final String votingCardSetId, final PrivateKey privateKey) throws IOException {

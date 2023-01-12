@@ -15,7 +15,6 @@ import ch.post.it.evoting.votingserver.commons.ui.Constants;
 public class HealthMonitoringClientProducer {
 
 	private static final String URI_AUTHENTICATION = System.getenv("AUTHENTICATION_CONTEXT_URL");
-	private static final String URI_EXTENDED_AUTH_CONTEXT = System.getenv("EXTENDED_AUTHENTICATION_CONTEXT_URL");
 	private static final String URI_ELECTION_INFORMATION = System.getenv("ELECTION_INFORMATION_CONTEXT_URL");
 	private static final String URI_VOTER_MATERIAL = System.getenv("VOTER_MATERIAL_CONTEXT_URL");
 	private static final String URI_VOTE_VERIFICATION = System.getenv("VERIFICATION_CONTEXT_URL");
@@ -27,12 +26,6 @@ public class HealthMonitoringClientProducer {
 	@Named(Constants.AU)
 	HealthMonitoringClient authenticationMonitoringClient() {
 		return ClientUtil.createRestClient(URI_AUTHENTICATION, HealthMonitoringClient.class);
-	}
-
-	@Produces
-	@Named(Constants.EA)
-	HealthMonitoringClient extendedAuthenticationMonitoringClient() {
-		return ClientUtil.createRestClient(URI_EXTENDED_AUTH_CONTEXT, HealthMonitoringClient.class);
 	}
 
 	@Produces

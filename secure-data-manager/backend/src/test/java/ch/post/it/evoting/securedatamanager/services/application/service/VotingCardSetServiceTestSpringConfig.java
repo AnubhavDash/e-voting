@@ -45,11 +45,6 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ExtendedAuthenticationService extendedAuthenticationService() {
-		return new ExtendedAuthenticationService();
-	}
-
-	@Bean
 	public ConfigurationEntityStatusService configurationEntityStatusService() {
 		return mock(ConfigurationEntityStatusService.class);
 	}
@@ -188,9 +183,8 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public VotingCardSetSignService votingCardSetSignService(
 			final SignatureService signatureService,
-			final ExtendedAuthenticationService extendedAuthenticationService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetSignService(signatureService, extendedAuthenticationService, configurationEntityStatusService);
+		return new VotingCardSetSignService(signatureService, configurationEntityStatusService);
 	}
 
 	@Bean

@@ -47,7 +47,6 @@ public class VotingCardSetUploadService {
 	private final ElectionEventRepository electionEventRepository;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final VotingCardSetUploadRepository votingCardSetUploadRepository;
-	private final ExtendedAuthenticationUploadService extendedAuthenticationUploadService;
 
 	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
 	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
@@ -58,7 +57,6 @@ public class VotingCardSetUploadService {
 			final ElectionEventRepository electionEventRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadRepository votingCardSetUploadRepository,
-			final ExtendedAuthenticationUploadService extendedAuthenticationUploadService,
 			final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService,
 			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService) {
 		this.pathResolver = pathResolver;
@@ -66,7 +64,6 @@ public class VotingCardSetUploadService {
 		this.electionEventRepository = electionEventRepository;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetUploadRepository = votingCardSetUploadRepository;
-		this.extendedAuthenticationUploadService = extendedAuthenticationUploadService;
 		this.setupComponentCMTablePayloadUploadService = setupComponentCMTablePayloadUploadService;
 		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
 	}
@@ -105,16 +102,10 @@ public class VotingCardSetUploadService {
 			final Path voterMaterialPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
 					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL).resolve(votingCardSetId);
 
-			final Path extendedAuthenticationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
-					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_FILE_EXTENDED_AUTHENTICATION_DATA).resolve(votingCardSetId);
-
 			final JsonObjectBuilder builder = Json.createObjectBuilder();
 			try {
 				LOGGER.info("Uploading voter material configuration");
 				uploadVoterMaterialContents(voterMaterialPath, electionEventId, votingCardSetId, adminBoardId);
-
-				LOGGER.info("Uploading extended authentication");
-				extendedAuthenticationUploadService.uploadExtendedAuthenticationFiles(extendedAuthenticationPath, electionEventId, adminBoardId);
 
 				LOGGER.info("Uploading return codes mapping table");
 				setupComponentCMTablePayloadUploadService.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId);

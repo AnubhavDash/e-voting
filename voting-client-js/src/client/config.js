@@ -12,8 +12,6 @@ module.exports = (function () {
 
 		host: '/ag-ws-rest/api/ov/voting/v1',
 
-		'endpoints.authentication':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/extended_authenticate',
 		'endpoints.tokens':
 			'/tenant/{tenantId}/electionevent/{electionEventId}/auth/authenticate-token',
 		'endpoints.votes':

@@ -14,9 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.domain.configuration.VoterInformationDataPayload;
-import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.exception.VotingCardSetUploadRepositoryException;
 
@@ -32,7 +30,6 @@ public class VotingCardSetUploadRepository {
 	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 
 	private final VoterMaterialClient voterMaterialClient;
-	private final ExtendedAuthenticationClient extendedAuthenticationClient;
 
 	@Value("${tenantID}")
 	private String tenantId;
@@ -44,9 +41,6 @@ public class VotingCardSetUploadRepository {
 			@Value("${VM_URL}")
 			final
 			String voterMaterialURL,
-			@Value("${EA_URL}")
-			final
-			String extendedAuthenticationURL,
 			@Value("${connection.time.out}")
 			final
 			String connectionTimeOut,
@@ -59,7 +53,6 @@ public class VotingCardSetUploadRepository {
 
 		setTimeouts(connectionTimeOut, readTimeOut, writeTimeOut);
 		voterMaterialClient = getVoterMaterialClient(voterMaterialURL);
-		extendedAuthenticationClient = getExtendedAuthenticationClient(extendedAuthenticationURL);
 	}
 
 	/**
@@ -85,37 +78,10 @@ public class VotingCardSetUploadRepository {
 		handleErrorResponse(response, "Failed to upload voter information: ");
 	}
 
-	/**
-	 * Uploads the extended authentication represented by a given stream, Client is responsible for closing the stream.
-	 *
-	 * @param electionEventId the election event identifier
-	 * @param adminBoardId    the adminBoard id
-	 * @param stream          the data
-	 * @throws IOException failed to upload the data.
-	 */
-	public void uploadExtendedAuthData(final String electionEventId, final String adminBoardId, final InputStream stream) throws IOException {
-
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
-
-		final byte[] byteArray = IOUtils.toByteArray(stream);
-		final ExtendedAuthenticationDataPayload extendedAuthenticationDataPayload = new ExtendedAuthenticationDataPayload(byteArray);
-
-		final Response<ResponseBody> response = extendedAuthenticationClient
-				.saveExtendedAuthenticationData(tenantId, electionEventId, adminBoardId, extendedAuthenticationDataPayload).execute();
-
-		handleErrorResponse(response, "Failed to upload extended authentication data: ");
-	}
-
 	private VoterMaterialClient getVoterMaterialClient(final String voterMaterialURL) {
 		return RestClientService.getInstance()
 				.getRestClientWithJacksonConverter(voterMaterialURL)
 				.create(VoterMaterialClient.class);
-	}
-
-	private ExtendedAuthenticationClient getExtendedAuthenticationClient(final String extendedAuthenticationURL) {
-		return RestClientService.getInstance()
-				.getRestClientWithJacksonConverter(extendedAuthenticationURL)
-				.create(ExtendedAuthenticationClient.class);
 	}
 
 	private void setTimeouts(final String connectionTimeOut, final String readTimeOut, final String writeTimeOut) {

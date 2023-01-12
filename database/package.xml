@@ -60,17 +60,6 @@
 			<directory>${project.basedir}/../voting-server/election-information/src/test/resources/db/testdata</directory>
 			<outputDirectory>testdata</outputDirectory>
 		</fileSet>
-		<!-- Voting server - Extended authentication -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration
-			</directory>
-			<outputDirectory>schema</outputDirectory>
-		</fileSet>
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/test/resources/db/testdata
-			</directory>
-			<outputDirectory>testdata</outputDirectory>
-		</fileSet>
 		<!-- Voting server - Message Broker Orchestrator -->
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/main/resources/db/migration</directory>

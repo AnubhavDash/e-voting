@@ -14,7 +14,6 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoterMaterialAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.ExtendedAuthenticationVotingClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VotingWorkflowVotingClient;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
 
@@ -32,8 +31,6 @@ public class RemoteClientProducer {
 	private static final String URI_VERIFICATION_CONTEXT = System.getenv("VERIFICATION_CONTEXT_URL");
 
 	private static final String VOTER_MATERIAL_CONTEXT_URL = System.getenv("VOTER_MATERIAL_CONTEXT_URL");
-
-	private static final String URI_EXT_AUTH_CONTEXT = System.getenv("EXTENDED_AUTHENTICATION_CONTEXT_URL");
 
 	private static final String URI_VOTING_WORKFLOW_CONTEXT = System.getenv("VOTING_WORKFLOW_CONTEXT_URL");
 
@@ -62,11 +59,6 @@ public class RemoteClientProducer {
 	@Produces
 	VoterMaterialAdminClient voterMaterialAdminClient() {
 		return ClientUtil.createRestClient(VOTER_MATERIAL_CONTEXT_URL, VoterMaterialAdminClient.class);
-	}
-
-	@Produces
-	ExtendedAuthenticationVotingClient extendedAuthenticationVotingClient() {
-		return ClientUtil.createRestClient(URI_EXT_AUTH_CONTEXT, ExtendedAuthenticationVotingClient.class);
 	}
 
 	@Produces

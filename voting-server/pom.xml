@@ -21,7 +21,6 @@
 		<module>commons</module>
 		<module>message-broker-orchestrator</module>
 		<module>certificate-registry</module>
-		<module>extended-authentication</module>
 		<module>api-gateway</module>
 		<module>authentication</module>
 		<module>election-information</module>

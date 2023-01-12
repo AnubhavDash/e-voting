@@ -34,7 +34,6 @@ const OV = {
 	// High level API
 
 	// main vote cycle
-	authenticate: require('./client/authenticate.js').authenticate,
 	requestBallot: require('./client/request-ballot.js').requestBallot,
 	sendVote: require('./client/send-vote.js').sendVote,
 	confirmVote: require('./client/confirm-vote.js').confirmVote,

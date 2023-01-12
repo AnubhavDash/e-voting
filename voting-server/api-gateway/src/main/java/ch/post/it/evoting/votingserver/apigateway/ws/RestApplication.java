@@ -39,8 +39,6 @@ public class RestApplication extends Application {
 
 	public static final String PARAMETER_AUTHENTICATION_TOKEN = "authenticationToken";
 
-	public static final String PARAMETER_EXTENDED_AUTH_PATH = "extended_authenticate";
-
 	public static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
 
 	public static final String PARAMETER_VALUE_CHUNK_COUNT = "chunkCount";

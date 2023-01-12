@@ -51,9 +51,6 @@ public class PlatformHealthResource {
 	@Named(Constants.AU)
 	private HealthMonitoringClient authenticationMonitoringClient;
 	@Inject
-	@Named(Constants.EA)
-	private HealthMonitoringClient extendedAuthenticationMonitoringClient;
-	@Inject
 	@Named(Constants.EI)
 	private HealthMonitoringClient electionInformationMontoringClient;
 	@Inject
@@ -79,7 +76,6 @@ public class PlatformHealthResource {
 	@PostConstruct
 	void initializeClientMap() {
 		clientMap.put(Constants.AU, authenticationMonitoringClient);
-		clientMap.put(Constants.EA, extendedAuthenticationMonitoringClient);
 		clientMap.put(Constants.EI, electionInformationMontoringClient);
 		clientMap.put(Constants.VM, voterMaterialMonitoringClient);
 		clientMap.put(Constants.VV, voteVerificationMonitoringClient);
