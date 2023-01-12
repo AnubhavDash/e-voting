@@ -1,6 +1,6 @@
 {
 	"name": "swiss-post",
-	"version": "1.2.1-1-SNAPSHOT",
+	"version": "1.2.2-1-SNAPSHOT",
 	"license": "MIT",
 	"scripts": {
 		"ng": "nx",
