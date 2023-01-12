@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.service;
 
-import java.io.IOException;
-
 import javax.ejb.EJBException;
 import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
@@ -27,7 +25,6 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication.AdminBoardCertificateRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.choicecode.ChoiceCodeRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardState;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStateEvaluator;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.validation.ValidationRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.vote.ValidationVoteResult;
@@ -66,22 +63,21 @@ public class VoteServiceImpl implements VoteService {
 	 * @throws ApplicationException
 	 * @throws ResourceNotFoundException
 	 * @throws DuplicateEntryException
-	 * @throws IOException
 	 */
 
 	@Override
 	@TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
 	public ValidationVoteResult validateVoteAndStore(String tenantId, String electionEventId, String votingCardId, String verificationCardId,
 			Vote vote, String authenticationTokenJsonString)
-			throws ApplicationException, ResourceNotFoundException, DuplicateEntryException, IOException {
+			throws ApplicationException, ResourceNotFoundException, DuplicateEntryException {
 
 		VotingCardState votingCardState = votingCardStateService.getVotingCardState(tenantId, electionEventId, votingCardId);
 
 		ValidationVoteResult validationVoteResult = new ValidationVoteResult();
 
-		VotingCardStateEvaluator votingCardStateEvaluator = VotingCardStateEvaluator.forState(votingCardState.getState());
+		final VotingCardStates state = votingCardState.getState();
 
-		if (votingCardStateEvaluator.votingCardIsBlocked()) {
+		if (VotingCardStates.BLOCKED.equals(state)) {
 			final ValidationError validationError = new ValidationError(ValidationErrorType.INVALID_VOTING_CARD_ID);
 			validationError.setErrorArgs(new String[] { VotingCardStates.BLOCKED.name() });
 			validationVoteResult.setValid(false);
@@ -90,7 +86,7 @@ public class VoteServiceImpl implements VoteService {
 			return validationVoteResult;
 		}
 
-		if (votingCardStateEvaluator.votingCardDidNotVote()) {
+		if (VotingCardStates.NOT_SENT.equals(state)) {
 
 			validationVoteResult = validationRepository.validateVote(tenantId, electionEventId, vote);
 

@@ -3,25 +3,17 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting;
 
-import javax.ws.rs.core.MediaType;
-
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
-import retrofit2.http.GET;
 import retrofit2.http.Header;
-import retrofit2.http.Headers;
 import retrofit2.http.POST;
-import retrofit2.http.PUT;
 import retrofit2.http.Path;
-import retrofit2.http.Streaming;
 
 /**
  * The interface of the voting workflow client for voting.
@@ -91,58 +83,5 @@ public interface VotingWorkflowVotingClient {
 			@NotNull
 			@Body
 			RequestBody voteJsonString);
-
-	@POST("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/states")
-	Call<JsonArray> getStatusOfVotingCards(
-			@Path(Constants.PARAMETER_PATH_VOTES)
-			String pathVotes,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			final String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			String trackingId,
-			@NotNull
-			@Body
-			RequestBody votingCardsJsonString);
-
-	@GET("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/states/inactive")
-	@Headers("Accept:" + MediaType.APPLICATION_OCTET_STREAM)
-	@Streaming
-	Call<ResponseBody> getIdAndStateOfInactiveVotingCards(
-			@Path(Constants.PARAMETER_PATH_VOTES)
-			String pathVotes,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			final String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			String trackingId);
-
-	@PUT("{pathVotes}/secured/tenant/{tenantId}/electionevent/{electionEventId}/votingcards/block")
-	Call<JsonArray> blockVotingCards(
-			@Path(Constants.PARAMETER_PATH_VOTES)
-			String pathVotes,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			final String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			String trackingId,
-			@NotNull
-			@Body
-			RequestBody blockVotingCardsJsonString);
 
 }

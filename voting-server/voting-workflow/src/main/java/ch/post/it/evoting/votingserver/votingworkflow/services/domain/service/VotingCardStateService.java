@@ -3,9 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.service;
 
-import java.io.IOException;
-import java.io.OutputStream;
-
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
@@ -26,7 +23,7 @@ public interface VotingCardStateService {
 	 * @param electionEventId - the election event id.
 	 * @param votingCardId    - the voting card id.
 	 * @return the voting card state.
-	 * @throws ApplicationException when any of the input parameters is empty or null.
+	 * @throws ApplicationException if any of the input parameters is empty or null.
 	 */
 	VotingCardState getVotingCardState(String tenantId, String electionEventId, String votingCardId) throws ApplicationException;
 
@@ -37,25 +34,11 @@ public interface VotingCardStateService {
 	 * @param electionEventId - the election event id.
 	 * @param votingCardId    - the voting card id.
 	 * @param state           - the new state of the voting card.
-	 * @return the voting card state.
-	 * @throws ApplicationException      when any of the input parameters is empty or null.
-	 * @throws ResourceNotFoundException when voting card state is not found.
+	 * @throws ApplicationException      if any of the input parameters is empty or null.
+	 * @throws ResourceNotFoundException if voting card state is not found.
 	 * @throws DuplicateEntryException
 	 */
 	void updateVotingCardState(String tenantId, String electionEventId, String votingCardId, VotingCardStates state)
-			throws ResourceNotFoundException, ApplicationException, DuplicateEntryException;
-
-	/**
-	 * Block voting card and ignore unable.
-	 *
-	 * @param tenantId        - the tenant id.
-	 * @param electionEventId - the election event id.
-	 * @param votingCardId    - the voting card id.
-	 * @throws ApplicationException      when any of the input parameters is empty or null.
-	 * @throws ResourceNotFoundException when voting card state is not found.
-	 * @throws DuplicateEntryException
-	 */
-	void blockVotingCardIgnoreUnable(String tenantId, String electionEventId, String votingCardId)
 			throws ResourceNotFoundException, ApplicationException, DuplicateEntryException;
 
 	/**
@@ -74,21 +57,11 @@ public interface VotingCardStateService {
 	 * @param tenantId         - the tenant id.
 	 * @param electionEventId- the election event id.
 	 * @param votingCardId-    the voting card id.
-	 * @throws ApplicationException      when any of the input parameters is empty or null.
-	 * @throws ResourceNotFoundException when voting card state is not found.
+	 * @throws ApplicationException      if any of the input parameters is empty or null.
+	 * @throws ResourceNotFoundException if voting card state is not found.
 	 * @throws DuplicateEntryException
 	 */
 	void incrementVotingCardAttempts(String tenantId, String electionEventId, String votingCardId)
 			throws ResourceNotFoundException, ApplicationException, DuplicateEntryException;
-
-	/**
-	 * Writes identifier and state of inactive voting cards into a given stream using CSV format.
-	 *
-	 * @param tenantId        the tenant identifier
-	 * @param electionEventId the election event identifier
-	 * @param stream          the stream
-	 * @throws IOException I/O error occurred.
-	 */
-	void writeIdAndStateOfInactiveVotingCards(String tenantId, String electionEventId, OutputStream stream) throws IOException;
 
 }

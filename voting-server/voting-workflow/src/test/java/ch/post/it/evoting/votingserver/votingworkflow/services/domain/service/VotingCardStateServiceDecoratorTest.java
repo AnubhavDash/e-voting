@@ -8,8 +8,6 @@ import static org.junit.Assert.fail;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
-import java.io.OutputStream;
-
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -30,11 +28,6 @@ public class VotingCardStateServiceDecoratorTest {
 	@InjectMocks
 	private final VotingCardStateServiceDecorator sut = new VotingCardStateServiceDecorator() {
 
-		// Need to implement empty unused functions
-		@Override
-		public void writeIdAndStateOfInactiveVotingCards(String tenantId, String electionEventId, OutputStream stream) {
-		}
-
 		@Override
 		public void incrementVotingCardAttempts(String tenantId, String electionEventId, String votingCardId) {
 		}
@@ -43,9 +36,6 @@ public class VotingCardStateServiceDecoratorTest {
 		public void initializeVotingCardState(VotingCardState votingCardState) {
 		}
 
-		@Override
-		public void blockVotingCardIgnoreUnable(String tenantId, String electionEventId, String votingCardId) {
-		}
 	};
 	@Mock
 	VotingCardStateService votingCardStateService;

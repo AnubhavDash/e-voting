@@ -3,33 +3,24 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.service;
 
-import java.io.IOException;
-import java.io.OutputStream;
 import java.util.Optional;
 
 import javax.ejb.EJB;
-import javax.ejb.EJBException;
 import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.persistence.LockTimeoutException;
 import javax.persistence.PessimisticLockException;
 
-import org.apache.commons.io.output.CloseShieldOutputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.VoteCastCodeRepositoryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.VoteRepositoryException;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.common.csv.ExportedPartialVotingCardStateItemWriter;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.confirmation.VoteCastCodeRepository;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformation;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformationRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardState;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStateEvaluator;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStateRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.vote.VoteRepository;
@@ -49,9 +40,6 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 	private VotingCardStateRepository votingCardStateRepository;
 
 	@EJB
-	private VoterInformationRepository voterInformationRepository;
-
-	@EJB
 	private VoteRepository voteRepository;
 
 	@EJB
@@ -69,9 +57,8 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 
 		final Optional<VotingCardState> votingCardState1 = votingCardStateRepository
 				.acquire(votingCardState.getTenantId(), votingCardState.getElectionEventId(), votingCardState.getVotingCardId());
-		// persist just in case that the voting card state is not already
-		// persisted
-		if (!votingCardState1.isPresent()) {
+		// persist just in case that the voting card state is not yet persisted
+		if (votingCardState1.isEmpty()) {
 			votingCardStateRepository.save(votingCardState);
 		}
 
@@ -146,54 +133,6 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 	}
 
 	/**
-	 * @see VotingCardStateService#updateVotingCardState(String, String, String, VotingCardStates)
-	 */
-	@Override
-	@TransactionAttribute(TransactionAttributeType.REQUIRED)
-	public void blockVotingCardIgnoreUnable(String tenantId, String electionEventId, String votingCardId)
-			throws ApplicationException, DuplicateEntryException {
-
-		validateParameter(tenantId, TENANT_ID);
-		validateParameter(electionEventId, ELECTION_EVENT_ID);
-		validateParameter(votingCardId, VOTING_CARD_ID);
-
-		final VoterInformation voterInformation = getVoterInformation(tenantId, electionEventId, votingCardId);
-		if (voterInformation == null) {
-			return;
-		}
-
-		// get the voting card state
-		VotingCardState votingCardState;
-		try {
-			final Optional<VotingCardState> current = votingCardStateRepository.acquire(tenantId, electionEventId, votingCardId);
-			if (!current.isPresent()) {
-				votingCardState = new VotingCardState();
-				votingCardState.setTenantId(tenantId);
-				votingCardState.setElectionEventId(electionEventId);
-				votingCardState.setVotingCardId(votingCardId);
-				votingCardState.setState(VotingCardStates.NONE);
-			} else {
-				votingCardState = current.get();
-			}
-
-		} catch (EJBException e) {
-			LOGGER.error("Failed to acquire VotingCardState.", e);
-			return;
-		}
-
-		VotingCardStateEvaluator stateEvaluator = VotingCardStateEvaluator.forState(votingCardState.getState());
-		if (stateEvaluator.canBeBlocked()) {
-			// update state
-			votingCardState.setState(VotingCardStates.BLOCKED);
-			votingCardStateRepository.save(votingCardState);
-			LOGGER.info("Blocking voting car. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, votingCardId);
-		} else {
-			LOGGER.info("Invalid state when blocking voting card. [tenantId: {}, electionEventId: {}, votingCardId: {}, state: {}]", tenantId,
-					electionEventId, votingCardId, votingCardState.getState().name());
-		}
-	}
-
-	/**
 	 * @see VotingCardStateService#incrementVotingCardAttempts(String, String, String)
 	 */
 	@Override
@@ -219,24 +158,14 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 		}
 	}
 
-	@Override
-	@TransactionAttribute(TransactionAttributeType.REQUIRED)
-	public void writeIdAndStateOfInactiveVotingCards(final String tenantId, final String electionEventId, final OutputStream stream)
-			throws IOException {
-		try (ExportedPartialVotingCardStateItemWriter writer = new ExportedPartialVotingCardStateItemWriter(new CloseShieldOutputStream(stream))) {
-			votingCardStateRepository.findAndWriteVotingCardsWithInactiveState(tenantId, electionEventId, writer);
-		}
-	}
-
 	public VotingCardStates getConsistentVotingCardState(final String tenantId, final String electionEventId, final String votingCardId,
 			final VotingCardStates votingCardState) {
 
 		// init with the 'current' state. we only change it if there is a
 		// consistency mismatch
 		VotingCardStates realVotingCardState = votingCardState;
-		VotingCardStateEvaluator stateEvaluator = VotingCardStateEvaluator.forState(votingCardState);
 
-		if (stateEvaluator.votingCardStateRequiresConsistencyCheck()) {
+		if (votingCardStateRequiresConsistencyCheck(votingCardState)) {
 			boolean voteCastCodeExists;
 			try {
 				voteCastCodeExists = checkVoteCastCodeExists(tenantId, electionEventId, votingCardId);
@@ -268,6 +197,10 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 		return realVotingCardState;
 	}
 
+	private boolean votingCardStateRequiresConsistencyCheck(final VotingCardStates state) {
+		return VotingCardStates.NOT_SENT.equals(state) || VotingCardStates.SENT_BUT_NOT_CAST.equals(state) || VotingCardStates.CAST.equals(state);
+	}
+
 	private boolean checkVoteCastCodeExists(final String tenantId, final String electionEventId, final String votingCardId)
 			throws VoteCastCodeRepositoryException {
 		return voteCastCodeRepository.voteCastCodeExists(tenantId, electionEventId, votingCardId);
@@ -275,19 +208,6 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 
 	private boolean checkVoteExists(final String tenantId, final String electionEventId, final String votingCardId) throws VoteRepositoryException {
 		return voteRepository.voteExists(tenantId, electionEventId, votingCardId);
-	}
-
-	/**
-	 * Check If Voting Card exists
-	 */
-	private VoterInformation getVoterInformation(final String tenantId, final String electionEventId, String vcId) {
-
-		try {
-			return voterInformationRepository.getByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, vcId);
-		} catch (ResourceNotFoundException e) {
-			LOGGER.error("Voter information not found. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, vcId, e);
-			return null;
-		}
 	}
 
 	private void validateParameter(Object value, String objectName) throws ApplicationException {
