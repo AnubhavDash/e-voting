@@ -15,6 +15,7 @@ import java.util.Map;
 
 import javax.json.Json;
 import javax.json.JsonArray;
+import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
@@ -76,12 +77,25 @@ public class BallotBoxService {
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}]", ballotBoxId);
 	}
 
+	public void updateSynchronizationStatuses(final String electionEventId) {
+		final JsonArray ballotBoxes = getBallotBoxesReadyToSynchronize(electionEventId);
+
+		for (int i = 0; i < ballotBoxes.size(); i++) {
+
+			final JsonObject ballotBox = ballotBoxes.getJsonObject(i);
+
+			final String ballotBoxId = ballotBox.getString(JsonConstants.ID);
+
+			setStatusToSynchronized(ballotBoxId);
+		}
+	}
+
 	/**
 	 * Query ballot boxes to process in the synchronization process.
 	 *
 	 * @return JsonArray with ballot boxes to upload
 	 */
-	public JsonArray getBallotBoxesReadyToSynchronize(final String electionEvent) {
+	private JsonArray getBallotBoxesReadyToSynchronize(final String electionEvent) {
 
 		final Map<String, Object> params = new HashMap<>();
 
@@ -99,15 +113,11 @@ public class BallotBoxService {
 	/**
 	 * Updates the state of the synchronization status of the ballot box
 	 */
-	public void updateSynchronizationStatus(final String ballotBoxId, final boolean success) {
+	private void setStatusToSynchronized(final String ballotBoxId) {
 		final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 		jsonObjectBuilder.add(JsonConstants.ID, ballotBoxId);
-		if (success) {
-			jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
-			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
-		} else {
-			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.FAILED.getStatus());
-		}
+		jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
+		jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
 		ballotBoxRepository.update(jsonObjectBuilder.build().toString());
 	}
 

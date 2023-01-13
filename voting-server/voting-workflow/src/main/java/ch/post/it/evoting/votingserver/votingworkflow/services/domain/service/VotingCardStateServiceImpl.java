@@ -55,10 +55,10 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 			votingCardState.setState(VotingCardStates.NOT_SENT);
 		}
 
-		final Optional<VotingCardState> votingCardState1 = votingCardStateRepository
+		final Optional<VotingCardState> existingVotingCardState = votingCardStateRepository
 				.acquire(votingCardState.getTenantId(), votingCardState.getElectionEventId(), votingCardState.getVotingCardId());
 		// persist just in case that the voting card state is not yet persisted
-		if (votingCardState1.isEmpty()) {
+		if (existingVotingCardState.isEmpty()) {
 			votingCardStateRepository.save(votingCardState);
 		}
 
