@@ -21,7 +21,7 @@
 		<config-cryptographic-parameters-tool.version>${project.version}</config-cryptographic-parameters-tool.version>
 		<config-platformroot.version>${project.version}</config-platformroot.version>
 		<config-tenant.version>${project.version}</config-tenant.version>
-		<control-components.version>${project.version}</control-components.version>
+		<control-component.version>${project.version}</control-component.version>
 		<cryptolib.version>${project.version}</cryptolib.version>
 		<cryptolib-js.version>${project.version}</cryptolib-js.version>
 		<domain.version>${project.version}</domain.version>
@@ -197,9 +197,9 @@
 				<type>zip</type>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.controlcomponents</groupId>
-				<artifactId>control-components</artifactId>
-				<version>${control-components.version}</version>
+				<groupId>ch.post.it.evoting.controlcomponent</groupId>
+				<artifactId>control-component</artifactId>
+				<version>${control-component.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.securedatamanager</groupId>

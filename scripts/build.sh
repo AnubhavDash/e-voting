@@ -113,7 +113,7 @@ echo "E-voting successfully built!"
 echo "Creating hashes_256.txt file. Please wait..."
 find_file_selection=" -not -path "*/.m2/*" -a
 (
--name "control-components-runnable*.jar"
+-name "control-component-runnable*.jar"
 -o -name "*-rest.war"
 -o -name "*message-broker-orchestrator-*.jar"
 -o -name "*secure-data-manager-*.zip"
