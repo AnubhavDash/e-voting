@@ -81,8 +81,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
-	public static final String CONFIG_FILE_NAME_TRUSTED_CA_PEM = "integrationCA.pem";
-
 	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
 
 	public static final String CONFIG_BALLOT_CASTING_KEYS_DIRECTORY = "ballotCastingKeys";
@@ -90,8 +88,6 @@ public final class Constants {
 	public static final String CONFIG_START_VOTING_KEYS_DIRECTORY = "startVotingKeys";
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
-
-	public static final String INTEGRATION_KEYSTORE_ONLINE_FILE = "integration_online.p12";
 
 	public static final String KEYS_CONFIG_FILENAME = "keys_config.json";
 

@@ -21,16 +21,17 @@ class CompressionServiceTest {
 	@TempDir
 	private Path testDirectory;
 
+	private static final String importExportZipPassword = "dummyPassword4tests";
+
 	@BeforeEach
 	void setUp() {
-		compressionService = new CompressionService();
+		compressionService = new CompressionService(importExportZipPassword);
 	}
 
 	@Test
 	void zipAndUnzip() throws IOException {
 
 		// given
-		final char[] password = "test".toCharArray();
 		final Path inputDirectory = testDirectory.resolve("input");
 		final Path outputDirectory = testDirectory.resolve("output");
 
@@ -44,8 +45,8 @@ class CompressionServiceTest {
 		createTestFile(inputDirectory.resolve("33/331.txt"));
 
 		// when
-		final byte[] zip = compressionService.zipDirectory(inputDirectory, password);
-		compressionService.unzipToDirectory(zip, password, outputDirectory);
+		final byte[] zip = compressionService.zipDirectory(inputDirectory);
+		compressionService.unzipToDirectory(zip, outputDirectory);
 
 		// then
 		assertDirectoryContent(outputDirectory, inputDirectory);

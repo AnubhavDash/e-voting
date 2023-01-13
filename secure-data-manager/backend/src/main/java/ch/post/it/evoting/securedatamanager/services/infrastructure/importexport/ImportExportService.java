@@ -14,7 +14,6 @@ import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
@@ -29,18 +28,14 @@ public class ImportExportService {
     private final ImportExportFileSystemService filesystemService;
     private final ImportExportOrientDbService orientDbService;
     private final CompressionService compressionService;
-    private final char[] importExportZipPassword;
 
     public ImportExportService(final CompressionService compressionService,
-            final ImportExportOrientDbService orientDbService,
-            final ImportExportFileSystemService filesystemService,
-            @Value("${import.export.zip.password}")
-            final char[] importExportZipPassword) {
-        this.compressionService = compressionService;
-        this.orientDbService = orientDbService;
-        this.filesystemService = filesystemService;
-        this.importExportZipPassword = importExportZipPassword;
-    }
+			final ImportExportOrientDbService orientDbService,
+			final ImportExportFileSystemService filesystemService) {
+		this.compressionService = compressionService;
+		this.orientDbService = orientDbService;
+		this.filesystemService = filesystemService;
+	}
 
     public void importSdmData(final byte[] zipContent) {
         checkNotNull(zipContent);
@@ -64,7 +59,7 @@ public class ImportExportService {
     private Path unzip(final byte[] zipContent) {
         try {
             final Path unzipDirectory = createTemporaryDirectory();
-            compressionService.unzipToDirectory(zipContent, importExportZipPassword, unzipDirectory);
+			compressionService.unzipToDirectory(zipContent, unzipDirectory);
             return unzipDirectory;
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot unzip the file.", e);
@@ -80,19 +75,18 @@ public class ImportExportService {
         }
     }
 
-    public byte[] exportSdmData(final String electionEventId, final char[] keystorePassword) {
-        try {
-            validateUUID(electionEventId);
-            checkNotNull(keystorePassword);
+    public byte[] exportSdmData(final String electionEventId) {
+		try {
+			validateUUID(electionEventId);
 
-            final Path zipDirectory = createTemporaryDirectory();
-            final Path filesystem = zipDirectory.resolve(Constants.SDM_DIR_NAME);
+			final Path zipDirectory = createTemporaryDirectory();
+			final Path filesystem = zipDirectory.resolve(Constants.SDM_DIR_NAME);
 
-            Files.createDirectories(filesystem);
+			Files.createDirectories(filesystem);
 
-            exportOrientDb(zipDirectory, electionEventId, keystorePassword);
-            filesystemService.exportFileSystem(electionEventId, filesystem);
-            byte[] zipPayload = compressionService.zipDirectory(zipDirectory, importExportZipPassword);
+			exportOrientDb(zipDirectory, electionEventId);
+			filesystemService.exportFileSystem(electionEventId, filesystem);
+			byte[] zipPayload = compressionService.zipDirectory(zipDirectory);
 
             deleteDirectory(zipDirectory);
 
@@ -111,12 +105,12 @@ public class ImportExportService {
         }
     }
 
-    private void exportOrientDb(final Path directory, final String electionEventId, final char[] keystorePassword) {
-        try {
-            final Path dbDump = directory.resolve(Constants.DBDUMP_FILE_NAME);
-            orientDbService.exportOrientDb(dbDump, electionEventId, keystorePassword);
-        } catch (IOException | ResourceNotFoundException e) {
-            throw new IllegalStateException("Cannot export orient DB.", e);
-        }
-    }
+	private void exportOrientDb(final Path directory, final String electionEventId) {
+		try {
+			final Path dbDump = directory.resolve(Constants.DBDUMP_FILE_NAME);
+			orientDbService.exportOrientDb(dbDump, electionEventId);
+		} catch (IOException | ResourceNotFoundException e) {
+			throw new IllegalStateException("Cannot export orient DB.", e);
+		}
+	}
 }

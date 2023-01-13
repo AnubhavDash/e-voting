@@ -66,7 +66,7 @@ public class OperationsController {
 			final OperationsData request) {
 		try {
 			validateUUID(electionEventId);
-			byte[] data = importExportService.exportSdmData(electionEventId, request.getPassword());
+			byte[] data = importExportService.exportSdmData(electionEventId);
 			return ResponseEntity.ok()
 					.contentType(MediaType.APPLICATION_OCTET_STREAM)
 					.header("content-Disposition", "inline; filename=" + String.format("export-%s.sdm", getEeAlias(electionEventId)))

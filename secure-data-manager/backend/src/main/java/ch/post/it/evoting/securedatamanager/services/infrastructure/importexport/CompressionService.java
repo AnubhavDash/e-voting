@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.importexport;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.nio.file.attribute.AclEntryFlag.DIRECTORY_INHERIT;
@@ -34,19 +36,32 @@ import java.nio.file.attribute.AclEntry;
 import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import com.google.common.primitives.Bytes;
+
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 
 import net.lingala.zip4j.io.inputstream.ZipInputStream;
 import net.lingala.zip4j.io.outputstream.ZipOutputStream;
 import net.lingala.zip4j.model.LocalFileHeader;
 import net.lingala.zip4j.model.ZipParameters;
-import net.lingala.zip4j.model.enums.AesKeyStrength;
 import net.lingala.zip4j.model.enums.CompressionMethod;
 import net.lingala.zip4j.model.enums.EncryptionMethod;
 
@@ -58,29 +73,38 @@ public class CompressionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(CompressionService.class);
 
+	private static final int ARGON2ID_SALT_LENGTH = 16;
+	private static final int AES_GCM_NONCE_LENGTH = 12;
+	private final String importExportZipPassword;
+	private final Argon2Context argon2Config = new Argon2Context(21, 8, 2);
+
+	CompressionService(
+			@Value("${import.export.zip.password}")
+			final String importExportZipPassword
+	) {
+		this.importExportZipPassword = importExportZipPassword;
+	}
+
 	/**
 	 * Zip the content of a given directory and return the result as a byte array.
 	 *
 	 * @param directoryToZip the path to the directory's content which must be zipped. Must be non-null.
-	 * @param password       an optional password to encrypt the ZIP using the AES256 algorithm.
 	 * @return a byte[] containing the generated zip file
 	 */
-	public byte[] zipDirectory(final Path directoryToZip, char[] password) throws IOException {
+	public byte[] zipDirectory(final Path directoryToZip) throws IOException {
+
 		checkNotNull(directoryToZip);
 		checkArgument(Files.isDirectory(directoryToZip), "directoryToZip is not a directory. [%s]", directoryToZip);
 
 		secureDirectory(directoryToZip);
 
 		final ZipParameters zipParameters = new ZipParameters();
-		if (password != null && password.length > 0) {
-			zipParameters.setEncryptFiles(true);
-			zipParameters.setEncryptionMethod(EncryptionMethod.AES);
-			zipParameters.setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256);
-			zipParameters.setCompressionMethod(CompressionMethod.DEFLATE);
-		}
+		zipParameters.setEncryptFiles(false);
+		zipParameters.setEncryptionMethod(EncryptionMethod.ZIP_STANDARD);
+		zipParameters.setCompressionMethod(CompressionMethod.DEFLATE);
 
 		try (final ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-			try (final ZipOutputStream zos = new ZipOutputStream(baos, password)) {
+			try (final ZipOutputStream zos = new ZipOutputStream(baos)) {
 				try (final Stream<Path> paths = Files.walk(directoryToZip)) {
 					for (final Path path : paths.toList()) {
 						if (!Files.isDirectory(path)) {
@@ -99,19 +123,38 @@ public class CompressionService {
 					}
 				}
 			}
-			return baos.toByteArray();
+			return encodeZipWithAEAD(baos);
 		}
+	}
+
+	private byte[] encodeZipWithAEAD(final ByteArrayOutputStream baos) {
+		final Argon2 argon2 = Argon2Factory.createArgon2(argon2Config);
+		final Base64 base64 = BaseEncodingFactory.createBase64();
+
+		final Argon2Hash argon2Hash = argon2.genArgon2id(stringToByteArray(importExportZipPassword));
+		final byte[] derivedKey = argon2Hash.getTag();
+		final byte[] salt = argon2Hash.getSalt();
+
+		final Symmetric symmetric = SymmetricFactory.createSymmetric();
+
+		final SymmetricCiphertext symmetricCiphertext = symmetric.genCiphertextSymmetric(derivedKey, baos.toByteArray(),
+				Collections.emptyList());
+
+		final byte[] ciphertext = symmetricCiphertext.getCiphertext();
+		final byte[] nonce = symmetricCiphertext.getNonce();
+
+		final String base64EncodedZip = base64.base64Encode(Bytes.concat(ciphertext, nonce, salt));
+		return stringToByteArray(base64EncodedZip);
 	}
 
 	/**
 	 * Unzip a given zip file as byte array to a given destinationDirectory.
 	 *
-	 * @param zipFile              the byte[] of the zip file. Must be non-null.
-	 * @param password             an optional password to decrypt the zip file.
+	 * @param encodedZip           the byte[] of the zip file. Must be non-null.
 	 * @param destinationDirectory a directory which exists and is empty
 	 */
-	public void unzipToDirectory(final byte[] zipFile, char[] password, final Path destinationDirectory) throws IOException {
-		checkNotNull(zipFile);
+	public void unzipToDirectory(final byte[] encodedZip, final Path destinationDirectory) throws IOException {
+		checkNotNull(encodedZip);
 		checkNotNull(destinationDirectory);
 		checkArgument(Files.isDirectory(destinationDirectory), "destination is not an existing directory. [destinationDirectory : %s]",
 				destinationDirectory);
@@ -119,7 +162,16 @@ public class CompressionService {
 
 		secureDirectory(destinationDirectory);
 
-		try (final ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipFile), password)) {
+		final Base64 base64Decoder = BaseEncodingFactory.createBase64();
+		base64Decoder.base64Decode(byteArrayToString(encodedZip));
+
+		final byte[] decodedZipFile;
+		final Base64 base64 = BaseEncodingFactory.createBase64();
+		final byte[] combinedKeystore = base64.base64Decode(byteArrayToString(encodedZip));
+
+		decodedZipFile = decodeAEADZipFile(combinedKeystore);
+
+		try (final ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(decodedZipFile))) {
 			LocalFileHeader entry;
 			while ((entry = zis.getNextEntry()) != null) {
 				final Path fileLocation = destinationDirectory.resolve(entry.getFileName());
@@ -143,6 +195,26 @@ public class CompressionService {
 				}
 			}
 		}
+	}
+
+	private byte[] decodeAEADZipFile(final byte[] combinedKeystore) {
+
+		final byte[] decodedZipFile;
+
+		final byte[] ciphertext = new byte[combinedKeystore.length - (AES_GCM_NONCE_LENGTH + ARGON2ID_SALT_LENGTH)];
+		final byte[] nonce = new byte[AES_GCM_NONCE_LENGTH];
+		final byte[] salt = new byte[ARGON2ID_SALT_LENGTH];
+
+		System.arraycopy(combinedKeystore, 0, ciphertext, 0, ciphertext.length);
+		System.arraycopy(combinedKeystore, ciphertext.length, nonce, 0, AES_GCM_NONCE_LENGTH);
+		System.arraycopy(combinedKeystore, ciphertext.length + AES_GCM_NONCE_LENGTH, salt, 0, ARGON2ID_SALT_LENGTH);
+
+		final Argon2 argon2 = Argon2Factory.createArgon2(argon2Config);
+
+		var derivedKey = argon2.getArgon2id(stringToByteArray(importExportZipPassword), salt);
+		final Symmetric symmetric = SymmetricFactory.createSymmetric();
+		decodedZipFile = symmetric.getPlaintextSymmetric(derivedKey, ciphertext, nonce, Collections.emptyList());
+		return decodedZipFile;
 	}
 
 	private static boolean isDirEmpty(final Path directory) throws IOException {

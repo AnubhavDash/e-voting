@@ -2,7 +2,6 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 
-import dialogExportElectionEventTemplate from '../dialogs/dialog-export-election-event.html';
 import dialogCustomProgressTemplateTemplate from '../dialogs/dialog-custom-progress-template.html';
 
 export default angular
@@ -161,7 +160,7 @@ export default angular
 					.error()
 					.show();
 			}
-		}
+		};
 
 		/**
 		 * Launches the endpoint responsible for generating the configuration of a given election event
@@ -186,7 +185,7 @@ export default angular
 							title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
 							content: gettextCatalog.getString(ELECTION_EVENT_WITH_CONSTITUTED_AB_MSG_ID),
 						},
-					}),
+					})
 				);
 				return;
 			}
@@ -214,8 +213,8 @@ export default angular
 									$mdToast.show(
 										toastCustom.topCenter(
 											gettextCatalog.getString(ELECTION_EVENT_SECURED_MSG_ID),
-											'success',
-										),
+											'success'
+										)
 									);
 									$rootScope.$broadcast('refresh-election-events');
 								});
@@ -235,7 +234,7 @@ export default angular
 										.error()
 										.show();
 								}
-							},
+							}
 						);
 					} catch (e) {
 						$scope.progressFinish($scope.selectedElectionEvent.id);
@@ -252,7 +251,7 @@ export default angular
 								title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
 								content: gettextCatalog.getString(ELECTION_EVENT_SECURE_PROGRESS_MSG_ID),
 							},
-						}),
+						})
 					);
 				}
 			}
@@ -270,7 +269,7 @@ export default angular
 							title: gettextCatalog.getString(ELECTION_EVENT_VIEW_MSG_ID),
 							content: gettextCatalog.getString(ELECTION_EVENT_VIEW_EXPLANATION_MSG_ID),
 						},
-					}),
+					})
 				);
 
 			}
@@ -362,117 +361,81 @@ export default angular
 		};
 
 		const exportConfigFunction = function () {
-			$scope.errorInKeystore = false;
-			$scope.includeElectoralEvent = false;
-			$scope.includeVotingCards = false;
-			$scope.includeCustomerSpecific = false;
-			$scope.password = '';
-			$scope.exportError = false;
-			$scope.exportCancel = () => $mdDialog.cancel();
-			$scope.exportDoExport = () => {
-				$scope.errorInKeystore = false;
-				$scope.exportError =
-					!$scope.includeElectoralEvent &&
-					!$scope.includeVotingCards &&
-					!$scope.includeCustomerSpecific;
-				if (!$scope.exportError) {
-					$mdDialog.hide(true);
-				}
+			const url =
+				endpoints.host() +
+				endpoints.export.replace(
+					'{electionEventId}',
+					$scope.selectedElectionEvent.id
+				);
+			const body = {
+				path: "",
 			};
-			$mdDialog
-				.show({
-					template: dialogExportElectionEventTemplate,
-					parent: angular.element(document.body),
-					scope: $scope,
-					clickOutsideToClose: false,
-					escapeToClose: true,
-					preserveScope: true,
+
+			$scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
+
+			$mdDialog.show({
+				scope: $scope,
+				preserveScope: true,
+				template: dialogCustomProgressTemplateTemplate,
+				escapeToClose: false,
+				parent: angular.element(document.body),
+			});
+
+			$http
+				.post(url, body, {responseType: 'blob'})
+				.then(function (res) {
+					$mdDialog.hide();
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString(EXPORT_SUCCESS_MSG_ID),
+							'success'
+						)
+					);
+
+					const saveData = (function () {
+						const a = document.createElement("a");
+						document.body.appendChild(a);
+						a.style = "display: none";
+						return function (data, filename) {
+							const blob = new Blob([data], {type: "application/octet-stream"}),
+								blobUrl = window.URL.createObjectURL(blob);
+							a.href = blobUrl;
+							a.download = filename;
+							a.click();
+							window.URL.revokeObjectURL(blobUrl);
+						};
+					}());
+
+					let fileName = "export.sdm";
+					const contentDispositionHeader = res.headers('content-Disposition');
+					const index = contentDispositionHeader.indexOf('filename=');
+					if (index !== -1) {
+						fileName = contentDispositionHeader.substring(index + 9);
+					}
+					saveData(res.data, fileName);
 				})
-				.then(function () {
-					const url =
-						endpoints.host() +
-						endpoints.export.replace(
-							'{electionEventId}',
-							$scope.selectedElectionEvent.id,
+				.catch(function (e) {
+					$mdDialog.hide();
+					$mdToast.show(
+						toastCustom.topCenter(
+							`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`, 'error',));
+					if (e.status === 400) {
+						$mdDialog.show(
+							$mdDialog.customAlert({
+								locals: {
+									title: gettextCatalog.getString(EXPORT_ERROR_MSG_ID),
+									content: gettextCatalog.getString(ErrorsDict(4009))
+								}
+							})
 						);
-					const body = {
-						path: "",
-						electionEventData: $scope.includeElectoralEvent,
-						computedChoiceCodes: $scope.includeElectoralEvent,
-						ballotBoxes: $scope.includeElectoralEvent,
-						preComputedChoiceCodes: $scope.includeElectoralEvent,
-						electionEventContextAndControlComponentKeys: $scope.includeElectoralEvent,
-						votingCardsData: $scope.includeVotingCards,
-						customerData: $scope.includeCustomerSpecific,
-						password: $scope.password,
-					};
-
-					$scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
-
-					$mdDialog.show({
-						scope: $scope,
-						preserveScope: true,
-						template: dialogCustomProgressTemplateTemplate,
-						escapeToClose: false,
-						parent: angular.element(document.body),
-					});
-
-					$http
-						.post(url, body, {responseType: 'blob'})
-						.then(function (res) {
-							$mdDialog.hide();
-							$mdToast.show(
-								toastCustom.topCenter(
-									gettextCatalog.getString(EXPORT_SUCCESS_MSG_ID),
-									'success',
-								),
-							);
-
-							const saveData = (function () {
-								const a = document.createElement("a");
-								document.body.appendChild(a);
-								a.style = "display: none";
-								return function (data, filename) {
-									const blob = new Blob([data], {type: "application/octet-stream"}),
-										blobUrl = window.URL.createObjectURL(blob);
-									a.href = blobUrl;
-									a.download = filename;
-									a.click();
-									window.URL.revokeObjectURL(blobUrl);
-								};
-							}());
-
-							let fileName = "export.sdm";
-							const contentDispositionHeader = res.headers('content-Disposition');
-							const index = contentDispositionHeader.indexOf('filename=');
-							if (index !== -1) {
-								fileName = contentDispositionHeader.substring(index + 9);
-							}
-							saveData(res.data, fileName);
-						})
-						.catch(function (e) {
-							$mdDialog.hide();
-							$mdToast.show(
-								toastCustom.topCenter(
-									`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`, 'error',));
-							if (e.status === 400) {
-								$mdDialog.show(
-									$mdDialog.customAlert({
-										locals: {
-											title: gettextCatalog.getString(EXPORT_ERROR_MSG_ID),
-											content: gettextCatalog.getString(ErrorsDict(4009)),
-										},
-									}),
-								);
-							} else {
-								$mdToast.show(
-									toastCustom.topCenter(
-										`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`,
-										'error',
-									),
-								);
-							}
-						});
+					} else {
+						$mdToast.show(
+							toastCustom.topCenter(
+								`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`,
+								'error'
+							)
+						);
+					}
 				});
 		};
 
@@ -482,15 +445,15 @@ export default angular
 
 		$scope.progressContains = function (id) {
 			return progressValue[id];
-		}
+		};
 
 		$scope.progressInit = function (id) {
 			progressValue[id] = true;
-		}
+		};
 
 		$scope.progressFinish = function (id) {
 			delete progressValue[id];
-		}
+		};
 
 		$scope.listElectionEvents();
 
@@ -509,9 +472,9 @@ export default angular
 			$http
 				.get(url)
 				.then(function (response) {
-					if(response.data){
+					if (response.data) {
 						callback();
-					}else{
+					} else {
 						$mdToast.show(
 							toastCustom.topCenter(
 								gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID),
@@ -520,5 +483,5 @@ export default angular
 						);
 					}
 				});
-		}
+		};
 	});

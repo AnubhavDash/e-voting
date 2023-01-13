@@ -4,8 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.domain.config;
 
 import java.io.IOException;
-import java.security.NoSuchProviderException;
-import java.security.cert.CertificateException;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -32,9 +30,7 @@ import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 import ch.post.it.evoting.securedatamanager.services.application.service.HashService;
-import ch.post.it.evoting.securedatamanager.services.application.service.SignaturesVerifierService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -125,16 +121,6 @@ public class Config {
 	@Bean
 	public KeystoreRepository keystoreRepository() {
 		return new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally, keystorePasswordLocationTally);
-	}
-
-	@Bean
-	public SignaturesVerifierService signaturesVerifierService() {
-		return new SignaturesVerifierService();
-	}
-
-	@Bean
-	public SignatureVerifier signatureVerifier() throws CertificateException, NoSuchProviderException {
-		return new SignatureVerifier();
 	}
 
 	@Bean

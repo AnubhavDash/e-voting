@@ -77,7 +77,7 @@ class OperationsControllerTest {
 	@Test
 	void testExportOperationErrorInService() {
 		final OperationsData requestBody = new OperationsData();
-		doThrow(new IllegalStateException("test")).when(importExportService).exportSdmData(anyString(), any());
+		doThrow(new IllegalStateException("test")).when(importExportService).exportSdmData(anyString());
 
 		final ResponseEntity<byte[]> importOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
 
