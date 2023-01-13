@@ -22,7 +22,6 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetPrecomputationService;
-import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetPreparationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetSignService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.votingcardset.VotingCardSetUpdateInputData;
@@ -49,17 +48,14 @@ public class VotingCardSetSetupController {
 
 	private final IdleStatusService idleStatusService;
 	private final VotingCardSetSignService votingCardSetSignService;
-	private final VotingCardSetPreparationService votingCardSetPreparationService;
 
 	private final VotingCardSetPrecomputationService votingCardSetPrecomputationService;
 
 	public VotingCardSetSetupController(final IdleStatusService idleStatusService,
 			final VotingCardSetSignService votingCardSetSignService,
-			final VotingCardSetPreparationService votingCardSetPreparationService,
 			final VotingCardSetPrecomputationService votingCardSetPrecomputationService) {
 		this.idleStatusService = idleStatusService;
 		this.votingCardSetSignService = votingCardSetSignService;
-		this.votingCardSetPreparationService = votingCardSetPreparationService;
 		this.votingCardSetPrecomputationService = votingCardSetPrecomputationService;
 	}
 
@@ -90,7 +86,6 @@ public class VotingCardSetSetupController {
 
 		ResponseEntity<Object> response;
 		try {
-			votingCardSetPreparationService.prepare(electionEventId, votingCardSetId, requestBody.privateKeyPEM());
 			votingCardSetPrecomputationService.precompute(votingCardSetId, electionEventId, requestBody.adminBoardId());
 			response = new ResponseEntity<>(HttpStatus.NO_CONTENT);
 		} catch (final InvalidStatusTransitionException e) {

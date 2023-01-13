@@ -76,12 +76,7 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 
 		verifyVoterMaterialCSVs(publicKey, outputPath);
 		verifyVoteVerificationCSVs(publicKey, outputPath);
-		verifyExtendedAuth(publicKey, outputPath);
 		verifyPrintingDataCSVs(publicKey, outputPath);
-	}
-
-	private void verifyExtendedAuth(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {
-		verifyDataCSVs(publicKey, outputPath, "extendedAuthentication", VOTING_CARD_SET_ID);
 	}
 
 	private void verifyVoteVerificationCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {

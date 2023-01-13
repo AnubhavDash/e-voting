@@ -50,8 +50,6 @@ import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
-import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
-import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
@@ -94,7 +92,6 @@ class VoterAuthenticationDataProcessorTest {
 		assertNotNull(output.getCredentialId());
 		assertNotNull(output.getElectionEventId());
 		assertNull(output.getError());
-		assertNotNull(output.getExtendedAuthInformation());
 		assertNotNull(output.getStartVotingKey());
 		assertNotNull(output.getVerificationCardId());
 		assertNotNull(output.getVotingCardId());
@@ -145,15 +142,6 @@ class VoterAuthenticationDataProcessorTest {
 			when(jobExecutionObjectContextMock.get(anyString(), eq(VotersParametersHolder.class))).thenReturn(votersParametersHolderMock);
 
 			return jobExecutionObjectContextMock;
-		}
-
-		@Bean
-		ExtendedAuthenticationService extendedAuthenticationService() {
-			final ExtendedAuthenticationService extendedAuthenticationServiceMock = mock(ExtendedAuthenticationService.class);
-
-			when(extendedAuthenticationServiceMock.create(any(), any())).thenReturn(mock(ExtendedAuthInformation.class));
-
-			return extendedAuthenticationServiceMock;
 		}
 
 		@Bean
@@ -217,14 +205,13 @@ class VoterAuthenticationDataProcessorTest {
 
 		@Bean
 		VoterAuthenticationDataProcessor voterAuthenticationDataProcessor(
-				final ExtendedAuthenticationService extendedAuthenticationService,
 				final StartVotingKeyService startVotingKeyService,
 				final PrimitivesServiceAPI primitivesService,
 				@Qualifier("executionObjectContext")
 				final JobExecutionObjectContext objectContext,
 				final JobExecution jobExecution,
 				final Random random) {
-			return new VoterAuthenticationDataProcessor(extendedAuthenticationService, startVotingKeyService,
+			return new VoterAuthenticationDataProcessor(startVotingKeyService,
 					primitivesService, objectContext, jobExecution, random);
 		}
 

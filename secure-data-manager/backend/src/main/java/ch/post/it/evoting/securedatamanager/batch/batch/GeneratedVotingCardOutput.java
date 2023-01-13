@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
-import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
-
 public class GeneratedVotingCardOutput {
 
 	private String votingCardId;
@@ -17,7 +15,6 @@ public class GeneratedVotingCardOutput {
 	private String verificationCardSetId;
 	private String startVotingKey;
 	private String ballotCastingKey;
-	private ExtendedAuthInformation extendedAuthInformation;
 	private boolean failed;
 	private boolean poisonPill;
 	private Exception error;
@@ -33,8 +30,7 @@ public class GeneratedVotingCardOutput {
 
 	private GeneratedVotingCardOutput(final String votingCardId, final String votingCardSetId, final String ballotId, final String ballotBoxId,
 			final String credentialId, final String electionEventId, final String verificationCardId, final String verificationCardSetId,
-			final String startVotingKey, final String ballotCastingKey,
-			final ExtendedAuthInformation extendedAuthInformation) {
+			final String startVotingKey, final String ballotCastingKey) {
 		this.failed = false;
 
 		this.votingCardId = votingCardId;
@@ -47,7 +43,6 @@ public class GeneratedVotingCardOutput {
 		this.verificationCardSetId = verificationCardSetId;
 		this.startVotingKey = startVotingKey;
 		this.ballotCastingKey = ballotCastingKey;
-		this.extendedAuthInformation = extendedAuthInformation;
 	}
 
 	public static GeneratedVotingCardOutput error(final Exception error) {
@@ -56,10 +51,9 @@ public class GeneratedVotingCardOutput {
 
 	public static GeneratedVotingCardOutput success(final String votingCardId, final String votingCardSetId, final String ballotId,
 			final String ballotBoxId, final String credentialId, final String electionEventId, final String verificationCardId,
-			final String verificationCardSetId, final String startVotingKey, final String ballotCastingKey,
-			final ExtendedAuthInformation extendedAuthInformation) {
+			final String verificationCardSetId, final String startVotingKey, final String ballotCastingKey) {
 		return new GeneratedVotingCardOutput(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId, verificationCardId,
-				verificationCardSetId, startVotingKey, ballotCastingKey, extendedAuthInformation);
+				verificationCardSetId, startVotingKey, ballotCastingKey);
 	}
 
 	public static GeneratedVotingCardOutput poisonPill() {
@@ -106,10 +100,6 @@ public class GeneratedVotingCardOutput {
 		return ballotCastingKey;
 	}
 
-	public ExtendedAuthInformation getExtendedAuthInformation() {
-		return extendedAuthInformation;
-	}
-
 	public boolean isError() {
 		return failed;
 	}
@@ -129,8 +119,7 @@ public class GeneratedVotingCardOutput {
 				+ ", verificationCardId='" + verificationCardId + '\''
 				+ ", verificationCardSetId='" + verificationCardSetId + '\''
 				+ ", startVotingKey='" + startVotingKey + '\''
-				+ ", ballotCastingKey='" + ballotCastingKey + '\''
-				+ ", extendedAuthInformation=" + extendedAuthInformation;
+				+ ", ballotCastingKey='" + ballotCastingKey;
 		return sb;
 	}
 

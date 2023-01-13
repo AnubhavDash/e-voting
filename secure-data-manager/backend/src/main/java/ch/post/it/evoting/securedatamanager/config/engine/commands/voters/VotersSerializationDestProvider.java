@@ -22,14 +22,10 @@ public class VotersSerializationDestProvider {
 
 	private final Path printingOnlinePath;
 
-	private final Path extendedAuthenticationPath;
-
-	public VotersSerializationDestProvider(final Path voterMaterialOnlinePath, final Path voteVerificationOnlinePath, final Path printingOnlinePath,
-			final Path extendedAuthenticationPath) {
+	public VotersSerializationDestProvider(final Path voterMaterialOnlinePath, final Path voteVerificationOnlinePath, final Path printingOnlinePath) {
 		this.voterMaterialOnlinePath = voterMaterialOnlinePath;
 		this.voteVerificationOnlinePath = voteVerificationOnlinePath;
 		this.printingOnlinePath = printingOnlinePath;
-		this.extendedAuthenticationPath = extendedAuthenticationPath;
 	}
 
 	private static boolean isControlComponentCodeSharesPayload(final Path file) {
@@ -101,19 +97,7 @@ public class VotersSerializationDestProvider {
 		return Paths.get(printingOnlinePath.toString(), Constants.PARTIAL_PRINTING_DATA + version + Constants.CSV);
 	}
 
-	public Path getTempExtendedAuth(final String version) {
-		return Paths.get(extendedAuthenticationPath.toString(), Constants.EXTENDED_AUTHENTICATION + version + Constants.CSV);
-	}
-
-	public Path getProvidedChallenge(final String version) {
-		return Paths.get(printingOnlinePath.toString(), Constants.PROVIDED_CHALLENGE + version + Constants.CSV);
-	}
-
 	public Path getVoterInformation() {
 		return getTempVoterInformation(Constants.EMPTY);
-	}
-
-	public Path getProvidedChallenge() {
-		return getProvidedChallenge(Constants.EMPTY);
 	}
 }

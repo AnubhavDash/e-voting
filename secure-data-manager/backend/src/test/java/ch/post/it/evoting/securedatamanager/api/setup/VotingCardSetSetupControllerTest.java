@@ -16,7 +16,6 @@ import org.springframework.test.context.ContextConfiguration;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetPrecomputationService;
-import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetPreparationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetSignService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.votingcardset.VotingCardSetUpdateInputData;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
@@ -40,9 +39,6 @@ class VotingCardSetSetupControllerTest {
 
 	@Mock
 	VotingCardSetSignService votingCardSetSignService;
-
-	@Mock
-	VotingCardSetPreparationService votingCardSetPreparationService;
 
 	@InjectMocks
 	VotingCardSetSetupController votingCardSetSetupController;

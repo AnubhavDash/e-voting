@@ -34,9 +34,6 @@ import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateCrede
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateVotingcardIdException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
-import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
-import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.StartVotingKey;
-import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
@@ -57,12 +54,9 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 	private final int numberOfVotingCards;
 	private final CryptoAPIPBKDFDeriver pbkdfDeriver;
 	private final VotersParametersHolder holder;
-	private final ExtendedAuthenticationService extendedAuthenticationService;
 	private final StartVotingKeyService startVotingKeyService;
 
 	public VoterAuthenticationDataProcessor(
-			@Qualifier("extendedAuthenticationServiceWithJobScope")
-			final ExtendedAuthenticationService extendedAuthenticationService,
 			final StartVotingKeyService startVotingKeyService,
 			final PrimitivesServiceAPI primitivesService,
 			@Qualifier("jobExecutionObjectContext")
@@ -70,7 +64,6 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 			@Value("#{jobExecution}")
 			final JobExecution jobExecution,
 			final Random random) {
-		this.extendedAuthenticationService = extendedAuthenticationService;
 		this.startVotingKeyService = startVotingKeyService;
 		this.pbkdfDeriver = primitivesService.getPBKDFDeriver();
 		this.jobExecutionContext = new VotingCardGenerationJobExecutionContext(jobExecution.getExecutionContext());
@@ -116,15 +109,8 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 
 		final String ballotCastingKey = retrieveBallotCastingKey(verificationCardSetId, verificationCardId, holder.getAbsoluteBasePath());
 
-		final ExtendedAuthInformation extendedAuthInformation = getExtendedAuthInformation(electionEventId, startVotingKey);
-
 		return GeneratedVotingCardOutput.success(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId,
-				verificationCardId, verificationCardSetId, startVotingKey, ballotCastingKey, extendedAuthInformation);
-	}
-
-	private ExtendedAuthInformation getExtendedAuthInformation(final String electionEventId, final String startVotingKey) {
-		// generates the authentication key and derives the ID
-		return extendedAuthenticationService.create(StartVotingKey.ofValue(startVotingKey), electionEventId);
+				verificationCardId, verificationCardSetId, startVotingKey, ballotCastingKey);
 	}
 
 	private String generateVotingCardId(final String electionEventId) {

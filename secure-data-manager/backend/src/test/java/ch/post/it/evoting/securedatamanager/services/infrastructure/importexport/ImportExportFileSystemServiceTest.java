@@ -126,15 +126,6 @@ class ImportExportFileSystemServiceTest {
 			createTestFile(baseDirectory, ballotBoxDirectory + "tallyComponentVotesPayload.json");
 		}
 
-		for (final String cardSetId : List.of("8aecc62886e947779df7258ec5c1ec9d", "8522c65f78694d6ebc309e9f9608e716")) {
-			final String extendedAuthentication = online + "extendedAuthentication/" + cardSetId + "/";
-
-			createTestFile(baseDirectory, extendedAuthentication + "extendedAuthentication.0.csv");
-			createTestFile(baseDirectory, extendedAuthentication + "extendedAuthentication.0.csv.sign");
-			createTestFile(baseDirectory, extendedAuthentication + "extendedAuthentication.1.csv");
-			createTestFile(baseDirectory, extendedAuthentication + "extendedAuthentication.1.csv.sign");
-		}
-
 		// create unwanted files
 		Files.walkFileTree(baseDirectory, new SimpleFileVisitor<>() {
 			@Override
@@ -207,15 +198,6 @@ class ImportExportFileSystemServiceTest {
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentShufflePayload_5.json")).doesNotExist();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentShufflePayload.json")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentVotesPayload.json")).exists();
-		}
-
-		for (final String cardSetId : List.of("8aecc62886e947779df7258ec5c1ec9d", "8522c65f78694d6ebc309e9f9608e716")) {
-			final String extendedAuthentication = online + "extendedAuthentication/" + cardSetId + "/";
-
-			assertThat(baseDirectory.resolve(extendedAuthentication + "extendedAuthentication.0.csv")).exists();
-			assertThat(baseDirectory.resolve(extendedAuthentication + "extendedAuthentication.0.csv.sign")).exists();
-			assertThat(baseDirectory.resolve(extendedAuthentication + "extendedAuthentication.1.csv")).exists();
-			assertThat(baseDirectory.resolve(extendedAuthentication + "extendedAuthentication.1.csv.sign")).exists();
 		}
 
 		final String sdmConfig = "sdmConfig/";

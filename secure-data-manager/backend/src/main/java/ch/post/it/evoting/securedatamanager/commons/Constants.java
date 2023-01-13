@@ -45,6 +45,8 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
+	public static final String CONFIG_DIR_NAME_BALLOTBOX_JSON = "ballotBox.json";
+
 	public static final String CONFIG_FILE_NAME_AUTH_CONTEXT_DATA = "authenticationContextData.json";
 
 	public static final String CONFIG_FILE_NAME_AUTH_VOTER_DATA = "authenticationVoterData.json";
@@ -141,8 +143,6 @@ public final class Constants {
 
 	public static final String CONFIG_DIR_NAME_VOTEVERIFICATION = "voteVerification";
 
-	public static final String CONFIG_FILE_EXTENDED_AUTHENTICATION_DATA = "extendedAuthentication";
-
 	public static final String CSR_FOLDER = "csr";
 
 	public static final String SDM_DIR_NAME = "sdm";
@@ -172,8 +172,6 @@ public final class Constants {
 	public static final int SMART_CARD_LABEL_MAX_LENGTH = 32;
 
 	public static final int SVK_LENGTH = 24;
-
-	public static final String SVK_ALPHABET = "23456789abcdefghijkmnpqrstuvwxyz";
 
 	// ////////////////////////////////////
 	//
@@ -231,8 +229,6 @@ public final class Constants {
 
 	public static final String ERROR_COUNT = "errorCount";
 
-	public static final String EXTENDED_AUTHENTICATION = "extendedAuthentication";
-
 	public static final String GENERATED_VC_COUNT = "generatedVotingCardCount";
 
 	public static final String JOB_ID_CANNOT_BE_NULL = "jobId cannot be null";
@@ -248,8 +244,6 @@ public final class Constants {
 	public static final String PARTIAL_PRINTING_DATA = "partialPrintingData";
 
 	public static final String PRINTING_DATA = "printingData";
-
-	public static final String PROVIDED_CHALLENGE = "aliases";
 
 	public static final String SALT_CREDENTIAL_ID = "saltCredentialId";
 

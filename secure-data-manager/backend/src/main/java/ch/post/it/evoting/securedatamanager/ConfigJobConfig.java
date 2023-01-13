@@ -4,24 +4,30 @@
 package ch.post.it.evoting.securedatamanager;
 
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
+import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecution;
+import org.springframework.batch.core.JobExecutionListener;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.batch.core.configuration.annotation.JobScope;
 import org.springframework.batch.core.job.builder.FlowBuilder;
 import org.springframework.batch.core.job.flow.Flow;
+import org.springframework.batch.core.job.flow.support.SimpleFlow;
+import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.item.ItemWriter;
 import org.springframework.batch.item.support.CompositeItemWriter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.TaskExecutor;
 
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
@@ -34,25 +40,77 @@ import ch.post.it.evoting.securedatamanager.batch.batch.readers.NodeContribution
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.OutputQueueReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.VerificationCardIdValuesReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.CompositeOutputWriter;
-import ch.post.it.evoting.securedatamanager.batch.batch.writers.ExtendedAuthenticationWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.GeneratedVotingCardOutputWriter;
+import ch.post.it.evoting.securedatamanager.batch.batch.writers.PrintingDataWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.VoterInformationWriter;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
-import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationKeyGenerator;
-import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationKeyGeneratorStrategyType;
-import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ChallengeGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.NodeContributionsPath;
-import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.ChallengeGeneratorStrategyType;
-import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.AuthenticationGeneratorFactory;
-import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.ChallengeGeneratorFactory;
-import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.SequentialProvidedChallengeSource;
 
 /**
  * Configuration class for voting card generation jobs
  */
+@Configuration("configuration-job-config")
 public class ConfigJobConfig {
+
+	@Bean
+	@ConditionalOnProperty("role.isConfig")
+	Job job(final CommonBatchInfrastructure commonBatchInfrastructure, final Step readNodeContributionsStep, final Step generateVotingCardStep,
+			final Step writeVotingCardOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
+			final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
+
+		final SimpleFlow preProcessingFlow = (SimpleFlow) preProcessingFlow(prepareJobExecutionContextStep,
+				prepareVotingCardGenerationDataStep).build();
+		try {
+			preProcessingFlow.afterPropertiesSet();
+		} catch (final Exception e) {
+			throw new IllegalStateException("Unable to call afterPropertiesSet() on preProcessingFlow.");
+		}
+
+		final SimpleFlow readAndGenerationFlow = (SimpleFlow) readAndGenerationFlow(readNodeContributionsStep, generateVotingCardStep,
+				writeVotingCardOutputStep, stepExecutor).build();
+		try {
+			readAndGenerationFlow.afterPropertiesSet();
+		} catch (final Exception e) {
+			throw new IllegalStateException("Unable to call afterPropertiesSet() on readAndGenerationFlow.");
+		}
+
+		return commonBatchInfrastructure
+				.getJobBuilder(Constants.VOTING_CARD_SET_GENERATION, new RunIdIncrementer(), jobExecutionListener)
+				.start(preProcessingFlow)
+				.next(readAndGenerationFlow)
+				.end()
+				.build();
+	}
+
+	@Bean
+	@JobScope
+	CompositeOutputWriter compositeOutputWriter(final CommonBatchInfrastructure commonBatchInfrastructure,
+			@Value("#{jobExecutionContext['" + Constants.BASE_PATH + "']}")
+			final String outputPath,
+			@Value("#{jobExecutionContext['" + Constants.VOTING_CARD_SET_ID + "']}")
+			final String votingCardSetId,
+			@Value("#{jobExecutionContext['" + Constants.VERIFICATION_CARD_SET_ID + "']}")
+			final String verificationCardSetId,
+			@Value("${maximum.number.credentials.per.file:1000}")
+			final int maxNumCredentialsPerFile) {
+
+		final CompositeOutputWriter writer = new CompositeOutputWriter();
+		writer.setDelegates(Arrays.asList(
+				voterInformationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
+				printingDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId)));
+		return writer;
+	}
+
+	private PrintingDataWriter printingDataWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String baseOutputPath,
+			final String votingCardSetId, final String verificationCardSetId) {
+
+		final Path path = commonBatchInfrastructure.getDataSerializationProvider(baseOutputPath, votingCardSetId, verificationCardSetId)
+				.getTempPrintingData("");
+
+		return new PrintingDataWriter(path);
+	}
 
 	@Bean
 	@JobScope
@@ -187,42 +245,6 @@ public class ConfigJobConfig {
 		return new LinkedBlockingQueue<>(queueCapacity);
 	}
 
-	@Bean
-	@JobScope
-	public SequentialProvidedChallengeSource providedChallengeSource(final CommonBatchInfrastructure commonBatchInfrastructure,
-			@Value("#{jobExecutionContext['" + Constants.BASE_PATH + "']}")
-			final String outputPath,
-			@Value("#{jobExecutionContext['" + Constants.VOTING_CARD_SET_ID + "']}")
-			final String votingCardSetId,
-			@Value("#{jobExecutionContext['" + Constants.VERIFICATION_CARD_SET_ID + "']}")
-			final String verificationCardSetId) {
-
-		final Path providedChallengePath = commonBatchInfrastructure.getDataSerializationProvider(outputPath, votingCardSetId, verificationCardSetId)
-				.getProvidedChallenge();
-		return new SequentialProvidedChallengeSource(providedChallengePath);
-	}
-
-	@Bean
-	@JobScope
-	ChallengeGenerator challengeGenerator(final ChallengeGeneratorFactory challengeGeneratorFactory,
-			@Value("${challenge.generator.type}")
-			final String challengeGeneratorType) {
-		final ChallengeGeneratorStrategyType challengeGeneratorStrategyType = ChallengeGeneratorStrategyType.valueOf(challengeGeneratorType);
-
-		return challengeGeneratorFactory.createStrategy(challengeGeneratorStrategyType);
-	}
-
-	@Bean
-	@JobScope
-	AuthenticationKeyGenerator authenticationKeyGenerator(final AuthenticationGeneratorFactory authenticationGeneratorFactory,
-			@Value("${auth.generator.type}")
-			final String authenticationGeneratorType) {
-		final AuthenticationKeyGeneratorStrategyType authenticationKeyGeneratorStrategyType = AuthenticationKeyGeneratorStrategyType.valueOf(
-				authenticationGeneratorType);
-
-		return authenticationGeneratorFactory.createStrategy(authenticationKeyGeneratorStrategyType);
-	}
-
 	protected FlowBuilder<Flow> readAndGenerationFlow(final Step readNodeContributionsStep, final Step generateVotingCardStep,
 			final Step writeVotingCardOutputStep, final TaskExecutor stepExecutor) {
 		final Flow readFlow = new FlowBuilder<Flow>("readFlow").start(readNodeContributionsStep).end();
@@ -238,13 +260,6 @@ public class ConfigJobConfig {
 
 	protected FlowBuilder<Flow> preProcessingFlow(final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
 		return new FlowBuilder<Flow>("preparation").from(prepareJobExecutionContextStep).next(prepareVotingCardGenerationDataStep);
-	}
-
-	protected ExtendedAuthenticationWriter extendedAuthenticationWriter(final CommonBatchInfrastructure commonBatchInfrastructure,
-			final String basePath, final String votingCardSetId, final String verificationCardSetId, final int maxNumCredentialsPerFile) {
-		final Path path = commonBatchInfrastructure.getDataSerializationProvider(basePath, votingCardSetId, verificationCardSetId)
-				.getTempExtendedAuth("");
-		return new ExtendedAuthenticationWriter(path, maxNumCredentialsPerFile);
 	}
 
 	protected VoterInformationWriter voterInformationWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String basePath,

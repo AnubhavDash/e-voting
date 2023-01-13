@@ -137,7 +137,7 @@ public class VotingCardSetDataGeneratorService {
 				startJobResponse = configurationService.startVotingCardGenerationJob(tenantId, electionEventId, holder);
 			} catch (final Exception e) {
 				LOGGER.error("Failed to start voting card generation job. [electionEventId={}, ballotId={}, ballotBoxId={}]", electionEventId,
-						ballotId, ballotBoxId);
+						ballotId, ballotBoxId, e);
 				result.setSuccessful(false);
 				return result;
 			}

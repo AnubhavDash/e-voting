@@ -11,9 +11,9 @@ import org.springframework.core.io.FileSystemResource;
 
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
 
-public class StandardPrintingDataWriter extends FlatFileItemWriter<GeneratedVotingCardOutput> {
+public class PrintingDataWriter extends FlatFileItemWriter<GeneratedVotingCardOutput> {
 
-	public StandardPrintingDataWriter(final Path path) {
+	public PrintingDataWriter(final Path path) {
 
 		setLineAggregator(lineAggregator());
 		setTransactional(false);

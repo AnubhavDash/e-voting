@@ -7,7 +7,6 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_PRINTING;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_VOTERMATERIAL;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_VOTEVERIFICATION;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_EXTENDED_AUTHENTICATION_DATA;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.NUMBER_VOTING_CARDS;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.TENANT_ID;
 
@@ -139,10 +138,6 @@ public class CommonBatchInfrastructure extends DefaultBatchConfigurer {
 
 		final Path printingOnlinePath = Paths.get(basePath, CONFIG_DIR_NAME_ONLINE, CONFIG_DIR_NAME_PRINTING, votingCardSetId);
 
-		final Path extendedAuthenticationPath = Paths
-				.get(basePath, CONFIG_DIR_NAME_ONLINE, CONFIG_FILE_EXTENDED_AUTHENTICATION_DATA, votingCardSetId);
-
-		return new VotersSerializationDestProvider(voterMaterialOnlinePath, verificationCardOnlinePath, printingOnlinePath,
-				extendedAuthenticationPath);
+		return new VotersSerializationDestProvider(voterMaterialOnlinePath, verificationCardOnlinePath, printingOnlinePath);
 	}
 }

@@ -10,8 +10,6 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
-
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,7 +20,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.env.Environment;
 import org.springframework.integration.util.CallerBlocksPolicy;
@@ -83,24 +80,9 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.Mess
 public class SecureDataManagerConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SecureDataManagerConfig.class);
 
-	@Value("${spring.profiles.active:}")
-	private String activeProfiles;
-
-	@PostConstruct
-	private void postConstruct() {
-		LOGGER.info("Spring active profiles : {}", activeProfiles);
-	}
-
 	@Bean
-	@Profile("standard")
-	public ApplicationContextFactory configStandardContext() {
-		return new GenericApplicationContextFactory(ConfigJobConfigStandard.class);
-	}
-
-	@Bean
-	@Profile("challenge")
-	public ApplicationContextFactory configChallengeContext() {
-		return new GenericApplicationContextFactory(ConfigJobConfigChallenge.class);
+	public ApplicationContextFactory configContext() {
+		return new GenericApplicationContextFactory(ConfigJobConfig.class);
 	}
 
 	@Bean

@@ -52,8 +52,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.config.VotingC
 @Service
 public class ConfigurationService {
 
-	private static final String VOTINGCARDSET_GENERATION = "votingcardset-generation-*";
-
 	private final JobExecutionObjectContext jobExecutionObjectContext;
 	private final ProgressManager progressManager;
 	private final JobLauncher jobLauncher;
@@ -80,7 +78,7 @@ public class ConfigurationService {
 	public List<VotingCardGenerationJobStatus> getJobs() {
 		final Function<JobExecution, VotingCardGenerationJobStatus> mapToJobStatus = mapJobExecutionToJobStatus();
 
-		final List<JobInstance> jobInstances = jobExplorer.findJobInstancesByJobName(VOTINGCARDSET_GENERATION, 0, Integer.MAX_VALUE);
+		final List<JobInstance> jobInstances = jobExplorer.findJobInstancesByJobName(Constants.VOTING_CARD_SET_GENERATION, 0, Integer.MAX_VALUE);
 		// one way of having a count at the end of the stream
 
 		return jobInstances.stream().map(jobExplorer::getJobExecutions).flatMap(Collection::stream).map(mapToJobStatus).toList();

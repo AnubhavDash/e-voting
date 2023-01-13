@@ -86,7 +86,7 @@ public class VoterInformationWriterTest {
 	private GeneratedVotingCardOutput createOutput() {
 		return GeneratedVotingCardOutput
 				.success(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId, verificationCardId,
-						verificationCardSetId, null, null, null);
+						verificationCardSetId, null, null);
 	}
 
 }
