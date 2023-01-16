@@ -22,11 +22,7 @@ module.exports = (function () {
 		// verify and store authToken
 		OV.parseTokenResponse(tokensResponse, session('credentialId'), config('electionEventId'));
 
-		// store voting card id to validate it later against the authToken credentialId
-		session('votingCardId', tokensResponse.authenticationToken.voterInformation.votingCardId);
-
-		session('authenticationToken', tokensResponse.authenticationToken);
-		session('verificationCardId', tokensResponse.authenticationToken.voterInformation.verificationCardId);
+		session('voterInformation', tokensResponse.authenticationToken.voterInformation);
 
 		// Primitives params
 		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(tokensResponse);

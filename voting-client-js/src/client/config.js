@@ -15,9 +15,9 @@ module.exports = (function () {
 		'endpoints.tokens':
 			'/tenant/{tenantId}/electionevent/{electionEventId}/auth/authenticate-token',
 		'endpoints.votes':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/vote',
+			'/electionevent/{electionEventId}/votingcard/{votingCardId}/vote',
 		'endpoints.confirmations':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}/confirm',
+			'/electionevent/{electionEventId}/votingcard/{votingCardId}/confirm',
 	};
 
 	// get/set values in cfg

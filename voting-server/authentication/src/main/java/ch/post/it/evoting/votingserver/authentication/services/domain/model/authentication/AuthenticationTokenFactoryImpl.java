@@ -59,7 +59,7 @@ public class AuthenticationTokenFactoryImpl implements AuthenticationTokenFactor
 					currentTimestamp);
 
 			// create token
-			AuthenticationToken authenticationToken = new AuthenticationToken(voterInformation, base64AuthenticationTokenId, currentTimestamp,
+			final AuthenticationToken authenticationToken = new AuthenticationToken(voterInformation, base64AuthenticationTokenId, currentTimestamp,
 					Base64.getEncoder().encodeToString(tokenSignature));
 			authenticationTokenMessage.setAuthenticationToken(authenticationToken);
 			return authenticationTokenMessage;

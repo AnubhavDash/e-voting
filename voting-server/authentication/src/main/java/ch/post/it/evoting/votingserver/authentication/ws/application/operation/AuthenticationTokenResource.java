@@ -89,8 +89,7 @@ public class AuthenticationTokenResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response getAuthenticationToken(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-			final
-			String trackingId,
+			final String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
 			final String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)

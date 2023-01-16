@@ -17,7 +17,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
@@ -76,10 +75,10 @@ public class ElectionEventContextService {
 	/**
 	 * Gets the election event context entity.
 	 *
-	 * @param electionEventEntity 			the related election event entity. Must be non-null.
-	 * @throws NullPointerException         if {@code ElectionEventEntity} is null.
-	 * @throws IllegalStateException 		if the election event context entity does not exist.
+	 * @param electionEventEntity the related election event entity. Must be non-null.
 	 * @return the election event context entity.
+	 * @throws NullPointerException  if {@code ElectionEventEntity} is null.
+	 * @throws IllegalStateException if the election event context entity does not exist.
 	 */
 	public ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventEntity electionEventEntity) {
 		checkNotNull(electionEventEntity);
@@ -89,14 +88,7 @@ public class ElectionEventContextService {
 	}
 
 	private ElectionEventContextEntity createElectionEventContextEntity(final ElectionEventContext electionEventContext) {
-		final ElectionEventEntity electionEventEntity;
-		try {
-			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
-		} catch (final ResourceNotFoundException e) {
-			throw new IllegalStateException(
-					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventContext.electionEventId()),
-					e);
-		}
+		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
 
 		return new ElectionEventContextEntity(electionEventEntity, electionEventContext.startTime(), electionEventContext.finishTime());
 	}

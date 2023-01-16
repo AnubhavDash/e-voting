@@ -26,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreRepository;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
@@ -125,25 +124,19 @@ public class SetupComponentVerificationCardKeystoreService {
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 
-		try {
-			final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
-			final ElectionEventContextEntity electionEventContext = electionEventContextService.getElectionEventContextEntity(electionEventEntity);
+		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
+		final ElectionEventContextEntity electionEventContext = electionEventContextService.getElectionEventContextEntity(electionEventEntity);
 
-			final LocalDateTime electionStartTime = electionEventContext.getStartTime();
-			final LocalDateTime electionEndTime = electionEventContext.getFinishTime();
-			final LocalDateTime currentTime = now.get();
+		final LocalDateTime electionStartTime = electionEventContext.getStartTime();
+		final LocalDateTime electionEndTime = electionEventContext.getFinishTime();
+		final LocalDateTime currentTime = now.get();
 
-			final boolean afterElectionStart = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
-			final boolean beforeElectionEnd = currentTime.isBefore(electionEndTime) || currentTime.isEqual(electionEndTime);
+		final boolean afterElectionStart = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
+		final boolean beforeElectionEnd = currentTime.isBefore(electionEndTime) || currentTime.isEqual(electionEndTime);
 
-			checkState(afterElectionStart && beforeElectionEnd,
-					"Cannot load verification card keystore outside the opened election time window. [electionEventId: %s, verificationCardId: %s, "
-							+ "startTime: %s, finishTime: %s]",
-					electionEventId, verificationCardSetId, electionStartTime, electionEndTime);
-
-		} catch (ResourceNotFoundException e) {
-			throw new IllegalStateException("Fail to retrieve the context.");
-		}
+		checkState(afterElectionStart && beforeElectionEnd,
+				"Cannot load verification card keystore outside the opened election time window. [electionEventId: %s, verificationCardId: %s, "
+						+ "startTime: %s, finishTime: %s]", electionEventId, verificationCardSetId, electionStartTime, electionEndTime);
 
 		final SetupComponentVerificationCardKeystoreEntity entity = setupComponentVerificationCardKeystoreRepository.find(verificationCardId);
 

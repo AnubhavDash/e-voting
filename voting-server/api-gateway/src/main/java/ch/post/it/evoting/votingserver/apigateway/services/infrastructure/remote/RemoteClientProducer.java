@@ -14,6 +14,7 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoterMaterialAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VoteVerificationClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VotingWorkflowVotingClient;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
 
@@ -71,6 +72,13 @@ public class RemoteClientProducer {
 		return RestClientConnectionManager.getInstance()
 				.getRestClientWithJacksonConverter(URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT)
 				.create(MessageBrokerOrchestratorClient.class);
+	}
+
+	@Produces
+	VoteVerificationClient voteVerificationClient() {
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(URI_VERIFICATION_CONTEXT)
+				.create(VoteVerificationClient.class);
 	}
 
 	@Produces

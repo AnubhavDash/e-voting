@@ -38,19 +38,16 @@ public interface VotingWorkflowVotingClient {
 			@Body
 			RequestBody credentialInformationJsonString);
 
-	@POST("{pathConfirmations}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
-	Call<JsonObject> validateConfirmationMessage(
-			@Path(Constants.PARAMETER_PATH_CONFIRMATIONS)
-			String pathConfirmations,
+	@POST("{pathChoiceCodes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
+	Call<JsonObject> getChoiceCodes(
+			@Path(Constants.PARAMETER_PATH_CHOICE_CODES)
+			String pathChoiceCodes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
 			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
 			String votingCardId,
-			@NotNull
-			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-			String authenticationTokenJsonString,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
 			String xForwardedFor,
@@ -59,21 +56,18 @@ public interface VotingWorkflowVotingClient {
 			String trackingId,
 			@NotNull
 			@Body
-			RequestBody confirmationInformationJsonString);
+			RequestBody voterInformationJsonString);
 
-	@POST("{pathVotes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
-	Call<JsonObject> validateVoteAndStore(
-			@Path(Constants.PARAMETER_PATH_VOTES)
-			String pathVotes,
+	@POST("{pathCastCodes}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
+	Call<JsonObject> getCastCodeMessage(
+			@Path(Constants.PARAMETER_PATH_CAST_CODES)
+			String pathCastCodes,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
 			String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
 			String votingCardId,
-			@NotNull
-			@Header(Constants.PARAMETER_VALUE_AUTHENTICATION_TOKEN)
-			String authenticationTokenJsonString,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
 			String xForwardedFor,
@@ -82,6 +76,6 @@ public interface VotingWorkflowVotingClient {
 			String trackingId,
 			@NotNull
 			@Body
-			RequestBody voteJsonString);
+			RequestBody voterInformationJsonString);
 
 }

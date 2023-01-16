@@ -18,12 +18,11 @@ public interface VoteService {
 	 * Saves a vote with it's associated token
 	 *
 	 * @param vote                the vote to be saved
-	 * @param authenticationToken the token used to send the vote
 	 * @throws ValidationException     if there is any problem validating the vote
 	 * @throws DuplicateEntryException if there was already a vote for this voter in the ballot box
 	 *                                 found
 	 */
-	void saveVote(VoteAndComputeResults vote, String authenticationToken) throws DuplicateEntryException, ValidationException;
+	void saveVote(VoteAndComputeResults vote) throws DuplicateEntryException, ValidationException;
 
 	VoteAndComputeResults retrieveVote(String tenantId, String electionEventId, String votingCardId)
 			throws ApplicationException, ResourceNotFoundException;

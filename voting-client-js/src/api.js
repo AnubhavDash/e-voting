@@ -400,16 +400,6 @@ if (isWorker) {
 			 */
 			requestVoteCastCode: function () {
 				return workers.main.invoke('requestVoteCastCode', '');
-			},
-
-			/**
-             Retrieves the authentication token for the current
-             voter.
-             @memberof! OvApi
-             @returns {promise|Object} The authentication token
-			 */
-			getAuthentication: function () {
-				return workers.main.invoke('getAuthentication', '');
 			}
 		};
 	};

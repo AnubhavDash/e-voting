@@ -73,41 +73,17 @@ public final class Constants {
 
 	public static final String PARAMETER_PATH_AUTHENTICATION_DATA = "pathAuthenticationData";
 
-	public static final String PATH_VALIDATIONS = "pathValidations";
-
 	public static final String PARAMETER_ACCEPT = "Accept";
 
 	public static final String PARAMETER_PATH_BALLOT = "pathBallot";
 
 	public static final String PARAMETER_PATH_BALLOT_TEXT = "pathBallotText";
 
-	public static final String PARAMETER_PATH_CONFIRMATION = "pathConfirmationMessage";
-
-	public static final String PARAMETER_PATH_CAST_CODE = "pathCastCode";
-
-	public static final String PARAMETER_PATH_VOTE = "pathVote";
-
 	public static final String VERIFICATION_CARD_ID = "verificationCardId";
-
-	public static final String PARAMETER_PATH_COMPUTE_CHOICE_CODES_REQUEST = "pathComputeChoiceCodesRequest";
-
-	public static final String PARAMETER_PATH_COMPUTE_CHOICE_CODES_RETRIEVAL = "pathComputeChoiceCodesRetrieval";
 
 	public static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
 
-	public static final String PARAMETER_PATH_COMPUTE_CHOICE_CODES = "pathComputeChoiceCodes";
-
 	public static final String PARAMETER_VALUE_CHUNK_COUNT = "chunkCount";
-
-	public static final String PARAMETER_CHOICE_CODE_PATH = "choiceCodePath";
-
-	public static final String PARAMETER_VERIFICATION_PATH = "verificationPath";
-
-	public static final String PARAMETER_VERIFICATION_SET_PATH = "verificationSetPath";
-
-	public static final String PARAMETER_CAST_CODE_PATH = "castCodePath";
-
-	public static final String PARAMETER_ELECTION_CONTEXT_PATH = "electionContextPath";
 
 	public static final String PARAMETER_SETUP_COMPONENT_PUBLIC_KEYS_PATH = "setupComponentPublicKeysPath";
 
@@ -125,15 +101,11 @@ public final class Constants {
 
 	public static final String MO = "MO";
 
-	public static final String PARAMETER_PATH_CONFIRMATIONS = "pathConfirmations";
-
 	public static final String PARAMETER_PATH_VOTES = "pathVotes";
 
-	public static final String PARAMETER_PATH_CHOICECODES = "pathChoicecodes";
+	public static final String PARAMETER_PATH_CHOICE_CODES = "pathChoiceCodes";
 
-	public static final String PARAMETER_PATH_CASTCODES = "pathCastcodes";
-
-	public static final String PATH_MATERIALS = "pathMaterials";
+	public static final String PARAMETER_PATH_CAST_CODES = "pathCastCodes";
 
 	// Avoid instantiation.
 	private Constants() {

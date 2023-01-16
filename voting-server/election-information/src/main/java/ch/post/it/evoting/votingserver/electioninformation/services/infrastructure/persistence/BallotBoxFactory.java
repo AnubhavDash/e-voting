@@ -27,28 +27,26 @@ public class BallotBoxFactory {
 
 	private static final String VOTE = "vote";
 
-	private static final String AUTHENTICATION_TOKEN = "authenticationToken";
-
 	private static final String ADDITIONAL_DATA = "additionalData";
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-	public BallotBox from(Vote vote, ComputeResults computationResults, String authenticationToken, List<AdditionalData> additionalData) {
-		BallotBox ballotBox = informationFrom(vote);
-		final String voteAsJSON = obtainVote(vote, authenticationToken, additionalData);
+	public BallotBox from(final Vote vote, final ComputeResults computationResults, final List<AdditionalData> additionalData) {
+		final BallotBox ballotBox = informationFrom(vote);
+		final String voteAsJSON = obtainVote(vote, additionalData);
 		ballotBox.setVote(voteAsJSON);
 
 		try {
 			ballotBox.setComputationResults(ZipUtils.zipText(objectMapper.writeValueAsString(computationResults)));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new IllegalArgumentException(e);
 		}
 
 		return ballotBox;
 	}
 
-	private BallotBox informationFrom(Vote vote) {
-		BallotBox ballotBox = new BallotBox();
+	private BallotBox informationFrom(final Vote vote) {
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setTenantId(vote.getTenantId());
 		ballotBox.setElectionEventId(vote.getElectionEventId());
 		ballotBox.setVotingCardId(vote.getVotingCardId());
@@ -57,38 +55,37 @@ public class BallotBoxFactory {
 		return ballotBox;
 	}
 
-	private String obtainVote(Vote vote, String authenticationToken, List<AdditionalData> additionalData) {
-		JsonObjectBuilder jsonVoteBuilder = Json.createObjectBuilder();
+	private String obtainVote(final Vote vote, final List<AdditionalData> additionalData) {
+		final JsonObjectBuilder jsonVoteBuilder = Json.createObjectBuilder();
 		try {
-			JsonObject voteJson = JsonUtils.getJsonObject(objectMapper.writeValueAsString(vote));
-			JsonObject authenticationTokenJson = JsonUtils.getJsonObject(authenticationToken);
-			jsonVoteBuilder.add(VOTE, voteJson).add(AUTHENTICATION_TOKEN, authenticationTokenJson);
+			final JsonObject voteJson = JsonUtils.getJsonObject(objectMapper.writeValueAsString(vote));
+			jsonVoteBuilder.add(VOTE, voteJson);
 			if (null != additionalData && !additionalData.isEmpty()) {
-				JsonArray additionalDataJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(additionalData));
+				final JsonArray additionalDataJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(additionalData));
 				jsonVoteBuilder.add(ADDITIONAL_DATA, additionalDataJson);
 			}
 			return jsonVoteBuilder.build().toString();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new IllegalArgumentException(e);
 		}
 	}
 
-	public VoteAndComputeResults to(BallotBox ballotBox) throws IOException {
-		VoteAndComputeResults voteAndComputeResults = new VoteAndComputeResults();
-		ComputeResults computeResults = objectMapper.readValue(ZipUtils.unzip(ballotBox.getComputationResults()), ComputeResults.class);
+	public VoteAndComputeResults to(final BallotBox ballotBox) throws IOException {
+		final VoteAndComputeResults voteAndComputeResults = new VoteAndComputeResults();
+		final ComputeResults computeResults = objectMapper.readValue(ZipUtils.unzip(ballotBox.getComputationResults()), ComputeResults.class);
 		voteAndComputeResults.setComputeResults(computeResults);
 
 		final String voteAsJSON = ballotBox.getVote();
-		Vote vote = restoreVote(voteAsJSON);
+		final Vote vote = restoreVote(voteAsJSON);
 		voteAndComputeResults.setVote(vote);
 
 		return voteAndComputeResults;
 	}
 
-	private Vote restoreVote(String jsonWithVote) throws IOException {
+	private Vote restoreVote(final String jsonWithVote) throws IOException {
 
-		JsonObject jsonObjectWithVote = JsonUtils.getJsonObject(jsonWithVote);
-		JsonObject voteJson = jsonObjectWithVote.getJsonObject(VOTE);
+		final JsonObject jsonObjectWithVote = JsonUtils.getJsonObject(jsonWithVote);
+		final JsonObject voteJson = jsonObjectWithVote.getJsonObject(VOTE);
 		return objectMapper.readValue(voteJson.toString(), Vote.class);
 	}
 }

@@ -132,8 +132,7 @@ public class ExtractCRCAlgorithm {
 	}
 
 	private Ballot getBallot(final ExtractCRCContext context) throws ResourceNotFoundException {
-		return ballotRepository.findByTenantIdAndElectionEventIdAndBallotId(context.tenantId(), context.electionEventId(),
-				context.ballotId());
+		return ballotRepository.findByElectionEventIdAndBallotId(context.electionEventId(), context.ballotId());
 	}
 
 }

@@ -19,7 +19,7 @@ public class RestApplication extends Application {
 
 	public static final String API_OV_VOTING_BASEURI_AUTH = "/api/ov/voting/{version}/tenant/{tenantId}/electionevent/{electionEventId}";
 
-	public static final String API_OV_VOTING_BASEURI = "/api/ov/voting/{version}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}";
+	public static final String API_OV_VOTING_BASEURI = "/api/ov/voting/{version}/electionevent/{electionEventId}/votingcard/{votingCardId}";
 
 	public static final String API_OV_VOTING_BASEURI_EXTENDED_AUTH = "/api/ov/voting/{version}/tenant/{tenantId}/electionevent/{electionEventId}";
 

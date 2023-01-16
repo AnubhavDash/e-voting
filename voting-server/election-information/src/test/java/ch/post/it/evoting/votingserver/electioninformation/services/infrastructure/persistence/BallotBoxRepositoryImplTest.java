@@ -52,7 +52,6 @@ import ch.post.it.evoting.votingserver.commons.logging.service.VoteHashService;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.AdditionalData;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBox;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.validation.VoteValidationRepository;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCardWriter;
 
 /**
@@ -74,8 +73,6 @@ public class BallotBoxRepositoryImplTest {
 	private TypedQuery<BallotBox> queryBBMock;
 	@Mock
 	private TypedQuery<String> queryStringMock;
-	@Mock
-	private VoteValidationRepository voteValidationRepository;
 	@Spy
 	private BallotBoxFactory ballotBoxFactory = new BallotBoxFactory();
 	@Mock
@@ -85,13 +82,8 @@ public class BallotBoxRepositoryImplTest {
 
 	@Test
 	public void saveBBNull() throws DuplicateEntryException {
-		final Vote vote = null;
-		final String authenticationToken = null;
-		final ComputeResults computeResults = null;
-
 		expectedException.expect(NullPointerException.class);
-
-		ballotBoxRepository.save(ballotBoxFactory.from(vote, computeResults, authenticationToken, null));
+		ballotBoxRepository.save(ballotBoxFactory.from(null, null, null));
 	}
 
 	@Test
@@ -110,15 +102,13 @@ public class BallotBoxRepositoryImplTest {
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
-
 		final String exceptionMessage = "Persistence Exception Message";
 		doThrow(new PersistenceException(exceptionMessage)).when(ballotBoxRepository).save(any(BallotBox.class));
 
 		expectedException.expect(PersistenceException.class);
 		expectedException.expectMessage(exceptionMessage);
 
-		ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, authenticationToken, null));
+		ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, null));
 	}
 
 	@Test
@@ -137,11 +127,9 @@ public class BallotBoxRepositoryImplTest {
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
-
 		doReturn(new BallotBox()).when(ballotBoxRepository).save(any(BallotBox.class));
 
-		assertNotNull(ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, authenticationToken, null)));
+		assertNotNull(ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, null)));
 	}
 
 	@Test
@@ -160,8 +148,6 @@ public class BallotBoxRepositoryImplTest {
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
-
 		final List<AdditionalData> additionalData = new ArrayList<>();
 		final String key = "key1";
 		final String value = "value1";
@@ -169,7 +155,7 @@ public class BallotBoxRepositoryImplTest {
 
 		doReturn(new BallotBox()).when(ballotBoxRepository).save(any(BallotBox.class));
 
-		assertNotNull(ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, authenticationToken, additionalData)));
+		assertNotNull(ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, additionalData)));
 	}
 
 	@Test
@@ -188,13 +174,11 @@ public class BallotBoxRepositoryImplTest {
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
-
 		final List<AdditionalData> additionalData = new ArrayList<>();
 
 		doReturn(new BallotBox()).when(ballotBoxRepository).save(any(BallotBox.class));
 
-		assertNotNull(ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, authenticationToken, additionalData)));
+		assertNotNull(ballotBoxRepository.save(ballotBoxFactory.from(vote, computationResults, additionalData)));
 	}
 
 	@Test

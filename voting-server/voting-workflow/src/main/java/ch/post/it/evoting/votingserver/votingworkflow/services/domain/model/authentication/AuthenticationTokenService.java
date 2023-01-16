@@ -27,16 +27,12 @@ import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.CredentialInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.util.JsonUtils;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotTextRepository;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardState;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.votingclientpublickeys.VotingClientPublicKeysRepository;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
 import ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote.VerificationCardKeystoreRepository;
 
 /**
@@ -66,8 +62,6 @@ public class AuthenticationTokenService {
 	@EJB
 	private BallotTextRepository ballotTextRepository;
 	@EJB
-	private VotingCardStateService votingCardStateService;
-	@EJB
 	private AuthenticationTokenRepository authenticationTokenRepository;
 	@EJB
 	private VotingClientPublicKeysRepository votingClientPublicKeysRepository;
@@ -82,9 +76,8 @@ public class AuthenticationTokenService {
 	 * @param credentialInformation - the credential information.
 	 * @return json object representing the authentication token.
 	 */
-	public JsonObject getAuthenticationToken(
-			final String tenantId, final String electionEventId, final CredentialInformation credentialInformation)
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	public JsonObject getAuthenticationToken(final String tenantId, final String electionEventId, final CredentialInformation credentialInformation)
+			throws ApplicationException, ResourceNotFoundException, IOException {
 
 		// build the authentication token
 		final AuthenticationTokenMessage authTokenMessage = buildAuthenticationToken(tenantId, electionEventId, credentialInformation);
@@ -94,15 +87,6 @@ public class AuthenticationTokenService {
 		final AuthenticationToken authToken = authTokenMessage.getAuthenticationToken();
 		final JsonObject authTokenJsonObject = JsonUtils.getJsonObject(objectMapper.writeValueAsString(authToken));
 
-		// get the voting card id from the voter information
-		final String votingCardId = authToken.getVoterInformation().getVotingCardId();
-
-		// recover the voting card state
-		final VotingCardState votingCardState = votingCardStateService.getVotingCardState(tenantId, electionEventId, votingCardId);
-
-		// initialize the voting card state
-		votingCardStateService.initializeVotingCardState(votingCardState);
-		final VotingCardStates votingCardStateValue = votingCardState.getState();
 		// always include the validation result
 		final ValidationError validation = authTokenMessage.getValidationError() != null ?
 				authTokenMessage.getValidationError() :
@@ -112,7 +96,7 @@ public class AuthenticationTokenService {
 		// create object response
 		final JsonObjectBuilder authTokenObjectBuilder = Json.createObjectBuilder();
 		authTokenObjectBuilder.add(AUTHENTICATION_TOKEN, authTokenJsonObject).add(VALIDATION_ERROR, validationJson)
-				.add(VOTING_CARD_STATE, votingCardStateValue.name());
+				.add(VOTING_CARD_STATE, VotingCardStates.NOT_SENT.name());
 
 		// Always add the ballot information to the result so that the FE can show the ballot info
 		addBallotAndVerificationDataToAuthToken(tenantId, electionEventId, authToken, authTokenObjectBuilder);
@@ -124,7 +108,6 @@ public class AuthenticationTokenService {
 			final String authenticationToken) throws IOException, ResourceNotFoundException, ApplicationException {
 
 		return authenticationTokenRepository.validateAuthenticationToken(tenantId, electionEventId, votingCardId, authenticationToken);
-
 	}
 
 	// Generate authentication token.

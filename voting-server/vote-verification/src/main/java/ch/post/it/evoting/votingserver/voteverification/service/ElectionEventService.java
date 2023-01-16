@@ -12,24 +12,25 @@ import javax.inject.Inject;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.ElectionEventRepository;
 
 /**
- * Saves and retrieves the election event context - in interaction with the control components.
+ * Saves and retrieves the election event context.
  */
 @Stateless
 public class ElectionEventService {
 
-	private final ElectionEventRepository electionEventRepository;
 	private final ObjectMapper objectMapper;
+	private final ElectionEventRepository electionEventRepository;
 
 	@Inject
-	ElectionEventService(final ElectionEventRepository electionEventRepository,
-			final ObjectMapper objectMapper) {
+	ElectionEventService(
+			final ObjectMapper objectMapper,
+			final ElectionEventRepository electionEventRepository) {
 		this.electionEventRepository = electionEventRepository;
 		this.objectMapper = objectMapper;
 	}
@@ -62,13 +63,14 @@ public class ElectionEventService {
 	 *
 	 * @param electionEventId the election event id.
 	 * @return the election event context.
-	 * @throws ResourceNotFoundException if the election event context does not exist for the given id.
+	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
+	 * @throws IllegalStateException     if no election event is found for the given id.
 	 */
-	public ElectionEventEntity retrieveElectionEventEntity(final String electionEventId)
-			throws ResourceNotFoundException {
+	public ElectionEventEntity retrieveElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		// retrieve the election event context
-		return electionEventRepository.findByElectionEventId(electionEventId);
+		return electionEventRepository.findByElectionEventId(electionEventId)
+				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
 	}
+
 }

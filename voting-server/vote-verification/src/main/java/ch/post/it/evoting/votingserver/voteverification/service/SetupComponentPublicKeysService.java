@@ -104,10 +104,6 @@ public class SetupComponentPublicKeysService {
 			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize setup component public keys.", e);
-		} catch (final ResourceNotFoundException e) {
-			throw new IllegalStateException(
-					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventId),
-					e);
 		}
 
 		return new SetupComponentPublicKeysEntity(electionEventEntity, serializedCombinedControlComponentPublicKeys,
@@ -119,8 +115,8 @@ public class SetupComponentPublicKeysService {
 	 * Retrieves the election event context for a given election event id and recovers the voting client public keys using the given tenant id,
 	 * election event id and verification card set id.
 	 *
-	 * @param tenantId              the tenant id.
-	 * @param electionEventId       the election event id.
+	 * @param tenantId        the tenant id.
+	 * @param electionEventId the election event id.
 	 * @return the voting client public keys.
 	 * @throws ResourceNotFoundException if
 	 *                                   <ul>

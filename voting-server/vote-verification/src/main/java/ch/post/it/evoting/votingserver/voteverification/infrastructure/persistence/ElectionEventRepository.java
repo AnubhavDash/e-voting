@@ -3,10 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence;
 
+import java.util.Optional;
+
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 
@@ -15,16 +16,15 @@ import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncon
  */
 public class ElectionEventRepository extends BaseRepositoryImpl<ElectionEventEntity, Integer> {
 
-	public ElectionEventEntity findByElectionEventId(String electionEventId) throws ResourceNotFoundException {
-		TypedQuery<ElectionEventEntity> query = entityManager.createQuery(
-				"SELECT a FROM ElectionEventEntity a WHERE a.electionEventId = :electionEventId",
-				ElectionEventEntity.class);
+	public Optional<ElectionEventEntity> findByElectionEventId(final String electionEventId) {
+		final TypedQuery<ElectionEventEntity> query = entityManager.createQuery(
+				"SELECT a FROM ElectionEventEntity a WHERE a.electionEventId = :electionEventId", ElectionEventEntity.class);
 		query.setParameter("electionEventId", electionEventId);
 
 		try {
-			return query.getSingleResult();
-		} catch (NoResultException e) {
-			throw new ResourceNotFoundException(String.format("No election event context found for electionElectionId: %s", electionEventId), e);
+			return Optional.of(query.getSingleResult());
+		} catch (final NoResultException e) {
+			return Optional.empty();
 		}
 	}
 }

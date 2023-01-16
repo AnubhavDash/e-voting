@@ -25,7 +25,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.validation.ValidationException;
@@ -55,10 +54,7 @@ public class VoteResource {
 	private static final String PARAMETER_VALUE_VOTING_CARD_ID = "votingCardId";
 
 	private static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
-
-	private static final String PARAMETER_AUTHENTICATION_TOKEN = "authenticationToken";
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteResource.class);
-	private final Gson gson = new Gson();
 	@Inject
 	private TrackIdInstance trackIdInstance;
 	@Inject
@@ -69,12 +65,11 @@ public class VoteResource {
 	/**
 	 * Saves the content of a vote
 	 *
-	 * @param trackingId          - the track id to be used for logging purposes.
-	 * @param electionEventId     - election event identifier
-	 * @param tenantId            - tenant identifier
-	 * @param voteInput           - the vote to be stored.
-	 * @param authenticationToken - the authentication token.
-	 * @param request             - the http servlet request.
+	 * @param trackingId      - the track id to be used for logging purposes.
+	 * @param electionEventId - election event identifier
+	 * @param tenantId        - tenant identifier
+	 * @param voteInput       - the vote to be stored.
+	 * @param request         - the http servlet request.
 	 * @return the result of saving the vote.
 	 * @throws IOException         if there are errors during conversion of vote to json format.
 	 * @throws ValidationException if vote is not valid.
@@ -85,18 +80,15 @@ public class VoteResource {
 	@Path("/tenant/{tenantId}/electionevent/{electionEventId}")
 	public Response saveVote(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final String electionEventId,
 			@NotNull
-					Reader voteInput,
-			@NotNull
-			@HeaderParam(PARAMETER_AUTHENTICATION_TOKEN)
-					String authenticationToken,
+			final Reader voteInput,
 			@Context
-					HttpServletRequest request) throws IOException, ValidationException {
+			final HttpServletRequest request) throws IOException, ValidationException {
 
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
@@ -106,15 +98,14 @@ public class VoteResource {
 		final VoteAndComputeResults vote = objectMapper.readValue(voteInput, VoteAndComputeResults.class);
 
 		try {
-
-			voteService.saveVote(vote, authenticationToken);
+			voteService.saveVote(vote);
 			return Response.ok().build();
 
-		} catch (DuplicateEntryException e) {
+		} catch (final DuplicateEntryException e) {
 			LOGGER.error("Error storing the vote for tenant: {} and ballot: {} into ballotBox: {}.", vote.getVote().getTenantId(),
 					vote.getVote().getBallotId(), vote.getVote().getBallotBoxId(), e);
-			String errorCode = ErrorCodes.DUPLICATE_ENTRY;
-			Message message = new Message();
+			final String errorCode = ErrorCodes.DUPLICATE_ENTRY;
+			final Message message = new Message();
 			message.setText("Duplicated vote entry");
 			message.addError("", "", errorCode);
 			return Response.status(Status.CONFLICT).entity(message).build();
@@ -130,8 +121,7 @@ public class VoteResource {
 	 * @param electionEventId - the election event identifier.
 	 * @param votingCardId    - the voting card identifier.
 	 * @param request         - the http servlet request.
-	 * @return If the operation is successfully performed, returns a response with HTTP status code
-	 * 200 and the Vote in json format.
+	 * @return If the operation is successfully performed, returns a response with HTTP status code 200 and the Vote in json format.
 	 * @throws ApplicationException      if one of the input parameters is not valid.
 	 * @throws ResourceNotFoundException if there is no vote found.
 	 */
@@ -140,22 +130,27 @@ public class VoteResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getVote(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final
+			String electionEventId,
 			@PathParam(PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			final
+			String votingCardId,
 			@Context
-					HttpServletRequest request) throws ApplicationException, ResourceNotFoundException {
+			final
+			HttpServletRequest request) throws ApplicationException, ResourceNotFoundException {
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
 
 		validateInput(tenantId, electionEventId, votingCardId);
 
 		// return json
-		VoteAndComputeResults voteWithComputeResults = voteService.retrieveVote(tenantId, electionEventId, votingCardId);
+		final VoteAndComputeResults voteWithComputeResults = voteService.retrieveVote(tenantId, electionEventId, votingCardId);
 
 		// response
 		return Response.ok(voteWithComputeResults).build();
@@ -176,25 +171,30 @@ public class VoteResource {
 	@GET
 	public Response checkVote(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final
+			String electionEventId,
 			@PathParam(PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId,
+			final
+			String votingCardId,
 			@Context
-					HttpServletRequest request) throws ApplicationException {
+			final
+			HttpServletRequest request) throws ApplicationException {
 		try {
 			getVote(trackingId, tenantId, electionEventId, votingCardId, request);
 			return Response.ok().build();
-		} catch (ResourceNotFoundException e) {
+		} catch (final ResourceNotFoundException e) {
 			LOGGER.info("Resource not found trying to check vote.", e);
 			return Response.status(Status.NOT_FOUND).build();
 		}
 	}
 
-	private void validateInput(String tenantId, String electionEventId, String votingCardId) throws ApplicationException {
+	private void validateInput(final String tenantId, final String electionEventId, final String votingCardId) throws ApplicationException {
 		if (tenantId == null || tenantId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_TENANT_ID_IS_NULL);
 		}

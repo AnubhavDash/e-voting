@@ -5,18 +5,8 @@
 													 http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
 			 bean-discovery-mode="all">
 	<decorators>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule.MaxNumberOfAllowedVotesDecorator</class>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.service.vote.VoteValidationServiceDecorator</class>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageValidationServiceDecorator
-		</class>
-		<class>
-			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageCredentialIdValidationDecorator
-		</class>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule.VoteIdsRuleDecorator</class>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule.VoteCorrectnessRuleDecorator</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence.BallotBoxRepositoryDecorator</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence.BallotRepositoryDecorator</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence.BallotTextRepositoryDecorator</class>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence.VoteCastCodeRepositoryDecorator</class>
 	</decorators>
 </beans>

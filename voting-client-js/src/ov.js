@@ -59,19 +59,6 @@ const OV = {
 		'use strict';
 		OV.config(JSON.parse(configData));
 	},
-	getAuthentication: function () {
-		'use strict';
-		return OV.session('authenticationToken');
-	},
-
-	// message processing API / vote cycle
-	processInformationsResponse: require('./client/request-ballot.js').processInformationsResponse,
-	processTokensResponse: require('./client/request-ballot.js').processTokensResponse,
-	createConfirmRequest: require('./client/confirm-vote.js').createConfirmRequest,
-	processConfirmResponse: require('./client/confirm-vote.js').processConfirmResponse,
-
-	// message processing API / cycle completions
-	processCastCodeResponse: require('./client/confirm-vote.js').processConfirmResponse,
 
 	// parsers
 
@@ -82,7 +69,6 @@ const OV = {
 	parseBallotResponse: require('./parsers/ballot-response.js'),
 	parseTokenResponse: require('./parsers/auth-token.js').validateAuthTokenResponse,
 	parseToken: require('./parsers/auth-token.js').validateAuthToken,
-	parseCastResponse: require('./parsers/cast-response.js'),
 };
 
 if (typeof self !== 'undefined') {

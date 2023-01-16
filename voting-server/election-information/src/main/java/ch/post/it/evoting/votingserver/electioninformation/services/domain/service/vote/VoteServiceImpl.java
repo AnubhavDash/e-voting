@@ -45,8 +45,7 @@ public class VoteServiceImpl implements VoteService {
 
 	@Override
 	@TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
-	public void saveVote(final VoteAndComputeResults voteAndComputeResults, final String authenticationToken)
-			throws DuplicateEntryException, ValidationException {
+	public void saveVote(final VoteAndComputeResults voteAndComputeResults) throws DuplicateEntryException, ValidationException {
 
 		final Vote vote = voteAndComputeResults.getVote();
 		final ComputeResults computationResults = voteAndComputeResults.getComputeResults();
@@ -60,7 +59,7 @@ public class VoteServiceImpl implements VoteService {
 		final List<AdditionalData> listAdditionalData = new ArrayList<>();
 
 		// store the vote
-		ballotBoxAccess.save(ballotBoxFactory.from(vote, computationResults, authenticationToken, listAdditionalData));
+		ballotBoxAccess.save(ballotBoxFactory.from(vote, computationResults, listAdditionalData));
 
 		LOGGER.info("Stored vote for tenant: {} and ballot: {} into ballotBox: {}.", vote.getTenantId(), vote.getBallotId(), vote.getBallotBoxId());
 	}
