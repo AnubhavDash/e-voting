@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.operation;
 
-import java.io.IOException;
-
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -52,7 +50,6 @@ public class BallotTextResource {
 
 	private static final String JSON_PARAMETER_BALLOT_TEXTS = "ballotTexts";
 
-	private static final String JSON_PARAMETER_BALLOT_TEXTS_SIGNATURE = "ballotTextsSignature";
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotTextResource.class);
 	private final Gson gson = new Gson();
 	@Inject
@@ -63,30 +60,29 @@ public class BallotTextResource {
 	/**
 	 * Return a ballot text given the tenant, election event and the ballot identifiers.
 	 *
+	 * @param trackingId      - the track id to be used for logging purposes.
 	 * @param tenantId        - the tenant identifier.
 	 * @param electionEventId - the election event identifier.
 	 * @param ballotId        - the ballot identifier.
-	 * @param trackId         - the track id to be used for logging purposes.
 	 * @param request         - the http servlet request.
 	 * @return Returns the corresponding ballot text for the tenantId, electionEventId and ballotId.
 	 * @throws ApplicationException      if the input parameters are not valid.
-	 * @throws IOException               if there are errors during conversion of ballot to json format.
 	 * @throws ResourceNotFoundException if the ballot is not found.
 	 */
 	@GET
 	@Path("tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}")
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response getBallot(
+	public Response getBallotTexts(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
-					String tenantId,
+			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
-					String electionEventId,
+			final String electionEventId,
 			@PathParam(QUERY_PARAMETER_BALLOT_ID)
-					String ballotId,
+			final String ballotId,
 			@Context
-					HttpServletRequest request) throws ApplicationException, IOException, ResourceNotFoundException {
+			final HttpServletRequest request) throws ApplicationException, ResourceNotFoundException {
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
 
@@ -96,22 +92,21 @@ public class BallotTextResource {
 		validateParameters(tenantId, electionEventId, ballotId);
 
 		// search ballot text
-		BallotText ballotText = ballotTextRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
+		final BallotText ballotText = ballotTextRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
 
 		LOGGER.info("Ballot text with ballotId: {}, electionEventId: {} and tenantId: {} found.", ballotId, electionEventId, tenantId);
 
 		// convert to string
-		JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
+		final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 		jsonObjectBuilder.add(JSON_PARAMETER_BALLOT_TEXTS, JsonUtils.getJsonArray(ballotText.getJson()));
-		jsonObjectBuilder.add(JSON_PARAMETER_BALLOT_TEXTS_SIGNATURE, JsonUtils.getJsonArray(ballotText.getSignature()));
-		String json = gson.toJson(jsonObjectBuilder.build().toString());
+		final String json = gson.toJson(jsonObjectBuilder.build().toString());
 
 		// return the ballot text json
 		return Response.ok().entity(json).build();
 	}
 
 	// Validate parameters.
-	private void validateParameters(String tenantId, String electionEventId, String ballotId) throws ApplicationException {
+	private void validateParameters(final String tenantId, final String electionEventId, final String ballotId) throws ApplicationException {
 		if (tenantId == null || tenantId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_NAME,
 					ErrorCodes.MISSING_QUERY_PARAMETER, QUERY_PARAMETER_TENANT_ID);

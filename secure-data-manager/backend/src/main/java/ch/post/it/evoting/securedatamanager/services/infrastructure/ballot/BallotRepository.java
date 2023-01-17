@@ -132,22 +132,6 @@ public class BallotRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Updates a ballot adding its signature
-	 *
-	 * @param ballotId     - identifier of the ballot to be updated
-	 * @param signedBallot - signature of the ballot
-	 */
-	public void updateSignedBallot(final String ballotId, final String signedBallot) {
-		try {
-			final ODocument ballot = getDocument(ballotId);
-			ballot.field(JsonConstants.SIGNED_OBJECT, signedBallot);
-			saveDocument(ballot);
-		} catch (final OException e) {
-			throw new DatabaseException("Failed to update signed ballot.", e);
-		}
-	}
-
-	/**
 	 * Lists ballots which belong to a given election event in JSON format.
 	 *
 	 * @param electionEventId the election event identifier

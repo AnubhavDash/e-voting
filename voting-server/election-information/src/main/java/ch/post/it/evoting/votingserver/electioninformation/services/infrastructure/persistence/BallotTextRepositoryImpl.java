@@ -22,7 +22,7 @@ public class BallotTextRepositoryImpl extends BaseRepositoryImpl<BallotText, Int
 	private static final String PARAMETER_BALLOT_ID = "ballotId";
 
 	// The name of the parameter which identifies the tenantId
-	private static final String PARAMETER_ELEVTION_EVENT_ID = "electionEventId";
+	private static final String PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 
 	// The name of the parameter which identifies the tenantId
 	private static final String PARAMETER_TENANT_ID = "tenantId";
@@ -44,7 +44,7 @@ public class BallotTextRepositoryImpl extends BaseRepositoryImpl<BallotText, Int
 				"SELECT b FROM BallotText b WHERE b.ballotId = :ballotId AND b.electionEventId = :electionEventId AND b.tenantId = :tenantId",
 				BallotText.class);
 		query.setParameter(PARAMETER_BALLOT_ID, ballotId);
-		query.setParameter(PARAMETER_ELEVTION_EVENT_ID, electionEventId);
+		query.setParameter(PARAMETER_ELECTION_EVENT_ID, electionEventId);
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);
 		try {
 			return query.getSingleResult();

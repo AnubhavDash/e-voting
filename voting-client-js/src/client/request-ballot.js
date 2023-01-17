@@ -16,8 +16,6 @@ module.exports = (function () {
 	const config = require('./config.js');
 	const session = require('./session.js');
 
-	const jsrsasign = require('jsrsasign');
-
 	const processTokensResponse = function (tokensResponse) {
 		// verify and store authToken
 		OV.parseTokenResponse(tokensResponse, session('credentialId'), config('electionEventId'));
@@ -49,20 +47,9 @@ module.exports = (function () {
 			verificationCardSecretKey => session('verificationCardSecretKey', verificationCardSecretKey)
 		);
 
-		// parse ballot as it comes in string format
-		const ballot = JSON.parse(
-			jsrsasign.jws.JWS.parse(tokensResponse.ballot.signature).payloadObj.objectToSign,
-		);
-
-		const ballotTexts = tokensResponse.ballotTextsSignature.map(function (item) {
-			return JSON.parse(
-				jsrsasign.jws.JWS.parse(item.signedObject).payloadObj.objectToSign,
-			);
-		});
-
 		return {
-			ballot: ballot,
-			ballotTexts: ballotTexts,
+			ballot: tokensResponse.ballot,
+			ballotTexts: tokensResponse.ballotTexts,
 			status: tokensResponse.votingCardState,
 			validationError: tokensResponse.validationError,
 		};

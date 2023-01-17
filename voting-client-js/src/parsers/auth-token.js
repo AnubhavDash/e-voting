@@ -6,8 +6,6 @@
 module.exports = (function () {
 	'use strict';
 
-	const jsrsasign = require('jsrsasign');
-
 	const validateAuthToken = function (authToken) {
 		// verify authtoken structure
 		const voterInformation = authToken.voterInformation;
@@ -34,16 +32,12 @@ module.exports = (function () {
 		const voterInformation = authToken.voterInformation;
 
 		// verify authentication structure
-
 		validateAuthToken(authToken);
-
-		// parse ballot as it comes in string format
-		const ballot = JSON.parse(jsrsasign.jws.JWS.parse(response.ballot.signature).payloadObj.objectToSign);
 
 		if (
 			voterInformation.credentialId !== credentialId ||
 			voterInformation.electionEventId !== electionEventId ||
-			voterInformation.ballotId !== ballot.id ||
+			voterInformation.ballotId !== response.ballot.id ||
 			voterInformation.verificationCardId !== response.verificationCard.id
 		) {
 			throw new Error('TOKEN_ERROR');

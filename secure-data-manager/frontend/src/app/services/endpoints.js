@@ -40,7 +40,7 @@ angular
 			ballots: 'ballots/electionevent/{electionEventId}',
 			ballottexts:
 				'ballottexts/electionevent/{electionEventId}/ballottext/{ballotId}',
-			ballotSign: 'ballots/electionevent/{electionEventId}/ballot/{ballotId}', // PUT
+			ballotUpdate: 'ballots/electionevent/{electionEventId}/ballot/{ballotId}', // PUT
 			votingCardSets: 'votingcardsets/electionevent/{electionEventId}',
 			votingCardSetPrecompute:
 				'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/precompute',

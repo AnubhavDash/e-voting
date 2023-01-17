@@ -73,14 +73,6 @@ public class Ballot {
 	private String json;
 
 	/**
-	 * The ballot signature.
-	 */
-	@Lob
-	@Column(name = "SIGNATURE")
-	@NotNull
-	private String signature;
-
-	/**
 	 * Returns the current value of the field ballot.
 	 *
 	 * @return Returns the json ballot.
@@ -168,23 +160,5 @@ public class Ballot {
 	 */
 	public void setBallotId(final String ballotId) {
 		this.ballotId = ballotId;
-	}
-
-	/**
-	 * Returns the current value of the field signature.
-	 *
-	 * @return Returns the signature.
-	 */
-	public String getSignature() {
-		return signature;
-	}
-
-	/**
-	 * Sets the value of the field signature.
-	 *
-	 * @param signature The signature to set.
-	 */
-	public void setSignature(final String signature) {
-		this.signature = signature;
 	}
 }

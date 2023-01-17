@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.json.Json;
 import javax.json.JsonArray;
-import javax.json.JsonArrayBuilder;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 
@@ -28,7 +28,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballottext.B
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 
 /**
- * Service responsible of uploading ballots and ballot texts
+ * Service responsible for uploading ballots and ballot texts
  */
 @Service
 public class BallotUploadService {
@@ -56,63 +56,44 @@ public class BallotUploadService {
 	 */
 	public void uploadSynchronizableBallots(final String eeid) {
 
+		// Get the synchronizable ballots
 		final Map<String, Object> ballotParams = new HashMap<>();
-
-		// Adding OrientDB criteria search parameters
-		addSignedBallots(ballotParams);
-		addPendingToSynchBallots(ballotParams);
-
-		if (thereIsAnElectionEventAsAParameter(eeid)) {
-			addBallotsOfElectionEvent(eeid, ballotParams);
+		ballotParams.put(JsonConstants.STATUS, BallotBoxStatus.UPDATED.name());
+		ballotParams.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
+		if (!NULL_ELECTION_EVENT_ID.equals(eeid)) {
+			ballotParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, eeid);
 		}
-
 		final String ballotDocuments = ballotRepository.list(ballotParams);
-		final JsonArray ballots = JsonUtils.getJsonObject(ballotDocuments).getJsonArray(JsonConstants.RESULT);
 
-		for (int i = 0; i < ballots.size(); i++) {
+		// Upload each ballot and its ballotTexts, then update status.
+		final JsonArray ballotsJson = JsonUtils.getJsonObject(ballotDocuments).getJsonArray(JsonConstants.RESULT);
+		for (int i = 0; i < ballotsJson.size(); i++) {
 
-			final JsonObject ballotInArray = ballots.getJsonObject(i);
-			final String signedBallot = ballotInArray.getString(JsonConstants.SIGNED_OBJECT);
+			final JsonObject ballotJson = ballotsJson.getJsonObject(i);
+			final String electionEventId = ballotJson.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
+			final String ballotId = ballotJson.getString(JsonConstants.ID);
 
-			final String electionEventId = ballotInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
-			final String ballotId = ballotInArray.getString(JsonConstants.ID);
+			final String ballotTextsString = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_ID, ballotId));
+			final JsonArray ballotTexts = JsonUtils.getJsonObject(ballotTextsString).getJsonArray(JsonConstants.RESULT);
 
-			final JsonObject electionEvent = JsonUtils.getJsonObject(electionEventRepository.find(electionEventId));
-			final JsonObject adminBoard = electionEvent.getJsonObject(JsonConstants.ADMINISTRATION_AUTHORITY);
+			final JsonObject jsonBallot = Json.createObjectBuilder()
+					.add(JsonConstants.BALLOT, ballotJson.toString())
+					.add(JsonConstants.BALLOTTEXT, ballotTexts.toString())
+					.build();
 
-			final String adminBoardId = adminBoard.getString(JsonConstants.ID);
+			final boolean result = ballotUploadRepository.uploadBallot(jsonBallot, electionEventId, ballotId);
 
-			final Map<String, Object> ballotTextParams = new HashMap<>();
-			ballotTextParams.put(BALLOT_ID_FIELD, ballotId);
-
-			LOGGER.info("Loading the signed ballot");
-			final JsonArrayBuilder arrayBuilder = Json.createArrayBuilder();
-			for (final String signature : ballotTextRepository.listSignatures(ballotTextParams)) {
-				final JsonObject object = Json.createObjectBuilder().add(JsonConstants.SIGNED_OBJECT, signature).build();
-				arrayBuilder.add(object);
-			}
-			final JsonArray signedBallotTexts = arrayBuilder.build();
-			LOGGER.info("Loading the signed ballot texts");
-			final JsonObject jsonInput = Json.createObjectBuilder().add(JsonConstants.BALLOT, signedBallot)
-					.add(JsonConstants.BALLOTTEXT, signedBallotTexts.toString()).build();
-
-			LOGGER.info("Uploading the signed ballot and ballot texts");
-			final boolean result = ballotUploadRepository.uploadBallot(jsonInput, electionEventId, ballotId, adminBoardId);
+			// Update status
 			final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 			if (result) {
-
-				LOGGER.info("Changing the state of the ballot");
+				LOGGER.info("Ballot and ballot texts uploaded. [electionEventId: {}, ballotId: {}]", electionEventId, ballotId);
 				jsonObjectBuilder.add(JsonConstants.ID, ballotId);
 				jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
 				jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
-				LOGGER.info("The signed ballot was uploaded successfully");
-
 			} else {
-				final String error = "An error occurred while uploading the signed ballot";
-				LOGGER.error(error);
+				LOGGER.error("An error occurred while uploading the ballot and ballotTexts");
 				jsonObjectBuilder.add(JsonConstants.ID, ballotId);
 				jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.FAILED.getStatus());
-
 			}
 
 			try {
@@ -120,25 +101,6 @@ public class BallotUploadService {
 			} catch (final DatabaseException ex) {
 				LOGGER.error("An error occurred while updating the signed ballot", ex);
 			}
-
 		}
-
 	}
-
-	private void addBallotsOfElectionEvent(final String electionEvent, final Map<String, Object> ballotParams) {
-		ballotParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
-	}
-
-	private void addPendingToSynchBallots(final Map<String, Object> ballotParams) {
-		ballotParams.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-	}
-
-	private void addSignedBallots(final Map<String, Object> ballotParams) {
-		ballotParams.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
-	}
-
-	private boolean thereIsAnElectionEventAsAParameter(final String electionEventId) {
-		return !NULL_ELECTION_EVENT_ID.equals(electionEventId);
-	}
-
 }

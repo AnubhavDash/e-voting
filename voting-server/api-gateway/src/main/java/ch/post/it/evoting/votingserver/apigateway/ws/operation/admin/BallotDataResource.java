@@ -42,7 +42,7 @@ import okhttp3.ResponseBody;
 @Path(BallotDataResource.RESOURCE_PATH)
 public class BallotDataResource {
 
-	static final String SAVE_BALLOT_DATA = "tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}/adminboard/{adminBoardId}";
+	static final String SAVE_BALLOT_DATA = "tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}";
 
 	static final String RESOURCE_PATH = "/ei/ballotdata";
 
@@ -56,7 +56,6 @@ public class BallotDataResource {
 
 	static final String BALLOTDATA_PATH = PROPERTIES.getPropertyValue("BALLOTDATA_PATH");
 
-	private static final String QUERY_PARAMETER_ADMIN_BOARD_ID = "adminBoardId";
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotDataResource.class);
 	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
 	private final ElectionInformationAdminClient electionInformationAdminClient;
@@ -78,8 +77,6 @@ public class BallotDataResource {
 			final String electionEventId,
 			@PathParam(QUERY_PARAMETER_BALLOT_ID)
 			final String ballotId,
-			@PathParam(QUERY_PARAMETER_ADMIN_BOARD_ID)
-			final String adminBoardId,
 			@NotNull
 			final InputStream data,
 			@Context
@@ -89,8 +86,9 @@ public class BallotDataResource {
 
 		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, data);
 
-		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(electionInformationAdminClient
-				.saveBallotData(BALLOTDATA_PATH, tenantId, electionEventId, ballotId, adminBoardId, xForwardedFor, trackingId, body))) {
+		try (final ResponseBody responseBody = RetrofitConsumer.processResponse(
+				electionInformationAdminClient.saveBallotData(BALLOTDATA_PATH, tenantId, electionEventId, ballotId, xForwardedFor, trackingId,
+						body))) {
 			return Response.ok().build();
 		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to save ballot data.", rfE);

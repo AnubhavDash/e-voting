@@ -19,7 +19,7 @@ import retrofit2.http.Path;
  */
 public interface ElectionInformationAdminClient {
 
-	@POST("{pathBallotdata}/tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}/adminboard/{adminBoardId}")
+	@POST("{pathBallotdata}/tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}")
 	Call<ResponseBody> saveBallotData(
 			@Path(Constants.PARAMETER_PATH_BALLOTDATA)
 			String pathBallotdata,
@@ -29,8 +29,6 @@ public interface ElectionInformationAdminClient {
 			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_BALLOT_ID)
 			String ballotId,
-			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-			String adminBoardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
 			String xForwardedFor,

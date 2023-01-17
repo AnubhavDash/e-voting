@@ -134,19 +134,6 @@ class BallotRepositoryTest {
 	}
 
 	@Test
-	void testUpdateSignedBallot() {
-		repository.updateSignedBallot("3d3da2b8ad05485c9a5daab870e8c1c5", "signedBallot");
-		final String json = repository.find("3d3da2b8ad05485c9a5daab870e8c1c5");
-		final JsonObject object = JsonUtils.getJsonObject(json);
-		assertEquals("signedBallot", object.getString(JsonConstants.SIGNED_OBJECT));
-	}
-
-	@Test
-	void testUpdateSignedBallotNotFound() {
-		assertThrows(DatabaseException.class, () -> repository.updateSignedBallot("unknownObject", "signedBallot"));
-	}
-
-	@Test
 	void testListByElectionEvent() {
 		final String json = repository.listByElectionEvent("101549c5a4a04c7b88a0cb9be8ab3df6");
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);

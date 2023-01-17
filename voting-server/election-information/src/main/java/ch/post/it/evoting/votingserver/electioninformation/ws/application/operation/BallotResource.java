@@ -9,7 +9,6 @@ import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.json.JsonObject;
-import javax.json.JsonObjectBuilder;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -42,8 +41,6 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 @Stateless
 public class BallotResource {
 
-	private static final String JSON_PARAMETER_SIGNATURE = "signature";
-
 	private static final String RESOURCE_NAME = "ballots";
 
 	private static final String QUERY_PARAMETER_TENANT_ID = "tenantId";
@@ -61,10 +58,10 @@ public class BallotResource {
 	/**
 	 * Return a ballot given the tenant and the ballot identifiers.
 	 *
+	 * @param trackingId      - the track id to be used for logging purposes.
 	 * @param tenantId        - the tenant identifier.
 	 * @param electionEventId - the election event identifier.
 	 * @param ballotId        - the ballot identifier.
-	 * @param trackId         - the track id to be used for logging purposes.
 	 * @param request         - the http servlet request.
 	 * @return Returns the corresponding ballot for the tenantId and ballotId.
 	 * @throws ApplicationException      if the input parameters are not valid.
@@ -89,7 +86,7 @@ public class BallotResource {
 			String ballotId,
 			@Context
 			final
-			HttpServletRequest request) throws ApplicationException, IOException, ResourceNotFoundException {
+			HttpServletRequest request) throws ApplicationException, ResourceNotFoundException {
 
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
@@ -106,9 +103,7 @@ public class BallotResource {
 
 		// convert to string
 		final JsonObject jsonObject = JsonUtils.getJsonObject(ballot.getJson());
-		final JsonObjectBuilder jsonObjectBuilder = JsonUtils.jsonObjectToBuilder(jsonObject);
-		jsonObjectBuilder.add(JSON_PARAMETER_SIGNATURE, ballot.getSignature());
-		final String json = gson.toJson(jsonObjectBuilder.build().toString());
+		final String json = gson.toJson(jsonObject.toString());
 
 		// return the ballot json
 		return Response.ok().entity(json).build();

@@ -4,8 +4,6 @@
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.stream.IntStream;
 
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
@@ -15,6 +13,7 @@ import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 import javax.json.JsonValue;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
@@ -42,6 +41,7 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.re
 public class AuthenticationTokenService {
 
 	private static final String BALLOT = "ballot";
+	private static final String BALLOT_TEXTS = "ballotTexts";
 	private static final String CI_SELECTIONS = "ciSelections";
 	private static final String VALIDATION_ERROR = "validationError";
 	private static final String CI_VOTING_OPTIONS = "ciVotingOptions";
@@ -50,7 +50,6 @@ public class AuthenticationTokenService {
 	private static final String AUTHENTICATION_TOKEN = "authenticationToken";
 	private static final String ACTUAL_VOTING_OPTIONS = "actualVotingOptions";
 	private static final String ENCODED_VOTING_OPTIONS = "encodedVotingOptions";
-	private static final String BALLOT_TEXTS_SIGNATURE = "ballotTextsSignature";
 	private static final String TOTAL_NUMBER_OF_WRITE_INS = "totalNumberOfWriteIns";
 	private static final String VOTING_CLIENT_PUBLIC_KEYS = "votingClientPublicKeys";
 	private static final String VERIFICATION_CARD_KEYSTORE = "verificationCardKeystore";
@@ -110,33 +109,57 @@ public class AuthenticationTokenService {
 		return authenticationTokenRepository.validateAuthenticationToken(tenantId, electionEventId, votingCardId, authenticationToken);
 	}
 
-	// Generate authentication token.
 	private AuthenticationTokenMessage buildAuthenticationToken(final String tenantId, final String electionEventId,
 			final CredentialInformation credentialInformation) throws ResourceNotFoundException, ApplicationException {
 		return authenticationTokenRepository.getAuthenticationToken(tenantId, electionEventId, credentialInformation);
 	}
 
-	// Gets the verification card keystore json.
 	private VerificationCardKeystore getVerificationCardKeystore(final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) throws ResourceNotFoundException {
 		return verificationCardKeystoreRepository.findByElectionEventIdAndVerificationCardSetIdAndVerificationCardId(
 				electionEventId, verificationCardSetId, verificationCardId);
 	}
 
-	// Gets the ballot text json.
-	private JsonValue getBallotTextSignature(final String tenantId, final String electionEventId, final String ballotId)
+	private JsonValue getBallotTexts(final String tenantId, final String electionEventId, final String ballotId)
 			throws ResourceNotFoundException {
-		final String ballotAndSignatureJson = ballotTextRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
-		final JsonObject ballotAndSignatureJsonObject = JsonUtils.getJsonObject(ballotAndSignatureJson);
-		return ballotAndSignatureJsonObject.getJsonArray(BALLOT_TEXTS_SIGNATURE);
+		final String ballotTextsJson = ballotTextRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
+		final JsonObject ballotTextsJsonObject = JsonUtils.getJsonObject(ballotTextsJson);
+		return ballotTextsJsonObject.getJsonArray(BALLOT_TEXTS);
 	}
 
-	// Gets the voting client public keys json.
-	private JsonObject getVotingClientPublicKeys(final String tenantId, final String electionEventId, final String verificationCardSetId)
+	private JsonObject getVotingClientPublicKeysJson(final String tenantId, final String electionEventId, final String verificationCardSetId)
 			throws ResourceNotFoundException, IOException {
 		final VotingClientPublicKeysData votingClientPublicKeys = votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(
 				tenantId, electionEventId, verificationCardSetId);
 		return JsonUtils.getJsonObject(objectMapper.writeValueAsString(votingClientPublicKeys));
+	}
+
+	private JsonObject getVerificationCardJson(final String electionEventId, final AuthenticationToken authToken, final String verificationCardSetId,
+			final String ballotString) throws JsonProcessingException, ResourceNotFoundException {
+		final String verificationCardId = authToken.getVoterInformation().getVerificationCardId();
+
+		final VerificationCardKeystore verificationCardKeystore = getVerificationCardKeystore(electionEventId, verificationCardSetId,
+				verificationCardId);
+
+		final Ballot ballot = objectMapper.readValue(ballotString, Ballot.class);
+		final JsonArray encodedVotingOptionsJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(ballot.getEncodedVotingOptions()));
+		final JsonArray actualVotingOptionsJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(ballot.getActualVotingOptions()));
+
+		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+		final JsonArray ciSelectionsJson = JsonUtils.getJsonArray(
+				objectMapper.writeValueAsString(combinedCorrectnessInformation.getCorrectnessInformationSelections()));
+		final JsonArray ciVotingOptionsJson = JsonUtils.getJsonArray(
+				objectMapper.writeValueAsString(combinedCorrectnessInformation.getCorrectnessInformationVotingOptions()));
+
+		return Json.createObjectBuilder()
+				.add("id", verificationCardId)
+				.add(VERIFICATION_CARD_KEYSTORE, verificationCardKeystore.verificationCardKeystore())
+				.add(ENCODED_VOTING_OPTIONS, encodedVotingOptionsJson)
+				.add(ACTUAL_VOTING_OPTIONS, actualVotingOptionsJson)
+				.add(CI_SELECTIONS, ciSelectionsJson)
+				.add(CI_VOTING_OPTIONS, ciVotingOptionsJson)
+				.add(TOTAL_NUMBER_OF_WRITE_INS, combinedCorrectnessInformation.getTotalNumberOfWriteInOptions())
+				.build();
 	}
 
 	/**
@@ -152,60 +175,24 @@ public class AuthenticationTokenService {
 
 		final String verificationCardSetId = authToken.getVoterInformation().getVerificationCardSetId();
 
-		// search ballot representation extracting the info from the token
+		// Get ballot representation extracting the info from the token
 		final String ballotId = authToken.getVoterInformation().getBallotId();
 		final String ballotString = ballotRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
-		final Ballot ballot = objectMapper.readValue(ballotString, Ballot.class);
-
 		final JsonValue ballotJson = JsonUtils.getJsonObject(ballotString);
 
-		// search ballot texts extracting the info from the token
-		final JsonValue ballotTextSignatureJson = getBallotTextSignature(tenantId, electionEventId, ballotId);
+		// Get ballot texts
+		final JsonValue ballotTextsJson = getBallotTexts(tenantId, electionEventId, ballotId);
 
-		// search voting client public keys
-		final JsonValue votingClientPublicKeys = getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId);
+		// Get voting client public keys
+		final JsonValue votingClientPublicKeys = getVotingClientPublicKeysJson(tenantId, electionEventId, verificationCardSetId);
 
-		// Obtains the verification card keystore
-		final String verificationCardId = authToken.getVoterInformation().getVerificationCardId();
-		final VerificationCardKeystore verificationCardKeystore = getVerificationCardKeystore(electionEventId, verificationCardSetId,
-				verificationCardId);
-		final JsonArray encodedVotingOptionsJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(ballot.getEncodedVotingOptions()));
-		final JsonArray actualVotingOptionsJson = JsonUtils.getJsonArray(objectMapper.writeValueAsString(ballot.getActualVotingOptions()));
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
-
-		final JsonArray ciSelectionsJson = JsonUtils.getJsonArray(
-				objectMapper.writeValueAsString(getCorrectnessInformationSelections(combinedCorrectnessInformation)));
-		final JsonArray ciVotingOptionsJson = JsonUtils.getJsonArray(
-				objectMapper.writeValueAsString(getCorrectnessInformationVotingOptions(combinedCorrectnessInformation)));
-		final JsonObject verificationCardJson = Json.createObjectBuilder()
-				.add("id", verificationCardId)
-				.add(VERIFICATION_CARD_KEYSTORE, verificationCardKeystore.verificationCardKeystore())
-				.add(ENCODED_VOTING_OPTIONS, encodedVotingOptionsJson)
-				.add(ACTUAL_VOTING_OPTIONS, actualVotingOptionsJson)
-				.add(CI_SELECTIONS, ciSelectionsJson)
-				.add(CI_VOTING_OPTIONS, ciVotingOptionsJson)
-				.add(TOTAL_NUMBER_OF_WRITE_INS, combinedCorrectnessInformation.getTotalNumberOfWriteInOptions())
-				.build();
+		// Get the verification card keystore
+		final JsonObject verificationCardJson = getVerificationCardJson(electionEventId, authToken, verificationCardSetId, ballotString);
 
 		authTokenObjectBuilder
 				.add(BALLOT, ballotJson)
-				.add(BALLOT_TEXTS_SIGNATURE, ballotTextSignatureJson)
+				.add(BALLOT_TEXTS, ballotTextsJson)
 				.add(VERIFICATION_CARD, verificationCardJson)
 				.add(VOTING_CLIENT_PUBLIC_KEYS, votingClientPublicKeys);
 	}
-
-	private List<String> getCorrectnessInformationSelections(final CombinedCorrectnessInformation combinedCorrectnessInformation) {
-		return IntStream.range(0, combinedCorrectnessInformation.getTotalNumberOfSelections())
-				.boxed()
-				.map(combinedCorrectnessInformation::getCorrectnessIdForSelectionIndex)
-				.toList();
-	}
-
-	private List<String> getCorrectnessInformationVotingOptions(final CombinedCorrectnessInformation combinedCorrectnessInformation) {
-		return IntStream.range(0, combinedCorrectnessInformation.getTotalNumberOfVotingOptions())
-				.boxed()
-				.map(combinedCorrectnessInformation::getCorrectnessIdForVotingOptionIndex)
-				.toList();
-	}
-
 }

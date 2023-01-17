@@ -21,15 +21,13 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class BallotUploadRepository {
 
-	private static final String ADMIN_BOARD_ID_PARAM = "adminBoardId";
-
 	private static final String BALLOT_ID_PARAM = "ballotId";
 
 	private static final String ELECTION_EVENT_ID_PARAM = "electionEventId";
 
 	private static final String TENANT_ID_PARAM = "tenantId";
 
-	private static final String UPLOAD_BALLOT_URL = "ballotdata/tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}/adminboard/{adminBoardId}";
+	private static final String UPLOAD_BALLOT_URL = "ballotdata/tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}";
 
 	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
@@ -43,14 +41,16 @@ public class BallotUploadRepository {
 	/**
 	 * Uploads the available ballots and ballot texts to the voter portal.
 	 */
-	public boolean uploadBallot(final JsonObject jsonBallot, final String electionEventId, final String ballotId, final String adminBoardId) {
+	public boolean uploadBallot(final JsonObject jsonBallot, final String electionEventId, final String ballotId) {
 
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final WebTarget target = ClientBuilder.newClient().target(electionInformationUrl);
-		final Response response = target.path(UPLOAD_BALLOT_URL).resolveTemplate(TENANT_ID_PARAM, tenantId)
-				.resolveTemplate(ELECTION_EVENT_ID_PARAM, electionEventId).resolveTemplate(BALLOT_ID_PARAM, ballotId)
-				.resolveTemplate(ADMIN_BOARD_ID_PARAM, adminBoardId).request()
+		final Response response = target.path(UPLOAD_BALLOT_URL)
+				.resolveTemplate(TENANT_ID_PARAM, tenantId)
+				.resolveTemplate(ELECTION_EVENT_ID_PARAM, electionEventId)
+				.resolveTemplate(BALLOT_ID_PARAM, ballotId)
+				.request()
 				.post(Entity.entity(jsonBallot.toString(), MediaType.APPLICATION_JSON_TYPE));
 
 		return response.getStatus() == Response.Status.OK.getStatusCode();
