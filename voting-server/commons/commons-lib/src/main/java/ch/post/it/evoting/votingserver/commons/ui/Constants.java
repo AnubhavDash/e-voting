@@ -59,8 +59,6 @@ public final class Constants {
 
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
-	public static final String PARAMETER_PATH_EXT_AUTH = "extAuthPath";
-
 	public static final String PARAMETER_PATH_TOKENS = "pathTokens";
 
 	public static final String PARAMETER_VALUE_CREDENTIAL_ID = "credentialId";

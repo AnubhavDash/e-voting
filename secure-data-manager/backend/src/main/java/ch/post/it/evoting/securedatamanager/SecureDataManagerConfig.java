@@ -272,6 +272,11 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
+	ch.post.it.evoting.cryptoprimitives.math.Base16 base16() {
+		return BaseEncodingFactory.createBase16();
+	}
+
+	@Bean
 	KeyDerivation keyDerivation() {
 		return KeyDerivationFactory.createKeyDerivation();
 	}
