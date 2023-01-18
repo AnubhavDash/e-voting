@@ -40,7 +40,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
@@ -52,7 +51,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.EntityReposito
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -106,6 +104,9 @@ public class PreconfigurationRepository {
 	private AdministrationAuthorityRepository administrationAuthorityRepository;
 
 	@Autowired
+	private AdminPortalClient adminPortalClient;
+
+	@Autowired
 	private PathResolver pathResolver;
 
 	@Autowired
@@ -116,9 +117,6 @@ public class PreconfigurationRepository {
 
 	@Value("${tenantID}")
 	private String tenantId;
-
-	@Value("${admin.portal.url}")
-	private String adminPortalBaseURL;
 
 	@Value("${admin.portal.enabled}")
 	private boolean isAdminPortalEnabled;
@@ -137,12 +135,9 @@ public class PreconfigurationRepository {
 
 		checkState(isAdminPortalEnabled, "The admin-portal connection is not enabled.");
 
-		LOGGER.info("Trying to download from {}", adminPortalBaseURL);
-		final AdminPortalClient client = getAdminPortalClient(adminPortalBaseURL);
-
 		final Response<ResponseBody> response;
 		try {
-			response = client.export(tenantId).execute();
+			response = adminPortalClient.export(tenantId).execute();
 		} catch (final IOException e) {
 			LOGGER.error("Failed to communicate with admin portal.", e);
 			throw new IOException("Failed to communicate with admin portal.");
@@ -545,19 +540,6 @@ public class PreconfigurationRepository {
 		try (final FileWriterWithEncoding fw = new FileWriterWithEncoding(filename, StandardCharsets.UTF_8)) {
 			fw.write(json);
 		}
-	}
-
-	/**
-	 * Get admin portal client.
-	 *
-	 * @param uri - the URI of the web resource.
-	 * @return a client to admin portal.
-	 */
-	@VisibleForTesting
-	AdminPortalClient getAdminPortalClient(final String uri) {
-		return RestClientService.getInstance()
-				.getRestClientWithJacksonConverter(uri)
-				.create(AdminPortalClient.class);
 	}
 
 }

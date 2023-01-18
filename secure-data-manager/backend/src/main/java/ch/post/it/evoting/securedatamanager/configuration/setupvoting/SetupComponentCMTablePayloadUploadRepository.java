@@ -21,7 +21,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 import okhttp3.RequestBody;
@@ -32,15 +31,18 @@ public class SetupComponentCMTablePayloadUploadRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadRepository.class);
 
 	private final ObjectMapper objectMapper;
+	private final VoteVerificationClient voteVerificationClient;
 
-	@Value("${voting.portal.enabled}")
-	private boolean isVotingPortalEnabled;
+	private final boolean isVotingPortalEnabled;
 
-	@Value("${VV_URL}")
-	private String voteVerificationUrl;
-
-	public SetupComponentCMTablePayloadUploadRepository(final ObjectMapper objectMapper) {
+	public SetupComponentCMTablePayloadUploadRepository(
+			final ObjectMapper objectMapper,
+			final VoteVerificationClient voteVerificationClient,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.objectMapper = objectMapper;
+		this.voteVerificationClient = voteVerificationClient;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -72,7 +74,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 
 		final retrofit2.Response<ResponseBody> response;
 		try {
-			response = getVoteVerificationClient().saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody)
+			response = voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody)
 					.execute();
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
@@ -89,12 +91,4 @@ public class SetupComponentCMTablePayloadUploadRepository {
 				verificationCardSetId);
 	}
 
-	/**
-	 * Gets the vote verification Retrofit client
-	 */
-	private VoteVerificationClient getVoteVerificationClient() {
-		return RestClientService.getInstance()
-				.getRestClientWithJacksonConverter(voteVerificationUrl)
-				.create(VoteVerificationClient.class);
-	}
 }

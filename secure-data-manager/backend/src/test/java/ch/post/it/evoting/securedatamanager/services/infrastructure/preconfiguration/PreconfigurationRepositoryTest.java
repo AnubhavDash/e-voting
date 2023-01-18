@@ -40,6 +40,9 @@ import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.domain.config.Config;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.ImportExportService;
 
 /**
@@ -63,6 +66,15 @@ class PreconfigurationRepositoryTest {
 
 	@Autowired
 	private PreconfigurationRepository repository;
+
+	@MockBean
+	private VoteVerificationClient voteVerificationClient;
+
+	@MockBean
+	private VoterMaterialClient voterMaterialClient;
+
+	@MockBean
+	private AdminPortalClient adminPortalClient;
 
 	@AfterEach
 	void tearDown() throws IOException {

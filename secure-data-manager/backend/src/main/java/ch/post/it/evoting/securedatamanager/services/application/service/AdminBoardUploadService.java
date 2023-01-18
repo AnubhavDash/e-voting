@@ -26,7 +26,6 @@ import javax.ws.rs.core.Response;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -44,7 +43,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.certificatereg
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.CertificateRegistryClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
@@ -57,36 +55,37 @@ import okhttp3.ResponseBody;
 @Service
 public class AdminBoardUploadService {
 
-	private static final String ENDPOINT_ADMIN_BOARD_CONTENTS_GET = "/certificates/tenant/{tenantId}/name/{certificateName}/status";
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(AdminBoardUploadService.class);
 
+	private static final String ENDPOINT_ADMIN_BOARD_CONTENTS_GET = "/certificates/tenant/{tenantId}/name/{certificateName}/status";
 	private static final String NULL_ELECTION_EVENT_ID = "";
-
 	private static final String TENANT_ID_PARAM = "tenantId";
-
 	private static final String CERTIFICATE_NAME_PARAM = "certificateName";
 
-	@Autowired
-	HashService hashService;
-
-	@Autowired
-	private AdministrationAuthorityRepository administrationAuthorityRepository;
-
-	@Autowired
-	private ElectionEventRepository electionEventRepository;
-
-	@Autowired
-	private PathResolver pathResolver;
+	private final AdministrationAuthorityRepository administrationAuthorityRepository;
+	private final ElectionEventRepository electionEventRepository;
+	private final PathResolver pathResolver;
+	private final CertificateRegistryClient certificateRegistryClient;
 
 	@Value("${CR_URL}")
-	private String certificateRegistryURL;
+	private String certificateRegistryUrl;
 
 	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	@Value("${tenantID}")
 	private String tenantId;
+
+	public AdminBoardUploadService(
+			final AdministrationAuthorityRepository administrationAuthorityRepository,
+			final ElectionEventRepository electionEventRepository,
+			final PathResolver pathResolver,
+			final CertificateRegistryClient certificateRegistryClient) {
+		this.administrationAuthorityRepository = administrationAuthorityRepository;
+		this.electionEventRepository = electionEventRepository;
+		this.pathResolver = pathResolver;
+		this.certificateRegistryClient = certificateRegistryClient;
+	}
 
 	/**
 	 * Uploads admin board certificates of all adminBoards pending to synchronize
@@ -165,10 +164,6 @@ public class AdminBoardUploadService {
 
 		LOGGER.info("Trying to upload Certificate...");
 
-		final CertificateRegistryClient crClient = RestClientService.getInstance()
-				.getRestClientWithJacksonConverter(certificateRegistryURL)
-				.create(CertificateRegistryClient.class);
-
 		final Certificate certificate = new Certificate();
 		certificate.setCertificateName(certName);
 		certificate.setCertificateContent(content);
@@ -176,7 +171,7 @@ public class AdminBoardUploadService {
 
 		final retrofit2.Response<ResponseBody> response;
 		try {
-			response = crClient.saveCertificate(tenantId, certificate).execute();
+			response = certificateRegistryClient.saveCertificate(tenantId, certificate).execute();
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to communicate with certificate registry.", e);
 		}
@@ -205,7 +200,7 @@ public class AdminBoardUploadService {
 	private boolean checkAdminBoardCertificateIsEmpty(final String tenantId, final String name) {
 
 		boolean result = Boolean.TRUE;
-		final WebTarget target = ClientBuilder.newClient().target(certificateRegistryURL + ENDPOINT_ADMIN_BOARD_CONTENTS_GET);
+		final WebTarget target = ClientBuilder.newClient().target(certificateRegistryUrl + ENDPOINT_ADMIN_BOARD_CONTENTS_GET);
 
 		final Response response = target.resolveTemplate(TENANT_ID_PARAM, tenantId).resolveTemplate(CERTIFICATE_NAME_PARAM, name)
 				.request(MediaType.APPLICATION_JSON).get();

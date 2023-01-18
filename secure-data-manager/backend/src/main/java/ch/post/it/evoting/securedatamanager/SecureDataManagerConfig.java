@@ -74,7 +74,11 @@ import ch.post.it.evoting.securedatamanager.services.application.config.SmartCar
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.CertificateRegistryClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -314,18 +318,68 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	MessageBrokerOrchestratorClient getMessageBrokerOrchestratorClient(
+	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient(
+			final RestClientService restClientService,
 			@Value("${MO_URL}")
-			final String orchestratorUrl) {
-		return RestClientService.getInstance()
-				.getRestClientWithJacksonConverter(orchestratorUrl)
+			final String messageBrokerOrchestratorUrl,
+			@Value("${message-broker-orchestrator.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(messageBrokerOrchestratorUrl, connectionTimeout)
 				.create(MessageBrokerOrchestratorClient.class);
 	}
 
 	@Bean
+	VoterMaterialClient voterMaterialClient(
+			final RestClientService restClientService,
+			@Value("${VM_URL}")
+			final String voterMaterialUrl,
+			@Value("${voter-material.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(voterMaterialUrl, connectionTimeout)
+				.create(VoterMaterialClient.class);
+	}
+
+	@Bean
+	VoteVerificationClient voteVerificationClient(
+			final RestClientService restClientService,
+			@Value("${VV_URL}")
+			final String voteVerificationUrl,
+			@Value("${vote-verification.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(voteVerificationUrl, connectionTimeout)
+				.create(VoteVerificationClient.class);
+	}
+
+	@Bean
+	CertificateRegistryClient certificateRegistryClient(
+			final RestClientService restClientService,
+			@Value("${CR_URL}")
+			final String certificateRegistryUrl,
+			@Value("${certificate-registry.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(certificateRegistryUrl, connectionTimeout)
+				.create(CertificateRegistryClient.class);
+	}
+
+	@Bean
+	AdminPortalClient adminPortalClient(
+			final RestClientService restClientService,
+			@Value("${admin.portal.url}")
+			final String adminPortalClientUrl,
+			@Value("${admin-portal.connection.timeout}")
+			final long connectionTimeout) {
+		return restClientService
+				.getRestClientWithJacksonConverter(adminPortalClientUrl, connectionTimeout)
+				.create(AdminPortalClient.class);
+	}
+
+	@Bean
 	public Cache<String, GenerationStatus> createGenerationStatusCache() {
-		return Caffeine.newBuilder()
-				.build();
+		return Caffeine.newBuilder().build();
 	}
 
 	@Bean
