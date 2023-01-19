@@ -39,32 +39,44 @@ public class RemoteClientProducer {
 
 	@Produces
 	CertificateServiceClient certificateServiceClient() {
-		return ClientUtil.createRestClient(URI_CERTIFICATES_SERVICE, CertificateServiceClient.class);
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(URI_CERTIFICATES_SERVICE)
+				.create(CertificateServiceClient.class);
 	}
 
 	@Produces
 	AuthenticationAdminClient authenticationAdminClient() {
-		return ClientUtil.createRestClient(URI_AUTHENTICATION_CONTEXT, AuthenticationAdminClient.class);
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(URI_AUTHENTICATION_CONTEXT)
+				.create(AuthenticationAdminClient.class);
 	}
 
 	@Produces
 	ElectionInformationAdminClient electionInformationAdminClient() {
-		return ClientUtil.createRestClient(URI_ELECTION_INFORMATION, ElectionInformationAdminClient.class);
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(URI_ELECTION_INFORMATION)
+				.create(ElectionInformationAdminClient.class);
 	}
 
 	@Produces
 	VoteVerificationAdminClient voteVerificationAdminClient() {
-		return ClientUtil.createRestClient(URI_VERIFICATION_CONTEXT, VoteVerificationAdminClient.class);
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(URI_VERIFICATION_CONTEXT)
+				.create(VoteVerificationAdminClient.class);
 	}
 
 	@Produces
 	VoterMaterialAdminClient voterMaterialAdminClient() {
-		return ClientUtil.createRestClient(VOTER_MATERIAL_CONTEXT_URL, VoterMaterialAdminClient.class);
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(VOTER_MATERIAL_CONTEXT_URL)
+				.create(VoterMaterialAdminClient.class);
 	}
 
 	@Produces
 	VotingWorkflowVotingClient votingWorkflowVotingClient() {
-		return ClientUtil.createRestClient(URI_VOTING_WORKFLOW_CONTEXT, VotingWorkflowVotingClient.class);
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(URI_VOTING_WORKFLOW_CONTEXT)
+				.create(VotingWorkflowVotingClient.class);
 	}
 
 	@Produces

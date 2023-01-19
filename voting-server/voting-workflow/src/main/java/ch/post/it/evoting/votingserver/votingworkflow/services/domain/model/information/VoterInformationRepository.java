@@ -13,12 +13,11 @@ public interface VoterInformationRepository {
 	/**
 	 * Gets the by tenant id election event id voting card id.
 	 *
-	 * @param tenantId        the tenant id
 	 * @param electionEventId the election event id
-	 * @param votingCardId    the voting card id
+	 * @param credentialId    the voting card id
 	 * @return the by tenant id election event id voting card id
 	 * @throws ResourceNotFoundException the resource not found exception
 	 */
-	VoterInformation getByTenantIdElectionEventIdVotingCardId(String tenantId, String electionEventId, String votingCardId)
+	VoterInformation getByElectionEventIdAndCredentialId(String electionEventId, String credentialId)
 			throws ResourceNotFoundException;
 }

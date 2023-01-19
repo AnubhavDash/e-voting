@@ -29,11 +29,6 @@ public class RemoteClientProducer {
 	}
 
 	@Produces
-	AuthenticationClient authenticationClient() {
-		return createRestClient(AUTHENTICATION_CONTEXT_URL, AuthenticationClient.class);
-	}
-
-	@Produces
 	VerificationClient verificationClient() {
 		return createRestClient(VERIFICATION_CONTEXT_URL, VerificationClient.class);
 	}

@@ -55,23 +55,22 @@ public class VoterInformationRepositoryImpl implements VoterInformationRepositor
 	 * @throws ResourceNotFoundException the resource not found exception
 	 */
 	@Override
-	public VoterInformation getByTenantIdElectionEventIdVotingCardId(final String tenantId, final String electionEventId, final String votingCardId)
+	public VoterInformation getByElectionEventIdAndCredentialId(final String electionEventId, final String credentialId)
 			throws ResourceNotFoundException {
 
-		LOGGER.info("Getting voter information. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, votingCardId);
+		LOGGER.debug("Getting voter information. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 
 		try {
 			VoterInformation voterInformation = RetrofitConsumer.processResponse(voterMaterialAdminClient
-					.getVoterInformations(trackId.getTrackId(), VOTER_INFORMATION_PATH, tenantId, electionEventId, votingCardId));
+					.getVoterInformations(trackId.getTrackId(), VOTER_INFORMATION_PATH, "100", electionEventId, credentialId));
 
 			// voting card id data found
-			LOGGER.info("Voter information found. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, votingCardId);
+			LOGGER.info("Voter information found. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 
 			return voterInformation;
 		} catch (ResourceNotFoundException e) {
 			// voting card id data not found
-			LOGGER.error("Voter information not found. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId,
-					votingCardId);
+			LOGGER.error("Voter information not found. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 			throw e;
 		}
 	}

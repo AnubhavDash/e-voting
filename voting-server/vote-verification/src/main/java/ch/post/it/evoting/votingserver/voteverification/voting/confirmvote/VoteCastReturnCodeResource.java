@@ -66,23 +66,29 @@ public class VoteCastReturnCodeResource {
 	/**
 	 * Retrieves the short Vote Cast Return Code for a given election event id and voting card id using a Confirmation Key.
 	 *
-	 * @param trackingId          the track id to be used for logging purposes.
-	 * @param electionEventId     the election event identifier.
-	 * @param votingCardId        the voting card identifier.
-	 * @param confirmationKeyJson the confirmation key json.
+	 * @param trackingId            the track id to be used for logging purposes.
+	 * @param electionEventId       the election event identifier.
+	 * @param verificationCardSetId the verification card set identifier.
+	 * @param credentialId          the credential id
+	 * @param verificationCardId    the verification card identifier
+	 * @param confirmationKeyJson   the confirmation key json.
 	 * @return the short Vote Cast Return Code.
 	 */
 	@POST
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	@Path("/electionevent/{electionEventId}/votingcard/{votingCardId}")
+	@Path("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
 	public String retrieveShortVoteCastCode(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId,
 			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
-			@PathParam(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-			final String votingCardId,
+			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
+			@PathParam(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+			final String credentialId,
+			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_ID)
+			final String verificationCardId,
 			@NotNull
 			final String confirmationKeyJson) throws ResourceNotFoundException {
 
@@ -90,13 +96,19 @@ public class VoteCastReturnCodeResource {
 		tackIdInstance.setTrackId(trackingId);
 
 		validateUUID(electionEventId);
-		validateUUID(votingCardId);
+		validateUUID(verificationCardSetId);
+		validateUUID(credentialId);
+		validateUUID(verificationCardId);
 
 		final ConfirmationKey confirmationKey = deserializeConfirmationKey(electionEventId, confirmationKeyJson);
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		checkArgument(electionEventId.equals(contextIds.electionEventId()),
 				"The request election event id does not match the confirmation key election event id.");
+		checkArgument(verificationCardSetId.equals(contextIds.verificationCardSetId()),
+				"The request verification card set id does not match the confirmation key verification card set id.");
+		checkArgument(verificationCardId.equals(contextIds.verificationCardId()),
+				"The request verification card id does not match the confirmation key verification card id.");
 
 		LOGGER.debug("Retrieving Short Vote Cast Code... [contextIds: {}]", contextIds);
 

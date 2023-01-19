@@ -110,7 +110,7 @@ public class VoterInformationResource {
 	 * @throws IOException               if there are errors during conversion of vote to json format.
 	 * @throws ApplicationException      if the input parameters not satisfies the validations.
 	 */
-	@Path("/tenant/{tenantId}/electionevent/{electionEventId}/credential/{credentialId}")
+	@Path("/tenant/{tenantId}/electionevent/{electionEventId}/credentialId/{credentialId}")
 	@GET
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getVoterInformationsByCredential(

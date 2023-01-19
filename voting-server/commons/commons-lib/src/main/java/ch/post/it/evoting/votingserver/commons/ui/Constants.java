@@ -15,11 +15,7 @@ public final class Constants {
 
 	public static final String PARAMETER_VALUE_TENANT_ID = "tenantId";
 
-	public static final String PARAMETER_VALUE_VOTING_CARD_ID = "votingCardId";
-
 	public static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
-
-	public static final String PARAMETER_VALUE_AUTHENTICATION_TOKEN = "authenticationToken";
 
 	public static final String PARAMETER_VALUE_BALLOT_ID = "ballotId";
 
@@ -39,11 +35,7 @@ public final class Constants {
 
 	public static final String PARAMETER_PATH_BALLOTDATA = "pathBallotdata";
 
-	public static final String PARAMETER_PATH_BALLOTBOXDATA = "pathBallotboxdata";
-
 	public static final String PARAMETER_PATH_ELECTION_EVENT_ID = "electionEventId";
-
-	public static final String PARAMETER_PATH_BALLOT_BOX = "pathBallotBox";
 
 	public static final String QUERY_PARAMETER_SIZE = "size";
 
@@ -59,19 +51,11 @@ public final class Constants {
 
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
-	public static final String PARAMETER_PATH_TOKENS = "pathTokens";
+	public static final String PARAMETER_VALUE_VERIFICATION_CARD_ID = "verificationCardId";
 
 	public static final String PARAMETER_VALUE_CREDENTIAL_ID = "credentialId";
 
-	public static final String PARAMETER_PATH_VALIDATION_TOKENS = "pathValidationTokens";
-
 	public static final String PARAMETER_PATH_INFORMATIONS = "pathInformations";
-
-	public static final String PARAMETER_PATH_CERTIFICATES = "pathCertificates";
-
-	public static final String PARAMETER_PATH_AUTHENTICATION_DATA = "pathAuthenticationData";
-
-	public static final String PARAMETER_ACCEPT = "Accept";
 
 	public static final String PARAMETER_PATH_BALLOT = "pathBallot";
 
@@ -98,8 +82,6 @@ public final class Constants {
 	public static final String VV = "VV";
 
 	public static final String MO = "MO";
-
-	public static final String PARAMETER_PATH_VOTES = "pathVotes";
 
 	public static final String PARAMETER_PATH_CHOICE_CODES = "pathChoiceCodes";
 

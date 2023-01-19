@@ -213,7 +213,6 @@ if (isWorker) {
 
 	/**
 	 * @typedef {Object} RequestBallotResponse
-	 * @property {AuthenticationToken} authenticationToken The authentication token
 	 * @property {Object} validationError Error status
 	 * @property {string} votingCardState The state of the voting card
 	 * @property {UnparsedBallot} ballot The unparsed ballot

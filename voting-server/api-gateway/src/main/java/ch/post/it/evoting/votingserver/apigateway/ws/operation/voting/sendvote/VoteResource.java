@@ -69,8 +69,12 @@ public class VoteResource {
 			final String version,
 			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
-			@PathParam(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-			final String votingCardId,
+			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
+			@PathParam(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+			final String credentialId,
+			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_ID)
+			final String verificationCardId,
 			@NotNull
 			final InputStream voteWithBallotId,
 			@Context
@@ -82,8 +86,8 @@ public class VoteResource {
 		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, voteWithBallotId);
 		try {
 			final JsonNode processResponse = RetrofitConsumer.processResponse(
-					voteVerificationClient.retrieveShortChoiceReturnCodes(CHOICE_CODE_PATH, electionEventId, votingCardId, xForwardedFor, trackingId,
-							body));
+					voteVerificationClient.retrieveShortChoiceReturnCodes(CHOICE_CODE_PATH, electionEventId, verificationCardSetId, credentialId,
+							verificationCardId, xForwardedFor, trackingId, body));
 			return Response.ok().entity(processResponse.toString()).build();
 		} catch (final RetrofitException rfE) {
 			LOGGER.error("Error trying to retrieve short Choice Return Codes.", rfE);

@@ -17,9 +17,9 @@ public class RestApplication extends Application {
 
 	public static final String MEDIA_TYPE_JSON_UTF_8 = MediaType.APPLICATION_JSON + WITH_CHARSET_UTF_8;
 
-	public static final String API_OV_VOTING_BASEURI_AUTH = "/api/ov/voting/{version}/tenant/{tenantId}/electionevent/{electionEventId}";
+	public static final String API_OV_VOTING_BASEURI_AUTH = "/api/ov/voting/{version}/electionevent/{electionEventId}/credentialId/{credentialId}";
 
-	public static final String API_OV_VOTING_BASEURI = "/api/ov/voting/{version}/electionevent/{electionEventId}/votingcard/{votingCardId}";
+	public static final String API_OV_VOTING_BASEURI = "/api/ov/voting/{version}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}";
 
 	public static final String API_OV_VOTING_BASEURI_EXTENDED_AUTH = "/api/ov/voting/{version}/tenant/{tenantId}/electionevent/{electionEventId}";
 

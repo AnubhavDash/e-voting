@@ -8,6 +8,7 @@ const XMLHttpRequest = XMLHttpRequest || require('xhr2');
 const primitivesParamsParser = require("../parsers/primitives-params");
 const getKeyAlgorithm = require("../algorithm/get-key");
 const {validateUUID} = require("../validations/validations");
+const config = require("./config");
 
 module.exports = (function () {
 	'use strict';
@@ -16,22 +17,28 @@ module.exports = (function () {
 	const config = require('./config.js');
 	const session = require('./session.js');
 
-	const processTokensResponse = function (tokensResponse) {
-		// verify and store authToken
-		OV.parseTokenResponse(tokensResponse, session('credentialId'), config('electionEventId'));
+	// lenient json parse
+	const jsonparse = function (x) {
+		try {
+			return JSON.parse(x);
+		} catch (ignore) {
+			return {};
+		}
+	};
 
-		session('voterInformation', tokensResponse.authenticationToken.voterInformation);
+	const processAuthenticationResponse = function (authenticationResponse) {
+		session('voterInformation', authenticationResponse.voterInformation);
 
 		// Primitives params
-		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(tokensResponse);
+		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authenticationResponse);
 		session('primitivesParams', primitivesParams);
 
 		// Retrieve the verification card secret key
 		getKeyAlgorithm.getKey(
 			{
 				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: validateUUID(tokensResponse.authenticationToken.voterInformation.electionEventId),
-				verificationCardSetId: tokensResponse.authenticationToken.voterInformation.verificationCardSetId,
+				electionEventId: validateUUID(authenticationResponse.voterInformation.electionEventId),
+				verificationCardSetId: authenticationResponse.voterInformation.verificationCardSetId,
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
@@ -41,23 +48,23 @@ module.exports = (function () {
 				characterLengthOfTheStartVotingKey: 24
 			},
 			session('startVotingKey'),
-			tokensResponse.verificationCard.verificationCardKeystore,
-			tokensResponse.verificationCard.id
+			authenticationResponse.verificationCard.verificationCardKeystore,
+			authenticationResponse.verificationCard.id
 		).then(
 			verificationCardSecretKey => session('verificationCardSecretKey', verificationCardSecretKey)
 		);
 
 		return {
-			ballot: tokensResponse.ballot,
-			ballotTexts: tokensResponse.ballotTexts,
-			status: tokensResponse.votingCardState,
-			validationError: tokensResponse.validationError,
+			ballot: authenticationResponse.ballot,
+			ballotTexts: authenticationResponse.ballotTexts,
+			status: authenticationResponse.votingCardState,
+			validationError: authenticationResponse.validationError,
 		};
 	};
 
-	const processTokens = function (deferred, tokensResponse) {
+	const processResponse = function (deferred, authenticationResponse) {
 		try {
-			deferred.resolve(processTokensResponse(tokensResponse));
+			deferred.resolve(processAuthenticationResponse(authenticationResponse));
 		} catch (e) {
 			deferred.reject(e);
 		}
@@ -69,62 +76,55 @@ module.exports = (function () {
 
 		const deferred = Q.defer();
 
-		try {
-			// derive startVotingKey
+		// derive startVotingKey
 
-			const derived = OV.parseStartVotingKey(
-				startVotingKey,
-				config('electionEventId'),
-			);
-			session('credentialId', derived.credentialId);
-			session('startVotingKey', startVotingKey);
+		const derived = OV.parseStartVotingKey(
+			startVotingKey,
+			config('electionEventId'),
+		);
+		session('credentialId', derived.credentialId);
+		session('startVotingKey', startVotingKey);
 
-			// get the ballot
+		// get the ballot
 
-			const endpoint = config('endpoints.tokens')
-				.replace('{tenantId}', config('tenantId'))
-				.replace('{electionEventId}', config('electionEventId'));
+		const endpoint = config('endpoints.authenticate')
+			.replace('{electionEventId}', config('electionEventId'))
+			.replace('{credentialId}', derived.credentialId);
 
-			const xhr = new XMLHttpRequest();
-			xhr.open('POST', config('host') + endpoint);
-			xhr.onreadystatechange = function () {
-				if (xhr.readyState === 4) {
-					if (xhr.status === 200) {
-						const response = JSON.parse(this.responseText);
-						if (response.authenticationToken) {
-							processTokens(deferred, response);
-						} else {
-							deferred.reject(response.validationError ? response : xhr.status);
-						}
-					} else {
-						deferred.reject(xhr.status);
+		const xhr = new XMLHttpRequest();
+		xhr.open('GET', config('host') + endpoint);
+		xhr.onreadystatechange = function () {
+			if (xhr.readyState === 4) {
+				if (xhr.status === 200) {
+					processResponse(deferred, JSON.parse(this.responseText));
+				} else {
+					let response = jsonparse(this.responseText);
+					if (!response || typeof response !== 'object') {
+						response = {};
 					}
+					response.httpStatus = xhr.status;
+					response.httpStatusText = xhr.statusText;
+					deferred.reject(response);
 				}
-			};
-			xhr.onerror = function () {
-				try {
-					deferred.reject(xhr.status);
-				} catch (e) {
-					//This block is intentionally left blank
-				}
-			};
+			}
+		};
+		xhr.onerror = function () {
+			try {
+				deferred.reject(xhr.status);
+			} catch (e) {
+				//This block is intentionally left blank
+			}
+		};
 
-			xhr.setRequestHeader('Accept', 'application/json');
-			xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
-			xhr.send(
-				JSON.stringify({
-					credentialId: session('credentialId'),
-				}),
-			);
-		} catch (e) {
-			deferred.reject(e);
-		}
+		xhr.setRequestHeader('Accept', 'application/json');
+		xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
+		xhr.send();
 
 		return deferred.promise;
 	};
 
 	return {
 		requestBallot: requestBallot,
-		processTokensResponse: processTokensResponse,
+		processTokensResponse: processAuthenticationResponse,
 	};
 })();

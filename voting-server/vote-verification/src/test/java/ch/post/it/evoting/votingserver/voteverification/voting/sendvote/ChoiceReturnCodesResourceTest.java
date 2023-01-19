@@ -64,7 +64,9 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 	private static ChoiceReturnCodesResource choiceReturnCodesResource;
 
 	private static String electionEventId;
-	private static String votingCardId;
+	private static String verificationCardSetId;
+	private static String credentialId;
+	private static String verificationCardId;
 
 	@Mock
 	private ElectionEventService mockElectionEventService;
@@ -75,10 +77,12 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 	@BeforeAll
 	static void setUpAll() {
 		electionEventId = random.genRandomBase16String(32).toLowerCase();
-		votingCardId = random.genRandomBase16String(32).toLowerCase();
+		verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		credentialId = random.genRandomBase16String(32).toLowerCase();
+		verificationCardId = random.genRandomBase16String(32).toLowerCase();
 
 		// Create encrypted verifiable vote with ballot id json.
-		final ObjectNode encryptedVerifiableVoteNode = createEncryptedVerifiableVoteNode();
+		final ObjectNode encryptedVerifiableVoteNode = createEncryptedVerifiableVoteNode(verificationCardSetId, verificationCardId);
 		voteWithBallotIdJson = encryptedVerifiableVoteNode.toString();
 	}
 
@@ -102,8 +106,8 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 				shotChoiceReturnCodes);
 
 		/* Execution */
-		final List<String> response = choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
-				votingCardId, voteWithBallotIdJson);
+		final List<String> response = choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId, verificationCardSetId,
+				credentialId, verificationCardId, voteWithBallotIdJson);
 
 		/* Verification */
 		verify(mockChoiceReturnCodesService).retrieveShortChoiceReturnCodes(any(EncryptedVerifiableVote.class), anyString());
@@ -119,22 +123,32 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
 						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", null,
-								votingCardId, voteWithBallotIdJson)),
+								verificationCardSetId, credentialId, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(NullPointerException.class,
 						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
-								null, voteWithBallotIdJson)),
+								null, credentialId, verificationCardId, voteWithBallotIdJson)),
+				() -> assertThrows(NullPointerException.class,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+								verificationCardSetId, null, verificationCardId, voteWithBallotIdJson)),
+				() -> assertThrows(NullPointerException.class,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+								verificationCardSetId, credentialId, null, voteWithBallotIdJson)),
 				() -> assertThrows(FailedValidationException.class,
 						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", "electionEventId",
-								votingCardId, voteWithBallotIdJson)),
+								verificationCardSetId, credentialId, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(FailedValidationException.class,
 						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
-								"votingCardId", voteWithBallotIdJson))
+								"verificationCardSetId", credentialId, verificationCardId, voteWithBallotIdJson)),
+				() -> assertThrows(FailedValidationException.class,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+								verificationCardSetId, "credentialId", verificationCardId, voteWithBallotIdJson)),
+				() -> assertThrows(FailedValidationException.class,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+								verificationCardSetId, credentialId, "votingCardId", voteWithBallotIdJson))
 		);
 	}
 
-	private static ObjectNode createEncryptedVerifiableVoteNode() {
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
+	private static ObjectNode createEncryptedVerifiableVoteNode(final String verificationCardSetId, final String verificationCardId) {
 		final String ballotId = random.genRandomBase16String(32).toLowerCase();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);

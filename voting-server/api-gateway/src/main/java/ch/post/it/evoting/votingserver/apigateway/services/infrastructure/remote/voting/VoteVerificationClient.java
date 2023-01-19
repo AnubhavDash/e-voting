@@ -17,14 +17,18 @@ import retrofit2.http.Path;
 
 public interface VoteVerificationClient {
 
-	@POST("{pathChoiceCodes}/electionevent/{electionEventId}/votingcard/{votingCardId}")
+	@POST("{pathChoiceCodes}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
 	Call<JsonNode> retrieveShortChoiceReturnCodes(
 			@Path(Constants.PARAMETER_PATH_CHOICE_CODES)
 			String pathChoiceCodes,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-			String votingCardId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			String verificationSetCardId,
+			@Path(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+			String credentialId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_ID)
+			String verificationCardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
 			String xForwardedFor,
@@ -35,14 +39,18 @@ public interface VoteVerificationClient {
 			@Body
 			RequestBody voteWithBallotId);
 
-	@POST("{pathCastCodes}/electionevent/{electionEventId}/votingcard/{votingCardId}")
+	@POST("{pathCastCodes}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
 	Call<JsonNode> retrieveShortVoteCastCode(
 			@Path(Constants.PARAMETER_PATH_CAST_CODES)
 			String pathCastCodes,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-			String votingCardId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			String verificationSetCardId,
+			@Path(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+			String credentialId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_ID)
+			String verificationCardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
 			String xForwardedFor,

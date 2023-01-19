@@ -21,11 +21,11 @@ module.exports = (function () {
 	/**
 	 * Computes the primitives parameters.
 	 *
-	 * @param {string} tokenResponse, the JSON containing the serialized parameters.
+	 * @param {string} authenticationResponse, the JSON containing the serialized parameters.
 	 * @returns {PrimitivesParams}, the primitives params object.
 	 */
-	function parsePrimitivesParams(tokenResponse) {
-		const votingClientPublicKeys = tokenResponse.votingClientPublicKeys;
+	function parsePrimitivesParams(authenticationResponse) {
+		const votingClientPublicKeys = authenticationResponse.votingClientPublicKeys;
 
 		// Encryption group, we assume the signature has been checked and verified
 		const encryptionParameters = deserializeGqGroup(votingClientPublicKeys.encryptionParameters);
@@ -43,7 +43,7 @@ module.exports = (function () {
 		);
 
 		// Encoded voting options
-		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions
+		const encodedVotingOptionsList = authenticationResponse.verificationCard.encodedVotingOptions
 			.map(encodedVotingOptionString => {
 				const encodedVotingOption = parseInt(encodedVotingOptionString, 10);
 				return PrimeGqElement.fromValue(encodedVotingOption, encryptionParameters);
@@ -51,7 +51,7 @@ module.exports = (function () {
 		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
 
 		// Actual voting options
-		validateActualVotingOptions(tokenResponse.verificationCard.actualVotingOptions);
+		validateActualVotingOptions(authenticationResponse.verificationCard.actualVotingOptions);
 
 		/**
 		 * @typedef {object} PrimitivesParams
@@ -69,10 +69,10 @@ module.exports = (function () {
 			choiceReturnCodesEncryptionPublicKey: choiceReturnCodesEncryptionPublicKey,
 			encryptionGroup: encryptionParameters,
 			encodedVotingOptions: encodedVotingOptions,
-			actualVotingOptions: tokenResponse.verificationCard.actualVotingOptions,
-			correctnessInformationSelections: tokenResponse.verificationCard.ciSelections,
-			correctnessInformationVotingOptions: tokenResponse.verificationCard.ciVotingOptions,
-			totalNumberOfWriteIns: tokenResponse.verificationCard.totalNumberOfWriteIns,
+			actualVotingOptions: authenticationResponse.verificationCard.actualVotingOptions,
+			correctnessInformationSelections: authenticationResponse.verificationCard.ciSelections,
+			correctnessInformationVotingOptions: authenticationResponse.verificationCard.ciVotingOptions,
+			totalNumberOfWriteIns: authenticationResponse.verificationCard.totalNumberOfWriteIns,
 		};
 	}
 

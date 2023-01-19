@@ -69,21 +69,27 @@ public class ChoiceReturnCodesResource {
 	 *
 	 * @param trackingId           the track id to be used for logging purposes.
 	 * @param electionEventId      the election event identifier.
-	 * @param votingCardId         the voting card identifier.
+	 * @param verificationCardSetId the verification card set identifier.
+	 * @param credentialId          the credential id
+	 * @param verificationCardId    the verification card identifier
 	 * @param voteWithBallotIdJson the vote json containing the ballot id.
 	 * @return the short Vote Cast Return Code.
 	 */
 	@POST
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	@Path("/electionevent/{electionEventId}/votingcard/{votingCardId}")
+	@Path("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
 	public List<String> retrieveShortChoiceReturnCodes(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId,
 			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
-			@PathParam(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-			final String votingCardId,
+			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
+			@PathParam(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+			final String credentialId,
+			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_ID)
+			final String verificationCardId,
 			@NotNull
 			final String voteWithBallotIdJson) throws ResourceNotFoundException, IOException {
 
@@ -91,7 +97,9 @@ public class ChoiceReturnCodesResource {
 		trackIdInstance.setTrackId(trackingId);
 
 		validateUUID(electionEventId);
-		validateUUID(votingCardId);
+		validateUUID(verificationCardSetId);
+		validateUUID(credentialId);
+		validateUUID(verificationCardId);
 
 		// For now the ballot id comes aside the vote.
 		final JsonNode voteWithBallotIdNode = objectMapper.readTree(voteWithBallotIdJson);
@@ -103,6 +111,10 @@ public class ChoiceReturnCodesResource {
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 		checkArgument(electionEventId.equals(contextIds.electionEventId()),
 				"The request election event id does not match the voter information election event id.");
+		checkArgument(verificationCardSetId.equals(contextIds.verificationCardSetId()),
+				"The request verification card set id does not match the confirmation key verification card set id.");
+		checkArgument(verificationCardId.equals(contextIds.verificationCardId()),
+				"The request verification card id does not match the confirmation key verification card id.");
 
 		LOGGER.debug("Retrieving the short Choice Return Codes... [contextIds: {}]", contextIds);
 

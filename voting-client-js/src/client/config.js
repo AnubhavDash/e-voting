@@ -12,12 +12,12 @@ module.exports = (function () {
 
 		host: '/ag-ws-rest/api/ov/voting/v1',
 
-		'endpoints.tokens':
-			'/tenant/{tenantId}/electionevent/{electionEventId}/auth/authenticate-token',
+		'endpoints.authenticate':
+			'/electionevent/{electionEventId}/credentialId/{credentialId}/authenticate',
 		'endpoints.votes':
-			'/electionevent/{electionEventId}/votingcard/{votingCardId}/vote',
+			'/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}/vote',
 		'endpoints.confirmations':
-			'/electionevent/{electionEventId}/votingcard/{votingCardId}/confirm',
+			'/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}/confirm',
 	};
 
 	// get/set values in cfg

@@ -67,8 +67,6 @@ const OV = {
 	ListsAndCandidatesParser: require('./parsers/lists-and-candidates.js'),
 	parseStartVotingKey: require('./parsers/start-voting-key.js'),
 	parseBallotResponse: require('./parsers/ballot-response.js'),
-	parseTokenResponse: require('./parsers/auth-token.js').validateAuthTokenResponse,
-	parseToken: require('./parsers/auth-token.js').validateAuthToken,
 };
 
 if (typeof self !== 'undefined') {

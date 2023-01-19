@@ -7,6 +7,7 @@
 const createConfirmMessageAlgorithm = require("../algorithm/create-confirm-message");
 const {validateUUID} = require("../validations/validations");
 const {serializeGroupElement} = require("../model/primitives-serializer");
+const session = require("./session");
 
 module.exports = (function () {
 	'use strict';
@@ -76,7 +77,9 @@ module.exports = (function () {
 
 		const endpoint = config('endpoints.confirmations')
 			.replace('{electionEventId}', session('voterInformation').electionEventId)
-			.replace('{votingCardId}', session('voterInformation').votingCardId);
+			.replace('{verificationCardSetId}', session('voterInformation').verificationCardSetId)
+			.replace('{credentialId}', session('credentialId'))
+			.replace('{verificationCardId}', session('voterInformation').verificationCardId);
 
 		const xhr = new XMLHttpRequest();
 		xhr.open('POST', config('host') + endpoint);

@@ -13,6 +13,7 @@ const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_ele
 const {validateUUID} = require("../validations/validations");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
+const session = require("./session");
 
 module.exports = (function () {
 	'use strict';
@@ -23,7 +24,6 @@ module.exports = (function () {
 	const session = require('./session.js');
 
 	// lenient json parse
-
 	const jsonparse = function (x) {
 		try {
 			return JSON.parse(x);
@@ -130,7 +130,9 @@ module.exports = (function () {
 
 		const endpoint = config('endpoints.votes')
 			.replace('{electionEventId}', session('voterInformation').electionEventId)
-			.replace('{votingCardId}', session('voterInformation').votingCardId);
+			.replace('{verificationCardSetId}', session('voterInformation').verificationCardSetId)
+			.replace('{credentialId}', session('credentialId'))
+			.replace('{verificationCardId}', session('voterInformation').verificationCardId);
 
 		const xhr = new XMLHttpRequest();
 		xhr.open('POST', config('host') + endpoint);

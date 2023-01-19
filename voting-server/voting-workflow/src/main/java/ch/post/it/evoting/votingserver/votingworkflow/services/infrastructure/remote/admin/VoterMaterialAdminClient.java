@@ -23,10 +23,10 @@ public interface VoterMaterialAdminClient {
 	 * @param pathVoterinformation the path voterinformation
 	 * @param tenantId             the tenant id
 	 * @param electionEventId      the election event id
-	 * @param votingCardId         the voting card id
+	 * @param credentialId         the credential id
 	 * @return the voter informations
 	 */
-	@GET("{pathVoterinformation}/tenant/{tenantId}/electionevent/{electionEventId}/votingcard/{votingCardId}")
+	@GET("{pathVoterinformation}/tenant/{tenantId}/electionevent/{electionEventId}/credentialId/{credentialId}")
 	Call<VoterInformation> getVoterInformations(
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 					String trackId,
@@ -36,6 +36,6 @@ public interface VoterMaterialAdminClient {
 					String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 					String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId) throws ResourceNotFoundException;
+			@Path(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+					String credentialId) throws ResourceNotFoundException;
 }
