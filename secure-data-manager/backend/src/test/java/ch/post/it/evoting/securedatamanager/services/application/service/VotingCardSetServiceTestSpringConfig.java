@@ -22,7 +22,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSe
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.VotersParametersHolderAdapter;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.progress.VotingCardSetProgressManagerService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
-import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
@@ -102,11 +101,6 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository() {
 		return mock(SetupComponentVerificationDataPayloadFileSystemRepository.class);
-	}
-
-	@Bean
-	public SystemTenantPublicKeyLoader systemTenantPublicKeyLoader() {
-		return mock(SystemTenantPublicKeyLoader.class);
 	}
 
 	@Bean

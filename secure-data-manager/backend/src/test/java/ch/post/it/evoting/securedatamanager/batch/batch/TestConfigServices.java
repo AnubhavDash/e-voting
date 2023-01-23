@@ -7,8 +7,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.InputStream;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -31,7 +29,7 @@ public class TestConfigServices {
 	@Bean
 	VotersHolderInitializer votersHolderInitializer(final VotersParametersHolder holder) throws GeneralCryptoLibException {
 		final VotersHolderInitializer initializer = mock(VotersHolderInitializer.class);
-		when(initializer.init(any(), any(InputStream.class))).thenReturn(holder);
+		when(initializer.init(any())).thenReturn(holder);
 		return initializer;
 	}
 

@@ -22,7 +22,6 @@
 		<module>message-broker-orchestrator</module>
 		<module>certificate-registry</module>
 		<module>api-gateway</module>
-		<module>authentication</module>
 		<module>election-information</module>
 		<module>voter-material</module>
 		<module>vote-verification</module>

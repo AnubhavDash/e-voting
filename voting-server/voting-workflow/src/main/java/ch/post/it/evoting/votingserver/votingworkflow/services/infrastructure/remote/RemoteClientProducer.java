@@ -15,7 +15,6 @@ import retrofit2.Retrofit;
 public class RemoteClientProducer {
 
 	private static final String URI_ELECTION_INFORMATION = System.getenv("ELECTION_INFORMATION_CONTEXT_URL");
-	private static final String AUTHENTICATION_CONTEXT_URL = System.getenv("AUTHENTICATION_CONTEXT_URL");
 	private static final String VERIFICATION_CONTEXT_URL = System.getenv("VERIFICATION_CONTEXT_URL");
 
 	private static <T> T createRestClient(String url, Class<T> clazz) {

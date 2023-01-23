@@ -14,12 +14,6 @@ public class X509CertificateTestConstants {
 
 	public static final String USER_CERTIFICATE_PROPERTIES_FILE_PATH = "properties/userX509Certificate.properties";
 
-	public static final String OUTPUT_DATA_PATH = "target" + FILE_SEP + "data";
-
-	public static final String ROOT_CERTIFICATE_FILE_PATH = OUTPUT_DATA_PATH + FILE_SEP + "rootCertificate.pem";
-
-	public static final String USER_CERTIFICATE_FILE_PATH = OUTPUT_DATA_PATH + FILE_SEP + "userCertificate.pem";
-
 	public static final String ISSUER_COMMON_NAME_PROPERTY_NAME = "issuer.common.name";
 
 	public static final String ISSUER_ORGANIZATIONAL_UNIT_PROPERTY_NAME = "issuer.organizational.unit";

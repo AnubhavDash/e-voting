@@ -32,7 +32,6 @@ import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.services.application.service.HashService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
-import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
 
@@ -85,11 +84,6 @@ public class Config {
 	@Bean
 	public ObjectMapper objectMapper() {
 		return new ObjectMapper();
-	}
-
-	@Bean
-	public SystemTenantPublicKeyLoader getSystemTenantPublicKeyLoader() {
-		return new SystemTenantPublicKeyLoader();
 	}
 
 	@Bean

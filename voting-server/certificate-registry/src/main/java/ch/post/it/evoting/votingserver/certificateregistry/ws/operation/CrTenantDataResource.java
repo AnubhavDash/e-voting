@@ -49,10 +49,6 @@ public class CrTenantDataResource {
 
 	public static final String RESOURCE_PATH = "tenantdata";
 
-	public static final String SAVE_TENANT_DATA = "secured/tenant/{tenantId}";
-
-	public static final String GET_TENANT_CA_CERTIFICATE = "/tenant/{tenantId}";
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(CrTenantDataResource.class);
 
 	// The name of the query parameter tenantId

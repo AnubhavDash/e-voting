@@ -28,7 +28,6 @@ import javax.json.JsonObjectBuilder;
 import javax.json.JsonString;
 
 import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.output.FileWriterWithEncoding;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -537,9 +536,9 @@ public class PreconfigurationRepository {
 	 * @throws IOException if something fails when json is saving.
 	 */
 	private void saveJson(final String filename, final String json) throws IOException {
-		try (final FileWriterWithEncoding fw = new FileWriterWithEncoding(filename, StandardCharsets.UTF_8)) {
-			fw.write(json);
-		}
+		final Path jsonPath = Path.of(filename);
+		Files.createDirectories(jsonPath.getParent());
+		Files.writeString(jsonPath, json, StandardCharsets.UTF_8);
 	}
 
 }

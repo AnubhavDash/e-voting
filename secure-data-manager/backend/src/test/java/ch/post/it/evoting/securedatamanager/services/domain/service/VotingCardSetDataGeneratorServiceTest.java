@@ -65,7 +65,6 @@ class VotingCardSetDataGeneratorServiceTest {
 	private static final String votingCardSetRepositoryPath = "/votingCardSetRepository.json";
 	private static final String ballotBoxRepositoryPath = "/ballotBoxRepository.json";
 	private static final String PLATFORM_ROOT_CA_PEM = "platformRootCA.pem";
-	private static final String certificatePropertiesDirname = "certificateProperties";
 	private static PathResolver resourcesPathResolver;
 	private static JsonObject votingCardSetRepositoryJson;
 	private static JsonObject ballotBoxRepositoryJson;

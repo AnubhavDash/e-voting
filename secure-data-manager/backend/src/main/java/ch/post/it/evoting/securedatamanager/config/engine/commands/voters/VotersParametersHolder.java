@@ -4,13 +4,10 @@
 package ch.post.it.evoting.securedatamanager.config.engine.commands.voters;
 
 import java.nio.file.Path;
-import java.security.PrivateKey;
 import java.time.ZonedDateTime;
 
-import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardSetCredentialInputDataPack;
 
 public class VotersParametersHolder {
 	private final int numberVotingCards;
@@ -26,9 +23,6 @@ public class VotersParametersHolder {
 	private final ZonedDateTime certificatesStartValidityPeriod;
 	private final ZonedDateTime certificatesEndValidityPeriod;
 	private final String platformRootCACertificate;
-	private VotingCardSetCredentialInputDataPack votingCardSetInputDataPack;
-	private PrivateKey servicesCAPrivKey;
-	private CryptoAPIX509Certificate electionCACert;
 	private EncryptionParameters encryptionParameters;
 
 	public VotersParametersHolder(final int numberVotingCards, final String ballotID, final Ballot ballot, final String ballotBoxID,
@@ -49,14 +43,6 @@ public class VotersParametersHolder {
 		this.certificatesEndValidityPeriod = certificatesEndValidityPeriod;
 		this.votingCardSetAlias = votingCardSetAlias;
 		this.platformRootCACertificate = platformRootCACertificate;
-	}
-
-	public PrivateKey getServicesCAPrivKey() {
-		return servicesCAPrivKey;
-	}
-
-	public void setServicesCAPrivKey(final PrivateKey servicesCAPrivKey) {
-		this.servicesCAPrivKey = servicesCAPrivKey;
 	}
 
 	public int getNumberVotingCards() {
@@ -94,22 +80,6 @@ public class VotersParametersHolder {
 
 	public String getEeid() {
 		return eeID;
-	}
-
-	public VotingCardSetCredentialInputDataPack getVotingCardSetCredentialInputDataPack() {
-		return votingCardSetInputDataPack;
-	}
-
-	public void setVotingCardSetCredentialInputDataPack(final VotingCardSetCredentialInputDataPack votingCardSetInputDataPack) {
-		this.votingCardSetInputDataPack = votingCardSetInputDataPack;
-	}
-
-	public CryptoAPIX509Certificate getElectionCACert() {
-		return electionCACert;
-	}
-
-	public void setElectionCACert(final CryptoAPIX509Certificate electionCACert) {
-		this.electionCACert = electionCACert;
 	}
 
 	public EncryptionParameters getEncryptionParameters() {

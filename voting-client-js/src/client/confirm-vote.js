@@ -56,11 +56,7 @@ module.exports = (function () {
 
 	const processConfirm = function (deferred, response) {
 		try {
-			deferred.resolve(
-				{
-					voteCastCode: Number.isInteger(response) ? response.toString() : response
-				}
-			);
+			deferred.resolve(response);
 		} catch (e) {
 			deferred.reject(e.message);
 		}

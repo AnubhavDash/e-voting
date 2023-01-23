@@ -78,7 +78,7 @@ public class VoteCastReturnCodeResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
 	@Path("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
-	public String retrieveShortVoteCastCode(
+	public VoteCastReturnCodeResponsePayload retrieveShortVoteCastCode(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId,
 			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
@@ -112,7 +112,8 @@ public class VoteCastReturnCodeResource {
 
 		LOGGER.debug("Retrieving Short Vote Cast Code... [contextIds: {}]", contextIds);
 
-		return voteCastReturnCodeService.retrieveShortVoteCastCode(confirmationKey);
+		final String voteCastCode = voteCastReturnCodeService.retrieveShortVoteCastCode(confirmationKey);
+		return new VoteCastReturnCodeResponsePayload(voteCastCode);
 	}
 
 	private ConfirmationKey deserializeConfirmationKey(final String electionEventId, final String confirmationKeyJson) {
@@ -136,5 +137,4 @@ public class VoteCastReturnCodeResource {
 			throw new UncheckedIOException("Failed to deserialize confirmation key.", e);
 		}
 	}
-
 }

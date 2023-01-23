@@ -7,9 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
@@ -40,7 +35,6 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Datab
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityUploadRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -53,13 +47,8 @@ public class ElectoralAuthoritiesUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthoritiesUploadService.class);
 
-	private static final String CONSTANT_AUTHENTICATION_CONTEXT_DATA = "authenticationContextData";
-	private static final String CONSTANT_AUTHENTICATION_VOTER_DATA = "authenticationVoterData";
-
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
 	private final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository;
-	private final PathResolver pathResolver;
-	private final ElectionEventRepository electionEventRepository;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final VotingCardSetRepository votingCardSetRepository;
@@ -67,16 +56,12 @@ public class ElectoralAuthoritiesUploadService {
 
 	public ElectoralAuthoritiesUploadService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository,
-			final PathResolver pathResolver,
-			final ElectionEventRepository electionEventRepository,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.electoralAuthorityUploadRepository = electoralAuthorityUploadRepository;
-		this.pathResolver = pathResolver;
-		this.electionEventRepository = electionEventRepository;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
@@ -104,30 +89,16 @@ public class ElectoralAuthoritiesUploadService {
 			final JsonObject electoralAuthoritiesInArray = electoralAuthorities.getJsonObject(i);
 			final String electoralAuthorityId = electoralAuthoritiesInArray.getString(JsonConstants.ID);
 			final String electionEventId = electoralAuthoritiesInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
-			final JsonObject eEvent = JsonUtils.getJsonObject(electionEventRepository.find(electionEventId));
-			final JsonObject adminBoard = eEvent.getJsonObject(JsonConstants.ADMINISTRATION_AUTHORITY);
-			final String adminBoardId = adminBoard.getString(JsonConstants.ID);
 
-			LOGGER.info("Uploading the signed authentication context configuration. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
+			LOGGER.debug("Uploading the signed authentication context configuration. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
 					electoralAuthorityId);
-			final boolean authResult = uploadAuthenticationContextData(electionEventId, adminBoardId);
 
 			final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
-			if (authResult) {
-				LOGGER.info("Changing the status of the electoral authority. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-						electoralAuthorityId);
-				jsonObjectBuilder.add(JsonConstants.ID, electoralAuthorityId);
-				jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
-				jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
-				LOGGER.info("The electoral authority was uploaded successfully. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-						electoralAuthorityId);
-			} else {
-				LOGGER.error("An error occurred while uploading the signed electoral authority. [electionEventId: {}, electoralAuthorityId: {}]",
-						electionEventId, electoralAuthorityId);
-				jsonObjectBuilder.add(JsonConstants.ID, electoralAuthorityId);
-				jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.FAILED.getStatus());
-
-			}
+			jsonObjectBuilder.add(JsonConstants.ID, electoralAuthorityId);
+			jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
+			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
+			LOGGER.info("The electoral authority was uploaded successfully. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
+					electoralAuthorityId);
 
 			try {
 				electoralAuthorityRepository.update(jsonObjectBuilder.build().toString());
@@ -213,29 +184,6 @@ public class ElectoralAuthoritiesUploadService {
 		checkState(isUploaded, "Request for uploading setup component public keys failed. [electionEventId: %s]", electionEventId);
 
 		LOGGER.info("Successfully uploaded setup component public keys payload. [electionEventId: {}]", electionEventId);
-	}
-
-	private boolean uploadAuthenticationContextData(final String electionEventId, final String adminBoardId) throws IOException {
-
-		if (electoralAuthorityUploadRepository.checkEmptyElectionEventDataInAU(electionEventId)) {
-			final Path authenticationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
-					Constants.CONFIG_DIR_NAME_AUTHENTICATION);
-
-			final Path authenticationContextPath = pathResolver.resolve(authenticationPath.toString(),
-					Constants.CONFIG_FILE_NAME_SIGNED_AUTH_CONTEXT_DATA);
-			final Path authenticationVoterDataPath = pathResolver.resolve(authenticationPath.toString(),
-					Constants.CONFIG_FILE_NAME_SIGNED_AUTH_VOTER_DATA);
-			final JsonObject authenticationContexData = JsonUtils
-					.getJsonObject(new String(Files.readAllBytes(authenticationContextPath), StandardCharsets.UTF_8));
-			final JsonObject authenticationVoterData = JsonUtils
-					.getJsonObject(new String(Files.readAllBytes(authenticationVoterDataPath), StandardCharsets.UTF_8));
-			final JsonObject jsonInput = Json.createObjectBuilder().add(CONSTANT_AUTHENTICATION_CONTEXT_DATA, authenticationContexData.toString())
-					.add(CONSTANT_AUTHENTICATION_VOTER_DATA, authenticationVoterData.toString()).build();
-
-			return electoralAuthorityUploadRepository.uploadAuthenticationContextData(electionEventId, adminBoardId, jsonInput);
-		}
-
-		return true;
 	}
 
 }

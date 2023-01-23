@@ -13,8 +13,6 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String COMMA = ",";
-
 	public static final String EMPTY = "";
 
 	// ////////////////////////////////////
@@ -37,19 +35,11 @@ public final class Constants {
 
 	public static final String SIGN = ".sign";
 
-	public static final String SKS = ".sks";
-
 	// ////////////////////////////////////
 	//
 	// filenames
 	//
 	// ////////////////////////////////////
-
-	public static final String CONFIG_DIR_NAME_BALLOTBOX_JSON = "ballotBox.json";
-
-	public static final String CONFIG_FILE_NAME_AUTH_CONTEXT_DATA = "authenticationContextData.json";
-
-	public static final String CONFIG_FILE_NAME_AUTH_VOTER_DATA = "authenticationVoterData.json";
 
 	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot.json";
 
@@ -77,10 +67,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN = "configuration-anonymized.xml.p7";
 
-	public static final String CONFIG_FILE_NAME_SIGNED_AUTH_CONTEXT_DATA = CONFIG_FILE_NAME_AUTH_CONTEXT_DATA + SIGN;
-
-	public static final String CONFIG_FILE_NAME_SIGNED_AUTH_VOTER_DATA = CONFIG_FILE_NAME_AUTH_VOTER_DATA + SIGN;
-
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
 	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
@@ -90,12 +76,6 @@ public final class Constants {
 	public static final String CONFIG_START_VOTING_KEYS_DIRECTORY = "startVotingKeys";
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
-
-	public static final String KEYS_CONFIG_FILENAME = "keys_config.json";
-
-	public static final String PW_TXT = "passwords.txt";
-
-	public static final String SERVICES_SIGNER_SKS_FILENAME = "servicesca.sks";
 
 	public static final String SETUP_SECRET_KEY_FILE_NAME = "setupSecretKey.json";
 
@@ -114,10 +94,6 @@ public final class Constants {
 	// directories
 	//
 	// ////////////////////////////////////
-
-	public static final String CONFIG_DIR_NAME = "config";
-
-	public static final String CONFIG_DIR_NAME_AUTHENTICATION = "authentication";
 
 	public static final String CONFIG_DIR_NAME_BALLOTBOXES = "ballotBoxes";
 
@@ -149,8 +125,6 @@ public final class Constants {
 
 	public static final String SDM_LANGS_DIR_NAME = "langs";
 
-	public static final String SYSTEM_TENANT_KEYS = SDM_DIR_NAME + "/systemKeys";
-
 	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";
 
 	public static final String INTEGRATION_FILES_BASE_DIR = SDM_DIR_NAME + "/integration";
@@ -179,13 +153,7 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String ADMIN_ID = "adminID";
-
 	public static final String ADMIN_BOARD_ID = "adminBoardId";
-
-	public static final String AUTH_ID = "authid";
-
-	public static final String AUTH_PW = "authpassword";
 
 	public static final String BALLOT_BOX_ID = "ballotBoxId";
 
@@ -193,27 +161,11 @@ public final class Constants {
 
 	public static final String BASE_PATH = "basePath";
 
-	public static final String CERT_CN = "cert_cn";
-
-	public static final String CERT_SN = "cert_sn";
-
 	public static final String SETUP_COMPONENT_VERIFICATION_DATA_FILENAME = "setupComponentVerificationDataPayload";
 
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 
 	public static final String CONFIG_FILE_NAME_VOTER_INFORMATION = "voterInformation";
-
-	public static final String CONFIGURATION_ADMINBOARD_CA_JSON_TAG = "adminboard";
-
-	public static final String CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG = "authTokenSigner";
-
-	public static final String CONFIGURATION_BALLOTBOX_JSON_TAG = "ballotBox";
-
-	public static final String CONFIGURATION_ELECTION_CA_JSON_TAG = "electioneventca";
-
-	public static final String CONFIGURATION_SERVICES_CA_JSON_TAG = "servicesca";
-
-	public static final String CONFIGURATION_SERVICES_CA_PRIVATE_KEY_JSON_TAG = "privateKey";
 
 	public static final String CREDENTIAL_ID = "credentialid";
 
@@ -224,8 +176,6 @@ public final class Constants {
 	public static final String ELECTION_EVENT_ID = "electionEventId";
 
 	public static final String ELECTORAL_AUTHORITY_ID = "electoralAuthorityId";
-
-	public static final String ERR_DESC = "err_desc";
 
 	public static final String ERROR_COUNT = "errorCount";
 
@@ -274,12 +224,6 @@ public final class Constants {
 	///////////////////
 
 	public static final int BASE16_ID_LENGTH = 32;
-
-	public static final int KEYSTORE_PW_LENGTH = 26;
-
-	public static final int PBKDF2_MIN_EXTRA_PARAM_LENGTH = 16;
-
-	public static final int RANDOM_SALT_LENGTH = 32;
 
 	public static final String ADMINISTRATION_BOARD_LABEL = "administrationBoard";
 

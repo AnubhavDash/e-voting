@@ -85,8 +85,8 @@ class ElectoralBoardConfigServiceTest {
 		// We override the default Argon2 parameters for memory-constrained test environments
 		Argon2PasswordEncoder argon2PasswordEncoder = new Argon2PasswordEncoder(16, 32, PARALLELISM, MEMORY, 2);
 
-		electoralBoardConfigService = new ElectoralBoardConfigService(electoralAuthorityRepositoryMock, statusService, pathResolver,
-				configObjectMapper, constituteService, argon2PasswordEncoder);
+		electoralBoardConfigService = new ElectoralBoardConfigService(electoralAuthorityRepositoryMock, statusService, constituteService,
+				argon2PasswordEncoder);
 	}
 
 	@Test

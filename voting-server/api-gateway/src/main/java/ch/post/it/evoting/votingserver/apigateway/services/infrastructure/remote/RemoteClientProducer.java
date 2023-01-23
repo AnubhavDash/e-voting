@@ -8,7 +8,6 @@ import javax.enterprise.inject.Produces;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.AuthenticationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.CertificateServiceClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.ElectionInformationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
@@ -42,13 +41,6 @@ public class RemoteClientProducer {
 		return RestClientConnectionManager.getInstance()
 				.getRestClientWithJacksonConverter(URI_CERTIFICATES_SERVICE)
 				.create(CertificateServiceClient.class);
-	}
-
-	@Produces
-	AuthenticationAdminClient authenticationAdminClient() {
-		return RestClientConnectionManager.getInstance()
-				.getRestClientWithJacksonConverter(URI_AUTHENTICATION_CONTEXT)
-				.create(AuthenticationAdminClient.class);
 	}
 
 	@Produces

@@ -20,15 +20,11 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.readers.ConfigurationInputReader;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.X509CertificateLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 class VotersHolderInitializerTest {
@@ -49,33 +45,26 @@ class VotersHolderInitializerTest {
 
 	private static ConfigObjectMapper configObjectMapper;
 	private static EncryptionParametersPayloadService encryptionParametersPayloadService;
-	private static ConfigurationInputReader configurationInputReader;
-	private static ExtendedKeyStoreService extendedKeyStoreService;
-	private static X509CertificateLoader x509CertificateLoader;
 	private static Path root;
-	private static ObjectMapper objectMapper;
 
 	@BeforeAll
 	public static void setUp() throws Exception {
 		configObjectMapper = new ConfigObjectMapper();
-		configurationInputReader = new ConfigurationInputReader();
 		root = Path.of(VotersHolderInitializerTest.class.getResource(BASE_PATH).toURI());
-		objectMapper = DomainObjectMapper.getNewInstance();
+		ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final Path encryptionParametersPath = Path.of(VotersHolderInitializerTest.class.getResource("/encryptionParametersTest").toURI());
 		final PathResolver pathResolver = new PathResolver(encryptionParametersPath.toString());
 		final EncryptionParametersPayloadFileRepository encryptionParametersRepository = new EncryptionParametersPayloadFileRepository(pathResolver,
 				objectMapper);
 
 		encryptionParametersPayloadService = new EncryptionParametersPayloadService(encryptionParametersRepository);
-		extendedKeyStoreService = new ExtendedKeyStoreService();
-		x509CertificateLoader = new X509CertificateLoader();
 	}
 
 	@Test
 	void adaptTheParametersCorrectly() throws Exception {
 
-		final VotersHolderInitializer votersHolderInitializer = new VotersHolderInitializer(configurationInputReader, x509CertificateLoader,
-				extendedKeyStoreService, encryptionParametersPayloadService);
+		final VotersHolderInitializer votersHolderInitializer = new VotersHolderInitializer(
+				encryptionParametersPayloadService);
 
 		final Properties props = new Properties();
 		final Path path = Path.of(root.toString(), TEST_EE_PROPS);
@@ -95,9 +84,9 @@ class VotersHolderInitializerTest {
 				Path.of(root.toString(), OUTPUT_PATH, "sdm", "config", ELECTION_EVENT_ID),
 				ELECTION_EVENT_ID, startValidityPeriod, endValidityPeriod, VOTING_CARD_SET_ALIAS, PLATFORM_ROOT_CA_PEM);
 
-		holder = votersHolderInitializer.init(holder, getConfigurationFile(root));
+		holder = votersHolderInitializer.init(holder);
 
-		assertNotNull(holder.getVotingCardSetCredentialInputDataPack());
+		assertNotNull(holder.getEncryptionParameters());
 	}
 
 	private Ballot getBallot(final Path root) {
@@ -114,7 +103,4 @@ class VotersHolderInitializerTest {
 		}
 	}
 
-	private File getConfigurationFile(final Path root) {
-		return Path.of(root.toString(), "..", Constants.KEYS_CONFIG_FILENAME).toFile();
-	}
 }

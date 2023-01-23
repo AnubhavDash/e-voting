@@ -33,7 +33,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGe
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
-import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -58,11 +57,6 @@ public class SdmDatabaseConfig {
 	@Bean
 	public PathResolver getPrefixPathResolver() {
 		return new PrefixPathResolver(prefix);
-	}
-
-	@Bean
-	public SystemTenantPublicKeyLoader getSystemTenantPublicKeyLoader() {
-		return new SystemTenantPublicKeyLoader();
 	}
 
 	@Bean

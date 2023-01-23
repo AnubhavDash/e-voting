@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.batch.batch;
 
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CREDENTIAL_ID;
 
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.CreateVotingCardSetException;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersHolderInitializer;
@@ -52,9 +50,7 @@ public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 			final String jobInstanceId = jobExecutionContext.getJobInstanceId();
 			final VotersParametersHolder parametersHolder = stepExecutionObjectContext.get(jobInstanceId, VotersParametersHolder.class);
 			final VotersParametersHolder updatedParametersHolder;
-			try (final InputStream is = getKeysConfiguration()) {
-				updatedParametersHolder = votersHolderInitializer.init(parametersHolder, is);
-			}
+			updatedParametersHolder = votersHolderInitializer.init(parametersHolder);
 			stepExecutionObjectContext.put(jobInstanceId, updatedParametersHolder, VotersParametersHolder.class);
 
 			final byte[] saltCredentialId = primitivesService.getHash((CREDENTIAL_ID + electionEventId).getBytes(StandardCharsets.UTF_8));
@@ -74,7 +70,4 @@ public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 		return RepeatStatus.FINISHED;
 	}
 
-	private InputStream getKeysConfiguration() {
-		return getClass().getClassLoader().getResourceAsStream(Constants.KEYS_CONFIG_FILENAME);
-	}
 }
