@@ -52,7 +52,14 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
@@ -61,6 +68,7 @@ import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableServ
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKey;
@@ -90,6 +98,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final ElectionEventService electionEventService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
+	private final CantonConfigConfigService cantonConfigConfigService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -97,6 +106,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final PrimesMappingTableService primesMappingTableService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
+	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 
 	@Value("${choiceCodeGenerationChunkSize:100}")
 	private int chunkSize;
@@ -111,13 +121,15 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final ElectionEventService electionEventService,
 			final BallotBoxRepository ballotBoxRepository,
 			final EncryptionParametersConfigService encryptionParametersConfigService,
+			final CantonConfigConfigService cantonConfigConfigService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final StartVotingKeyService startVotingKeyService,
 			final PrimesMappingTableService primesMappingTableService, final VerificationCardSecretKeyService verificationCardSecretKeyService,
-			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
+			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
+			final VoterInitialCodesPayloadService voterInitialCodesPayloadService) {
 
 		this.ballotConfigService = ballotConfigService;
 		this.genVerDatAlgorithm = genVerDatAlgorithm;
@@ -125,6 +137,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.electionEventService = electionEventService;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.encryptionParametersConfigService = encryptionParametersConfigService;
+		this.cantonConfigConfigService = cantonConfigConfigService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -132,6 +145,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.primesMappingTableService = primesMappingTableService;
 		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
+		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
 	}
 
 	/**
@@ -190,7 +204,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 		setupComponentVerificationDataPayloadFileSystemRepository.remove(electionEventId, verificationCardSetId);
 
-		final Ballot ballot = getBallot(precomputeContext);
+		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.ballotBoxId());
+		final Ballot ballot = ballotConfigService.getBallot(precomputeContext.electionEventId(), ballotId);
 
 		// Retrieve the prime numbers representing the voting options.
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallot(ballot, electionGqGroup);
@@ -205,17 +220,19 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
 		for (int i = 0; i < fullChunkCount; i++) {
 			// Generate verification data for the chunk.
-			genVerDatOutputs.add(generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, i, chunkSize));
+			genVerDatOutputs.add(generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, i, chunkSize, ballot));
 		}
 
 		// Build an eventual last chunk with the remaining elements.
 		final int lastChunkSize = numberOfVotingCardsToGenerate % chunkSize;
 		if (lastChunkSize > 0) {
-			genVerDatOutputs.add(generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, fullChunkCount, lastChunkSize));
+			genVerDatOutputs.add(
+					generateRequestPayload(precomputeContext, encodedVotingOptions, actualVotingOptions, fullChunkCount, lastChunkSize, ballot));
 		}
 
 		final String ballotBoxDefaultTitle = getBallotBoxDefaultTitle(precomputeContext);
 
+		persistVoterInitialCodesPayload(genVerDatOutputs, electionEventId, verificationCardSetId, votingCardSetId, ballotId);
 		persistSetupComponentTallyDataPayload(genVerDatOutputs, electionEventId, verificationCardSetId, ballotBoxDefaultTitle, electionGqGroup);
 		persistPrimesMappingTable(genVerDatOutputs, electionEventId, verificationCardSetId);
 
@@ -230,7 +247,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 */
 	private GenVerDatOutput generateRequestPayload(final VerificationCardSet precomputeContext,
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
-			final List<String> actualVotingOptions, final int chunkId, final int chunkSize)
+			final List<String> actualVotingOptions, final int chunkId, final int chunkSize, final Ballot ballot)
 			throws PayloadStorageException {
 
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
@@ -250,7 +267,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 				chunkId);
 
 		// Create the payload.
-		final SetupComponentVerificationDataPayload payload = createRequestPayload(precomputeContext, chunkId, genVerDatOutput);
+		final SetupComponentVerificationDataPayload payload = createRequestPayload(precomputeContext, chunkId, genVerDatOutput, ballot);
 
 		// Store the payload.
 		setupComponentVerificationDataPayloadFileSystemRepository.store(payload);
@@ -259,7 +276,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	private SetupComponentVerificationDataPayload createRequestPayload(final VerificationCardSet precomputeContext, final int chunkId,
-			final GenVerDatOutput genVerDatOutput) {
+			final GenVerDatOutput genVerDatOutput, final Ballot ballot) {
 
 		// Create payload.
 		final List<SetupComponentVerificationData> returnCodeGenerationInputList = new ArrayList<>();
@@ -276,7 +293,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		}
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(precomputeContext));
+		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
 		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
 				verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, genVerDatOutput.getGroup(),
@@ -312,6 +329,74 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		}
 
 		return new CryptoPrimitivesSignature(signature);
+	}
+
+	private void persistVoterInitialCodesPayload(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,
+			final String verificationCardSetId, final String votingCardSetId, final String ballotId) {
+		LOGGER.debug("Creating the VoterInitialCodes payload... [electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
+				electionEventId, verificationCardSetId, votingCardSetId);
+
+		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
+
+		final String ballotAlias = ballotBoxRepository.listAliases(ballotId).get(0);
+		final String authorizationIdentification = configuration.getAuthorizations().getAuthorization().stream()
+				.filter(authorizationType -> authorizationType.getAuthorizationAlias().equals(ballotAlias))
+				.map(AuthorizationType::getAuthorizationIdentification)
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException(String.format(
+						"No authorization identification for the given ballot alias. [electionEventId: %s, verificationCardSetId: %s, ballotId: %s, ballotAlias: %s]",
+						electionEventId, verificationCardSetId, ballotId, ballotAlias)));
+
+		final List<VoterType> voters = configuration.getRegister().getVoter().stream()
+				.filter(voter -> voter.getAuthorization().equals(authorizationIdentification)).toList();
+		final List<String> startVotingKeys = genVerDatOutputs.stream()
+				.map(GenVerDatOutput::getStartVotingKeys)
+				.flatMap(List::stream)
+				.toList();
+		checkArgument(voters.size() == startVotingKeys.size(),
+				"The number of voters does not correspond to the number of start voting keys. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
+
+		final List<String> voterIdentifications = voters.stream()
+				.map(VoterType::getVoterIdentification)
+				.toList();
+		final List<String> extendedAuthenticationFactors = voters.stream()
+				.map(VoterType::getExtendedAuthenticationKeys)
+				.map(ExtendedAuthenticationKeysType::getExtendedAuthenticationKey)
+				.map(extendedAuthenticationKeyTypes -> {
+					final String[] extendedAuthenticationFactor = extendedAuthenticationKeyTypes.get(0).getValue().split("-");
+					checkState(extendedAuthenticationFactor.length == 3,
+							"The extended authentication factor should be a date in the format YYYY-MM-DD.");
+					return extendedAuthenticationFactor[2] + extendedAuthenticationFactor[1] + extendedAuthenticationFactor[0];
+				})
+				.toList();
+		final List<String> verificationCardIds = genVerDatOutputs.stream()
+				.map(GenVerDatOutput::getVerificationCardIds)
+				.flatMap(List::stream)
+				.toList();
+		final List<String> ballotCastingKeys = genVerDatOutputs.stream()
+				.map(GenVerDatOutput::getBallotCastingKeys)
+				.flatMap(List::stream)
+				.toList();
+
+		final List<VoterInitialCodes> voterInitialCodes = IntStream.range(0, voters.size())
+				.mapToObj(voter ->
+						new VoterInitialCodes(
+								voterIdentifications.get(voter),
+								verificationCardIds.get(voter),
+								verificationCardIds.get(voter),
+								startVotingKeys.get(voter),
+								extendedAuthenticationFactors.get(voter),
+								ballotCastingKeys.get(voter)
+						))
+				.toList();
+
+		final VoterInitialCodesPayload voterInitialCodesPayload = new VoterInitialCodesPayload(electionEventId, verificationCardSetId,
+				voterInitialCodes);
+
+		voterInitialCodesPayloadService.save(voterInitialCodesPayload, votingCardSetId);
+		LOGGER.info("Persisted successfully the VoterInitialCodes payload. [electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
+				electionEventId, verificationCardSetId, votingCardSetId);
 	}
 
 	private void persistSetupComponentTallyDataPayload(final List<GenVerDatOutput> genVerDatOutputs, final String electionEventId,
