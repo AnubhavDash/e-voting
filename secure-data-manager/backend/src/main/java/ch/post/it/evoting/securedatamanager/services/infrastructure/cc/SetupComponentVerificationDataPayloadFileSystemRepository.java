@@ -85,7 +85,8 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 		final String verificationCardSetId = payload.getVerificationCardSetId();
 		final int chunkId = payload.getChunkId();
 
-		LOGGER.info("Storing choice code generation request payload {}-{}-{}...", electionEventId, verificationCardSetId, chunkId);
+		LOGGER.debug("Storing choice code generation request payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
 		final Path file = getStoragePath(pathResolver, electionEventId, verificationCardSetId, chunkId);
 		try {
@@ -99,8 +100,8 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 			throw new PayloadStorageException(e);
 		}
 
-		LOGGER.info("Choice code generation request payload {}-{}-{} is now stored in {}", electionEventId, verificationCardSetId, chunkId,
-				file.toAbsolutePath());
+		LOGGER.info("Successfully stored generation request payload. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, path: {}]",
+				electionEventId, verificationCardSetId, chunkId, file.toAbsolutePath());
 	}
 
 	/**
@@ -116,8 +117,8 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 			throws PayloadStorageException {
 		final Path file = getStoragePath(pathResolver, electionEventId, verificationCardSetId, chunkId);
 
-		LOGGER.info("Retrieving choice code generation request payload {}-{}-{} from {}...", electionEventId, verificationCardSetId, chunkId,
-				file.toAbsolutePath());
+		LOGGER.debug("Retrieving choice code generation request payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, path: {}]",
+				electionEventId, verificationCardSetId, chunkId, file.toAbsolutePath());
 
 		final SetupComponentVerificationDataPayload payload;
 		try (final InputStream stream = newInputStream(file)) {
@@ -126,7 +127,8 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 			throw new PayloadStorageException(e);
 		}
 
-		LOGGER.info("Choice code generation request payload {}-{}-{} retrieved.", electionEventId, verificationCardSetId, chunkId);
+		LOGGER.info("Successfully retrieved Choice code generation request payload. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
 		return payload;
 	}

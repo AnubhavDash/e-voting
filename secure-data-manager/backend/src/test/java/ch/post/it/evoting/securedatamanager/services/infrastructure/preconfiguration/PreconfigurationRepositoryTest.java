@@ -42,7 +42,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseMana
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.ImportExportService;
 
 /**
@@ -69,9 +68,6 @@ class PreconfigurationRepositoryTest {
 
 	@MockBean
 	private VoteVerificationClient voteVerificationClient;
-
-	@MockBean
-	private VoterMaterialClient voterMaterialClient;
 
 	@MockBean
 	private AdminPortalClient adminPortalClient;

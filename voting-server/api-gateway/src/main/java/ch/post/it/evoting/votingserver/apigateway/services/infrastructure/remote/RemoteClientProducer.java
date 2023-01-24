@@ -11,7 +11,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.CertificateServiceClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.ElectionInformationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoterMaterialAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VoteVerificationClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VotingWorkflowVotingClient;
@@ -29,8 +28,6 @@ public class RemoteClientProducer {
 	private static final String URI_ELECTION_INFORMATION = System.getenv("ELECTION_INFORMATION_CONTEXT_URL");
 
 	private static final String URI_VERIFICATION_CONTEXT = System.getenv("VERIFICATION_CONTEXT_URL");
-
-	private static final String VOTER_MATERIAL_CONTEXT_URL = System.getenv("VOTER_MATERIAL_CONTEXT_URL");
 
 	private static final String URI_VOTING_WORKFLOW_CONTEXT = System.getenv("VOTING_WORKFLOW_CONTEXT_URL");
 
@@ -55,13 +52,6 @@ public class RemoteClientProducer {
 		return RestClientConnectionManager.getInstance()
 				.getRestClientWithJacksonConverter(URI_VERIFICATION_CONTEXT)
 				.create(VoteVerificationAdminClient.class);
-	}
-
-	@Produces
-	VoterMaterialAdminClient voterMaterialAdminClient() {
-		return RestClientConnectionManager.getInstance()
-				.getRestClientWithJacksonConverter(VOTER_MATERIAL_CONTEXT_URL)
-				.create(VoterMaterialAdminClient.class);
 	}
 
 	@Produces

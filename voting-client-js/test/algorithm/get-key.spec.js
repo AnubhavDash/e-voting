@@ -17,8 +17,8 @@ describe('Get key algorithm', function () {
 		const key = await getKeyAlgorithm.getKey(
 			{
 				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
-				verificationCardSetId: authResponse.authenticationToken.voterInformation.verificationCardSetId,
+				electionEventId: authResponse.authenticationToken.voterAuthenticationData.electionEventId,
+				verificationCardSetId: authResponse.authenticationToken.voterAuthenticationData.verificationCardSetId,
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,

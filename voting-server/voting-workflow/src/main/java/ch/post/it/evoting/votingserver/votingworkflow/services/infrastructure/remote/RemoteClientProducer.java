@@ -7,8 +7,6 @@ import javax.enterprise.inject.Produces;
 
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
 
-import retrofit2.Retrofit;
-
 /**
  * "Producer" class that centralizes instantiation of all (retrofit) remote service client interfaces
  */
@@ -18,8 +16,9 @@ public class RemoteClientProducer {
 	private static final String VERIFICATION_CONTEXT_URL = System.getenv("VERIFICATION_CONTEXT_URL");
 
 	private static <T> T createRestClient(String url, Class<T> clazz) {
-		Retrofit client = RestClientConnectionManager.getInstance().getRestClient(url);
-		return client.create(clazz);
+		return RestClientConnectionManager.getInstance()
+				.getRestClientWithJacksonConverter(url)
+				.create(clazz);
 	}
 
 	@Produces
@@ -28,7 +27,7 @@ public class RemoteClientProducer {
 	}
 
 	@Produces
-	VerificationClient verificationClient() {
-		return createRestClient(VERIFICATION_CONTEXT_URL, VerificationClient.class);
+	VoteVerificationClient verificationClient() {
+		return createRestClient(VERIFICATION_CONTEXT_URL, VoteVerificationClient.class);
 	}
 }

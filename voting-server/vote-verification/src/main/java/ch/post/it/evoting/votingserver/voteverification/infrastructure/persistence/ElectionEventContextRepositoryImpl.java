@@ -16,7 +16,7 @@ import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncon
 /**
  * Implementation of the repository with JPA
  */
-public class ElectionEventContextRepositoryImpl extends BaseRepositoryImpl<ElectionEventContextEntity, Integer>
+public class ElectionEventContextRepositoryImpl extends BaseRepositoryImpl<ElectionEventContextEntity, Long>
 		implements ElectionEventContextRepository {
 
 	@Override

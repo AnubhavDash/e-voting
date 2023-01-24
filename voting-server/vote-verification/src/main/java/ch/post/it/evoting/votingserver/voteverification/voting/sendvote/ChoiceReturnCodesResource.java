@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.voteverification.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -67,12 +68,12 @@ public class ChoiceReturnCodesResource {
 	/**
 	 * Retrieves the short Choice Return Codes for a given election event id and voting card id using a vote.
 	 *
-	 * @param trackingId           the track id to be used for logging purposes.
-	 * @param electionEventId      the election event identifier.
+	 * @param trackingId            the track id to be used for logging purposes.
+	 * @param electionEventId       the election event identifier.
 	 * @param verificationCardSetId the verification card set identifier.
 	 * @param credentialId          the credential id
 	 * @param verificationCardId    the verification card identifier
-	 * @param voteWithBallotIdJson the vote json containing the ballot id.
+	 * @param voteWithBallotIdJson  the vote json containing the ballot id.
 	 * @return the short Vote Cast Return Code.
 	 */
 	@POST
@@ -98,7 +99,7 @@ public class ChoiceReturnCodesResource {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		validateUUID(credentialId);
+		checkNotNull(credentialId);
 		validateUUID(verificationCardId);
 
 		// For now the ballot id comes aside the vote.

@@ -78,7 +78,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.Admi
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.CertificateRegistryClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -327,18 +326,6 @@ public class SecureDataManagerConfig {
 		return restClientService
 				.getRestClientWithJacksonConverter(messageBrokerOrchestratorUrl, connectionTimeout)
 				.create(MessageBrokerOrchestratorClient.class);
-	}
-
-	@Bean
-	VoterMaterialClient voterMaterialClient(
-			final RestClientService restClientService,
-			@Value("${VM_URL}")
-			final String voterMaterialUrl,
-			@Value("${voter-material.connection.timeout}")
-			final long connectionTimeout) {
-		return restClientService
-				.getRestClientWithJacksonConverter(voterMaterialUrl, connectionTimeout)
-				.create(VoterMaterialClient.class);
 	}
 
 	@Bean

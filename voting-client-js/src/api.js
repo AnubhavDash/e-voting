@@ -280,21 +280,6 @@ if (isWorker) {
 			},
 
 			/**
-             Parses the 'start voting key' and derives its components.
-             @memberof! OvApi
-             @param {string} startVotingKey The start voting key
-             @returns {promise|Object} An object of type {credentialId: ''}
-			 */
-
-			parseStartVotingKey: function (startVotingKey) {
-				return workers.main.invoke(
-					'parseStartVotingKey',
-					startVotingKey,
-					OV.config('electionEventId'),
-				);
-			},
-
-			/**
              The extended authentication process is deprecated.
 			 Takes as input an initialization code (20-digits) and an extended authentication factor.
              @memberof! OvApi

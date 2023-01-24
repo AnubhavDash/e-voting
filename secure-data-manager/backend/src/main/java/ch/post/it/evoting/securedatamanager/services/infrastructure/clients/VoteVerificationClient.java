@@ -45,6 +45,16 @@ public interface VoteVerificationClient {
 			@Body
 			final RequestBody setupComponentCMTablePayload);
 
+	@POST("api/v1/configuration/voterauthenticationdata/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
+	Call<ResponseBody> uploadVoterAuthenticationData(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
+			final String verificationCardSetId,
+			@Body
+			final RequestBody setupComponentVoterAuthenticationDataPayload);
+
 	@POST("verificationcarddata/api/v1/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
 	Call<ResponseBody> uploadSetupComponentVerificationCardKeystores(

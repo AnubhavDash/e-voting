@@ -51,10 +51,10 @@ class VotingClientPublicKeysRepositoryImplTest {
 	private TrackIdInstance trackId;
 
 	@Mock
-	private VerificationClient verificationClient;
+	private VoteVerificationClient voteVerificationClient;
 
 	@InjectMocks
-	private VotingClientPublicKeysRepositoryImpl rut = new VotingClientPublicKeysRepositoryImpl(verificationClient);
+	private VotingClientPublicKeysRepositoryImpl votingClientPublicKeysRepository;
 
 	@BeforeEach
 	void init() {
@@ -88,22 +88,24 @@ class VotingClientPublicKeysRepositoryImplTest {
 		final Call<VotingClientPublicKeysData> callMock = (Call<VotingClientPublicKeysData>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(expected));
 
-		when(verificationClient
+		when(voteVerificationClient
 				.getVotingClientPublicKeys(TRACK_ID, SETUP_COMPONENT_PUBLIC_KEYS_PATH, TENANT_ID, ELECTION_EVENT_ID))
 				.thenReturn(callMock);
 
-		final VotingClientPublicKeysData votingClientPublicKeys = rut.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
+		final VotingClientPublicKeysData votingClientPublicKeys = votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(
+				TENANT_ID, ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID);
 		assertEquals(expected, votingClientPublicKeys);
 	}
 
 	@Test
 	void testFindVotingClientPublicKeysUnsuccessful() throws ResourceNotFoundException {
-		when(verificationClient
+		when(voteVerificationClient
 				.getVotingClientPublicKeys(TRACK_ID, SETUP_COMPONENT_PUBLIC_KEYS_PATH, TENANT_ID, ELECTION_EVENT_ID))
 				.thenThrow(ResourceNotFoundException.class);
 
 		assertThrows(ResourceNotFoundException.class,
-				() -> rut.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
+				() -> votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
+						VERIFICATION_CARD_SET_ID));
 	}
 }

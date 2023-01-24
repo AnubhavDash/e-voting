@@ -14,7 +14,6 @@ public enum NodeIdentifier {
 	EXTENDED_AUTHENTICATION("Extended Authentication", "EA", "ea"),
 	SECURE_DATA_MANAGER("Secure Data Manager", "SDM", "sdm"),
 	VOTE_VERIFICATION("Vote Verification", "VV", "vv"),
-	VOTER_MATERIAL("Voter Material", "VM", "vm"),
 	VOTING_WORKFLOW("Voting Workflow", "VW", "vw"),
 	SERVICES("Services Application", "SRV", "srv");
 

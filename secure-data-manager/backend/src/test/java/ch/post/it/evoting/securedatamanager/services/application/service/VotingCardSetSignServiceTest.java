@@ -74,17 +74,12 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 		final PublicKey publicKey = PemUtils.publicKeyFromPem(SigningTestData.PUBLIC_KEY_PEM);
 		final Path outputPath = Paths.get("src/test/resources/votingcardsetservice/" + ELECTION_EVENT_ID + "/ONLINE/");
 
-		verifyVoterMaterialCSVs(publicKey, outputPath);
 		verifyVoteVerificationCSVs(publicKey, outputPath);
 		verifyPrintingDataCSVs(publicKey, outputPath);
 	}
 
 	private void verifyVoteVerificationCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {
 		verifyDataCSVs(publicKey, outputPath, "voteVerification", "e8c82c55701c4bbdbef2cd8a675549d1");
-	}
-
-	private void verifyVoterMaterialCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {
-		verifyDataCSVs(publicKey, outputPath, "voterMaterial", VOTING_CARD_SET_ID);
 	}
 
 	private void verifyPrintingDataCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {

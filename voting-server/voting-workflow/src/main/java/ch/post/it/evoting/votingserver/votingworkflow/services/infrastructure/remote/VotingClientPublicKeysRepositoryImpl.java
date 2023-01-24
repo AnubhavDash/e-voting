@@ -33,14 +33,15 @@ public class VotingClientPublicKeysRepositoryImpl implements VotingClientPublicK
 	private static final PropertiesFileReader PROPERTIES = PropertiesFileReader.getInstance();
 	private static final String SETUP_COMPONENT_PUBLIC_KEYS_PATH = PROPERTIES.getPropertyValue("SETUP_COMPONENT_PUBLIC_KEYS_PATH");
 
-	private VerificationClient verificationClient;
+	private final TrackIdInstance trackId;
+	private final VoteVerificationClient voteVerificationClient;
 
 	@Inject
-	private TrackIdInstance trackId;
-
-	@Inject
-	VotingClientPublicKeysRepositoryImpl(final VerificationClient verificationClient) {
-		this.verificationClient = verificationClient;
+	VotingClientPublicKeysRepositoryImpl(
+			final TrackIdInstance trackId,
+			final VoteVerificationClient voteVerificationClient) {
+		this.trackId = trackId;
+		this.voteVerificationClient = voteVerificationClient;
 	}
 
 	/**
@@ -62,7 +63,8 @@ public class VotingClientPublicKeysRepositoryImpl implements VotingClientPublicK
 
 		try {
 			final VotingClientPublicKeysData votingClientPublicKeys = RetrofitConsumer.processResponse(
-					verificationClient.getVotingClientPublicKeys(trackId.getTrackId(), SETUP_COMPONENT_PUBLIC_KEYS_PATH, tenantId, electionEventId));
+					voteVerificationClient.getVotingClientPublicKeys(trackId.getTrackId(), SETUP_COMPONENT_PUBLIC_KEYS_PATH, tenantId,
+							electionEventId));
 			LOGGER.info("Voting client public keys found. [tenantId: {}, electionEventId: {}, verificationCardSetId: {}]", tenantId, electionEventId,
 					verificationCardSetId);
 			return votingClientPublicKeys;

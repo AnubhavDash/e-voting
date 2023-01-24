@@ -19,7 +19,7 @@ module.exports = (function () {
 	 *
 	 * @param {string} electionEventId, ee the election event id.
 	 * @param {string} startVotingKey, SVK_id the start voting key.
-	 * @return {string} credentialId, the derived credentialId.
+	 * @return {Promise<string>} credentialId, the derived credentialId.
 	 */
 	async function deriveCredentialId(
 		electionEventId,

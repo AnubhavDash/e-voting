@@ -89,8 +89,10 @@ import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.DeriveCredentialIdAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -102,16 +104,17 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBase {
+
 	private static final Random random = RandomFactory.createRandom();
 	private static final String RESOURCES_FOLDER_NAME = "GenerateVerificationDataTest";
 	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
-	private static final String BALLOT_ID = "BALLOT_ID";
 	private static final String BALLOT_ALIAS = "BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001";
 	private static final List<String> BALLOT_ALIAS_LIST = List.of("BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001");
 	private static final String BALLOT_JSON = "ballot.json";
 	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
 	private static final String VERIFICATION_CARD_SET_ID = "741d2ef91537496abc56dc0096adb8b2";
 	private static final String VOTING_CARD_SET_ID = "28b5c934a7be4ea9abf0171470f6844a";
+	private static final String CREDENTIAL_ID = "28B5C934A7BE4EA9ABF0171470F6844A";
 	private static final String VERIFICATION_CARD_ID_1 = random.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_ID_2 = random.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_ID_3 = random.genRandomBase16String(32).toLowerCase();
@@ -153,6 +156,10 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private StartVotingKeyService startVotingKeyService;
 	@Mock
 	private VerificationCardSecretKeyService verificationCardSecretKeyService;
+	@Mock
+	private SetupComponentVoterAuthenticationPayloadService voterAuthenticationPayloadService;
+	@Mock
+	private DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm;
 	@InjectMocks
 	private VotingCardSetPrecomputationService votingCardSetPrecomputationService;
 	@Mock
@@ -351,6 +358,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(votingCardSetRepository.getBallotBoxId(any())).thenReturn(BALLOT_BOX_ID);
 		when(ballotConfigService.getBallot(ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(getBallotFromResourceFolder());
 		doNothing().when(startVotingKeyService).save(any(), any(), any(), any());
+		doNothing().when(voterAuthenticationPayloadService).save(any());
+		when(deriveCredentialIdAlgorithm.deriveCredentialId(anyString(), anyString())).thenReturn(CREDENTIAL_ID);
 	}
 
 	private static Configuration getConfiguration() {

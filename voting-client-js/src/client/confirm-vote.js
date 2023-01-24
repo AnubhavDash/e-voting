@@ -33,7 +33,7 @@ module.exports = (function () {
 		const confirmationKey = createConfirmMessageAlgorithm.createConfirmMessage(
 			{
 				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: validateUUID(session('voterInformation').electionEventId),
+				electionEventId: validateUUID(session('voterAuthenticationData').electionEventId),
 				characterLengthOfTheBallotCastingKey: 9
 			},
 			ballotCastingKey,
@@ -46,9 +46,9 @@ module.exports = (function () {
 
 		return {
 			contextIds: {
-				electionEventId: session('voterInformation').electionEventId,
-				verificationCardSetId: session('voterInformation').verificationCardSetId,
-				verificationCardId: session('voterInformation').verificationCardId
+				electionEventId: session('voterAuthenticationData').electionEventId,
+				verificationCardSetId: session('voterAuthenticationData').verificationCardSetId,
+				verificationCardId: session('voterAuthenticationData').verificationCardId
 			},
 			element: serializedConfirmationKey
 		}
@@ -72,10 +72,10 @@ module.exports = (function () {
 		// send confirmation
 
 		const endpoint = config('endpoints.confirmations')
-			.replace('{electionEventId}', session('voterInformation').electionEventId)
-			.replace('{verificationCardSetId}', session('voterInformation').verificationCardSetId)
+			.replace('{electionEventId}', session('voterAuthenticationData').electionEventId)
+			.replace('{verificationCardSetId}', session('voterAuthenticationData').verificationCardSetId)
 			.replace('{credentialId}', session('credentialId'))
-			.replace('{verificationCardId}', session('voterInformation').verificationCardId);
+			.replace('{verificationCardId}', session('voterAuthenticationData').verificationCardId);
 
 		const xhr = new XMLHttpRequest();
 		xhr.open('POST', config('host') + endpoint);

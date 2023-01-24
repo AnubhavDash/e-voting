@@ -18,16 +18,16 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotTextRepository;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformation;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformationRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.votingclientpublickeys.VotingClientPublicKeysRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote.VerificationCardKeystoreRepository;
+import ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote.VoterAuthenticationDataRepository;
 
 /**
  * Service for generating the authentication token.
@@ -35,7 +35,7 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.re
 @Stateless
 public class AuthenticationService {
 
-	private static final String VOTER_INFORMATION = "voterInformation";
+	private static final String VOTER_AUTHENTICATION_DATA = "voterAuthenticationData";
 	private static final String BALLOT = "ballot";
 	private static final String CI_SELECTIONS = "ciSelections";
 	private static final String CI_VOTING_OPTIONS = "ciVotingOptions";
@@ -52,22 +52,22 @@ public class AuthenticationService {
 
 	private final BallotRepository ballotRepository;
 	private final BallotTextRepository ballotTextRepository;
-	private final VoterInformationRepository voterInformationRepository;
 	private final VotingClientPublicKeysRepository votingClientPublicKeysRepository;
+	private final VoterAuthenticationDataRepository voterAuthenticationDataRepository;
 	private final VerificationCardKeystoreRepository verificationCardKeystoreRepository;
 
 	@Inject
 	public AuthenticationService(
 			final BallotRepository ballotRepository,
 			final BallotTextRepository ballotTextRepository,
-			final VoterInformationRepository voterInformationRepository,
 			final VotingClientPublicKeysRepository votingClientPublicKeysRepository,
+			final VoterAuthenticationDataRepository voterAuthenticationDataRepository,
 			final VerificationCardKeystoreRepository verificationCardKeystoreRepository) {
 
 		this.ballotRepository = ballotRepository;
 		this.ballotTextRepository = ballotTextRepository;
-		this.voterInformationRepository = voterInformationRepository;
 		this.votingClientPublicKeysRepository = votingClientPublicKeysRepository;
+		this.voterAuthenticationDataRepository = voterAuthenticationDataRepository;
 		this.verificationCardKeystoreRepository = verificationCardKeystoreRepository;
 	}
 
@@ -113,7 +113,8 @@ public class AuthenticationService {
 
 	private ObjectNode getVerificationCardJson(final String electionEventId, final String verificationCardSetId, final String verificationCardId,
 			final Ballot ballot) throws JsonProcessingException, ResourceNotFoundException {
-		final VerificationCardKeystore verificationCardKeystore = getVerificationCardKeystore(electionEventId, verificationCardSetId, verificationCardId);
+		final VerificationCardKeystore verificationCardKeystore = getVerificationCardKeystore(electionEventId, verificationCardSetId,
+				verificationCardId);
 		final JsonNode encodedVotingOptionsJson = objectMapper.readTree(objectMapper.writeValueAsString(ballot.getEncodedVotingOptions()));
 		final JsonNode actualVotingOptionsJson = objectMapper.readTree(objectMapper.writeValueAsString(ballot.getActualVotingOptions()));
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
@@ -144,11 +145,13 @@ public class AuthenticationService {
 	private void addBallotAndVerificationData(final String electionEventId, final String credentialId,
 			final ObjectNode responseObjectNode) throws ResourceNotFoundException, IOException {
 
-		final VoterInformation voterInformation = voterInformationRepository.getByElectionEventIdAndCredentialId(electionEventId, credentialId);
-		final String verificationCardSetId = voterInformation.getVerificationCardSetId();
+		final SetupComponentVoterAuthenticationData voterAuthenticationData = voterAuthenticationDataRepository.findByElectionEventIdAndCredentialId(
+				electionEventId, credentialId);
+
+		final String verificationCardSetId = voterAuthenticationData.verificationCardSetId();
 
 		// Get ballot representation extracting the info from the token
-		final String ballotId = voterInformation.getBallotId();
+		final String ballotId = voterAuthenticationData.ballotId();
 		final String ballotString = ballotRepository.findByTenantIdElectionEventIdBallotId("100", electionEventId, ballotId);
 		final Ballot ballot = objectMapper.readValue(ballotString, Ballot.class);
 
@@ -158,15 +161,15 @@ public class AuthenticationService {
 		final JsonNode ballotTextSignatureJson = getBallotTexts(electionEventId, ballotId);
 
 		// Get the verification card keystore
-		final String verificationCardId = voterInformation.getVerificationCardId();
+		final String verificationCardId = voterAuthenticationData.verificationCardId();
 		final ObjectNode verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballot);
 
 		// Get voting client public keys
 		final JsonNode votingClientPublicKeys = getVotingClientPublicKeysJson(electionEventId, verificationCardSetId);
 
-		final JsonNode voterInformationJson = objectMapper.readTree(objectMapper.writeValueAsString(voterInformation));
+		final JsonNode voterAuthenticationDataJson = objectMapper.readTree(objectMapper.writeValueAsString(voterAuthenticationData));
 
-		responseObjectNode.set(VOTER_INFORMATION, voterInformationJson);
+		responseObjectNode.set(VOTER_AUTHENTICATION_DATA, voterAuthenticationDataJson);
 		responseObjectNode.set(BALLOT, ballotJson);
 		responseObjectNode.set(BALLOT_TEXTS, ballotTextSignatureJson);
 		responseObjectNode.set(VERIFICATION_CARD, verificationCardJson);

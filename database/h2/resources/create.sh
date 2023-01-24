@@ -19,7 +19,6 @@ declare -a StringArray=(
                         "EXTENDED_AUTHENTICATION"
                         "MESSAGE_BROKER_ORCHESTRATOR"
                         "VOTE_VERIFICATION"
-                        "VOTER_MATERIAL"
                         "VOTING_WORKFLOW"
                         "CONTROL_COMPONENT"
                         )

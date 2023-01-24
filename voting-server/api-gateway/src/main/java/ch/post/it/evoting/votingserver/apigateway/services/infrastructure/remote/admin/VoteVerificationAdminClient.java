@@ -71,4 +71,14 @@ public interface VoteVerificationAdminClient {
 			final String xForwardedFor,
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId);
+
+	@POST("api/v1/configuration/voterauthenticationdata/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
+	Call<Void> uploadSetupComponentVoterAuthenticationData(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
+			@Body
+			final RequestBody setupComponentVoterAuthenticationDataPayload);
 }

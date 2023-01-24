@@ -23,7 +23,6 @@
 		<module>certificate-registry</module>
 		<module>api-gateway</module>
 		<module>election-information</module>
-		<module>voter-material</module>
 		<module>vote-verification</module>
 		<module>voting-workflow</module>
 	</modules>

@@ -69,7 +69,7 @@ module.exports = (function () {
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
 				actualVotingOptions: primitivesParams.actualVotingOptions
 			},
-			validateUUID(session('voterInformation').verificationCardId),
+			validateUUID(session('voterAuthenticationData').verificationCardId),
 			selectedEncodedVotingOptions,
 			writeIns,
 			primitivesParams.electionPublicKey,
@@ -86,12 +86,12 @@ module.exports = (function () {
 		const serializedPlaintextEqualityProof = serializePlaintextEqualityProof(createVoteOutput.plaintextEqualityProof);
 
 		return {
-			ballotId: session('voterInformation').ballotId,
+			ballotId: session('voterAuthenticationData').ballotId,
 			encryptedVerifiableVote: {
 				contextIds: {
-					electionEventId: session('voterInformation').electionEventId,
-					verificationCardSetId: session('voterInformation').verificationCardSetId,
-					verificationCardId: session('voterInformation').verificationCardId
+					electionEventId: session('voterAuthenticationData').electionEventId,
+					verificationCardSetId: session('voterAuthenticationData').verificationCardSetId,
+					verificationCardId: session('voterAuthenticationData').verificationCardId
 				},
 				encryptedVote: JSON.parse(serializedEncryptedVote),
 				exponentiatedEncryptedVote: JSON.parse(serializedExponentiatedEncryptedVote),
@@ -129,10 +129,10 @@ module.exports = (function () {
 		// send vote
 
 		const endpoint = config('endpoints.votes')
-			.replace('{electionEventId}', session('voterInformation').electionEventId)
-			.replace('{verificationCardSetId}', session('voterInformation').verificationCardSetId)
+			.replace('{electionEventId}', session('voterAuthenticationData').electionEventId)
+			.replace('{verificationCardSetId}', session('voterAuthenticationData').verificationCardSetId)
 			.replace('{credentialId}', session('credentialId'))
-			.replace('{verificationCardId}', session('voterInformation').verificationCardId);
+			.replace('{verificationCardId}', session('voterAuthenticationData').verificationCardId);
 
 		const xhr = new XMLHttpRequest();
 		xhr.open('POST', config('host') + endpoint);

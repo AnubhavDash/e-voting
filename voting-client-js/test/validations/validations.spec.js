@@ -11,7 +11,7 @@ const {validateUUID, validateBase32StringWithoutPadding, validateBase64String} =
 describe('Validations methods', function () {
 
   it('validateUUID should validate and return a UUID', async function () {
-    expect(() => validateUUID(authResponse.authenticationToken.voterInformation.electionEventId)).not.toThrow();
+    expect(() => validateUUID(authResponse.authenticationToken.voterAuthenticationData.electionEventId)).not.toThrow();
   });
 
   it('validateBase32StringWithoutPadding should validate and return base32 string', async function () {

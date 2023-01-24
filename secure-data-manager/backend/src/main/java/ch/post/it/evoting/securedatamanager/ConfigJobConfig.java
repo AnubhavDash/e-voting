@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager;
 
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -42,7 +41,6 @@ import ch.post.it.evoting.securedatamanager.batch.batch.readers.VerificationCard
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.CompositeOutputWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.GeneratedVotingCardOutputWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.PrintingDataWriter;
-import ch.post.it.evoting.securedatamanager.batch.batch.writers.VoterInformationWriter;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
@@ -92,14 +90,10 @@ public class ConfigJobConfig {
 			@Value("#{jobExecutionContext['" + Constants.VOTING_CARD_SET_ID + "']}")
 			final String votingCardSetId,
 			@Value("#{jobExecutionContext['" + Constants.VERIFICATION_CARD_SET_ID + "']}")
-			final String verificationCardSetId,
-			@Value("${maximum.number.credentials.per.file:1000}")
-			final int maxNumCredentialsPerFile) {
+			final String verificationCardSetId) {
 
 		final CompositeOutputWriter writer = new CompositeOutputWriter();
-		writer.setDelegates(Arrays.asList(
-				voterInformationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
-				printingDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId)));
+		writer.setDelegates(List.of(printingDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId)));
 		return writer;
 	}
 
@@ -254,18 +248,8 @@ public class ConfigJobConfig {
 		return new FlowBuilder<Flow>("processingFlow").split(stepExecutor).add(readFlow, generationFlow, writingFlow);
 	}
 
-	protected FlowBuilder<Flow> postProcessingFlow(final Step writeVerificationDataStep) {
-		return new FlowBuilder<Flow>("endFlow").start(writeVerificationDataStep);
-	}
-
 	protected FlowBuilder<Flow> preProcessingFlow(final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
 		return new FlowBuilder<Flow>("preparation").from(prepareJobExecutionContextStep).next(prepareVotingCardGenerationDataStep);
 	}
 
-	protected VoterInformationWriter voterInformationWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String basePath,
-			final String votingCardSetId, final String verificationCardSetId, final int maxNumCredentialsPerFile) {
-		final Path path = commonBatchInfrastructure.getDataSerializationProvider(basePath, votingCardSetId, verificationCardSetId)
-				.getVoterInformation();
-		return new VoterInformationWriter(path, maxNumCredentialsPerFile);
-	}
 }

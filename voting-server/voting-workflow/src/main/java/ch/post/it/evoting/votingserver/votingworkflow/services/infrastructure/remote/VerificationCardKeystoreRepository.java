@@ -30,14 +30,14 @@ public class VerificationCardKeystoreRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardKeystoreRepository.class);
 
-	private final VerificationClient verificationClient;
+	private final VoteVerificationClient voteVerificationClient;
 
 	@Inject
 	private TrackIdInstance trackId;
 
 	@Inject
-	VerificationCardKeystoreRepository(final VerificationClient verificationClient) {
-		this.verificationClient = verificationClient;
+	VerificationCardKeystoreRepository(final VoteVerificationClient voteVerificationClient) {
+		this.voteVerificationClient = voteVerificationClient;
 	}
 
 	/**
@@ -58,7 +58,7 @@ public class VerificationCardKeystoreRepository {
 
 		try {
 			final ResponseBody response = RetrofitConsumer.processResponse(
-					verificationClient.findVerificationCardKeystore(trackId.getTrackId(), electionEventId, verificationCardSetId,
+					voteVerificationClient.findVerificationCardKeystore(trackId.getTrackId(), electionEventId, verificationCardSetId,
 							verificationCardId));
 			final VerificationCardKeystore verificationCardKeystore = DomainObjectMapper.getNewInstance()
 					.readValue(response.byteStream(), VerificationCardKeystore.class);

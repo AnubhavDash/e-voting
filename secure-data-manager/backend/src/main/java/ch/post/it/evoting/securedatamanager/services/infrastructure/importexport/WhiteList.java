@@ -70,13 +70,13 @@ class WhiteList {
 						online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json"),
 				/*check if possible to remove*/
 				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/tallyComponent(Shuffle|Votes)Payload\\.json"),
-				createEntry(online + "voterMaterial/[a-z0-9]{32}/voterInformation\\.[0-9]+\\.csv(\\.sign)?"),
 				createEntry(online + "voteVerification/[a-z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
 				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentCMtablePayload\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentLVCCAllowListPayloadFileRepository\\.json"),
+				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentLVCCAllowListPayload\\.json"),
 				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentTallyDataPayload\\.json"),
 				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json")
+				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
+				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVoterAuthenticationDataPayload\\.[0-9]+\\.json")
 		);
 	}
 

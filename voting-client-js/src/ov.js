@@ -65,7 +65,6 @@ const OV = {
 	BallotParser: require('./parsers/ballot-parser.js'),
 	OptionsParser: require('./parsers/options.js'),
 	ListsAndCandidatesParser: require('./parsers/lists-and-candidates.js'),
-	parseStartVotingKey: require('./parsers/start-voting-key.js'),
 	parseBallotResponse: require('./parsers/ballot-response.js'),
 };
 

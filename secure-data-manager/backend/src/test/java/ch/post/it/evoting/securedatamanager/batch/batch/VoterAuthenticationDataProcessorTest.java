@@ -87,15 +87,12 @@ class VoterAuthenticationDataProcessorTest {
 		final GeneratedVotingCardOutput output = voterAuthenticationDataProcessor.process(verificationCardIdValuesMock);
 
 		assertNotNull(output);
-		assertNotNull(output.getBallotBoxId());
 		assertNotNull(output.getBallotId());
-		assertNotNull(output.getCredentialId());
 		assertNotNull(output.getElectionEventId());
 		assertNull(output.getError());
 		assertNotNull(output.getStartVotingKey());
 		assertNotNull(output.getVerificationCardId());
 		assertNotNull(output.getVotingCardId());
-		assertNotNull(output.getVotingCardSetId());
 		assertEquals(Constants.NUM_DIGITS_BALLOT_CASTING_KEY, output.getBallotCastingKey().length());
 	}
 
@@ -106,11 +103,11 @@ class VoterAuthenticationDataProcessorTest {
 				.resolve("electionEventId");
 
 		assertAll(() -> assertEquals("ballotCastingKey1",
-						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId1", basePath)),
+						voterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId1", basePath)),
 				() -> assertEquals("ballotCastingKey2",
-						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId2", basePath)),
+						voterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId2", basePath)),
 				() -> assertEquals("ballotCastingKey3",
-						VoterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId3", basePath)));
+						voterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId3", basePath)));
 	}
 
 	private static Ballot getBallotFromResources() throws IOException {
@@ -212,7 +209,7 @@ class VoterAuthenticationDataProcessorTest {
 				final JobExecution jobExecution,
 				final Random random) {
 			return new VoterAuthenticationDataProcessor(startVotingKeyService,
-					primitivesService, objectContext, jobExecution, random);
+					objectContext, jobExecution, random);
 		}
 
 		@Bean

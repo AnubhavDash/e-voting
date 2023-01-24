@@ -141,9 +141,6 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 								"verificationCardSetId", credentialId, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(FailedValidationException.class,
 						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
-								verificationCardSetId, "credentialId", verificationCardId, voteWithBallotIdJson)),
-				() -> assertThrows(FailedValidationException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
 								verificationCardSetId, credentialId, "votingCardId", voteWithBallotIdJson))
 		);
 	}

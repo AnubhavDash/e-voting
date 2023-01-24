@@ -64,15 +64,12 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 			if (Status.GENERATED.name().equals(status)) {
 
 				final PrivateKey privateKey = PemUtils.privateKeyFromPem(privateKeyPEM);
-
-				LOGGER.info("Signing voting card set {}", votingCardSetId);
-				LOGGER.info("Signing voter material configuration");
-				signVoterMaterial(electionEventId, votingCardSetId, privateKey);
-				LOGGER.info("Signing the printing");
 				signPrinting(electionEventId, votingCardSetId, privateKey);
-				LOGGER.info("Changing the status of the voting card set");
-				configurationEntityStatusService
-						.updateWithSynchronizedStatus(Status.SIGNED.name(), votingCardSetId, votingCardSetRepository, SynchronizeStatus.PENDING);
+				LOGGER.info("Signed printing data. [votingCardSetId: {}]", votingCardSetId);
+
+				configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), votingCardSetId, votingCardSetRepository,
+						SynchronizeStatus.PENDING);
+				LOGGER.info("Changed the status of the voting card set. [votingCardSetId: {}]", votingCardSetId);
 				result = true;
 			}
 		}
@@ -82,49 +79,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 
 	private static boolean evaluateUploadResult(final BooleanSupplier arg) {
 		return arg.getAsBoolean();
-	}
-
-	private void signVoterMaterial(final String electionEventId, final String votingCardSetId, final PrivateKey privateKey) throws IOException {
-
-		final Path voterMaterialPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
-				.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL).resolve(votingCardSetId);
-
-		final boolean correctSigning = signAllVoterMaterialCSVFiles(privateKey, voterMaterialPath);
-
-		if (!correctSigning) {
-			LOGGER.error("An error occurred while signing the voting card set, rolling back to its original state");
-			signatureService.deleteSignaturesFromCSVs(voterMaterialPath);
-		}
-
-	}
-
-	private boolean signAllVoterMaterialCSVFiles(final PrivateKey privateKey, final Path voterMaterialPath) {
-		return evaluateUploadResult(() -> {
-			final long numberFailed;
-			try {
-				numberFailed = Files.walk(voterMaterialPath, 1).filter(csvPath -> {
-					boolean failed = false;
-					try {
-						final String name = csvPath.getFileName().toString();
-						if ((name.startsWith(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION) && name.endsWith(Constants.CSV))) {
-
-							LOGGER.info(TWO_PARAMETERS_LOGGER_STRING, Constants.SIGNING_FILE, name);
-							final String signatureB64 = signatureService.signCSV(privateKey, csvPath.toFile());
-							LOGGER.info(Constants.SAVING_SIGNATURE);
-							signatureService.saveCSVSignature(signatureB64, csvPath);
-						}
-					} catch (final IOException | GeneralCryptoLibException e) {
-						LOGGER.warn("Error trying to sign All Vote Material CSV Files.", e);
-						failed = true;
-					}
-					return failed;
-				}).count();
-			} catch (final IOException e) {
-				LOGGER.warn("Error trying to sign All Vote Material CSV Files.", e);
-				return Boolean.FALSE;
-			}
-			return numberFailed == 0;
-		});
 	}
 
 	private void signPrinting(final String electionEventId, final String votingCardSetId, final PrivateKey privateKey) throws IOException {

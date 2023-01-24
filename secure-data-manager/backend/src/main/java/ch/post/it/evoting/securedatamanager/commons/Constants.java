@@ -23,8 +23,6 @@ public final class Constants {
 
 	public static final String CSV = ".csv";
 
-	public static final String CSV_GLOB = "*" + CSV;
-
 	public static final String JSON = ".json";
 
 	public static final String KEY = ".key";
@@ -40,6 +38,10 @@ public final class Constants {
 	// filenames
 	//
 	// ////////////////////////////////////
+
+	public static final String CONFIG_FILE_NAME_AUTH_CONTEXT_DATA = "authenticationContextData.json";
+
+	public static final String CONFIG_FILE_NAME_AUTH_VOTER_DATA = "authenticationVoterData.json";
 
 	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot.json";
 
@@ -116,8 +118,6 @@ public final class Constants {
 
 	public static final String CONFIG_DIR_NAME_PRINTING = "printing";
 
-	public static final String CONFIG_DIR_NAME_VOTERMATERIAL = "voterMaterial";
-
 	public static final String CONFIG_DIR_NAME_VOTEVERIFICATION = "voteVerification";
 
 	public static final String CSR_FOLDER = "csr";
@@ -165,8 +165,6 @@ public final class Constants {
 	public static final String SETUP_COMPONENT_VERIFICATION_DATA_FILENAME = "setupComponentVerificationDataPayload";
 
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
-
-	public static final String CONFIG_FILE_NAME_VOTER_INFORMATION = "voterInformation";
 
 	public static final String CREDENTIAL_ID = "credentialid";
 

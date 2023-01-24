@@ -61,4 +61,11 @@ public interface VoteVerificationClient {
 			@Body
 			RequestBody confirmationKey);
 
+	@POST("api/v1/configuration/voterauthenticationdata/electionevent/{electionEventId}/credentialid/{credentialId}")
+	Call<JsonNode> getVoterAuthenticationData(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+			final String credentialId);
+
 }

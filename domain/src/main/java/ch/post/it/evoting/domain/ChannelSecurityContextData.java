@@ -143,6 +143,23 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
+	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message voter authentication data.
+	 * @throws NullPointerException      if the election event id or the verification card set id is null.
+	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
+	 */
+	public static Hashable setupComponentVoterAuthenticationData(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
+		return HashableList.of(
+				HashableString.from("voter authentication"),
+				HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId));
+	}
+
+	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message ( {pk<sub>CCRj</sub>}<sup>4</sup><sub>j=1</sub>, pk<sub>CCR</sub>,
 	 * {ELpk,j}<sup>4</sup><sub>j=1</sub>, EB<sub>pk</sub>, EL<sub>pk</sub> ).

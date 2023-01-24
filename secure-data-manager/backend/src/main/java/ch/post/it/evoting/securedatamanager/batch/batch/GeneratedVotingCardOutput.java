@@ -6,10 +6,7 @@ package ch.post.it.evoting.securedatamanager.batch.batch;
 public class GeneratedVotingCardOutput {
 
 	private String votingCardId;
-	private String votingCardSetId;
 	private String ballotId;
-	private String ballotBoxId;
-	private String credentialId;
 	private String electionEventId;
 	private String verificationCardId;
 	private String verificationCardSetId;
@@ -19,25 +16,21 @@ public class GeneratedVotingCardOutput {
 	private boolean poisonPill;
 	private Exception error;
 
+	private GeneratedVotingCardOutput() {
+		this.poisonPill = true;
+	}
+
 	private GeneratedVotingCardOutput(final Exception error) {
 		this.failed = true;
 		this.error = error;
 	}
 
-	private GeneratedVotingCardOutput() {
-		this.poisonPill = true;
-	}
+	private GeneratedVotingCardOutput(final String votingCardId, final String ballotId, final String electionEventId, final String verificationCardId,
+			final String verificationCardSetId, final String startVotingKey, final String ballotCastingKey) {
 
-	private GeneratedVotingCardOutput(final String votingCardId, final String votingCardSetId, final String ballotId, final String ballotBoxId,
-			final String credentialId, final String electionEventId, final String verificationCardId, final String verificationCardSetId,
-			final String startVotingKey, final String ballotCastingKey) {
 		this.failed = false;
-
 		this.votingCardId = votingCardId;
-		this.votingCardSetId = votingCardSetId;
 		this.ballotId = ballotId;
-		this.ballotBoxId = ballotBoxId;
-		this.credentialId = credentialId;
 		this.electionEventId = electionEventId;
 		this.verificationCardId = verificationCardId;
 		this.verificationCardSetId = verificationCardSetId;
@@ -49,11 +42,11 @@ public class GeneratedVotingCardOutput {
 		return new GeneratedVotingCardOutput(error);
 	}
 
-	public static GeneratedVotingCardOutput success(final String votingCardId, final String votingCardSetId, final String ballotId,
-			final String ballotBoxId, final String credentialId, final String electionEventId, final String verificationCardId,
-			final String verificationCardSetId, final String startVotingKey, final String ballotCastingKey) {
-		return new GeneratedVotingCardOutput(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId, verificationCardId,
-				verificationCardSetId, startVotingKey, ballotCastingKey);
+	public static GeneratedVotingCardOutput success(final String votingCardId, final String ballotId, final String electionEventId,
+			final String verificationCardId, final String verificationCardSetId, final String startVotingKey, final String ballotCastingKey) {
+
+		return new GeneratedVotingCardOutput(votingCardId, ballotId, electionEventId, verificationCardId, verificationCardSetId, startVotingKey,
+				ballotCastingKey);
 	}
 
 	public static GeneratedVotingCardOutput poisonPill() {
@@ -64,20 +57,8 @@ public class GeneratedVotingCardOutput {
 		return votingCardId;
 	}
 
-	public String getVotingCardSetId() {
-		return votingCardSetId;
-	}
-
 	public String getBallotId() {
 		return ballotId;
-	}
-
-	public String getBallotBoxId() {
-		return ballotBoxId;
-	}
-
-	public String getCredentialId() {
-		return credentialId;
 	}
 
 	public String getElectionEventId() {
@@ -108,23 +89,19 @@ public class GeneratedVotingCardOutput {
 		return error;
 	}
 
+	public boolean isPoisonPill() {
+		return poisonPill;
+	}
+
 	@Override
 	public String toString() {
-		final String sb = "GeneratedVotingCardOutput{" + "votingCardId='" + votingCardId + '\''
-				+ ", votingCardSetId='" + votingCardSetId + '\''
+		return "GeneratedVotingCardOutput{" + "votingCardId='" + votingCardId + '\''
 				+ ", ballotId='" + ballotId + '\''
-				+ ", ballotBoxId='" + ballotBoxId + '\''
-				+ ", credentialId='" + credentialId + '\''
 				+ ", electionEventId='" + electionEventId + '\''
 				+ ", verificationCardId='" + verificationCardId + '\''
 				+ ", verificationCardSetId='" + verificationCardSetId + '\''
 				+ ", startVotingKey='" + startVotingKey + '\''
 				+ ", ballotCastingKey='" + ballotCastingKey;
-		return sb;
-	}
-
-	public boolean isPoisonPill() {
-		return poisonPill;
 	}
 
 }
