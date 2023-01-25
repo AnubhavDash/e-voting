@@ -14,17 +14,10 @@ import ch.post.it.evoting.votingserver.commons.ui.Constants;
  */
 public class HealthMonitoringClientProducer {
 
-	private static final String URI_ELECTION_INFORMATION = System.getenv("ELECTION_INFORMATION_CONTEXT_URL");
 	private static final String URI_VOTE_VERIFICATION = System.getenv("VERIFICATION_CONTEXT_URL");
 	private static final String URI_VOTING_WORKFLOW = System.getenv("VOTING_WORKFLOW_CONTEXT_URL");
 	private static final String URI_CERTIFICATE_REGISTRY = System.getenv("CERTIFICATES_CONTEXT_URL");
 	private static final String URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT = System.getenv("MESSAGE_BROKER_ORCHESTRATOR_CONTEXT_URL");
-
-	@Produces
-	@Named(Constants.EI)
-	HealthMonitoringClient electionInformationMontoringClient() {
-		return ClientUtil.createRestClient(URI_ELECTION_INFORMATION, HealthMonitoringClient.class);
-	}
 
 	@Produces
 	@Named(Constants.VV)

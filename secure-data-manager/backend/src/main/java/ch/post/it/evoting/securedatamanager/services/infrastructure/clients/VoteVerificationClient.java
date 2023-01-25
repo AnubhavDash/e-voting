@@ -64,4 +64,14 @@ public interface VoteVerificationClient {
 			final String verificationCardSetId,
 			@Body
 			final RequestBody setupComponentVerificationCardKeystoresPayload);
+
+	@POST("api/v1/configuration/ballotdata/electionevent/{electionEventId}/ballot/{ballotId}")
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
+	Call<ResponseBody> uploadBallotData(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.BALLOT_ID)
+			final String ballotId,
+			@Body
+			final RequestBody ballotDataPayload);
 }

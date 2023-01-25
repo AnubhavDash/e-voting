@@ -14,14 +14,12 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 public interface BallotTextRepository {
 
 	/**
-	 * Searches for a ballot text of a ballot identified by ballot, tenant and election event
-	 * identifiers.
+	 * Searches for a ballot text of a ballot identified by election event and ballot identifiers.
 	 *
-	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the election event.
 	 * @param ballotId        - the identifier of the ballot.
 	 * @return a ballot text in json format.
 	 * @throws ResourceNotFoundException if ballot text is not found.
 	 */
-	String findByTenantIdElectionEventIdBallotId(String tenantId, String electionEventId, String ballotId) throws ResourceNotFoundException;
+	String findByElectionEventIdAndBallotId(String electionEventId, String ballotId) throws ResourceNotFoundException;
 }

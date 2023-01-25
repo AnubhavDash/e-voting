@@ -12,18 +12,12 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.Rest
  */
 public class RemoteClientProducer {
 
-	private static final String URI_ELECTION_INFORMATION = System.getenv("ELECTION_INFORMATION_CONTEXT_URL");
 	private static final String VERIFICATION_CONTEXT_URL = System.getenv("VERIFICATION_CONTEXT_URL");
 
 	private static <T> T createRestClient(String url, Class<T> clazz) {
 		return RestClientConnectionManager.getInstance()
 				.getRestClientWithJacksonConverter(url)
 				.create(clazz);
-	}
-
-	@Produces
-	ElectionInformationClient electionInformationClient() {
-		return createRestClient(URI_ELECTION_INFORMATION, ElectionInformationClient.class);
 	}
 
 	@Produces

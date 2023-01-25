@@ -4,8 +4,6 @@
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.stream.IntStream;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -99,9 +97,8 @@ public class AuthenticationService {
 
 	private JsonNode getBallotTexts(final String electionEventId, final String ballotId)
 			throws ResourceNotFoundException, JsonProcessingException {
-		final String ballotTextJson = ballotTextRepository.findByTenantIdElectionEventIdBallotId("100", electionEventId, ballotId);
-		final JsonNode ballotTextJsonObject = objectMapper.readTree(ballotTextJson);
-		return ballotTextJsonObject.withArray(BALLOT_TEXTS);
+		final String ballotTextJson = ballotTextRepository.findByElectionEventIdAndBallotId(electionEventId, ballotId);
+		return objectMapper.readTree(ballotTextJson);
 	}
 
 	private JsonNode getVotingClientPublicKeysJson(final String electionEventId, final String verificationCardSetId)
@@ -120,9 +117,9 @@ public class AuthenticationService {
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
 		final JsonNode ciSelectionsJson = objectMapper.readTree(
-				objectMapper.writeValueAsString(getCorrectnessInformationSelections(combinedCorrectnessInformation)));
+				objectMapper.writeValueAsString(combinedCorrectnessInformation.getCorrectnessInformationSelections()));
 		final JsonNode ciVotingOptionsJson = objectMapper.readTree(
-				objectMapper.writeValueAsString(getCorrectnessInformationVotingOptions(combinedCorrectnessInformation)));
+				objectMapper.writeValueAsString(combinedCorrectnessInformation.getCorrectnessInformationVotingOptions()));
 		final ObjectNode verificationCardJson = objectMapper.createObjectNode();
 		verificationCardJson.put("id", verificationCardId);
 		verificationCardJson.put(VERIFICATION_CARD_KEYSTORE, verificationCardKeystore.verificationCardKeystore());
@@ -152,10 +149,9 @@ public class AuthenticationService {
 
 		// Get ballot representation extracting the info from the token
 		final String ballotId = voterAuthenticationData.ballotId();
-		final String ballotString = ballotRepository.findByTenantIdElectionEventIdBallotId("100", electionEventId, ballotId);
-		final Ballot ballot = objectMapper.readValue(ballotString, Ballot.class);
+		final Ballot ballot = ballotRepository.findByElectionEventIdAndBallotId(electionEventId, ballotId);
 
-		final JsonNode ballotJson = objectMapper.readTree(ballotString);
+		final JsonNode ballotJson = objectMapper.readTree(objectMapper.writeValueAsString(ballot));
 
 		// Get ballot texts
 		final JsonNode ballotTextSignatureJson = getBallotTexts(electionEventId, ballotId);
@@ -174,20 +170,6 @@ public class AuthenticationService {
 		responseObjectNode.set(BALLOT_TEXTS, ballotTextSignatureJson);
 		responseObjectNode.set(VERIFICATION_CARD, verificationCardJson);
 		responseObjectNode.set(VOTING_CLIENT_PUBLIC_KEYS, votingClientPublicKeys);
-	}
-
-	private List<String> getCorrectnessInformationSelections(final CombinedCorrectnessInformation combinedCorrectnessInformation) {
-		return IntStream.range(0, combinedCorrectnessInformation.getTotalNumberOfSelections())
-				.boxed()
-				.map(combinedCorrectnessInformation::getCorrectnessIdForSelectionIndex)
-				.toList();
-	}
-
-	private List<String> getCorrectnessInformationVotingOptions(final CombinedCorrectnessInformation combinedCorrectnessInformation) {
-		return IntStream.range(0, combinedCorrectnessInformation.getTotalNumberOfVotingOptions())
-				.boxed()
-				.map(combinedCorrectnessInformation::getCorrectnessIdForVotingOptionIndex)
-				.toList();
 	}
 
 }

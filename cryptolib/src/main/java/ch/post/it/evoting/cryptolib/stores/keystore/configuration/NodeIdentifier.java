@@ -7,11 +7,8 @@ public enum NodeIdentifier {
 
 	ADMIN_PORTAL("Admin Portal", "AP", "ap"),
 	API_GATEWAY("API Gateway", "AG", "ag"),
-	AUTHENTICATION("Authentication", "AU", "au"),
 	CERTIFICATE_REGISTRY("Certificate Registry", "CR", "cr"),
 	CONFIG_PLATFORM_ROOT("Config Platform Root", "CPR", "cpr"),
-	ELECTION_INFORMATION("Election Information", "EI", "ei"),
-	EXTENDED_AUTHENTICATION("Extended Authentication", "EA", "ea"),
 	SECURE_DATA_MANAGER("Secure Data Manager", "SDM", "sdm"),
 	VOTE_VERIFICATION("Vote Verification", "VV", "vv"),
 	VOTING_WORKFLOW("Voting Workflow", "VW", "vw"),

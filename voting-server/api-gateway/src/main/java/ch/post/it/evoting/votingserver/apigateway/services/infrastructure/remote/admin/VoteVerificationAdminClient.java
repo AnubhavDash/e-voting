@@ -7,7 +7,9 @@ import javax.ws.rs.core.MediaType;
 
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.Header;
@@ -81,4 +83,21 @@ public interface VoteVerificationAdminClient {
 			final String verificationCardSetId,
 			@Body
 			final RequestBody setupComponentVoterAuthenticationDataPayload);
+
+	@POST("api/v1/configuration/ballotdata/electionevent/{electionEventId}/ballot/{ballotId}")
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
+	Call<ResponseBody> uploadBallotData(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_BALLOT_ID)
+			final String ballotId,
+			@NotNull
+			@Body
+			final RequestBody ballotDataPayload,
+			@NotNull
+			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
+			final String xForwardedFor,
+			@NotNull
+			@Header(Constants.PARAMETER_X_REQUEST_ID)
+			final String trackingId);
 }

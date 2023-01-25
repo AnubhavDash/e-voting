@@ -1,1 +1,0 @@
-Insert into ELECTION_INFORMATION.PLATFORM_CERTIFICATE (ID,CERTIFICATE_CONTENT,CERTIFICATE_NAME,PLATFORM_NAME) values (PLATFORM_CERTIFICATE_SEQ.NEXTVAL,TO_CLOB(q'[{{ env_secrets.share_rootCA |  b64decode }}]'),'{{ vault_secret }} Root CA','Organization');

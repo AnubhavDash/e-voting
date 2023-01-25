@@ -13,10 +13,7 @@ echo "Creating schemas"
 # Declare an array of string with type
 declare -a StringArray=(
                         "ADMIN_PORTAL"
-                        "AUTHENTICATION"
                         "CERTIFICATE_REGISTRY"
-                        "ELECTION_INFORMATION"
-                        "EXTENDED_AUTHENTICATION"
                         "MESSAGE_BROKER_ORCHESTRATOR"
                         "VOTE_VERIFICATION"
                         "VOTING_WORKFLOW"

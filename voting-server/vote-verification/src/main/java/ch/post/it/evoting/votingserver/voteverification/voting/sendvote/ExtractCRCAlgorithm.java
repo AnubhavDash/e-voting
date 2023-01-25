@@ -26,7 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.BallotRepository;
+import ch.post.it.evoting.votingserver.voteverification.service.BallotDataService;
 
 /**
  * Implements the ExtractCRC algorithm.
@@ -39,16 +39,16 @@ public class ExtractCRCAlgorithm {
 	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
 
 	private final Hash hash;
-	private final BallotRepository ballotRepository;
+	private final BallotDataService ballotDataService;
 	private final Symmetric symmetric;
 	private final KeyDerivation keyDerivation;
 	private final Base64 base64;
 
 	@Inject
-	public ExtractCRCAlgorithm(final Hash hash, final BallotRepository ballotRepository, final Symmetric symmetric, final KeyDerivation keyDerivation,
+	public ExtractCRCAlgorithm(final Hash hash, final BallotDataService ballotDataService, final Symmetric symmetric, final KeyDerivation keyDerivation,
 			final Base64 base64) {
 		this.hash = hash;
-		this.ballotRepository = ballotRepository;
+		this.ballotDataService = ballotDataService;
 		this.symmetric = symmetric;
 		this.keyDerivation = keyDerivation;
 		this.base64 = base64;
@@ -132,7 +132,7 @@ public class ExtractCRCAlgorithm {
 	}
 
 	private Ballot getBallot(final ExtractCRCContext context) throws ResourceNotFoundException {
-		return ballotRepository.findByElectionEventIdAndBallotId(context.electionEventId(), context.ballotId());
+		return ballotDataService.findBallotByElectionEventIdAndBallotId(context.electionEventId(), context.ballotId());
 	}
 
 }

@@ -33,15 +33,6 @@
 			<outputDirectory>schema</outputDirectory>
 		</fileSet>
 
-		<!-- Voting server - Authentication -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/authentication/src/main/resources/db/migration</directory>
-			<outputDirectory>schema</outputDirectory>
-		</fileSet>
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/authentication/src/test/resources/db/testdata</directory>
-			<outputDirectory>testdata</outputDirectory>
-		</fileSet>
 		<!-- Voting server - Certificate registry -->
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/certificate-registry/src/main/resources/db/migration</directory>
@@ -49,15 +40,6 @@
 		</fileSet>
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/certificate-registry/src/test/resources/db/testdata</directory>
-			<outputDirectory>testdata</outputDirectory>
-		</fileSet>
-		<!-- Voting server - Election information -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/election-information/src/main/resources/db/migration</directory>
-			<outputDirectory>schema</outputDirectory>
-		</fileSet>
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/election-information/src/test/resources/db/testdata</directory>
 			<outputDirectory>testdata</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Message Broker Orchestrator -->

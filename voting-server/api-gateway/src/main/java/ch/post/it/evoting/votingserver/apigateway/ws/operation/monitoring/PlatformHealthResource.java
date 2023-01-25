@@ -47,9 +47,7 @@ public class PlatformHealthResource {
 	static final String CHECK_PLATFORM_HEALTH = "/check";
 	private static final Logger LOGGER = LoggerFactory.getLogger(PlatformHealthResource.class);
 	private final Map<String, HealthMonitoringClient> clientMap = new HashMap<>();
-	@Inject
-	@Named(Constants.EI)
-	private HealthMonitoringClient electionInformationMontoringClient;
+
 	@Inject
 	@Named(Constants.VV)
 	private HealthMonitoringClient voteVerificationMonitoringClient;
@@ -69,7 +67,6 @@ public class PlatformHealthResource {
 	 */
 	@PostConstruct
 	void initializeClientMap() {
-		clientMap.put(Constants.EI, electionInformationMontoringClient);
 		clientMap.put(Constants.VV, voteVerificationMonitoringClient);
 		clientMap.put(Constants.VW, votingWorkflowMonitoringClient);
 		clientMap.put(Constants.CR, certificateRegistryMonitoringClient);

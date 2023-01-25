@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
@@ -74,5 +75,41 @@ public interface VoteVerificationClient {
 			String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
 			String credentialId);
+
+	/**
+	 * Find ballot text by election event id and ballot id.
+	 *
+	 * @param trackId         the track id
+	 * @param electionEventId the election event id
+	 * @param ballotId        the ballot id
+	 * @return the string
+	 * @throws ResourceNotFoundException the resource not found exception
+	 */
+	@GET("api/v1/voting/authenticate/ballottexts/electionevent/{electionEventId}/ballot/{ballotId}")
+	Call<String> findBallotTexts(
+			@Header(Constants.PARAMETER_X_REQUEST_ID)
+			String trackId,
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_BALLOT_ID)
+			String ballotId) throws ResourceNotFoundException;
+
+	/**
+	 * Find the ballot.
+	 *
+	 * @param trackId         the track id
+	 * @param electionEventId the election event id
+	 * @param ballotId        the ballot id
+	 * @return the ballot
+	 * @throws ResourceNotFoundException the resource not found exception
+	 */
+	@GET("api/v1/voting/authenticate/ballots/electionevent/{electionEventId}/ballot/{ballotId}")
+	Call<Ballot> findBallot(
+			@Header(Constants.PARAMETER_X_REQUEST_ID)
+			final String trackId,
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_BALLOT_ID)
+			final String ballotId) throws ResourceNotFoundException;
 
 }
