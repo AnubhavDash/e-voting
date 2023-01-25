@@ -22,8 +22,7 @@
     "src"
   ],
   "dependencies": {
-    "core-js": "3.26.1",
-    "cryptolib-js": "file:vendor/cryptolib-js",
+    "core-js": "3.27.2",
     "crypto-primitives-ts": "file:vendor/crypto-primitives-ts",
     "lodash": "4.17.21",
     "q": "1.5.1",

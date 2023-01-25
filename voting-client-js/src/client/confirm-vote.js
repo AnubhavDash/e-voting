@@ -7,7 +7,7 @@
 const createConfirmMessageAlgorithm = require("../algorithm/create-confirm-message");
 const {validateUUID} = require("../validations/validations");
 const {serializeGroupElement} = require("../model/primitives-serializer");
-const session = require("./session");
+
 
 module.exports = (function () {
 	'use strict';

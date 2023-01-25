@@ -5,7 +5,6 @@
 
 const {ElGamalMultiRecipientPublicKey} = require("crypto-primitives-ts/lib/cjs/elgamal/elgamal_multi_recipient_public_key");
 const {GqGroup} = require("crypto-primitives-ts/lib/cjs/math/gq_group");
-const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 const {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} = require("../model/primitives-deserializer");
 const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");

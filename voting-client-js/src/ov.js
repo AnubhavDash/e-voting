@@ -8,9 +8,6 @@
 const Q = require('q');
 
 const model = require('./model/model');
-const secureRandom = require('cryptolib-js/src/securerandom');
-
-let secureRandomService;
 
 // ov client api export
 const OV = {
@@ -23,8 +20,6 @@ const OV = {
 		if (self) {
 			self.name = name;
 		}
-
-		secureRandomService = secureRandom.newService();
 
 		OV.config(JSON.parse(config));
 		deferred.resolve('ok');

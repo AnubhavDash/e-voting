@@ -71,7 +71,6 @@ if (isWorker) {
 		}
 	};
 } else {
-	// cryptolib enabled callable worker
 
 	const CryptoWorker = function (script) {
 		const _this = this;

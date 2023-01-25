@@ -23,7 +23,6 @@
 		<config-tenant.version>${project.version}</config-tenant.version>
 		<control-component.version>${project.version}</control-component.version>
 		<cryptolib.version>${project.version}</cryptolib.version>
-		<cryptolib-js.version>${project.version}</cryptolib-js.version>
 		<domain.version>${project.version}</domain.version>
 		<command-messaging.version>${project.version}</command-messaging.version>
 		<ech-file-converter.version>${project.version}</ech-file-converter.version>
@@ -122,12 +121,6 @@
 				<groupId>ch.post.it.evoting.cryptolib</groupId>
 				<artifactId>cryptolib</artifactId>
 				<version>${cryptolib.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib-js</artifactId>
-				<version>${cryptolib-js.version}</version>
-				<type>zip</type>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
