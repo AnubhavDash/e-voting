@@ -127,14 +127,6 @@ public class VotingCardGenerationJobExecutionContext {
 		setExecutionContextValue(Constants.ERROR_COUNT, value);
 	}
 
-	public String getSaltCredentialId() {
-		return getExecutionContextValue(Constants.SALT_CREDENTIAL_ID);
-	}
-
-	public void setSaltCredentialId(final String value) {
-		setExecutionContextValue(Constants.SALT_CREDENTIAL_ID, value);
-	}
-
 	public void setVotingCardSetName(final String value) {
 		setExecutionContextValue(Constants.VOTING_CARD_SET_NAME, value);
 	}

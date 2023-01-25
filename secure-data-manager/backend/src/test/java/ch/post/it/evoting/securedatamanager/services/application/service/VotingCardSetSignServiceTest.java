@@ -75,32 +75,10 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 		final Path outputPath = Paths.get("src/test/resources/votingcardsetservice/" + ELECTION_EVENT_ID + "/ONLINE/");
 
 		verifyVoteVerificationCSVs(publicKey, outputPath);
-		verifyPrintingDataCSVs(publicKey, outputPath);
 	}
 
 	private void verifyVoteVerificationCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {
 		verifyDataCSVs(publicKey, outputPath, "voteVerification", "e8c82c55701c4bbdbef2cd8a675549d1");
-	}
-
-	private void verifyPrintingDataCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {
-		final Path printingPath = Paths.get(outputPath.toString(), "printing", VOTING_CARD_SET_ID, "/");
-
-		final List<Path> printingFiles = Files.walk(printingPath, 1).filter(filePath -> filePath.getFileName().toString().endsWith(Constants.CSV))
-				.collect(Collectors.toList());
-
-		for (final Path csvFilePath : printingFiles) {
-			if (csvFilePath.getFileName().toString().startsWith(Constants.PARTIAL_PRINTING_DATA) && csvFilePath.getFileName().toString()
-					.endsWith(Constants.CSV)) {
-				final String csvAndSignature = concatenateCSVAndSignature(csvFilePath);
-				final Path tempFile = Files.createTempFile("tmp", ".tmp");
-
-				Files.write(tempFile, csvAndSignature.getBytes(StandardCharsets.UTF_8));
-
-				assertTrue(verify(publicKey, tempFile));
-
-				Files.deleteIfExists(Paths.get(csvFilePath + Constants.SIGN));
-			}
-		}
 	}
 
 	private void verifyDataCSVs(final PublicKey publicKey, final Path outputPath, final String subFolderName, final String subSubFolderName)

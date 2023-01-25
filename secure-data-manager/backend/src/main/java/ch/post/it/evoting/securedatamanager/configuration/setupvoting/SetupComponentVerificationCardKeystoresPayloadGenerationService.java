@@ -44,10 +44,10 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
-import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -64,9 +64,9 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	private final EntityHelper entityHelper;
 	private final GenCredDatAlgorithm genCredDatAlgorithm;
 	private final ElectionEventService electionEventService;
-	private final StartVotingKeyService startVotingKeyService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
@@ -76,10 +76,10 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			final EntityHelper entityHelper,
 			final GenCredDatAlgorithm genCredDatAlgorithm,
 			final ElectionEventService electionEventService,
-			final StartVotingKeyService startVotingKeyService,
 			final VotingCardSetRepository votingCardSetRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
+			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
 			final VerificationCardSecretKeyService verificationCardSecretKeyService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
@@ -87,7 +87,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		this.entityHelper = entityHelper;
 		this.genCredDatAlgorithm = genCredDatAlgorithm;
 		this.electionEventService = electionEventService;
-		this.startVotingKeyService = startVotingKeyService;
+		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
@@ -117,7 +117,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(electionPublicKey.getGroup()),
 				"The choice return codes encryption public key and the election public key must have the same group");
 
-		LOGGER.info("Generating setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Generating setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
 
 		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
 		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
@@ -156,8 +156,9 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							.flatMap(Collection::stream)
 							.collect(toGroupVector());
 
-					final List<String> startVotingKeys = verificationCardIds.stream().parallel()
-							.map(verificationCardId -> startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId))
+					final List<String> startVotingKeys = voterInitialCodesPayloadService.load(electionEventId, votingCardSetId).voterInitialCodes()
+							.stream()
+							.map(VoterInitialCodes::startVotingKey)
 							.toList();
 
 					final Ballot ballot = entityHelper.getBallotFromVotingCardSet(electionEventId, votingCardSetId);

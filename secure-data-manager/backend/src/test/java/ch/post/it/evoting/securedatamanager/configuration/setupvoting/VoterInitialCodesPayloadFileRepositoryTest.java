@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager;
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.securedatamanager.commons.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;

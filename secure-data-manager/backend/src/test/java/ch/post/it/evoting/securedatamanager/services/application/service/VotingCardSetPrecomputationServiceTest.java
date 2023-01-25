@@ -21,7 +21,6 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URISyntaxException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyPairGenerator;
@@ -30,13 +29,10 @@ import java.security.NoSuchProviderException;
 import java.security.Security;
 import java.security.SignatureException;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeAll;
@@ -78,14 +74,12 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeysT
 import ch.post.it.evoting.domain.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
-import ch.post.it.evoting.securedatamanager.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
-import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigService;
@@ -93,6 +87,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setupvoting.DeriveCred
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -152,8 +147,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
 	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
-	@Mock
-	private StartVotingKeyService startVotingKeyService;
 	@Mock
 	private VerificationCardSecretKeyService verificationCardSecretKeyService;
 	@Mock
@@ -258,69 +251,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	}
 
 	@Test
-	void persistBallotCastingKeysTest(
-			@TempDir
-			final Path tempDir) throws IOException {
-
-		when(pathResolver.resolve(any())).thenReturn(tempDir);
-
-		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
-
-		final Map<String, String> ballotCastingKeyPairs = new HashMap<>() {{
-			put(VERIFICATION_CARD_ID_1, genVerDatOutput.getBallotCastingKeys().get(0));
-			put(VERIFICATION_CARD_ID_2, genVerDatOutput.getBallotCastingKeys().get(1));
-			put(VERIFICATION_CARD_ID_3, genVerDatOutput.getBallotCastingKeys().get(2));
-		}};
-
-		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
-				"verificationCardSetId", ADMIN_BOARD_ID);
-		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistBallotCastingKeys(precomputeContext, genVerDatOutput));
-
-		final Stream<Path> streamedFiles = Files.list(
-				tempDir.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_BALLOT_CASTING_KEYS_DIRECTORY)
-						.resolve("verificationCardSetId"));
-		final List<Path> filesList = streamedFiles.toList();
-		streamedFiles.close();
-
-		for (final Path file : filesList) {
-			final String BCK = Files.readString(file);
-			assertEquals(ballotCastingKeyPairs.get(file.getFileName().toString().split("\\.")[0]), BCK);
-		}
-
-	}
-
-	@Test
-	void persistStartVotingKeysTest(
-			@TempDir
-			final Path tempDir) throws IOException {
-
-		when(pathResolver.resolve(any())).thenReturn(tempDir);
-
-		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
-
-		final Map<String, String> startVotingKeyPairs = new HashMap<>() {{
-			put(VERIFICATION_CARD_ID_1, genVerDatOutput.getStartVotingKeys().get(0));
-			put(VERIFICATION_CARD_ID_2, genVerDatOutput.getStartVotingKeys().get(1));
-			put(VERIFICATION_CARD_ID_3, genVerDatOutput.getStartVotingKeys().get(2));
-		}};
-
-		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
-				"verificationCardSetId", ADMIN_BOARD_ID);
-		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistStartVotingKeys(precomputeContext, genVerDatOutput));
-
-		final Stream<Path> streamedFiles = Files.list(
-				tempDir.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)
-						.resolve("verificationCardSetId"));
-		final List<Path> filesList = streamedFiles.toList();
-		streamedFiles.close();
-
-		for (final Path file : filesList) {
-			final String startVotingKey = Files.readString(file);
-			assertEquals(startVotingKeyPairs.get(file.getFileName().toString().split("\\.")[0]), startVotingKey);
-		}
-	}
-
-	@Test
 	void persistVerificationCardSecretKeys(
 			@TempDir
 			final Path tempDir) {
@@ -357,7 +287,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(votingCardSetRepository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(10);
 		when(votingCardSetRepository.getBallotBoxId(any())).thenReturn(BALLOT_BOX_ID);
 		when(ballotConfigService.getBallot(ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(getBallotFromResourceFolder());
-		doNothing().when(startVotingKeyService).save(any(), any(), any(), any());
 		doNothing().when(voterAuthenticationPayloadService).save(any());
 		when(deriveCredentialIdAlgorithm.deriveCredentialId(anyString(), anyString())).thenReturn(CREDENTIAL_ID);
 	}

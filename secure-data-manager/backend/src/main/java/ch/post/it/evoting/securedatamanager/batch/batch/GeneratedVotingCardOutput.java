@@ -10,8 +10,6 @@ public class GeneratedVotingCardOutput {
 	private String electionEventId;
 	private String verificationCardId;
 	private String verificationCardSetId;
-	private String startVotingKey;
-	private String ballotCastingKey;
 	private boolean failed;
 	private boolean poisonPill;
 	private Exception error;
@@ -26,7 +24,7 @@ public class GeneratedVotingCardOutput {
 	}
 
 	private GeneratedVotingCardOutput(final String votingCardId, final String ballotId, final String electionEventId, final String verificationCardId,
-			final String verificationCardSetId, final String startVotingKey, final String ballotCastingKey) {
+			final String verificationCardSetId) {
 
 		this.failed = false;
 		this.votingCardId = votingCardId;
@@ -34,8 +32,6 @@ public class GeneratedVotingCardOutput {
 		this.electionEventId = electionEventId;
 		this.verificationCardId = verificationCardId;
 		this.verificationCardSetId = verificationCardSetId;
-		this.startVotingKey = startVotingKey;
-		this.ballotCastingKey = ballotCastingKey;
 	}
 
 	public static GeneratedVotingCardOutput error(final Exception error) {
@@ -43,10 +39,9 @@ public class GeneratedVotingCardOutput {
 	}
 
 	public static GeneratedVotingCardOutput success(final String votingCardId, final String ballotId, final String electionEventId,
-			final String verificationCardId, final String verificationCardSetId, final String startVotingKey, final String ballotCastingKey) {
+			final String verificationCardId, final String verificationCardSetId) {
 
-		return new GeneratedVotingCardOutput(votingCardId, ballotId, electionEventId, verificationCardId, verificationCardSetId, startVotingKey,
-				ballotCastingKey);
+		return new GeneratedVotingCardOutput(votingCardId, ballotId, electionEventId, verificationCardId, verificationCardSetId);
 	}
 
 	public static GeneratedVotingCardOutput poisonPill() {
@@ -73,14 +68,6 @@ public class GeneratedVotingCardOutput {
 		return verificationCardSetId;
 	}
 
-	public String getStartVotingKey() {
-		return startVotingKey;
-	}
-
-	public String getBallotCastingKey() {
-		return ballotCastingKey;
-	}
-
 	public boolean isError() {
 		return failed;
 	}
@@ -99,9 +86,7 @@ public class GeneratedVotingCardOutput {
 				+ ", ballotId='" + ballotId + '\''
 				+ ", electionEventId='" + electionEventId + '\''
 				+ ", verificationCardId='" + verificationCardId + '\''
-				+ ", verificationCardSetId='" + verificationCardSetId + '\''
-				+ ", startVotingKey='" + startVotingKey + '\''
-				+ ", ballotCastingKey='" + ballotCastingKey;
+				+ ", verificationCardSetId='" + verificationCardSetId;
 	}
 
 }

@@ -55,6 +55,7 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload.json";
 	public static final String CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD = "voterInitialCodesPayload.json";
+	public static final String CONFIG_FILE_NAME_VOTER_RETURN_CODES_PAYLOAD = "voterReturnCodesPayload.json";
 
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD = "setupComponentVerificationCardKeystoresPayload.json";
 
@@ -73,10 +74,6 @@ public final class Constants {
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
 	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
-
-	public static final String CONFIG_BALLOT_CASTING_KEYS_DIRECTORY = "ballotCastingKeys";
-
-	public static final String CONFIG_START_VOTING_KEYS_DIRECTORY = "startVotingKeys";
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
 
@@ -166,8 +163,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 
-	public static final String CREDENTIAL_ID = "credentialid";
-
 	public static final String CHUNK_ID_PARAM = "chunkId";
 
 	public static final String CHUNK_COUNT_PARAM = "chunkCount";
@@ -190,15 +185,7 @@ public final class Constants {
 
 	public static final String PLATFORM_ROOT_CA_CERTIFICATE = "platformRootCACertificate";
 
-	public static final String PARTIAL_PRINTING_DATA = "partialPrintingData";
-
-	public static final String PRINTING_DATA = "printingData";
-
 	public static final String SALT_CREDENTIAL_ID = "saltCredentialId";
-
-	public static final String SAVING_SIGNATURE = "Saving signature";
-
-	public static final String SIGNING_FILE = "Signing file";
 
 	public static final String TENANT_ID = "tenantId";
 

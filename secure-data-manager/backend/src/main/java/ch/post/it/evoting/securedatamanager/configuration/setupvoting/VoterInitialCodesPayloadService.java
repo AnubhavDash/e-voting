@@ -1,16 +1,24 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager;
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 
 /**
@@ -70,4 +78,34 @@ public class VoterInitialCodesPayloadService {
 		return voterInitialCodesPayload;
 	}
 
+	/**
+	 * Loads all the voter initial codes payloads for the given {@code electionEventId} and collects them as a map by voter identification.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the voter initial codes map for this {@code electionEventId}.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the event id is not a valid UUID.
+	 */
+	@Cacheable("VoterInitialCodesMap")
+	public Map<String, VoterInitialCodesByVcs> loadVoterInitialCodesMap(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final List<VoterInitialCodesPayload> voterInitialCodesPayloads = voterInitialCodesPayloadFileRepository.findAllByElectionEventId(
+				electionEventId);
+		checkState(!voterInitialCodesPayloads.isEmpty(), "Requested voter initial codes payloads are not present. [electionEventId: %s]",
+				electionEventId);
+
+		final Map<String, VoterInitialCodesByVcs> voterInitialCodesMap = voterInitialCodesPayloads.stream()
+				.flatMap(voterInitialCodesPayload -> voterInitialCodesPayload.voterInitialCodes().stream()
+						.map(voterInitialCodes -> new VoterInitialCodesByVcs(voterInitialCodesPayload.verificationCardSetId(), voterInitialCodes)))
+				.collect(Collectors.toMap(voterInitialCodesByVcs -> voterInitialCodesByVcs.voterInitialCodes.voterIdentification(),
+						Function.identity()));
+
+		LOGGER.info("Loaded all voter initial codes payloads. [electionEventId: {}]", electionEventId);
+
+		return voterInitialCodesMap;
+	}
+
+	public record VoterInitialCodesByVcs(String verificationCardSetId, VoterInitialCodes voterInitialCodes) {
+	}
 }

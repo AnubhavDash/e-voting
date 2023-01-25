@@ -20,23 +20,19 @@ public class VotingCardSetGenerationStatusEventListener {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerationStatusEventListener.class);
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final Cache<String, GenerationStatus> generationStatusCache;
-	private final PrintingDataGenerationService printingDataGenerationService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public VotingCardSetGenerationStatusEventListener(
 			final VotingCardSetRepository votingCardSetRepository,
 			final Cache<String, GenerationStatus> generationStatusCache,
-			final PrintingDataGenerationService printingDataGenerationService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		this.generationStatusCache = generationStatusCache;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.printingDataGenerationService = printingDataGenerationService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
 	@EventListener()
 	public void listen(final VotingCardSetGenerationStatusEvent event) {
-		final String electionEventId = event.getElectionEventId();
 		final String votingCardSetId = event.getVotingCardSetId();
 		final GenerationType processingEventType = event.getType();
 
@@ -50,7 +46,6 @@ public class VotingCardSetGenerationStatusEventListener {
 		}
 
 		if (status.isAllCompleted()) {
-			printingDataGenerationService.generate(electionEventId, votingCardSetId);
 			configurationEntityStatusService.update(Status.GENERATED.name(), votingCardSetId, votingCardSetRepository);
 			LOGGER.info("Voting card set is generated. [votingCardSetId: {}]", votingCardSetId);
 		}

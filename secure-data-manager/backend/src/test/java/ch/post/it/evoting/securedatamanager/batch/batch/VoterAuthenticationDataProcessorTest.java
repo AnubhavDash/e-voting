@@ -3,11 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -15,7 +12,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.io.IOException;
-import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -35,24 +31,16 @@ import org.springframework.test.context.support.AnnotationConfigContextLoader;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
-import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class)
@@ -69,12 +57,6 @@ class VoterAuthenticationDataProcessorTest {
 	private static final String VERIFICATION_CARD_ID = "verificationCardId";
 	@Autowired
 	private VoterAuthenticationDataProcessor voterAuthenticationDataProcessor;
-	@Autowired
-	private ElGamalGenerator elGamalGenerator;
-	@Autowired
-	private Random random;
-	@Autowired
-	private ElGamal elGamal;
 
 	@Test
 	void generatesVotingCardOutput() throws Exception {
@@ -90,24 +72,8 @@ class VoterAuthenticationDataProcessorTest {
 		assertNotNull(output.getBallotId());
 		assertNotNull(output.getElectionEventId());
 		assertNull(output.getError());
-		assertNotNull(output.getStartVotingKey());
 		assertNotNull(output.getVerificationCardId());
 		assertNotNull(output.getVotingCardId());
-		assertEquals(Constants.NUM_DIGITS_BALLOT_CASTING_KEY, output.getBallotCastingKey().length());
-	}
-
-	@Test
-	void retrieveBallotCastingKeyTest() throws URISyntaxException {
-
-		final Path basePath = Paths.get(VoterAuthenticationDataProcessorTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME).toURI())
-				.resolve("electionEventId");
-
-		assertAll(() -> assertEquals("ballotCastingKey1",
-						voterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId1", basePath)),
-				() -> assertEquals("ballotCastingKey2",
-						voterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId2", basePath)),
-				() -> assertEquals("ballotCastingKey3",
-						voterAuthenticationDataProcessor.retrieveBallotCastingKey("verificationCardSetId", "verificationCardId3", basePath)));
 	}
 
 	private static Ballot getBallotFromResources() throws IOException {
@@ -118,11 +84,6 @@ class VoterAuthenticationDataProcessorTest {
 
 	@Configuration
 	static class PrivateConfiguration {
-
-		@Bean
-		ElGamalGenerator elGamalGenerator() {
-			return new ElGamalGenerator(new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G)));
-		}
 
 		@Bean
 		JobExecutionObjectContext executionObjectContext() throws IOException, URISyntaxException {
@@ -155,23 +116,6 @@ class VoterAuthenticationDataProcessorTest {
 		}
 
 		@Bean
-		CryptoAPIPBKDFDeriver deriver() {
-			return mock(CryptoAPIPBKDFDeriver.class);
-		}
-
-		@Bean
-		PrimitivesServiceAPI primitivesServiceAPI() throws GeneralCryptoLibException {
-
-			final CryptoAPIPBKDFDeriver cryptoAPIPBKDFDeriverMock = mock(CryptoAPIPBKDFDeriver.class);
-			when(cryptoAPIPBKDFDeriverMock.deriveKey(any(), any())).thenReturn("1"::getBytes);
-
-			final PrimitivesServiceAPI primitivesServiceAPIMock = mock(PrimitivesServiceAPI.class);
-			when(primitivesServiceAPIMock.getPBKDFDeriver()).thenReturn(cryptoAPIPBKDFDeriverMock);
-
-			return primitivesServiceAPIMock;
-		}
-
-		@Bean
 		JobExecution jobExecution() {
 			final JobExecution jobExecutionMock = mock(JobExecution.class);
 			final ExecutionContext executionContextMock = mock(ExecutionContext.class);
@@ -192,24 +136,12 @@ class VoterAuthenticationDataProcessorTest {
 		}
 
 		@Bean
-		StartVotingKeyService startVotingKeyService() {
-			final StartVotingKeyService startVotingKeyService = mock(StartVotingKeyService.class);
-
-			when(startVotingKeyService.load(any(), any(), any())).thenReturn("startVotingKey");
-
-			return startVotingKeyService;
-		}
-
-		@Bean
 		VoterAuthenticationDataProcessor voterAuthenticationDataProcessor(
-				final StartVotingKeyService startVotingKeyService,
-				final PrimitivesServiceAPI primitivesService,
 				@Qualifier("executionObjectContext")
 				final JobExecutionObjectContext objectContext,
 				final JobExecution jobExecution,
 				final Random random) {
-			return new VoterAuthenticationDataProcessor(startVotingKeyService,
-					objectContext, jobExecution, random);
+			return new VoterAuthenticationDataProcessor(objectContext, jobExecution, random);
 		}
 
 		@Bean
@@ -228,9 +160,5 @@ class VoterAuthenticationDataProcessorTest {
 			return RandomFactory.createRandom();
 		}
 
-		@Bean
-		ElGamal elGamal() {
-			return ElGamalFactory.createElGamal();
-		}
 	}
 }

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager;
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD;
@@ -11,7 +11,9 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -101,12 +103,44 @@ public class VoterInitialCodesPayloadFileRepository {
 			return Optional.empty();
 		}
 
+		return Optional.of(deserializeVoterInitialCodesPayload(electionEventId, payloadPath));
+	}
+
+	/**
+	 * Retrieves from the file system all voter initial codes payloads by election event id.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the list of voter initial codes payloads, empty if none found.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @throws UncheckedIOException      if the deserialization of the voter initial codes payloads fails.
+	 */
+	public List<VoterInitialCodesPayload> findAllByElectionEventId(final String electionEventId) {
+		final List<Path> votingCarSetIdPaths;
+		final Path printingPath = pathResolver.resolvePrintingPath(electionEventId);
+		try (final Stream<Path> paths = Files.walk(printingPath, 1)) {
+			votingCarSetIdPaths = paths
+					.filter(path -> !printingPath.equals(path))
+					.filter(Files::isDirectory)
+					.toList();
+		} catch (final IOException e) {
+			LOGGER.info("Unable to find voter initial codes payload. [electionEventId: {}, path: {}]", electionEventId, printingPath);
+			return List.of();
+		}
+
+		return votingCarSetIdPaths.stream().parallel()
+				.map(votingCarSetIdPath -> votingCarSetIdPath.resolve(CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD))
+				.map(payloadPath -> deserializeVoterInitialCodesPayload(electionEventId, payloadPath))
+				.toList();
+	}
+
+	private VoterInitialCodesPayload deserializeVoterInitialCodesPayload(final String electionEventId, final Path payloadPath) {
 		try {
-			return Optional.of(objectMapper.readValue(payloadPath.toFile(), VoterInitialCodesPayload.class));
+			return objectMapper.readValue(payloadPath.toFile(), VoterInitialCodesPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
-					String.format("Failed to deserialize voter initial codes payload. [electionEventId: %s, votingCardSetId: %s, path: %s]",
-							electionEventId, votingCardSetId, payloadPath), e);
+					String.format("Failed to deserialize voter initial codes payload. [electionEventId: %s, path: %s]", electionEventId, payloadPath),
+					e);
 		}
 	}
 

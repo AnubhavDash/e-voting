@@ -44,7 +44,7 @@ public class UriParserTest {
 	@Test
 	public void whenNoTenantIdParameterThenEmptyString() {
 
-		String uri = "/au-ws-rest/tenantdata/activatetenant/";
+		String uri = "/vv-ws-rest/tenantdata/activatetenant/";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "";
@@ -54,7 +54,7 @@ public class UriParserTest {
 	@Test
 	public void whenNoTenantIdParameterValueEmptyThenEmptyString() {
 
-		String uri = "/au-ws-rest/tenant//electionevent/222222/votingcard/33333333";
+		String uri = "/vv-ws-rest/tenant//electionevent/222222/votingcard/33333333";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Expected an empty string when no tenenat parameter";
@@ -64,7 +64,7 @@ public class UriParserTest {
 	@Test
 	public void whenTenantFirstPartOfUriThenObtainId() {
 
-		String uri = "/au-ws-rest/tenant/100/electionevent/222222/votingcard/33333333";
+		String uri = "/vv-ws-rest/tenant/100/electionevent/222222/votingcard/33333333";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
@@ -74,7 +74,7 @@ public class UriParserTest {
 	@Test
 	public void whenTenantSecondPartOfUriThenObtainId() {
 
-		String uri = "/au-ws-rest/tokens/tenant/200/electionevent/222222/votingcard/33333333";
+		String uri = "/vv-ws-rest/tokens/tenant/200/electionevent/222222/votingcard/33333333";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
@@ -84,7 +84,7 @@ public class UriParserTest {
 	@Test
 	public void whenTenantLastPartOfUriAndTrailingSeparatorThenObtainId() {
 
-		String uri = "/au-ws-rest/tokens/admin/request/tenant/300/";
+		String uri = "/vv-ws-rest/tokens/admin/request/tenant/300/";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
@@ -94,7 +94,7 @@ public class UriParserTest {
 	@Test
 	public void whenTenantLastPartOfUriAndNoTrailingSeparatorThenObtainId() {
 
-		String uri = "/au-ws-rest/tokens/admin/request/tenant/400";
+		String uri = "/vv-ws-rest/tokens/admin/request/tenant/400";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
@@ -104,7 +104,7 @@ public class UriParserTest {
 	@Test
 	public void whenTenantIdContains1Character() {
 
-		String uri = "/au-ws-rest/tenant/6/electionevent/222222/votingcard/33333333";
+		String uri = "/vv-ws-rest/tenant/6/electionevent/222222/votingcard/33333333";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI when contains 1 character";
@@ -114,7 +114,7 @@ public class UriParserTest {
 	@Test
 	public void whenTenantIdContainsManyCharacters() {
 
-		String uri = "/au-ws-rest/tenant/678912345566234589713451234523456/electionevent/222222/votingcard/33333333";
+		String uri = "/vv-ws-rest/tenant/678912345566234589713451234523456/electionevent/222222/votingcard/33333333";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI when contains many characters";
@@ -124,7 +124,7 @@ public class UriParserTest {
 	@Test
 	public void whenTenantIdOnlyContainsLetters() {
 
-		String uri = "/au-ws-rest/tenant/AAAAAA/electionevent/222222/votingcard/33333333";
+		String uri = "/vv-ws-rest/tenant/AAAAAA/electionevent/222222/votingcard/33333333";
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI when contains letters";

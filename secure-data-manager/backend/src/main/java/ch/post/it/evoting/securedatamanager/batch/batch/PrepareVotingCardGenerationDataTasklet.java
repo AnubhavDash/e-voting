@@ -3,10 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
-import static ch.post.it.evoting.securedatamanager.commons.Constants.CREDENTIAL_ID;
-
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,8 +12,6 @@ import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.repeat.RepeatStatus;
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.CreateVotingCardSetException;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersHolderInitializer;
@@ -30,13 +24,11 @@ public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 
 	private final JobExecutionObjectContext stepExecutionObjectContext;
 	private final VotersHolderInitializer votersHolderInitializer;
-	private final PrimitivesServiceAPI primitivesService;
 
 	public PrepareVotingCardGenerationDataTasklet(final JobExecutionObjectContext stepExecutionObjectContext,
-			final VotersHolderInitializer votersHolderInitializer, final PrimitivesServiceAPI primitivesService) {
+			final VotersHolderInitializer votersHolderInitializer) {
 		this.stepExecutionObjectContext = stepExecutionObjectContext;
 		this.votersHolderInitializer = votersHolderInitializer;
-		this.primitivesService = primitivesService;
 	}
 
 	@Override
@@ -46,21 +38,14 @@ public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 			final VotingCardGenerationJobExecutionContext jobExecutionContext = new VotingCardGenerationJobExecutionContext(
 					chunkContext.getStepContext().getStepExecution().getJobExecution().getExecutionContext());
 
-			final String electionEventId = jobExecutionContext.getElectionEventId();
 			final String jobInstanceId = jobExecutionContext.getJobInstanceId();
 			final VotersParametersHolder parametersHolder = stepExecutionObjectContext.get(jobInstanceId, VotersParametersHolder.class);
 			final VotersParametersHolder updatedParametersHolder;
 			updatedParametersHolder = votersHolderInitializer.init(parametersHolder);
 			stepExecutionObjectContext.put(jobInstanceId, updatedParametersHolder, VotersParametersHolder.class);
 
-			final byte[] saltCredentialId = primitivesService.getHash((CREDENTIAL_ID + electionEventId).getBytes(StandardCharsets.UTF_8));
-			jobExecutionContext.setSaltCredentialId(Base64.getEncoder().encodeToString(saltCredentialId));
-
 		} catch (final CreateVotingCardSetException e) {
 			LOGGER.error("Failed to generate card set data pack.", e);
-			throw e;
-		} catch (final GeneralCryptoLibException e) {
-			LOGGER.error("Failed salt (credential|pin) hash values.", e);
 			throw e;
 		} catch (final Exception e) {
 			LOGGER.error("Prepare voting card generation task failed.", e);

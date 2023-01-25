@@ -10,7 +10,6 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.ELECTION_EV
 import static ch.post.it.evoting.securedatamanager.commons.Constants.ELECTORAL_AUTHORITY_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.JOB_INSTANCE_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.NUMBER_VOTING_CARDS;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.SALT_CREDENTIAL_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.TENANT_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VALIDITY_PERIOD_END;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VALIDITY_PERIOD_START;
@@ -18,7 +17,6 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.VERIFICATIO
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VOTING_CARD_SET_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VOTING_CARD_SET_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 
 import java.util.UUID;
@@ -35,7 +33,6 @@ import org.springframework.batch.core.configuration.annotation.EnableBatchProces
 import org.springframework.batch.core.configuration.annotation.JobBuilderFactory;
 import org.springframework.batch.core.configuration.annotation.StepBuilderFactory;
 import org.springframework.batch.core.step.tasklet.Tasklet;
-import org.springframework.batch.test.ExecutionContextTestUtils;
 import org.springframework.batch.test.JobLauncherTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -45,7 +42,6 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.support.AnnotationConfigContextLoader;
 
-import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersHolderInitializer;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
@@ -65,7 +61,7 @@ class PrepareVotingCardGenerationDataTaskletTest {
 	private JobLauncherTestUtils jobLauncherTestUtils;
 
 	@Test
-	void generateAndAddSaltParametersToJobExecutionContext() {
+	void generateJobExecutionContext() {
 
 		// given
 		final JobParameters jobParameters = getJobInputParameters();
@@ -75,9 +71,6 @@ class PrepareVotingCardGenerationDataTaskletTest {
 
 		// then (we want to know that the "new" job parameters are generated and stored in the context)
 		assertEquals(BatchStatus.COMPLETED, jobExecution.getStatus());
-
-		final String saltCredentialId = ExecutionContextTestUtils.getValueFromJob(jobExecution, SALT_CREDENTIAL_ID);
-		assertNotNull(saltCredentialId);
 	}
 
 	private JobParameters getJobInputParameters() {
@@ -121,8 +114,8 @@ class PrepareVotingCardGenerationDataTaskletTest {
 
 		@Bean
 		public Tasklet tasklet(final JobExecutionObjectContext stepExecutionObjectContext,
-				final VotersHolderInitializer votersHolderInitializer, final PrimitivesServiceAPI primitivesService) {
-			return new PrepareVotingCardGenerationDataTasklet(stepExecutionObjectContext, votersHolderInitializer, primitivesService);
+				final VotersHolderInitializer votersHolderInitializer) {
+			return new PrepareVotingCardGenerationDataTasklet(stepExecutionObjectContext, votersHolderInitializer);
 		}
 
 		@Bean

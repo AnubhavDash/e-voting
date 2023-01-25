@@ -17,11 +17,9 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.Cre
 public class VotersSerializationDestProvider {
 
 	private final Path voteVerificationOnlinePath;
-	private final Path printingOnlinePath;
 
-	public VotersSerializationDestProvider(final Path voteVerificationOnlinePath, final Path printingOnlinePath) {
+	public VotersSerializationDestProvider(final Path voteVerificationOnlinePath) {
 		this.voteVerificationOnlinePath = voteVerificationOnlinePath;
-		this.printingOnlinePath = printingOnlinePath;
 	}
 
 	private static boolean isControlComponentCodeSharesPayload(final Path file) {
@@ -84,9 +82,4 @@ public class VotersSerializationDestProvider {
 				controlComponentCodeSharesFileName.lastIndexOf(Constants.JSON));
 		return Constants.SETUP_COMPONENT_VERIFICATION_DATA_FILENAME + Constants.SEPARATOR_BEFORE_CHUNK_ID + chunkId + Constants.JSON;
 	}
-
-	public Path getTempPrintingData(final String version) {
-		return Paths.get(printingOnlinePath.toString(), Constants.PARTIAL_PRINTING_DATA + version + Constants.CSV);
-	}
-
 }
