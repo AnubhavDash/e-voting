@@ -40,7 +40,6 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
@@ -120,12 +119,7 @@ public class SetupComponentPublicKeysResource {
 		tackIdInstance.setTrackId(trackingId);
 
 		final VotingClientPublicKeys votingClientPublicKeys;
-		try {
-			votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(tenantId, electionEventId);
-		} catch (final ResourceNotFoundException e) {
-			LOGGER.warn("No voting client public keys found. [electionEventId: {}]", electionEventId);
-			return Response.noContent().build();
-		}
+		votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
 		final String jsonVotingClientPublicKeys = DomainObjectMapper.getNewInstance().writeValueAsString(votingClientPublicKeys);
 		return Response.ok().entity(jsonVotingClientPublicKeys).build();

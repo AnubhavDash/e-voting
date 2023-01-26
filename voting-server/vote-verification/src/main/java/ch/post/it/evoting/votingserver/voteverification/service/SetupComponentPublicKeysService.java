@@ -22,11 +22,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
@@ -86,6 +86,54 @@ public class SetupComponentPublicKeysService {
 		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 	}
 
+	/**
+	 * Retrieves the election event context for a given election event id and recovers the voting client public keys using the given election event
+	 * id.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the voting client public keys.
+	 * @throws FailedValidationException if {@code electionEventId} is not valid.
+	 */
+	public VotingClientPublicKeys getVotingClientPublicKeys(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		// Retrieve the setup component public keys.
+		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
+		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = setupComponentPublicKeysRepository
+				.findByElectionEvent(electionEventEntity)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("Setup component public keys not found. [electionEventId: %s]", electionEventId)));
+		LOGGER.info("Setup component public keys found. [electionEventId: {}]", electionEventId);
+
+		// Retrieve group.
+		final JsonNode encryptionGroupNode;
+		try {
+			encryptionGroupNode = objectMapper.readTree(electionEventEntity.getEncryptionGroup());
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Could not retrieve the group.", e);
+		}
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
+		LOGGER.info("Successfully retrieved the group.");
+
+		// Deserialize the voting client public keys.
+		final ElGamalMultiRecipientPublicKey electionPublicKey;
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
+		try {
+			electionPublicKey = objectMapper.reader()
+					.withAttribute(GROUP, encryptionGroup)
+					.readValue(setupComponentPublicKeysEntity.getElectionPublicKey(), ElGamalMultiRecipientPublicKey.class);
+			choiceReturnCodesEncryptionPublicKey = objectMapper.reader()
+					.withAttribute(GROUP, encryptionGroup)
+					.readValue(setupComponentPublicKeysEntity.getChoiceReturnCodesEncryptionPublicKey(), ElGamalMultiRecipientPublicKey.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize the voting client public keys. [electionEventId: %s]",
+					setupComponentPublicKeysEntity.getElectionEventEntity().getElectionEventId()), e);
+		}
+
+		LOGGER.info("Voting client public keys recovered. [electionEventId: {}]", electionEventId);
+		return new VotingClientPublicKeys(encryptionGroup, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+	}
+
 	private SetupComponentPublicKeysEntity getSetupComponentPublicKeysEntity(final String electionEventId,
 			final SetupComponentPublicKeys setupComponentPublicKeys) {
 		final byte[] serializedCombinedControlComponentPublicKeys;
@@ -111,60 +159,4 @@ public class SetupComponentPublicKeysService {
 				serializedElectoralBoardSchnorrProofs, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey);
 	}
 
-	/**
-	 * Retrieves the election event context for a given election event id and recovers the voting client public keys using the given tenant id,
-	 * election event id and verification card set id.
-	 *
-	 * @param tenantId        the tenant id.
-	 * @param electionEventId the election event id.
-	 * @return the voting client public keys.
-	 * @throws ResourceNotFoundException if
-	 *                                   <ul>
-	 *                                   	<li>There is no election event context with the given election event id.</li>
-	 *                                   	<li>There is no verification content with the given tenant id, election event id and verification card set id.</li>
-	 *                                   </ul>
-	 */
-	public VotingClientPublicKeys getVotingClientPublicKeys(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
-		checkNotNull(tenantId);
-		validateUUID(electionEventId);
-
-		// retrieve the setup component public keys
-		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity;
-		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
-		try {
-			setupComponentPublicKeysEntity = setupComponentPublicKeysRepository.findByElectionEvent(electionEventEntity);
-			LOGGER.info("Setup component public keys found. [electionEventId: {}]", electionEventId);
-		} catch (final ResourceNotFoundException e) {
-			LOGGER.error("Setup component public keys not found. [electionEventId: {}]", electionEventId);
-			throw e;
-		}
-
-		// retrieve group
-		final JsonNode encryptionGroupNode;
-		try {
-			encryptionGroupNode = objectMapper.readTree(electionEventEntity.getEncryptionGroup());
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Could not retrieve the group.", e);
-		}
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
-		LOGGER.info("Successfully retrieved the group.");
-
-		// deserialize the voting client public keys
-		final ElGamalMultiRecipientPublicKey electionPublicKey;
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-		try {
-			electionPublicKey = objectMapper.reader()
-					.withAttribute(GROUP, encryptionGroup)
-					.readValue(setupComponentPublicKeysEntity.getElectionPublicKey(), ElGamalMultiRecipientPublicKey.class);
-			choiceReturnCodesEncryptionPublicKey = objectMapper.reader()
-					.withAttribute(GROUP, encryptionGroup)
-					.readValue(setupComponentPublicKeysEntity.getChoiceReturnCodesEncryptionPublicKey(), ElGamalMultiRecipientPublicKey.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize the voting client public keys. [electionEventId: %s]",
-					setupComponentPublicKeysEntity.getElectionEventEntity().getElectionEventId()), e);
-		}
-
-		LOGGER.info("Voting client public keys recovered. [electionEventId: {}]", electionEventId);
-		return new VotingClientPublicKeys(encryptionGroup, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
-	}
 }

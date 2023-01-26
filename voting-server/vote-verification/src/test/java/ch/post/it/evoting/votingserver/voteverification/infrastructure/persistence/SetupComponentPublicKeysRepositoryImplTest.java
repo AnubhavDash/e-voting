@@ -4,9 +4,12 @@
 package ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence;
 
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+
+import java.util.Optional;
 
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
@@ -17,7 +20,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImplTest;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.SetupComponentPublicKeysEntity;
@@ -37,7 +39,7 @@ public class SetupComponentPublicKeysRepositoryImplTest extends BaseRepositoryIm
 	}
 
 	@Test
-	public void testFindByElectionEventId() throws ResourceNotFoundException {
+	public void testFindByElectionEventId() {
 		final byte[] bytes = {};
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, bytes);
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity, bytes, bytes,
@@ -49,13 +51,13 @@ public class SetupComponentPublicKeysRepositoryImplTest extends BaseRepositoryIm
 	}
 
 	@Test
-	public void testFindByTenantIdElectionEventIdVerificationCardIdNotFound() throws ResourceNotFoundException {
+	public void testFindByTenantIdElectionEventIdVerificationCardIdNotFound() {
 		when(entityManagerMock.createQuery(anyString(), eq(SetupComponentPublicKeysEntity.class))).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenThrow(new NoResultException());
 
-		expectedException.expect(ResourceNotFoundException.class);
-
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, new byte[] {});
-		SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(electionEventEntity);
+		final Optional<SetupComponentPublicKeysEntity> byElectionEvent = SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(
+				electionEventEntity);
+		assertTrue(byElectionEvent.isEmpty());
 	}
 }

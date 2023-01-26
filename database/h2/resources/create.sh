@@ -16,7 +16,6 @@ declare -a StringArray=(
                         "CERTIFICATE_REGISTRY"
                         "MESSAGE_BROKER_ORCHESTRATOR"
                         "VOTE_VERIFICATION"
-                        "VOTING_WORKFLOW"
                         "CONTROL_COMPONENT"
                         )
 for schema in ${StringArray[@]}; do

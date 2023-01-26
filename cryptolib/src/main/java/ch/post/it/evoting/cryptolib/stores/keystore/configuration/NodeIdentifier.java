@@ -11,7 +11,6 @@ public enum NodeIdentifier {
 	CONFIG_PLATFORM_ROOT("Config Platform Root", "CPR", "cpr"),
 	SECURE_DATA_MANAGER("Secure Data Manager", "SDM", "sdm"),
 	VOTE_VERIFICATION("Vote Verification", "VV", "vv"),
-	VOTING_WORKFLOW("Voting Workflow", "VW", "vw"),
 	SERVICES("Services Application", "SRV", "srv");
 
 	private final String name;

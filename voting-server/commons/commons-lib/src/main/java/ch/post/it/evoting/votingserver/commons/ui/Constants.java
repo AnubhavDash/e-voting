@@ -69,10 +69,6 @@ public final class Constants {
 
 	public static final String PARAMETER_SETUP_COMPONENT_PUBLIC_KEYS_PATH = "setupComponentPublicKeysPath";
 
-	public static final String VM = "VM";
-
-	public static final String VW = "VW";
-
 	public static final String CR = "CR";
 
 	public static final String VV = "VV";

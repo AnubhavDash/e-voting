@@ -15,6 +15,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +39,6 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.Me
 @DisplayName("ElectionEventContextServiceTest")
 class SetupComponentPublicKeysServiceTest {
 
-	private static final ObjectMapper OBJECT_MAPPER = mock(ObjectMapper.class);
 	private static final SetupComponentPublicKeysRepository SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY = mock(SetupComponentPublicKeysRepository.class);
 	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
 	private static final MessageBrokerOrchestratorClient MESSAGE_BROKER_ORCHESTRATOR_CLIENT = mock(MessageBrokerOrchestratorClient.class);
@@ -46,18 +46,16 @@ class SetupComponentPublicKeysServiceTest {
 	private static SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
-	private static String tenantId;
 	private static String electionEventId;
 	private static ElectionEventEntity electionEventEntity;
 
 	@BeforeAll
-	static void setUpAll() throws IOException, ResourceNotFoundException {
+	static void setUpAll() throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL setupComponentPublicKeysPayloadUrl = SetupComponentPublicKeysServiceTest.class.getResource(
 				"/setupComponentPublicKeysServiceTest/setup-component-public-keys-payload.json");
 		setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl, SetupComponentPublicKeysPayload.class);
 		setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
-		tenantId = "100";
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, ELECTION_EVENT_SERVICE,
 				MESSAGE_BROKER_ORCHESTRATOR_CLIENT);
@@ -68,7 +66,7 @@ class SetupComponentPublicKeysServiceTest {
 		final byte[] ccrEncryptionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey());
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity, new byte[] {},
 				new byte[] {}, new byte[] {}, electionPublicKey, ccrEncryptionPublicKey);
-		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(setupComponentPublicKeysEntity);
+		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(Optional.of(setupComponentPublicKeysEntity));
 
 		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 	}
@@ -78,20 +76,17 @@ class SetupComponentPublicKeysServiceTest {
 	void retrievingInvalidIdsThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> setupComponentPublicKeysService.getVotingClientPublicKeys(null, electionEventId)),
-				() -> assertThrows(NullPointerException.class,
-						() -> setupComponentPublicKeysService.getVotingClientPublicKeys(tenantId, null)),
+						() -> setupComponentPublicKeysService.getVotingClientPublicKeys(null)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> setupComponentPublicKeysService.getVotingClientPublicKeys(tenantId, "invalid electionEventId"))
+						() -> setupComponentPublicKeysService.getVotingClientPublicKeys("invalid electionEventId"))
 		);
 	}
 
 	@Test
 	@DisplayName("Retrieving not saved election event context throws")
-	void retrievingNotSavedElectionEventContextThrows() throws ResourceNotFoundException {
-		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(electionEventEntity)).thenThrow(ResourceNotFoundException.class);
-		assertThrows(ResourceNotFoundException.class,
-				() -> setupComponentPublicKeysService.getVotingClientPublicKeys(tenantId, electionEventId));
+	void retrievingNotSavedElectionEventContextThrows() {
+		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(Optional.empty());
+		assertThrows(IllegalStateException.class, () -> setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId));
 	}
 
 	@Test
@@ -102,7 +97,7 @@ class SetupComponentPublicKeysServiceTest {
 
 		final VotingClientPublicKeys result;
 		result = assertDoesNotThrow(
-				() -> setupComponentPublicKeysService.getVotingClientPublicKeys(tenantId, electionEventId));
+				() -> setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId));
 		verify(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, times(1)).findByElectionEvent(any());
 		assertEquals(expected.encryptionParameters(), result.encryptionParameters());
 		assertEquals(expected.electionPublicKey().getKeyElements(), result.electionPublicKey().getKeyElements());

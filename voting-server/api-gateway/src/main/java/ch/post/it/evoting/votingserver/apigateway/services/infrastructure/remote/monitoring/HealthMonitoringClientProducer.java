@@ -15,7 +15,6 @@ import ch.post.it.evoting.votingserver.commons.ui.Constants;
 public class HealthMonitoringClientProducer {
 
 	private static final String URI_VOTE_VERIFICATION = System.getenv("VERIFICATION_CONTEXT_URL");
-	private static final String URI_VOTING_WORKFLOW = System.getenv("VOTING_WORKFLOW_CONTEXT_URL");
 	private static final String URI_CERTIFICATE_REGISTRY = System.getenv("CERTIFICATES_CONTEXT_URL");
 	private static final String URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT = System.getenv("MESSAGE_BROKER_ORCHESTRATOR_CONTEXT_URL");
 
@@ -23,12 +22,6 @@ public class HealthMonitoringClientProducer {
 	@Named(Constants.VV)
 	HealthMonitoringClient voteVerificationMonitoringClient() {
 		return ClientUtil.createRestClient(URI_VOTE_VERIFICATION, HealthMonitoringClient.class);
-	}
-
-	@Produces
-	@Named(Constants.VW)
-	HealthMonitoringClient votingWorkflowMontoringClient() {
-		return ClientUtil.createRestClient(URI_VOTING_WORKFLOW, HealthMonitoringClient.class);
 	}
 
 	@Produces

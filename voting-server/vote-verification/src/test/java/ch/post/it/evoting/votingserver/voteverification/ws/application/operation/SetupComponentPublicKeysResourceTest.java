@@ -35,7 +35,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventService;
@@ -49,7 +48,6 @@ class SetupComponentPublicKeysResourceTest {
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static String tenantId;
 	private static String electionEventId;
-	private static String verificationCardSetId;
 	private final String trackingId = new TrackIdInstance().getTrackId();
 
 	@InjectMocks
@@ -79,25 +77,24 @@ class SetupComponentPublicKeysResourceTest {
 
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		tenantId = electionEventId;
-		verificationCardSetId = electionEventId;
 	}
 
 	@Test
 	@DisplayName("retrieve voting client public keys with valid parameters")
-	void retrieveVotingClientPublicKeysHappyPath() throws ResourceNotFoundException, ApplicationException, IOException {
+	void retrieveVotingClientPublicKeysHappyPath() throws ApplicationException, IOException {
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(setupComponentPublicKeysPayload.getEncryptionGroup(),
 				setupComponentPublicKeys.electionPublicKey(), setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey());
 
 		final String expected = DomainObjectMapper.getNewInstance().writeValueAsString(votingClientPublicKeys);
 
-		when(setupComponentPublicKeysService.getVotingClientPublicKeys(tenantId, electionEventId)).thenReturn(
+		when(setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId)).thenReturn(
 				votingClientPublicKeys);
 
 		final Response response = setupComponentPublicKeysResource.getVotingClientPublicKeys(trackingId, tenantId, electionEventId,
 				mockServletRequest);
 
-		verify(setupComponentPublicKeysService, times(1)).getVotingClientPublicKeys(anyString(), anyString());
+		verify(setupComponentPublicKeysService, times(1)).getVotingClientPublicKeys(anyString());
 
 		assertNotNull(response);
 		assertEquals(expected, response.getEntity());
