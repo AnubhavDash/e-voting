@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -35,10 +36,12 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.VerificationCardEntity;
@@ -47,8 +50,6 @@ import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateRepository;
-import ch.post.it.evoting.controlcomponent.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
@@ -148,7 +149,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Create ballot box.
-		final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				encryptionGroup, 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(

@@ -6,6 +6,8 @@ package ch.post.it.evoting.securedatamanager.batch.batch;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_GENERATING_VCID;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_VCIDS_GENERATED;
 
+import java.util.Locale;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.JobExecution;
@@ -66,7 +68,7 @@ public class VoterAuthenticationDataProcessor implements ItemProcessor<Verificat
 		final String votingCardId;
 
 		try {
-			votingCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+			votingCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 			LOGGER.debug("{}. [electionEventId: {}, votingCardSetId: {}, votingCardId: {}]", GENSVPK_SUCCESS_VCIDS_GENERATED.getInfo(),
 					electionEventId, votingCardSetId, votingCardId);
 		} catch (final Exception e) {

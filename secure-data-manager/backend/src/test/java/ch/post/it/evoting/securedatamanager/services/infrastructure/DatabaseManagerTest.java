@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +41,7 @@ class DatabaseManagerTest {
 
 	@BeforeEach
 	void setUp() {
-		this.orientDB = new OrientDB(TYPE.name().toLowerCase() + ":" + PATH, OrientDBConfig.defaultConfig());
+		this.orientDB = new OrientDB(TYPE.name().toLowerCase(Locale.ENGLISH) + ":" + PATH, OrientDBConfig.defaultConfig());
 		manager = new DatabaseManager(orientDB, TYPE, NAME, USERNAME, PASSWORD);
 	}
 

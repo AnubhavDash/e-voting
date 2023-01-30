@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -28,8 +29,8 @@ class MixDecOnlineContextTest {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase();
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase();
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
 		final int numberAllowedWriteInsPlusOne = RANDOM.nextInt(10) + 1;
 		mixDecOnlineContextBuilder = new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(GroupTestData.getGqGroup())

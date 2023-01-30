@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -41,9 +42,9 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 class VoterInitialCodesPayloadServiceTest {
 	private static final Random random = RandomFactory.createRandom();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String EXISTING_VOTING_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String EXISTING_VOTING_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static final String INVALID_ID = "invalidId";
 	private static final int NUMBER_OF_VOTER_INITIAL_CODES = 3;
 
@@ -73,13 +74,13 @@ class VoterInitialCodesPayloadServiceTest {
 	private static VoterInitialCodesPayload validVoterInitialCodesPayload() {
 		final List<String> voterIdentifications = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
 		final List<String> UUIDs = List.of(
-				random.genRandomBase16String(32).toLowerCase(),
-				random.genRandomBase16String(32).toLowerCase(),
-				random.genRandomBase16String(32).toLowerCase());
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
 		final List<String> SVKs = List.of(
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase());
+				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH));
 		final List<String> extendedAuthenticationFactor = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
 		final List<String> BCKs = random.genUniqueDecimalStrings(9, NUMBER_OF_VOTER_INITIAL_CODES);
 

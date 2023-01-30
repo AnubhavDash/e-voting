@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -22,11 +23,11 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
@@ -126,8 +127,8 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
-					final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-					final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+					final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+					final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900, primesMappingTable);
 				})
 				.limit(verificationCardSetContextNbr)

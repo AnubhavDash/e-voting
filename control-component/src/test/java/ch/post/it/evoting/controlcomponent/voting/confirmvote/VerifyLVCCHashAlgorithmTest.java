@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -64,9 +65,9 @@ class VerifyLVCCHashAlgorithmTest {
 	void setup() {
 		hlVCC1 = random.genRandomBase64String(HLVCC_LENGTH);
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(3).collect(Collectors.toList());
-		verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase();
-		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase();
+		verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase(Locale.ENGLISH);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		context = new LVCCContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId);
 		inputBuilder = new VerifyLVCCHashInput.Builder()

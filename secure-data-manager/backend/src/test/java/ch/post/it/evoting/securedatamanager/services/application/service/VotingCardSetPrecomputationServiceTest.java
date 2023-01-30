@@ -31,6 +31,7 @@ import java.security.SignatureException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -110,9 +111,9 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private static final String VERIFICATION_CARD_SET_ID = "741d2ef91537496abc56dc0096adb8b2";
 	private static final String VOTING_CARD_SET_ID = "28b5c934a7be4ea9abf0171470f6844a";
 	private static final String CREDENTIAL_ID = "28B5C934A7BE4EA9ABF0171470F6844A";
-	private static final String VERIFICATION_CARD_ID_1 = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_ID_2 = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_ID_3 = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_ID_1 = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_ID_2 = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_ID_3 = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	private static final int SIGNING_KEY_SIZE = 1024;
 	private static final BigInteger P = new BigInteger(
@@ -201,21 +202,21 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		when(genVerDatAlgorithm.genVerDat(anyInt(), any(), any(), any(), any()))
 				.thenReturn(getGenVerDatOutput(
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase()
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)
 				)).thenReturn(getGenVerDatOutput(
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase()
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)
 				)).thenReturn(getGenVerDatOutput(
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase()
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)
 				)).thenReturn(getGenVerDatOutput(
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase(),
-						random.genRandomBase16String(32).toLowerCase()
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+						random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)
 				));
 		doNothing().when(setupComponentTallyDataPayloadService).save(any());
 		doNothing().when(primesMappingTableService).save(anyString(), anyString(), any(PrimesMappingTable.class));
@@ -260,7 +261,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
 
 		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
-				random.genRandomBase16String(32).toLowerCase(), ADMIN_BOARD_ID);
+				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), ADMIN_BOARD_ID);
 		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistVerificationCardSecretKeys(precomputeContext, genVerDatOutput));
 
 		verify(verificationCardSecretKeyService, times(genVerDatOutput.getVerificationCardKeyPairs().size())).save(any());
@@ -334,9 +335,9 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {
 		final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
 		final List<String> startVotingKeys = List.of(
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase());
+				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
+				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH));
 		final List<String> ballotCastingKeys = random.genUniqueDecimalStrings(9, 3);
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
 		final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);

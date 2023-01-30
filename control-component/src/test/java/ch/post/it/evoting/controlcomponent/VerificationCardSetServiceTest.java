@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -37,9 +38,9 @@ import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 @DisplayName("A verificationCardSetService")
 class VerificationCardSetServiceTest {
 	private static final Random random = RandomFactory.createRandom();
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 	@Autowired
 	private VerificationCardSetService verificationCardSetService;
@@ -108,7 +109,7 @@ class VerificationCardSetServiceTest {
 	@DisplayName("setting a long vote cast return codes allow list with non-matching verification card set ids throws.")
 	@Test
 	void nonMatchingVerificationCardSetThrows() {
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,

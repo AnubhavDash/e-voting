@@ -14,6 +14,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -75,9 +77,9 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			confirmationKey = gqGroupGenerator.genMember();
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
-			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
-			verificationCardId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
+			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+			verificationCardId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 
 			context = new LVCCContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId);
 			input = new CreateLVCCShareInput(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId);

@@ -12,6 +12,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,8 +67,8 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
-		verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase();
+		electionEventId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+		verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
 				1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
@@ -75,7 +76,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		context = new VerifyBallotCCRContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, PSI, DELTA, primesMappingTable);
 
 		builder = new VerifyBallotCCRInput.Builder();
-		final String verificationCardId = random.genRandomBase16String(l_ID).toLowerCase();
+		final String verificationCardId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);

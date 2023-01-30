@@ -10,6 +10,8 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -48,7 +50,7 @@ class ElectionEventServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = random.genRandomBase16String(32).toLowerCase();
+		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		encryptionGroup = GroupTestData.getGqGroup();
 
 		reset(electionEventRepository);
@@ -109,7 +111,7 @@ class ElectionEventServiceTest {
 		@Test
 		@DisplayName("non existent election throws IllegalStateException")
 		void nonExistentElection() {
-			final String nonExistentId = random.genRandomBase16String(32).toLowerCase();
+			final String nonExistentId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventService.getEncryptionGroup(nonExistentId));

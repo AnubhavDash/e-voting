@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -48,7 +50,7 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		verificationCardId = random.genRandomBase16String(l_ID).toLowerCase();
+		verificationCardId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 		exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);

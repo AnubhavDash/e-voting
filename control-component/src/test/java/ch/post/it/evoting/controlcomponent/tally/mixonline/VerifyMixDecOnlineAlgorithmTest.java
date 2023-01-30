@@ -14,6 +14,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,8 +77,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 		context = new VerifyMixDecOnlineContext(gqGroup, NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -107,8 +108,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters for node 3 does not throw")
 	void validParamsNode3() {
-		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(gqGroup, 3, electionEventId, ballotBoxId,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 

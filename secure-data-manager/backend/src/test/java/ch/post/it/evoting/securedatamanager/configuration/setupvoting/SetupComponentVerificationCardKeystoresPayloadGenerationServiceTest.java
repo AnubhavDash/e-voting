@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -76,12 +77,12 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
-	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String ballotBoxAlias = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String verificationCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String ballotBoxAlias = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService = mock(VerificationCardSecretKeyService.class);
 	private final GenCredDatAlgorithm genCredDatAlgorithm = mock(GenCredDatAlgorithm.class);
@@ -186,7 +187,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			final ElGamalMultiRecipientPrivateKey privateKey = elGamalGenerator.genRandomPrivateKey(1);
 
 			verificationCardIds =
-					Stream.generate(() -> random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(SIZE).toList();
+					Stream.generate(() -> random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(SIZE).toList();
 
 			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
@@ -218,7 +219,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 
 			final VoterInitialCodesPayload voterInitialCodesPayload = mock(VoterInitialCodesPayload.class);
 			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
-			when(voterInitialCodes.startVotingKey()).thenReturn(random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase());
+			when(voterInitialCodes.startVotingKey()).thenReturn(random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH));
 			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream().map(id -> voterInitialCodes).toList());
 			when(voterInitialCodesPayloadService.load(electionEventId, votingCardSetId)).thenReturn(voterInitialCodesPayload);
 

@@ -11,6 +11,7 @@ import java.io.OutputStream;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 
 import javax.xml.XMLConstants;
 import javax.xml.bind.JAXBContext;
@@ -59,11 +60,11 @@ public abstract class XmlFileRepository<T> {
 		checkNotNull(schemaResourceName);
 		checkNotNull(clazz);
 
-		checkArgument(sourceFilePath.toString().toLowerCase().endsWith(XML_EXTENSION),
+		checkArgument(sourceFilePath.toString().toLowerCase(Locale.ENGLISH).endsWith(XML_EXTENSION),
 				"The provided source file path does not target an XML file. [sourceFilePath: %s]", sourceFilePath);
 		checkArgument(Files.exists(sourceFilePath), "The provided source file does not exist. [sourceFilePath: %s]", sourceFilePath);
 
-		checkArgument(schemaResourceName.toLowerCase().endsWith(XSD_EXTENSION),
+		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION),
 				"The provided schema file path does not target an XSD file. [schemaResourceName: %s]", schemaResourceName);
 
 		final JAXBContext jaxbContext = newJaxbContext(clazz);
@@ -95,10 +96,10 @@ public abstract class XmlFileRepository<T> {
 		checkNotNull(schemaResourceName);
 		checkNotNull(destinationFilePath);
 
-		checkArgument(schemaResourceName.toLowerCase().endsWith(XSD_EXTENSION),
+		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION),
 				"The provided schema file path does not target an XSD file. [schemaResourceName: %s]", schemaResourceName);
 
-		checkArgument(destinationFilePath.toString().toLowerCase().endsWith(XML_EXTENSION),
+		checkArgument(destinationFilePath.toString().toLowerCase(Locale.ENGLISH).endsWith(XML_EXTENSION),
 				"The provided destination file path does not target an XML file. [destinationFilePath: %s]", destinationFilePath);
 
 		final JAXBContext jaxbContext = newJaxbContext(object.getClass());

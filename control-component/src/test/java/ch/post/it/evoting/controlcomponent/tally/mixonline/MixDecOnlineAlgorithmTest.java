@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -175,8 +176,8 @@ class MixDecOnlineAlgorithmTest {
 	}
 
 	private MixDecOnlineContext generateMixDecryptContext(final int numberAllowedWriteInsPlusOne) {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase();
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase();
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
 		return new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)
 				.setElectionEventId(electionEventId)

@@ -12,6 +12,7 @@ import static org.mockito.Mockito.anyList;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -73,9 +74,9 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setup() {
-			final String electionEventId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase();
-			final String verificationCardId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase();
-			final String verificationCardSetId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase();
+			final String electionEventId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(Locale.ENGLISH);
+			final String verificationCardId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(Locale.ENGLISH);
+			final String verificationCardSetId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(Locale.ENGLISH);
 			final GroupVector<GqElement, GqGroup> exponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI);
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherExponentiatedGammaElements = GroupVector.of(
 					gqGroupGenerator.genRandomGqElementVector(PSI),

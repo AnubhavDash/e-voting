@@ -18,6 +18,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -76,10 +77,10 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		electionEventId = random.genRandomBase16String(32).toLowerCase();
-		verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-		credentialId = random.genRandomBase16String(32).toLowerCase();
-		verificationCardId = random.genRandomBase16String(32).toLowerCase();
+		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		credentialId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 		// Create encrypted verifiable vote with ballot id json.
 		final ObjectNode encryptedVerifiableVoteNode = createEncryptedVerifiableVoteNode(verificationCardSetId, verificationCardId);
@@ -146,7 +147,7 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 	}
 
 	private static ObjectNode createEncryptedVerifiableVoteNode(final String verificationCardSetId, final String verificationCardId) {
-		final String ballotId = random.genRandomBase16String(32).toLowerCase();
+		final String ballotId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);

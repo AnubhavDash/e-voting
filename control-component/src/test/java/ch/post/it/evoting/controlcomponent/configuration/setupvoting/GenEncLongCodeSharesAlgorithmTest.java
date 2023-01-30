@@ -17,6 +17,7 @@ import static org.mockito.Mockito.when;
 import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -57,12 +58,12 @@ class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	private static final int NUM_KEY_ELEMENTS = 5;
 	private static final int CONFIRMATION_KEY_SIZE = 1;
 
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 	private static final List<String> VERIFICATION_CARD_IDS = List.of(
-			random.genRandomBase16String(32).toLowerCase(),
-			random.genRandomBase16String(32).toLowerCase(),
-			random.genRandomBase16String(32).toLowerCase());
+			random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+			random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
+			random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
 
 	private static final int NODE_ID = 1;
 

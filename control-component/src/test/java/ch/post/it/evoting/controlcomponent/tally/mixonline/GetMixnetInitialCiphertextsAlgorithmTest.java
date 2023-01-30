@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -95,10 +96,10 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() throws JsonProcessingException {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		numberOfWriteInsPlusOne = 1;
-		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final ContextIds contextIds1 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId1);
 		final ContextIds contextIds2 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId2);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);

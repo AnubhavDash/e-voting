@@ -5,6 +5,8 @@ package ch.post.it.evoting.controlcomponent;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -43,7 +45,7 @@ class CcrjReturnCodesKeysServiceTest {
 			@Autowired
 			final ElectionEventService electionEventService) {
 
-		electionEventId = random.genRandomBase16String(32).toLowerCase();
+		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		encryptionGroup = GroupTestData.getGqGroup();
 		electionEventService.save(electionEventId, encryptionGroup);
 	}

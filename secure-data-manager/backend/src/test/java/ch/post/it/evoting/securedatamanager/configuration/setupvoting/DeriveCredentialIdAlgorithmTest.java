@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Locale;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -26,8 +28,8 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 class DeriveCredentialIdAlgorithmTest {
 
 	private final Random random = RandomFactory.createRandom();
-	private final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-	private final String startVotingKey = random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase();
+	private final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private final String startVotingKey = random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH);
 
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
 			new Base16Service());
