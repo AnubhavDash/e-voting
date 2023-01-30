@@ -30,7 +30,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;

@@ -26,7 +26,6 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtendedKeyStore;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.domain.election.model.tenant.TenantActivationData;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.CryptoException;
 
 class TenantActivatorToolsTest {
 
@@ -68,7 +67,7 @@ class TenantActivatorToolsTest {
 	}
 
 	@Test
-	void testGetPrivateKeyFromKeystore() throws CryptoException, GeneralCryptoLibException {
+	void testGetPrivateKeyFromKeystore() throws GeneralCryptoLibException {
 		final String pathSystemTanantKeystore = "/keystore/100_AU.sks";
 		final String systemTenantKeystorePassword = "RBW6WD4IPTA73VT4KASLILIIFJ";
 
@@ -120,7 +119,7 @@ class TenantActivatorToolsTest {
 	}
 
 	@Test
-	void testGetCertificateChainFromKeystore() throws CryptoException, GeneralCryptoLibException, CertificateException {
+	void testGetCertificateChainFromKeystore() throws GeneralCryptoLibException, CertificateException {
 
 		final String pathSystemTanantKeystore = "/keystore/100_AU.sks";
 		final String systemTenantKeystorePassword = "RBW6WD4IPTA73VT4KASLILIIFJ";

@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.SetupComponentPublicKeysEntity;

@@ -34,8 +34,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventService;
 import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentPublicKeysService;

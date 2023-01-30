@@ -23,43 +23,13 @@ public final class Constants {
 
 	public static final String PARAMETER_X_FORWARDED_FOR = "X-Forwarded-For";
 
-	public static final String PARAMETER_PATH_ELECTIONEVENTDATA = "pathElectioneventdata";
-
-	public static final String PARAMETER_PATH_TENANT_DATA = "pathTenantData";
-
-	public static final String PARAMETER_PATH_CERTIFICATE_DATA = "pathCertificateData";
-
-	public static final String PARAMETER_VALUE_CERTIFICATE_NAME = "certificateName";
-
 	public static final String PARAMETER_VALUE_BALLOT_BOX_ID = "ballotBoxId";
-
-	public static final String PARAMETER_PATH_BALLOTDATA = "pathBallotdata";
-
-	public static final String PARAMETER_PATH_ELECTION_EVENT_ID = "electionEventId";
-
-	public static final String QUERY_PARAMETER_SIZE = "size";
-
-	public static final String PARAMETER_PATH_VOTERINFORMATIONDATA = "pathVoterInformationData";
-
-	public static final String PARAMETER_VALUE_VOTING_CARD_SET_ID = "votingCardSetId";
-
-	public static final String PARAMETER_PATH_VOTERINFORMATION = "pathVoterinformation";
-
-	public static final String QUERY_PARAMETER_SEARCH_WITH_VOTING_CARD_ID = "id";
-
-	public static final String QUERY_PARAMETER_OFFSET = "offset";
 
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_ID = "verificationCardId";
 
 	public static final String PARAMETER_VALUE_CREDENTIAL_ID = "credentialId";
-
-	public static final String PARAMETER_PATH_INFORMATIONS = "pathInformations";
-
-	public static final String PARAMETER_PATH_BALLOT = "pathBallot";
-
-	public static final String PARAMETER_PATH_BALLOT_TEXT = "pathBallotText";
 
 	public static final String VERIFICATION_CARD_ID = "verificationCardId";
 
@@ -68,8 +38,6 @@ public final class Constants {
 	public static final String PARAMETER_VALUE_CHUNK_COUNT = "chunkCount";
 
 	public static final String PARAMETER_SETUP_COMPONENT_PUBLIC_KEYS_PATH = "setupComponentPublicKeysPath";
-
-	public static final String CR = "CR";
 
 	public static final String VV = "VV";
 

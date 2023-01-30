@@ -5,8 +5,8 @@ package ch.post.it.evoting.votingserver.voteverification.domain.model.ballot;
 
 import javax.ejb.Local;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.domain.model.BaseRepository;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 
 /**
  * Provides extra operations on the ballot repository.

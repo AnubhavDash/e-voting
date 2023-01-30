@@ -30,11 +30,6 @@
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-beans</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>commons-infrastructure</artifactId>
 				<version>${project.version}</version>
 			</dependency>
@@ -102,10 +97,6 @@
 					<artifactId>commons-lib-persistence</artifactId>
 				</exclusion>
 			</exclusions>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-beans</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>commons-io</groupId>

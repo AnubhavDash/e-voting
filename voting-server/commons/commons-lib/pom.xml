@@ -17,11 +17,6 @@
 	<dependencies>
 		<!-- Local dependencies -->
 		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-beans</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 			<artifactId>commons-lib-persistence</artifactId>
 			<version>${project.version}</version>
@@ -84,12 +79,6 @@
 			<groupId>org.apache.jcs</groupId>
 			<artifactId>jcs</artifactId>
 			<version>${org.apache.jcs.version}</version>
-			<exclusions>
-				<exclusion>
-					<groupId>commons-logging</groupId>
-					<artifactId>commons-logging</artifactId>
-				</exclusion>
-			</exclusions>
 		</dependency>
 	</dependencies>
 

@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.service.BallotDataService;
 
 /**
@@ -45,7 +45,8 @@ public class ExtractCRCAlgorithm {
 	private final Base64 base64;
 
 	@Inject
-	public ExtractCRCAlgorithm(final Hash hash, final BallotDataService ballotDataService, final Symmetric symmetric, final KeyDerivation keyDerivation,
+	public ExtractCRCAlgorithm(final Hash hash, final BallotDataService ballotDataService, final Symmetric symmetric,
+			final KeyDerivation keyDerivation,
 			final Base64 base64) {
 		this.hash = hash;
 		this.ballotDataService = ballotDataService;

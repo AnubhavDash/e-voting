@@ -8,7 +8,6 @@ import javax.enterprise.inject.Produces;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.CertificateServiceClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VoteVerificationClient;
@@ -19,18 +18,9 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.Rest
  */
 public class RemoteClientProducer {
 
-	private static final String URI_CERTIFICATES_SERVICE = System.getenv("CERTIFICATES_CONTEXT_URL");
-
 	private static final String URI_VERIFICATION_CONTEXT = System.getenv("VERIFICATION_CONTEXT_URL");
 
 	private static final String URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT = System.getenv("MESSAGE_BROKER_ORCHESTRATOR_CONTEXT_URL");
-
-	@Produces
-	CertificateServiceClient certificateServiceClient() {
-		return RestClientConnectionManager.getInstance()
-				.getRestClientWithJacksonConverter(URI_CERTIFICATES_SERVICE)
-				.create(CertificateServiceClient.class);
-	}
 
 	@Produces
 	VoteVerificationAdminClient voteVerificationAdminClient() {

@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 
 /**
  * Implements the ExtractVCC algorithm.

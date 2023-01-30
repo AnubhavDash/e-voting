@@ -20,7 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.service.BallotDataService;

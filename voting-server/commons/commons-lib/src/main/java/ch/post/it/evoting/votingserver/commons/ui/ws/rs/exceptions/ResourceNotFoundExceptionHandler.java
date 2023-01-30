@@ -10,7 +10,7 @@ import javax.ws.rs.ext.Provider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.Message;
 

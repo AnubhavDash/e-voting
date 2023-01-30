@@ -13,14 +13,6 @@
 	<name>Commons - Infrastructure</name>
 
 	<dependencies>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-beans</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-sign</artifactId>
-		</dependency>
 
 		<!-- Apache HTTP Components -->
 		<dependency>

@@ -26,9 +26,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.SetupComponentPublicKeysEntity;

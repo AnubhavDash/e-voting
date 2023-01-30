@@ -19,9 +19,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.domain.configuration.BallotDataPayload;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.voteverification.service.BallotDataService;
 
 import jakarta.validation.constraints.NotNull;

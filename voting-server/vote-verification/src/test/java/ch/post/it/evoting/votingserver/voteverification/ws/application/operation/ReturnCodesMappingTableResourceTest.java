@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
-import static ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL_OR_INVALID;
-import static ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_NOT_MATCH_PAYLOAD;
+import static ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL_OR_INVALID;
+import static ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_NOT_MATCH_PAYLOAD;
 import static ch.post.it.evoting.votingserver.voteverification.ws.application.operation.ReturnCodesMappingTableResource.PARAMETER_VALUE_ELECTION_EVENT_ID;
 import static ch.post.it.evoting.votingserver.voteverification.ws.application.operation.ReturnCodesMappingTableResource.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,9 +43,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ApplicationException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.ReturnCodesMappingTableRepository;
 import ch.post.it.evoting.votingserver.voteverification.service.ReturnCodesMappingTableService;
 
@@ -58,22 +58,16 @@ class ReturnCodesMappingTableResourceTest {
 	private static String electionEventId;
 	private static String verificationCardSetId;
 	private final String trackingId = new TrackIdInstance().getTrackId();
-
-	@InjectMocks
-	ReturnCodesMappingTableResource returnCodesMappingTableResource;
-
-	@Mock
-	private HttpServletRequest httpServletRequest;
-
-	@Mock
-	private ReturnCodesMappingTableService returnCodesMappingTableService;
-
-	@Mock
-	private ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
-
 	@Mock
 	private final SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
-
+	@InjectMocks
+	ReturnCodesMappingTableResource returnCodesMappingTableResource;
+	@Mock
+	private HttpServletRequest httpServletRequest;
+	@Mock
+	private ReturnCodesMappingTableService returnCodesMappingTableService;
+	@Mock
+	private ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 	@Mock
 	private TrackIdInstance trackIdInstance;
 

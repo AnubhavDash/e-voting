@@ -13,7 +13,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.HTTPStatus;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.Message;
 

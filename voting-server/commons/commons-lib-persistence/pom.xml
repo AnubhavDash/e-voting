@@ -36,11 +36,6 @@
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-beans</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 			<artifactId>commons-infrastructure</artifactId>
 		</dependency>
 

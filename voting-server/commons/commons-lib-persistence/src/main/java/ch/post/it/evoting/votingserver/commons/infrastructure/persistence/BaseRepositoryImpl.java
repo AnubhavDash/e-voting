@@ -13,9 +13,9 @@ import javax.persistence.PersistenceException;
 
 import org.hibernate.exception.ConstraintViolationException;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.domain.model.BaseRepository;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.EntryPersistenceException;
 
 /**
  * Implements the basic operations on a corresponding database repository.

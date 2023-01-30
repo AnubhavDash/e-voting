@@ -25,8 +25,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextRepository;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
@@ -61,7 +61,8 @@ class ElectionEventContextServiceTest {
 
 		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(electionEventContextPayload.getEncryptionGroup());
 		electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(), LocalDateTime.now());
+		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(),
+				LocalDateTime.now());
 		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(Optional.of(electionEventContextEntity));
 
 		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);

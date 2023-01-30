@@ -138,16 +138,6 @@
 				<version>${voting-server.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-beans</artifactId>
-				<version>${voting-server.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-sign</artifactId>
-				<version>${voting-server.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>ch.post.it.evoting.cryptolib</groupId>
 				<artifactId>cryptolib</artifactId>
 				<version>${cryptolib.version}</version>
@@ -168,12 +158,6 @@
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 				<artifactId>commons-lib</artifactId>
-				<version>${voting-server.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-sign</artifactId>
 				<version>${voting-server.version}</version>
 				<type>test-jar</type>
 			</dependency>

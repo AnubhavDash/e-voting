@@ -26,17 +26,17 @@ import org.slf4j.LoggerFactory;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ApplicationException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ApplicationExceptionMessages;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoreService;
 

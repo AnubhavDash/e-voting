@@ -52,9 +52,6 @@ public class PlatformHealthResource {
 	@Named(Constants.VV)
 	private HealthMonitoringClient voteVerificationMonitoringClient;
 	@Inject
-	@Named(Constants.CR)
-	private HealthMonitoringClient certificateRegistryMonitoringClient;
-	@Inject
 	@Named(Constants.MO)
 	private HealthMonitoringClient messageBrokerOrchestratorMonitoringClient;
 
@@ -64,7 +61,6 @@ public class PlatformHealthResource {
 	@PostConstruct
 	void initializeClientMap() {
 		clientMap.put(Constants.VV, voteVerificationMonitoringClient);
-		clientMap.put(Constants.CR, certificateRegistryMonitoringClient);
 		clientMap.put(Constants.MO, messageBrokerOrchestratorMonitoringClient);
 	}
 

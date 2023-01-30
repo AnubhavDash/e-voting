@@ -21,7 +21,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImplTest;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextRepository;
@@ -44,7 +44,8 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 	public void testFindByElectionEventId() throws ResourceNotFoundException {
 		final byte[] bytes = {};
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, bytes);
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(), LocalDateTime.now());
+		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(),
+				LocalDateTime.now());
 		when(entityManagerMock.createQuery(anyString(), eq(ElectionEventContextEntity.class))).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenReturn(electionEventContextEntity);
 

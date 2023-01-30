@@ -14,7 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 
 @Stateless
 public class VoterAuthenticationDataService {

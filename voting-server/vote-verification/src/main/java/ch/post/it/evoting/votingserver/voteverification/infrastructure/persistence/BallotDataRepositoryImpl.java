@@ -6,7 +6,7 @@ package ch.post.it.evoting.votingserver.voteverification.infrastructure.persiste
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.ballot.BallotDataEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.ballot.BallotDataRepository;

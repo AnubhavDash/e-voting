@@ -7,8 +7,8 @@ import java.io.Serializable;
 
 import javax.ejb.Local;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
+import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.EntryPersistenceException;
 
 /**
  * This interface declares the basic repository operations based on CRUD.

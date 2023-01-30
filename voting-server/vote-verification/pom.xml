@@ -27,18 +27,8 @@
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-sign</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 				<artifactId>commons-lib-persistence</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-beans</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
@@ -71,10 +61,6 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 			<artifactId>commons-lib-persistence</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-beans</artifactId>
 		</dependency>
 
 		<!-- com.fasterxml.jackson -->

@@ -33,15 +33,6 @@
 			<outputDirectory>schema</outputDirectory>
 		</fileSet>
 
-		<!-- Voting server - Certificate registry -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/certificate-registry/src/main/resources/db/migration</directory>
-			<outputDirectory>schema</outputDirectory>
-		</fileSet>
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/certificate-registry/src/test/resources/db/testdata</directory>
-			<outputDirectory>testdata</outputDirectory>
-		</fileSet>
 		<!-- Voting server - Message Broker Orchestrator -->
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/main/resources/db/migration</directory>

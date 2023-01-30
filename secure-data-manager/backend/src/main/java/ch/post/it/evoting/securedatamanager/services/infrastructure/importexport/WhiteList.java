@@ -58,11 +58,7 @@ class WhiteList {
 				createEntry(offline + "setupComponentElectoralBoardHashesPayload\\.json"),
 
 				/*online directory*/
-				createEntry(
-						online + "authentication/authentication(ContextData|VoterData)\\.json(\\.sign)?"),
 				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballot\\.json"),
-				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/ballotBox\\.json"),
-				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/ballotBox\\.json\\.sign"),
 				createEntry(
 						online
 								+ "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/controlComponentBallotBoxPayload_[1-4]{1}\\.json"),

@@ -5,7 +5,7 @@ package ch.post.it.evoting.votingserver.commons.infrastructure.remote.client;
 
 import java.util.Optional;
 
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 
 import okhttp3.ResponseBody;
 

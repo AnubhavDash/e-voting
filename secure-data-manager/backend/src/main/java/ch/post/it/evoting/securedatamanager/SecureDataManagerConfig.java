@@ -75,7 +75,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseMana
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.CertificateRegistryClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
@@ -338,18 +337,6 @@ public class SecureDataManagerConfig {
 		return restClientService
 				.getRestClientWithJacksonConverter(voteVerificationUrl, connectionTimeout)
 				.create(VoteVerificationClient.class);
-	}
-
-	@Bean
-	CertificateRegistryClient certificateRegistryClient(
-			final RestClientService restClientService,
-			@Value("${CR_URL}")
-			final String certificateRegistryUrl,
-			@Value("${certificate-registry.connection.timeout}")
-			final long connectionTimeout) {
-		return restClientService
-				.getRestClientWithJacksonConverter(certificateRegistryUrl, connectionTimeout)
-				.create(CertificateRegistryClient.class);
 	}
 
 	@Bean

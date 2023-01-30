@@ -19,12 +19,6 @@
 			<directory>${project.basedir}/../control-component/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
-
-		<!-- Voting server - Certificate registry -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/certificate-registry/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
 		<!-- Voting server - Message Broker Orchestrator -->
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/main/resources/db/migration</directory>

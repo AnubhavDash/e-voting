@@ -95,12 +95,6 @@ class ImportExportFileSystemServiceTest {
 		/*offline directory*/
 		createTestFile(baseDirectory, offline + "setupComponentElectoralBoardHashesPayload.json");
 
-		/*online directory*/
-		createTestFile(baseDirectory, online + "authentication/authenticationContextData.json");
-		createTestFile(baseDirectory, online + "authentication/authenticationContextData.json.sign");
-		createTestFile(baseDirectory, online + "authentication/authenticationVoterData.json");
-		createTestFile(baseDirectory, online + "authentication/authenticationVoterData.json.sign");
-
 		for (String ballotId : List.of("81edb65ff0504270816063ad7de5ea49", "73c78a58a3574db7ae1df6daa0a6f2af")) {
 			final String ballotDirectory = online + "electionInformation/ballots/" + ballotId + "/";
 
@@ -108,8 +102,6 @@ class ImportExportFileSystemServiceTest {
 
 			final String ballotBoxDirectory = ballotDirectory + "ballotBoxes/21b65581e63c4fa19f6c646b1fed8c9a/";
 
-			createTestFile(baseDirectory, ballotBoxDirectory + "ballotBox.json");
-			createTestFile(baseDirectory, ballotBoxDirectory + "ballotBox.json.sign");
 			createTestFile(baseDirectory, ballotBoxDirectory + "controlComponentBallotBoxPayload_0.json"); // unwanted file
 			createTestFile(baseDirectory, ballotBoxDirectory + "controlComponentBallotBoxPayload_1.json");
 			createTestFile(baseDirectory, ballotBoxDirectory + "controlComponentBallotBoxPayload_2.json");
@@ -168,22 +160,12 @@ class ImportExportFileSystemServiceTest {
 		/*offline directory*/
 		assertThat(baseDirectory.resolve(offline + "setupComponentElectoralBoardHashesPayload.json")).exists();
 
-		/*online directory*/
-		assertThat(baseDirectory.resolve(online + "authentication/authenticationContextData.json")).exists();
-		assertThat(baseDirectory.resolve(online + "authentication/authenticationContextData.json.sign")).exists();
-		assertThat(baseDirectory.resolve(online + "authentication/authenticationVoterData.json")).exists();
-		assertThat(baseDirectory.resolve(online + "authentication/authenticationVoterData.json.sign")).exists();
-
 		for (final String ballotId : List.of("81edb65ff0504270816063ad7de5ea49", "73c78a58a3574db7ae1df6daa0a6f2af")) {
 
 			final String ballotDirectory = online + "electionInformation/ballots/" + ballotId + "/";
 
-			assertThat(baseDirectory.resolve(ballotDirectory + "ballot.json")).exists();
-
 			final String ballotBoxDirectory = ballotDirectory + "ballotBoxes/21b65581e63c4fa19f6c646b1fed8c9a/";
 
-			assertThat(baseDirectory.resolve(ballotBoxDirectory + "ballotBox.json")).exists();
-			assertThat(baseDirectory.resolve(ballotBoxDirectory + "ballotBox.json.sign")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentBallotBoxPayload_0.json")).doesNotExist();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentBallotBoxPayload_1.json")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentBallotBoxPayload_2.json")).exists();
