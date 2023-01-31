@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 
+import javax.xml.XMLConstants;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
@@ -33,6 +34,7 @@ class HashableContestConfigurationFactoryTest {
 			final Unmarshaller unmarshaller = context.createUnmarshaller();
 
 			final SAXParserFactory spf = SAXParserFactory.newInstance();
+			spf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
 			spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
 			spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 			spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);

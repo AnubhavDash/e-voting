@@ -80,6 +80,7 @@ public abstract class XmlFileRepository<T> {
 
 		try (final FileInputStream fis = new FileInputStream(sourceFilePath.toFile())) {
 			final SAXParserFactory spf = SAXParserFactory.newInstance();
+			spf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
 			spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
 			spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 			spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
