@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.List;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -80,7 +79,7 @@ public class ChoiceReturnCodesResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
 	@Path("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}")
-	public List<String> retrieveShortChoiceReturnCodes(
+	public ChoiceReturnCodesResponsePayload retrieveShortChoiceReturnCodes(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId,
 			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
@@ -119,7 +118,7 @@ public class ChoiceReturnCodesResource {
 
 		LOGGER.debug("Retrieving the short Choice Return Codes... [contextIds: {}]", contextIds);
 
-		return choiceReturnCodesService.retrieveShortChoiceReturnCodes(encryptedVerifiableVote, ballotId);
+		return new ChoiceReturnCodesResponsePayload(choiceReturnCodesService.retrieveShortChoiceReturnCodes(encryptedVerifiableVote, ballotId));
 	}
 
 	private EncryptedVerifiableVote deserializeEncryptedVerifiableVote(final String electionEventId, final String encryptedVerifiableVoteJson) {

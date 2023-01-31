@@ -96,7 +96,7 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
 	void retrieveShortChoiceReturnCodesHappyPath() throws IOException, ResourceNotFoundException {
-		final List<String> shotChoiceReturnCodes = List.of("1234");
+		final ChoiceReturnCodesResponsePayload shotChoiceReturnCodes = new ChoiceReturnCodesResponsePayload(List.of("1234"));
 
 		/* Expectations */
 		final byte[] encryptionGroup = objectMapper.writeValueAsBytes(gqGroup);
@@ -104,10 +104,11 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 		when(mockElectionEventService.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 
 		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(EncryptedVerifiableVote.class), anyString())).thenReturn(
-				shotChoiceReturnCodes);
+				shotChoiceReturnCodes.choiceReturnCodes());
 
 		/* Execution */
-		final List<String> response = choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId, verificationCardSetId,
+		final ChoiceReturnCodesResponsePayload response = choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+				verificationCardSetId,
 				credentialId, verificationCardId, voteWithBallotIdJson);
 
 		/* Verification */

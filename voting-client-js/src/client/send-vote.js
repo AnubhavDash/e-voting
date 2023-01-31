@@ -106,7 +106,7 @@ module.exports = (function () {
 
 	const processVote = function (deferred, response) {
 		try {
-			deferred.resolve(response);
+			deferred.resolve(response.choiceReturnCodes);
 		} catch (e) {
 			deferred.reject(e.message);
 		}
