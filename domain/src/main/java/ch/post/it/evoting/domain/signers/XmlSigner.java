@@ -5,6 +5,8 @@ package ch.post.it.evoting.domain.signers;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.file.Path;
 import java.security.SignatureException;
@@ -59,7 +61,7 @@ public abstract class XmlSigner<T> {
 	}
 
 	protected T load(final Path path) {
-		try {
+		try (final FileInputStream fis = new FileInputStream(path.toFile())) {
 			final JAXBContext jaxbContext = JAXBContext.newInstance(this.clazz);
 			final Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
 			if (this.schema != null) {
@@ -71,11 +73,13 @@ public abstract class XmlSigner<T> {
 			spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 			spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
 			spf.setNamespaceAware(true);
-			final Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(new FileInputStream(path.toFile())));
+			final Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(fis));
 
 			return (T) unmarshaller.unmarshal(xmlSource);
 		} catch (final FileNotFoundException | JAXBException | ParserConfigurationException | SAXException e) {
 			throw new IllegalStateException(String.format("Unable to load the file. [filePath: %s]", path), e);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 

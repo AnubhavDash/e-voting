@@ -5,7 +5,9 @@ package ch.post.it.evoting.domain.hashable;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
@@ -26,21 +28,23 @@ class HashableContestConfigurationFactoryTest {
 
 	@Test
 	void fromConfiguration() throws JAXBException, ParserConfigurationException, SAXException {
-		final InputStream inputXml = this.getClass().getClassLoader()
-				.getResourceAsStream("configuration-anonymized.xml");
-		final JAXBContext context = JAXBContext.newInstance(Configuration.class);
-		final Unmarshaller unmarshaller = context.createUnmarshaller();
+		try (final InputStream inputXml = this.getClass().getClassLoader().getResourceAsStream("configuration-anonymized.xml")) {
+			final JAXBContext context = JAXBContext.newInstance(Configuration.class);
+			final Unmarshaller unmarshaller = context.createUnmarshaller();
 
-		SAXParserFactory spf = SAXParserFactory.newInstance();
-		spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
-		spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-		spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-		spf.setNamespaceAware(true);
-		Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(inputXml));
+			final SAXParserFactory spf = SAXParserFactory.newInstance();
+			spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+			spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+			spf.setNamespaceAware(true);
+			final Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(inputXml));
 
-		final Configuration configuration = (Configuration) unmarshaller.unmarshal(xmlSource);
-		final Hashable hashableConfiguration = HashableCantonConfigFactory.fromConfiguration(configuration);
+			final Configuration configuration = (Configuration) unmarshaller.unmarshal(xmlSource);
+			final Hashable hashableConfiguration = HashableCantonConfigFactory.fromConfiguration(configuration);
 
-		assertNotNull(hashableConfiguration);
+			assertNotNull(hashableConfiguration);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 }

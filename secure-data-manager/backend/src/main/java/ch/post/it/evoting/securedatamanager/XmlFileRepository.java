@@ -10,6 +10,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -77,17 +78,19 @@ public abstract class XmlFileRepository<T> {
 		final Schema schema = loadSchema(schemaResourceName);
 		final Unmarshaller jaxbUnmarshaller = createUnmarshaller(jaxbContext, schema);
 
-		try {
+		try (final FileInputStream fis = new FileInputStream(sourceFilePath.toFile())) {
 			final SAXParserFactory spf = SAXParserFactory.newInstance();
 			spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
 			spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 			spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
 			spf.setNamespaceAware(true);
-			final Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(new FileInputStream(sourceFilePath.toFile())));
+			final Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(fis));
 
 			return clazz.cast(jaxbUnmarshaller.unmarshal(xmlSource));
 		} catch (final JAXBException | FileNotFoundException | ParserConfigurationException | SAXException e) {
 			throw new IllegalStateException(String.format("Failed to read xml file. [sourceFilePath: %s]", sourceFilePath), e);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 
