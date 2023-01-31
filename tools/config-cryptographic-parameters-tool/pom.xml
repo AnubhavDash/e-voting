@@ -20,6 +20,16 @@
 	<dependencies>
 		<!-- Internal project dependencies -->
 		<dependency>
+			<groupId>ch.post.it.evoting.domain</groupId>
+			<artifactId>domain</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.cryptolib</groupId>
+			<artifactId>cryptolib</artifactId>
+		</dependency>
+
+		<!-- Other dependencies -->
+		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>jcl-over-slf4j</artifactId>
 		</dependency>
@@ -28,7 +38,6 @@
 			<artifactId>slf4j-api</artifactId>
 		</dependency>
 
-		<!-- Other dependencies -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter</artifactId>
@@ -111,11 +120,6 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.domain</groupId>
-			<artifactId>domain</artifactId>
-		</dependency>
-
 	</dependencies>
 
 	<build>
