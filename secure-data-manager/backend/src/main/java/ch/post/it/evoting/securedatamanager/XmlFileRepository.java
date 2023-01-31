@@ -6,6 +6,8 @@ package ch.post.it.evoting.securedatamanager;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URL;
@@ -20,18 +22,22 @@ import javax.xml.bind.Marshaller;
 import javax.xml.bind.Unmarshaller;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.sax.SAXSource;
 import javax.xml.transform.stream.StreamResult;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 
 import org.springframework.stereotype.Repository;
 import org.w3c.dom.Document;
+import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 @Repository
@@ -44,9 +50,9 @@ public abstract class XmlFileRepository<T> {
 	 * Reads the provided source file, validates it against the provided schema file and returns the object of type {@code clazz} representing the
 	 * source file.
 	 *
-	 * @param sourceFilePath the path to the source file.
+	 * @param sourceFilePath     the path to the source file.
 	 * @param schemaResourceName the path to the schema file.
-	 * @param clazz          the class of the object to be returned.
+	 * @param clazz              the class of the object to be returned.
 	 * @return the object of type {@code clazz} representing the source file.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if
@@ -72,8 +78,15 @@ public abstract class XmlFileRepository<T> {
 		final Unmarshaller jaxbUnmarshaller = createUnmarshaller(jaxbContext, schema);
 
 		try {
-			return clazz.cast(jaxbUnmarshaller.unmarshal(sourceFilePath.toFile()));
-		} catch (final JAXBException e) {
+			final SAXParserFactory spf = SAXParserFactory.newInstance();
+			spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+			spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+			spf.setNamespaceAware(true);
+			final Source xmlSource = new SAXSource(spf.newSAXParser().getXMLReader(), new InputSource(new FileInputStream(sourceFilePath.toFile())));
+
+			return clazz.cast(jaxbUnmarshaller.unmarshal(xmlSource));
+		} catch (final JAXBException | FileNotFoundException | ParserConfigurationException | SAXException e) {
 			throw new IllegalStateException(String.format("Failed to read xml file. [sourceFilePath: %s]", sourceFilePath), e);
 		}
 	}
@@ -82,7 +95,7 @@ public abstract class XmlFileRepository<T> {
 	 * Writes the provided object in the provided destination path while validating it against the provided schema file.
 	 *
 	 * @param object              the object to be written.
-	 * @param schemaResourceName      the path to the schema file.
+	 * @param schemaResourceName  the path to the schema file.
 	 * @param destinationFilePath the path to the destination file.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if
