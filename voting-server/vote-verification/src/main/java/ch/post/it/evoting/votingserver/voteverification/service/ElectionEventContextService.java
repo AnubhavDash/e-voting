@@ -3,9 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.service;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -31,16 +33,18 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.Me
 public class ElectionEventContextService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
-	private final ElectionEventContextRepository electionEventContextRepository;
+
 	private final ElectionEventService electionEventService;
+	private final ElectionEventContextRepository electionEventContextRepository;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 
 	@Inject
-	ElectionEventContextService(final ElectionEventContextRepository electionEventContextRepository,
+	ElectionEventContextService(
 			final ElectionEventService electionEventService,
+			final ElectionEventContextRepository electionEventContextRepository,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
-		this.electionEventContextRepository = electionEventContextRepository;
 		this.electionEventService = electionEventService;
+		this.electionEventContextRepository = electionEventContextRepository;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 	}
 
@@ -50,6 +54,7 @@ public class ElectionEventContextService {
 	 * @param electionEventContextPayload the request payload. Must be non null.
 	 * @throws NullPointerException             if {@code electionEventContextPayload} is null.
 	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload.
+	 * @throws IllegalArgumentException         if the election event finish date is in the past.
 	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
 	 * @throws DuplicateEntryException          if the election event context is already saved in the database.
 	 * @throws UncheckedIOException             if an error occurs while serializing the election event context.
@@ -57,17 +62,21 @@ public class ElectionEventContextService {
 	 */
 	public void saveElectionEventContext(final ElectionEventContextPayload electionEventContextPayload)
 			throws DuplicateEntryException, RetrofitException {
+
 		checkNotNull(electionEventContextPayload);
 
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final String electionEventId = electionEventContext.electionEventId();
 
-		// save election event context in vote verification
-		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContextPayload.getElectionEventContext()));
-		LOGGER.info("Election event context successfully saved in vote verification. [electionEventId: {}]", electionEventId);
+		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
+				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 
-		// upload election event context to control components
-		RetrofitConsumer.processResponse(
-				messageBrokerOrchestratorClient.uploadElectionEventContext(electionEventId, electionEventContextPayload));
+		// Save election event context.
+		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
+		LOGGER.info("Election event context successfully saved. [electionEventId: {}]", electionEventId);
+
+		// Upload election event context to control components.
+		RetrofitConsumer.processResponse(messageBrokerOrchestratorClient.uploadElectionEventContext(electionEventId, electionEventContextPayload));
 
 		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 	}

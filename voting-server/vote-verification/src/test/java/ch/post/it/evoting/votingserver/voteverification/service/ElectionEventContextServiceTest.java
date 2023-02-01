@@ -25,7 +25,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextRepository;
@@ -39,28 +38,25 @@ import retrofit2.Response;
 @DisplayName("ElectionEventContextServiceTest")
 class ElectionEventContextServiceTest {
 
-	private static final ObjectMapper OBJECT_MAPPER = mock(ObjectMapper.class);
-	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
 	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
+	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
 	private static final MessageBrokerOrchestratorClient MESSAGE_BROKER_ORCHESTRATOR_CLIENT = mock(MessageBrokerOrchestratorClient.class);
 
 	private static ElectionEventContextService electionEventContextService;
 	private static ElectionEventContextPayload electionEventContextPayload;
-	private static String electionEventId;
-	private static ElectionEventEntity electionEventEntity;
 
 	@BeforeAll
-	static void setUpAll() throws IOException, ResourceNotFoundException {
+	static void setUpAll() throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL electionContextPayloadUrl = ElectionEventContextServiceTest.class.getResource(
 				"/electionEventContextServiceTest/election-event-context-payload.json");
 		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
-		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		electionEventContextService = new ElectionEventContextService(ELECTION_EVENT_CONTEXT_REPOSITORY, ELECTION_EVENT_SERVICE,
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+		electionEventContextService = new ElectionEventContextService(ELECTION_EVENT_SERVICE, ELECTION_EVENT_CONTEXT_REPOSITORY,
 				MESSAGE_BROKER_ORCHESTRATOR_CLIENT);
 
 		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(electionEventContextPayload.getEncryptionGroup());
-		electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
 		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(),
 				LocalDateTime.now());
 		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(Optional.of(electionEventContextEntity));

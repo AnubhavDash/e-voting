@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +71,7 @@ public class ElectoralAuthoritiesUploadService {
 	/**
 	 * Uploads the available electoral authorities texts to the voter portal.
 	 */
-	public void uploadSynchronizableElectoralAuthorities(final String electionEvent) throws IOException {
+	public void uploadSynchronizableElectoralAuthorities(final String electionEvent) {
 
 		final Map<String, Object> params = new HashMap<>();
 		params.put(JsonConstants.STATUS, Status.SIGNED.name());
@@ -90,8 +90,8 @@ public class ElectoralAuthoritiesUploadService {
 			final String electoralAuthorityId = electoralAuthoritiesInArray.getString(JsonConstants.ID);
 			final String electionEventId = electoralAuthoritiesInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
 
-			LOGGER.debug("Uploading the signed authentication context configuration. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-					electoralAuthorityId);
+			LOGGER.debug("Uploading the signed authentication context configuration. [electionEventId: {}, electoralAuthorityId: {}]",
+					electionEventId, electoralAuthorityId);
 
 			final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 			jsonObjectBuilder.add(JsonConstants.ID, electoralAuthorityId);
@@ -150,15 +150,19 @@ public class ElectoralAuthoritiesUploadService {
 	 * Uploads the election event context payload to the vote verification.
 	 *
 	 * @param electionEventId the election event id.
-	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload or the
-	 *                                          request for uploading the election event context failed.
 	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
+	 * @throws IllegalStateException            if
+	 *                                          <ul>
+	 *                                              <li>an error occurred while verifying the signature of the election event context payload or the request for uploading the election event context failed.</li>
+	 *                                              <li>the election event finish date is in the past.</li>
+	 *                                          </ul>
 	 */
 	private void uploadElectionEventContextData(final String electionEventId) {
-
-		LOGGER.info("Uploading election event context payload... [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Uploading election event context payload... [electionEventId: {}]", electionEventId);
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		checkState(electionEventContextPayload.getElectionEventContext().finishTime().isAfter(LocalDateTime.now()),
+				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 
 		final boolean isUploaded = electoralAuthorityUploadRepository.uploadElectionEventContextData(electionEventContextPayload);
 		checkState(isUploaded, "Request for uploading election event context failed. [electionEventId: %s]", electionEventId);
