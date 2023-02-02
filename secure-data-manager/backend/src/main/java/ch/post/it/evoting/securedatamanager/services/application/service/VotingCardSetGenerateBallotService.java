@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
-import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -31,22 +30,19 @@ public class VotingCardSetGenerateBallotService extends BaseVotingCardSetService
 
 	private final BallotBoxRepository ballotBoxRepository;
 	private final BallotDataGeneratorService ballotDataGeneratorService;
-	private final BallotBoxDataGeneratorService ballotBoxDataGeneratorService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public VotingCardSetGenerateBallotService(
 			final BallotBoxRepository ballotBoxRepository,
 			final BallotDataGeneratorService ballotDataGeneratorService,
-			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.ballotDataGeneratorService = ballotDataGeneratorService;
-		this.ballotBoxDataGeneratorService = ballotBoxDataGeneratorService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
 	/**
-	 * Generates the needed data like ballot box and ballot.
+	 * Generates the needed ballot data.
 	 *
 	 * @param electionEventId The id of the election event.
 	 * @param votingCardSetId The id of the voting card set for which the data is generated.
@@ -80,19 +76,14 @@ public class VotingCardSetGenerateBallotService extends BaseVotingCardSetService
 			return result;
 		}
 
-		// generate ballot box data if it is not already done
-		// The status locked means that it is not generated yet
+		// set ballot status to ready
 		final String ballotBoxAsJson = ballotBoxRepository.find(ballotBoxId);
 		final String ballotBoxStatus = JsonUtils.getJsonObject(ballotBoxAsJson).getString(JsonConstants.STATUS);
 		if (Status.LOCKED.name().equals(ballotBoxStatus)) {
-			result = ballotBoxDataGeneratorService.generate(ballotBoxId, electionEventId);
-			if (!result.isSuccessful()) {
-				return result;
-			}
 			configurationEntityStatusService.update(Status.READY.name(), ballotBoxId, ballotBoxRepository);
 		}
 
-		LOGGER.info("Ballot box and ballot generated successfully. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
+		LOGGER.info("Ballot generated successfully. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 		return result;
 	}
 }

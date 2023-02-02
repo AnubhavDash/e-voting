@@ -72,7 +72,7 @@ class WhiteList {
 				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentTallyDataPayload\\.json"),
 				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json"),
 				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
-				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVoterAuthenticationDataPayload\\.[0-9]+\\.json")
+				createEntry(online + "voteVerification/[a-z0-9]{32}/setupComponentVoterAuthenticationDataPayload.json")
 		);
 	}
 

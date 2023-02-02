@@ -29,7 +29,6 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.SigningTestData;
@@ -63,7 +62,6 @@ class ElectoralBoardConfigServiceTest {
 	private static final ElectoralAuthorityRepository electoralAuthorityRepositoryMock = mock(ElectoralAuthorityRepository.class);
 	private static final ConfigurationEntityStatusService statusService = mock(ConfigurationEntityStatusService.class);
 	private static final PathResolver pathResolver = mock(PathResolver.class);
-	private static final ConfigObjectMapper configObjectMapper = new ConfigObjectMapper();
 	private static final ElectoralBoardConstitutionService constituteService = mock(ElectoralBoardConstitutionService.class);
 
 	private static JsonObject electoralAuthorityRepositoryReadyJson;

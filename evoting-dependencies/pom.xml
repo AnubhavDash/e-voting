@@ -98,7 +98,6 @@
 		<retrofit.version>2.9.0</retrofit.version>
 		<slf4j.version>1.7.36</slf4j.version>
 		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
-		<spring-batch.version>4.3.7</spring-batch.version>
 		<spring-boot.version>2.7.6</spring-boot.version>
 		<spring-integration.version>6.0.0</spring-integration.version>
 		<spring.version>5.3.24</spring.version>
@@ -457,23 +456,6 @@
 				<version>${spring.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
-			</dependency>
-
-			<!-- Spring-batch -->
-			<dependency>
-				<groupId>org.springframework.batch</groupId>
-				<artifactId>spring-batch-core</artifactId>
-				<version>${spring-batch.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.batch</groupId>
-				<artifactId>spring-batch-infrastructure</artifactId>
-				<version>${spring-batch.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.springframework.batch</groupId>
-				<artifactId>spring-batch-test</artifactId>
-				<version>${spring-batch.version}</version>
 			</dependency>
 
 			<!-- Spring-boot -->

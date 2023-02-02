@@ -26,7 +26,6 @@ import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
-import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,9 +42,6 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 
 	@Autowired
 	private VotingCardSetGenerateService votingCardSetGenerateService;
-
-	@Autowired
-	private VotingCardSetDataGeneratorService votingCardSetDataGeneratorService;
 
 	@MockBean
 	private VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
@@ -98,11 +94,8 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepository);
 
 		final DataGeneratorResponse generateBallotServiceResultMock = new DataGeneratorResponse();
+		generateBallotServiceResultMock.setSuccessful(false);
 		when(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(generateBallotServiceResultMock);
-
-		final DataGeneratorResponse votingCardSetDataResultMock = new DataGeneratorResponse();
-		votingCardSetDataResultMock.setSuccessful(false);
-		when(votingCardSetDataGeneratorService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(votingCardSetDataResultMock);
 
 		assertFalse(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
 	}

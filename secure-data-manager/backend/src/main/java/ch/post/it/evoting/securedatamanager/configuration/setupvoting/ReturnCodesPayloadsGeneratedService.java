@@ -130,9 +130,9 @@ public class ReturnCodesPayloadsGeneratedService {
 		final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
 				.setElectionEventId(electionEventId)
 				.setVotingCardSetId(votingCardSetId)
-				.setGenerationType(GenerationType.EXECUTION_TASK).build();
+				.build();
 		applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
-		LOGGER.debug("ExecutionTask generation event is published. [votingCardSetId: {}]", votingCardSetId);
+		LOGGER.debug("Generation event is published. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 	}
 
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final ReturnCodesGenerationOutput returnCodesGenerationOutput) {

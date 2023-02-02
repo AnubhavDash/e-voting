@@ -13,8 +13,6 @@ import java.util.concurrent.TimeUnit;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.batch.core.configuration.support.ApplicationContextFactory;
-import org.springframework.batch.core.configuration.support.GenericApplicationContextFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -28,8 +26,6 @@ import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.certificates.CertificatesServiceAPI;
@@ -68,8 +64,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerationStatus;
 import ch.post.it.evoting.securedatamanager.services.application.config.SmartCardConfig;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
@@ -81,11 +75,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.Vote
 @Configuration
 public class SecureDataManagerConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SecureDataManagerConfig.class);
-
-	@Bean
-	public ApplicationContextFactory configContext() {
-		return new GenericApplicationContextFactory(ConfigJobConfig.class);
-	}
 
 	@Bean
 	public ServiceFactory<AsymmetricServiceAPI> asymmetricServiceAPIServiceFactory(final GenericObjectPoolConfig genericObjectPoolConfig) {
@@ -171,11 +160,6 @@ public class SecureDataManagerConfig {
 	@Bean
 	public static PropertySourcesPlaceholderConfigurer propertyPlaceholderConfigurer() {
 		return new PropertySourcesPlaceholderConfigurer();
-	}
-
-	@Bean
-	public ProgressManager votersProgressManager() {
-		return new ProgressManager();
 	}
 
 	@Bean
@@ -349,11 +333,6 @@ public class SecureDataManagerConfig {
 		return restClientService
 				.getRestClientWithJacksonConverter(adminPortalClientUrl, connectionTimeout)
 				.create(AdminPortalClient.class);
-	}
-
-	@Bean
-	public Cache<String, GenerationStatus> createGenerationStatusCache() {
-		return Caffeine.newBuilder().build();
 	}
 
 	@Bean

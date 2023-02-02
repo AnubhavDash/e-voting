@@ -26,11 +26,8 @@ import ch.post.it.evoting.securedatamanager.services.application.service.VotingC
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateBallotService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetSignService;
-import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
-import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
-import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -58,11 +55,6 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public PublicKeyLoader getPublicKeyLoader() {
-		return new PublicKeyLoader();
-	}
-
-	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
 			final IdleStatusService idleStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
@@ -76,10 +68,8 @@ public class SdmDatabaseConfig {
 	public VotingCardSetGenerateBallotService votingCardSetGenerateBallotService(
 			final BallotBoxRepository ballotBoxRepository,
 			final BallotDataGeneratorService ballotDataGeneratorService,
-			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetGenerateBallotService(ballotBoxRepository, ballotDataGeneratorService, ballotBoxDataGeneratorService,
-				configurationEntityStatusService);
+		return new VotingCardSetGenerateBallotService(ballotBoxRepository, ballotDataGeneratorService, configurationEntityStatusService);
 	}
 
 	@Bean
@@ -87,21 +77,15 @@ public class SdmDatabaseConfig {
 			final IdleStatusService idleStatusService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService,
-			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
-		return new VotingCardSetGenerateService(idleStatusService, configurationEntityStatusService, votingCardSetDataGeneratorService,
-				votingCardSetGenerateBallotService, returnCodesPayloadsGeneratedService);
+		return new VotingCardSetGenerateService(idleStatusService, configurationEntityStatusService, votingCardSetGenerateBallotService,
+				returnCodesPayloadsGeneratedService);
 	}
 
 	@Bean
 	public VotingCardSetSignService votingCardSetSignService(
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		return new VotingCardSetSignService(configurationEntityStatusService);
-	}
-
-	@Bean
-	public BallotBoxDataGeneratorService getBallotBoxDataGeneratorService() {
-		return mock(BallotBoxDataGeneratorService.class);
 	}
 
 	@Bean
@@ -112,11 +96,6 @@ public class SdmDatabaseConfig {
 	@Bean
 	public ElectionEventDataGeneratorService getElectionEventDataGeneratorService() {
 		return mock(ElectionEventDataGeneratorService.class);
-	}
-
-	@Bean
-	public VotingCardSetDataGeneratorService getVotingCardSetDataGeneratorService() {
-		return mock(VotingCardSetDataGeneratorService.class);
 	}
 
 	@Bean

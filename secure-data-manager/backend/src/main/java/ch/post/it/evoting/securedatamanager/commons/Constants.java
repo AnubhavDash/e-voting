@@ -5,8 +5,6 @@ package ch.post.it.evoting.securedatamanager.commons;
 
 public final class Constants {
 
-	public static final String HUNDRED = "100";
-
 	// ////////////////////////////////////
 	//
 	// characters
@@ -25,8 +23,6 @@ public final class Constants {
 
 	public static final String JSON = ".json";
 
-	public static final String KEY = ".key";
-
 	public static final String PEM = ".pem";
 
 	public static final String SEPARATOR_BEFORE_CHUNK_ID = ".";
@@ -38,10 +34,6 @@ public final class Constants {
 	// filenames
 	//
 	// ////////////////////////////////////
-
-	public static final String CONFIG_FILE_NAME_AUTH_CONTEXT_DATA = "authenticationContextData.json";
-
-	public static final String CONFIG_FILE_NAME_AUTH_VOTER_DATA = "authenticationVoterData.json";
 
 	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot.json";
 
@@ -139,8 +131,6 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final int NUM_DIGITS_BALLOT_CASTING_KEY = 9;
-
 	public static final int SMART_CARD_LABEL_MAX_LENGTH = 32;
 
 	public static final int SVK_LENGTH = 24;
@@ -151,13 +141,9 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String ADMIN_BOARD_ID = "adminBoardId";
-
 	public static final String BALLOT_BOX_ID = "ballotBoxId";
 
 	public static final String BALLOT_ID = "ballotId";
-
-	public static final String BASE_PATH = "basePath";
 
 	public static final String SETUP_COMPONENT_VERIFICATION_DATA_FILENAME = "setupComponentVerificationDataPayload";
 
@@ -169,39 +155,13 @@ public final class Constants {
 
 	public static final String ELECTION_EVENT_ID = "electionEventId";
 
-	public static final String ELECTORAL_AUTHORITY_ID = "electoralAuthorityId";
-
-	public static final String ERROR_COUNT = "errorCount";
-
-	public static final String GENERATED_VC_COUNT = "generatedVotingCardCount";
-
-	public static final String JOB_ID_CANNOT_BE_NULL = "jobId cannot be null";
-
-	public static final String JOB_INSTANCE_ID = "jobInstanceId";
-
 	public static final String MESSAGE_DIGEST_ALGORITHM = "SHA-256";
-
-	public static final String NUMBER_VOTING_CARDS = "numberVotingCards";
-
-	public static final String PLATFORM_ROOT_CA_CERTIFICATE = "platformRootCACertificate";
-
-	public static final String SALT_CREDENTIAL_ID = "saltCredentialId";
-
-	public static final String TENANT_ID = "tenantId";
-
-	public static final String VALIDITY_PERIOD_END = "validityPeriodEnd";
-
-	public static final String VALIDITY_PERIOD_START = "validityPeriodStart";
 
 	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetID";
 
 	public static final String VERIFICATION_CARD_SET_ID_PARAM = "verificationCardSetId";
 
-	public static final String VOTING_CARD_SET_GENERATION = "votingcardset-generation";
-
 	public static final String VOTING_CARD_SET_ID = "votingCardSetId";
-
-	public static final String VOTING_CARD_SET_NAME = "votingCardSetName";
 
 	//////////////
 	///

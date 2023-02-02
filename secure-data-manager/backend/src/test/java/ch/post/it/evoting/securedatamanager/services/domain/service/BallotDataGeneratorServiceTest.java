@@ -37,7 +37,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstant
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 
 /**
- * Tests of {@link BallotBoxDataGeneratorService}.
+ * Tests of {@link BallotDataGeneratorService}.
  */
 class BallotDataGeneratorServiceTest {
 

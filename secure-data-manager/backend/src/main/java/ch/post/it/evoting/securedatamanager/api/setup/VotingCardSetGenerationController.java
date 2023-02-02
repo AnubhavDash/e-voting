@@ -78,8 +78,8 @@ public class VotingCardSetGenerationController {
 
 		if (response.isSuccessful()) {
 			LOGGER.info("Voting cards generation successfully started. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
-			final URI uri = uriBuilder.path("/electionevent/{electionEventId}/progress/{jobId}")
-					.buildAndExpand(electionEventId, votingCardSetId, response.getResult()).toUri();
+			final URI uri = uriBuilder.path("/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/progress")
+					.buildAndExpand(electionEventId, votingCardSetId).toUri();
 			return ResponseEntity.created(uri).body(response);
 		}
 
