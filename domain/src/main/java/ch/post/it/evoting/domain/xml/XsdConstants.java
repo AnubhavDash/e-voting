@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.domain;
+package ch.post.it.evoting.domain.xml;
 
 public final class XsdConstants {
 

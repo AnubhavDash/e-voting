@@ -77,6 +77,7 @@
 		<junit.version>4.13.2</junit.version>
 		<junit-jupiter.version>5.9.1</junit-jupiter.version>
 		<junit-platform-suite.version>1.9.1</junit-platform-suite.version>
+		<assertj.version>3.23.1</assertj.version>
 		<log4j.version>2.19.0</log4j.version>
 		<maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
 		<maven-assembly-plugin.version>3.4.2</maven-assembly-plugin.version>
@@ -345,6 +346,11 @@
 				<groupId>org.junit.platform</groupId>
 				<artifactId>junit-platform-suite</artifactId>
 				<version>${junit-platform-suite.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.assertj</groupId>
+				<artifactId>assertj-core</artifactId>
+				<version>${assertj.version}</version>
 			</dependency>
 			<!-- Needed for now because junit-vintage works only for JUnit 4.12+ -->
 			<dependency>

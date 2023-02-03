@@ -101,6 +101,7 @@ public abstract class XmlFileRepository<T> {
 	 * @param object              the object to be written.
 	 * @param schemaResourceName  the path to the schema file.
 	 * @param destinationFilePath the path to the destination file.
+	 * @return the path to the written destination file.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
