@@ -128,6 +128,7 @@ public class GenEncLongCodeSharesProcessor {
 
 		final String electionEventId = payload.getElectionEventId();
 		final String verificationCardSetId = payload.getVerificationCardSetId();
+		// We do not check the existence of the verificationCardSetID since this information is not yet stored in the control component's database.
 		final int chunkId = payload.getChunkId();
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
 
