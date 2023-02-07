@@ -51,7 +51,7 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD = "setupComponentVerificationCardKeystoresPayload.json";
 
-	public static final String CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY = "verificationCardSecretKey-%s.json";
+	public static final String CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY_PAYLOAD = "verificationCardSecretKeyPayload.json";
 
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
 
@@ -64,8 +64,6 @@ public final class Constants {
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN = "configuration-anonymized.xml.p7";
 
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
-
-	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
 
@@ -97,7 +95,9 @@ public final class Constants {
 
 	public static final String CONFIG_DIR_NAME_OFFLINE = "OFFLINE";
 
-	public static final String PRIMES_MAPPING_TABLES_DIR = "primesMappingTables";
+	public static final String CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS = "verificationCardSecretKeys";
+
+	public static final String CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES = "primesMappingTables";
 
 	public static final String CONFIG_DIR_NAME_ONLINE = "ONLINE";
 

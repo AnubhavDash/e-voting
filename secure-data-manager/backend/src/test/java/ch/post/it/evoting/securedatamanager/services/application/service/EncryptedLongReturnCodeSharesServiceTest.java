@@ -38,7 +38,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -51,30 +51,22 @@ class EncryptedLongReturnCodeSharesServiceTest extends VotingCardSetServiceTestB
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 	private static final String ONLINE_PATH = "ONLINE";
 	private static final String VOTE_VERIFICATION_FOLDER = "voteVerification";
-
-	@Autowired
-	private VotingCardSetDownloadService votingCardSetDownloadService;
-
-	@Autowired
-	private VotingCardSetRepository votingCardSetRepositoryMock;
-
-	@Autowired
-	private IdleStatusService idleStatusService;
-
-	@Autowired
-	private PathResolver pathResolver;
-
-	@Autowired
-	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
-
-	@Autowired
-	private EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesServiceMock;
-
-	@Autowired
-	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
-
 	@Autowired
 	ObjectMapper objectMapper;
+	@Autowired
+	private VotingCardSetDownloadService votingCardSetDownloadService;
+	@Autowired
+	private VotingCardSetRepository votingCardSetRepositoryMock;
+	@Autowired
+	private IdleStatusService idleStatusService;
+	@Autowired
+	private PathResolver pathResolver;
+	@Autowired
+	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
+	@Autowired
+	private EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesServiceMock;
+	@Autowired
+	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	@Test
 	void download() throws ResourceNotFoundException, URISyntaxException, PayloadStorageException, IOException {
@@ -93,7 +85,7 @@ class EncryptedLongReturnCodeSharesServiceTest extends VotingCardSetServiceTestB
 
 		when(pathResolver.resolve(any())).thenReturn(basePath);
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
-		when(setupComponentVerificationDataPayloadFileSystemRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
+		when(setupComponentVerificationDataPayloadFileRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(encryptedLongReturnCodeSharesServiceMock.downloadGenEncLongCodeShares(anyString(), anyString(), anyInt()))
 				.thenReturn(payloads);
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);

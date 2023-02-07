@@ -22,7 +22,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 
 /**
- * Allows saving, retrieving and finding voter initial codes payloads.
+ * Allows saving and retrieving voter initial codes payloads.
  */
 @Service
 public class VoterInitialCodesPayloadService {

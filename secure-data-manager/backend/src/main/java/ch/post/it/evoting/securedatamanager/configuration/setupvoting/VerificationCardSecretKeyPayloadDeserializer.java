@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import java.io.IOException;
+import java.util.List;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -13,28 +14,26 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
-public class VerificationCardSecretKeyDeserializer extends JsonDeserializer<VerificationCardSecretKey> {
+public class VerificationCardSecretKeyPayloadDeserializer extends JsonDeserializer<VerificationCardSecretKeyPayload> {
 
 	@Override
-	public VerificationCardSecretKey deserialize(final JsonParser parser, final DeserializationContext deserializationContext)
+	public VerificationCardSecretKeyPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext)
 			throws IOException {
 
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 		final JsonNode node = mapper.readTree(parser);
+		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
-		final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
-		final JsonNode encryptionGroupNode = node.get("gqGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
-		final ElGamalMultiRecipientPrivateKey privateKey = mapper.reader()
+		final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(mapper.reader()
 				.withAttribute("group", encryptionGroup)
-				.readValue(node.get("privateKey"), ElGamalMultiRecipientPrivateKey.class);
+				.readValue(node.get("verificationCardSecretKeys"), VerificationCardSecretKey[].class));
 
-		return new VerificationCardSecretKey(electionEventId, verificationCardSetId, verificationCardId, privateKey, encryptionGroup);
+		return new VerificationCardSecretKeyPayload(encryptionGroup, electionEventId, verificationCardSetId, verificationCardSecretKeys);
 	}
 }

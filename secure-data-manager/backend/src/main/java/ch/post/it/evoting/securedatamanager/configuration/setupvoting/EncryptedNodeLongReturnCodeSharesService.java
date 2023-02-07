@@ -31,7 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -48,18 +48,18 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 	private final VotingCardSetRepository votingCardSetRepository;
 
-	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public EncryptedNodeLongReturnCodeSharesService(
 			final NodeContributionsResponsesService nodeContributionsResponsesService,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
@@ -166,7 +166,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		final int chunkCount;
 		try {
-			chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
+			chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 		} catch (final PayloadStorageException e) {
 			throw new IllegalStateException(String.format(
 					"No chunk count found for the SetupComponentVerificationDataPayload. [electionEventId: %s, verificationCardSetId: %s]",
@@ -197,7 +197,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
 		try {
-			setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(electionEventId,
+			setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId,
 					verificationCardSetId, chunkId);
 		} catch (final PayloadStorageException e) {
 			throw new IllegalStateException(

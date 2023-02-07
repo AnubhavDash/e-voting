@@ -27,7 +27,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.status.Invalid
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
@@ -41,17 +41,17 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 	private final IdleStatusService idleStatusService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 
 	public VotingCardSetDownloadService(
 			final IdleStatusService idleStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
-		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
 
 	/**
@@ -81,14 +81,14 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 			final int chunkCount;
 			try {
-				chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
+				chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 			} catch (final PayloadStorageException e) {
 				throw new IllegalStateException("Failed to get the chunk count.", e);
 			}
 
 			for (int chunkId = 0; chunkId < chunkCount; chunkId++) {
-				List<ControlComponentCodeSharesPayload> contributions = encryptedLongReturnCodeSharesService.downloadGenEncLongCodeShares(electionEventId,
-						verificationCardSetId, chunkId);
+				List<ControlComponentCodeSharesPayload> contributions = encryptedLongReturnCodeSharesService.downloadGenEncLongCodeShares(
+						electionEventId, verificationCardSetId, chunkId);
 				writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
 			}
 

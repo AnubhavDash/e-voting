@@ -26,7 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -38,18 +38,18 @@ public class EncryptedLongReturnCodeSharesService {
 	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
+	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final boolean isVotingPortalEnabled;
 
 	public EncryptedLongReturnCodeSharesService(
 			final VotingCardSetRepository votingCardSetRepository,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository,
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
-		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
@@ -101,7 +101,7 @@ public class EncryptedLongReturnCodeSharesService {
 
 			final int chunkCount;
 			try {
-				chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
+				chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 			} catch (final PayloadStorageException e) {
 				throw new IllegalStateException(e);
 			}

@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -48,7 +47,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
-import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -67,7 +66,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
-	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
+	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
@@ -80,7 +79,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
-			final VerificationCardSecretKeyService verificationCardSecretKeyService,
+			final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
@@ -90,7 +89,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
+		this.verificationCardSecretKeyPayloadService = verificationCardSecretKeyPayloadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
@@ -146,14 +145,15 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 							verificationCardSetId);
 					final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
-					final List<VerificationCardSecretKey> verificationCardSecretKeysList = verificationCardIds.stream().parallel()
-							.map(verificationCardId -> verificationCardSecretKeyService.load(electionEventId, verificationCardSetId,
-									verificationCardId))
-							.toList();
 
-					final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = verificationCardSecretKeysList.stream()
-							.map(payload -> payload.privateKey().stream().toList())
-							.flatMap(Collection::stream)
+					final List<VerificationCardSecretKey> verificationCardSecretKeyList = verificationCardSecretKeyPayloadService.load(
+							electionEventId, verificationCardSetId).verificationCardSecretKeys();
+					checkState(verificationCardSecretKeyList.stream().map(VerificationCardSecretKey::verificationCardId).toList()
+									.equals(verificationCardIds),
+							"The SetupComponentTallyDataPayload and VerificationCardSecretKeyPayload must have the same verification card ids.");
+
+					final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = verificationCardSecretKeyList.stream()
+							.flatMap(verificationCardSecretKey -> verificationCardSecretKey.privateKey().stream())
 							.collect(toGroupVector());
 
 					final List<String> startVotingKeys = voterInitialCodesPayloadService.load(electionEventId, votingCardSetId).voterInitialCodes()

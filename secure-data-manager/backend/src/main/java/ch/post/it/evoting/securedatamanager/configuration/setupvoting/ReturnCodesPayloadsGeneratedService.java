@@ -33,6 +33,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.task.ExecutionTaskService;
 import ch.post.it.evoting.securedatamanager.task.ExecutionTaskType;
@@ -43,6 +44,7 @@ public class ReturnCodesPayloadsGeneratedService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesPayloadsGeneratedService.class);
 
+	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final ExecutionTaskService executionTaskService;
 	private final VotingCardSetDataGenerationService votingCardSetDataGenerationService;
 	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
@@ -51,6 +53,7 @@ public class ReturnCodesPayloadsGeneratedService {
 	private final PrimesMappingTableService primesMappingTableService;
 
 	public ReturnCodesPayloadsGeneratedService(
+			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final ExecutionTaskService executionTaskService,
 			final VotingCardSetDataGenerationService votingCardSetDataGenerationService,
 			final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService,
@@ -58,6 +61,7 @@ public class ReturnCodesPayloadsGeneratedService {
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final PrimesMappingTableService primesMappingTableService) {
+		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.executionTaskService = executionTaskService;
 		this.votingCardSetDataGenerationService = votingCardSetDataGenerationService;
 		this.returnCodesPayloadsPersistenceService = returnCodesPayloadsPersistenceService;
@@ -138,6 +142,7 @@ public class ReturnCodesPayloadsGeneratedService {
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
 		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
+		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
 
 		final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.getPTable().stream()
@@ -159,11 +164,10 @@ public class ReturnCodesPayloadsGeneratedService {
 													encodedVotingOptions.get(idx)))
 									.collect(GroupVector.toGroupVector());
 
-					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions,
-							encodedVotingOptions.getGroup());
+					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions);
 				}).toList();
 
-		return new VoterReturnCodesPayload(electionEventId, verificationCardSetId, voterReturnCodes);
+		return new VoterReturnCodesPayload(encryptionGroup, electionEventId, verificationCardSetId, voterReturnCodes);
 	}
 
 	private SetupComponentLVCCAllowListPayload generateLongVoteCastReturnCodesAllowListPayload(

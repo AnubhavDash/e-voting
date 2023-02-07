@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -18,11 +19,11 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -34,7 +35,7 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 @SecurityLevelTestingOnly
 @DisplayName("A VerificationCardSecretKey")
-class VerificationCardSecretKeyTest {
+class VerificationCardSecretKeyPayloadTest {
 
 	private static final int LENGTH = Constants.BASE16_ID_LENGTH;
 	private static final int BOUND = 12;
@@ -47,44 +48,52 @@ class VerificationCardSecretKeyTest {
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 	private static final String VERIFICATION_CARD_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
 
-	private static VerificationCardSecretKey verificationCardSecretKey;
+	private static VerificationCardSecretKeyPayload verificationCardSecretKeyPayload;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
-		verificationCardSecretKey = new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID,
-				SerializationUtils.getPrivateKey(), SerializationUtils.getGqGroup());
+		final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(
+				new VerificationCardSecretKey(VERIFICATION_CARD_ID, SerializationUtils.getPrivateKey()));
+		verificationCardSecretKeyPayload = new VerificationCardSecretKeyPayload(SerializationUtils.getGqGroup(), ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID, verificationCardSecretKeys);
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
+		rootNode.set("encryptionGroup", mapper.readTree(mapper.writeValueAsString(SerializationUtils.getGqGroup())));
 		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(ELECTION_EVENT_ID)));
 		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(VERIFICATION_CARD_SET_ID)));
-		rootNode.set("verificationCardId", mapper.readTree(mapper.writeValueAsString(VERIFICATION_CARD_ID)));
-		rootNode.set("privateKey", mapper.readTree(mapper.writeValueAsString(SerializationUtils.getPrivateKey())));
-		rootNode.set("gqGroup", mapper.readTree(mapper.writeValueAsString(SerializationUtils.getGqGroup())));
+
+		final ObjectNode verificationCardSecretKeyNode = mapper.createObjectNode();
+		verificationCardSecretKeyNode.set("verificationCardId", mapper.readTree(mapper.writeValueAsString(VERIFICATION_CARD_ID)));
+		verificationCardSecretKeyNode.set("privateKey", mapper.readTree(mapper.writeValueAsString(SerializationUtils.getPrivateKey())));
+
+		final ArrayNode verificationCardSecretKeyArray = mapper.createArrayNode();
+		verificationCardSecretKeyArray.add(verificationCardSecretKeyNode);
+		rootNode.set("verificationCardSecretKeys", verificationCardSecretKeyArray);
 	}
 
 	@Test
 	@DisplayName("serialized gives expected json")
 	void serializePayload() throws JsonProcessingException {
-		final String serializedPayload = mapper.writeValueAsString(verificationCardSecretKey);
+		final String serializedPayload = mapper.writeValueAsString(verificationCardSecretKeyPayload);
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
 	void deserializePayload() throws IOException {
-		final VerificationCardSecretKey deserializedPayload = mapper.readValue(rootNode.toString(), VerificationCardSecretKey.class);
-		assertEquals(verificationCardSecretKey, deserializedPayload);
+		final VerificationCardSecretKeyPayload deserializedPayload = mapper.readValue(rootNode.toString(), VerificationCardSecretKeyPayload.class);
+		assertEquals(verificationCardSecretKeyPayload, deserializedPayload);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
 	void cycle() throws IOException {
-		final VerificationCardSecretKey deserializedPayload = mapper
-				.readValue(mapper.writeValueAsString(verificationCardSecretKey), VerificationCardSecretKey.class);
+		final VerificationCardSecretKeyPayload deserializedPayload = mapper
+				.readValue(mapper.writeValueAsString(verificationCardSecretKeyPayload), VerificationCardSecretKeyPayload.class);
 
-		assertEquals(verificationCardSecretKey, deserializedPayload);
+		assertEquals(verificationCardSecretKeyPayload, deserializedPayload);
 	}
 
 	@Nested
@@ -93,7 +102,8 @@ class VerificationCardSecretKeyTest {
 
 		private final GqGroup gqGroup = GroupTestData.getGqGroup();
 		private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		private final ElGamalMultiRecipientPrivateKey privateKey = elGamalGenerator.genRandomPrivateKey(SIZE);
+		private final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(new VerificationCardSecretKey(VERIFICATION_CARD_ID,
+				elGamalGenerator.genRandomPrivateKey(SIZE)));
 
 		@Test
 		@DisplayName("any null input throws a NullPointerException.")
@@ -101,15 +111,11 @@ class VerificationCardSecretKeyTest {
 
 			assertAll(
 					() -> assertThrows(NullPointerException.class, () ->
-							new VerificationCardSecretKey(null, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, privateKey, gqGroup)),
+							new VerificationCardSecretKeyPayload(null, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, verificationCardSecretKeys)),
 					() -> assertThrows(NullPointerException.class, () ->
-							new VerificationCardSecretKey(ELECTION_EVENT_ID, null, VERIFICATION_CARD_ID, privateKey, gqGroup)),
+							new VerificationCardSecretKeyPayload(gqGroup, null, VERIFICATION_CARD_SET_ID, verificationCardSecretKeys)),
 					() -> assertThrows(NullPointerException.class, () ->
-							new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, null, privateKey, gqGroup)),
-					() -> assertThrows(NullPointerException.class, () ->
-							new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, null, gqGroup)),
-					() -> assertThrows(NullPointerException.class, () ->
-							new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, privateKey, null))
+							new VerificationCardSecretKeyPayload(gqGroup, ELECTION_EVENT_ID, null, verificationCardSecretKeys))
 			);
 		}
 
@@ -119,18 +125,15 @@ class VerificationCardSecretKeyTest {
 
 			final String invalidElectionEventId = "invalidElectionEventId";
 			final String invalidVerificationCardSetId = "invalidVerificationCardSetId";
-			final String invalidVerificationCardId = "invalidVerificationCardId";
 
 			assertAll(
 					() -> assertThrows(FailedValidationException.class,
-							() -> new VerificationCardSecretKey(invalidElectionEventId, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, privateKey,
-									gqGroup)),
+							() -> new VerificationCardSecretKeyPayload(gqGroup, invalidElectionEventId, VERIFICATION_CARD_SET_ID,
+									verificationCardSecretKeys
+							)),
 					() -> assertThrows(FailedValidationException.class, () ->
-							new VerificationCardSecretKey(ELECTION_EVENT_ID, invalidVerificationCardSetId, VERIFICATION_CARD_ID, privateKey,
-									gqGroup)),
-					() -> assertThrows(FailedValidationException.class, () ->
-							new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, invalidVerificationCardId, privateKey,
-									gqGroup))
+							new VerificationCardSecretKeyPayload(gqGroup, ELECTION_EVENT_ID, invalidVerificationCardSetId, verificationCardSecretKeys
+							))
 			);
 		}
 
@@ -139,21 +142,23 @@ class VerificationCardSecretKeyTest {
 		void checksDifferentGroup() {
 			final GqGroup gqGroupDifferent = GroupTestData.getDifferentGqGroup(gqGroup);
 			final ElGamalGenerator elGamalGeneratorDifferentGroup = new ElGamalGenerator(gqGroupDifferent);
-			final ElGamalMultiRecipientPrivateKey privateKeyDifferentGroup = elGamalGeneratorDifferentGroup.genRandomPrivateKey(SIZE);
+			final List<VerificationCardSecretKey> privateKeyDifferentGroup = List.of(
+					new VerificationCardSecretKey(VERIFICATION_CARD_ID, elGamalGeneratorDifferentGroup.genRandomPrivateKey(SIZE)));
 
 			assertAll(
 					() -> {
 						final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () ->
-								new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID,
-										privateKeyDifferentGroup, gqGroup));
-						assertEquals("The private key group must be of same order as the gqGroup.", illegalArgumentException.getMessage());
+								new VerificationCardSecretKeyPayload(gqGroup, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, privateKeyDifferentGroup));
+						assertEquals("The verification card secret keys' group must be of same order as the encryption group.",
+								illegalArgumentException.getMessage());
 					},
 
 					() -> {
 						final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () ->
-								new VerificationCardSecretKey(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID,
-										privateKey, gqGroupDifferent));
-						assertEquals("The private key group must be of same order as the gqGroup.", illegalArgumentException.getMessage());
+								new VerificationCardSecretKeyPayload(gqGroupDifferent, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
+										verificationCardSecretKeys));
+						assertEquals("The verification card secret keys' group must be of same order as the encryption group.",
+								illegalArgumentException.getMessage());
 					}
 			);
 		}

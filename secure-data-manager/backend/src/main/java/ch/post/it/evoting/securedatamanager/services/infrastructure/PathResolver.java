@@ -89,7 +89,7 @@ public class PathResolver {
 	 * <p>
 	 * The path corresponds to the location
 	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value
-	 * Constants#PRIMES_MAPPING_TABLES_DIR}.
+	 * Constants#CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES}.
 	 *
 	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
 	 * @return the primes mapping tables path.
@@ -99,7 +99,25 @@ public class PathResolver {
 
 		final Path offlinePath = resolveOfflinePath(electionEventId);
 
-		return offlinePath.resolve(Constants.PRIMES_MAPPING_TABLES_DIR);
+		return offlinePath.resolve(Constants.CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES);
+	}
+
+	/**
+	 * Provides the directory path in the SDM workspace to the verification card secret keys.
+	 * <p>
+	 * The path corresponds to the location
+	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value
+	 * Constants#CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS}.
+	 *
+	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
+	 * @return the verification card secret keys path path.
+	 */
+	public Path resolveVerificationCardSecretKeys(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Path offlinePath = resolveOfflinePath(electionEventId);
+
+		return offlinePath.resolve(Constants.CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS);
 	}
 
 	/**

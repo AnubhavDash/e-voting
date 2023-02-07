@@ -13,6 +13,7 @@ import static java.nio.file.Files.newOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.DirectoryStream.Filter;
 import java.nio.file.NoSuchFileException;
@@ -34,16 +35,16 @@ import ch.post.it.evoting.securedatamanager.commons.PathResolver;
  * the file system.
  */
 @Repository
-public class SetupComponentVerificationDataPayloadFileSystemRepository {
+public class SetupComponentVerificationDataPayloadFileRepository {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationDataPayloadFileSystemRepository.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationDataPayloadFileRepository.class);
 
 	private final PathResolver pathResolver;
 
 	private final ObjectMapper objectMapper;
 
 	@Autowired
-	public SetupComponentVerificationDataPayloadFileSystemRepository(final PathResolver pathResolver, final ObjectMapper objectMapper) {
+	public SetupComponentVerificationDataPayloadFileRepository(final PathResolver pathResolver, final ObjectMapper objectMapper) {
 		this.pathResolver = pathResolver;
 		this.objectMapper = objectMapper;
 	}
@@ -57,8 +58,7 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 	 */
 	public static Path getStoragePath(final PathResolver pathResolver, final String electionEventId, final String verificationCardSetId,
 			final int chunkId) {
-		final String fileName = Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + chunkId
-				+ Constants.JSON;
+		final String fileName = Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + chunkId + Constants.JSON;
 		return getVerificationCardSetFolder(pathResolver, electionEventId, verificationCardSetId).resolve(fileName);
 	}
 
@@ -77,15 +77,15 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 	/**
 	 * Stores a setup component verification data payload.
 	 *
-	 * @param payload the payload to store.
-	 * @throws PayloadStorageException if the storage did not succeed
+	 * @param setupComponentVerificationDataPayload the payload to store.
+	 * @throws UncheckedIOException if the storage did not succeed
 	 */
-	public void store(final SetupComponentVerificationDataPayload payload) throws PayloadStorageException {
-		final String electionEventId = payload.getElectionEventId();
-		final String verificationCardSetId = payload.getVerificationCardSetId();
-		final int chunkId = payload.getChunkId();
+	public void store(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) throws UncheckedIOException {
+		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
-		LOGGER.debug("Storing choice code generation request payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
+		LOGGER.debug("Storing setup component verification data payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);
 
 		final Path file = getStoragePath(pathResolver, electionEventId, verificationCardSetId, chunkId);
@@ -94,13 +94,14 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 				createDirectories(file.getParent());
 			}
 			try (final OutputStream stream = newOutputStream(file)) {
-				objectMapper.writeValue(stream, payload);
+				objectMapper.writeValue(stream, setupComponentVerificationDataPayload);
 			}
 		} catch (final IOException e) {
-			throw new PayloadStorageException(e);
+			throw new UncheckedIOException(e);
 		}
 
-		LOGGER.info("Successfully stored generation request payload. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, path: {}]",
+		LOGGER.info(
+				"Successfully stored setup component verification data payload. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, path: {}]",
 				electionEventId, verificationCardSetId, chunkId, file.toAbsolutePath());
 	}
 
@@ -178,7 +179,7 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 
 	private DirectoryStream<Path> getPayloadFiles(final String electionEventId, final String verificationCardSetId) throws IOException {
 		final Path folder = getVerificationCardSetFolder(pathResolver, electionEventId, verificationCardSetId);
-		final Filter<? super Path> filter = SetupComponentVerificationDataPayloadFileSystemRepository::isPayloadFile;
+		final Filter<? super Path> filter = SetupComponentVerificationDataPayloadFileRepository::isPayloadFile;
 		return newDirectoryStream(folder, filter);
 	}
 }

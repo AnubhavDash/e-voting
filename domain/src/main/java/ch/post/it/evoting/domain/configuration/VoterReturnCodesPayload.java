@@ -4,18 +4,40 @@
 package ch.post.it.evoting.domain.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-public record VoterReturnCodesPayload(String electionEventId,
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.google.common.base.Preconditions;
+
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+
+@JsonDeserialize(using = VoterReturnCodesPayloadDeserializer.class)
+public record VoterReturnCodesPayload(GqGroup encryptionGroup,
+									  String electionEventId,
 									  String verificationCardSetId,
 									  List<VoterReturnCodes> voterReturnCodes) {
 
-	public VoterReturnCodesPayload {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		checkNotNull(voterReturnCodes);
+	public VoterReturnCodesPayload(final GqGroup encryptionGroup,
+			final String electionEventId,
+			final String verificationCardSetId,
+			final List<VoterReturnCodes> voterReturnCodes) {
+		this.encryptionGroup = checkNotNull(encryptionGroup);
+		this.electionEventId = validateUUID(electionEventId);
+		this.verificationCardSetId = validateUUID(verificationCardSetId);
+		checkNotNull(voterReturnCodes).forEach(Preconditions::checkNotNull);
+		this.voterReturnCodes = List.copyOf(voterReturnCodes);
+
+		checkArgument(!this.voterReturnCodes.isEmpty(), "There must be at least one Voter Return Codes.");
+		checkArgument(this.voterReturnCodes.stream()
+						.allMatch(voterReturnCode -> voterReturnCode.choiceReturnCodesToEncodedVotingOptions().getGroup().equals(encryptionGroup)),
+				"The encoded voting options group must be equal to the encryption group.");
 	}
 
+	@Override
+	public List<VoterReturnCodes> voterReturnCodes() {
+		return List.copyOf(voterReturnCodes);
+	}
 }

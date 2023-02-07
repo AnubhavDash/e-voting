@@ -212,6 +212,18 @@ public class BallotBoxService {
 	}
 
 	/**
+	 * Lists the aliases of the ballot boxes which belongs to the specified ballot.
+	 *
+	 * @param ballotId the ballot identifier.
+	 * @return the aliases.
+	 * @throws DatabaseException failed to list aliases.
+	 */
+	public List<String> listAliases(final String ballotId) {
+		validateUUID(ballotId);
+		return ballotBoxRepository.listAliases(ballotId);
+	}
+
+	/**
 	 * Checks if the given ballot box has the {@link BallotBoxStatus#DECRYPTED} status.
 	 *
 	 * @param ballotBoxId the ballot box id to check.
@@ -297,6 +309,18 @@ public class BallotBoxService {
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize ballot box. [ballotBoxId: %s] ", ballotBoxId), e);
 		}
+	}
+
+	/**
+	 * Lists the ballot boxes corresponding to a specific election event ID.
+	 *
+	 * @param electionEventId the election event identifier.
+	 * @return the ballot boxes in JSON format.
+	 * @throws DatabaseException failed to list the ballot boxes.
+	 */
+	public String listByElectionEvent(final String electionEventId) {
+		validateUUID(electionEventId);
+		return ballotBoxRepository.listByElectionEvent(electionEventId);
 	}
 
 }
