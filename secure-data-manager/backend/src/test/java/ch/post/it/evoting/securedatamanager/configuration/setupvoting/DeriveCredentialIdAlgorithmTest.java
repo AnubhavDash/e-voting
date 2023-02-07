@@ -13,6 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.math.Base16Service;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -32,7 +34,7 @@ class DeriveCredentialIdAlgorithmTest {
 	private final String startVotingKey = random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH);
 
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
-			new Base16Service());
+			new Base16Service(), Argon2Factory.createArgon2(Argon2Profile.TEST.getContext()));
 
 	@Test
 	@DisplayName("calling deriveCredentialId with null parameters throws a NullPointerException.")

@@ -13,12 +13,10 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 
 class CompressionServiceTest {
 
@@ -31,7 +29,8 @@ class CompressionServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		compressionService = new CompressionService(importExportZipPassword);
+		final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+		compressionService = new CompressionService(importExportZipPassword, argon2);
 	}
 
 	@Test
@@ -51,13 +50,8 @@ class CompressionServiceTest {
 		createTestFile(inputDirectory.resolve("33/331.txt"));
 
 		// when
-		final Argon2Context testArgon2Context = new Argon2Context(14, 4, 1);
-		final Argon2 testArgon2 = Argon2Factory.createArgon2(testArgon2Context);
-		try (final MockedStatic<Argon2Factory> argon2FactoryMock = Mockito.mockStatic(Argon2Factory.class)) {
-			argon2FactoryMock.when(() -> Argon2Factory.createArgon2(Mockito.any())).thenReturn(testArgon2);
-			final byte[] zip = compressionService.zipDirectory(inputDirectory);
-			compressionService.unzipToDirectory(zip, outputDirectory);
-		}
+		final byte[] zip = compressionService.zipDirectory(inputDirectory);
+		compressionService.unzipToDirectory(zip, outputDirectory);
 
 		// then
 		assertDirectoryContent(outputDirectory, inputDirectory);

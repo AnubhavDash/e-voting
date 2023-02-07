@@ -23,6 +23,9 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
@@ -131,5 +134,11 @@ public class Config {
 	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
 		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
 				Objects::nonNull, Alias.SDM_TALLY);
+	}
+
+	@Bean
+	Argon2 argon2Standard() {
+		// the CompressionService needs a bean with name "argon2Standard", for testing purposes we use the TEST context
+		return Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
 	}
 }

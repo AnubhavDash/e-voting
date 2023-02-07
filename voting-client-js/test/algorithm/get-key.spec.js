@@ -27,7 +27,7 @@ describe('Get key algorithm', function () {
 				ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
 				characterLengthOfTheStartVotingKey: 24
 			},
-			'4d65ej2adb4ia6ghhzb52kg6',
+			'b47k7tvika5o6n4vtv6yhau2',
 			authResponse.verificationCard.verificationCardKeystore,
 			authResponse.verificationCard.id
 		);

@@ -21,7 +21,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.core.env.Environment;
 import org.springframework.integration.util.CallerBlocksPolicy;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,6 +48,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
@@ -337,18 +339,13 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	Argon2PasswordEncoder argon2PasswordEncoder(
-			@Value("${argon2.saltLength}")
-			final int saltLength,
-			@Value("${argon2.hashLength}")
-			final int hashLength,
-			@Value("${argon2.parallelism}")
-			final int parallelism,
-			@Value("${argon2.memory}")
-			final int memory,
-			@Value("${argon2.iterations}")
-			final int iterations) {
-		return new Argon2PasswordEncoder(saltLength, hashLength, parallelism, memory, iterations);
+	Argon2 argon2Standard() {
+		return Argon2Factory.createArgon2(Argon2Profile.STANDARD.getContext());
+	}
+
+	@Bean
+	Argon2 argon2LessMemory() {
+		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY.getContext());
 	}
 
 

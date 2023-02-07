@@ -8,21 +8,23 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
+import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -35,17 +37,18 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 public class ElectoralBoardTallyService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardTallyService.class);
 
-	private final Argon2PasswordEncoder argon2PasswordEncoder;
+	private final Argon2 argon2;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
 	public ElectoralBoardTallyService(final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			final Argon2PasswordEncoder argon2PasswordEncoder) {
+			@Qualifier("argon2Standard")
+			final Argon2 argon2) {
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
-		this.argon2PasswordEncoder = argon2PasswordEncoder;
+		this.argon2 = argon2;
 	}
 
 	/**
@@ -95,8 +98,22 @@ public class ElectoralBoardTallyService {
 
 		checkArgument(electoralBoardMemberIdx < electoralBoardMembersHashes.size());
 
-		final String electoralBoardMemberHash = new String(electoralBoardMembersHashes.get(electoralBoardMemberIdx), StandardCharsets.UTF_8);
+		final byte[] electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
+		final byte[] electoralBoardMemberHashTag = new byte[32];
+		final byte[] electoralBoardMemberHashSalt = new byte[16];
 
-		return argon2PasswordEncoder.matches(CharBuffer.wrap(electoralBoardMemberPassword), electoralBoardMemberHash);
+		System.arraycopy(electoralBoardMemberArgonHash, 0, electoralBoardMemberHashTag, 0, 32);
+		System.arraycopy(electoralBoardMemberArgonHash, 32, electoralBoardMemberHashSalt, 0, 16);
+
+		final byte[] electoralBoardMemberHash = argon2.getArgon2id(toBytes(electoralBoardMemberPassword), electoralBoardMemberHashSalt);
+
+		return Arrays.equals(electoralBoardMemberHashTag, electoralBoardMemberHash);
+	}
+
+	private byte[] toBytes(char[] chars) {
+		CharBuffer charBuffer = CharBuffer.wrap(chars);
+		ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
+		return Arrays.copyOfRange(byteBuffer.array(),
+				byteBuffer.position(), byteBuffer.limit());
 	}
 }

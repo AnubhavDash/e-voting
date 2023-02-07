@@ -35,6 +35,7 @@ import com.orientechnologies.orient.core.db.document.ODatabaseDocument;
 import com.orientechnologies.orient.core.metadata.schema.OClass;
 import com.orientechnologies.orient.core.metadata.schema.OSchema;
 
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.securedatamanager.TestKeyStoreInitializer;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.domain.config.Config;
@@ -59,6 +60,9 @@ class PreconfigurationRepositoryTest {
 	private DatabaseManager manager;
 	@MockBean
 	private ImportExportService importExportService;
+
+	@Autowired
+	private Argon2 argon2;
 
 	@Value("${elections.config.filename}")
 	private String filename;

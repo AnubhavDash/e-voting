@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -18,13 +19,16 @@ import javax.json.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
+import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -41,16 +45,17 @@ public class ElectoralBoardConfigService {
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
 	private final ConfigurationEntityStatusService statusService;
 	private final ElectoralBoardConstitutionService electoralBoardConstitutionService;
-	private final Argon2PasswordEncoder argon2PasswordEncoder;
+	private final Argon2 argon2;
 
 	public ElectoralBoardConfigService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ConfigurationEntityStatusService statusService,
 			final ElectoralBoardConstitutionService electoralBoardConstitutionService,
-			final Argon2PasswordEncoder argon2PasswordEncoder) {
+			@Qualifier("argon2Standard")
+			final Argon2 argon2) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.statusService = statusService;
 		this.electoralBoardConstitutionService = electoralBoardConstitutionService;
-		this.argon2PasswordEncoder = argon2PasswordEncoder;
+		this.argon2 = argon2;
 	}
 
 	/**
@@ -116,8 +121,15 @@ public class ElectoralBoardConfigService {
 	 */
 	private byte[] hashEBPassword(final char[] password) {
 		checkNotNull(password);
-		final String hash = argon2PasswordEncoder.encode(CharBuffer.wrap(password));
-		return hash.getBytes(StandardCharsets.UTF_8);
+		final Argon2Hash hash = argon2.genArgon2id(toBytes(password));
+		return Bytes.concat(hash.getTag(), hash.getSalt());
+	}
+
+	private byte[] toBytes(char[] chars) {
+		CharBuffer charBuffer = CharBuffer.wrap(chars);
+		ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
+		return Arrays.copyOfRange(byteBuffer.array(),
+				byteBuffer.position(), byteBuffer.limit());
 	}
 
 	/**

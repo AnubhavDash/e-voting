@@ -43,14 +43,13 @@ import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
@@ -76,13 +75,16 @@ public class CompressionService {
 	private static final int ARGON2ID_SALT_LENGTH = 16;
 	private static final int AES_GCM_NONCE_LENGTH = 12;
 	private final String importExportZipPassword;
-	private final Argon2Context argon2Config = new Argon2Context(21, 8, 2);
+	private final Argon2 argon2;
 
 	CompressionService(
 			@Value("${import.export.zip.password}")
-			final String importExportZipPassword
+			final String importExportZipPassword,
+			@Qualifier("argon2Standard")
+			final Argon2 argon2
 	) {
 		this.importExportZipPassword = importExportZipPassword;
+		this.argon2 = argon2;
 	}
 
 	/**
@@ -128,7 +130,6 @@ public class CompressionService {
 	}
 
 	private byte[] encodeZipWithAEAD(final ByteArrayOutputStream baos) {
-		final Argon2 argon2 = Argon2Factory.createArgon2(argon2Config);
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 
 		final Argon2Hash argon2Hash = argon2.genArgon2id(stringToByteArray(importExportZipPassword));
@@ -208,8 +209,6 @@ public class CompressionService {
 		System.arraycopy(combinedKeystore, 0, ciphertext, 0, ciphertext.length);
 		System.arraycopy(combinedKeystore, ciphertext.length, nonce, 0, AES_GCM_NONCE_LENGTH);
 		System.arraycopy(combinedKeystore, ciphertext.length + AES_GCM_NONCE_LENGTH, salt, 0, ARGON2ID_SALT_LENGTH);
-
-		final Argon2 argon2 = Argon2Factory.createArgon2(argon2Config);
 
 		var derivedKey = argon2.getArgon2id(stringToByteArray(importExportZipPassword), salt);
 		final Symmetric symmetric = SymmetricFactory.createSymmetric();

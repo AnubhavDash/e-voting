@@ -7,12 +7,11 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -28,11 +27,15 @@ public class DeriveCredentialIdAlgorithm {
 
 	private final Hash hash;
 	private final Base16 base16;
-	private final Argon2 argon2 = Argon2Factory.createArgon2(new Argon2Context(14, 4, 1));
+	private final Argon2 argon2;
 
-	public DeriveCredentialIdAlgorithm(final Hash hash, final Base16 base16) {
+	public DeriveCredentialIdAlgorithm(final Hash hash,
+			final Base16 base16,
+			@Qualifier("argon2LessMemory")
+			final Argon2 argon2) {
 		this.hash = hash;
 		this.base16 = base16;
+		this.argon2 = argon2;
 	}
 
 	/**

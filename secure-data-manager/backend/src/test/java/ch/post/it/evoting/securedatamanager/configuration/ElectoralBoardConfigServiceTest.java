@@ -25,9 +25,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -38,8 +40,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
 @ExtendWith(MockitoExtension.class)
 class ElectoralBoardConfigServiceTest {
 
-	private static final int PARALLELISM = 1;
-	private static final int MEMORY = 1 << 14;
 	private static final String ELECTION_EVENT_ID = "0b149cfdaad04b04b990c3b1d4ca7639";
 	private static final String ELECTORAL_AUTHORITY_ID = "16e020d934594544a6e17d1e410da513";
 	private static final String ELECTORAL_AUTHORITY_LOCKED_JSON =
@@ -81,7 +81,7 @@ class ElectoralBoardConfigServiceTest {
 		electoralAuthorityRepositoryLockedJson = JsonUtils.getJsonObject(Files.readString(pathLocked));
 
 		// We override the default Argon2 parameters for memory-constrained test environments
-		Argon2PasswordEncoder argon2PasswordEncoder = new Argon2PasswordEncoder(16, 32, PARALLELISM, MEMORY, 2);
+		Argon2 argon2PasswordEncoder = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
 
 		electoralBoardConfigService = new ElectoralBoardConfigService(electoralAuthorityRepositoryMock, statusService, constituteService,
 				argon2PasswordEncoder);

@@ -5,6 +5,7 @@
 const {HashService} = require("crypto-primitives-ts/lib/cjs/hashing/hash_service");
 const {stringToByteArray} = require("crypto-primitives-ts/lib/cjs/conversions");
 const {Argon2Service} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_service");
+const {Argon2Profile} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_profile");
 const {validateUUID, validateBase32StringWithoutPadding} = require("../validations/validations");
 const {Base16Service} = require("crypto-primitives-ts/lib/cjs/math/base16_service");
 const {cutToBitLength} = require("crypto-primitives-ts/lib/cjs/arrays");
@@ -31,7 +32,7 @@ module.exports = (function () {
 
 		const hashService = new HashService();
 		const base16Service = new Base16Service();
-		const argon2Service = new Argon2Service({m: 14, p: 4, i: 1});
+		const argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
 
 		const securityLevel = 128;
 		const salt = cutToBitLength(hashService.recursiveHash(ee, 'credentialId'), securityLevel);
