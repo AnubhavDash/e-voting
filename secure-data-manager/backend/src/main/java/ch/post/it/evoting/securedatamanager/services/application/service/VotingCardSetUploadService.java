@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.LongVoteCastReturnCodesAllowListUploadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentCMTablePayloadUploadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;

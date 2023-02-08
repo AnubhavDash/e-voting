@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
@@ -26,10 +25,9 @@ import org.springframework.stereotype.Service;
 import com.google.common.base.Preconditions;
 import com.google.common.primitives.Bytes;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -137,12 +135,10 @@ public class ElectoralBoardConfigService {
 	 *
 	 * @param electionEventId      the election event id.
 	 * @param electoralAuthorityId the electoral authority unique id.
-	 * @param privateKeyPEM        the private key pem
 	 * @return true if the status is successfully changed to signed. Otherwise, false.
 	 * @throws ResourceNotFoundException if the electoral authority is not found.
 	 */
-	public boolean sign(final String electionEventId, final String electoralAuthorityId, final String privateKeyPEM)
-			throws ResourceNotFoundException, IOException, GeneralCryptoLibException {
+	public boolean sign(final String electionEventId, final String electoralAuthorityId) throws ResourceNotFoundException {
 
 		final JsonObject electoralAuthorityJson = loadElectoralAuthorityJsonObject(electoralAuthorityId);
 

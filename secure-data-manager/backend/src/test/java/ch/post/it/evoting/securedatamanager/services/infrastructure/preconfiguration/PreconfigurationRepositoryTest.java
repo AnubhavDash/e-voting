@@ -37,7 +37,7 @@ import com.orientechnologies.orient.core.metadata.schema.OSchema;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.securedatamanager.TestKeyStoreInitializer;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.domain.config.Config;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;

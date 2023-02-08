@@ -54,7 +54,6 @@ angular
 		this.userJWTToken = null;
 		this.authenticated = false;
 		this.status = ''; // partial|voted
-		this.membersPoll = {};
 
 		const setServerMode = function (serverMode) {
 			this.serverMode = serverMode;
@@ -159,28 +158,6 @@ angular
 			return this.selectedAdminBoard;
 		};
 
-		const setNumberOfSuccessfullyWrittenSmartCards = function (
-			successfullyWrittenSmartCards,
-		) {
-			this.successfullyWrittenSmartCards = successfullyWrittenSmartCards;
-		};
-
-		const getNumberOfSuccessfullyWrittenSmartCards = function () {
-			return this.successfullyWrittenSmartCards;
-		};
-
-		const setMembersPoll = function (poll) {
-			this.membersPoll = poll;
-		};
-
-		const getMembersPoll = function () {
-			return this.membersPoll;
-		};
-
-		const hasValidMembersPoll = function () {
-			return Object.keys(this.membersPoll).length > 0;
-		};
-
 		let synchronizing = 0;
 
 		const startSync = function () {
@@ -242,9 +219,7 @@ angular
 			const adminBoard = this.getSelectedAdminBoard();
 
 			if (electionEvent && adminBoard) {
-				const eEventAdminBoard = electionEvent.administrationAuthority.id;
-				const activatedAdminBoard = adminBoard.id;
-				return eEventAdminBoard === activatedAdminBoard;
+				return electionEvent.administrationAuthority.id === adminBoard.id;
 			}
 		};
 
@@ -275,11 +250,6 @@ angular
 			getSelectedVotingCardSet: getSelectedVotingCardSet,
 			setBallotBoxes: setBallotBoxes,
 			getBallotBoxes: getBallotBoxes,
-			setNumberOfSuccessfullyWrittenSmartCards: setNumberOfSuccessfullyWrittenSmartCards,
-			getNumberOfSuccessfullyWrittenSmartCards: getNumberOfSuccessfullyWrittenSmartCards,
-			setMembersPoll: setMembersPoll,
-			getMembersPoll: getMembersPoll,
-			hasValidMembersPoll: hasValidMembersPoll,
 			startSync: startSync,
 			stopSync: stopSync,
 			isSync: isSync,

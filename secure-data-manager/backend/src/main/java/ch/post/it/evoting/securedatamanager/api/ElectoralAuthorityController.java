@@ -39,7 +39,7 @@ public class ElectoralAuthorityController {
 	@ResponseBody
 	@ApiOperation(value = "List electoral authorities", response = String.class, notes = "Service to retrieve the list "
 			+ "of electoral authorities for a given election event.")
-	public String getElectoralAuthorities4ElectionEventId(
+	public String getElectoralAuthorities(
 			@PathVariable
 			final String electionEventId) {
 

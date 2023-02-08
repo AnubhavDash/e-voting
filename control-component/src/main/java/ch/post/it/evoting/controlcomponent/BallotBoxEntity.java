@@ -19,9 +19,6 @@ import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
-import ch.post.it.evoting.controlcomponent.BooleanConverter;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
-
 @Entity
 @Table(name = "BALLOT_BOX")
 public class BallotBoxEntity {

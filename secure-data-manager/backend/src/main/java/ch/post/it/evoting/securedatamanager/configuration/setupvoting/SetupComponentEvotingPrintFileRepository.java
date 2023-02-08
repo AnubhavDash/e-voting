@@ -25,7 +25,6 @@ import ch.post.it.evoting.domain.hashable.HashableSetupComponentEvotingPrintFact
 import ch.post.it.evoting.domain.xml.XsdConstants;
 import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
@@ -45,7 +44,7 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 	}
 
 	/**
-	 * Saves the given voting card list in the {@value Constants#SETUP_COMPONENT_EVOTING_PRINT_XML} file while validating it against the related
+	 * Saves the given voting card list in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#SETUP_COMPONENT_EVOTING_PRINT_XML} file while validating it against the related
 	 * {@value XsdConstants#SETUP_COMPONENT_EVOTING_PRINT_XSD}.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.

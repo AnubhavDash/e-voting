@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
@@ -27,13 +26,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -68,11 +65,8 @@ public class BallotBoxService {
 	 * Sign the ballot box configuration and change the state of the ballot box from ready to SIGNED for a given ballot box id.
 	 *
 	 * @param ballotBoxId the ballot box id.
-	 * @throws ResourceNotFoundException if the ballot box is not found.
-	 * @throws GeneralCryptoLibException if the private key cannot be read.
 	 */
-	public void sign(final String ballotBoxId) throws ResourceNotFoundException, GeneralCryptoLibException, IOException {
-
+	public void sign(final String ballotBoxId) {
 		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}]", ballotBoxId);
 	}

@@ -120,7 +120,6 @@
     "In order to start the constitution, upload the certificate, a file .SKS provided for this Admin Board": "Per avviare la costituzione caricare il certificato, un file .SKS, fornito per questo Consiglio di amministrazione",
     "Integration issue between components": "Problema di integrazione tra i componenti",
     "Introduce your card": "Presentare la carta",
-    "Introduce your card into the smartcard reader": "Introdurre la carta nel lettore",
     "Invalid action, please check the Integration tools logs": "Azione non valida, verificare i log degli strumenti di integrazione",
     "Locale": "Locale",
     "Locked": "Bloccato",
@@ -157,7 +156,7 @@
     "Please, activate the administration board.": "Attivare il Consiglio di amministrazione.",
     "Please, select a ballot box to sign from the list": "Selezionare dalla lista un’urna da firmare",
     "Please, select ballot boxes for a single electoral authority": "Selezionare le urne per una singola autorità elettorale",
-    "Please, select some ballot box(es) to be download from the list": "Selezionare dalla lista qualche urna da scaricare",
+    "Please, select some ballot box(es) to download from the list": "Selezionare dalla lista qualche urna da scaricare",
     "Please, select some ballot boxes to decrypt from the list": "Selezionare dalla lista qualche urna da decodificare",
     "Please, select some ballots to update from the list": "Selezionare dalla lista qualche urna da aggiornare",
     "Please, select some ballots to view from the list.": "Selezionare dalla lista qualche urna da visualizzare",
@@ -201,8 +200,6 @@
     "SERVER_MODE_TESTING": "IT: Testing",
     "Sign": "Firmare",
     "Signed": "Firmato",
-    "Smartcard read": "Smart card letta",
-    "Smartcard recorded": "Smart card registrata",
     "Some Ballot Boxes have not been decrypted successfully. Please contact support.": "Alcune urne non sono state decodificate con successo. Rivolgersi all’assistenza.",
     "Some ballot(s) could not be updated. Please review the list": "Non è stato possibile di aggiornare alcune schede di voto. Controllare la lista",
     "Some errors were encountered during the process. Please contact support.": "Durante il processo si sono verificati degli errori. Rivolgersi all’assistenza.",
@@ -239,7 +236,6 @@
     "Title": "Titolo",
     "To activate the Board please insert the smart card for each member of the": "Per attivare il Consiglio prega di inserire la smart card per ogni membro del",
     "To compute": "Calcolare",
-    "To constitute the Board please record the smartcard for each member of the": "Per costituire il Consiglio si prega di registrare la smart card per ogni membro del",
     "To constitute the Board please input the password for each member of the": "Per costituire il Consiglio si prega di inserire la password per ogni membro del",
     "To decrypt": "Decodificare",
     "To download": "Scaricare",
@@ -281,7 +277,6 @@
     "Write your password": "Inserire la password",
     "Wrong Administration Board activated": "È stato attivato Consiglio di amministrazione sbagliato.",
     "Yes": "Sì",
-    "You cannot perform the action for one or more": "Impossibile eseguire l’operazione per uno/una o più",
-    "You need to extract the smartcard after clicking a new member": "È necessario estrarre la smart card dopo avere cliccato su un nuovo membro"
+    "You cannot perform the action for one or more": "Impossibile eseguire l’operazione per uno/una o più"
   }
 }

@@ -13,7 +13,6 @@ angular
 		'gettext',
 		'ngFileUpload',
 		'oc.lazyLoad',
-		'pathConverter',
 
 		// filters
 		'filters',
@@ -33,13 +32,11 @@ angular
 		'databaseService',
 		'app.dialogs',
 		'i18n',
-		'generateAdminBoardCert',
 		'uploadZip',
 		'statusBox',
 		'ballotprinter',
 		'toastCustom',
 		'dialogsCustom',
-		'boardActivation',
 		'votingCardSet',
 		'entitiesCounterService',
 		'configElectionConstants',
@@ -47,8 +44,6 @@ angular
 
 		// controllers (not lazy loaded)
 		'splash',
-		'members',
-		'reconstructMembers',
 		'membersPasswords'
 	])
 

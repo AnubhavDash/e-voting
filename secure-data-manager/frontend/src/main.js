@@ -36,14 +36,12 @@ import './app/routes';
 // services
 import './app/services/active-filters';
 import './app/services/ballot-printer';
-import './app/services/board-activation';
 import './app/services/database';
 import './app/services/dialogs-custom';
 import './app/services/endpoints';
 import './app/services/errors';
 import './app/services/i18n';
 import './app/services/navigation-service';
-import './app/services/path-converter';
 import './app/services/session';
 import './app/services/settler';
 import './app/services/status-box';
@@ -52,10 +50,7 @@ import './app/services/voting-card-set';
 
 // controllers (not lazy loaded)
 import './app/views/dialogs/dialogs';
-import './app/views/members-constitute/generateAdminBoardCert';
 import './app/views/home-manage/uploadZip';
-import './app/views/members-constitute/members-constitute';
-import './app/views/members-reconstruct/members-reconstruct';
 import './app/views/electoral-authorities-passwords/electoral-authorities-passwords';
 import './app/views/splash/splash';
 

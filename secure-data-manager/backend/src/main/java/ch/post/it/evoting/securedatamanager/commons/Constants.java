@@ -41,8 +41,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON = "encryptionParametersPayload.json";
 
-	public static final String CONFIG_FILE_NAME_PLATFORM_ROOT_CA = "platformRootCA.pem";
-
 	public static final String CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD = "setupComponentVerificationDataPayload.";
 
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload.json";
@@ -62,8 +60,6 @@ public final class Constants {
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized.xml";
 
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN = "configuration-anonymized.xml.p7";
-
-	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
 
@@ -130,8 +126,6 @@ public final class Constants {
 	// lengths
 	//
 	// ////////////////////////////////////
-
-	public static final int SMART_CARD_LABEL_MAX_LENGTH = 32;
 
 	public static final int SVK_LENGTH = 24;
 

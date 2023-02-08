@@ -5,8 +5,6 @@ package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.io.IOException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -59,13 +57,11 @@ public class ConfigurationController {
 
 	/**
 	 * Uploads data to all election events (not yet synchronized)
-	 *
-	 * @throws IOException if something fails uploading voting card sets or electoral authorities.
 	 */
 	@PostMapping(produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
 	@ApiOperation(value = "Upload configuration", notes = "Service to upload the configuration.")
-	public void uploadConfiguration() throws IOException {
+	public void uploadConfiguration() {
 
 		if (isVoterPortalEnabled) {
 			uploadElectionEventData(NULL_ELECTION_EVENT_ID);
@@ -76,8 +72,6 @@ public class ConfigurationController {
 
 	/**
 	 * Uploads data specific to one election event
-	 *
-	 * @throws IOException if something fails uploading voting card sets or electoral authorities.
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
@@ -86,7 +80,7 @@ public class ConfigurationController {
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final
-			String electionEventId) throws IOException {
+			String electionEventId) {
 
 		validateUUID(electionEventId);
 
@@ -97,7 +91,7 @@ public class ConfigurationController {
 		}
 	}
 
-	private void uploadElectionEventData(final String electionEventId) throws IOException {
+	private void uploadElectionEventData(final String electionEventId) {
 		LOGGER.info("Uploading the configuration of election event {}", electionEventId);
 
 		LOGGER.info("Uploading ballots");

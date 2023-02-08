@@ -38,7 +38,7 @@ angular
 
 			$http({
 				method: 'GET',
-				url: endpoints.host() + endpoints.administrationBoards,
+				url: endpoints.host() + endpoints.listAdminBoards,
 			}).then(
 				function successCallback(response) {
 					model.adminBoards = response.data.result.length;

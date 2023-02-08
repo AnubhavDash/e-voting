@@ -23,10 +23,9 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -65,10 +64,8 @@ public class BallotConfigService {
 	 * @param electionEventId the election event id.
 	 * @param ballotId        the ballot id.
 	 * @throws ResourceNotFoundException if the ballot is not found.
-	 * @throws GeneralCryptoLibException if the private key cannot be read.
 	 */
-	public void updateBallot(final String electionEventId, final String ballotId)
-			throws ResourceNotFoundException, GeneralCryptoLibException {
+	public void updateBallot(final String electionEventId, final String ballotId) throws ResourceNotFoundException {
 
 		final JsonObject ballot = getValidBallot(electionEventId, ballotId);
 		final JsonObject modifiedBallot = removeBallotMetaData(ballot);

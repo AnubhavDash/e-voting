@@ -20,8 +20,6 @@ import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 
-import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
@@ -33,7 +31,6 @@ import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
-import ch.post.it.evoting.securedatamanager.services.application.service.HashService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
 
@@ -88,20 +85,10 @@ public class Config {
 		return new ObjectMapper();
 	}
 
-	@Bean
-	AsymmetricServiceAPI asymmetricServiceAPI() {
-		return new AsymmetricService();
-	}
-
 	@Bean(initMethod = "createDatabase")
 	DatabaseManager databaseManager() {
 		final String name = UUID.randomUUID().toString();
 		return databaseManagerFactory.newDatabaseManager(name);
-	}
-
-	@Bean
-	HashService getHash() {
-		return new HashService();
 	}
 
 	@Bean

@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils.getJsonArray;
-import static ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils.getJsonObject;
+import static ch.post.it.evoting.securedatamanager.commons.JsonUtils.getJsonArray;
+import static ch.post.it.evoting.securedatamanager.commons.JsonUtils.getJsonObject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;

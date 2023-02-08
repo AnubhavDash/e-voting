@@ -23,10 +23,6 @@
 			<groupId>ch.post.it.evoting.domain</groupId>
 			<artifactId>domain</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-		</dependency>
 
 		<!-- Other dependencies -->
 		<dependency>

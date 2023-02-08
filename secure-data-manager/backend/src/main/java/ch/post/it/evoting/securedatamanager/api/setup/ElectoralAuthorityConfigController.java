@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -22,10 +21,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.electoralauthority.ElectoralAuthoritySignInputData;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -100,17 +97,14 @@ public class ElectoralAuthorityConfigController {
 			final String electionEventId,
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String electoralAuthorityId,
-			@ApiParam(value = "ElectoralAuthoritySignInputData", required = true)
-			@RequestBody
-			final ElectoralAuthoritySignInputData inputData) {
+			final String electoralAuthorityId) {
 
 		validateUUID(electionEventId);
 		validateUUID(electoralAuthorityId);
 
 		try {
 
-			if (electoralBoardConfigService.sign(electionEventId, electoralAuthorityId, inputData.getPrivateKeyPEM())) {
+			if (electoralBoardConfigService.sign(electionEventId, electoralAuthorityId)) {
 				return new ResponseEntity<>(HttpStatus.OK);
 			} else {
 				LOGGER.error("An error occurred while fetching the given electoral authority to sign");
@@ -119,9 +113,6 @@ public class ElectoralAuthorityConfigController {
 		} catch (final ResourceNotFoundException e) {
 			LOGGER.error("An error occurred while fetching the given electoral authority to sign", e);
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		} catch (final GeneralCryptoLibException | IOException e) {
-			LOGGER.error("An error occurred while signing the given electoral authority", e);
-			return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 		}
 	}
 }

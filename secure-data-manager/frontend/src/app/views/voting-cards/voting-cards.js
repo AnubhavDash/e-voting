@@ -22,7 +22,6 @@ export default angular
     gettextCatalog,
     ErrorsDict,
     statusBox,
-    boardActivation,
     activeFilters,
     configElectionConstants,
     _,
@@ -221,14 +220,7 @@ export default angular
     const checkAdminBoardIsActive = function () {
       const deferred = $q.defer();
 
-      // ... ensure the admin board is activated.
-      let privateKeyBase64 = null;
-
-      if (sessionService.getSelectedAdminBoard()) {
-        privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-      }
-
-      if (!$scope.isAdminAuthorityActivated() || !privateKeyBase64) {
+      if (!$scope.isAdminAuthorityActivated()) {
         // It is not, ask the user to activate it.
         $mdDialog
           .show(
@@ -244,35 +236,7 @@ export default angular
           )
           .then(
             function (ok) {
-              // OK, proceed with activation.
-              boardActivation.init('adminBoard');
-              boardActivation.adminBoardActivate().then(function (response) {
-                if (response && response.data && response.data.error !== '') {
-                  $mdToast
-                    .show(
-                      toastCustom.topCenter(
-                        gettextCatalog.getString(
-                          'The Administration Board could not be activated',
-                        ),
-                        'error',
-                      ),
-                    )
-                    .then(null, function () {
-                      deferred.reject(response.data.error);
-                    });
-                } else {
-                  boardActivation.openBoardAdmin().then(
-                    function () {
-                      // The admin board is now activated.
-                      deferred.resolve();
-                    },
-                    function (error) {
-                      // The admin board could not be activated.
-                      deferred.reject(error);
-                    },
-                  );
-                }
-              });
+              deferred.resolve();
             },
             function (cancel) {
               // Cancelled, do not activate.
@@ -454,11 +418,9 @@ export default angular
     };
 
     $scope.isAdminAuthorityActivated = function () {
+      // Dummy Admin board activated status check
       const adminBoard = sessionService.getSelectedAdminBoard();
-      if (!adminBoard) {
-        return false;
-      }
-      return sessionService.getSelectedAdminBoard().privateKey;
+      return adminBoard && adminBoard.id;
     };
 
     const showBallotApprovalError = function () {
@@ -520,23 +482,8 @@ export default angular
             },
           }),
         );
-        p.then(
-          function () {
-            boardActivation.init('adminBoard');
-            boardActivation.adminBoardActivate().then(function (response) {
-              if (response && response.data && response.data.error != '') {
-                $mdToast.show(
-                  toastCustom.topCenter(
-                    'Error to open the adminboard',
-                    'error',
-                  ),
-                );
-              } else {
-                boardActivation.openBoardAdmin().then(function () {
-                  $scope.sign();
-                });
-              }
-            });
+        p.then(function () {
+            $scope.sign();
           },
           function (error) {
             //Not possible to open the $mdDialog
@@ -558,19 +505,13 @@ export default angular
         }
       }
 
-      const privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-
       $q.allSettled(
         votingCardSetsToSign.map(function (vcs) {
           const url = (endpoints.host() + endpoints.votingCardSetSign)
             .replace(electionEventIdPattern, $scope.selectedElectionEventId)
             .replace(votingCardSetIdPattern, vcs.id);
 
-          const body = {
-            privateKeyPEM: privateKeyBase64,
-          };
-
-          return $http.put(url, body);
+          return $http.put(url);
         }),
       ).then(function (responses) {
         const settled = settler.settle(responses);
@@ -641,15 +582,15 @@ export default angular
       return false;
     };
 
-    $scope.isGeneratingPrintFiles = function (){
+    $scope.isGeneratingPrintFiles = function () {
       return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId];
     }
 
-    $scope.completePrintFilesGeneration = function (){
+    $scope.completePrintFilesGeneration = function () {
       return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId] = false;
     }
 
-    $scope.startPrintFilesGeneration = function (){
+    $scope.startPrintFilesGeneration = function () {
       return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId] = true;
     }
 

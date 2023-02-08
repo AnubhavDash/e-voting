@@ -120,7 +120,6 @@
 		"In order to start the constitution, upload the certificate, a file .SKS provided for this Admin Board": "Pour démarrer la constitution, veuillez charger le certificat (un fichier .sks) fourni pour cette commission d’administration.",
 		"Integration issue between components": "Problème d’intégration entre les composants",
 		"Introduce your card": "Introduisez votre carte",
-		"Introduce your card into the smartcard reader": "Introduisez votre carte dans le lecteur de carte à puce.",
 		"Invalid action, please check the Integration tools logs": "Action non valide. Veuillez vérifier les journaux des outils d’intégration.",
 		"Locale": "Emplacement",
 		"Locked": "Verrouillé",
@@ -157,7 +156,7 @@
 		"Please, activate the administration board.": "Veuillez activer la commission d’administration.",
 		"Please, select a ballot box to sign from the list": "Veuillez sélectionner une urne à signer à partir de la liste.",
 		"Please, select ballot boxes for a single electoral authority": "Veuillez sélectionner des urnes pour une seule commission électorale.",
-		"Please, select some ballot box(es) to be download from the list": "Veuillez sélectionner l’urne ou les urnes à télécharger à partir de la liste.",
+		"Please, select some ballot box(es) to download from the list": "Veuillez sélectionner l’urne ou les urnes à télécharger à partir de la liste.",
 		"Please, select some ballot boxes to decrypt from the list": "Veuillez sélectionner l’urne ou les urnes à décrypter à partir de la liste.",
 		"Please, select some ballots to update from the list": "Veuillez sélectionner le ou les bulletins de vote à actualiser à partir de la liste.",
 		"Please, select some ballots to view from the list.": "Veuillez sélectionner le ou les bulletins de vote à afficher à partir de la liste.",
@@ -201,8 +200,6 @@
 		"SERVER_MODE_TESTING": "FR: Testing",
 		"Sign": "Signer",
 		"Signed": "Signé",
-		"Smartcard read": "Carte à puce lue",
-		"Smartcard recorded": "Carte à puce enregistrée",
 		"Some Ballot Boxes have not been decrypted successfully. Please contact support.": "Certaines urnes n’ont pas pu être décryptées. Veuillez contacter le service d’assistance.",
 		"Some ballot(s) could not be updated. Please review the list": "Un ou plusieurs bulletins de vote n’ont pas pu être actualisés. Veuillez vérifier la liste.",
 		"Some errors were encountered during the process. Please contact support.": "Des erreurs se sont produites pendant le processus. Veuillez contacter le service d’assistance.",
@@ -239,7 +236,6 @@
 		"Title": "Titre",
 		"To activate the Board please insert the smart card for each member of the": "Pour activer la commission, veuillez insérer la carte à puce pour chaque membre de la",
 		"To compute": "Au calcul",
-		"To constitute the Board please record the smartcard for each member of the": "Pour constituer la commission, veuillez enregistrer la carte à puce pour chaque membre de la",
 		"To constitute the Board please input the password for each member of the": "Pour constituer la commission, veuillez insérer le mot de passe pour chaque membre de la",
 		"To decrypt": "Au déchiffrement",
 		"To download": "Au téléchargement",
@@ -282,7 +278,6 @@
 		"Write your password": "Saisissez votre mot de passe",
 		"Wrong Administration Board activated": "Commission d’administration activée incorrecte",
 		"Yes": "Oui",
-		"You cannot perform the action for one or more": "Vous ne pouvez pas effectuer l’action pour un ou plusieurs",
-		"You need to extract the smartcard after clicking a new member": "Vous devez extraire la carte à puce après avoir cliqué sur un nouveau membre."
+		"You cannot perform the action for one or more": "Vous ne pouvez pas effectuer l’action pour un ou plusieurs"
 	}
 }

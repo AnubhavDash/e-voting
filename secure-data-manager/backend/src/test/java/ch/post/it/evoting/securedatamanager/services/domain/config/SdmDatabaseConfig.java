@@ -14,8 +14,6 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.web.client.RestTemplate;
 
-import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
@@ -101,11 +99,6 @@ public class SdmDatabaseConfig {
 	@Bean
 	public RestTemplate getRestTemplate() {
 		return mock(RestTemplate.class);
-	}
-
-	@Bean
-	AsymmetricServiceAPI asymmetricServiceAPI() {
-		return new AsymmetricService();
 	}
 
 	@Bean

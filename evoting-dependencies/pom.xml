@@ -22,7 +22,6 @@
 		<config-platformroot.version>${project.version}</config-platformroot.version>
 		<config-tenant.version>${project.version}</config-tenant.version>
 		<control-component.version>${project.version}</control-component.version>
-		<cryptolib.version>${project.version}</cryptolib.version>
 		<domain.version>${project.version}</domain.version>
 		<command-messaging.version>${project.version}</command-messaging.version>
 		<ech-file-converter.version>${project.version}</ech-file-converter.version>
@@ -55,7 +54,6 @@
 		<h2.version>2.1.214</h2.version>
 		<hamcrest.version>2.2</hamcrest.version>
 		<httpclient.version>4.5.13</httpclient.version>
-		<iaik.version>1.6.2</iaik.version>
 		<jackson.version>2.14.1</jackson.version>
 		<jakarta.validation-api.version>3.0.2</jakarta.validation-api.version>
 		<javaee-api.version>6.0-6</javaee-api.version>
@@ -106,22 +104,11 @@
 		<swagger-annotations.version>1.6.9</swagger-annotations.version>
 		<testcontainers.version>1.17.6</testcontainers.version>
 		<versions-maven-plugin.version>2.13.0</versions-maven-plugin.version>
-		<xml-extractor.version>1.4</xml-extractor.version>
 	</properties>
 
 	<dependencyManagement>
 		<dependencies>
 			<!-- Internal dependencies -->
-			<dependency>
-				<groupId>ch.post.it.evoting.integration</groupId>
-				<artifactId>tools-commons</artifactId>
-				<version>${tools-commons.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib</artifactId>
-				<version>${cryptolib.version}</version>
-			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
 				<artifactId>domain</artifactId>
@@ -136,12 +123,6 @@
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>commons-infrastructure</artifactId>
 				<version>${voting-server.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib</artifactId>
-				<version>${cryptolib.version}</version>
-				<type>test-jar</type>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
@@ -636,11 +617,6 @@
 
 			<!-- Others -->
 			<dependency>
-				<groupId>iaik</groupId>
-				<artifactId>iaikPkcs11Wrapper</artifactId>
-				<version>${iaik.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>io.jsonwebtoken</groupId>
 				<artifactId>jjwt</artifactId>
 				<version>${jjwt.version}</version>
@@ -649,11 +625,6 @@
 				<groupId>io.swagger</groupId>
 				<artifactId>swagger-annotations</artifactId>
 				<version>${swagger-annotations.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.swisspush</groupId>
-				<artifactId>xml-extractor</artifactId>
-				<version>${xml-extractor.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

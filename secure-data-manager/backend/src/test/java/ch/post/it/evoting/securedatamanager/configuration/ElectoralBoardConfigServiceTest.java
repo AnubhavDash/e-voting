@@ -26,14 +26,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.application.service.SigningTestData;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
@@ -88,20 +86,20 @@ class ElectoralBoardConfigServiceTest {
 	}
 
 	@Test
-	void notSignAnElectoralAuthorityWithoutStatus() throws ResourceNotFoundException, GeneralCryptoLibException, IOException {
+	void notSignAnElectoralAuthorityWithoutStatus() throws ResourceNotFoundException {
 		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(ELECTORAL_AUTHORITY_JSON_WITHOUT_STATUS);
 
-		assertFalse(electoralBoardConfigService.sign(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID, SigningTestData.PRIVATE_KEY_PEM));
+		assertFalse(electoralBoardConfigService.sign(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID));
 	}
 
 	@Test
 	void signHappyPath(
 			@TempDir
-			final Path tempDir) throws ResourceNotFoundException, GeneralCryptoLibException, IOException {
+			final Path tempDir) throws ResourceNotFoundException {
 		when(electoralAuthorityRepositoryMock.find(anyString())).thenReturn(electoralAuthorityRepositoryReadyJson.toString());
 		when(pathResolver.resolve(any())).thenReturn(tempDir);
 
-		assertTrue(electoralBoardConfigService.sign(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID, SigningTestData.PRIVATE_KEY_PEM));
+		assertTrue(electoralBoardConfigService.sign(ELECTION_EVENT_ID, ELECTORAL_AUTHORITY_ID));
 	}
 
 	@Test

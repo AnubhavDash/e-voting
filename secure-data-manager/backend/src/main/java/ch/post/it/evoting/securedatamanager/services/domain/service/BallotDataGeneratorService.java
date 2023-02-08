@@ -52,21 +52,21 @@ public class BallotDataGeneratorService {
 	/**
 	 * This method generates all the data for a ballot.
 	 *
-	 * @param id              The identifier of the ballot set for which to generate the data.
+	 * @param ballotId              The identifier of the ballot set for which to generate the data.
 	 * @param electionEventId The identifier of the election event to whom this ballot set belongs.
 	 * @return a bean containing information about the result of the generation.
 	 */
-	public DataGeneratorResponse generate(final String id, final String electionEventId) {
+	public DataGeneratorResponse generate(final String ballotId, final String electionEventId) {
 		final DataGeneratorResponse result = new DataGeneratorResponse();
 
 		// basic validation of input
-		if (StringUtils.isEmpty(id)) {
+		if (StringUtils.isEmpty(ballotId)) {
 			result.setSuccessful(false);
 			return result;
 		}
 
 		// read the ballot from the database
-		final String json = repository.find(id);
+		final String json = repository.find(ballotId);
 
 		// simple check if there is a voting card set data returned
 		if (JsonConstants.EMPTY_OBJECT.equals(json)) {
@@ -77,7 +77,7 @@ public class BallotDataGeneratorService {
 		final byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
 
 		final Path file = resolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION).resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(id)
+				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION).resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(ballotId)
 				.resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
 		try {
 			createDirectories(file.getParent());

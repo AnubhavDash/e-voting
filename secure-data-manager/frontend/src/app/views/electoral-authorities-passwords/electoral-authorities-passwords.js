@@ -16,7 +16,7 @@
 			$timeout,
 			$mdToast,
 			gettextCatalog,
-			toastCustom,
+			toastCustom
 		) {
 			const electionEventIdPattern = '{electionEventId}';
 			const electoralAuthorityIdPattern = '{electoralAuthorityId}';

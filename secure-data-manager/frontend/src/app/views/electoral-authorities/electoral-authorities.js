@@ -18,7 +18,6 @@ export default angular
 		CustomDialog,
 		gettextCatalog,
 		toastCustom,
-		boardActivation,
 	) {
 		'use strict';
 
@@ -34,7 +33,6 @@ export default angular
 		const ELECTORAL_AUTH_MEMBERS_MSG_ID = 'Electoral Authority Members';
 		const ADMIN_BOARD_ACTIVATE_MSG_ID = 'Please, activate the administration board.';
 		const ADMIN_BOARD_ACTIVATE_OK_MSG_ID = 'Activate now';
-		const ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID = 'The Administration Board could not be activated';
 		const ADMIN_BOARD_WRONG_ACTIVATED_MSG_ID = 'Wrong Administration Board activated';
 		const ADMIN_BOARD_WRONG_ACTIVATED_EXPLANATION_MSG_ID = 'The active Administration Board does not belong to the Election Event that you are' +
 			' trying to operate. Please deactivate it and activate the corresponding Administration Board for the Election Event';
@@ -207,11 +205,9 @@ export default angular
 		};
 
 		$scope.isAdminAuthorityActivated = function () {
+			// Dummy Admin board activated status check
 			const adminBoard = sessionService.getSelectedAdminBoard();
-			if (!adminBoard) {
-				return false;
-			}
-			return sessionService.getSelectedAdminBoard().privateKey;
+			return adminBoard && adminBoard.id;
 		};
 
 		const showSigningError = function () {
@@ -242,21 +238,7 @@ export default angular
 				);
 				p.then(
 					function () {
-						boardActivation.init('adminBoard');
-						boardActivation.adminBoardActivate().then(function (response) {
-							if (response && response.data && response.data.error != '') {
-								$mdToast.show(
-									toastCustom.topCenter(
-										gettextCatalog.getString(ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID),
-										'error',
-									),
-								);
-							} else {
-								boardActivation.openBoardAdmin().then(function () {
-									$scope.sign();
-								});
-							}
-						});
+						$scope.sign();
 					},
 					function (error) {
 						//Not possible to open the $mdDialog
@@ -278,15 +260,11 @@ export default angular
 				}
 			}
 
-			const privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-
 			const url = (endpoints.host() + endpoints.electoralAuthoritySign)
 				.replace(electionEventIdPattern, $scope.selectedElectionEventId)
 				.replace(electoralAuthorityIdPattern, $scope.selectedAuthority.id);
 
-			const body = {privateKeyPEM: privateKeyBase64};
-
-			$http.put(url, body).then(
+			$http.put(url).then(
 				function () {
 					$rootScope.safeApply(function () {
 						$mdToast.show(

@@ -62,18 +62,6 @@
 			<artifactId>jackson-datatype-jsr310</artifactId>
 		</dependency>
 
-		<!-- cryptolib -->
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-			<exclusions>
-				<exclusion>
-					<groupId>org.bouncycastle</groupId>
-					<artifactId>bcprov-jdk18on</artifactId>
-				</exclusion>
-			</exclusions>
-		</dependency>
-
 		<!-- Logging -->
 		<dependency>
 			<groupId>org.apache.jcs</groupId>

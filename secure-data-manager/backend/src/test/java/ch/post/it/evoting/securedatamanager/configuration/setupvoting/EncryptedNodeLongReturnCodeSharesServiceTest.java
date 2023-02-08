@@ -23,7 +23,6 @@ import java.security.SignatureException;
 import java.util.List;
 import java.util.Locale;
 
-import org.apache.xerces.impl.dv.util.Base64;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -41,6 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -209,7 +210,8 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 			final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.create(ENCRYPTION_GROUP.getGenerator(),
 					List.of(ENCRYPTION_GROUP.getIdentity()));
 			final ElGamalMultiRecipientPublicKey pk = new ElGamalMultiRecipientPublicKey(GroupVector.of(ENCRYPTION_GROUP.getGenerator()));
-			final List<String> allowList = List.of(Base64.encode(new byte[] { 1, 2 }), Base64.encode(new byte[] { 3, 4 }));
+			final Base64 base64 = BaseEncodingFactory.createBase64();
+			final List<String> allowList = List.of(base64.base64Encode(new byte[] { 1, 2 }), base64.base64Encode(new byte[] { 3, 4 }));
 			final List<SetupComponentVerificationData> verificationData = VERIFICATION_CARD_IDS.stream()
 					.map(verificationCardId -> new SetupComponentVerificationData(verificationCardId, ciphertext, ciphertext, pk))
 					.toList();

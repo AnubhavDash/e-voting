@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.config.commons.utils;
+package ch.post.it.evoting.securedatamanager.commons;
 
 import java.io.StringReader;
 import java.util.Map;

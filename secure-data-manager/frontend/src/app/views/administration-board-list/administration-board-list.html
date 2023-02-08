@@ -6,7 +6,7 @@
                        class="md-primary md-raised"
                        id="constitute"
                        ng-attr-title="{{checkSelectedText()}}"
-                       ng-click="constituteAdminboard()"
+                       ng-click="constituteAdminBoard()"
                        ng-disabled="checkSelected()"
                        ng-if="isConstituteVisible()">
                 <md-icon aria-label="{{'Constitute' | translate}}" md-svg-src="assets/icons/ic_person_24px.svg"></md-icon>
@@ -42,7 +42,7 @@
                 <md-checkbox aria-label="Checkbox_{{administrationBoard.id}}"
                              class="md-datatable-theme md-primary"
                              id="check_{{administrationBoard.id}}"
-                             ng-change="uniqueChoice(administrationBoards,administrationBoard)"
+                             ng-change="uniqueChoice(administrationBoards, administrationBoard)"
                              ng-model="administrationBoard.selected">
                 </md-checkbox>
             </td>

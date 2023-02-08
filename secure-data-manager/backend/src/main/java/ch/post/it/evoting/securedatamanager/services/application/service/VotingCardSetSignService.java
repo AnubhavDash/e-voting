@@ -3,15 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import java.io.IOException;
-
 import javax.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -38,14 +35,10 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 	 *
 	 * @param electionEventId the election event id.
 	 * @param votingCardSetId the voting card set id.
-	 * @param privateKeyPEM   PEM file containing the private key.
 	 * @return true if the status is successfully changed to signed. Otherwise, false.
 	 * @throws ResourceNotFoundException if the voting card set is not found.
 	 */
-	public boolean sign(final String electionEventId, final String votingCardSetId, final String privateKeyPEM)
-			throws ResourceNotFoundException, GeneralCryptoLibException, IOException {
-
-		boolean result = false;
+	public boolean sign(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException {
 
 		final JsonObject votingCardSetJson = votingCardSetRepository.getVotingCardSetJson(electionEventId, votingCardSetId);
 
@@ -55,10 +48,10 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 				configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), votingCardSetId, votingCardSetRepository,
 						SynchronizeStatus.PENDING);
 				LOGGER.info("Changed the status of the voting card set. [votingCardSetId: {}]", votingCardSetId);
-				result = true;
+				return true;
 			}
 		}
 
-		return result;
+		return false;
 	}
 }

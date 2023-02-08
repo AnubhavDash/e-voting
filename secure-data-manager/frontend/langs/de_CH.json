@@ -121,7 +121,6 @@
 		"In order to start the constitution, upload the certificate, a file .SKS provided for this Admin Board": "Um die Bildung zu starten, laden Sie das Zertifikat hoch (Datei mit der Endung .sks), das für diesen Administrationsausschuss zur Verfügung gestellt wurde",
 		"Integration issue between components": "Problem bei der Integration von Komponenten",
 		"Introduce your card": "Führen Sie Ihre Karte ein",
-		"Introduce your card into the smartcard reader": "Führen Sie Ihre Karte in das Smartcard-Lesegerät ein",
 		"Invalid action, please check the Integration tools logs": "Ungültige Aktion. Bitte prüfen Sie die Integrationstool-Logs.",
 		"Locale": "Standort",
 		"Locked": "Gesperrt",
@@ -158,7 +157,7 @@
 		"Please, activate the administration board.": "Bitte aktivieren Sie den Administrationsausschuss.",
 		"Please, select a ballot box to sign from the list": "Bitte wählen Sie die Urne von der Liste, die Sie signieren möchten",
 		"Please, select ballot boxes for a single electoral authority": "Bitte wählen Sie Urnen für eine einzelne Wahlbehörde",
-		"Please, select some ballot box(es) to be download from the list": "Bitte wählen Sie eine oder mehrere Urnen aus der Liste, die heruntergeladen werden sollen",
+		"Please, select some ballot box(es) to download from the list": "Bitte wählen Sie eine oder mehrere Urnen aus der Liste, die heruntergeladen werden sollen",
 		"Please, select some ballot boxes to decrypt from the list": "Bitte wählen Sie einige Urnen aus der Liste, die entschlüsselt werden sollen",
 		"Please, select some ballots to update from the list": "DE: Please, select some ballots to update from the list",
 		"Please, select some ballots to view from the list.": "Bitte wählen Sie einige Urnen aus der Liste, die angezeigt werden sollen",
@@ -202,8 +201,6 @@
 		"SERVER_MODE_TESTING": "DE: Testing",
 		"Sign": "Signieren",
 		"Signed": "Signiert",
-		"Smartcard read": "Smartcard gelesen",
-		"Smartcard recorded": "Smartcard erfasst",
 		"Some Ballot Boxes have not been decrypted successfully. Please contact support.": "Einige Urnen wurden nicht erfolgreich entschlüsselt. Bitte kontaktieren Sie den Support.",
 		"Some ballot(s) could not be updated. Please review the list": "DE: Some ballot(s) could not be updated. Please review the list.",
 		"Some errors were encountered during the process. Please contact support.": "Während des Prozesses sind einige Fehler aufgetaucht. Bitte kontaktieren Sie den Support.",
@@ -238,9 +235,7 @@
 		"The passwords do not match": "Die Passwörter stimmen nicht überein",
 		"This action will only be performed on {{status}} voting cards sets": "Dieser Vorgang wird nur mit den {{status}} Stimmabgabekartensätzen durchgeführt.",
 		"Title": "Titel",
-		"To activate the Board please insert the smart card for each member of the": "Bitte zur Aktivierung des Ausschusses die Smartcard einführen, und zwar für jedes Mitglied des",
 		"To compute": "Zu berechnen",
-		"To constitute the Board please record the smartcard for each member of the": "Bitte zur Bildung des Ausschusses die Smartcard erfassen, und zwar für jedes Mitglied des",
 		"To constitute the Board please input the password for each member of the": "Bitte zur Bildung des Ausschusses die Passwort geben, und zwar für jedes Mitglied des",
 		"To decrypt": "Zu entschlüsseln",
 		"To download": "Herunterzuladen",
@@ -282,7 +277,6 @@
 		"Write your password": "Geben Sie Ihr Passwort ein",
 		"Wrong Administration Board activated": "Falscher Administrationsausschuss aktiviert",
 		"Yes": "Ja",
-		"You cannot perform the action for one or more": "Sie können die Aktion nicht durchführen für eine(n) oder mehrere",
-		"You need to extract the smartcard after clicking a new member": "Sie müssen die Smartcard herausziehen, wenn Sie ein neues Mitglied angeklickt haben"
+		"You cannot perform the action for one or more": "Sie können die Aktion nicht durchführen für eine(n) oder mehrere"
 	}
 }

@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -73,9 +72,6 @@ public class BallotConfigController {
 		} catch (final ResourceNotFoundException e) {
 			LOGGER.error("An error occurred while fetching the ballot to sign", e);
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-		} catch (final GeneralCryptoLibException e) {
-			LOGGER.error("An error occurred while signing the ballot", e);
-			return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 		}
 
 		return new ResponseEntity<>(HttpStatus.OK);

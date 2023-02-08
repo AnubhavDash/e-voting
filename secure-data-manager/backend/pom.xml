@@ -24,7 +24,6 @@
 		<spring-integration-core.version>5.5.10</spring-integration-core.version>
 		<spring-security.version>5.7.1</spring-security.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
-		<super-machine.version>0.1.0</super-machine.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
 		<zip4j.version>2.11.2</zip4j.version>
 	</properties>
@@ -73,16 +72,6 @@
 				<version>${jaxb-impl.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>org.swisspush</groupId>
-				<artifactId>super-machine</artifactId>
-				<version>${super-machine.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.swisspush</groupId>
-				<artifactId>xml-extractor</artifactId>
-				<version>${xml-extractor.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>org.mapstruct</groupId>
 				<artifactId>mapstruct</artifactId>
 				<version>${mapstruct.version}</version>
@@ -95,10 +84,6 @@
 			<groupId>ch.post.it.evoting.domain</groupId>
 			<artifactId>domain</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-		</dependency>
 
 		<!-- other dependencies -->
 		<dependency>
@@ -108,14 +93,6 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
 			<artifactId>crypto-primitives-domain</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.swisspush</groupId>
-			<artifactId>super-machine</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.swisspush</groupId>
-			<artifactId>xml-extractor</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -194,10 +171,6 @@
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-pool2</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
@@ -351,10 +324,6 @@
 			<version>${spring-integration-core.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>iaik</groupId>
-			<artifactId>iaikPkcs11Wrapper</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-webmvc</artifactId>
 		</dependency>
@@ -397,12 +366,6 @@
 		<dependency>
 			<groupId>uk.org.webcompere</groupId>
 			<artifactId>system-stubs-jupiter</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

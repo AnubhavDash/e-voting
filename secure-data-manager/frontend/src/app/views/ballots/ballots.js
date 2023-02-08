@@ -36,7 +36,6 @@ export default angular
     gettextCatalog,
     ballotprinter,
     toastCustom,
-    boardActivation,
   ) {
     'use strict';
 
@@ -53,7 +52,6 @@ export default angular
     const BALLOT_UPDATED_MSG_ID = 'Ballot(s) updated!';
     const ADMIN_BOARD_ACTIVATE_MSG_ID = 'Please, activate the administration board';
     const ADMIN_BOARD_ACTIVATE_OK_MSG_ID = 'Activate now';
-    const ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID = 'The Administration Board could not be activated';
     const ADMIN_BOARD_WRONG_ACTIVATED_MSG_ID = 'Wrong Administration Board activated';
     const ADMIN_BOARD_WRONG_ACTIVATED_EXPLANATION_MSG_ID = 'The active Administration Board does not belong to the Election Event that you are' +
       ' trying to operate. Please deactivate it and activate the corresponding Administration Board for the Election Event';
@@ -153,11 +151,9 @@ export default angular
     };
 
     $scope.isAdminAuthorityActivated = function () {
+      // Dummy Admin board activated status check
       const adminBoard = sessionService.getSelectedAdminBoard();
-      if (!adminBoard) {
-        return false;
-      }
-      return sessionService.getSelectedAdminBoard().privateKey;
+      return adminBoard && adminBoard.id;
     };
 
     const showBallotApprovalError = function () {
@@ -217,21 +213,7 @@ export default angular
         );
         p.then(
           function () {
-            boardActivation.init('adminBoard');
-            boardActivation.adminBoardActivate().then(function (response) {
-              if (response && response.data && response.data.error != '') {
-                $mdToast.show(
-                  toastCustom.topCenter(
-                    gettextCatalog.getString(ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID),
-                    'error',
-                  ),
-                );
-              } else {
-                boardActivation.openBoardAdmin().then(function () {
-                  $scope.update();
-                });
-              }
-            });
+            $scope.update();
           },
           function (error) {
             //Not possible to open the $mdDialog
@@ -255,7 +237,6 @@ export default angular
 
       $scope.ballotApprovalResults = [];
       $scope.ballotApprovalError = false;
-      const privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
 
       $q.allSettled(
         ballotsToUpdate.map(function (ballot) {
@@ -263,11 +244,7 @@ export default angular
             .replace(electionEventIdPattern, $scope.selectedElectionEventId)
             .replace(ballotIdPattern, ballot.id);
 
-          const body = {
-            privateKeyPEM: privateKeyBase64,
-          };
-
-          return $http.put(url, body);
+          return $http.put(url);
         }),
       ).then(function (responses) {
         const settled = settler.settle(responses);

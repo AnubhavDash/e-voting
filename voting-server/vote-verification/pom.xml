@@ -77,11 +77,6 @@
 			<artifactId>jackson-annotations</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-		</dependency>
-
 		<!-- JPA Service provider -->
 		<dependency>
 			<groupId>org.hibernate</groupId>

@@ -50,8 +50,8 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeyTy
 import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyPayloadService;
