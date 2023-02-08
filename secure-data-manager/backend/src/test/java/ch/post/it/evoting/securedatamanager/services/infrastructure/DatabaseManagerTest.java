@@ -23,6 +23,7 @@ import com.orientechnologies.orient.core.db.document.ODatabaseDocument;
 import com.orientechnologies.orient.core.metadata.security.ORole;
 import com.orientechnologies.orient.core.metadata.security.ORule.ResourceGeneric;
 import com.orientechnologies.orient.core.metadata.security.OSecurity;
+import com.orientechnologies.orient.core.metadata.security.OSecurityResourceAll;
 import com.orientechnologies.orient.core.metadata.security.OUser;
 
 /**
@@ -41,7 +42,8 @@ class DatabaseManagerTest {
 
 	@BeforeEach
 	void setUp() {
-		this.orientDB = new OrientDB(TYPE.name().toLowerCase(Locale.ENGLISH) + ":" + PATH, OrientDBConfig.defaultConfig());
+		this.orientDB = new OrientDB(TYPE.name().toLowerCase(Locale.ENGLISH) + ":" + PATH, OrientDBConfig.builder()
+				.addGlobalUser(USERNAME, PASSWORD, OSecurityResourceAll.INSTANCE.getResourceString()).build());
 		manager = new DatabaseManager(orientDB, TYPE, NAME, USERNAME, PASSWORD);
 	}
 
@@ -55,11 +57,11 @@ class DatabaseManagerTest {
 	void testCreateDatabase() {
 		manager.createDatabase();
 		assertTrue(orientDB.exists(NAME));
-		try (ODatabaseSession session = orientDB.open(NAME, USERNAME, PASSWORD)) {
-			OSecurity security = session.getMetadata().getSecurity();
-			ORole role = security.getRole(ORole.ADMIN);
+		try (final ODatabaseSession session = orientDB.open(NAME, USERNAME, PASSWORD)) {
+			final OSecurity security = session.getMetadata().getSecurity();
+			final ORole role = security.getRole(ORole.ADMIN);
 			assertTrue(role.allow(ResourceGeneric.BYPASS_RESTRICTED, null, ORole.PERMISSION_ALL));
-			OUser user = security.getUser(USERNAME);
+			final OUser user = security.getUser(USERNAME);
 			assertTrue(user.checkPassword(PASSWORD));
 			assertTrue(user.getRoles().contains(role));
 		}
@@ -70,7 +72,7 @@ class DatabaseManagerTest {
 		orientDB.create(NAME, ODatabaseType.MEMORY);
 		manager.createDatabase();
 
-		try (ODatabaseSession session = orientDB.open(NAME, OUser.ADMIN, OUser.ADMIN)) {
+		try (final ODatabaseSession session = orientDB.open(NAME, USERNAME, PASSWORD)) {
 			assertNull(session.getMetadata().getSecurity().getUser(USERNAME));
 		}
 	}
@@ -90,7 +92,7 @@ class DatabaseManagerTest {
 	@Test
 	void testOpenDatabase() {
 		manager.createDatabase();
-		try (ODatabaseDocument database = manager.openDatabase()) {
+		try (final ODatabaseDocument database = manager.openDatabase()) {
 			assertNotNull(database.getMetadata().getSecurity().getUser(USERNAME));
 		}
 	}
