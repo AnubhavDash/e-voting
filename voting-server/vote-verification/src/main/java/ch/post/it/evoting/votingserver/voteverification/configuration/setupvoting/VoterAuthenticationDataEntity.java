@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.voteverification.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -65,7 +64,7 @@ public class VoterAuthenticationDataEntity {
 		this.ballotId = validateUUID(ballotId);
 		this.verificationCardId = validateUUID(verificationCardId);
 		this.votingCardId = validateUUID(votingCardId);
-		this.credentialId = checkNotNull(credentialId);
+		this.credentialId = validateUUID(credentialId);
 	}
 
 	public Long getId() {

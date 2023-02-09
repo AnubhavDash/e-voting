@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.voteverification.voting.authenticatevoter;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 
@@ -51,7 +50,7 @@ public class AuthenticationResource {
 		trackIdInstance.setTrackId(trackingId);
 
 		validateUUID(electionEventId);
-		checkNotNull(credentialId);
+		validateUUID(credentialId);
 
 		return authenticationService.authenticate(electionEventId, credentialId).toString();
 	}

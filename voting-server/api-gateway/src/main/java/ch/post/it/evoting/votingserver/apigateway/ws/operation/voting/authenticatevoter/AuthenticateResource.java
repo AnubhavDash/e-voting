@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.voting.authenticatevoter;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
@@ -71,7 +70,7 @@ public class AuthenticateResource {
 		final String trackingId = trackIdGenerator.generate();
 
 		validateUUID(electionEventId);
-		checkNotNull(credentialId);
+		validateUUID(credentialId);
 
 		try {
 			final JsonNode processResponse = RetrofitConsumer.processResponse(

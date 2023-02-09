@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.voteverification.configuration.setupvoti
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
@@ -93,7 +92,7 @@ public class VoterAuthenticationDataResource {
 			final String credentialId) {
 
 		validateUUID(electionEventId);
-		checkNotNull(credentialId);
+		validateUUID(credentialId);
 
 		LOGGER.debug("Retrieving voter authentication data... [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 

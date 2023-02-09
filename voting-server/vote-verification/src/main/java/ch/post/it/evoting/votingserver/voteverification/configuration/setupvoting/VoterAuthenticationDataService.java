@@ -58,7 +58,7 @@ public class VoterAuthenticationDataService {
 
 	public SetupComponentVoterAuthenticationData getVoterAuthenticationData(final String electionEventId, final String credentialId) {
 		validateUUID(electionEventId);
-		checkNotNull(credentialId);
+		validateUUID(credentialId);
 
 		final VoterAuthenticationDataEntity voterAuthenticationDataEntity =
 				voterAuthenticationDataRepository.findByElectionEventIdAndCredentialId(electionEventId, credentialId)

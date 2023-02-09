@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.voteverification.voting.authenticatevoter;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 
@@ -66,7 +65,7 @@ public class AuthenticationService {
 
 	public JsonNode authenticate(final String electionEventId, final String credentialId) throws ResourceNotFoundException, IOException {
 		validateUUID(electionEventId);
-		checkNotNull(credentialId);
+		validateUUID(credentialId);
 
 		// Create object response.
 		final ObjectNode responseObjectNode = objectMapper.createObjectNode();

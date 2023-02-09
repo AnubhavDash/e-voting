@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.voteverification.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -98,7 +97,7 @@ public class ChoiceReturnCodesResource {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(credentialId);
+		validateUUID(credentialId);
 		validateUUID(verificationCardId);
 
 		// For now the ballot id comes aside the vote.

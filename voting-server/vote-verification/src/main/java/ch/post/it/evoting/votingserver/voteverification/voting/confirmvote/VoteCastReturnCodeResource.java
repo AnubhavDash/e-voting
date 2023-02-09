@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.voteverification.voting.confirmvote;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -98,7 +97,7 @@ public class VoteCastReturnCodeResource {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(credentialId);
+		validateUUID(credentialId);
 		validateUUID(verificationCardId);
 
 		final ConfirmationKey confirmationKey = deserializeConfirmationKey(electionEventId, confirmationKeyJson);
