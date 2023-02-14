@@ -22,7 +22,7 @@ class XmlNormalizerTest {
 	@Test
 	void normalizeOnDeliveryWithMalformedWriteIns() {
 		final String malformedWriteIn = "test  two spaces";
-		Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
+		final Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
 		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
@@ -30,9 +30,19 @@ class XmlNormalizerTest {
 	}
 
 	@Test
+	void normalizeOnDeliveryWithWhitespaceWriteIn() {
+		final String malformedWriteIn = " ";
+		final Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
+		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
+		assertThat(normalizedDelivery)
+				.usingRecursiveComparison()
+				.isEqualTo(createEch0110DeliveryWithWriteIn("-"));
+	}
+
+	@Test
 	void normalizeOnDeliveryWithNormalWriteIns() {
 		final String malformedWriteIn = "test two spaces";
-		Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
+		final Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
 		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
@@ -41,7 +51,7 @@ class XmlNormalizerTest {
 
 	@Test
 	void normalizeOnDeliveryWithNoWriteIns() {
-		Delivery delivery = new Delivery();
+		final Delivery delivery = new Delivery();
 		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
@@ -59,9 +69,19 @@ class XmlNormalizerTest {
 	}
 
 	@Test
+	void normalizeOnEch0220DeliveryWithWhitespaceWriteIns() {
+		final String malformedWriteIn = " ";
+		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(malformedWriteIn);
+		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
+		assertThat(normalizedDelivery)
+				.usingRecursiveComparison()
+				.isEqualTo(createEch0220DeliveryWithWriteIn("-"));
+	}
+
+	@Test
 	void normalizeOnEch0220DeliveryWithNormalWriteIns() {
 		final String malformedWriteIn = "test two spaces";
-		ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(malformedWriteIn);
+		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(malformedWriteIn);
 		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
@@ -70,7 +90,7 @@ class XmlNormalizerTest {
 
 	@Test
 	void normalizeOnEch0220DeliveryWithNoWriteIns() {
-		ch.ech.xmlns.ech_0222._1.Delivery delivery = new ch.ech.xmlns.ech_0222._1.Delivery();
+		final ch.ech.xmlns.ech_0222._1.Delivery delivery = new ch.ech.xmlns.ech_0222._1.Delivery();
 		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
