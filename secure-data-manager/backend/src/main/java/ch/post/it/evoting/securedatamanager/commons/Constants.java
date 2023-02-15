@@ -59,8 +59,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized.xml";
 
-	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN = "configuration-anonymized.xml.p7";
-
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
 
 	public static final String SETUP_SECRET_KEY_FILE_NAME = "setupSecretKey.json";

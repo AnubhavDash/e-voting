@@ -503,12 +503,7 @@ public class PreconfigurationRepository {
 		if (!Files.exists(configurationFile)) {
 			Files.copy(sourcePath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED), configurationFile);
 		}
-
-		final Path configurationFileSignature = destinationPath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN);
-		if (!Files.exists(configurationFileSignature)) {
-			Files.copy(sourcePath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN), configurationFileSignature);
-		}
-		LOGGER.info("Configuration anonymized files copied");
+		LOGGER.info("Configuration anonymized file copied");
 	}
 
 	private void copyEncryptionParametersPayloadFile(final String electionEventId) {
