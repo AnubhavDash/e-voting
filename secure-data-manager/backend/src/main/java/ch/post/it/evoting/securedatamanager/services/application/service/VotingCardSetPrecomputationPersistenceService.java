@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
@@ -50,6 +51,7 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeyTy
 import ch.post.it.evoting.domain.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
@@ -73,6 +75,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComp
 @ConditionalOnProperty("role.isConfig")
 public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCardSetService {
 
+	public static final String VOTING_CARD_SUFFIX = "a13eca37fa";
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationPersistenceService.class);
 	private static final String EA_BIRTH_YEAR = "birthYear";
 	private static final String EA_BIRTH_DATE = "birthDate";
@@ -216,7 +219,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 	}
 
-	private void persistVoterInitialCodesPayload(final VerificationCardSet precomputeContext, List<GenVerDatOutput> genVerDatOutputs,
+	private void persistVoterInitialCodesPayload(final VerificationCardSet precomputeContext, final List<GenVerDatOutput> genVerDatOutputs,
 			final List<String> verificationCardIds, final List<String> startVotingKeys, final String ballotId, final String ballotAlias) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
@@ -242,7 +245,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 		final List<VoterInitialCodes> voterInitialCodes = IntStream.range(0, voters.size())
 				.parallel()
-				.mapToObj(voter -> new VoterInitialCodes(voterIdentifications.get(voter), verificationCardIds.get(voter),
+				.mapToObj(voter -> new VoterInitialCodes(voterIdentifications.get(voter), getVotingCardId(verificationCardIds.get(voter)),
 						verificationCardIds.get(voter), startVotingKeys.get(voter), extendedAuthenticationFactors.get(voter),
 						ballotCastingKeys.get(voter)))
 				.toList();
@@ -252,6 +255,18 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		LOGGER.info(
 				"Successfully created and persisted the voter initial codes payload. [electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
 				electionEventId, verificationCardSetId, votingCardSetId);
+	}
+
+	/**
+	 * Truncates the {@code verificationCardId} then add a suffix.
+	 *
+	 * @param verificationCardId the verification card id to truncate.
+	 * @return the votingCardId based on the provided verificationCardId.
+	 */
+	@VisibleForTesting
+	String getVotingCardId(final String verificationCardId) {
+		final String votingCardId = verificationCardId.substring(0, Constants.BASE16_ID_LENGTH - VOTING_CARD_SUFFIX.length()) + VOTING_CARD_SUFFIX;
+		return validateUUID(votingCardId);
 	}
 
 	private List<VoterType> getVotersFromConfigurationAnonymized(final String electionEventId, final String verificationCardSetId,
