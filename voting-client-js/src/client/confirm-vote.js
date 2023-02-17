@@ -74,7 +74,7 @@ module.exports = (function () {
 		const endpoint = config('endpoints.confirmations')
 			.replace('{electionEventId}', session('voterAuthenticationData').electionEventId)
 			.replace('{verificationCardSetId}', session('voterAuthenticationData').verificationCardSetId)
-			.replace('{credentialId}', session('credentialId'))
+			.replace('{credentialId}', session('voterAuthenticationData').credentialId)
 			.replace('{verificationCardId}', session('voterAuthenticationData').verificationCardId);
 
 		const xhr = new XMLHttpRequest();
