@@ -27,12 +27,12 @@
 	<properties>
 		<com.github.cukespace.version>1.6.7</com.github.cukespace.version>
 		<easymock.version>4.3</easymock.version>
-		<hibernate.version>5.5.8.Final</hibernate.version>
+		<hibernate.version>5.5.9.Final</hibernate.version>
 		<hsqldb.version>2.3.6</hsqldb.version>
 		<info.cukes.version>1.2.5</info.cukes.version>
 		<jbosscc-needle.version>2.2</jbosscc-needle.version>
 		<system-rules.version>1.19.0</system-rules.version>
-		<hibernate-validator.version>7.0.4.Final</hibernate-validator.version>
+		<hibernate-validator.version>7.0.5.Final</hibernate-validator.version>
 		<jakarta.el.version>4.0.2</jakarta.el.version>
 	</properties>
 

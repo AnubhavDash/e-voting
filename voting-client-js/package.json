@@ -63,6 +63,9 @@
   "resolutions": {
     "commander": "3.0.2",
     "glob-parent": "6.0.2",
-    "unset-value": "2.0.1"
+    "unset-value": "2.0.1",
+    "engine.io": "6.2.1",
+    "decode-uri-component": "0.2.1",
+    "ua-parser-js": "0.7.33"
   }
 }
