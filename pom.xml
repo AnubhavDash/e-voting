@@ -23,6 +23,7 @@
 		<module>tools/config-cryptographic-parameters-tool</module>
 		<module>tools/xml-signature</module>
 		<module>database</module>
+		<module>architecture-rules</module>
 	</modules>
 
 	<properties>

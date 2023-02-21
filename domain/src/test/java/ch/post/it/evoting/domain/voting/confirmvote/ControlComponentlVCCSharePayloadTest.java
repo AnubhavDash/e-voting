@@ -97,7 +97,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase());
+		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase(Locale.ENGLISH));
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
 		rootNode.put("isVerified", true);
@@ -152,7 +152,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase());
+		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase(Locale.ENGLISH));
 		rootNodeLocal.set("confirmationKey", confirmationKeyNode);
 
 		rootNodeLocal.put("isVerified", false);
@@ -195,7 +195,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase());
+		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase(Locale.ENGLISH));
 		rootNodeLocal.set("confirmationKey", confirmationKeyNode);
 
 		// Generate random bytes for signature content and create payload signature.

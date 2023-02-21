@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.function.Predicate;
@@ -65,7 +66,7 @@ public final class DatabaseManagerFactory implements AutoCloseable {
 		checkNotNull(passwordFile);
 
 		this.passwordFile = passwordFile;
-		this.databaseType = ODatabaseType.valueOf(databaseType.toUpperCase());
+		this.databaseType = ODatabaseType.valueOf(databaseType.toUpperCase(Locale.ENGLISH));
 		this.orientDB = new OrientDB(databaseType + ":" + databasePath, OrientDBConfig.builder()
 				.addGlobalUser(DEFAULT_USERNAME, getPasswordFromFile(passwordFile), OSecurityResourceAll.INSTANCE.getResourceString())
 				.build());

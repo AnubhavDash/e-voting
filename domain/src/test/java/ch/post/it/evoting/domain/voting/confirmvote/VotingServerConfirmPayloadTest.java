@@ -75,7 +75,7 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + element.getValue().toString(16).toUpperCase());
+		confirmationKeyNode.put("element", "0x" + element.getValue().toString(16).toUpperCase(Locale.ENGLISH));
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);

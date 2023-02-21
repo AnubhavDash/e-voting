@@ -33,12 +33,13 @@
 		<voting-server.version>${project.version}</voting-server.version>
 
 		<!-- Other properties -->
+		<archunit.version>1.0.1</archunit.version>
 		<awaitility.version>4.2.0</awaitility.version>
 		<bouncycastle.version>1.72</bouncycastle.version>
 		<build.version>${project.version}</build.version>
 		<byte-buddy.version>1.12.19</byte-buddy.version>
 		<crypto-primitives.version>1.2.0.1</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.2.0.2</crypto-primitives-domain.version>
+		<crypto-primitives-domain.version>1.2.0.3</crypto-primitives-domain.version>
 		<crypto-primitives-ts.version>1.2.0.2</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
@@ -568,11 +569,15 @@
 				<artifactId>converter-jackson</artifactId>
 				<version>${retrofit.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>com.jayway.jsonpath</groupId>
 				<artifactId>json-path</artifactId>
 				<version>${jsonpath.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
 			</dependency>
 
 			<!-- Other org.* -->
