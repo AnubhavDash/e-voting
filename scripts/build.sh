@@ -52,6 +52,8 @@ rm -rf e-voting
 rm -rf evoting-e2e-dev
 rm -rf crypto-primitives*
 
+tagInfo=$(git ls-remote --tags ${repository_base_url}e-voting/evoting-e2e-dev.git | grep evoting-e2e-dev-$evoting_version)
+
 echo "Installing the iaikPkcs11Wrapper into Maven local repository"
 
 echo "Cloning e-voting $evoting_version branch..."
@@ -85,8 +87,11 @@ if [ "$crypto_primitives_version_from_domain" != "$crypto_primitives_version" ];
 	exit 1
 fi
 
-# Clone evoting-e2e-dev
-git clone -b evoting-e2e-dev-$evoting_e2e_dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
+if [ -n "$tagInfo" ]; then
+  # Clone evoting-e2e-dev
+  git clone -b evoting-e2e-dev-$evoting_e2e_dev_version ${repository_base_url}e-voting/evoting-e2e-dev.git
+else
+fi
 
 # Build
 # Maven options to clean install while skipping tests execution and ensuring parallel build where possible.
@@ -112,7 +117,7 @@ echo "E-voting successfully built!"
 echo "Creating hashes_256.txt file. Please wait..."
 find_file_selection=" -not -path "*/.m2/*" -a
 (
--name "control-components-runnable*.jar"
+-name "control-component-runnable*.jar"
 -o -name "*-rest.war"
 -o -name "*message-broker-orchestrator-*.jar"
 -o -name "*secure-data-manager-*.zip"
