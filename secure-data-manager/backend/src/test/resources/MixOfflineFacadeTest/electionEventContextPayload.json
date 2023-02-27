@@ -1,1 +1,829 @@
-{"encryptionGroup":{"p":"0xBFF67CCCAE0F61B38BA70AD736CFA8EA284B5D6CAEBF2FED2FC88D0ADFF9E2B220BFD9CCDA59BD3BD52B12CDFCCF41AA3D9BF81F95A7D59452690BF45F7993BE760ABBCA3E29705D473A66638DCD6EA78663C0DB91E3E0AB1DFE1AFF25181D4D2C3BA059F9131D95D37F431233EA2276E052C960DCB130F9DFFDC0BE977C9947E7AE05EA516AA81B2528FEF03625ACFCF495C3AB5D5F176E06F1382AE96A470321092C0C1C02A196AB4DA20D3605B4E72A5CFD16CF9381C83513EBD18A8A4A21BF95B864EDA4C0214583E99A3180F7A561F19D451BC4354E7A284DC7EB0C5A05DC58856C6DC8CF3A57B42D866D85F453D1BD8CC61117FB606A40AF0A0EF76D603C7A307C0B8854355D5836774C6BB12238E09806782A487BB9888AE1DB54DECA3FEC374D30CC9A722D3052585069D212B62FD6758710337CA17411E82FF7E7E7B754F4C9F3A1C49AA15E0D0A0E9B05A2EA880216D052B780E68168CA336309D3C1802A278AFCF1C0F8FA3381C145DA0864892221B960ECD6D46165E057B55EEB","q":"0x5FFB3E665707B0D9C5D3856B9B67D4751425AEB6575F97F697E446856FFCF159105FECE66D2CDE9DEA958966FE67A0D51ECDFC0FCAD3EACA293485FA2FBCC9DF3B055DE51F14B82EA39D3331C6E6B753C331E06DC8F1F0558EFF0D7F928C0EA6961DD02CFC898ECAE9BFA18919F5113B702964B06E58987CEFFEE05F4BBE4CA3F3D702F528B5540D92947F781B12D67E7A4AE1D5AEAF8BB703789C1574B52381908496060E0150CB55A6D1069B02DA73952E7E8B67C9C0E41A89F5E8C5452510DFCADC3276D26010A2C1F4CD18C07BD2B0F8CEA28DE21AA73D1426E3F5862D02EE2C42B636E4679D2BDA16C336C2FA29E8DEC663088BFDB035205785077BB6B01E3D183E05C42A1AAEAC1B3BA635D8911C704C033C15243DDCC44570EDAA6F651FF61BA698664D391698292C2834E9095B17EB3AC38819BE50BA08F417FBF3F3DBAA7A64F9D0E24D50AF0685074D82D17544010B68295BC07340B46519B184E9E0C01513C57E78E07C7D19C0E0A2ED0432449110DCB0766B6A30B2F02BDAAF75","g":"0x3"},"electionEventContext":{"electionEventId":"75d9887bf624490f9b2e34b09d35543e","verificationCardSetContexts":[{"verificationCardSetId":"1843a20955bd4f04b2df3c047bf398b9","ballotBoxId":"2e79fa61489344feb59dd146c4890434","testBallotBox":true,"numberOfWriteInFields":2,"numberOfVotingCards":10,"gracePeriod":900,"primesMappingTable":{"pTable":[{"actualVotingOption":"WRITE_IN_d4a79da1cb8d4ca28584a4bee29a872f","encodedVotingOption":73},{"actualVotingOption":"WRITE_IN_d4a79da1cb8d4ca28584a4bee29a872f","encodedVotingOption":89},{"actualVotingOption":"ae3a5d49-b15d-3e88-8bdd-cbf965497a8c","encodedVotingOption":19},{"actualVotingOption":"ae3a5d49-b15d-3e88-8bdd-cbf965497a8c","encodedVotingOption":71},{"actualVotingOption":"1-1","encodedVotingOption":13},{"actualVotingOption":"1-1","encodedVotingOption":59},{"actualVotingOption":"1-2","encodedVotingOption":31},{"actualVotingOption":"1-2","encodedVotingOption":103},{"actualVotingOption":"1-3","encodedVotingOption":61},{"actualVotingOption":"1-3","encodedVotingOption":101},{"actualVotingOption":"1-4","encodedVotingOption":41},{"actualVotingOption":"1-4","encodedVotingOption":79},{"actualVotingOption":"1-5","encodedVotingOption":7},{"actualVotingOption":"1-5","encodedVotingOption":37}]}},{"verificationCardSetId":"d64d3b71f0bc4ea3962881829dd8170c","ballotBoxId":"b6bcfe2759ef4e858a7fe6e3d714298c","testBallotBox":true,"numberOfWriteInFields":2,"numberOfVotingCards":10,"gracePeriod":900,"primesMappingTable":{"pTable":[{"actualVotingOption":"8814c2b6-8c73-38e8-99e6-830bffdf32c6","encodedVotingOption":113},{"actualVotingOption":"57a30570-1722-3a7e-a8f9-7dd643d7f339","encodedVotingOption":131},{"actualVotingOption":"b9c57a40-a555-35e1-972c-a1a6b7e03381","encodedVotingOption":107},{"actualVotingOption":"WRITE_IN_d4a79da1cb8d4ca28584a4bee29a872f","encodedVotingOption":73},{"actualVotingOption":"WRITE_IN_d4a79da1cb8d4ca28584a4bee29a872f","encodedVotingOption":89},{"actualVotingOption":"ae3a5d49-b15d-3e88-8bdd-cbf965497a8c","encodedVotingOption":19},{"actualVotingOption":"ae3a5d49-b15d-3e88-8bdd-cbf965497a8c","encodedVotingOption":71},{"actualVotingOption":"1-1","encodedVotingOption":13},{"actualVotingOption":"1-1","encodedVotingOption":59},{"actualVotingOption":"1-2","encodedVotingOption":31},{"actualVotingOption":"1-2","encodedVotingOption":103},{"actualVotingOption":"1-3","encodedVotingOption":61},{"actualVotingOption":"1-3","encodedVotingOption":101},{"actualVotingOption":"1-4","encodedVotingOption":41},{"actualVotingOption":"1-4","encodedVotingOption":79},{"actualVotingOption":"1-5","encodedVotingOption":7},{"actualVotingOption":"1-5","encodedVotingOption":37}]}},{"verificationCardSetId":"352844eec95848038cf353bcda6a5273","ballotBoxId":"d442a9a6a93b4c93a0562efed4796d52","testBallotBox":true,"numberOfWriteInFields":0,"numberOfVotingCards":10,"gracePeriod":900,"primesMappingTable":{"pTable":[{"actualVotingOption":"8814c2b6-8c73-38e8-99e6-830bffdf32c6","encodedVotingOption":113},{"actualVotingOption":"57a30570-1722-3a7e-a8f9-7dd643d7f339","encodedVotingOption":131},{"actualVotingOption":"b9c57a40-a555-35e1-972c-a1a6b7e03381","encodedVotingOption":107}]}},{"verificationCardSetId":"230c6ebb227f4646921a65146e2339c3","ballotBoxId":"5cf77f6543d0468fb385e6429d233b4d","testBallotBox":true,"numberOfWriteInFields":2,"numberOfVotingCards":35,"gracePeriod":900,"primesMappingTable":{"pTable":[{"actualVotingOption":"8814c2b6-8c73-38e8-99e6-830bffdf32c6","encodedVotingOption":113},{"actualVotingOption":"57a30570-1722-3a7e-a8f9-7dd643d7f339","encodedVotingOption":131},{"actualVotingOption":"b9c57a40-a555-35e1-972c-a1a6b7e03381","encodedVotingOption":107},{"actualVotingOption":"WRITE_IN_d4a79da1cb8d4ca28584a4bee29a872f","encodedVotingOption":73},{"actualVotingOption":"WRITE_IN_d4a79da1cb8d4ca28584a4bee29a872f","encodedVotingOption":89},{"actualVotingOption":"ae3a5d49-b15d-3e88-8bdd-cbf965497a8c","encodedVotingOption":19},{"actualVotingOption":"ae3a5d49-b15d-3e88-8bdd-cbf965497a8c","encodedVotingOption":71},{"actualVotingOption":"1-1","encodedVotingOption":13},{"actualVotingOption":"1-1","encodedVotingOption":59},{"actualVotingOption":"1-2","encodedVotingOption":31},{"actualVotingOption":"1-2","encodedVotingOption":103},{"actualVotingOption":"1-3","encodedVotingOption":61},{"actualVotingOption":"1-3","encodedVotingOption":101},{"actualVotingOption":"1-4","encodedVotingOption":41},{"actualVotingOption":"1-4","encodedVotingOption":79},{"actualVotingOption":"1-5","encodedVotingOption":7},{"actualVotingOption":"1-5","encodedVotingOption":37}]}}],"startTime":"2022-08-01T15:00:00","finishTime":"2023-03-31T18:00:00"},"signature":{"signatureContents":"cC0kj01TYk4GPL2OnuyYH6vEI7L0EMi68VbHeydV1YYnzVCpR5ec7z2fy/ckl/+fDX/aHmBmyO0+Vcge78sjje1e1billHE5dVHtublvWI3TUjGX9lygMgiwHTmadwsDgWFcFUrLZDVV1rM3F4BJb1/Qx129UaRxW6p1VHb2bcPkoOOZ5VgRkxFUCCW6km+nQQl0zcWgEm5ar5fNDlgXy7rqercy9+9JQoYcdCG9Sr8ntaEQEXBgei5UV0dsA6hRaBXqR5WbRgRsNco75COX+QQGCSA6JPkQ3/QlxADu12t2id21d4bEriD6llwptWIWMZowRUlVGgRcnve0wFflDGYDtnmZ4a6Db4t0Hkb96MzHaNBT1vuQiro89u0L3U8C/4edmx8AK9Ay8eHwkl6p6wK8wEzQq2Cda38IM7oqgFE/eBM+EMplM+equNds39cdWSjUjjnRH6JOsOBwqaid/DJYP/9U0JRyYbIxNi0FL0d+3BaMx6E01rI/SQykXU4H"}}
+{
+	"encryptionGroup": {
+		"p": "0xBFF67CCCAE0F61B38BA70AD736CFA8EA284B5D6CAEBF2FED2FC88D0ADFF9E2B220BFD9CCDA59BD3BD52B12CDFCCF41AA3D9BF81F95A7D59452690BF45F7993BE760ABBCA3E29705D473A66638DCD6EA78663C0DB91E3E0AB1DFE1AFF25181D4D2C3BA059F9131D95D37F431233EA2276E052C960DCB130F9DFFDC0BE977C9947E7AE05EA516AA81B2528FEF03625ACFCF495C3AB5D5F176E06F1382AE96A470321092C0C1C02A196AB4DA20D3605B4E72A5CFD16CF9381C83513EBD18A8A4A21BF95B864EDA4C0214583E99A3180F7A561F19D451BC4354E7A284DC7EB0C5A05DC58856C6DC8CF3A57B42D866D85F453D1BD8CC61117FB606A40AF0A0EF76D603C7A307C0B8854355D5836774C6BB12238E09806782A487BB9888AE1DB54DECA3FEC374D30CC9A722D3052585069D212B62FD6758710337CA17411E82FF7E7E7B754F4C9F3A1C49AA15E0D0A0E9B05A2EA880216D052B780E68168CA336309D3C1802A278AFCF1C0F8FA3381C145DA0864892221B960ECD6D46165E057B55EEB",
+		"q": "0x5FFB3E665707B0D9C5D3856B9B67D4751425AEB6575F97F697E446856FFCF159105FECE66D2CDE9DEA958966FE67A0D51ECDFC0FCAD3EACA293485FA2FBCC9DF3B055DE51F14B82EA39D3331C6E6B753C331E06DC8F1F0558EFF0D7F928C0EA6961DD02CFC898ECAE9BFA18919F5113B702964B06E58987CEFFEE05F4BBE4CA3F3D702F528B5540D92947F781B12D67E7A4AE1D5AEAF8BB703789C1574B52381908496060E0150CB55A6D1069B02DA73952E7E8B67C9C0E41A89F5E8C5452510DFCADC3276D26010A2C1F4CD18C07BD2B0F8CEA28DE21AA73D1426E3F5862D02EE2C42B636E4679D2BDA16C336C2FA29E8DEC663088BFDB035205785077BB6B01E3D183E05C42A1AAEAC1B3BA635D8911C704C033C15243DDCC44570EDAA6F651FF61BA698664D391698292C2834E9095B17EB3AC38819BE50BA08F417FBF3F3DBAA7A64F9D0E24D50AF0685074D82D17544010B68295BC07340B46519B184E9E0C01513C57E78E07C7D19C0E0A2ED0432449110DCB0766B6A30B2F02BDAAF75",
+		"g": "0x3"
+	},
+	"electionEventContext": {
+		"electionEventId": "a04474fad0d046e3b636604b9812dfda",
+		"verificationCardSetContexts": [
+			{
+				"verificationCardSetId": "6e5e81f0b8924853a6c7f28ed58bdd7a",
+				"ballotBoxId": "db179b4e53ce476ebc45d76330a9a3d7",
+				"testBallotBox": true,
+				"numberOfWriteInFields": 0,
+				"numberOfVotingCards": 1,
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+							"encodedVotingOption": 7
+						},
+						{
+							"actualVotingOption": "3aa38c9e-6e93-3159-91e1-c3da90681572",
+							"encodedVotingOption": 13
+						},
+						{
+							"actualVotingOption": "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+							"encodedVotingOption": 19
+						},
+						{
+							"actualVotingOption": "ecdbcc43-396a-348f-a671-919abfff4e12",
+							"encodedVotingOption": 59
+						},
+						{
+							"actualVotingOption": "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+							"encodedVotingOption": 71
+						},
+						{
+							"actualVotingOption": "e9da718b-469e-35d4-8d7d-d6329621e755",
+							"encodedVotingOption": 61
+						},
+						{
+							"actualVotingOption": "004e5a94-c242-3ba4-837b-131b5698eaa7",
+							"encodedVotingOption": 41
+						},
+						{
+							"actualVotingOption": "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+							"encodedVotingOption": 37
+						},
+						{
+							"actualVotingOption": "562a2034-f9a8-3783-abf5-624ec5ac08be",
+							"encodedVotingOption": 31
+						},
+						{
+							"actualVotingOption": "e6467637-1921-3c4f-b669-88ba2f73a193",
+							"encodedVotingOption": 89
+						},
+						{
+							"actualVotingOption": "65113930-4472-3aac-9cfd-162f501c78f5",
+							"encodedVotingOption": 73
+						},
+						{
+							"actualVotingOption": "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+							"encodedVotingOption": 79
+						},
+						{
+							"actualVotingOption": "99",
+							"encodedVotingOption": 653
+						},
+						{
+							"actualVotingOption": "244ab111-a5d4-4090-bed3-79f850a27fa1",
+							"encodedVotingOption": 643
+						},
+						{
+							"actualVotingOption": "50504845-5222-4e70-8d34-f812fce04009",
+							"encodedVotingOption": 641
+						},
+						{
+							"actualVotingOption": "9ef97382-006e-4e3d-b079-1b7e53da339b",
+							"encodedVotingOption": 647
+						},
+						{
+							"actualVotingOption": "97e7687a-9ce7-4724-91bb-17396344b50c",
+							"encodedVotingOption": 659
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 263
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 271
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 383
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 479
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 499
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 541
+						},
+						{
+							"actualVotingOption": "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+							"encodedVotingOption": 571
+						},
+						{
+							"actualVotingOption": "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+							"encodedVotingOption": 593
+						},
+						{
+							"actualVotingOption": "b70e7acc-d866-307b-ab29-840bee593607",
+							"encodedVotingOption": 521
+						},
+						{
+							"actualVotingOption": "b70e7acc-d866-307b-ab29-840bee593607",
+							"encodedVotingOption": 523
+						},
+						{
+							"actualVotingOption": "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+							"encodedVotingOption": 241
+						},
+						{
+							"actualVotingOption": "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+							"encodedVotingOption": 421
+						},
+						{
+							"actualVotingOption": "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+							"encodedVotingOption": 281
+						},
+						{
+							"actualVotingOption": "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+							"encodedVotingOption": 317
+						},
+						{
+							"actualVotingOption": "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+							"encodedVotingOption": 103
+						},
+						{
+							"actualVotingOption": "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+							"encodedVotingOption": 313
+						},
+						{
+							"actualVotingOption": "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+							"encodedVotingOption": 251
+						},
+						{
+							"actualVotingOption": "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+							"encodedVotingOption": 419
+						},
+						{
+							"actualVotingOption": "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+							"encodedVotingOption": 359
+						},
+						{
+							"actualVotingOption": "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+							"encodedVotingOption": 619
+						},
+						{
+							"actualVotingOption": "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+							"encodedVotingOption": 379
+						},
+						{
+							"actualVotingOption": "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+							"encodedVotingOption": 409
+						},
+						{
+							"actualVotingOption": "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+							"encodedVotingOption": 353
+						},
+						{
+							"actualVotingOption": "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+							"encodedVotingOption": 547
+						},
+						{
+							"actualVotingOption": "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+							"encodedVotingOption": 467
+						},
+						{
+							"actualVotingOption": "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+							"encodedVotingOption": 577
+						},
+						{
+							"actualVotingOption": "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+							"encodedVotingOption": 257
+						},
+						{
+							"actualVotingOption": "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+							"encodedVotingOption": 503
+						},
+						{
+							"actualVotingOption": "88e97dea-f138-3521-92a4-6a53c2129725",
+							"encodedVotingOption": 101
+						},
+						{
+							"actualVotingOption": "88e97dea-f138-3521-92a4-6a53c2129725",
+							"encodedVotingOption": 433
+						},
+						{
+							"actualVotingOption": "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+							"encodedVotingOption": 331
+						},
+						{
+							"actualVotingOption": "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+							"encodedVotingOption": 557
+						},
+						{
+							"actualVotingOption": "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+							"encodedVotingOption": 151
+						},
+						{
+							"actualVotingOption": "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+							"encodedVotingOption": 211
+						},
+						{
+							"actualVotingOption": "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+							"encodedVotingOption": 223
+						},
+						{
+							"actualVotingOption": "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+							"encodedVotingOption": 491
+						},
+						{
+							"actualVotingOption": "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+							"encodedVotingOption": 107
+						},
+						{
+							"actualVotingOption": "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+							"encodedVotingOption": 181
+						},
+						{
+							"actualVotingOption": "6897f800-d8b6-3886-af36-ca89c92b23bd",
+							"encodedVotingOption": 283
+						},
+						{
+							"actualVotingOption": "6897f800-d8b6-3886-af36-ca89c92b23bd",
+							"encodedVotingOption": 563
+						},
+						{
+							"actualVotingOption": "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+							"encodedVotingOption": 131
+						},
+						{
+							"actualVotingOption": "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+							"encodedVotingOption": 337
+						},
+						{
+							"actualVotingOption": "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+							"encodedVotingOption": 113
+						},
+						{
+							"actualVotingOption": "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+							"encodedVotingOption": 443
+						}
+					]
+				}
+			},
+			{
+				"verificationCardSetId": "8b51a11e130246feaaf564426c01d5a2",
+				"ballotBoxId": "a57fbd6e2cf3476f9faf8d5038f26daa",
+				"testBallotBox": true,
+				"numberOfWriteInFields": 1,
+				"numberOfVotingCards": 20,
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+							"encodedVotingOption": 7
+						},
+						{
+							"actualVotingOption": "3aa38c9e-6e93-3159-91e1-c3da90681572",
+							"encodedVotingOption": 13
+						},
+						{
+							"actualVotingOption": "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+							"encodedVotingOption": 19
+						},
+						{
+							"actualVotingOption": "ecdbcc43-396a-348f-a671-919abfff4e12",
+							"encodedVotingOption": 59
+						},
+						{
+							"actualVotingOption": "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+							"encodedVotingOption": 71
+						},
+						{
+							"actualVotingOption": "e9da718b-469e-35d4-8d7d-d6329621e755",
+							"encodedVotingOption": 61
+						},
+						{
+							"actualVotingOption": "004e5a94-c242-3ba4-837b-131b5698eaa7",
+							"encodedVotingOption": 41
+						},
+						{
+							"actualVotingOption": "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+							"encodedVotingOption": 37
+						},
+						{
+							"actualVotingOption": "562a2034-f9a8-3783-abf5-624ec5ac08be",
+							"encodedVotingOption": 31
+						},
+						{
+							"actualVotingOption": "e6467637-1921-3c4f-b669-88ba2f73a193",
+							"encodedVotingOption": 89
+						},
+						{
+							"actualVotingOption": "65113930-4472-3aac-9cfd-162f501c78f5",
+							"encodedVotingOption": 73
+						},
+						{
+							"actualVotingOption": "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+							"encodedVotingOption": 79
+						},
+						{
+							"actualVotingOption": "99",
+							"encodedVotingOption": 653
+						},
+						{
+							"actualVotingOption": "244ab111-a5d4-4090-bed3-79f850a27fa1",
+							"encodedVotingOption": 643
+						},
+						{
+							"actualVotingOption": "50504845-5222-4e70-8d34-f812fce04009",
+							"encodedVotingOption": 641
+						},
+						{
+							"actualVotingOption": "9ef97382-006e-4e3d-b079-1b7e53da339b",
+							"encodedVotingOption": 647
+						},
+						{
+							"actualVotingOption": "97e7687a-9ce7-4724-91bb-17396344b50c",
+							"encodedVotingOption": 659
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 263
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 271
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 383
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 479
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 499
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 541
+						},
+						{
+							"actualVotingOption": "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+							"encodedVotingOption": 571
+						},
+						{
+							"actualVotingOption": "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+							"encodedVotingOption": 593
+						},
+						{
+							"actualVotingOption": "b70e7acc-d866-307b-ab29-840bee593607",
+							"encodedVotingOption": 521
+						},
+						{
+							"actualVotingOption": "b70e7acc-d866-307b-ab29-840bee593607",
+							"encodedVotingOption": 523
+						},
+						{
+							"actualVotingOption": "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+							"encodedVotingOption": 241
+						},
+						{
+							"actualVotingOption": "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+							"encodedVotingOption": 421
+						},
+						{
+							"actualVotingOption": "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+							"encodedVotingOption": 281
+						},
+						{
+							"actualVotingOption": "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+							"encodedVotingOption": 317
+						},
+						{
+							"actualVotingOption": "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+							"encodedVotingOption": 103
+						},
+						{
+							"actualVotingOption": "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+							"encodedVotingOption": 313
+						},
+						{
+							"actualVotingOption": "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+							"encodedVotingOption": 251
+						},
+						{
+							"actualVotingOption": "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+							"encodedVotingOption": 419
+						},
+						{
+							"actualVotingOption": "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+							"encodedVotingOption": 359
+						},
+						{
+							"actualVotingOption": "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+							"encodedVotingOption": 619
+						},
+						{
+							"actualVotingOption": "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+							"encodedVotingOption": 379
+						},
+						{
+							"actualVotingOption": "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+							"encodedVotingOption": 409
+						},
+						{
+							"actualVotingOption": "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+							"encodedVotingOption": 353
+						},
+						{
+							"actualVotingOption": "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+							"encodedVotingOption": 547
+						},
+						{
+							"actualVotingOption": "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+							"encodedVotingOption": 467
+						},
+						{
+							"actualVotingOption": "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+							"encodedVotingOption": 577
+						},
+						{
+							"actualVotingOption": "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+							"encodedVotingOption": 257
+						},
+						{
+							"actualVotingOption": "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+							"encodedVotingOption": 503
+						},
+						{
+							"actualVotingOption": "88e97dea-f138-3521-92a4-6a53c2129725",
+							"encodedVotingOption": 101
+						},
+						{
+							"actualVotingOption": "88e97dea-f138-3521-92a4-6a53c2129725",
+							"encodedVotingOption": 433
+						},
+						{
+							"actualVotingOption": "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+							"encodedVotingOption": 331
+						},
+						{
+							"actualVotingOption": "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+							"encodedVotingOption": 557
+						},
+						{
+							"actualVotingOption": "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+							"encodedVotingOption": 151
+						},
+						{
+							"actualVotingOption": "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+							"encodedVotingOption": 211
+						},
+						{
+							"actualVotingOption": "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+							"encodedVotingOption": 223
+						},
+						{
+							"actualVotingOption": "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+							"encodedVotingOption": 491
+						},
+						{
+							"actualVotingOption": "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+							"encodedVotingOption": 107
+						},
+						{
+							"actualVotingOption": "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+							"encodedVotingOption": 181
+						},
+						{
+							"actualVotingOption": "6897f800-d8b6-3886-af36-ca89c92b23bd",
+							"encodedVotingOption": 283
+						},
+						{
+							"actualVotingOption": "6897f800-d8b6-3886-af36-ca89c92b23bd",
+							"encodedVotingOption": 563
+						},
+						{
+							"actualVotingOption": "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+							"encodedVotingOption": 131
+						},
+						{
+							"actualVotingOption": "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+							"encodedVotingOption": 337
+						},
+						{
+							"actualVotingOption": "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+							"encodedVotingOption": 113
+						},
+						{
+							"actualVotingOption": "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+							"encodedVotingOption": 443
+						},
+						{
+							"actualVotingOption": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+							"encodedVotingOption": 677
+						},
+						{
+							"actualVotingOption": "WRITE_IN_a0f91cee5dd4422080fa9e5f54c9a003",
+							"encodedVotingOption": 673
+						},
+						{
+							"actualVotingOption": "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+							"encodedVotingOption": 661
+						},
+						{
+							"actualVotingOption": "b5c605ec-9398-41d9-b934-006c548381c3",
+							"encodedVotingOption": 683
+						}
+					]
+				}
+			},
+			{
+				"verificationCardSetId": "005525f0bac04b27936aff0c0e599375",
+				"ballotBoxId": "e5683d875940415192cc52147aa3830e",
+				"testBallotBox": true,
+				"numberOfWriteInFields": 1,
+				"numberOfVotingCards": 20,
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+							"encodedVotingOption": 677
+						},
+						{
+							"actualVotingOption": "WRITE_IN_a0f91cee5dd4422080fa9e5f54c9a003",
+							"encodedVotingOption": 673
+						},
+						{
+							"actualVotingOption": "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+							"encodedVotingOption": 661
+						},
+						{
+							"actualVotingOption": "b5c605ec-9398-41d9-b934-006c548381c3",
+							"encodedVotingOption": 683
+						}
+					]
+				}
+			},
+			{
+				"verificationCardSetId": "a044b4f9b8c24aadb980587f6d4634d2",
+				"ballotBoxId": "2ce731a891a243a8a533cb0f8fda3c25",
+				"testBallotBox": true,
+				"numberOfWriteInFields": 0,
+				"numberOfVotingCards": 35,
+				"gracePeriod": 900,
+				"primesMappingTable": {
+					"pTable": [
+						{
+							"actualVotingOption": "fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+							"encodedVotingOption": 7
+						},
+						{
+							"actualVotingOption": "3aa38c9e-6e93-3159-91e1-c3da90681572",
+							"encodedVotingOption": 13
+						},
+						{
+							"actualVotingOption": "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+							"encodedVotingOption": 19
+						},
+						{
+							"actualVotingOption": "ecdbcc43-396a-348f-a671-919abfff4e12",
+							"encodedVotingOption": 59
+						},
+						{
+							"actualVotingOption": "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+							"encodedVotingOption": 71
+						},
+						{
+							"actualVotingOption": "e9da718b-469e-35d4-8d7d-d6329621e755",
+							"encodedVotingOption": 61
+						},
+						{
+							"actualVotingOption": "004e5a94-c242-3ba4-837b-131b5698eaa7",
+							"encodedVotingOption": 41
+						},
+						{
+							"actualVotingOption": "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+							"encodedVotingOption": 37
+						},
+						{
+							"actualVotingOption": "562a2034-f9a8-3783-abf5-624ec5ac08be",
+							"encodedVotingOption": 31
+						},
+						{
+							"actualVotingOption": "e6467637-1921-3c4f-b669-88ba2f73a193",
+							"encodedVotingOption": 89
+						},
+						{
+							"actualVotingOption": "65113930-4472-3aac-9cfd-162f501c78f5",
+							"encodedVotingOption": 73
+						},
+						{
+							"actualVotingOption": "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+							"encodedVotingOption": 79
+						},
+						{
+							"actualVotingOption": "99",
+							"encodedVotingOption": 653
+						},
+						{
+							"actualVotingOption": "244ab111-a5d4-4090-bed3-79f850a27fa1",
+							"encodedVotingOption": 643
+						},
+						{
+							"actualVotingOption": "50504845-5222-4e70-8d34-f812fce04009",
+							"encodedVotingOption": 641
+						},
+						{
+							"actualVotingOption": "9ef97382-006e-4e3d-b079-1b7e53da339b",
+							"encodedVotingOption": 647
+						},
+						{
+							"actualVotingOption": "97e7687a-9ce7-4724-91bb-17396344b50c",
+							"encodedVotingOption": 659
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 263
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 271
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 383
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 479
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 499
+						},
+						{
+							"actualVotingOption": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+							"encodedVotingOption": 541
+						},
+						{
+							"actualVotingOption": "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+							"encodedVotingOption": 571
+						},
+						{
+							"actualVotingOption": "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+							"encodedVotingOption": 593
+						},
+						{
+							"actualVotingOption": "b70e7acc-d866-307b-ab29-840bee593607",
+							"encodedVotingOption": 521
+						},
+						{
+							"actualVotingOption": "b70e7acc-d866-307b-ab29-840bee593607",
+							"encodedVotingOption": 523
+						},
+						{
+							"actualVotingOption": "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+							"encodedVotingOption": 241
+						},
+						{
+							"actualVotingOption": "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+							"encodedVotingOption": 421
+						},
+						{
+							"actualVotingOption": "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+							"encodedVotingOption": 281
+						},
+						{
+							"actualVotingOption": "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+							"encodedVotingOption": 317
+						},
+						{
+							"actualVotingOption": "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+							"encodedVotingOption": 103
+						},
+						{
+							"actualVotingOption": "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+							"encodedVotingOption": 313
+						},
+						{
+							"actualVotingOption": "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+							"encodedVotingOption": 251
+						},
+						{
+							"actualVotingOption": "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+							"encodedVotingOption": 419
+						},
+						{
+							"actualVotingOption": "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+							"encodedVotingOption": 359
+						},
+						{
+							"actualVotingOption": "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+							"encodedVotingOption": 619
+						},
+						{
+							"actualVotingOption": "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+							"encodedVotingOption": 379
+						},
+						{
+							"actualVotingOption": "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+							"encodedVotingOption": 409
+						},
+						{
+							"actualVotingOption": "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+							"encodedVotingOption": 353
+						},
+						{
+							"actualVotingOption": "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+							"encodedVotingOption": 547
+						},
+						{
+							"actualVotingOption": "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+							"encodedVotingOption": 467
+						},
+						{
+							"actualVotingOption": "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+							"encodedVotingOption": 577
+						},
+						{
+							"actualVotingOption": "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+							"encodedVotingOption": 257
+						},
+						{
+							"actualVotingOption": "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+							"encodedVotingOption": 503
+						},
+						{
+							"actualVotingOption": "88e97dea-f138-3521-92a4-6a53c2129725",
+							"encodedVotingOption": 101
+						},
+						{
+							"actualVotingOption": "88e97dea-f138-3521-92a4-6a53c2129725",
+							"encodedVotingOption": 433
+						},
+						{
+							"actualVotingOption": "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+							"encodedVotingOption": 331
+						},
+						{
+							"actualVotingOption": "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+							"encodedVotingOption": 557
+						},
+						{
+							"actualVotingOption": "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+							"encodedVotingOption": 151
+						},
+						{
+							"actualVotingOption": "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+							"encodedVotingOption": 211
+						},
+						{
+							"actualVotingOption": "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+							"encodedVotingOption": 223
+						},
+						{
+							"actualVotingOption": "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+							"encodedVotingOption": 491
+						},
+						{
+							"actualVotingOption": "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+							"encodedVotingOption": 107
+						},
+						{
+							"actualVotingOption": "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+							"encodedVotingOption": 181
+						},
+						{
+							"actualVotingOption": "6897f800-d8b6-3886-af36-ca89c92b23bd",
+							"encodedVotingOption": 283
+						},
+						{
+							"actualVotingOption": "6897f800-d8b6-3886-af36-ca89c92b23bd",
+							"encodedVotingOption": 563
+						},
+						{
+							"actualVotingOption": "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+							"encodedVotingOption": 131
+						},
+						{
+							"actualVotingOption": "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+							"encodedVotingOption": 337
+						},
+						{
+							"actualVotingOption": "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+							"encodedVotingOption": 113
+						},
+						{
+							"actualVotingOption": "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+							"encodedVotingOption": 443
+						}
+					]
+				}
+			}
+		],
+		"startTime": "2022-12-14T07:00:00",
+		"finishTime": "2023-12-14T23:00:00"
+	},
+	"signature": {
+		"signatureContents": "Wa+khGOjpHF5dbqWigmHAebBHJdiFwdE+Gdx2acVYXQTszZDw62zWn6ST+u454TbGA5daHhv1G8OZjs9bv+BKGNqrK+4xWEPDcH2Fd7C5L76MMSchqZF0n3Y3Joea0hmDbJutlpqHWCBvE0R5b+hLilgQAR/uY79paLNkGOv7px8G6ARiCUaCvSS2YvXAwU3b0DCzk49rbn+Q/TMlsGW59S9KsCc72v8XhS6mtiHtOFyDeiCkOO+3H/7IDpjy+y6QC0P51UcG5JBFaSXJSpFhdNKc5QCyNH175s11awjbF2I5wWT5YHBChFqmRXqosWmvU+9jPZRjXn0N7tsHDq4ma+AGaMTj3oHOeJlqxpCsFHlNqyG1niCyaQsnIg7k5sAFIHqTFXf7qJ2GV8pHKq8xMtiMaECLcKbe1ZJTngBeO0/Mrg9I87geQxarpJUm+HHidIJkY46TyZtMCHZh6C8HhKDl0Ayqg64M2vc72RSBunjIdUU13k6l40GO6wwQP/w"
+	}
+}

@@ -1,1 +1,919 @@
-{"contests":[{"id":"fcf3aa77d1b744fc8aae541dd596ff1c","defaultTitle":"Proposition (de)","alias":"1000000000-2","defaultDescription":"Proposition (de)","electionEvent":{"id":"75d9887bf624490f9b2e34b09d35543e"},"template":"options","fullBlank":"false","options":[{"id":"21c7f29b74f846039b096433dacd43e7","representation":"107","attribute":"e4f49e0616dd49c0885b627c713470d7"},{"id":"8ba0ce7b64694b84a52e09019ac4e73f","representation":"113","attribute":"1179324265974fd8bb204f3fde3c11e5"},{"id":"7644f1f6408545feb90e79bb3c3323e5","representation":"131","attribute":"008c56247ec147b9ba544f3a7d149f2c"}],"attributes":[{"id":"13b9020d69c54cf58d245e617c3b2bac","alias":"WRITE_IN_7e3210c8036a4060b1eeac20193cb9b5","related":["dd5a24d8d48942b1b696b687b8b639fd"],"correctness":false},{"id":"1179324265974fd8bb204f3fde3c11e5","alias":"8814c2b6-8c73-38e8-99e6-830bffdf32c6","related":["dd5a24d8d48942b1b696b687b8b639fd"],"correctness":false},{"id":"dd5a24d8d48942b1b696b687b8b639fd","alias":"1000000000-EVotingProposition","related":[],"correctness":true},{"id":"008c56247ec147b9ba544f3a7d149f2c","alias":"57a30570-1722-3a7e-a8f9-7dd643d7f339","related":["dd5a24d8d48942b1b696b687b8b639fd"],"correctness":false},{"id":"e4f49e0616dd49c0885b627c713470d7","alias":"b9c57a40-a555-35e1-972c-a1a6b7e03381","related":["dd5a24d8d48942b1b696b687b8b639fd"],"correctness":false}],"questions":[{"id":"7e3210c8036a4060b1eeac20193cb9b5","max":"1","min":"0","accumulation":"1","writeIn":"false","blankAttribute":"1179324265974fd8bb204f3fde3c11e5","writeInAttribute":"13b9020d69c54cf58d245e617c3b2bac","attribute":"dd5a24d8d48942b1b696b687b8b639fd","fusions":[]}]},{"id":"a0c3985abb2f429ba6bcd892b8f433e3","defaultTitle":"Election (de)","alias":"1000000000-1","defaultDescription":"Election (de)","electionEvent":{"id":"75d9887bf624490f9b2e34b09d35543e"},"template":"listsAndCandidates","fullBlank":"true","options":[{"id":"ca43c88e1b584c6c93e1f7078448093b","representation":"7","attribute":"8f2348f9f563447da9b7390fb2fadf46"},{"id":"420eecb16e854920a6f006e91fe27266","representation":"13","attribute":"c6b44a3d1ec24aa5ab7a30609d1571c7"},{"id":"111d0fb457c44c3d8b92788d1773e498","representation":"19","attribute":"cc7d3ccf5d1d4628a2de3c1817ee5421"},{"id":"172bb82f9f5e4dd7a317ff35f36235dd","representation":"31","attribute":"4678e9a99d0a4943b1487c0cef3a960c"},{"id":"e70a35b079454d8ea3b9fa1be638ebd8","representation":"37","attribute":"8f2348f9f563447da9b7390fb2fadf46"},{"id":"1ed80e7bb97848f186d8c6623fe5cf8f","representation":"41","attribute":"7d07791d50a341a1a834cb9fad8f2c7f"},{"id":"8e4d5c38215f4b55b01ee277df5b336e","representation":"59","attribute":"c6b44a3d1ec24aa5ab7a30609d1571c7"},{"id":"1ee3de89937941a5a788362504d193ee","representation":"61","attribute":"7972512674434c3881e2c82bcb1edaad"},{"id":"353a258bad0c4842b6860322c0105f58","representation":"71","attribute":"cc7d3ccf5d1d4628a2de3c1817ee5421"},{"id":"5502ede8723041e9b3fcb3e7e3e9425d","representation":"73","attribute":"3ba7b87e91c047338311718ed20c6048"},{"id":"0087ac02d7a746a79ad8ef78e9924d49","representation":"79","attribute":"7d07791d50a341a1a834cb9fad8f2c7f"},{"id":"55e40b00b34d425481a13e2ad9ad0ce9","representation":"89","attribute":"3ba7b87e91c047338311718ed20c6048"},{"id":"9a809b027c4a41249a1d4bce8d366014","representation":"101","attribute":"7972512674434c3881e2c82bcb1edaad"},{"id":"e19956a63c20468d96cb9b6dec1e2098","representation":"103","attribute":"4678e9a99d0a4943b1487c0cef3a960c"}],"attributes":[{"id":"3ba7b87e91c047338311718ed20c6048","alias":"WRITE_IN_d4a79da1cb8d4ca28584a4bee29a872f","related":["09ad471b1d724745b9832cd02593ba5e"],"correctness":false},{"id":"09ad471b1d724745b9832cd02593ba5e","alias":"candidates","related":[],"correctness":true},{"id":"cc7d3ccf5d1d4628a2de3c1817ee5421","alias":"ae3a5d49-b15d-3e88-8bdd-cbf965497a8c","related":["09ad471b1d724745b9832cd02593ba5e"],"correctness":false},{"id":"c4cff385a3734ab499870c0a43aedc63","alias":"list_for_1-1","related":[],"correctness":false},{"id":"9f8fcefc718445aaab629d6e9784ca1a","alias":"list_for_1-2","related":[],"correctness":false},{"id":"620ea9073b2f405983770d7e6ff4ddc2","alias":"list_for_1-3","related":[],"correctness":false},{"id":"8ccc750c245b4b1bb3340122d4d205c9","alias":"list_for_1-4","related":[],"correctness":false},{"id":"4cdba5ca614c4d228953d03c078747c3","alias":"list_for_1-5","related":[],"correctness":false},{"id":"c6b44a3d1ec24aa5ab7a30609d1571c7","alias":"1-1","related":["c4cff385a3734ab499870c0a43aedc63","09ad471b1d724745b9832cd02593ba5e"],"correctness":false},{"id":"4678e9a99d0a4943b1487c0cef3a960c","alias":"1-2","related":["9f8fcefc718445aaab629d6e9784ca1a","09ad471b1d724745b9832cd02593ba5e"],"correctness":false},{"id":"7972512674434c3881e2c82bcb1edaad","alias":"1-3","related":["620ea9073b2f405983770d7e6ff4ddc2","09ad471b1d724745b9832cd02593ba5e"],"correctness":false},{"id":"7d07791d50a341a1a834cb9fad8f2c7f","alias":"1-4","related":["8ccc750c245b4b1bb3340122d4d205c9","09ad471b1d724745b9832cd02593ba5e"],"correctness":false},{"id":"8f2348f9f563447da9b7390fb2fadf46","alias":"1-5","related":["09ad471b1d724745b9832cd02593ba5e","4cdba5ca614c4d228953d03c078747c3"],"correctness":false}],"questions":[{"id":"d4a79da1cb8d4ca28584a4bee29a872f","max":"2","min":"1","accumulation":"2","writeIn":"true","blankAttribute":"cc7d3ccf5d1d4628a2de3c1817ee5421","writeInAttribute":"3ba7b87e91c047338311718ed20c6048","attribute":"09ad471b1d724745b9832cd02593ba5e","fusions":[]}]}],"synchronized":"true","defaultTitle":"ballot_1000000000-2_1000000000-1","alias":"ballot_3","details":"Synchronized","id":"067e062aa95e4a2886f8c770b87839c9","defaultDescription":"ballot_1000000000-2_1000000000-1","electionEvent":{"id":"75d9887bf624490f9b2e34b09d35543e"},"status":"UPDATED","ballotBoxes":"BE-CH-1|BE-MU-10003 + BE-CT-1|BE-MU-10003"}
+{
+	"id": "0a9f687fd88c416bbfb8e2bb6939c357",
+	"defaultTitle": "ballot_ch_test_nrw_test_majorz_test",
+	"defaultDescription": "ballot_ch_test_nrw_test_majorz_test",
+	"alias": "ballot_2",
+	"electionEvent": {
+		"id": "a04474fad0d046e3b636604b9812dfda"
+	},
+	"contests": [
+		{
+			"id": "4533e569bee648d692bde1f1fd6cbcf6",
+			"defaultTitle": "Beispielabstimmung",
+			"alias": "ch_test",
+			"defaultDescription": "Beispielabstimmung",
+			"electionEvent": {
+				"id": "a04474fad0d046e3b636604b9812dfda"
+			},
+			"template": "options",
+			"fullBlank": "false",
+			"options": [
+				{
+					"id": "b0d3b29435f048dcaa63e4e63ea95c25",
+					"representation": "7",
+					"attribute": "074e7b49465744b08214474198860446"
+				},
+				{
+					"id": "fbd16c2e895c403eb21387571321a539",
+					"representation": "13",
+					"attribute": "c6b058d045da4921850ffb2243f6fa3d"
+				},
+				{
+					"id": "b717e1aa15eb4cf1b636c071357379ad",
+					"representation": "19",
+					"attribute": "251d799291f0436eae0f6d043abbac17"
+				},
+				{
+					"id": "2c1f694cb1734bd09b6ed43d7cbee3b7",
+					"representation": "31",
+					"attribute": "7f73b47439ea415b9ca6adde40f5f197"
+				},
+				{
+					"id": "e6935267134a4ee2b0557b72389c3e8d",
+					"representation": "37",
+					"attribute": "ef18f789d9d04df688c6777f0f5f24cc"
+				},
+				{
+					"id": "045d590908d54580abb889b1d679c4bd",
+					"representation": "41",
+					"attribute": "55efd6a28f9d4138a7b5802b3165f8c5"
+				},
+				{
+					"id": "bc311f711b594083ac9df025f11a7408",
+					"representation": "59",
+					"attribute": "7270a6bd2a5d415ebd9c0cff9f6baaf8"
+				},
+				{
+					"id": "c0a915f0a245437da1809a12263256e6",
+					"representation": "61",
+					"attribute": "6c297af3f3dd4eddb87177f8ad6dc84b"
+				},
+				{
+					"id": "948a15baae6240d596afe86b67527059",
+					"representation": "71",
+					"attribute": "650a0cc7fb9243afbdf6142a319a11ff"
+				},
+				{
+					"id": "65fbbb4a31104d409882ce9906c533e6",
+					"representation": "73",
+					"attribute": "c94419d71fcf4dd7b15b0cac16b68394"
+				},
+				{
+					"id": "db5117bd9cf54b73a80c0c62843af733",
+					"representation": "79",
+					"attribute": "388ff487f3d84c6aba2972ac2d104956"
+				},
+				{
+					"id": "3a4442feb0814c4abfeb6a492b8bc884",
+					"representation": "89",
+					"attribute": "fc86441a650046979765af2565a3552e"
+				}
+			],
+			"attributes": [
+				{
+					"id": "6ac0efddf5734c98b0c478de4229de19",
+					"alias": "WRITE_IN_cd93448dcd8e48f79a46d66197ee8edb",
+					"related": [
+						"86995408b9dd4e0e8e9d3cb296e686f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "7270a6bd2a5d415ebd9c0cff9f6baaf8",
+					"alias": "ecdbcc43-396a-348f-a671-919abfff4e12",
+					"related": [
+						"7e6d90695674444399a8d933ff4d61c9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "222e97db7a304072be2e461ada009fef",
+					"alias": "WRITE_IN_71df0b113d684c73a5bd4495e2bc7d4e",
+					"related": [
+						"7e6d90695674444399a8d933ff4d61c9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "84765917c13d4c53ad90e842fa0f37af",
+					"alias": "WRITE_IN_a2ef01df689d4cd9b2cfe42dbc71c44b",
+					"related": [
+						"c789c3455f5e44d0bde7a83af6fd62b2"
+					],
+					"correctness": false
+				},
+				{
+					"id": "fc86441a650046979765af2565a3552e",
+					"alias": "e6467637-1921-3c4f-b669-88ba2f73a193",
+					"related": [
+						"86995408b9dd4e0e8e9d3cb296e686f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "55efd6a28f9d4138a7b5802b3165f8c5",
+					"alias": "004e5a94-c242-3ba4-837b-131b5698eaa7",
+					"related": [
+						"1de1311d60d7418096abdf8834142ed9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "074e7b49465744b08214474198860446",
+					"alias": "fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+					"related": [
+						"c789c3455f5e44d0bde7a83af6fd62b2"
+					],
+					"correctness": false
+				},
+				{
+					"id": "41f6005b4f8642898d7c43b0dbc62605",
+					"alias": "WRITE_IN_eca57ba5d66f4e9d95f738e2471a6701",
+					"related": [
+						"1de1311d60d7418096abdf8834142ed9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "c789c3455f5e44d0bde7a83af6fd62b2",
+					"alias": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+					"related": [],
+					"correctness": true
+				},
+				{
+					"id": "7e6d90695674444399a8d933ff4d61c9",
+					"alias": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+					"related": [],
+					"correctness": true
+				},
+				{
+					"id": "1de1311d60d7418096abdf8834142ed9",
+					"alias": "b173aebb-7b2c-476a-97fa-c81d640e498a",
+					"related": [],
+					"correctness": true
+				},
+				{
+					"id": "86995408b9dd4e0e8e9d3cb296e686f5",
+					"alias": "1129f74b-1e49-4636-9731-84dba618bec6",
+					"related": [],
+					"correctness": true
+				},
+				{
+					"id": "c6b058d045da4921850ffb2243f6fa3d",
+					"alias": "3aa38c9e-6e93-3159-91e1-c3da90681572",
+					"related": [
+						"c789c3455f5e44d0bde7a83af6fd62b2"
+					],
+					"correctness": false
+				},
+				{
+					"id": "251d799291f0436eae0f6d043abbac17",
+					"alias": "16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+					"related": [
+						"c789c3455f5e44d0bde7a83af6fd62b2"
+					],
+					"correctness": false
+				},
+				{
+					"id": "650a0cc7fb9243afbdf6142a319a11ff",
+					"alias": "d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+					"related": [
+						"7e6d90695674444399a8d933ff4d61c9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "6c297af3f3dd4eddb87177f8ad6dc84b",
+					"alias": "e9da718b-469e-35d4-8d7d-d6329621e755",
+					"related": [
+						"7e6d90695674444399a8d933ff4d61c9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "ef18f789d9d04df688c6777f0f5f24cc",
+					"alias": "d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+					"related": [
+						"1de1311d60d7418096abdf8834142ed9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "7f73b47439ea415b9ca6adde40f5f197",
+					"alias": "562a2034-f9a8-3783-abf5-624ec5ac08be",
+					"related": [
+						"1de1311d60d7418096abdf8834142ed9"
+					],
+					"correctness": false
+				},
+				{
+					"id": "c94419d71fcf4dd7b15b0cac16b68394",
+					"alias": "65113930-4472-3aac-9cfd-162f501c78f5",
+					"related": [
+						"86995408b9dd4e0e8e9d3cb296e686f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "388ff487f3d84c6aba2972ac2d104956",
+					"alias": "b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+					"related": [
+						"86995408b9dd4e0e8e9d3cb296e686f5"
+					],
+					"correctness": false
+				}
+			],
+			"questions": [
+				{
+					"id": "a2ef01df689d4cd9b2cfe42dbc71c44b",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": "false",
+					"blankAttribute": "074e7b49465744b08214474198860446",
+					"writeInAttribute": "84765917c13d4c53ad90e842fa0f37af",
+					"attribute": "c789c3455f5e44d0bde7a83af6fd62b2",
+					"fusions": []
+				},
+				{
+					"id": "eca57ba5d66f4e9d95f738e2471a6701",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": "false",
+					"blankAttribute": "55efd6a28f9d4138a7b5802b3165f8c5",
+					"writeInAttribute": "41f6005b4f8642898d7c43b0dbc62605",
+					"attribute": "1de1311d60d7418096abdf8834142ed9",
+					"fusions": []
+				},
+				{
+					"id": "71df0b113d684c73a5bd4495e2bc7d4e",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": "false",
+					"blankAttribute": "7270a6bd2a5d415ebd9c0cff9f6baaf8",
+					"writeInAttribute": "222e97db7a304072be2e461ada009fef",
+					"attribute": "7e6d90695674444399a8d933ff4d61c9",
+					"fusions": []
+				},
+				{
+					"id": "cd93448dcd8e48f79a46d66197ee8edb",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": "false",
+					"blankAttribute": "fc86441a650046979765af2565a3552e",
+					"writeInAttribute": "6ac0efddf5734c98b0c478de4229de19",
+					"attribute": "86995408b9dd4e0e8e9d3cb296e686f5",
+					"fusions": []
+				}
+			]
+		},
+		{
+			"id": "78c14a8b305143ec82c65d0127250c2d",
+			"defaultTitle": "Beispielwahl mit Listen",
+			"alias": "nrw_test",
+			"defaultDescription": "Beispielwahl mit Listen",
+			"electionEvent": {
+				"id": "a04474fad0d046e3b636604b9812dfda"
+			},
+			"template": "listsAndCandidates",
+			"fullBlank": "true",
+			"options": [
+				{
+					"id": "c3147a48a50e463bb4b47ec3cae1d8de",
+					"representation": "101",
+					"attribute": "d6952695e55f4fc6a3bc523d9e018078"
+				},
+				{
+					"id": "952ee700846c45f19d4863ca40a29d46",
+					"representation": "103",
+					"attribute": "9a5173a9d1014fde809bf4e7edecbd31"
+				},
+				{
+					"id": "907f0ff8c0074b929b62102717733e95",
+					"representation": "107",
+					"attribute": "cf97b1b114d14a5a86d34f3ccecfa5ff"
+				},
+				{
+					"id": "55bba543d489437689a56bab9d369d8e",
+					"representation": "113",
+					"attribute": "6be44b94395f4e23b3db1eb73f44d001"
+				},
+				{
+					"id": "5ea0c907f42245d1843118e4a0c4f810",
+					"representation": "131",
+					"attribute": "5dc786b3da0240228bd839ec67c844a1"
+				},
+				{
+					"id": "ae916dd531194bdaa810095cee521868",
+					"representation": "151",
+					"attribute": "3c6c64e4a53649fa958ae084f2912a6d"
+				},
+				{
+					"id": "ce09309ccc904424a99f693a5683513d",
+					"representation": "181",
+					"attribute": "cf97b1b114d14a5a86d34f3ccecfa5ff"
+				},
+				{
+					"id": "10c83f406d36429895322904ad59cc10",
+					"representation": "211",
+					"attribute": "3c6c64e4a53649fa958ae084f2912a6d"
+				},
+				{
+					"id": "4f95b6fbc6484a5796648e00b7bc85c2",
+					"representation": "223",
+					"attribute": "f5eae4512148442582b998b53d7b1c72"
+				},
+				{
+					"id": "bb01013bda9f498bb63c78b6780d58b6",
+					"representation": "241",
+					"attribute": "b1a6e691e8d6409a99158df18cce273a"
+				},
+				{
+					"id": "cdf6afb24a2946a4befa062ba151e746",
+					"representation": "251",
+					"attribute": "8ed7edee67da48d79156781802348806"
+				},
+				{
+					"id": "1ce7eb4dc30d496d873e6200864663c8",
+					"representation": "257",
+					"attribute": "8bee5e3f1d6a40dba3b0ef597dee2186"
+				},
+				{
+					"id": "c4679a0482234d17a9d60f631ded4cb4",
+					"representation": "263",
+					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
+				},
+				{
+					"id": "bdfd6f89cdec49548c494e006d7d82d0",
+					"representation": "271",
+					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
+				},
+				{
+					"id": "76d6c4aeb8f4466b8a53439d5400c2d9",
+					"representation": "281",
+					"attribute": "aa1cbf5ca777463d9902c8e530c47fcc"
+				},
+				{
+					"id": "327558a6fce641aa9d13d4a7e66b0f82",
+					"representation": "283",
+					"attribute": "a3cf2c12bee5412089adfb242f675998"
+				},
+				{
+					"id": "c0a8fc2e073a452eb00f306dd3f315e4",
+					"representation": "313",
+					"attribute": "9a5173a9d1014fde809bf4e7edecbd31"
+				},
+				{
+					"id": "803178a388864893a78a1d2bb447d2bd",
+					"representation": "317",
+					"attribute": "aa1cbf5ca777463d9902c8e530c47fcc"
+				},
+				{
+					"id": "dfbefcc5348641c38f19db8412c5c46e",
+					"representation": "331",
+					"attribute": "96e2e40d816c43e69bcf9b6f05ea0a25"
+				},
+				{
+					"id": "dbc475a5a0c64ac4bb2aa9270c45951a",
+					"representation": "337",
+					"attribute": "5dc786b3da0240228bd839ec67c844a1"
+				},
+				{
+					"id": "a5b227e7e30e4dfea2736c9ff915ccfb",
+					"representation": "353",
+					"attribute": "e1d7103b84e1421bb57e949460637347"
+				},
+				{
+					"id": "8288d97c9b4e4f84b67cfed61dc9f9c2",
+					"representation": "359",
+					"attribute": "1da0e217cfdc4305910a96e497c4a460"
+				},
+				{
+					"id": "caf35ffd770d4ea2843b60506d23473e",
+					"representation": "379",
+					"attribute": "e15067f592a74707b3db51fadeef4e2b"
+				},
+				{
+					"id": "ff20e7e6c3c948cdbf7301d13414aed5",
+					"representation": "383",
+					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
+				},
+				{
+					"id": "4e6e3c4986ef4acfbade2121c5ce178d",
+					"representation": "409",
+					"attribute": "e15067f592a74707b3db51fadeef4e2b"
+				},
+				{
+					"id": "73db86c4f3694166aeeefce3ec756658",
+					"representation": "419",
+					"attribute": "8ed7edee67da48d79156781802348806"
+				},
+				{
+					"id": "3b32789869894ac0a6fdfe11320022da",
+					"representation": "421",
+					"attribute": "b1a6e691e8d6409a99158df18cce273a"
+				},
+				{
+					"id": "ebcae6f88b5a4cf3b15c1ef41ec09f7b",
+					"representation": "433",
+					"attribute": "d6952695e55f4fc6a3bc523d9e018078"
+				},
+				{
+					"id": "9b447a5b3ed843fd914983669316bbaf",
+					"representation": "443",
+					"attribute": "6be44b94395f4e23b3db1eb73f44d001"
+				},
+				{
+					"id": "f2c7e75bb3974b8eb8d47bece546bb05",
+					"representation": "467",
+					"attribute": "3e69fd8c729843f488b73a03f93c4704"
+				},
+				{
+					"id": "6b2f00f50d3f49a8aeb90391add55350",
+					"representation": "479",
+					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
+				},
+				{
+					"id": "1a6a9f02b3af4f6588de1b5620669b9a",
+					"representation": "491",
+					"attribute": "f5eae4512148442582b998b53d7b1c72"
+				},
+				{
+					"id": "ed51cb1348a847ed81935256f5bd6462",
+					"representation": "499",
+					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
+				},
+				{
+					"id": "567ebac7d64f432c8ea7aae7713b104b",
+					"representation": "503",
+					"attribute": "8bee5e3f1d6a40dba3b0ef597dee2186"
+				},
+				{
+					"id": "1c80e4422e334d29827cec93395a3db8",
+					"representation": "521",
+					"attribute": "3f712dad095142ae8af1fffbd452a8aa"
+				},
+				{
+					"id": "905efadab78d4dc488a91d01579ae55f",
+					"representation": "523",
+					"attribute": "3f712dad095142ae8af1fffbd452a8aa"
+				},
+				{
+					"id": "30ed4d15aa06447f9038a61d0c697a59",
+					"representation": "541",
+					"attribute": "310ff03477c945e5bdcdbb39cbe66b91"
+				},
+				{
+					"id": "b98fa1d428e74b6fabb016397cf5f888",
+					"representation": "547",
+					"attribute": "e1d7103b84e1421bb57e949460637347"
+				},
+				{
+					"id": "401e5fa5f1d546cd8fb7212f6c6a5309",
+					"representation": "557",
+					"attribute": "96e2e40d816c43e69bcf9b6f05ea0a25"
+				},
+				{
+					"id": "2bdc5ceb807a4fe5a8e8ddcc256bf8cd",
+					"representation": "563",
+					"attribute": "a3cf2c12bee5412089adfb242f675998"
+				},
+				{
+					"id": "27106b82b83e477dad9d2ddaf7c8a37f",
+					"representation": "571",
+					"attribute": "8c00752d4a824ed29d21dcfd440a3634"
+				},
+				{
+					"id": "c0a9332a2d674ff7bd8d65ad915b4cce",
+					"representation": "577",
+					"attribute": "3e69fd8c729843f488b73a03f93c4704"
+				},
+				{
+					"id": "c8e6cae7b0fe4fea9ba3fd698a8f77c4",
+					"representation": "593",
+					"attribute": "8c00752d4a824ed29d21dcfd440a3634"
+				},
+				{
+					"id": "2ef769b6a48b4412ba4f1ef841da72a7",
+					"representation": "619",
+					"attribute": "1da0e217cfdc4305910a96e497c4a460"
+				},
+				{
+					"id": "ecb3ef2717544839a2e596b0ded4edb5",
+					"representation": "641",
+					"attribute": "d4068bbb281f4642a8a56ff544e644f5"
+				},
+				{
+					"id": "abb827b579fa4e1fa7c48154420b8398",
+					"representation": "643",
+					"attribute": "7c77e41d78c0476989a9e3d40fe9b27d"
+				},
+				{
+					"id": "e837a2b9d47f4776852ce24939639506",
+					"representation": "647",
+					"attribute": "9aaef71f34774aacbe5d18e19f612031"
+				},
+				{
+					"id": "27f9ef2b9bd14f959134a52afac70452",
+					"representation": "653",
+					"attribute": "7d1a57a41e034726a2ca180d0fdce889"
+				},
+				{
+					"id": "39776c44498548089835c189da7420da",
+					"representation": "659",
+					"attribute": "4aac9f61cd904f58b7a3484d42f5b578"
+				}
+			],
+			"attributes": [
+				{
+					"id": "a8109f5563d148aabda8631b4fb87e9e",
+					"alias": "WRITE_IN_0f562160fe4b42a5b201d4f8f9af4863",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "a32f1f8448b149cba602493344a97403",
+					"alias": "lists",
+					"related": [],
+					"correctness": true
+				},
+				{
+					"id": "92f1d73b0a2d4436a99fac2fb0bde546",
+					"alias": "WRITE_IN_2a239a3638ce49f4a29b4539b403a92b",
+					"related": [
+						"a32f1f8448b149cba602493344a97403"
+					],
+					"correctness": false
+				},
+				{
+					"id": "7f53f345a09d4533bb7c654561ba66fb",
+					"alias": "candidates",
+					"related": [],
+					"correctness": true
+				},
+				{
+					"id": "310ff03477c945e5bdcdbb39cbe66b91",
+					"alias": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "7d1a57a41e034726a2ca180d0fdce889",
+					"alias": "99",
+					"related": [
+						"a32f1f8448b149cba602493344a97403"
+					],
+					"correctness": false
+				},
+				{
+					"id": "7c77e41d78c0476989a9e3d40fe9b27d",
+					"alias": "244ab111-a5d4-4090-bed3-79f850a27fa1",
+					"related": [
+						"a32f1f8448b149cba602493344a97403"
+					],
+					"correctness": false
+				},
+				{
+					"id": "d4068bbb281f4642a8a56ff544e644f5",
+					"alias": "50504845-5222-4e70-8d34-f812fce04009",
+					"related": [
+						"a32f1f8448b149cba602493344a97403"
+					],
+					"correctness": false
+				},
+				{
+					"id": "9aaef71f34774aacbe5d18e19f612031",
+					"alias": "9ef97382-006e-4e3d-b079-1b7e53da339b",
+					"related": [
+						"a32f1f8448b149cba602493344a97403"
+					],
+					"correctness": false
+				},
+				{
+					"id": "4aac9f61cd904f58b7a3484d42f5b578",
+					"alias": "97e7687a-9ce7-4724-91bb-17396344b50c",
+					"related": [
+						"a32f1f8448b149cba602493344a97403"
+					],
+					"correctness": false
+				},
+				{
+					"id": "8c00752d4a824ed29d21dcfd440a3634",
+					"alias": "a5eb2a7a-c5eb-31bd-8ed4-56870fc09f9e",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"7c77e41d78c0476989a9e3d40fe9b27d"
+					],
+					"correctness": false
+				},
+				{
+					"id": "3f712dad095142ae8af1fffbd452a8aa",
+					"alias": "b70e7acc-d866-307b-ab29-840bee593607",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"7c77e41d78c0476989a9e3d40fe9b27d"
+					],
+					"correctness": false
+				},
+				{
+					"id": "b1a6e691e8d6409a99158df18cce273a",
+					"alias": "8a7290dd-4dbb-321c-8676-9684df16f3b3",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"7c77e41d78c0476989a9e3d40fe9b27d"
+					],
+					"correctness": false
+				},
+				{
+					"id": "aa1cbf5ca777463d9902c8e530c47fcc",
+					"alias": "a90c9dbb-b562-38e9-9d55-bf94d1bec858",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"7c77e41d78c0476989a9e3d40fe9b27d"
+					],
+					"correctness": false
+				},
+				{
+					"id": "9a5173a9d1014fde809bf4e7edecbd31",
+					"alias": "5e7e8b1f-f12f-353e-84e2-846c4485aa98",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"7c77e41d78c0476989a9e3d40fe9b27d"
+					],
+					"correctness": false
+				},
+				{
+					"id": "8ed7edee67da48d79156781802348806",
+					"alias": "71caa0ed-5f12-3dd5-b657-569e64df5eb6",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"7c77e41d78c0476989a9e3d40fe9b27d"
+					],
+					"correctness": false
+				},
+				{
+					"id": "1da0e217cfdc4305910a96e497c4a460",
+					"alias": "441682e0-08ae-3b7d-bc1b-8f9f7072c6b4",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"d4068bbb281f4642a8a56ff544e644f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "e15067f592a74707b3db51fadeef4e2b",
+					"alias": "46e0ba8b-0a5b-3bb0-b439-9e9876c06758",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"d4068bbb281f4642a8a56ff544e644f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "e1d7103b84e1421bb57e949460637347",
+					"alias": "5845c543-aaa6-3b2c-8b54-0c67d0cbca1e",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"d4068bbb281f4642a8a56ff544e644f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "3e69fd8c729843f488b73a03f93c4704",
+					"alias": "4fe371e8-3fde-385f-ad7c-42473e8047ec",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"d4068bbb281f4642a8a56ff544e644f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "8bee5e3f1d6a40dba3b0ef597dee2186",
+					"alias": "44c3fd52-4c78-3e2c-8a40-dbcfa2849143",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"d4068bbb281f4642a8a56ff544e644f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "d6952695e55f4fc6a3bc523d9e018078",
+					"alias": "88e97dea-f138-3521-92a4-6a53c2129725",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"d4068bbb281f4642a8a56ff544e644f5"
+					],
+					"correctness": false
+				},
+				{
+					"id": "96e2e40d816c43e69bcf9b6f05ea0a25",
+					"alias": "140cd0e8-0db1-3d9f-a86f-bf3538072350",
+					"related": [
+						"9aaef71f34774aacbe5d18e19f612031",
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "3c6c64e4a53649fa958ae084f2912a6d",
+					"alias": "b9882bfa-4a72-33e3-a08f-60381f1f1260",
+					"related": [
+						"9aaef71f34774aacbe5d18e19f612031",
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "f5eae4512148442582b998b53d7b1c72",
+					"alias": "8b74f36e-64af-3938-b4f2-5eda9c8957f6",
+					"related": [
+						"9aaef71f34774aacbe5d18e19f612031",
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "cf97b1b114d14a5a86d34f3ccecfa5ff",
+					"alias": "027ddb48-a0dc-34f1-86b2-17ab67dd82eb",
+					"related": [
+						"9aaef71f34774aacbe5d18e19f612031",
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "a3cf2c12bee5412089adfb242f675998",
+					"alias": "6897f800-d8b6-3886-af36-ca89c92b23bd",
+					"related": [
+						"9aaef71f34774aacbe5d18e19f612031",
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "5dc786b3da0240228bd839ec67c844a1",
+					"alias": "fc47c0f3-31fe-384d-87a8-4f35d84e4d82",
+					"related": [
+						"9aaef71f34774aacbe5d18e19f612031",
+						"7f53f345a09d4533bb7c654561ba66fb"
+					],
+					"correctness": false
+				},
+				{
+					"id": "6be44b94395f4e23b3db1eb73f44d001",
+					"alias": "8f1a8aa8-a7fb-349e-aadc-a326e95765b9",
+					"related": [
+						"7f53f345a09d4533bb7c654561ba66fb",
+						"4aac9f61cd904f58b7a3484d42f5b578"
+					],
+					"correctness": false
+				}
+			],
+			"questions": [
+				{
+					"id": "0f562160fe4b42a5b201d4f8f9af4863",
+					"max": "6",
+					"min": "1",
+					"accumulation": "2",
+					"writeIn": "false",
+					"blankAttribute": "310ff03477c945e5bdcdbb39cbe66b91",
+					"writeInAttribute": "a8109f5563d148aabda8631b4fb87e9e",
+					"attribute": "7f53f345a09d4533bb7c654561ba66fb",
+					"fusions": []
+				},
+				{
+					"id": "2a239a3638ce49f4a29b4539b403a92b",
+					"max": "1",
+					"min": "0",
+					"accumulation": "1",
+					"writeIn": "false",
+					"blankAttribute": "7d1a57a41e034726a2ca180d0fdce889",
+					"writeInAttribute": "92f1d73b0a2d4436a99fac2fb0bde546",
+					"attribute": "a32f1f8448b149cba602493344a97403",
+					"fusions": []
+				}
+			]
+		},
+		{
+			"id": "5f078d238e3b45ebb70217e1e1d6ec24",
+			"defaultTitle": "Beispielwahl mit Write-Ins",
+			"alias": "majorz_test",
+			"defaultDescription": "Beispielwahl mit Write-Ins",
+			"electionEvent": {
+				"id": "a04474fad0d046e3b636604b9812dfda"
+			},
+			"template": "listsAndCandidates",
+			"fullBlank": "true",
+			"options": [
+				{
+					"id": "cbbafccb1854433188e0150f6ea30216",
+					"representation": "661",
+					"attribute": "b8f9e9746d554a70bf8607b0d43cae44"
+				},
+				{
+					"id": "9b502676564e4fbc88026b6214b8702d",
+					"representation": "673",
+					"attribute": "3156b594b7ea4b039175a031ada06c64"
+				},
+				{
+					"id": "2340496c73454abaab11de757c909469",
+					"representation": "677",
+					"attribute": "c7f108b93d454a4397e78771f9db95bc"
+				},
+				{
+					"id": "b1b5dd0ce60b49e5952d3ab8c1eb5925",
+					"representation": "683",
+					"attribute": "f40ae41f078745b99a3466558de31fd6"
+				}
+			],
+			"attributes": [
+				{
+					"id": "c7f108b93d454a4397e78771f9db95bc",
+					"alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+					"related": [
+						"9819282901ff4a759e5c7f03502bc985"
+					],
+					"correctness": false
+				},
+				{
+					"id": "9819282901ff4a759e5c7f03502bc985",
+					"alias": "candidates",
+					"related": [],
+					"correctness": true
+				},
+				{
+					"id": "3156b594b7ea4b039175a031ada06c64",
+					"alias": "WRITE_IN_a0f91cee5dd4422080fa9e5f54c9a003",
+					"related": [
+						"9819282901ff4a759e5c7f03502bc985"
+					],
+					"correctness": false
+				},
+				{
+					"id": "7a6bb328d62040f6b0143b4b5648450f",
+					"alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+					"related": [],
+					"correctness": false
+				},
+				{
+					"id": "1c5fe78146044397890c7f021da68660",
+					"alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+					"related": [],
+					"correctness": false
+				},
+				{
+					"id": "b8f9e9746d554a70bf8607b0d43cae44",
+					"alias": "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+					"related": [
+						"9819282901ff4a759e5c7f03502bc985",
+						"7a6bb328d62040f6b0143b4b5648450f"
+					],
+					"correctness": false
+				},
+				{
+					"id": "f40ae41f078745b99a3466558de31fd6",
+					"alias": "b5c605ec-9398-41d9-b934-006c548381c3",
+					"related": [
+						"9819282901ff4a759e5c7f03502bc985",
+						"1c5fe78146044397890c7f021da68660"
+					],
+					"correctness": false
+				}
+			],
+			"questions": [
+				{
+					"id": "a0f91cee5dd4422080fa9e5f54c9a003",
+					"max": "1",
+					"min": "1",
+					"accumulation": "1",
+					"writeIn": "true",
+					"blankAttribute": "c7f108b93d454a4397e78771f9db95bc",
+					"writeInAttribute": "3156b594b7ea4b039175a031ada06c64",
+					"attribute": "9819282901ff4a759e5c7f03502bc985",
+					"fusions": []
+				}
+			]
+		}
+	],
+	"status": "UPDATED",
+	"details": "Synchronized",
+	"synchronized": "true",
+	"ballotBoxes": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b"
+}

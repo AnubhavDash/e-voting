@@ -38,9 +38,9 @@
 		<bouncycastle.version>1.72</bouncycastle.version>
 		<build.version>${project.version}</build.version>
 		<byte-buddy.version>1.12.19</byte-buddy.version>
-		<crypto-primitives.version>1.2.0.1</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.2.0.3</crypto-primitives-domain.version>
-		<crypto-primitives-ts.version>1.2.0.2</crypto-primitives-ts.version>
+		<crypto-primitives.version>1.2.1.1</crypto-primitives.version>
+		<crypto-primitives-domain.version>1.2.1.1</crypto-primitives-domain.version>
+		<crypto-primitives-ts.version>1.2.1.1</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
