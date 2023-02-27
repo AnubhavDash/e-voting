@@ -6,15 +6,15 @@ package ch.post.it.evoting.votingserver.voteverification.voting.sendvote;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.util.List;
 import java.util.SortedMap;
 
-import javax.ejb.Stateless;
-import javax.inject.Inject;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
@@ -35,18 +35,15 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptP
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
-import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.votingserver.voteverification.service.ReturnCodesMappingTableService;
-import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.voteverification.OrchestratorClient;
+import ch.post.it.evoting.votingserver.voteverification.ReturnCodesMappingTableService;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentVerificationCardKeystoreEntity;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentVerificationCardKeystoreService;
 
 /**
  * Generate the short choice return codes based on the encrypted partial choice return codes - in interaction with the control components.
  */
-@Stateless
+@Service
 public class ChoiceReturnCodesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesService.class);
@@ -54,21 +51,20 @@ public class ChoiceReturnCodesService {
 	private final ExtractCRCAlgorithm extractCRCAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
-	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+	private final OrchestratorClient orchestratorClient;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
-	@Inject
 	ChoiceReturnCodesService(
 			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final OrchestratorClient orchestratorClient,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 
 		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
-		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.orchestratorClient = orchestratorClient;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
@@ -77,12 +73,10 @@ public class ChoiceReturnCodesService {
 	 *
 	 * @param encryptedVerifiableVote the encrypted verifiable vote from which to get the Short Choice Return Codes.
 	 * @return the Short Choice Return Codes.
-	 * @throws ResourceNotFoundException if an error occurs while accessing the database or calling the orchestrator.
-	 * @throws IllegalStateException     if an error occurs signing the voting server encrypted vote payload.
+	 * @throws IllegalStateException if an error occurs signing the voting server encrypted vote payload.
 	 */
 	@SuppressWarnings("java:S117")
-	public List<String> retrieveShortChoiceReturnCodes(final EncryptedVerifiableVote encryptedVerifiableVote, final String ballotId)
-			throws ResourceNotFoundException {
+	public List<String> retrieveShortChoiceReturnCodes(final EncryptedVerifiableVote encryptedVerifiableVote, final String ballotId) {
 
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 		final String electionEventId = contextIds.electionEventId();
@@ -178,16 +172,20 @@ public class ChoiceReturnCodesService {
 	 * Calls the orchestrator which asks the control components to execute PartialDecryptPCC_j algorithm and collects their contributions.
 	 */
 	private List<ControlComponentPartialDecryptPayload> decryptEncryptedPartialChoiceReturnCodes(final ContextIds contextIds,
-			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) throws RetrofitException {
+			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		// Call orchestrator.
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = RetrofitConsumer.processResponse(
-				messageBrokerOrchestratorClient.getChoiceReturnCodesPartialDecryptContributions(electionEventId, verificationCardSetId,
-						verificationCardId, votingServerEncryptedVotePayload));
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads;
+		try {
+			controlComponentPartialDecryptPayloads = orchestratorClient.getChoiceReturnCodesPartialDecryptContributions(electionEventId,
+					verificationCardSetId, verificationCardId, votingServerEncryptedVotePayload).execute().body();
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to communicate with the orchestrator.", e);
+		}
 		LOGGER.info("Partial decryptions received from the control-components. [contextIds: {}]", contextIds);
 
 		return controlComponentPartialDecryptPayloads;
@@ -208,15 +206,19 @@ public class ChoiceReturnCodesService {
 	 * Asks the control components to compute the Long Choice Return Codes.
 	 */
 	private List<ControlComponentLCCSharePayload> retrieveLongChoiceReturnCodesShares(final ContextIds contextIds,
-			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) throws ResourceNotFoundException {
+			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads = RetrofitConsumer.processResponse(
-				messageBrokerOrchestratorClient.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId,
-						combinedControlComponentPartialDecryptPayload));
+		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads;
+		try {
+			controlComponentLCCSharePayloads = orchestratorClient.getLongChoiceReturnCodesContributions(electionEventId,
+					verificationCardSetId, verificationCardId, combinedControlComponentPartialDecryptPayload).execute().body();
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to communicate with the orchestrator.", e);
+		}
 
 		// Choice Return Codes computation response correctly received.
 		LOGGER.info("Retrieved the long Choice Return Code shares payloads. [contextIds: {}]", contextIds);

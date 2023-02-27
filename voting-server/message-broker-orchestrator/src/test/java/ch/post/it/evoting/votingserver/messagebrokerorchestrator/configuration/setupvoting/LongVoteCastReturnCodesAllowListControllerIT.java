@@ -15,7 +15,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -78,7 +77,6 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}
 
-	@NotNull
 	private SetupComponentLVCCAllowListPayload getLongVoteCastReturnCodesAllowListPayload() {
 		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 35 });
 		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 45 });

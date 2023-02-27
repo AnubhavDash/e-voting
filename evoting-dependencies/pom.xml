@@ -121,26 +121,9 @@
 				<version>${command-messaging.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-infrastructure</artifactId>
-				<version>${voting-server.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
 				<artifactId>domain</artifactId>
 				<version>${domain.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons-infrastructure</artifactId>
-				<version>${voting-server.version}</version>
-				<type>test-jar</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
-				<artifactId>commons-lib</artifactId>
-				<version>${voting-server.version}</version>
 				<type>test-jar</type>
 			</dependency>
 			<dependency>
@@ -166,10 +149,9 @@
 				<version>${secure-data-manager.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.voteverification</groupId>
+				<groupId>ch.post.it.evoting.votingserver</groupId>
 				<artifactId>vote-verification</artifactId>
 				<version>${voting-server.version}</version>
-				<classifier>jar</classifier>
 			</dependency>
 
 			<!-- Other dependencies -->

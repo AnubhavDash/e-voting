@@ -14,114 +14,34 @@
 	<artifactId>voting-server</artifactId>
 	<version>1.2.2.1-SNAPSHOT</version>
 	<packaging>pom</packaging>
-
 	<name>Voting Server</name>
 
 	<modules>
-		<module>commons</module>
-		<module>message-broker-orchestrator</module>
+		<module>common</module>
 		<module>api-gateway</module>
 		<module>vote-verification</module>
+		<module>message-broker-orchestrator</module>
 	</modules>
-
-	<properties>
-		<com.github.cukespace.version>1.6.7</com.github.cukespace.version>
-		<easymock.version>4.3</easymock.version>
-		<hibernate.version>5.5.9.Final</hibernate.version>
-		<hsqldb.version>2.3.6</hsqldb.version>
-		<info.cukes.version>1.2.5</info.cukes.version>
-		<jbosscc-needle.version>2.2</jbosscc-needle.version>
-		<system-rules.version>1.19.0</system-rules.version>
-		<hibernate-validator.version>7.0.5.Final</hibernate-validator.version>
-		<jakarta.el.version>4.0.2</jakarta.el.version>
-	</properties>
 
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
-				<groupId>org.hibernate</groupId>
-				<artifactId>hibernate-entitymanager</artifactId>
-				<version>${hibernate.version}</version>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-actuator</artifactId>
+				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>org.hibernate.validator</groupId>
-				<artifactId>hibernate-validator</artifactId>
-				<version>${hibernate-validator.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.glassfish</groupId>
-				<artifactId>jakarta.el</artifactId>
-				<version>${jakarta.el.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.hibernate</groupId>
-				<artifactId>hibernate-core</artifactId>
-				<version>${hibernate.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>de.akquinet.jbosscc</groupId>
-				<artifactId>jbosscc-needle</artifactId>
-				<version>${jbosscc-needle.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<!-- easymock is needed as a declared optional dependency of jbosscc-needle -->
-			<dependency>
-				<groupId>org.easymock</groupId>
-				<artifactId>easymock</artifactId>
-				<version>${easymock.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<dependency>
-				<groupId>com.github.stefanbirkner</groupId>
-				<artifactId>system-rules</artifactId>
-				<version>${system-rules.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.hsqldb</groupId>
-				<artifactId>hsqldb</artifactId>
-				<version>${hsqldb.version}</version>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-webflux</artifactId>
+				<version>${spring-boot.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
+
 	<dependencies>
-		<dependency>
-			<groupId>ch.post.it.evoting.domain</groupId>
-			<artifactId>domain</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.domain</groupId>
-			<artifactId>domain</artifactId>
-			<type>test-jar</type>
-			<scope>test</scope>
-		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.vintage</groupId>
-			<artifactId>junit-vintage-engine</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-core</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-junit-jupiter</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>uk.org.webcompere</groupId>
-			<artifactId>system-stubs-jupiter</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.assertj</groupId>
-			<artifactId>assertj-core</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

@@ -47,10 +47,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventService;
+import ch.post.it.evoting.votingserver.voteverification.ElectionEventEntity;
+import ch.post.it.evoting.votingserver.voteverification.ElectionEventService;
 
 @SecurityLevelTestingOnly
 @ExtendWith(MockitoExtension.class)
@@ -59,7 +57,6 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final TrackIdInstance trackIdInstance = new TrackIdInstance();
 
 	private static String voteWithBallotIdJson;
 	private static ChoiceReturnCodesResource choiceReturnCodesResource;
@@ -89,13 +86,12 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		choiceReturnCodesResource = new ChoiceReturnCodesResource(objectMapper, trackIdInstance, mockElectionEventService,
-				mockChoiceReturnCodesService);
+		choiceReturnCodesResource = new ChoiceReturnCodesResource(objectMapper, mockElectionEventService, mockChoiceReturnCodesService);
 	}
 
 	@Test
 	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
-	void retrieveShortChoiceReturnCodesHappyPath() throws IOException, ResourceNotFoundException {
+	void retrieveShortChoiceReturnCodesHappyPath() throws IOException {
 		final ChoiceReturnCodesResponsePayload shotChoiceReturnCodes = new ChoiceReturnCodesResponsePayload(List.of("1234"));
 
 		/* Expectations */
@@ -107,9 +103,8 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 				shotChoiceReturnCodes.choiceReturnCodes());
 
 		/* Execution */
-		final ChoiceReturnCodesResponsePayload response = choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
-				verificationCardSetId,
-				credentialId, verificationCardId, voteWithBallotIdJson);
+		final ChoiceReturnCodesResponsePayload response = choiceReturnCodesResource.retrieveShortChoiceReturnCodes(electionEventId,
+				verificationCardSetId, credentialId, verificationCardId, voteWithBallotIdJson);
 
 		/* Verification */
 		verify(mockChoiceReturnCodesService).retrieveShortChoiceReturnCodes(any(EncryptedVerifiableVote.class), anyString());
@@ -124,25 +119,25 @@ class ChoiceReturnCodesResourceTest extends TestGroupSetup {
 		/* Execution */
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", null,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes(null,
 								verificationCardSetId, credentialId, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes(electionEventId,
 								null, credentialId, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes(electionEventId,
 								verificationCardSetId, null, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(NullPointerException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes(electionEventId,
 								verificationCardSetId, credentialId, null, voteWithBallotIdJson)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", "electionEventId",
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("electionEventId",
 								verificationCardSetId, credentialId, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes(electionEventId,
 								"verificationCardSetId", credentialId, verificationCardId, voteWithBallotIdJson)),
 				() -> assertThrows(FailedValidationException.class,
-						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes("trackingId", electionEventId,
+						() -> choiceReturnCodesResource.retrieveShortChoiceReturnCodes(electionEventId,
 								verificationCardSetId, credentialId, "votingCardId", voteWithBallotIdJson))
 		);
 	}

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import javax.inject.Inject;
+import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
@@ -23,21 +23,21 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
 
 /**
  * Implements the ExtractVCC algorithm.
  */
+@Service
 public class ExtractVCCAlgorithm {
 
-	public static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
+	static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
+
 	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
 
 	private final Hash hash;
 	private final Symmetric symmetric;
 	private final KeyDerivation keyDerivation;
 
-	@Inject
 	public ExtractVCCAlgorithm(final Hash hash, final Symmetric symmetric, final KeyDerivation keyDerivation) {
 		this.hash = hash;
 		this.keyDerivation = keyDerivation;
@@ -50,12 +50,12 @@ public class ExtractVCCAlgorithm {
 	 * @param context the {@link ExtractVCCContext} containing necessary group and ids. Must be non-null.
 	 * @param input   the {@link ExtractVCCInput} containing all needed inputs. Must be non-null.
 	 * @return the short Vote Cast Return Code VCC<sub>id</sub>.
-	 * @throws NullPointerException      if any of the fields is null.
-	 * @throws IllegalArgumentException  if the context and input do not have the same group.
-	 * @throws ResourceNotFoundException if the corresponding short Choice Return Codes cannot be found.
+	 * @throws NullPointerException     if any of the fields is null.
+	 * @throws IllegalArgumentException if the context and input do not have the same group.
+	 * @throws IllegalStateException    if the corresponding short Choice Return Codes cannot be found.
 	 */
 	@SuppressWarnings("java:S117")
-	public ExtractVCCOutput extractVCC(final ExtractVCCContext context, final ExtractVCCInput input) throws ResourceNotFoundException {
+	public ExtractVCCOutput extractVCC(final ExtractVCCContext context, final ExtractVCCInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
@@ -78,7 +78,7 @@ public class ExtractVCCAlgorithm {
 		final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
 
 		if (!CMtable.containsKey(key)) {
-			throw new ResourceNotFoundException(
+			throw new IllegalStateException(
 					String.format("Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]",
 							context.electionEventId(), input.getVerificationCardId()));
 

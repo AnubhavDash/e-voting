@@ -1,26 +1,11 @@
 ARG DOCKER_REGISTRY
-FROM $DOCKER_REGISTRY/ev/tomee:8.0.14
+FROM $DOCKER_REGISTRY/ev/java:17.0.5
+ENV TZ Europe/Zurich
+ARG JAR_FILE=target/*-runnable.jar
+COPY ${JAR_FILE} /data/appl/vote-verification.jar
 
-WORKDIR $CATALINA_HOME
-
-COPY ./resources/server_*.xml ./conf/server.xml
-COPY ./resources/tomee_*.xml ./conf/tomee.xml
-COPY ./target/vv-ws-rest.war ./webapps/vv-ws-rest.war
-
-ENV TC_HTTP_PORT=8003 \
- DEBUG_PORT=6003 \
- APP_CONTEXT=vv-ws-rest
-
-RUN chown evote:evote -R /data/appl
-
-# REST TIME OUT PROPERTIES
-ENV OK_HTTP_TIMEOUT=120
-
-ENV tenantpasswordsdirectory=${CATALINA_HOME}/conf/password/tenant
-
+WORKDIR /data/appl/
 USER evote
-ENV JAVA_OPTS="-Dorg.apache.johnzon.max-string-length=262144"
+CMD java -Dloader.path="libs" -jar vote-verification.jar
 
-EXPOSE ${TC_HTTP_PORT} ${DEBUG_PORT}
-CMD ./bin/catalina.sh run
-HEALTHCHECK --timeout=3s --retries=4 CMD curl --noproxy localhost -fk http://localhost:${TC_HTTP_PORT}/${APP_CONTEXT}/check || exit 1
+HEALTHCHECK --timeout=3s --retries=4 CMD curl -AF --noproxy localhost -fk http://localhost:${SERVER_PORT}/vv-ws-rest/actuator/health | grep UP || exit 1

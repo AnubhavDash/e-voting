@@ -36,7 +36,6 @@ import ch.post.it.evoting.commandmessaging.Context;
 @Service
 public class BroadcastIntegrationTestService {
 
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(BroadcastIntegrationTestService.class);
 
 	@Autowired
@@ -44,12 +43,10 @@ public class BroadcastIntegrationTestService {
 
 	@Autowired
 	CommandService commandService;
-
-	@Autowired
-	private RabbitTemplate rabbitTemplate;
-
 	@Autowired
 	CommandRepository commandRepository;
+	@Autowired
+	private RabbitTemplate rabbitTemplate;
 
 	/**
 	 * Simulate CCs message consumer.
@@ -92,6 +89,7 @@ public class BroadcastIntegrationTestService {
 		await().atMost(timeout, unit)
 				.until(() -> NODE_IDS.stream().allMatch(nodeId -> requestSaved(context, contextId, nodeId)));
 	}
+
 	private boolean requestSaved(Context context, String contextId, int nodeId) {
 		final CommandId command = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
 		final List<Command> requests = commandService.findSemanticallyIdenticalCommand(command);

@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.voteverification.configuration.setupvoti
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -23,32 +22,23 @@ public class VoterAuthenticationDataEntity {
 	@SequenceGenerator(sequenceName = "VOTER_AUTHENTICATION_DATA_SEQ", allocationSize = 1, name = "VOTER_AUTHENTICATION_DATA_SEQ_GENERATOR")
 	private Long id;
 
-	@Column(name = "ELECTION_EVENT_ID")
 	private String electionEventId;
 
-	@Column(name = "VERIFICATION_CARD_SET_ID")
 	private String verificationCardSetId;
 
-	@Column(name = "VOTING_CARD_SET_ID")
 	private String votingCardSetId;
 
-	@Column(name = "BALLOT_BOX_ID")
 	private String ballotBoxId;
 
-	@Column(name = "BALLOT_ID")
 	private String ballotId;
 
-	@Column(name = "VERIFICATION_CARD_ID")
 	private String verificationCardId;
 
-	@Column(name = "VOTING_CARD_ID")
 	private String votingCardId;
 
-	@Column(name = "CREDENTIAL_ID")
 	private String credentialId;
 
 	@Version
-	@Column(name = "CHANGE_CONTROL_ID")
 	private Integer changeControlId;
 
 	public VoterAuthenticationDataEntity() {

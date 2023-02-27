@@ -14,7 +14,6 @@ import javax.persistence.Id;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Version;
-import javax.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "SHUFFLE_PAYLOAD")
@@ -25,13 +24,10 @@ public class ShufflePayloadEntity {
 	@SequenceGenerator(name = "shufflePayloadSeq", sequenceName = "SHUFFLE_PAYLOAD_SEQ", allocationSize = 1)
 	private Long id;
 
-	@NotNull
 	private String electionEventId;
 
-	@NotNull
 	private String ballotBoxId;
 
-	@NotNull
 	private int nodeId;
 
 	@Column(name = "PAYLOAD")

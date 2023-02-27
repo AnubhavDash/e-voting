@@ -52,29 +52,13 @@
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.apigateway</groupId>
+				<groupId>ch.post.it.evoting.votingserver</groupId>
 				<artifactId>api-gateway</artifactId>
 				<version>${project.version}</version>
-				<type>war</type>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>commons</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.messagebrokerorchestrator</groupId>
+				<groupId>ch.post.it.evoting.votingserver</groupId>
 				<artifactId>message-broker-orchestrator</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
-				<artifactId>commons-lib</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
-				<artifactId>commons-lib-persistence</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 		</dependencies>
@@ -126,31 +110,16 @@
 			<artifactId>xml-signature</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.apigateway</groupId>
+			<groupId>ch.post.it.evoting.votingserver</groupId>
 			<artifactId>api-gateway</artifactId>
-			<type>war</type>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-infrastructure</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
-			<artifactId>commons-lib</artifactId>
-			<type>jar</type>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
-			<artifactId>commons-lib-persistence</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.messagebrokerorchestrator</groupId>
+			<groupId>ch.post.it.evoting.votingserver</groupId>
 			<artifactId>message-broker-orchestrator</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.voteverification</groupId>
+			<groupId>ch.post.it.evoting.votingserver</groupId>
 			<artifactId>vote-verification</artifactId>
-			<classifier>jar</classifier>
 		</dependency>
 		<dependency>
 			<groupId>com.tngtech.archunit</groupId>

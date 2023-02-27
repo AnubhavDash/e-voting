@@ -52,14 +52,6 @@ public class LongVoteCastReturnCodesSharesController {
 		this.hash = hash;
 	}
 
-	private ControlComponentlVCCSharePayload deserializeControlComponentlVCCSharePayload(final byte[] payload) {
-		try {
-			return objectMapper.readValue(payload, ControlComponentlVCCSharePayload.class);
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
-		}
-	}
-
 	@PostMapping("/api/v1.1/voting/confirmvote/longvotecastreturncodeshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
 	public ResponseEntity<List<ControlComponentlVCCSharePayload>> getLongVoteCastReturnCodesContributions(
 			@PathVariable
@@ -80,7 +72,6 @@ public class LongVoteCastReturnCodesSharesController {
 
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
-
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
@@ -119,6 +110,14 @@ public class LongVoteCastReturnCodesSharesController {
 	private ControlComponenthlVCCPayload deserializeHashPayload(final byte[] payload) {
 		try {
 			return objectMapper.readValue(payload, ControlComponenthlVCCPayload.class);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private ControlComponentlVCCSharePayload deserializeControlComponentlVCCSharePayload(final byte[] payload) {
+		try {
+			return objectMapper.readValue(payload, ControlComponentlVCCSharePayload.class);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}

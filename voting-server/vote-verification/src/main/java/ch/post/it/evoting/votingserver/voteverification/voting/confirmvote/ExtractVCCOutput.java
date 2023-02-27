@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
  * Regroups the output of the ExtractVCC algorithm.
  */
 public record ExtractVCCOutput(String shortVoteCastReturnCode) {
+
 	private static final int L_VCC = 8;
 
 	/**

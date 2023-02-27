@@ -7,8 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 
 import java.io.IOException;
 
-import javax.ejb.Stateless;
-import javax.inject.Inject;
+import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -19,14 +18,13 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
+import ch.post.it.evoting.votingserver.voteverification.BallotDataService;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentPublicKeysService;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.voteverification.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.configuration.setupvoting.VoterAuthenticationDataService;
-import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
-import ch.post.it.evoting.votingserver.voteverification.service.BallotDataService;
-import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentPublicKeysService;
-import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoreService;
 
-@Stateless
+@Service
 public class AuthenticationService {
 
 	private static final String BALLOT = "ballot";
@@ -48,7 +46,6 @@ public class AuthenticationService {
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
-	@Inject
 	public AuthenticationService(
 			final ObjectMapper objectMapper,
 			final BallotDataService ballotDataService,
@@ -63,7 +60,7 @@ public class AuthenticationService {
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
-	public JsonNode authenticate(final String electionEventId, final String credentialId) throws ResourceNotFoundException, IOException {
+	public JsonNode authenticate(final String electionEventId, final String credentialId) throws IOException {
 		validateUUID(electionEventId);
 		validateUUID(credentialId);
 
@@ -78,7 +75,7 @@ public class AuthenticationService {
 	}
 
 	private void addBallotAndVerificationData(final String electionEventId, final String credentialId, final ObjectNode responseObjectNode)
-			throws ResourceNotFoundException, IOException {
+			throws IOException {
 
 		// Get voter authentication data.
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
@@ -108,7 +105,7 @@ public class AuthenticationService {
 		responseObjectNode.set(VOTING_CLIENT_PUBLIC_KEYS, votingClientPublicKeys);
 	}
 
-	private JsonNode getBallotTexts(final String electionEventId, final String ballotId) throws ResourceNotFoundException, JsonProcessingException {
+	private JsonNode getBallotTexts(final String electionEventId, final String ballotId) throws JsonProcessingException {
 		final String ballotTextJson = ballotDataService.findBallotTextByElectionEventIdAndBallotId(electionEventId, ballotId);
 		return objectMapper.readTree(ballotTextJson);
 	}

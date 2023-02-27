@@ -8,7 +8,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
@@ -34,7 +33,6 @@ class EncLongCodeShareEntity {
 
 	private int nodeId;
 
-	@Column(name = "ENC_LONG_CODE_SHARE")
 	private byte[] encLongCodeShare;
 
 	@Version
@@ -48,7 +46,7 @@ class EncLongCodeShareEntity {
 			int nodeId, final byte[] encLongCodeShare) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		checkState(chunkId>=0);
+		checkState(chunkId >= 0);
 		this.chunkId = chunkId;
 		checkState(NODE_IDS.contains(nodeId));
 		this.nodeId = nodeId;

@@ -6,15 +6,15 @@ package ch.post.it.evoting.votingserver.voteverification.voting.confirmvote;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.util.List;
 import java.util.SortedMap;
 
-import javax.ejb.Stateless;
-import javax.inject.Inject;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -30,17 +30,15 @@ import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
-import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.votingserver.voteverification.service.ReturnCodesMappingTableService;
-import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.voteverification.OrchestratorClient;
+import ch.post.it.evoting.votingserver.voteverification.ReturnCodesMappingTableService;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentVerificationCardKeystoreEntity;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentVerificationCardKeystoreService;
 
 /**
  * Generate the short vote cast return code based on the confirmation message - in interaction with the control components.
  */
-@Stateless
+@Service
 public class VoteCastReturnCodeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastReturnCodeService.class);
@@ -48,20 +46,19 @@ public class VoteCastReturnCodeService {
 	private final ExtractVCCAlgorithm extractVCCAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
-	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+	private final OrchestratorClient orchestratorClient;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
-	@Inject
 	public VoteCastReturnCodeService(
 			final ExtractVCCAlgorithm extractVCCAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final OrchestratorClient orchestratorClient,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 		this.extractVCCAlgorithm = extractVCCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
-		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.orchestratorClient = orchestratorClient;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
@@ -73,7 +70,7 @@ public class VoteCastReturnCodeService {
 	 * @return The Short Vote Cast Return Code.
 	 */
 	@SuppressWarnings("java:S117")
-	public String retrieveShortVoteCastCode(final ConfirmationKey confirmationKey) throws ResourceNotFoundException {
+	public String retrieveShortVoteCastCode(final ConfirmationKey confirmationKey) {
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -145,15 +142,19 @@ public class VoteCastReturnCodeService {
 	}
 
 	private List<LongVoteCastReturnCodesShare> collectLongVoteCastReturnCodeShares(final ContextIds contextIds,
-			final VotingServerConfirmPayload votingServerConfirmPayload) throws ResourceNotFoundException {
+			final VotingServerConfirmPayload votingServerConfirmPayload) {
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final List<ControlComponentlVCCSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
-				messageBrokerOrchestratorClient.getLongVoteCastReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId,
-						votingServerConfirmPayload));
+		final List<ControlComponentlVCCSharePayload> longReturnCodesSharePayloads;
+		try {
+			longReturnCodesSharePayloads = orchestratorClient.getLongVoteCastReturnCodesContributions(
+					electionEventId, verificationCardSetId, verificationCardId, votingServerConfirmPayload).execute().body();
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to communicate with the orchestrator.", e);
+		}
 
 		// Vote Cast Return Code computation response correctly received.
 		LOGGER.info("Successfully retrieved the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);

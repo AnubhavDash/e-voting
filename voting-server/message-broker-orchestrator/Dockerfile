@@ -8,4 +8,4 @@ WORKDIR /data/appl/
 USER evote
 CMD java -Dloader.path="libs" -jar message-broker-orchestrator.jar
 
-HEALTHCHECK --timeout=3s --retries=4 CMD curl -AF --noproxy localhost -fk http://localhost:${SERVER_PORT}/mo-ws-rest/check || exit 1
+HEALTHCHECK --timeout=3s --retries=4 CMD curl -AF --noproxy localhost -fk http://localhost:${SERVER_PORT}/mo-ws-rest/actuator/health | grep UP || exit 1

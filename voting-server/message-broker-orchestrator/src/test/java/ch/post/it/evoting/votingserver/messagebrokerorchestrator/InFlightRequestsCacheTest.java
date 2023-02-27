@@ -18,7 +18,7 @@ import org.springframework.test.context.ContextConfiguration;
 import com.github.benmanes.caffeine.cache.Cache;
 
 @SpringBootTest(properties = { "orchestrator.request.cache.timeout.seconds=1" })
-@ContextConfiguration(classes = { MessageBrokerOrchestratorApplicationConfig.class })
+@ContextConfiguration(classes = { OrchestratorConfig.class })
 class InFlightRequestsCacheTest {
 
 	@Autowired

@@ -228,7 +228,8 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload2 = controlComponentBallotBoxPayloads.get(nodeId - 1);
 					final ControlComponentShufflePayload shuffle_2 = mixnetShufflePayloads.get(nodeId - 1);
 
-					LOGGER.debug("node: 2, received: #{}, {}", payload.controlComponentShufflePayloads().size(), payload.controlComponentShufflePayloads().toArray());
+					LOGGER.debug("node: 2, received: #{}, {}", payload.controlComponentShufflePayloads().size(),
+							payload.controlComponentShufflePayloads().toArray());
 					LOGGER.debug("         response: {}", shuffle_2);
 
 					final byte[] byteContent = domainMapper.writeValueAsBytes(
@@ -252,7 +253,8 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload3 = controlComponentBallotBoxPayloads.get(nodeId - 1);
 					final ControlComponentShufflePayload shuffle_3 = mixnetShufflePayloads.get(nodeId - 1);
 
-					LOGGER.debug("node: 3, received: #{}, {}", payload.controlComponentShufflePayloads().size(), payload.controlComponentShufflePayloads().toArray());
+					LOGGER.debug("node: 3, received: #{}, {}", payload.controlComponentShufflePayloads().size(),
+							payload.controlComponentShufflePayloads().toArray());
 					LOGGER.debug("         response: {}", shuffle_3);
 
 					final byte[] byteContent = domainMapper.writeValueAsBytes(
@@ -276,7 +278,8 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 					final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload4 = controlComponentBallotBoxPayloads.get(nodeId - 1);
 					final ControlComponentShufflePayload shuffle_4 = mixnetShufflePayloads.get(nodeId - 1);
 
-					LOGGER.debug("node: 4, received: #{}, {}", payload.controlComponentShufflePayloads().size(), payload.controlComponentShufflePayloads().toArray());
+					LOGGER.debug("node: 4, received: #{}, {}", payload.controlComponentShufflePayloads().size(),
+							payload.controlComponentShufflePayloads().toArray());
 
 					final byte[] byteContent = domainMapper.writeValueAsBytes(
 							new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload4, shuffle_4));

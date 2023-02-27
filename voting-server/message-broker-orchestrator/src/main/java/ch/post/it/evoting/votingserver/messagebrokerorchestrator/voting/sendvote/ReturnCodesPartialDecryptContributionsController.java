@@ -48,7 +48,8 @@ public class ReturnCodesPartialDecryptContributionsController {
 			@PathVariable
 			final String verificationCardId,
 			@RequestBody
-			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) throws ExecutionException, InterruptedException, TimeoutException {
+			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload)
+			throws ExecutionException, InterruptedException, TimeoutException {
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 

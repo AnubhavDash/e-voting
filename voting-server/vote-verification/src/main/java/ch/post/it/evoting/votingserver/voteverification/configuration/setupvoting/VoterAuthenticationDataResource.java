@@ -9,20 +9,14 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 
-import javax.ejb.Stateless;
-import javax.inject.Inject;
-import javax.validation.constraints.NotNull;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -32,10 +26,10 @@ import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
-import ch.post.it.evoting.votingserver.commons.ui.Constants;
+import ch.post.it.evoting.votingserver.common.Constants;
 
-@Stateless
-@Path("api/v1/configuration/voterauthenticationdata")
+@RestController
+@RequestMapping("api/v1/configuration/voterauthenticationdata")
 public class VoterAuthenticationDataResource {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterAuthenticationDataResource.class);
@@ -43,7 +37,6 @@ public class VoterAuthenticationDataResource {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VoterAuthenticationDataService voterAuthenticationDataService;
 
-	@Inject
 	public VoterAuthenticationDataResource(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VoterAuthenticationDataService voterAuthenticationDataService) {
@@ -51,16 +44,13 @@ public class VoterAuthenticationDataResource {
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
 	}
 
-	@POST
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(MediaType.APPLICATION_JSON)
-	@Path("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
-	public Response saveVoterAuthenticationData(
-			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	public void saveVoterAuthenticationData(
+			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
-			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			@PathVariable(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
-			@NotNull
+			@RequestBody
 			final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload) {
 
 		validateUUID(electionEventId);
@@ -77,18 +67,13 @@ public class VoterAuthenticationDataResource {
 		LOGGER.debug("Saving all voter authentication data... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 		voterAuthenticationDataService.saveAllVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload);
-
-		return Response.ok().build();
 	}
 
-	@GET
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(MediaType.APPLICATION_JSON)
-	@Path("electionevent/{electionEventId}/credentialid/{credentialId}")
+	@GetMapping("electionevent/{electionEventId}/credentialid/{credentialId}")
 	public SetupComponentVoterAuthenticationData getVoterAuthenticationData(
-			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
-			@PathParam(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
+			@PathVariable(Constants.PARAMETER_VALUE_CREDENTIAL_ID)
 			final String credentialId) {
 
 		validateUUID(electionEventId);

@@ -43,7 +43,8 @@ public class KeyGenerationConsumer {
 		checkNotNull(correlationId, "Correlation Id should not be null");
 
 		final byte[] encodedResponse = message.getBody();
-		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = objectMapper.readValue(encodedResponse, ControlComponentPublicKeysPayload.class);
+		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = objectMapper.readValue(encodedResponse,
+				ControlComponentPublicKeysPayload.class);
 
 		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 

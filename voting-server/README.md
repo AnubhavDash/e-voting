@@ -8,7 +8,7 @@ The Microservices of the voting-server are responsible for receiving, processing
 | **Vote Verification** | Verifies that a vote is «cast as intended» by computing the Choice Return Codes corresponding to the encrypted vote with the help of the Control Components. It also performs the second level of vote correctness verification by checking the content of the vote against the rules applicable to the voter. |
 
 ## Usage
-The voting-server microservices are packaged as .war files and deployed in separate TomEE instances.
+The voting-server microservices are packaged as .jar files and deployed in separate Spring Boot instances.
 
 ## Development
 

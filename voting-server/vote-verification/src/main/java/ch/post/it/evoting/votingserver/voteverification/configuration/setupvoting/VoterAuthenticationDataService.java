@@ -6,24 +6,20 @@ package ch.post.it.evoting.votingserver.voteverification.configuration.setupvoti
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import javax.ejb.Stateless;
-import javax.inject.Inject;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
-import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.DuplicateEntryException;
 
-@Stateless
+@Service
 public class VoterAuthenticationDataService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterAuthenticationDataService.class);
 
 	private final VoterAuthenticationDataRepository voterAuthenticationDataRepository;
 
-	@Inject
 	public VoterAuthenticationDataService(final VoterAuthenticationDataRepository voterAuthenticationDataRepository) {
 		this.voterAuthenticationDataRepository = voterAuthenticationDataRepository;
 	}
@@ -45,11 +41,7 @@ public class VoterAuthenticationDataService {
 					final VoterAuthenticationDataEntity voterAuthenticationDataEntity = new VoterAuthenticationDataEntity(electionEventId,
 							verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId);
 
-					try {
-						voterAuthenticationDataRepository.save(voterAuthenticationDataEntity);
-					} catch (final DuplicateEntryException e) {
-						throw new IllegalStateException("Failed to save voter authentication data.");
-					}
+					voterAuthenticationDataRepository.save(voterAuthenticationDataEntity);
 				});
 
 		LOGGER.info("Successfully saved all voter authentication data. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,

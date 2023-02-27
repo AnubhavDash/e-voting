@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.TreeMap;
 
-import javax.inject.Inject;
+import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -25,29 +25,31 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.voteverification.service.BallotDataService;
+import ch.post.it.evoting.votingserver.voteverification.BallotDataService;
 
 /**
  * Implements the ExtractCRC algorithm.
  */
+@Service
 public class ExtractCRCAlgorithm {
 
-	public static final int CHOICE_RETURN_CODES_LENGTH = 4;
-	public static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
+	static final int CHOICE_RETURN_CODES_LENGTH = 4;
+	static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
 
 	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
 
 	private final Hash hash;
-	private final BallotDataService ballotDataService;
+	private final Base64 base64;
 	private final Symmetric symmetric;
 	private final KeyDerivation keyDerivation;
-	private final Base64 base64;
+	private final BallotDataService ballotDataService;
 
-	@Inject
-	public ExtractCRCAlgorithm(final Hash hash, final BallotDataService ballotDataService, final Symmetric symmetric,
+	public ExtractCRCAlgorithm(
+			final Hash hash,
+			final Base64 base64,
+			final Symmetric symmetric,
 			final KeyDerivation keyDerivation,
-			final Base64 base64) {
+			final BallotDataService ballotDataService) {
 		this.hash = hash;
 		this.ballotDataService = ballotDataService;
 		this.symmetric = symmetric;
@@ -61,16 +63,11 @@ public class ExtractCRCAlgorithm {
 	 * @param context the {@link ExtractCRCContext} containing necessary group and ids. Must be non-null.
 	 * @param input   the {@link ExtractCRCInput} containing all needed inputs. Must be non-null.
 	 * @return the short Choice Return Codes CC<sub>id</sub>.
-	 * @throws NullPointerException      if any of the fields is null.
-	 * @throws IllegalArgumentException  if the context and input do not have the same group.
-	 * @throws ResourceNotFoundException if
-	 *                                   <ul>
-	 *                                       <li>the corresponding ballot is not found.</li>
-	 *                                       <li>the corresponding key is not found in the CMTable.</li>
-	 *                                   </ul>
+	 * @throws NullPointerException     if any of the fields is null.
+	 * @throws IllegalArgumentException if the context and input do not have the same group.
 	 */
 	@SuppressWarnings("java:S117")
-	public ExtractCRCOutput extractCRC(final ExtractCRCContext context, final ExtractCRCInput input) throws ResourceNotFoundException {
+	public ExtractCRCOutput extractCRC(final ExtractCRCContext context, final ExtractCRCInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
@@ -102,7 +99,7 @@ public class ExtractCRCAlgorithm {
 			final String key = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_i)));
 
 			if (!CMtable.containsKey(key)) {
-				throw new ResourceNotFoundException(
+				throw new IllegalStateException(
 						String.format(
 								"Encrypted short Choice Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s, index: %s]",
 								context.electionEventId(), input.getVerificationCardId(), i));
@@ -132,7 +129,7 @@ public class ExtractCRCAlgorithm {
 		return new ExtractCRCOutput(CC_id);
 	}
 
-	private Ballot getBallot(final ExtractCRCContext context) throws ResourceNotFoundException {
+	private Ballot getBallot(final ExtractCRCContext context) {
 		return ballotDataService.findBallotByElectionEventIdAndBallotId(context.electionEventId(), context.ballotId());
 	}
 

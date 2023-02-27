@@ -31,7 +31,7 @@ public class EncryptedLongReturnCodeSharesConsumer {
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
 	public EncryptedLongReturnCodeSharesConsumer(CommandFacade commandFacade,
-												 final ObjectMapper objectMapper, EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
+			final ObjectMapper objectMapper, EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
 		this.commandFacade = commandFacade;
 		this.objectMapper = objectMapper;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;

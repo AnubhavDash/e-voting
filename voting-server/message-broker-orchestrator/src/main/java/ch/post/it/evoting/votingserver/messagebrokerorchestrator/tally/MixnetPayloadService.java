@@ -113,7 +113,8 @@ public class MixnetPayloadService {
 	}
 
 	@Transactional
-	public List<ControlComponentShufflePayload> getControlComponentShufflePayloadsOrderByNodeId(final String electionEventId, final String ballotBoxId) {
+	public List<ControlComponentShufflePayload> getControlComponentShufflePayloadsOrderByNodeId(final String electionEventId,
+			final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 

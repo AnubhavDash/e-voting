@@ -5,20 +5,10 @@ package ch.post.it.evoting.votingserver.voteverification.configuration.setupvoti
 
 import java.util.Optional;
 
-import javax.ejb.Local;
+import org.springframework.data.repository.CrudRepository;
 
-import ch.post.it.evoting.votingserver.commons.domain.model.BaseRepository;
+public interface VoterAuthenticationDataRepository extends CrudRepository<VoterAuthenticationDataEntity, Long> {
 
-@Local
-public interface VoterAuthenticationDataRepository extends BaseRepository<VoterAuthenticationDataEntity, Long> {
-
-	/**
-	 * Searches for voter authentication data with the given election event id.
-	 *
-	 * @param electionEventId the election event id.
-	 * @param credentialId    the credential id.
-	 * @return an entity representing the voter authentication data.
-	 */
 	Optional<VoterAuthenticationDataEntity> findByElectionEventIdAndCredentialId(final String electionEventId, final String credentialId);
 
 }

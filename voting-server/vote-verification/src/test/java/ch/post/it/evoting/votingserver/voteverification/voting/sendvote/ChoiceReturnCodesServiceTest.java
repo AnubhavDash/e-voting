@@ -42,11 +42,10 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
-import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.votingserver.voteverification.service.ReturnCodesMappingTableService;
-import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.voteverification.OrchestratorClient;
+import ch.post.it.evoting.votingserver.voteverification.ReturnCodesMappingTableService;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentVerificationCardKeystoreEntity;
+import ch.post.it.evoting.votingserver.voteverification.SetupComponentVerificationCardKeystoreService;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -66,7 +65,7 @@ class ChoiceReturnCodesServiceTest {
 	private ChoiceReturnCodesService choiceReturnCodesService;
 	private SetupComponentVerificationCardKeystoreService mockSetupComponentVerificationCardKeystoreService;
 	private SignatureKeystore<Alias> mockSignatureKeystoreService;
-	private MessageBrokerOrchestratorClient mockMessageBrokerOrchestratorClient;
+	private OrchestratorClient mockOrchestratorClient;
 	private EncryptedVerifiableVote encryptedVerifiableVote;
 	private String ballotId;
 
@@ -90,13 +89,13 @@ class ChoiceReturnCodesServiceTest {
 		mockSetupComponentVerificationCardKeystoreService = mock(SetupComponentVerificationCardKeystoreService.class);
 		mockSignatureKeystoreService = mock(SignatureKeystore.class);
 		final ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
-		mockMessageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
+		mockOrchestratorClient = mock(OrchestratorClient.class);
 
 		choiceReturnCodesService = new ChoiceReturnCodesService(
 				mockExtractCRCAlgorithm,
 				mockSignatureKeystoreService,
 				mockReturnCodesMappingTableService,
-				mockMessageBrokerOrchestratorClient,
+				mockOrchestratorClient,
 				mockSetupComponentVerificationCardKeystoreService);
 
 		final String dummySignature = "dummySignature";
@@ -116,7 +115,7 @@ class ChoiceReturnCodesServiceTest {
 
 	@Test
 	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
-	void retrieveShortChoiceReturnCodesHappyPath() throws IOException, ResourceNotFoundException, SignatureException {
+	void retrieveShortChoiceReturnCodesHappyPath() throws IOException, SignatureException {
 		// given
 		setupMockMessageBrokerOrchestratorClient("partiallyDecryptedEncryptedPCCPayloads/happyPath.json");
 
@@ -127,7 +126,7 @@ class ChoiceReturnCodesServiceTest {
 		when(callMockLongReturnCodesSharePayload.execute()).thenReturn(longReturnCodesSuccess);
 		final List<GroupVector<GqElement, GqGroup>> lccShares = choiceReturnCodesService.getLCCShares(longReturnCodesSharePayload);
 		when(mockExtractCRCAlgorithm.extractCRC(any(), any())).thenReturn(getExtractCRCOutput(lccShares.get(0).size()));
-		when(mockMessageBrokerOrchestratorClient.getLongChoiceReturnCodesContributions(eq(electionEventId), eq(verificationCardSetId),
+		when(mockOrchestratorClient.getLongChoiceReturnCodesContributions(eq(electionEventId), eq(verificationCardSetId),
 				eq(verificationCardId), any())).thenReturn(callMockLongReturnCodesSharePayload);
 
 		when(mockSignatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
@@ -176,7 +175,7 @@ class ChoiceReturnCodesServiceTest {
 
 		final Call<List<ControlComponentPartialDecryptPayload>> callMockControlComponentPartialDecryptPayload = mock(Call.class);
 		when(callMockControlComponentPartialDecryptPayload.execute()).thenReturn(partiallyDecryptedSuccess);
-		when(mockMessageBrokerOrchestratorClient.getChoiceReturnCodesPartialDecryptContributions(eq(electionEventId), eq(verificationCardSetId),
+		when(mockOrchestratorClient.getChoiceReturnCodesPartialDecryptContributions(eq(electionEventId), eq(verificationCardSetId),
 				eq(verificationCardId), any())).thenReturn(callMockControlComponentPartialDecryptPayload);
 	}
 
