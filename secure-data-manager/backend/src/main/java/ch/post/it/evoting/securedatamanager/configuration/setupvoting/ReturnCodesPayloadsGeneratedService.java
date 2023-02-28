@@ -39,7 +39,7 @@ import ch.post.it.evoting.securedatamanager.task.ExecutionTaskService;
 import ch.post.it.evoting.securedatamanager.task.ExecutionTaskType;
 
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class ReturnCodesPayloadsGeneratedService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesPayloadsGeneratedService.class);

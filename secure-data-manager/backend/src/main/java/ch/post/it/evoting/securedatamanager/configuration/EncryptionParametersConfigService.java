@@ -28,7 +28,7 @@ import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepos
  * Allows loading the encryption parameters associated to an election event.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class EncryptionParametersConfigService {
 
 	private final EncryptionParametersPayloadFileRepository encryptionParametersPayloadFileRepository;

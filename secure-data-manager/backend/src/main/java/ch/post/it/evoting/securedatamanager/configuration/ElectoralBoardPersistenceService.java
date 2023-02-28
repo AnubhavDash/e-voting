@@ -42,7 +42,7 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class ElectoralBoardPersistenceService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardPersistenceService.class);

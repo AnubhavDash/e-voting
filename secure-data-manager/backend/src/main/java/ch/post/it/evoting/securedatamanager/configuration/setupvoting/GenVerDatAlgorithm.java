@@ -50,7 +50,7 @@ import ch.post.it.evoting.securedatamanager.services.application.service.BaseVot
  * Implements the GenVerDat algorithm described in the cryptographic protocol.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 
 	private final ElGamal elGamal;

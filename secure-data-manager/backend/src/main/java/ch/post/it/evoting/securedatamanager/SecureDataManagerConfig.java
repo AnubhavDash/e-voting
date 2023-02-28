@@ -142,7 +142,7 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean(name = "keystoreServiceSdmConfig")
-	@ConditionalOnProperty("role.isConfig")
+	@ConditionalOnProperty("role.isSetup")
 	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
 		LOGGER.info("Create a sdm config keystore service.");
 

@@ -28,7 +28,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/ballots")
 @Api(value = "Ballot REST API")
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class BallotConfigController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotConfigController.class);

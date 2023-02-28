@@ -32,7 +32,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
  * Service that deals with the pre-computation of voting card sets.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class VotingCardSetPrecomputationService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationService.class);

@@ -38,7 +38,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
  * Allows to combine the node contributions responses.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class EncryptedNodeLongReturnCodeSharesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedNodeLongReturnCodeSharesService.class);

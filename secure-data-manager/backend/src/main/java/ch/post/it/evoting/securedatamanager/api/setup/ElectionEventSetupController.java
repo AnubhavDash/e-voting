@@ -34,7 +34,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/electionevents")
 @Api(value = "Election event REST API")
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class ElectionEventSetupController {
 
 	private static final String KEYS_NOT_EXIST = "KEYS_NOT_EXIST";

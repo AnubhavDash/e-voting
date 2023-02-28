@@ -30,7 +30,7 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class CantonConfigConfigFileRepository extends XmlFileRepository<Configuration> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CantonConfigConfigFileRepository.class);
 

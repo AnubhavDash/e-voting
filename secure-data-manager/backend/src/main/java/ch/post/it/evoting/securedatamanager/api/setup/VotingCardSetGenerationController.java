@@ -35,7 +35,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/votingcardsets")
 @Api(value = "Voting card set REST API")
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class VotingCardSetGenerationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerationController.class);

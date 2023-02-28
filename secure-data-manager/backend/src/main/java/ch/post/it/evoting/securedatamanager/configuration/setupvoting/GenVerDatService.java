@@ -37,7 +37,7 @@ import ch.post.it.evoting.securedatamanager.services.application.service.Electio
  * Service that invokes the GenVerDat algorithm described in the cryptographic protocol.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class GenVerDatService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenVerDatService.class);

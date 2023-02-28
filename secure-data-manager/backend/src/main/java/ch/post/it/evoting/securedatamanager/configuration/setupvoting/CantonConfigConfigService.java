@@ -13,7 +13,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class CantonConfigConfigService {
 
 	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;

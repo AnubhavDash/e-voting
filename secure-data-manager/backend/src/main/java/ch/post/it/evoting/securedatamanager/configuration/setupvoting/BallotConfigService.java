@@ -36,7 +36,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
  * Service for operates with ballots.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class BallotConfigService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotConfigService.class);

@@ -32,7 +32,7 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload
  * Allows retrieving existing control component public keys.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class ControlComponentPublicKeysConfigService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysConfigService.class);

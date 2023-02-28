@@ -55,7 +55,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
  * Creates and persists the setup component verification card keystores payload in the SDM file system.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);

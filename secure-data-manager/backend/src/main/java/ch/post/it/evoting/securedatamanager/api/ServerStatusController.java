@@ -38,7 +38,7 @@ public class ServerStatusController {
 	private final boolean isAdminPortalEnabled;
 	private final boolean isVotingPortalEnabled;
 	private final boolean isTally;
-	private final boolean isConfig;
+	private final boolean isSetup;
 	private final String serverModeName;
 
 	public ServerStatusController(
@@ -53,14 +53,14 @@ public class ServerStatusController {
 			@Value("${role.isTally}")
 			final boolean isTally,
 
-			@Value("${role.isConfig}")
-			final boolean isConfig) {
+			@Value("${role.isSetup}")
+			final boolean isSetup) {
 
 		this.manager = manager;
 		this.isAdminPortalEnabled = isAdminPortalEnabled;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
 		this.isTally = isTally;
-		this.isConfig = isConfig;
+		this.isSetup = isSetup;
 
 		this.serverModeName = getServerMode().name();
 		if (this.serverModeName.equals(ServerMode.SERVER_MODE_TESTING.name())) {
@@ -104,23 +104,23 @@ public class ServerStatusController {
 
 	private ServerMode getServerMode() {
 		if (isAdminPortalEnabled || isVotingPortalEnabled) {
-			if (!isTally && !isConfig) {
+			if (!isTally && !isSetup) {
 				return ServerMode.SERVER_MODE_ONLINE;
 			}
-			if (isTally && isConfig) {
+			if (isTally && isSetup) {
 				return ServerMode.SERVER_MODE_TESTING;
 			}
 		} else {
-			if (isTally && !isConfig) {
+			if (isTally && !isSetup) {
 				return ServerMode.SERVER_MODE_TALLY;
 			}
-			if (!isTally && isConfig) {
+			if (!isTally && isSetup) {
 				return ServerMode.SERVER_MODE_SETUP;
 			}
 		}
 
 		throw new IllegalStateException(String.format(
-				"Application has an unexpected configuration. [isAdminPortalEnabled: %s, isVotingPortalEnabled: %s, isTally: %s, isConfig: %s]",
-				isAdminPortalEnabled, isVotingPortalEnabled, isTally, isConfig));
+				"Application has an unexpected configuration. [isAdminPortalEnabled: %s, isVotingPortalEnabled: %s, isTally: %s, isSetup: %s]",
+				isAdminPortalEnabled, isVotingPortalEnabled, isTally, isSetup));
 	}
 }

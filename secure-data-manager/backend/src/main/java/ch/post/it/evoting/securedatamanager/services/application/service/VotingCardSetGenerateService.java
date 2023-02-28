@@ -21,7 +21,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
  * This is an application service that manages voting card sets.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerateService.class);

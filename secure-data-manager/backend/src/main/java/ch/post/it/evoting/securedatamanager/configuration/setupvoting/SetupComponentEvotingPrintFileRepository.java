@@ -28,7 +28,7 @@ import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<VotingCardList> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintFileRepository.class);
 

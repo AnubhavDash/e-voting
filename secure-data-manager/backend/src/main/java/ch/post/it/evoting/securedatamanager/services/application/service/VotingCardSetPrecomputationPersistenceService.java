@@ -72,7 +72,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComp
  * Service that deals with the persistence of payloads generated in the pre-computation of voting card sets.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCardSetService {
 
 	public static final String VOTING_CARD_SUFFIX = "a13eca37fa";

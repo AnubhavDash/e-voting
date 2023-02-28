@@ -59,7 +59,7 @@ import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
  * Service for updating information of the ballots for a given election event.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class BallotUpdateService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotUpdateService.class);

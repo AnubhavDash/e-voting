@@ -36,7 +36,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralaut
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class ElectoralBoardConfigService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConfigService.class);
 

@@ -26,7 +26,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterIniti
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
 @Service
-@ConditionalOnProperty("role.isConfig")
+@ConditionalOnProperty("role.isSetup")
 public class SetupComponentEvotingPrintService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentEvotingPrintService.class);
