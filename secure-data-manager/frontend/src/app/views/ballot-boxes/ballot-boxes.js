@@ -741,7 +741,11 @@ export default angular
       return !generatedBallotBoxSelected;
     };
 
-    $scope.getTextByBallotBoxSelected = function () {
+    $scope.isTallyMode = function() {
+			return sessionService.isTallyMode();
+		}
+
+		$scope.getTextByBallotBoxSelected = function () {
       const selectBallotBoxText = gettextCatalog.getString(BALLOT_BOX_SELECT_MSG_ID);
       const check = $scope.isThereNoBallotBoxSelected();
       return check ? selectBallotBoxText : '';

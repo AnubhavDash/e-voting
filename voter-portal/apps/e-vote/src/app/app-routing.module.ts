@@ -93,6 +93,8 @@ export const routes: Routes = [
     RouterModule.forRoot(routes, {
       preloadingStrategy: PreloadAllModules,
       useHash: true,
+      anchorScrolling: 'enabled',
+      onSameUrlNavigation: 'reload'
     }),
   ],
   exports: [RouterModule],

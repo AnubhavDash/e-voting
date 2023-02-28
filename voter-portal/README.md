@@ -54,6 +54,51 @@ It's important to note that for the Swiss Post Voting System, the CSP headers se
 Moreover, our productive infrastructure enforces best practices in server configuration such as [DNSSEC](https://www.nic.ch/security/dnssec/)
 , [OCSP](https://www.ietf.org/rfc/rfc2560.txt), and [CAA records](https://support.dnsimple.com/articles/caa-record/).
 
+## Configuration
+
+The Voter Portal needs some configuration keys to bootstrap properly. These configuration values are set
+in `webapps/ROOT/assets/configuration/portalConfig.json`.
+
+### Header customization
+
+The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in the `header` node.
+
+| Header node key       | Data type                           | Description                                                                                                                 |
+|-----------------------|-------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| logoPath              | `{desktop:string, mobile: string}`  | Path to the logo displayed in the header. Each path is relative from `assets/configuration/img/`.                           |
+| logoHeight            | `{desktop:number, mobile: number}`  | Height of the logo in pixels.                                                                                               |
+| reverse (optional)    | `boolean`                           | If `true` the header is reversed, the logo appears on the right. Default is `false`.                                        |
+| background (optional) | `string`                            | CSS background definition (i.e. `linear-gradient(180deg,#f7f7f7 0,#ebebeb)`). Default is `none`.                            |
+| bars (optional)       | `bar[]`                             | A `bar` represents a line displayed below the navigation bar. It has a `height` and a `color` properties. Default is empty. |
+| bar.height            | `{desktop:number, mobile: number}`  | Height of the bar in pixels.                                                                                                |
+| bar.color             | `string`                            | Hexadecimal color value (i.e. `#000000`)                                                                                    |
+
+```json5
+{
+  "header": {
+    "logoPath": {
+      "desktop": "logo-post.png",
+      "mobile": "logo-post.png"
+    },
+    "logoHeight": {
+      "desktop": 84,
+      "mobile": 50
+    },
+    "reverse": false,
+    "background": "#ffcc00",
+    "bars": [
+      {
+        "height": {
+          "desktop": 2,
+          "mobile": 2
+        },
+        "color": "#000000"
+      }
+    ]
+  }
+}
+```
+
 ## Development
 
 Check the build instructions in the readme of the repository 'evoting' for compiling the voter-portal.

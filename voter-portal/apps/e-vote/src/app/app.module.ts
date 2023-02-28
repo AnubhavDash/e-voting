@@ -12,7 +12,7 @@ import {StoreModule} from '@ngrx/store';
 import {EffectsModule} from '@ngrx/effects';
 import {StoreDevtoolsModule} from '@ngrx/store-devtools';
 import {environment} from '@swiss-post/backend';
-import {NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n} from '@ng-bootstrap/ng-bootstrap';
+import {NgbCollapseModule,NgbDateAdapter, NgbDateParserFormatter, NgbDatepickerI18n} from '@ng-bootstrap/ng-bootstrap';
 import {HeaderComponent} from './header/header.component';
 import {HttpClient, HttpClientModule} from '@angular/common/http';
 import {metaReducers} from '@swiss-post/shared/state';
@@ -84,7 +84,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     ChooseModule,
     ReviewSendModule,
     VerifyModule,
-    ConfirmModule
+    ConfirmModule,
+    NgbCollapseModule
   ],
   providers: [
     // Dynamic environment configurations
