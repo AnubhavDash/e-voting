@@ -175,6 +175,11 @@ public class ElectionEventService {
 				"The control component public keys payloads node ids do not match the expected node ids. [received: %s, expected: %s, electionEventId: %s]",
 				payloadNodeIds, ControlComponentConstants.NODE_IDS, electionEventId);
 
+		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getElectionEventId().equals(electionEventId),
+				"The controlComponentPublicKeysPayload's election event id must correspond to the election event id of the request"));
+		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getEncryptionGroup().equals(gqGroup),
+				"The controlComponentPublicKeysPayload's group must correspond to the group stored by the secure-data-manager."));
+
 		controlComponentPublicKeysPayloads.forEach(controlComponentPublicKeysService::save);
 		LOGGER.info("Successfully saved control component public keys payloads. [electionEventId: {}]", electionEventId);
 	}

@@ -32,7 +32,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
@@ -204,8 +203,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		@BeforeEach
 		void createData() {
 			final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-			final List<ElGamalMultiRecipientCiphertext> encryptedVotes = new ArrayList<>(elGamalGenerator.genRandomCiphertextVector(N, l));
-			final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(1);
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 			final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
 					zqGroupGenerator.genRandomZqElementVector(l));
@@ -283,21 +280,19 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		void downloadOnlineMixnetPayloadsTest() throws IOException {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
+			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
+			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
 
 			final Call<MixDecryptOnlinePayload> callMock = (Call<MixDecryptOnlinePayload>) Mockito.mock(Call.class);
 			when(callMock.execute()).thenReturn(Response.success(mixDecryptOnlinePayload));
 			when(messageBrokerOrchestratorClient.downloadMixDecryptOnline(any(), any())).thenReturn(callMock);
 
-			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
-
 			when(controlComponentShufflePayloadFileRepository.savePayload(any(), any())).thenReturn(
 					Path.of("/controlComponentShufflePayloadFile"));
 
-			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
-
 			assertNotNull(sut);
 
-			sut.downloadOnlineMixnetPayloads(electionEventId, ballotId);
+			sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId);
 
 			verify(ballotBoxService).hasStatus(any(), any());
 			verify(messageBrokerOrchestratorClient).downloadMixDecryptOnline(any(), any());

@@ -138,14 +138,25 @@ public class MixDecryptOnlineService {
 		checkState(response.isSuccessful() && response.body() != null, "Download unsuccessful. [ballotBoxId: {}]", ballotBoxId);
 
 		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = response.body().controlComponentBallotBoxPayloads();
-		final List<ControlComponentShufflePayload> shufflePayloads = response.body().controlComponentShufflePayloads();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = response.body().controlComponentShufflePayloads();
+
+		// Check consistency of ballot box ID and election event ID
+		controlComponentBallotBoxPayloads.forEach(ballotBoxPayload -> checkState(ballotBoxPayload.getBallotBoxId().equals(ballotBoxId),
+				"The controlComponentBallotBoxPayload's ballot box id must correspond to the ballot box id of the request"));
+		controlComponentBallotBoxPayloads.forEach(ballotBoxPayload -> checkState(ballotBoxPayload.getElectionEventId().equals(electionEventId),
+				"The controlComponentBallotBoxPayload's election event id must correspond to the election event id of the request"));
+
+		controlComponentShufflePayloads.forEach(shufflePayload -> checkState(shufflePayload.getBallotBoxId().equals(ballotBoxId),
+				"The controlComponentShufflePayload's ballot box id must correspond to the ballot box id of the request"));
+		controlComponentShufflePayloads.forEach(shufflePayload -> checkState(shufflePayload.getElectionEventId().equals(electionEventId),
+				"The controlComponentShufflePayload's election event id must correspond to the election event id of the request"));
 
 		// Save mixnet payloads.
 		controlComponentBallotBoxPayloadFileRepository.saveAll(ballotId, controlComponentBallotBoxPayloads);
 		LOGGER.info("Confirmed encrypted votes payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
 				ballotId, ballotBoxId);
 
-		shufflePayloads.forEach(payload -> controlComponentShufflePayloadFileRepository.savePayload(ballotId, payload));
+		controlComponentShufflePayloads.forEach(payload -> controlComponentShufflePayloadFileRepository.savePayload(ballotId, payload));
 		LOGGER.info("Control component shuffle payloads successfully stored. [electionEventId:{}, ballotId:{}, ballotBoxId:{}]", electionEventId,
 				ballotId, ballotBoxId);
 

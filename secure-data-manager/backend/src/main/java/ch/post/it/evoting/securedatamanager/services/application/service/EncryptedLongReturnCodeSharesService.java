@@ -13,6 +13,7 @@ import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
@@ -137,7 +139,22 @@ public class EncryptedLongReturnCodeSharesService {
 		checkState(response.isSuccessful() && response.body() != null,
 				"Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId, verificationCardSetId,
 				chunkId);
+		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = response.body();
 
-		return response.body();
+		controlComponentCodeSharesPayloads.forEach(responsePayload -> checkState(responsePayload.getElectionEventId().equals(electionEventId),
+				"The controlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request"));
+		controlComponentCodeSharesPayloads.forEach(
+				responsePayload -> checkState(responsePayload.getVerificationCardSetId().equals(verificationCardSetId),
+						"The controlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request"));
+
+		checkState(ControlComponentConstants.NODE_IDS.equals(controlComponentCodeSharesPayloads.stream()
+						.map(ControlComponentCodeSharesPayload::getNodeId)
+						.collect(Collectors.toSet())),
+				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
+		controlComponentCodeSharesPayloads.forEach(
+				controlComponentCodeSharesPayload -> checkState(controlComponentCodeSharesPayload.getChunkId() == chunkId,
+						"The control component code shares payloads must have the expected chunk id"));
+
+		return controlComponentCodeSharesPayloads;
 	}
 }
