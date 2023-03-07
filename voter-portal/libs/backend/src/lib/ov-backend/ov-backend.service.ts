@@ -1,24 +1,24 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+import { Injectable } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import {
-  BallotResponseStatus,
-  IBackendConfig,
   BackendError,
+  BallotResponseStatus,
+  ErrorMessage,
+  IBackendConfig,
   IBallot,
   IBallotResponse,
   IBallotUserData,
   IConfirmVote,
   IConfirmVoteResponse,
+  IOvApi,
   ISendVoteResponse,
   IVoter,
-  IOvApi,
-  ErrorMessage,
 } from '@swiss-post/types';
-import { BackendService } from './backend.service';
-import { TranslateService } from '@ngx-translate/core';
-import { Injectable } from '@angular/core';
-import { RepresentationBuilderService } from './representation-builder.service';
+import { BackendService } from '../backend.service';
+import { RepresentationBuilderService } from '../representation-builder/representation-builder.service';
 
 declare global {
   const OvApi: (config: IBackendConfig) => IOvApi;

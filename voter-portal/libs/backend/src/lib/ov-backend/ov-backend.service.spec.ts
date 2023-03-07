@@ -1,12 +1,8 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {TestBed, waitForAsync} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {MockProvider} from 'ng-mocks';
-import {OvBackendService} from './ov-backend.service';
-import {RepresentationBuilderService} from './representation-builder.service';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import {
   BackendError,
   BallotResponseStatus,
@@ -18,7 +14,11 @@ import {
   IConfirmVote,
   IOvApi,
 } from '@swiss-post/types';
-import {of} from 'rxjs';
+import { MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { of } from 'rxjs';
+import { RepresentationBuilderService } from '../representation-builder/representation-builder.service';
+import { OvBackendService } from './ov-backend.service';
 
 class MockOvApi implements IOvApi {
   requestChoiceCodes = jest.fn().mockImplementation(() => of(['choice-code-1']).toPromise());

@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {RandomInt} from '@swiss-post/shared/testing';
+import { RandomInt } from '@swiss-post/shared/testing';
 import {
   BackendError,
   BallotResponseStatus,
@@ -15,9 +15,9 @@ import {
   ISendVoteResponse,
   IVoter,
 } from '@swiss-post/types';
-import {of} from 'rxjs';
-import {delay, map} from 'rxjs/operators';
-import {BackendService} from './backend.service';
+import { of } from 'rxjs';
+import { delay, map } from 'rxjs/operators';
+import { BackendService } from '../backend.service';
 import mockBallot from './mock-ballot.json';
 
 function generateId(length: number) {
@@ -82,7 +82,7 @@ enum TokenExpiredScenario {
   ExpiredVerify,
 }
 
-export class MockBackendService implements BackendService {
+class MockBackendService implements BackendService {
   ballotScenario: BallotResponseStatus = BallotResponseStatus.NOT_SENT;
   tokenExpiredScenario = TokenExpiredScenario.None;
 
@@ -244,3 +244,5 @@ export class MockBackendService implements BackendService {
     }, [] as string[]);
   }
 }
+
+export { MockBackendService as OvBackendService };
