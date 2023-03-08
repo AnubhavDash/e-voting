@@ -90,7 +90,7 @@ public abstract class XmlFileRepository<T> {
 			return clazz.cast(jaxbUnmarshaller.unmarshal(xmlSource));
 		} catch (final JAXBException | FileNotFoundException | ParserConfigurationException | SAXException e) {
 			throw new IllegalStateException(String.format("Failed to read xml file. [sourceFilePath: %s]", sourceFilePath), e);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}

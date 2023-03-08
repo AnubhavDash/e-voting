@@ -105,7 +105,7 @@ public class TallyComponentVotesFileRepository {
 
 		try {
 			return Optional.of(objectMapper.readValue(filePath.toFile(), TallyComponentVotesPayload.class));
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to deserialize tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s, path: %s]",
 							electionEventId, ballotId, ballotBoxId, filePath), e);

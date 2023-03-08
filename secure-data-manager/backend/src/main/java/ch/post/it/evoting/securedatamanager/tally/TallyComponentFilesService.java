@@ -101,7 +101,7 @@ public class TallyComponentFilesService {
 		final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap = ballotBoxesJsonArray.stream()
 				.parallel()
 				.map(JsonObject.class::cast)
-				.filter(isDecrypted::test)
+				.filter(isDecrypted)
 				.map(ballotBoxJsonObject -> {
 
 					final String ballotId = ballotBoxJsonObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
