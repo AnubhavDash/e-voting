@@ -50,6 +50,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -93,7 +97,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private static final String VERIFICATION_CARD_SET_ID = "741d2ef91537496abc56dc0096adb8b2";
 	private static final String VERIFICATION_CARD_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
 	private static final String VOTING_CARD_SET_ID = "28b5c934a7be4ea9abf0171470f6844a";
-	private static final String CREDENTIAL_ID = "28B5C934A7BE4EA9ABF0171470F6844A";
 
 	private static final int SIGNING_KEY_SIZE = 1024;
 	private static final BigInteger P = new BigInteger(
@@ -127,10 +130,19 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	@Mock
 	private SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
-	@Mock
-	private DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm;
+	@Spy
+	private DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
+			BaseEncodingFactory.createBase16(), Argon2Factory.createArgon2(Argon2Profile.TEST.getContext()));
 	@InjectMocks
 	private VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService;
+
+	@RepeatedTest(100)
+	void getVotingCardTest() {
+		final String votingCardId = votingCardSetPrecomputationPersistenceService.getVotingCardId(VERIFICATION_CARD_ID);
+		assertEquals(Constants.BASE16_ID_LENGTH, votingCardId.length());
+		assertEquals(VotingCardSetPrecomputationPersistenceService.VOTING_CARD_SUFFIX,
+				votingCardId.substring(Constants.BASE16_ID_LENGTH - VotingCardSetPrecomputationPersistenceService.VOTING_CARD_SUFFIX.length()));
+	}
 
 	@Nested
 	class PersistPrecomputationPayloadsTest {
@@ -155,7 +167,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			doNothing().when(verificationCardSecretKeyPayloadService).save(any());
 			doNothing().when(voterInitialCodesPayloadService).save(any(), any());
 			doNothing().when(setupComponentVoterAuthenticationPayloadService).save(any());
-			when(deriveCredentialIdAlgorithm.deriveCredentialId(any(), any())).thenReturn(CREDENTIAL_ID);
 		}
 
 		@Test
@@ -183,7 +194,8 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \""
 					+ BALLOT_ALIAS_LIST.get(0)
 					+ "\", "
-					+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\"," + "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
+					+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\","
+					+ "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
 					+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralAuthority\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
 					+ "}"
 					+ "]}";
@@ -250,7 +262,8 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			return configuration;
 		}
 
-		private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {
+		private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2,
+				final String verificationCardId3) {
 			final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
 			final List<String> startVotingKeys = List.of(
 					random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
@@ -291,13 +304,5 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					.setPTable(pTable)
 					.build();
 		}
-	}
-
-	@RepeatedTest(100)
-	void getVotingCardTest() {
-		final String votingCardId = votingCardSetPrecomputationPersistenceService.getVotingCardId(VERIFICATION_CARD_ID);
-		assertEquals(Constants.BASE16_ID_LENGTH, votingCardId.length());
-		assertEquals(VotingCardSetPrecomputationPersistenceService.VOTING_CARD_SUFFIX,
-				votingCardId.substring(Constants.BASE16_ID_LENGTH - VotingCardSetPrecomputationPersistenceService.VOTING_CARD_SUFFIX.length()));
 	}
 }

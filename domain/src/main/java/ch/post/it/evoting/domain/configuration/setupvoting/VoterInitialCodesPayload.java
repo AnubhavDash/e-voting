@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -26,6 +27,13 @@ public record VoterInitialCodesPayload(String electionEventId,
 		checkArgument(!this.voterInitialCodes.isEmpty(), "The voter initial codes list must not be empty.");
 		checkArgument(this.voterInitialCodes.stream().allMatch(Objects::nonNull),
 				"The voter initial codes list must not contain null elements.");
+
+		checkArgument(hasNoDuplicates(this.voterInitialCodes.stream().map(VoterInitialCodes::voterIdentification).toList()),
+				"The list of voter initial codes must not contain any duplicate voter identifications.");
+		checkArgument(hasNoDuplicates(this.voterInitialCodes.stream().map(VoterInitialCodes::votingCardId).toList()),
+				"The list of voter initial codes must not contain any duplicate voting card ids.");
+		checkArgument(hasNoDuplicates(this.voterInitialCodes.stream().map(VoterInitialCodes::verificationCardId).toList()),
+				"The list of voter initial codes must not contain any duplicate verification card ids.");
 	}
 
 	@Override

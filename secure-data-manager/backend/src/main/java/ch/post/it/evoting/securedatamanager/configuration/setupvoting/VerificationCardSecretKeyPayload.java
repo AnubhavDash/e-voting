@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.HashSet;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -43,8 +43,7 @@ public record VerificationCardSecretKeyPayload(GqGroup encryptionGroup,
 				"The verification card secret keys' group must be of same order as the encryption group.");
 
 		final List<String> verificationCardIds = this.verificationCardSecretKeys.stream().map(VerificationCardSecretKey::verificationCardId).toList();
-		checkArgument(new HashSet<>(verificationCardIds).size() == verificationCardIds.size(),
-				"There must not be any duplicate verification card ids.");
+		checkArgument(hasNoDuplicates(verificationCardIds), "There must not be any duplicate verification card ids.");
 	}
 
 	@Override

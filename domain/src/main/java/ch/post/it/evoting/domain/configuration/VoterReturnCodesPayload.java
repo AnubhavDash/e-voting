@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -34,6 +35,9 @@ public record VoterReturnCodesPayload(GqGroup encryptionGroup,
 		checkArgument(this.voterReturnCodes.stream()
 						.allMatch(voterReturnCode -> voterReturnCode.choiceReturnCodesToEncodedVotingOptions().getGroup().equals(encryptionGroup)),
 				"The encoded voting options group must be equal to the encryption group.");
+
+		checkArgument(hasNoDuplicates(this.voterReturnCodes().stream().map(VoterReturnCodes::verificationCardId).toList()),
+				"The list of voter return codes must not contain any duplicate verification card ids.");
 	}
 
 	@Override

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -119,10 +120,9 @@ public class TallyComponentFilesService {
 				.collect(Collectors.toMap(TallyComponentVotesTuple::authorization, TallyComponentVotesTuple::tallyComponentVotesPayload));
 
 		// Ensure that the authorization names are unique since this is the field we use for matching.
-		checkState(authorizationToTallyComponentVotesPayloadMap.size() == authorizationToTallyComponentVotesPayloadMap.keySet().stream().parallel()
+		checkState(hasNoDuplicates(authorizationToTallyComponentVotesPayloadMap.keySet().stream().parallel()
 				.map(AuthorizationType::getAuthorizationName)
-				.collect(Collectors.toSet())
-				.size(), "There cannot be duplicated authorization names. [electionEventId: %s]", electionEventId);
+				.toList()), "There cannot be duplicated authorization names. [electionEventId: %s]", electionEventId);
 
 		return authorizationToTallyComponentVotesPayloadMap;
 	}

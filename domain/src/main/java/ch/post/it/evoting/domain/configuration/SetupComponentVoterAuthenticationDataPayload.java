@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -65,6 +67,23 @@ public final class SetupComponentVoterAuthenticationDataPayload implements Signe
 		checkArgument(setupComponentVoterAuthenticationsCopyData.stream()
 						.allMatch(s -> s.electionEventId().equals(electionEventId) && s.verificationCardSetId().equals(verificationCardSetId)),
 				"All voter authentications must have the same election event id and verification card set id.");
+
+		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::votingCardSetId),
+				"All voter authentication data must have the same voting card set ids.");
+		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::ballotBoxId),
+				"All voter authentication data must have the same ballot box ids.");
+		checkArgument(allEqual(setupComponentVoterAuthenticationsCopyData.stream(), SetupComponentVoterAuthenticationData::ballotId),
+				"All voter authentication data must have the same ballot ids.");
+
+		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationsCopyData.stream()
+				.map(SetupComponentVoterAuthenticationData::verificationCardId)
+				.toList()), "The list of voter authentication data must not contain any duplicate verification card ids.");
+		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationsCopyData.stream()
+				.map(SetupComponentVoterAuthenticationData::votingCardId)
+				.toList()), "The list of voter authentication data must not contain any duplicate voting card ids.");
+		checkArgument(hasNoDuplicates(setupComponentVoterAuthenticationsCopyData.stream()
+				.map(SetupComponentVoterAuthenticationData::credentialId)
+				.toList()), "The list of voter authentication data must not contain any duplicate credential ids.");
 
 		this.setupComponentVoterAuthenticationData = setupComponentVoterAuthenticationsCopyData;
 	}
