@@ -44,6 +44,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstant
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.ImportExportService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.importexport.StreamedEncryptionService;
 
 /**
  *
@@ -60,6 +61,9 @@ class PreconfigurationRepositoryTest {
 	private DatabaseManager manager;
 	@MockBean
 	private ImportExportService importExportService;
+
+	@MockBean
+	private StreamedEncryptionService streamedEncryptionService;
 
 	@Autowired
 	private Argon2 argon2;
