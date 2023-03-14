@@ -114,7 +114,7 @@
   "review.main.informationonsealing": "Informazioni sul controllo e sulla crittografia del voto",
   "review.main.changechoices": "Cambiare scelta",
   "review.main.warning.aftersealingnochange.p1": "Una volta che avrà crittografato e trasmesso il Suo voto, non potrà più modificarlo.",
-  "review.main.warning.aftersealingnochange.p2": "Finché non avrà immesso il codice di conferma nella fase 5, potrà modificare il Suo voto, abbandonare la procedura di voto elettronico in ogni momento e votare per corrispondenza o alle urne.",
+  "review.main.warning.aftersealingnochange.p2": "Finché non avrà immesso il codice di conferma nella fase 5, potrà abbandonare la procedura di voto elettronico in ogni momento e votare per corrispondenza o alle urne.",
   "review.confirm.title": "Ora sta per inviare il Suo voto",
   "review.confirm.questionsealvote": "Desidera crittografare e trasmettere il Suo voto? Una volta crittografato e trasmesso il Suo voto non potrà più apportare alcuna modifica alla Sua scelta.",
   "review.confirm.hintconfirm": "Tenga presente che dovrà confermare nuovamente la sua scelta nella fase successiva prima che il suo voto venga definitivamente inserito nell’urna.",

@@ -114,7 +114,7 @@
   "review.main.informationonsealing": "Informationen zum Kontrollieren und Verschlüsseln der Stimme",
   "review.main.changechoices": "Auswahl ändern",
   "review.main.warning.aftersealingnochange.p1": "Nach der Verschlüsselung und Übermittlung der Stimme können Sie diese nicht mehr ändern.",
-  "review.main.warning.aftersealingnochange.p2": "Solange Sie den Bestätigungscode im folgenden Schritt 5 noch nicht eingegeben haben, können Sie die Stimme ändern oder den Prozess jederzeit abbrechen und stattdessen brieflich oder an der Urne wählen oder abstimmen.",
+  "review.main.warning.aftersealingnochange.p2": "Solange Sie den Bestätigungscode im folgenden Schritt 5 noch nicht eingegeben haben, können Sie den Prozess jederzeit abbrechen und stattdessen brieflich oder an der Urne wählen oder abstimmen.",
   "review.confirm.title": "Sie sind dabei, Ihre Stimme zu übermitteln",
   "review.confirm.questionsealvote": "Möchten Sie Ihre Stimme verschlüsseln und übermitteln? Nachdem Sie Ihre Stimme verschlüsselt und übermittelt haben, können Sie Ihre Auswahl nicht mehr ändern.",
   "review.confirm.hintconfirm": "Bitte beachten Sie, dass Sie Ihre Auswahl im nächsten Schritt noch bestätigen müssen, bevor Ihre Stimme endgültig in der Urne gespeichert wird.",
