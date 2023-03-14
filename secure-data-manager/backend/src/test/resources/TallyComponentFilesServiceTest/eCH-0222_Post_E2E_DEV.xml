@@ -140,7 +140,7 @@
           </eCH-0222:ballotRawData>
         </eCH-0222:voteRawData>
         <eCH-0222:electionGroupBallotRawData>
-          <eCH-0222:electionGroupIdentification>082d8d7eca7e47f28e7ff836496dde42</eCH-0222:electionGroupIdentification>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -185,6 +185,9 @@
               </eCH-0222:ballotPosition>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
+        </eCH-0222:electionGroupBallotRawData>
+        <eCH-0222:electionGroupBallotRawData>
+          <eCH-0222:electionGroupIdentification>majorz_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>majorz_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -318,7 +321,7 @@
           </eCH-0222:ballotRawData>
         </eCH-0222:voteRawData>
         <eCH-0222:electionGroupBallotRawData>
-          <eCH-0222:electionGroupIdentification>082d8d7eca7e47f28e7ff836496dde42</eCH-0222:electionGroupIdentification>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1055,7 +1058,7 @@
           </eCH-0222:ballotRawData>
         </eCH-0222:voteRawData>
         <eCH-0222:electionGroupBallotRawData>
-          <eCH-0222:electionGroupIdentification>082d8d7eca7e47f28e7ff836496dde42</eCH-0222:electionGroupIdentification>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1097,6 +1100,9 @@
               </eCH-0222:ballotPosition>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
+        </eCH-0222:electionGroupBallotRawData>
+        <eCH-0222:electionGroupBallotRawData>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1138,6 +1144,9 @@
               </eCH-0222:ballotPosition>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
+        </eCH-0222:electionGroupBallotRawData>
+        <eCH-0222:electionGroupBallotRawData>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1179,6 +1188,9 @@
               </eCH-0222:ballotPosition>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
+        </eCH-0222:electionGroupBallotRawData>
+        <eCH-0222:electionGroupBallotRawData>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1223,6 +1235,9 @@
               </eCH-0222:ballotPosition>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
+        </eCH-0222:electionGroupBallotRawData>
+        <eCH-0222:electionGroupBallotRawData>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1264,6 +1279,9 @@
               </eCH-0222:ballotPosition>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
+        </eCH-0222:electionGroupBallotRawData>
+        <eCH-0222:electionGroupBallotRawData>
+          <eCH-0222:electionGroupIdentification>nrw_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>nrw_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1310,7 +1328,7 @@
       <eCH-0222:countingCircleRawData>
         <eCH-0222:countingCircleId>10003</eCH-0222:countingCircleId>
         <eCH-0222:electionGroupBallotRawData>
-          <eCH-0222:electionGroupIdentification>082d8d7eca7e47f28e7ff836496dde42</eCH-0222:electionGroupIdentification>
+          <eCH-0222:electionGroupIdentification>majorz_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>majorz_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
@@ -1322,6 +1340,9 @@
               </eCH-0222:ballotPosition>
             </eCH-0222:ballotRawData>
           </eCH-0222:electionRawData>
+        </eCH-0222:electionGroupBallotRawData>
+        <eCH-0222:electionGroupBallotRawData>
+          <eCH-0222:electionGroupIdentification>majorz_test</eCH-0222:electionGroupIdentification>
           <eCH-0222:electionRawData>
             <eCH-0222:electionIdentification>majorz_test</eCH-0222:electionIdentification>
             <eCH-0222:ballotRawData>
