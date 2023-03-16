@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.commons;
 
+import java.util.List;
+
 public final class Constants {
 
 	// ////////////////////////////////////
@@ -126,6 +128,9 @@ public final class Constants {
 	// ////////////////////////////////////
 
 	public static final int SVK_LENGTH = 24;
+	private static final int BIRTH_YEAR_LENGTH = 4;
+	private static final int BIRTH_DATE_LENGTH = 8;
+	public static final List<Integer> EXTENDED_AUTHENTICATION_FACTOR_LENGTHS = List.of(BIRTH_YEAR_LENGTH, BIRTH_DATE_LENGTH);
 
 	// ////////////////////////////////////
 	//
