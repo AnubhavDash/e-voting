@@ -30,4 +30,16 @@ class ArchitectureTest {
 			.should().dependOnClassesThat()
 			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.tally..", "ch.post.it.evoting.controlcomponent.configuration..");
 
+	@ArchTest
+	static final ArchRule CLASSES_IN_SENDVOTE_SHOULD_NOT_DEPEND_ON_CLASSES_IN_CONFIRMVOTE = noClasses().that()
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.sendvote")
+			.should().dependOnClassesThat()
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.confirmvote");
+
+	@ArchTest
+	static final ArchRule CLASSES_IN_CONFIRMEVOTE_SHOULD_NOT_DEPEND_ON_CLASSES_IN_SENDVOTE = noClasses().that()
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.confirmvote")
+			.should().dependOnClassesThat()
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.sendvote");
+
 }

@@ -93,7 +93,7 @@ public class PartialDecryptService {
 	 * @return the partially decrypted encrypted Partial Choice Return Codes as a {@link PartiallyDecryptedEncryptedPCC}.
 	 */
 	@Transactional
-	PartiallyDecryptedEncryptedPCC performPartialDecrypt(final EncryptedVerifiableVote encryptedVerifiableVote) {
+	public PartiallyDecryptedEncryptedPCC performPartialDecrypt(final EncryptedVerifiableVote encryptedVerifiableVote) {
 
 		checkNotNull(encryptedVerifiableVote);
 
