@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.domain.configuration.BallotDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
+import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -39,6 +39,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.Vote
 
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
+import retrofit2.Response;
 
 /**
  * Service responsible for uploading ballots and ballot texts
@@ -139,12 +140,10 @@ public class BallotUploadService {
 					String.format("Failed to serialize ballotDataPayload. [electionEventId: %s, ballotId: %s]", electionEventId, ballotId), e);
 		}
 
-		final retrofit2.Response<ResponseBody> response;
-		try {
-			response = voteVerificationClient.uploadBallotData(electionEventId, ballotId, requestBody).execute();
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
-		}
+		final Response<ResponseBody> response = RemoteService.call(voteVerificationClient.uploadBallotData(electionEventId, ballotId, requestBody))
+				.networkErrorMessage("Failed to communicate with vote verification.")
+				.doNotThrowOnUnsuccessfulResponse()
+				.execute();
 
 		return response.isSuccessful();
 	}

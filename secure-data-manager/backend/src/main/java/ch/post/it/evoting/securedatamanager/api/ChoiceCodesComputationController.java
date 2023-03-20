@@ -54,7 +54,7 @@ public class ChoiceCodesComputationController {
 	public void updateChoiceCodesComputationStatus(
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String electionEventId) throws IOException {
+			final String electionEventId) {
 
 		if (!isVotingPortalEnabled) {
 			LOGGER.warn("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");

@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -20,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -33,6 +33,7 @@ import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
+import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
@@ -135,6 +136,7 @@ public class ElectionEventService {
 	 * @param electionEventId identifies the election event for which Control Components keys are requested.
 	 * @throws CCKeysAlreadyExistException if Control Components keys already exist.
 	 */
+	@Transactional
 	public void requestCCKeys(final String electionEventId) throws CCKeysAlreadyExistException {
 
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
@@ -147,14 +149,12 @@ public class ElectionEventService {
 		final GqGroup gqGroup = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);
 		final ControlComponentKeyGenerationRequestPayload requestPayload = new ControlComponentKeyGenerationRequestPayload(electionEventId, gqGroup);
 
-		final Response<List<ControlComponentPublicKeysPayload>> response;
-		try {
-			response = messageBrokerOrchestratorClient.generateCCKeys(electionEventId, requestPayload).execute();
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to communicate with message broker orchestrator.", e);
-		}
+		final Response<List<ControlComponentPublicKeysPayload>> response =
+				RemoteService.call(messageBrokerOrchestratorClient.generateCCKeys(electionEventId, requestPayload))
+						.networkErrorMessage("Failed to communicate with message broker orchestrator.")
+						.unsuccessfulResponseErrorMessage("Request for the Control Components keys failed. [electionEventId: %s]", electionEventId)
+						.execute();
 
-		checkState(response.isSuccessful(), "Request for the Control Components keys failed. [electionEventId: %s]", electionEventId);
 		checkState(response.body() != null, "Response body of the request for the Control Components keys body is null. [electionEventId: %s]",
 				electionEventId);
 

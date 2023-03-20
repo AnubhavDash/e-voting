@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
 import java.io.UncheckedIOException;
 
 import org.apache.commons.lang3.StringUtils;
@@ -22,10 +21,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
+import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
 
 @Service
 public class SetupComponentVoterAuthenticationPayloadService {
@@ -120,18 +119,11 @@ public class SetupComponentVoterAuthenticationPayloadService {
 
 		final RequestBody requestBody = ChunkedRequestBodyCreator.forJsonPayload(payloadBytes);
 
-		final retrofit2.Response<ResponseBody> response;
-		try {
-			response = voteVerificationClient.uploadVoterAuthenticationData(electionEventId, verificationCardSetId, requestBody).execute();
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to communicate with vote verification.", e);
-		}
-
-		if (!response.isSuccessful()) {
-			throw new IllegalStateException(
-					String.format("Request for uploading voter authentication payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId));
-		}
+		RemoteService.call(voteVerificationClient.uploadVoterAuthenticationData(electionEventId, verificationCardSetId, requestBody))
+				.networkErrorMessage("Failed to communicate with vote verification.")
+				.unsuccessfulResponseErrorMessage("Request for uploading voter authentication payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
+						electionEventId, verificationCardSetId)
+				.execute();
 
 		LOGGER.info("Successfully uploaded voter authentication payload. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);

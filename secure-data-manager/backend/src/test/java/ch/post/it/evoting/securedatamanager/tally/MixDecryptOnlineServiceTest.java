@@ -14,7 +14,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.SecureRandom;
@@ -98,19 +97,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("startOnlineMixing raises UncheckedIOException")
-		void startOnlineMixingTest_messageBrokerOrchestratorClient_createMixDecryptOnline_raises_IOException() {
-			doAnswer((invocation) -> {
-				throw new IOException("invalid");
-			}).when(messageBrokerOrchestratorClient).createMixDecryptOnline(any(), any());
-
-			final UncheckedIOException uncheckedIOException =
-					assertThrows(UncheckedIOException.class, () -> sut.startOnlineMixing(electionEventId, ballotBoxId));
-
-			assertEquals("Failed to communicate with orchestrator.", uncheckedIOException.getMessage());
-		}
-
-		@Test
 		@DisplayName("startOnlineMixing response is unsuccessful")
 		void startOnlineMixingTest_response_unsuccessful() throws IOException {
 
@@ -118,7 +104,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			when(callMock.execute()).thenReturn(Response.error(500, ResponseBody.create("", MediaType.parse("application/json"))));
 			when(messageBrokerOrchestratorClient.createMixDecryptOnline(any(), any())).thenReturn(callMock);
 
-			sut.startOnlineMixing(electionEventId, ballotBoxId);
+			assertThrows(IllegalStateException.class, () -> sut.startOnlineMixing(electionEventId, ballotBoxId));
 
 			verify(messageBrokerOrchestratorClient, times(1)).createMixDecryptOnline(electionEventId, ballotBoxId);
 			verify(ballotBoxService, times(0)).updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.MIXING);
@@ -161,19 +147,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId));
 			assertEquals(VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
-		}
-
-		@Test
-		@DisplayName("getOnlineStatus raises UncheckedIOException")
-		void getOnlineStatus_messageBrokerOrchestratorClient_checkMixDecryptOnlineStatus_raises_IOException() {
-			doAnswer((invocation) -> {
-				throw new IOException("invalid");
-			}).when(messageBrokerOrchestratorClient).checkMixDecryptOnlineStatus(any(), any());
-
-			final UncheckedIOException uncheckedIOException =
-					assertThrows(UncheckedIOException.class, () -> sut.getOnlineStatus(electionEventId, ballotBoxId));
-
-			assertEquals("Failed to communicate with orchestrator.", uncheckedIOException.getMessage());
 		}
 
 		@Test

@@ -46,7 +46,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 public class ElectoralAuthoritiesUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthoritiesUploadService.class);
-
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
 	private final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -164,8 +163,7 @@ public class ElectoralAuthoritiesUploadService {
 		checkState(electionEventContextPayload.getElectionEventContext().finishTime().isAfter(LocalDateTime.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 
-		final boolean isUploaded = electoralAuthorityUploadRepository.uploadElectionEventContextData(electionEventContextPayload);
-		checkState(isUploaded, "Request for uploading election event context failed. [electionEventId: %s]", electionEventId);
+		electoralAuthorityUploadRepository.uploadElectionEventContextData(electionEventContextPayload);
 
 		LOGGER.info("Successfully uploaded election event context payload. [electionEventId: {}]", electionEventId);
 	}
@@ -184,9 +182,7 @@ public class ElectoralAuthoritiesUploadService {
 
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(electionEventId);
 
-		final boolean isUploaded = electoralAuthorityUploadRepository.uploadSetupComponentPublicKeysData(setupComponentPublicKeysPayload);
-		checkState(isUploaded, "Request for uploading setup component public keys failed. [electionEventId: %s]", electionEventId);
-
+		electoralAuthorityUploadRepository.uploadSetupComponentPublicKeysData(setupComponentPublicKeysPayload);
 		LOGGER.info("Successfully uploaded setup component public keys payload. [electionEventId: {}]", electionEventId);
 	}
 
