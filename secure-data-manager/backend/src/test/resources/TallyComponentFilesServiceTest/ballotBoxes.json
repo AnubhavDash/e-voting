@@ -1,13 +1,13 @@
 {
   "result": [
 	{
-	  "electionEvent": {
-		"id": "082d8d7eca7e47f28e7ff836496dde42"
-	  },
-	  "ballot": {
-		"id": "0aa49a25bb4e4f4aafb5ba28090b0f08"
-	  },
-	  "id": "ededcc9e7ba848fe8a2754b570c31933",
+		"electionEvent": {
+			"id": "165ebb2e5dff4ac4a593e2ac2534276e"
+		},
+		"ballot": {
+			"id": "6b75bf90b3284195bc74956d5b109143"
+		},
+		"id": "82023c1451b749d98ebe69749514a462",
 	  "defaultTitle": "CH_Testurne1",
 	  "defaultDescription": "CH_Testurne1516e2551-ee42-3401-9988-7dfebd0ac0c0",
 	  "alias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
@@ -24,13 +24,13 @@
 	  "ballotAlias": "ballot_1"
 	},
 	{
-	  "electionEvent": {
-		"id": "082d8d7eca7e47f28e7ff836496dde42"
-	  },
-	  "ballot": {
-		"id": "3c6a4aaaf02a43d694c9be9be845ccd7"
-	  },
-	  "id": "85f6057e82684f229b6b55a7c0ce37ab",
+		"electionEvent": {
+			"id": "165ebb2e5dff4ac4a593e2ac2534276e"
+		},
+		"ballot": {
+			"id": "feff59cd83cd4bc5b24922fb4d09b5a1"
+		},
+		"id": "1374d57445bf4d359659b0ae398499c9",
 	  "defaultTitle": "CH_Testurne2",
 	  "defaultDescription": "CH_Testurne2ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 	  "alias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
@@ -48,12 +48,12 @@
 	},
 	{
 	  "electionEvent": {
-		"id": "082d8d7eca7e47f28e7ff836496dde42"
+		"id": "165ebb2e5dff4ac4a593e2ac2534276e"
 	  },
 	  "ballot": {
-		"id": "f7a5081e364641d19b0e77b1275e67f1"
+		"id": "e2d233d1ad7c4c2aa54326749f760466"
 	  },
-	  "id": "c4676c51430f46278b69e8123fdeb62c",
+	  "id": "02de93d8e96d4d5ab53911bd29bd24ce",
 	  "defaultTitle": "CH_Testurne3",
 	  "defaultDescription": "CH_Testurne37228df42-9812-3434-a123-7af149a88672",
 	  "alias": "7228df42-9812-3434-a123-7af149a88672",
@@ -71,12 +71,12 @@
 	},
 	{
 	  "electionEvent": {
-		"id": "082d8d7eca7e47f28e7ff836496dde42"
+		"id": "165ebb2e5dff4ac4a593e2ac2534276e"
 	  },
 	  "ballot": {
-		"id": "0f4add9ace944da889577319abbb544e"
+		"id": "addd5fce199a41de890f0e6217b31167"
 	  },
-	  "id": "a8a27bafd5254459abc2ea76a402a802",
+	  "id": "56616235736e4d57b1c155a51bb5f2eb",
 	  "defaultTitle": "CH_Testurne4",
 	  "defaultDescription": "CH_Testurne488ac0932-b73a-3d2b-b04a-44a16176a5e9",
 	  "alias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",

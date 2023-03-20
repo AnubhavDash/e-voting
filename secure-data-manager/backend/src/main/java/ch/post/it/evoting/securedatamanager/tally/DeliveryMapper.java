@@ -963,12 +963,12 @@ public interface DeliveryMapper {
 				.withBallotPosition(ballotType.getBallotPosition())
 				.withBallotDescription(mapToBallotDescriptionInformation(ballotType.getBallotDescription()))
 				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(BigInteger.valueOf(allBallotVoteTypes.size())))
-				.withStandardBallot(mapToStandardBallotResultType(ballotType.getStandardBallot(), allAnswersIdentifications))
-				.withVariantBallot(mapToVariantBallotResultType(ballotType.getVariantBallot(), allAnswersIdentifications));
+				.withStandardBallot(mapToStandardBallotResultType(ballotType.getStandardBallot(), allAnswersIdentifications));
 
 		final Counts counts = getCounts(ballotType, allBallotVoteTypes, ballotResultType);
 
 		ballotResultType
+				.withVariantBallot(mapToVariantBallotResultType(ballotType.getVariantBallot(), allAnswersIdentifications, counts))
 				.withCountOfAccountedBallotsTotal(new ResultDetailType().withTotal(counts.countOfAccountedBallotsTotal))
 				.withCountOfUnaccountedBlankBallots(new ResultDetailType().withTotal(counts.countOfUnaccountedBlankBallots))
 				.withCountOfUnaccountedInvalidBallots(new ResultDetailType().withTotal(BigInteger.ZERO));
@@ -1114,11 +1114,14 @@ public interface DeliveryMapper {
 	}
 
 	private VariantBallotResultType mapToVariantBallotResultType(final VariantBallotType variantBallotType,
-			final List<String> answersIdentifications) {
+			final List<String> answersIdentifications,
+			final Counts counts) {
 
 		if (variantBallotType == null) {
 			return null;
 		}
+
+		final BigInteger unaccountedBlankBallots = counts.countOfUnaccountedBlankBallots;
 
 		final List<StandardBallotResultType> questionInformationTypes = variantBallotType.getStandardQuestion().stream().parallel()
 				.map(standardQuestion -> {
@@ -1153,7 +1156,7 @@ public interface DeliveryMapper {
 							.withCountOfAnswerYes(new ResultDetailType().withTotal(BigInteger.valueOf(totalYes)))
 							.withCountOfAnswerNo(new ResultDetailType().withTotal(BigInteger.valueOf(totalNo)))
 							.withCountOfAnswerInvalid(new ResultDetailType().withTotal(BigInteger.ZERO))
-							.withCountOfAnswerEmpty(new ResultDetailType().withTotal(BigInteger.valueOf(totalEmpty)));
+							.withCountOfAnswerEmpty(new ResultDetailType().withTotal(BigInteger.valueOf(totalEmpty).subtract(unaccountedBlankBallots)));
 				})
 				.toList();
 
@@ -1173,7 +1176,7 @@ public interface DeliveryMapper {
 							.withQuestionIdentification(tieBreakQuestion.getQuestionIdentification())
 							.withTieBreakQuestion(mapToTieBreakQuestionType(tieBreakQuestion.getBallotQuestion()))
 							.withCountOfAnswerInvalid(new ResultDetailType().withTotal(BigInteger.ZERO))
-							.withCountOfAnswerEmpty(new ResultDetailType().withTotal(BigInteger.valueOf(totalEmpty)))
+							.withCountOfAnswerEmpty(new ResultDetailType().withTotal(BigInteger.valueOf(totalEmpty).subtract(unaccountedBlankBallots)))
 							.withCountInFavourOf(mapToCountInFavourOf(tieBreakQuestion, answersIdentifications));
 				})
 				.toList();
