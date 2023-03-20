@@ -10,14 +10,14 @@ module.exports = (function () {
 		tenantId: '',
 		electionEventId: '',
 
-		host: '/ag-ws-rest/api/ov/voting/v1',
+		host: '/vs-ws-rest/api/v1/processor/voting',
 
 		'endpoints.authenticate':
-			'/electionevent/{electionEventId}/credentialId/{credentialId}/authenticate',
+			'/authenticatevoter/electionevent/{electionEventId}/credentialId/{credentialId}/authenticate',
 		'endpoints.votes':
-			'/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}/vote',
+			'/sendvote/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}',
 		'endpoints.confirmations':
-			'/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}/confirm',
+			'/confirmvote/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/credentialId/{credentialId}/verificationcard/{verificationCardId}',
 	};
 
 	// get/set values in cfg

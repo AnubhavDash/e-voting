@@ -164,24 +164,24 @@ public class SecureDataManagerConfig {
 	@Bean
 	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient(
 			final RestClientService restClientService,
-			@Value("${MO_URL}")
-			final String messageBrokerOrchestratorUrl,
-			@Value("${message-broker-orchestrator.connection.timeout}")
+			@Value("${voting-server.url}")
+			final String votingServerUrl,
+			@Value("${voting-server.connection.timeout}")
 			final long connectionTimeout) {
 		return restClientService
-				.getRestClientWithJacksonConverter(messageBrokerOrchestratorUrl, connectionTimeout)
+				.getRestClientWithJacksonConverter(votingServerUrl, connectionTimeout)
 				.create(MessageBrokerOrchestratorClient.class);
 	}
 
 	@Bean
 	VoteVerificationClient voteVerificationClient(
 			final RestClientService restClientService,
-			@Value("${VV_URL}")
-			final String voteVerificationUrl,
-			@Value("${vote-verification.connection.timeout}")
+			@Value("${voting-server.url}")
+			final String votingServerUrl,
+			@Value("${voting-server.connection.timeout}")
 			final long connectionTimeout) {
 		return restClientService
-				.getRestClientWithJacksonConverter(voteVerificationUrl, connectionTimeout)
+				.getRestClientWithJacksonConverter(votingServerUrl, connectionTimeout)
 				.create(VoteVerificationClient.class);
 	}
 
@@ -207,10 +207,9 @@ public class SecureDataManagerConfig {
 		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY.getContext());
 	}
 
-
 	@Bean
 	@ConditionalOnProperty("role.isTally")
-	XmlNormalizer xmlNormalizer()  {
+	XmlNormalizer xmlNormalizer() {
 		return new XmlNormalizer();
 	}
 }

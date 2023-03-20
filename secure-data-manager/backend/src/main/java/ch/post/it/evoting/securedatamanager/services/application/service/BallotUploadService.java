@@ -58,9 +58,6 @@ public class BallotUploadService {
 	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
-	@Value("${VV_URL}")
-	private String voteVerificationUrl;
-
 	public BallotUploadService(
 			final ObjectMapper objectMapper,
 			final BallotRepository ballotRepository,

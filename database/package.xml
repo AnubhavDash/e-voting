@@ -33,15 +33,16 @@
 			<outputDirectory>schema</outputDirectory>
 		</fileSet>
 
-		<!-- Voting server - Message Broker Orchestrator -->
+		<!-- Voting server - Orchestrator -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/main/resources/db/migration</directory>
-			<outputDirectory>schema/message_broker_orchestrator</outputDirectory>
+			<directory>${project.basedir}/../voting-server/src/main/resources/db/migration/orchestrator</directory>
+			<outputDirectory>schema/voting_server</outputDirectory>
 		</fileSet>
-		<!-- Voting server - Vote verification -->
+
+		<!-- Voting server - Processor -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/vote-verification/src/main/resources/db/migration</directory>
-			<outputDirectory>schema/vote_verification</outputDirectory>
+			<directory>${project.basedir}/../voting-server/src/main/resources/db/migration/processor</directory>
+			<outputDirectory>schema/voting_server</outputDirectory>
 		</fileSet>
 
 	</fileSets>

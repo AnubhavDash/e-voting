@@ -51,16 +51,6 @@
 				<artifactId>xml-signature</artifactId>
 				<version>${project.version}</version>
 			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver</groupId>
-				<artifactId>api-gateway</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver</groupId>
-				<artifactId>message-broker-orchestrator</artifactId>
-				<version>${project.version}</version>
-			</dependency>
 		</dependencies>
 	</dependencyManagement>
 
@@ -111,15 +101,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver</groupId>
-			<artifactId>api-gateway</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver</groupId>
-			<artifactId>message-broker-orchestrator</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver</groupId>
-			<artifactId>vote-verification</artifactId>
+			<artifactId>voting-server</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>com.tngtech.archunit</groupId>

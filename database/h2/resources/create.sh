@@ -13,8 +13,7 @@ echo "Creating schemas"
 # Declare an array of string with type
 declare -a StringArray=(
                         "ADMIN_PORTAL"
-                        "MESSAGE_BROKER_ORCHESTRATOR"
-                        "VOTE_VERIFICATION"
+                        "VOTING_SERVER"
                         "CONTROL_COMPONENT"
                         )
 for schema in ${StringArray[@]}; do
