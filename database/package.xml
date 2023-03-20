@@ -14,6 +14,7 @@
 	<fileSets>
 
 		<!-- Admin Portal -->
+		<!--		To delete with admin portal-->
 		<fileSet>
 			<directory>${project.basedir}/../admin-portal/assembly/db</directory>
 			<outputDirectory>schema/admin_portal</outputDirectory>
