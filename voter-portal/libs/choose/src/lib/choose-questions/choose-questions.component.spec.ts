@@ -17,18 +17,18 @@ import {IOption, IQuestion} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
-import {ChooseQuestionListComponent} from './choose-question-list.component';
+import {ChooseQuestionsComponent} from './choose-questions.component';
 
 describe('QuestionListComponent', () => {
-  let component: ChooseQuestionListComponent;
-  let fixture: ComponentFixture<ChooseQuestionListComponent>;
+  let component: ChooseQuestionsComponent;
+  let fixture: ComponentFixture<ChooseQuestionsComponent>;
   let questionsComponent: DebugElement;
   let questions: IQuestion[];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        ChooseQuestionListComponent,
+        ChooseQuestionsComponent,
         QuestionsTestingComponent,
         MockComponent(IconComponent)
       ],
@@ -41,7 +41,7 @@ describe('QuestionListComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ChooseQuestionListComponent);
+    fixture = TestBed.createComponent(ChooseQuestionsComponent);
     component = fixture.componentInstance;
 
     questions = MockQuestions(['Choose Question A', 'Choose Question B']);

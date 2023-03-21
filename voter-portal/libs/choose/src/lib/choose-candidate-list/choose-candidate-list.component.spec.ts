@@ -10,16 +10,16 @@ import {MockComponent} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ChooseListComponent} from '../choose-list/choose-list.component';
 
-import {ChooseCandidatesComponent} from './choose-candidates.component';
+import {ChooseCandidateListComponent} from './choose-candidate-list.component';
 
 describe('ChooseCandidateListComponent', () => {
-  let component: ChooseCandidatesComponent;
-  let fixture: ComponentFixture<ChooseCandidatesComponent>;
+  let component: ChooseCandidateListComponent;
+  let fixture: ComponentFixture<ChooseCandidateListComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        ChooseCandidatesComponent,
+        ChooseCandidateListComponent,
         MockComponent(ChooseListComponent),
         MockComponent(CandidatesComponent),
       ],
@@ -33,7 +33,7 @@ describe('ChooseCandidateListComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ChooseCandidatesComponent);
+    fixture = TestBed.createComponent(ChooseCandidateListComponent);
     component = fixture.componentInstance;
 
     component.electionContest = {

@@ -14,23 +14,23 @@ import {
   RandomInt,
 } from '@swiss-post/shared/testing';
 
-import {VerifyQuestionListComponent} from './verify-question-list.component';
+import {VerifyQuestionsComponent} from './verify-questions.component';
 
 describe('VerifyQuestionListComponent', () => {
-  let component: VerifyQuestionListComponent;
-  let fixture: ComponentFixture<VerifyQuestionListComponent>;
+  let component: VerifyQuestionsComponent;
+  let fixture: ComponentFixture<VerifyQuestionsComponent>;
   let contestVerifyData: IContestVerifyData;
   let questionsComponent: DebugElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [VerifyQuestionListComponent, QuestionsTestingComponent],
+      declarations: [VerifyQuestionsComponent, QuestionsTestingComponent],
       imports: [TranslateTestingModule.withTranslations({})],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(VerifyQuestionListComponent);
+    fixture = TestBed.createComponent(VerifyQuestionsComponent);
     component = fixture.componentInstance;
 
     const questions = MockQuestions([

@@ -10,10 +10,10 @@ import { startWith } from 'rxjs/operators';
 
 @Component({
   selector: 'swp-choose-candidates',
-  templateUrl: './choose-candidates.component.html',
-  styleUrls: ['./choose-candidates.component.scss'],
+  templateUrl: './choose-candidate-list.component.html',
+  styleUrls: ['./choose-candidate-list.component.scss'],
 })
-export class ChooseCandidatesComponent implements OnInit, OnDestroy {
+export class ChooseCandidateListComponent implements OnInit, OnDestroy {
   @Input() contestFormGroup!: FormGroup;
   @Input() showErrors = false;
   electionContest!: ElectionContest;

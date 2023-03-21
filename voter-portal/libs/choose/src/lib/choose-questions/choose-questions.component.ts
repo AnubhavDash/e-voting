@@ -6,11 +6,11 @@ import {FormArray, FormGroup} from '@angular/forms';
 import {IContest} from '@swiss-post/types';
 
 @Component({
-  selector: 'swp-choose-question-list',
-  templateUrl: './choose-question-list.component.html',
-  styleUrls: ['./choose-question-list.component.scss'],
+  selector: 'swp-choose-questions',
+  templateUrl: './choose-questions.component.html',
+  styleUrls: ['./choose-questions.component.scss'],
 })
-export class ChooseQuestionListComponent {
+export class ChooseQuestionsComponent {
   @Input() contest: IContest | undefined;
   @Input() contestFormGroup: FormGroup | undefined;
 

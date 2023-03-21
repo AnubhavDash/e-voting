@@ -13,23 +13,23 @@ import {
 } from '@swiss-post/shared/testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 
-import {ReviewQuestionListComponent} from './review-question-list.component';
+import {ReviewQuestionsComponent} from './review-questions.component';
 
 describe('QuestionListReviewComponent', () => {
-  let component: ReviewQuestionListComponent;
-  let fixture: ComponentFixture<ReviewQuestionListComponent>;
+  let component: ReviewQuestionsComponent;
+  let fixture: ComponentFixture<ReviewQuestionsComponent>;
   let questionsComponent: DebugElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ReviewQuestionListComponent, QuestionsTestingComponent],
+      declarations: [ReviewQuestionsComponent, QuestionsTestingComponent],
       imports: [TranslateTestingModule.withTranslations({})],
     })
       .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ReviewQuestionListComponent);
+    fixture = TestBed.createComponent(ReviewQuestionsComponent);
     component = fixture.componentInstance;
 
     const questions = MockQuestions(['Reviewed Question A', 'Reviewed Question B']);
