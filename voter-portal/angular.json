@@ -201,8 +201,8 @@
               "scripts": [],
               "fileReplacements": [
                 {
-                  "replace": "libs/backend/src/lib/ov-backend/ov-backend.service.spec.ts",
-                  "with": "libs/backend/src/lib/mock-backend/mock-backend.service.ts"
+                  "replace": "libs/backend/src/lib/ov-backend/ov-backend.service.ts",
+                  "with": "libs/backend/src/lib/ov-backend/mock-ov-backend.service.ts"
                 }
               ]
             }

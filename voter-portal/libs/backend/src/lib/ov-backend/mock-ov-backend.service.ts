@@ -82,7 +82,7 @@ enum TokenExpiredScenario {
   ExpiredVerify,
 }
 
-class MockBackendService implements BackendService {
+class MockOvBackendService implements BackendService {
   ballotScenario: BallotResponseStatus = BallotResponseStatus.NOT_SENT;
   tokenExpiredScenario = TokenExpiredScenario.None;
 
@@ -245,4 +245,4 @@ class MockBackendService implements BackendService {
   }
 }
 
-export { MockBackendService as OvBackendService };
+export { MockOvBackendService as OvBackendService };
