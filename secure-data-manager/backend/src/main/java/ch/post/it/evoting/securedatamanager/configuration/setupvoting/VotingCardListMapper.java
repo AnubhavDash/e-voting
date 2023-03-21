@@ -25,25 +25,25 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOptionEntry;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationObjectType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidatePositionType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.DomainOfInfluenceType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.VariantBallotType;
-import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteInformationType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.AnswerType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.CandidateListType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.CandidateType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.ContestType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.ElectionType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.ListType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.QuestionType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VoteType;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
-import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.AnswerType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.CandidateType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ContestType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.QuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardType;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService.VoterInitialCodesByVcs;
 
 /**
@@ -76,7 +76,7 @@ public class VotingCardListMapper {
 
 		// Prepare reused list
 		final List<AuthorizationType> authorizationTypeList = configuration.getAuthorizations().getAuthorization();
-		final List<ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType> voteTypeList = configuration.getContest()
+		final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType> voteTypeList = configuration.getContest()
 				.getVoteInformation().stream().parallel()
 				.map(VoteInformationType::getVote)
 				.toList();
@@ -135,7 +135,7 @@ public class VotingCardListMapper {
 		return votingCardList;
 	}
 
-	private static List<VoteType> toVotes(final List<ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType> voteTypeList,
+	private static List<VoteType> toVotes(final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType> voteTypeList,
 			final List<String> domainOfInfluenceList, final PrimesMappingTable primesMappingTable,
 			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 		return voteTypeList.stream().parallel()
@@ -166,7 +166,7 @@ public class VotingCardListMapper {
 				.toList();
 	}
 
-	private static List<QuestionType> toStandardBallotQuestions(final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType configurationVoteType,
+	private static List<QuestionType> toStandardBallotQuestions(final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType configurationVoteType,
 			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final PrimesMappingTable primesMappingTable) {
 		return configurationVoteType.getBallot().stream().parallel()
 				.map(BallotType::getStandardBallot)
@@ -254,7 +254,7 @@ public class VotingCardListMapper {
 					// Candidates
 					// Only for elections without defined lists
 					if (configurationElectionInformationType.getList().stream()
-							.allMatch(ch.post.it.evoting.domain.xmlns.evotingconfig.ListType::isListEmpty)) {
+							.allMatch(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType::isListEmpty)) {
 						electionType.getCandidate()
 								.addAll(toCandidates(configurationElectionInformationType, primesMappingTable, encodedVotingOptionToChoiceCodeMap));
 					}

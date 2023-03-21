@@ -35,11 +35,11 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.hashable.HashableContestResultsFactory;
-import ch.post.it.evoting.domain.hashable.HashableEch0110Factory;
-import ch.post.it.evoting.domain.hashable.HashableEch0222Factory;
-import ch.post.it.evoting.domain.xml.XmlNormalizer;
-import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
+import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0110Factory;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;
+import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.tally.mixoffline.TallyComponentVotesFileRepository;
@@ -138,8 +138,8 @@ class TallyComponentFilesServiceTest {
 
 		final Results evotingDecryptXMLRegenerated = tallyComponentDecryptService.load(ELECTION_EVENT_ID, CONTEST_IDENTIFICATION);
 
-		final Hashable hashableEvotingDecryptXML = HashableContestResultsFactory.fromResults(evotingDecryptXML);
-		final Hashable hashableEvotingDecryptXMLRegenerated = HashableContestResultsFactory.fromResults(evotingDecryptXMLRegenerated);
+		final Hashable hashableEvotingDecryptXML = HashableResultsFactory.fromResults(evotingDecryptXML);
+		final Hashable hashableEvotingDecryptXMLRegenerated = HashableResultsFactory.fromResults(evotingDecryptXMLRegenerated);
 
 		return Arrays.equals(hash.recursiveHash(hashableEvotingDecryptXML), hash.recursiveHash(hashableEvotingDecryptXMLRegenerated));
 	}

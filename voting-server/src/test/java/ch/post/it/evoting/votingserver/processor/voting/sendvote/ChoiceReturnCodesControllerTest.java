@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
-import static ch.post.it.evoting.domain.SerializationUtils.createCiphertextNode;
-import static ch.post.it.evoting.domain.SerializationUtils.createExponentiationProofNode;
-import static ch.post.it.evoting.domain.SerializationUtils.createPlaintextEqualityProofNode;
+import static ch.post.it.evoting.evotinglibraries.domain.SerializationUtils.createCiphertextNode;
+import static ch.post.it.evoting.evotinglibraries.domain.SerializationUtils.createExponentiationProofNode;
+import static ch.post.it.evoting.evotinglibraries.domain.SerializationUtils.createPlaintextEqualityProofNode;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
