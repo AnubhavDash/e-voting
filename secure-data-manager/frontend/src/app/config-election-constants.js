@@ -41,6 +41,10 @@
 					code: 'PRECOMPUTED',
 					text: gettextCatalog.getString('Pre-computed'),
 				},
+				STATUS_COMPUTING: {
+					code: 'COMPUTING',
+					text: gettextCatalog.getString('Computing'),
+				},
 				STATUS_COMPUTED: {
 					code: 'COMPUTED',
 					text: gettextCatalog.getString('Computed'),

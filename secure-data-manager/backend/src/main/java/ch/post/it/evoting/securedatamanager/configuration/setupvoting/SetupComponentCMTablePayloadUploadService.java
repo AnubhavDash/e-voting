@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.NULL_ELECTION_EVENT_ID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,11 +38,6 @@ public class SetupComponentCMTablePayloadUploadService {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
 	public void upload(final String electionEventId, final String verificationCardSetId) {
-		if (NULL_ELECTION_EVENT_ID.equals(electionEventId)) {
-			LOGGER.info("No election event available");
-			return;
-		}
-
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 

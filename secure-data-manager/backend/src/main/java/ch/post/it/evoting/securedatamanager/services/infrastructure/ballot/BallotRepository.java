@@ -111,19 +111,19 @@ public class BallotRepository extends AbstractEntityRepository {
 		try {
 			final ODocument ballot = getDocument(ballotId);
 			final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-			final JsonNode ballotContests = objectMapper.readTree(ballot.toJSON()).get(JsonConstants.BALLOT_CONTESTS);
+			final JsonNode ballotContests = objectMapper.readTree(ballot.toJSON()).get(JsonConstants.CONTESTS);
 			final JsonNode newBallotContests = objectMapper.readTree(newBallotContestsJson);
 
 			IntStream.range(0, ballotContests.size()).forEach(i -> {
-				final JsonNode newBallotOptions = newBallotContests.get(i).get(JsonConstants.BALLOT_OPTIONS);
-				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.BALLOT_OPTIONS, newBallotOptions);
+				final JsonNode newBallotOptions = newBallotContests.get(i).get(JsonConstants.OPTIONS);
+				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.OPTIONS, newBallotOptions);
 
-				final JsonNode newBallotAttributes = newBallotContests.get(i).get(JsonConstants.BALLOT_ATTRIBUTES);
-				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.BALLOT_ATTRIBUTES, newBallotAttributes);
+				final JsonNode newBallotAttributes = newBallotContests.get(i).get(JsonConstants.ATTRIBUTES);
+				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.ATTRIBUTES, newBallotAttributes);
 			});
 
 			final String updatedBallotJson = ((ObjectNode) objectMapper.readTree(ballot.toJSON()))
-					.set(JsonConstants.BALLOT_CONTESTS, ballotContests).toString();
+					.set(JsonConstants.CONTESTS, ballotContests).toString();
 			final ODocument updatedBallot = new ODocument().fromJSON(updatedBallotJson);
 			saveDocument(updatedBallot);
 		} catch (final OException | JsonProcessingException e) {

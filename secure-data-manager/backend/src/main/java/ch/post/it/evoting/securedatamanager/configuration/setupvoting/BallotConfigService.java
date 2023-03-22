@@ -72,7 +72,7 @@ public class BallotConfigService {
 
 		JsonObject updatedBallot = ballotUpdateService.updateOptionsRepresentation(electionEventId, modifiedBallot);
 		updatedBallot = ballotUpdateService.updateBlankVotingOptionsAlias(electionEventId, updatedBallot);
-		ballotRepository.updateBallotContests(ballotId, updatedBallot.getJsonArray(JsonConstants.BALLOT_CONTESTS).toString());
+		ballotRepository.updateBallotContests(ballotId, updatedBallot.getJsonArray(JsonConstants.CONTESTS).toString());
 		LOGGER.debug("Ballot options representation updated. [electionEventId: {}, ballotId:{}]", electionEventId, ballotId);
 
 		configurationEntityStatusService.updateWithSynchronizedStatus(BallotBoxStatus.UPDATED.name(), ballotId, ballotRepository,

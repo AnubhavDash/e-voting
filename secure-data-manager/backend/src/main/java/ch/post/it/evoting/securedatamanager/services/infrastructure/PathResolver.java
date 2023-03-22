@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -38,6 +37,21 @@ public class PathResolver {
 	 */
 	public Path resolveSdmPath() {
 		return Paths.get(workspace, Constants.SDM_DIR_NAME);
+	}
+
+	/**
+	 * Provides the sdmConfig directory path in the SDM workspace.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#SDM_CONFIG_DIR}.
+	 *
+	 * @return the sdmConfig directory path.
+	 */
+	public Path resolveSdmConfigPath() {
+		final Path sdmConfigPath = Paths.get(workspace, Constants.SDM_CONFIG_DIR);
+
+		createFolderIfNotExists(sdmConfigPath);
+
+		return sdmConfigPath;
 	}
 
 	/**
@@ -261,39 +275,14 @@ public class PathResolver {
 	}
 
 	/**
-	 * Provides the integration election event output directory path in the SDM workspace for the given election alias.
+	 * Provides the input directory path in the SDM workspace.
 	 * <p>
-	 * The path corresponds to the location
-	 * {@value Constants#INTEGRATION_FILES_BASE_DIR}/{@value Constants#INTEGRATION_DIR_NAME_ELECTION_EVENTS}/{@code electionEventAlias}/{@value
-	 * Constants#INTEGRATION_DIR_NAME_OUTPUT}.
+	 * The path corresponds to the location {@value Constants#SDM_INPUT_FILES_BASE_DIR}.
 	 *
-	 * @param electionEventAlias the election event the customer output directory belongs to. Must be non-null.
-	 * @return the integration election event output path in the SDM workspace.
-	 * @throws NullPointerException if {@code electionEventAlias} is null.
+	 * @return the input path in the SDM workspace.
 	 */
-	public Path resolveIntegrationOutputPath(final String electionEventAlias) {
-		checkNotNull(electionEventAlias);
-
-		return Paths.get(workspace, Constants.INTEGRATION_FILES_BASE_DIR, Constants.INTEGRATION_DIR_NAME_ELECTION_EVENTS, electionEventAlias,
-				Constants.INTEGRATION_DIR_NAME_OUTPUT);
-	}
-
-	/**
-	 * Provides the integration election event input directory path in the SDM workspace for the given election alias.
-	 * <p>
-	 * The path corresponds to the location
-	 * {@value Constants#INTEGRATION_FILES_BASE_DIR}/{@value Constants#INTEGRATION_DIR_NAME_ELECTION_EVENTS}/{@code electionEventAlias}/{@value
-	 * Constants#INTEGRATION_DIR_NAME_INPUT}.
-	 *
-	 * @param electionEventAlias the election event the customer input directory belongs to. Must be non-null.
-	 * @return the integration election event input path in the SDM workspace.
-	 * @throws NullPointerException if {@code electionEventAlias} is null.
-	 */
-	public Path resolveIntegrationInputPath(final String electionEventAlias) {
-		checkNotNull(electionEventAlias);
-
-		return Paths.get(workspace, Constants.INTEGRATION_FILES_BASE_DIR, Constants.INTEGRATION_DIR_NAME_ELECTION_EVENTS, electionEventAlias,
-				Constants.INTEGRATION_DIR_NAME_INPUT);
+	public Path resolveInputPath() {
+		return Paths.get(workspace, Constants.SDM_INPUT_FILES_BASE_DIR);
 	}
 
 	private void createFolderIfNotExists(final Path path) {

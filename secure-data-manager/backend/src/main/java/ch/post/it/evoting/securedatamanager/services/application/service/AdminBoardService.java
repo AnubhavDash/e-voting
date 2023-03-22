@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -66,8 +65,8 @@ public class AdminBoardService {
 		LOGGER.debug("Constituting Admin board... [electionEventId: {}, adminBoardId: {}]", electionEventId, adminBoardId);
 
 		final JsonObject administrationAuthority = getAdminBoardJsonObject(adminBoardId);
-		final int minimumThreshold = Integer.parseInt(administrationAuthority.getString(Constants.MINIMUM_THRESHOLD));
-		final JsonArray administrationBoardMembers = administrationAuthority.getJsonArray(Constants.ADMINISTRATION_BOARD_LABEL);
+		final int minimumThreshold = Integer.parseInt(administrationAuthority.getString(JsonConstants.MINIMUM_THRESHOLD));
+		final JsonArray administrationBoardMembers = administrationAuthority.getJsonArray(JsonConstants.ADMINISTRATION_BOARD);
 		final int numberOfMembers = administrationBoardMembers.size();
 
 		configurationEntityStatusService.updateWithSynchronizedStatus(Status.CONSTITUTED.name(), adminBoardId, administrationAuthorityRepository,

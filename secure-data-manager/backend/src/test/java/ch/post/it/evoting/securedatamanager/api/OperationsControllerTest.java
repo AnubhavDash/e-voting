@@ -49,17 +49,9 @@ class OperationsControllerTest {
 	private OperationsController operationsController;
 
 	@Test
-	void testExportOperationPathParameterIsRequired() {
-		final ResponseEntity<StreamingResponseBody> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, new OperationsData());
-
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-	}
-
-	@Test
 	void testExportOperationElectionEventNotFound() {
 		// given
 		final String electionEventId = "17ccbe962cf341bc93208c26e911090c";
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 
 		// when
 		final OperationsData operationsData = new OperationsData();
@@ -67,19 +59,7 @@ class OperationsControllerTest {
 	}
 
 	@Test
-	void testExportOperationCCKeysMissing() {
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-
-		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
-		final ResponseEntity<StreamingResponseBody> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
-
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-	}
-
-	@Test
 	void testExportOperationErrorInService() {
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
 		doThrow(new IllegalStateException("test")).when(importExportService).exportSdmData(any(), anyString());
 
@@ -95,7 +75,6 @@ class OperationsControllerTest {
 	void testExportOperationHappyPath() throws IOException {
 		final OperationsData requestBody = new OperationsData();
 
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
 
 		final ResponseEntity<StreamingResponseBody> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);

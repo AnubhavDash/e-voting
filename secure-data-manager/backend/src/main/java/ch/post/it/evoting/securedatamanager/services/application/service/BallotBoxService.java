@@ -28,7 +28,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -72,6 +71,7 @@ public class BallotBoxService {
 	}
 
 	public void updateSynchronizationStatuses(final String electionEventId) {
+		validateUUID(electionEventId);
 		final JsonArray ballotBoxes = getBallotBoxesReadyToSynchronize(electionEventId);
 
 		for (int i = 0; i < ballotBoxes.size(); i++) {
@@ -95,10 +95,7 @@ public class BallotBoxService {
 
 		params.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
 		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-		// If there is an election event as parameter, it will be included in the query.
-		if (!Constants.NULL_ELECTION_EVENT_ID.equals(electionEvent)) {
-			params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
-		}
+		params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
 		final String serializedBallotBoxes = ballotBoxRepository.list(params);
 
 		return JsonUtils.getJsonObject(serializedBallotBoxes).getJsonArray(JsonConstants.RESULT);

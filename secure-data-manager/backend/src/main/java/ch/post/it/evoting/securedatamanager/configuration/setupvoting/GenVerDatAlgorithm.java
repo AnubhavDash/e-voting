@@ -144,7 +144,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		// Algorithm.
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
-					final String vc_id = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+					final String vc_id = random.genRandomBase16String(l_ID);
 					final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase(Locale.ENGLISH);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 

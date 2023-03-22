@@ -210,12 +210,4 @@ public class ElectionEventService {
 		return electionEventRepository.exists(electionEventId);
 	}
 
-	public boolean existingCCKeys(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		LOGGER.info("Check if control component keys exist. [electionEventId: {}]", electionEventId);
-
-		return controlComponentPublicKeysService.exist(electionEventId);
-	}
-
 }

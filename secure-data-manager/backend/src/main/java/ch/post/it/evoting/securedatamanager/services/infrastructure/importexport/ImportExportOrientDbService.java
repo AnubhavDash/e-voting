@@ -89,7 +89,7 @@ public class ImportExportOrientDbService {
 		for (final JsonValue ballotValue : ballotsArray) {
 			final JsonObject ballotObject = (JsonObject) ballotValue;
 			final String id = ballotObject.getString(JsonConstants.ID);
-			final String ballotTexts = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_ID, id));
+			final String ballotTexts = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_DOT_ID, id));
 			final JsonArray ballotTextsForBallot = JsonUtils.getJsonObject(ballotTexts).getJsonArray(JsonConstants.RESULT);
 			for (final JsonValue ballotText : ballotTextsForBallot) {
 				ballotBoxTextsArrayBuilder.add(ballotText);

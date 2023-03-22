@@ -82,11 +82,6 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ControlComponentKeysAccessorService controlComponentKeysAccessorService() {
-		return mock(ControlComponentKeysAccessorService.class);
-	}
-
-	@Bean
 	public ElectoralAuthorityRepository electoralAuthorityRepository() {
 		return mock(ElectoralAuthorityRepository.class);
 	}

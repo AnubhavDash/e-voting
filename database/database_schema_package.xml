@@ -8,12 +8,6 @@
 	</formats>
 	<includeBaseDirectory>false</includeBaseDirectory>
 	<fileSets>
-		<!-- Admin Portal -->
-		<fileSet>
-			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-
 		<!-- Control Components -->
 		<fileSet>
 			<directory>${project.basedir}/../control-component/src/main/resources/db/migration</directory>

@@ -90,8 +90,8 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private static final Random random = RandomFactory.createRandom();
 	private static final String RESOURCES_FOLDER_NAME = "GenerateVerificationDataTest";
 	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
-	private static final String BALLOT_ALIAS = "BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001";
-	private static final List<String> BALLOT_ALIAS_LIST = List.of("BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001");
+	private static final String BALLOT_ALIAS = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
+	private static final List<String> BALLOT_ALIAS_LIST = List.of(BALLOT_ALIAS);
 	private static final String BALLOT_JSON = "ballot.json";
 	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
 	private static final String VERIFICATION_CARD_SET_ID = "741d2ef91537496abc56dc0096adb8b2";
@@ -217,13 +217,11 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 
 		private static Configuration getConfiguration() {
 			final AuthorizationType authorizationType = new AuthorizationType();
-			authorizationType.setAuthorizationAlias(BALLOT_ALIAS);
-			final String authorizationIdentification = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
-			authorizationType.setAuthorizationIdentification(authorizationIdentification);
-			final AuthorizationType authorizationTypeOtherAlias = new AuthorizationType();
-			authorizationTypeOtherAlias.setAuthorizationAlias("BE-CH-1|BE-MU-10001");
+			authorizationType.setAuthorizationIdentification(BALLOT_ALIAS);
+			final AuthorizationType authorizationTypeOtherIdentification = new AuthorizationType();
+			authorizationTypeOtherIdentification.setAuthorizationIdentification("8887c020-cc5c-33b4-b7ff-0696c2d36092");
 			final AuthorizationsType authorizationsType = new AuthorizationsType();
-			authorizationsType.setAuthorization(List.of(authorizationType, authorizationTypeOtherAlias));
+			authorizationsType.setAuthorization(List.of(authorizationType, authorizationTypeOtherIdentification));
 
 			final ExtendedAuthenticationKeyType extendedAuthenticationKeyTypeBirthDate = new ExtendedAuthenticationKeyType();
 			extendedAuthenticationKeyTypeBirthDate.setValue("1970-01-01");

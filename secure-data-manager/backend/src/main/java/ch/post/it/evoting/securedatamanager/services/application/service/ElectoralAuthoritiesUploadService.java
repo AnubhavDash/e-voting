@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.time.LocalDateTime;
@@ -17,7 +18,6 @@ import javax.json.JsonArray;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -70,15 +70,13 @@ public class ElectoralAuthoritiesUploadService {
 	/**
 	 * Uploads the available electoral authorities texts to the voter portal.
 	 */
-	public void uploadSynchronizableElectoralAuthorities(final String electionEvent) {
+	public void uploadSynchronizableElectoralAuthorities(final String electionEventId) {
+		validateUUID(electionEventId);
 
 		final Map<String, Object> params = new HashMap<>();
 		params.put(JsonConstants.STATUS, Status.SIGNED.name());
 		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-
-		if (StringUtils.isNotEmpty(electionEvent)) {
-			params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
-		}
+		params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
 		final String documents = electoralAuthorityRepository.list(params);
 		final JsonArray electoralAuthorities = JsonUtils.getJsonObject(documents).getJsonArray(JsonConstants.RESULT);
@@ -87,7 +85,8 @@ public class ElectoralAuthoritiesUploadService {
 
 			final JsonObject electoralAuthoritiesInArray = electoralAuthorities.getJsonObject(i);
 			final String electoralAuthorityId = electoralAuthoritiesInArray.getString(JsonConstants.ID);
-			final String electionEventId = electoralAuthoritiesInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
+			checkArgument(
+					electionEventId.equals(electoralAuthoritiesInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID)));
 
 			LOGGER.debug("Uploading the signed authentication context configuration. [electionEventId: {}, electoralAuthorityId: {}]",
 					electionEventId, electoralAuthorityId);

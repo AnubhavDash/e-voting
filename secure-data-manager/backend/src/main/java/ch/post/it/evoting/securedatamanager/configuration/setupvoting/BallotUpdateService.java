@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import javax.json.Json;
@@ -37,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Question;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -116,8 +119,12 @@ public class BallotUpdateService {
 		ballot.contests().forEach(contest -> {
 			final String template = contest.template();
 
-			contest.attributes().stream()
-					.filter(attribute -> attribute.getAlias().startsWith("BLANK_"))
+			final Map<String, ElectionAttributes> attributes = contest.attributes().stream()
+					.collect(Collectors.toMap(ElectionAttributes::getId, Function.identity()));
+
+			contest.questions().stream()
+					.map(Question::blankAttribute)
+					.map(attributes::get)
 					.forEach(attribute -> {
 
 						final String attributeId = attribute.getId();

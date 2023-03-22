@@ -11,7 +11,6 @@
 
 	<modules>
 		<module>evoting-dependencies</module>
-		<module>cryptolib</module>
 		<module>domain</module>
 		<module>command-messaging</module>
 		<module>voting-server</module>
@@ -19,7 +18,6 @@
 		<module>secure-data-manager</module>
 		<module>voting-client-js</module>
 		<module>voter-portal</module>
-		<module>tools/tools-commons</module>
 		<module>tools/config-cryptographic-parameters-tool</module>
 		<module>tools/xml-signature</module>
 		<module>database</module>

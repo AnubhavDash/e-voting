@@ -50,7 +50,6 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
@@ -183,18 +182,6 @@ public class SecureDataManagerConfig {
 		return restClientService
 				.getRestClientWithJacksonConverter(votingServerUrl, connectionTimeout)
 				.create(VoteVerificationClient.class);
-	}
-
-	@Bean
-	AdminPortalClient adminPortalClient(
-			final RestClientService restClientService,
-			@Value("${admin.portal.url}")
-			final String adminPortalClientUrl,
-			@Value("${admin-portal.connection.timeout}")
-			final long connectionTimeout) {
-		return restClientService
-				.getRestClientWithJacksonConverter(adminPortalClientUrl, connectionTimeout)
-				.create(AdminPortalClient.class);
 	}
 
 	@Bean

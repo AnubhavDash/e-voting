@@ -69,7 +69,7 @@ public class ImportExportFileSystemService {
 		checkNotNull(directory);
 		checkNotNull(pattern);
 
-		LOGGER.info("Import files. [pattern: {}]", pattern);
+		LOGGER.info("Eligible files. [pattern: {}]", pattern);
 
 		try (final Stream<Path> paths = Files.find(directory, MAX_DEPTH, (path, basicFileAttributes) ->
 				pattern.matcher(FilenameUtils.separatorsToUnix(directory.relativize(path).toString())).matches())) {
@@ -77,7 +77,7 @@ public class ImportExportFileSystemService {
 			return paths.map(directory::relativize).toList();
 
 		} catch (IOException e) {
-			throw new UncheckedIOException("Cannot retrieve the list of file to import.", e);
+			throw new UncheckedIOException("Cannot retrieve the list of file to import/export.", e);
 		}
 	}
 

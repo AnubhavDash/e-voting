@@ -71,10 +71,6 @@ class ImportExportFileSystemServiceTest {
 
 		/*sdmConfig root*/
 		createTestFile(baseDirectory, "sdmConfig/elections_config.json");
-		createTestFile(baseDirectory, "sdmConfig/elections_config.json.p7");
-
-		/*csr*/
-		createTestFile(baseDirectory, "config/csr/0c8966b70f1342c39691d17c9921efa7.pem");
 
 		/*election root*/
 		createTestFile(baseDirectory, electionEventDirectory + "controlComponentPublicKeysPayload.0.json"); // unwanted file
@@ -87,10 +83,7 @@ class ImportExportFileSystemServiceTest {
 
 		/*customer directory*/
 		createTestFile(baseDirectory, customer + "input/configuration-anonymized.xml");
-		createTestFile(baseDirectory, customer + "input/configuration-anonymized.xml.p7");
 		createTestFile(baseDirectory, customer + "input/encryptionParametersPayload.json");
-		createTestFile(baseDirectory, customer + "output/AP_election_import_Post_E2E_DEV.json");
-		createTestFile(baseDirectory, customer + "output/AP_election_import_Post_E2E_DEV.json.p7");
 
 		/*offline directory*/
 		createTestFile(baseDirectory, offline + "setupComponentElectoralBoardHashesPayload.json");
@@ -136,10 +129,6 @@ class ImportExportFileSystemServiceTest {
 
 		/*sdmConfig root*/
 		assertThat(baseDirectory.resolve("sdmConfig/elections_config.json")).exists();
-		assertThat(baseDirectory.resolve("sdmConfig/elections_config.json.p7")).exists();
-
-		/*csr*/
-		assertThat(baseDirectory.resolve("config/csr/0c8966b70f1342c39691d17c9921efa7.pem")).exists();
 
 		/*election root*/
 		assertThat(baseDirectory.resolve(electionEventDirectory + "controlComponentPublicKeysPayload.0.json")).doesNotExist();
@@ -152,10 +141,7 @@ class ImportExportFileSystemServiceTest {
 
 		/*customer directory*/
 		assertThat(baseDirectory.resolve(customer + "input/configuration-anonymized.xml")).exists();
-		assertThat(baseDirectory.resolve(customer + "input/configuration-anonymized.xml.p7")).exists();
 		assertThat(baseDirectory.resolve(customer + "input/encryptionParametersPayload.json")).exists();
-		assertThat(baseDirectory.resolve(customer + "output/AP_election_import_Post_E2E_DEV.json")).exists();
-		assertThat(baseDirectory.resolve(customer + "output/AP_election_import_Post_E2E_DEV.json.p7")).exists();
 
 		/*offline directory*/
 		assertThat(baseDirectory.resolve(offline + "setupComponentElectoralBoardHashesPayload.json")).exists();
@@ -184,7 +170,6 @@ class ImportExportFileSystemServiceTest {
 
 		final String sdmConfig = "sdmConfig/";
 		assertThat(baseDirectory.resolve(sdmConfig + "elections_config.json")).exists();
-		assertThat(baseDirectory.resolve(sdmConfig + "elections_config.json.p7")).exists();
 
 		// check unwanted files
 		Files.walkFileTree(baseDirectory, new SimpleFileVisitor<>() {

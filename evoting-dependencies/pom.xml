@@ -22,10 +22,7 @@
 		<control-component.version>${project.version}</control-component.version>
 		<domain.version>${project.version}</domain.version>
 		<command-messaging.version>${project.version}</command-messaging.version>
-		<ech-file-converter.version>${project.version}</ech-file-converter.version>
-		<admin-portal.version>${project.version}</admin-portal.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
-		<tools-commons.version>${project.version}</tools-commons.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client-js.version>${project.version}</voting-client-js.version>
 		<voting-server.version>${project.version}</voting-server.version>

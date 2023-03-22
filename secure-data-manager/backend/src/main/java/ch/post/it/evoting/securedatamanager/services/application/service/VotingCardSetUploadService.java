@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -32,8 +35,6 @@ public class VotingCardSetUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetUploadService.class);
 
-	private static final String NULL_ELECTION_EVENT_ID = "";
-
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
 	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
@@ -58,33 +59,37 @@ public class VotingCardSetUploadService {
 	 *     <li>the long Vote Cast Return Codes allow lists.</li>
 	 * </ul>
 	 */
-	public void uploadSynchronizableVotingCardSets(final String electionEvent) {
+	public void uploadSynchronizableVotingCardSets(final String electionEventId) {
+		validateUUID(electionEventId);
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
 		addSigned(votingCardSetsParams);
 		addPendingToSynchronize(votingCardSetsParams);
-		addElectionEventIdIfNotNull(electionEvent, votingCardSetsParams);
+		votingCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 
 		final String votingCardSetDocuments = votingCardSetRepository.list(votingCardSetsParams);
 		final JsonArray votingCardSets = JsonUtils.getJsonObject(votingCardSetDocuments).getJsonArray(JsonConstants.RESULT);
 
 		for (int i = 0; i < votingCardSets.size(); i++) {
 			final JsonObject votingCardSetInArray = votingCardSets.getJsonObject(i);
-			final String electionEventId = votingCardSetInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
+
+			checkArgument(electionEventId.equals(votingCardSetInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID)));
+
 			final String verificationCardSetId = votingCardSetInArray.getString(JsonConstants.VERIFICATION_CARD_SET_ID);
 
-			LOGGER.debug("Uploading voter authentication... [electionEventId: {}, verificationCardSetId: {}]", electionEvent, verificationCardSetId);
+			LOGGER.debug("Uploading voter authentication... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+					verificationCardSetId);
 			setupComponentVoterAuthenticationPayloadService.upload(electionEventId, verificationCardSetId);
 
-			LOGGER.debug("Uploading return codes mapping table... [electionEventId: {}, verificationCardSetId: {}]", electionEvent,
+			LOGGER.debug("Uploading return codes mapping table... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 					verificationCardSetId);
 			setupComponentCMTablePayloadUploadService.upload(electionEventId, verificationCardSetId);
 
-			LOGGER.debug("Uploading long Vote Cast Return Codes allow list... [electionEventId: {}, verificationCardSetId: {}]", electionEvent,
+			LOGGER.debug("Uploading long Vote Cast Return Codes allow list... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 					verificationCardSetId);
 			longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId);
 
 			LOGGER.info("The voting card and verification card sets where successfully uploaded. [electionEventId: {}, verificationCardSetId: {}]",
-					electionEvent, verificationCardSetId);
+					electionEventId, verificationCardSetId);
 
 			final String votingCardSetId = votingCardSetInArray.getString(JsonConstants.ID);
 			final JsonObjectBuilder builder = Json.createObjectBuilder();
@@ -103,12 +108,6 @@ public class VotingCardSetUploadService {
 
 	private void addPendingToSynchronize(final Map<String, Object> votingCardSetsParams) {
 		votingCardSetsParams.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-	}
-
-	private void addElectionEventIdIfNotNull(final String electionEvent, final Map<String, Object> votingCardSetsParams) {
-		if (!NULL_ELECTION_EVENT_ID.equals(electionEvent)) {
-			votingCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
-		}
 	}
 
 }

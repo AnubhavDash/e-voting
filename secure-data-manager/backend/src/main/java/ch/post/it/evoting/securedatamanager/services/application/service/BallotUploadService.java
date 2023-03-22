@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -48,7 +50,6 @@ import retrofit2.Response;
 public class BallotUploadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotUploadService.class);
-	private static final String NULL_ELECTION_EVENT_ID = "";
 
 	private final ObjectMapper objectMapper;
 	private final BallotRepository ballotRepository;
@@ -73,15 +74,14 @@ public class BallotUploadService {
 	/**
 	 * Uploads the available ballots and ballot texts to the voter portal.
 	 */
-	public void uploadSynchronizableBallots(final String eeid) {
+	public void uploadSynchronizableBallots(final String electionEventId) {
+		validateUUID(electionEventId);
 
 		// Get the synchronizable ballots
 		final Map<String, Object> ballotParams = new HashMap<>();
 		ballotParams.put(JsonConstants.STATUS, BallotBoxStatus.UPDATED.name());
 		ballotParams.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-		if (!NULL_ELECTION_EVENT_ID.equals(eeid)) {
-			ballotParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, eeid);
-		}
+		ballotParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		final String ballotDocuments = ballotRepository.list(ballotParams);
 
 		// Upload each ballot and its ballotTexts, then update status.
@@ -95,10 +95,10 @@ public class BallotUploadService {
 			} catch (JsonProcessingException e) {
 				throw new UncheckedIOException("Failed to deserialized Ballot", e);
 			}
-			final String electionEventId = ballotJson.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
+			checkArgument(electionEventId.equals(ballotJson.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID)));
 			final String ballotId = ballotJson.getString(JsonConstants.ID);
 
-			final String ballotTextsString = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_ID, ballot.id()));
+			final String ballotTextsString = ballotTextRepository.list(Collections.singletonMap(JsonConstants.BALLOT_DOT_ID, ballot.id()));
 			final JsonArray ballotTexts = JsonUtils.getJsonObject(ballotTextsString).getJsonArray(JsonConstants.RESULT);
 
 			final BallotDataPayload ballotDataPayload = new BallotDataPayload(electionEventId, ballotId, ballot, ballotTexts.toString());

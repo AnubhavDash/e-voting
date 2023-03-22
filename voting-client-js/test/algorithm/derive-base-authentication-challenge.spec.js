@@ -44,7 +44,7 @@ describe('Derive base authentication challenge', function () {
 
 	it('should throw an Error when given non UUID election event id', async function () {
 		const nonUuidElectionEventId = '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!';
-		const expectedErrorMessage = `The given string does not comply with the required format. [string: ${nonUuidElectionEventId}, format: ^[a-f0-9]{32}$].`;
+		const expectedErrorMessage = `The given string does not comply with the required format. [string: ${nonUuidElectionEventId}, format: ^[a-fA-F0-9]{32}$].`;
 
 		await expectAsync(deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(
 			nonUuidElectionEventId,

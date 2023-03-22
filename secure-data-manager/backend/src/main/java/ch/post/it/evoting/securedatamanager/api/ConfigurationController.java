@@ -34,7 +34,6 @@ public class ConfigurationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurationController.class);
 
-	private static final String NULL_ELECTION_EVENT_ID = "";
 	private final BallotUploadService ballotUploadService;
 
 	private final BallotBoxService ballotBoxService;
@@ -53,21 +52,6 @@ public class ConfigurationController {
 		this.ballotBoxService = ballotBoxService;
 		this.votingCardSetUploadService = votingCardSetUploadService;
 		this.electoralAuthoritiesUploadService = electoralAuthoritiesUploadService;
-	}
-
-	/**
-	 * Uploads data to all election events (not yet synchronized)
-	 */
-	@PostMapping(produces = "application/json")
-	@ResponseStatus(value = HttpStatus.OK)
-	@ApiOperation(value = "Upload configuration", notes = "Service to upload the configuration.")
-	public void uploadConfiguration() {
-
-		if (isVoterPortalEnabled) {
-			uploadElectionEventData(NULL_ELECTION_EVENT_ID);
-		} else {
-			LOGGER.info("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");
-		}
 	}
 
 	/**
@@ -96,7 +80,7 @@ public class ConfigurationController {
 
 		LOGGER.info("Uploading ballots");
 		ballotUploadService.uploadSynchronizableBallots(electionEventId);
-		LOGGER.info("Synchronizing ballot boxes");
+		LOGGER.info("Uploading ballot boxes");
 		ballotBoxService.updateSynchronizationStatuses(electionEventId);
 		LOGGER.info("Uploading voting card sets");
 		votingCardSetUploadService.uploadSynchronizableVotingCardSets(electionEventId);

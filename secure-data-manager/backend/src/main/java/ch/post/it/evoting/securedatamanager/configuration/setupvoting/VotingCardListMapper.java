@@ -345,7 +345,7 @@ public class VotingCardListMapper {
 		return candidatePositionTypeList.stream()
 				.map(candidatePositionType -> {
 					final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
-							candidatePositionType.getCandidateListIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+							candidatePositionType.getCandidateIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
 
 					checkState(!choiceCodeList.isEmpty(), "CandidateList choice code list must not be empty");
 

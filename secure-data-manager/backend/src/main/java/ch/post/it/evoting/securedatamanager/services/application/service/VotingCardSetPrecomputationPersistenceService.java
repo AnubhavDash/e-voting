@@ -276,8 +276,8 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 		// Get the authorization identification for the corresponding ballot id
 		final String authorizationIdentification = configuration.getAuthorizations().getAuthorization().stream()
-				.filter(authorizationType -> authorizationType.getAuthorizationAlias().equals(ballotAlias))
 				.map(AuthorizationType::getAuthorizationIdentification)
+				.filter(ballotAlias::equals)
 				.findFirst()
 				.orElseThrow(() -> new IllegalStateException(String.format(
 						"No authorization identification for the given ballot alias. [electionEventId: %s, verificationCardSetId: %s, ballotId: %s, ballotAlias: %s]",

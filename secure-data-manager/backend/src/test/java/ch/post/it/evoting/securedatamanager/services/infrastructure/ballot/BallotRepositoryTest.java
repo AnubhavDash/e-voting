@@ -122,14 +122,14 @@ class BallotRepositoryTest {
 				.put("id", "ac5fb87096e7407d97aeeadb83ca3d4b")
 				.put("representation", "187009")
 				.put("attribute", "4b856ad7759a4c389fa3c080165537d4");
-		final ObjectNode contest = objectMapper.createObjectNode().set(JsonConstants.BALLOT_OPTIONS, objectMapper.createArrayNode().add(options));
+		final ObjectNode contest = objectMapper.createObjectNode().set(JsonConstants.OPTIONS, objectMapper.createArrayNode().add(options));
 		final String newBallotContestsJson = objectMapper.createArrayNode().add(contest).add(contest).toString();
 		repository.updateBallotContests(bb, newBallotContestsJson);
 
 		final JsonNode updated = DomainObjectMapper.getNewInstance().readTree(repository.find(bb))
-				.get(JsonConstants.BALLOT_CONTESTS)
+				.get(JsonConstants.CONTESTS)
 				.get(0)
-				.get(JsonConstants.BALLOT_OPTIONS);
+				.get(JsonConstants.OPTIONS);
 		assertEquals(1, updated.size());
 	}
 

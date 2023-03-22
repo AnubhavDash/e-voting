@@ -61,6 +61,8 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized.xml";
 
+	public static final String SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG = "elections_config.json";
+
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
 
 	public static final String SETUP_SECRET_KEY_FILE_NAME = "setupSecretKey.json";
@@ -111,15 +113,11 @@ public final class Constants {
 
 	public static final String SDM_LANGS_DIR_NAME = "langs";
 
+	public static final String SDM_CONFIG_DIR = SDM_DIR_NAME + "/sdmConfig";
+
 	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";
 
-	public static final String INTEGRATION_FILES_BASE_DIR = SDM_DIR_NAME + "/integration";
-
-	public static final String INTEGRATION_DIR_NAME_ELECTION_EVENTS = "electionEvents";
-
-	public static final String INTEGRATION_DIR_NAME_OUTPUT = "output";
-
-	public static final String INTEGRATION_DIR_NAME_INPUT = "input";
+	public static final String SDM_INPUT_FILES_BASE_DIR = SDM_DIR_NAME + "/input";
 
 	// ////////////////////////////////////
 	//
@@ -128,6 +126,7 @@ public final class Constants {
 	// ////////////////////////////////////
 
 	public static final int SVK_LENGTH = 24;
+	public static final int BASE16_ID_LENGTH = 32;
 	private static final int BIRTH_YEAR_LENGTH = 4;
 	private static final int BIRTH_DATE_LENGTH = 8;
 	public static final List<Integer> EXTENDED_AUTHENTICATION_FACTOR_LENGTHS = List.of(BIRTH_YEAR_LENGTH, BIRTH_DATE_LENGTH);
@@ -159,22 +158,6 @@ public final class Constants {
 	public static final String VERIFICATION_CARD_SET_ID_PARAM = "verificationCardSetId";
 
 	public static final String VOTING_CARD_SET_ID = "votingCardSetId";
-
-	//////////////
-	///
-	/// OTHER CONSTANTS
-	///
-	///////////////////
-
-	public static final int BASE16_ID_LENGTH = 32;
-
-	public static final String ADMINISTRATION_BOARD_LABEL = "administrationBoard";
-
-	public static final String MINIMUM_THRESHOLD = "minimumThreshold";
-
-	public static final String MIX_DEC_KEY_LABEL = "mixDecKey";
-
-	public static final String NULL_ELECTION_EVENT_ID = "";
 
 	private Constants() {
 	}

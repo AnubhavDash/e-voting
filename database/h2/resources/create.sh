@@ -12,7 +12,6 @@ java -cp /data/appl/libs/h2*.jar org.h2.tools.RunScript -url "$database_url/~/h2
 echo "Creating schemas"
 # Declare an array of string with type
 declare -a StringArray=(
-                        "ADMIN_PORTAL"
                         "VOTING_SERVER"
                         "CONTROL_COMPONENT"
                         )

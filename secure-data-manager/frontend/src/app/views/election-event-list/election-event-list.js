@@ -440,7 +440,7 @@ export default angular
 		};
 
 		$scope.exportConfig = function () {
-			$scope.isCCKeysExist(exportConfigFunction);
+			exportConfigFunction();
 		};
 
 		$scope.progressContains = function (id) {
@@ -460,28 +460,4 @@ export default angular
 		$scope.$on('refresh-election-events', function () {
 			$scope.listElectionEvents();
 		});
-
-		$scope.isCCKeysExist = function (callback) {
-			const url =
-				endpoints.host() +
-				endpoints.existingCCKeys.replace(
-					'{electionEventId}',
-					$scope.selectedElectionEvent.id
-				);
-
-			$http
-				.get(url)
-				.then(function (response) {
-					if (response.data) {
-						callback();
-					} else {
-						$mdToast.show(
-							toastCustom.topCenter(
-								gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID),
-								'error'
-							)
-						);
-					}
-				});
-		};
 	});

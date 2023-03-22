@@ -47,6 +47,9 @@
 			<th class="grow-2" scope="col">
 				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
 			</th>
+			<th class="grow-2" scope="col">
+				<span class="no-wrap" title="{{'Election Event ID'|translate}}" translate>Election Event ID</span>
+			</th>
 			<th scope="col">
 				<span class="no-wrap" title="{{'Alias'|translate}}" translate>Alias</span>
 			</th>
@@ -76,6 +79,7 @@
                         {{electionEvent.defaultTitle}}
                     </span>
 			</td>
+			<td class="grow-2">{{electionEvent.id}}</td>
 			<td>{{electionEvent.alias}}</td>
 			<td class="grow-2">{{getAdminBoardTitle(electionEvent.administrationAuthority.id)}}</td>
 			<td>
