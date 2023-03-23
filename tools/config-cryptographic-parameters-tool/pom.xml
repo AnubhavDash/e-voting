@@ -160,6 +160,10 @@
 					</execution>
 				</executions>
 			</plugin>
+			<plugin>
+				<groupId>ch.galinet</groupId>
+				<artifactId>reproducible-build-maven-plugin</artifactId>
+			</plugin>
 		</plugins>
 	</build>
 </project>
