@@ -17,31 +17,6 @@
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
-				<groupId>ch.post.it.evoting.admin</groupId>
-				<artifactId>admin-election-information</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.admin</groupId>
-				<artifactId>admin-webapp</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.integration</groupId>
-				<artifactId>tools-commons</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.ech</groupId>
-				<artifactId>ech-file-converter</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-			<dependency>
 				<groupId>ch.post.it.evoting</groupId>
 				<artifactId>config-cryptographic-parameters-tool</artifactId>
 				<version>${project.version}</version>
@@ -72,24 +47,12 @@
 			<artifactId>command-messaging</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>ch.post.it.evoting.domain</groupId>
 			<artifactId>domain</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
 			<artifactId>backend</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.integration</groupId>
-			<artifactId>tools-commons</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.ech</groupId>
-			<artifactId>ech-file-converter</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting</groupId>
