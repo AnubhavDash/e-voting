@@ -7,9 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
@@ -18,15 +15,12 @@ import javax.json.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
-import com.google.common.primitives.Bytes;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
+import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -40,118 +34,81 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
 public class ElectoralBoardConfigService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConfigService.class);
 
+	private final BoardPasswordHashService boardPasswordHashService;
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
-	private final ConfigurationEntityStatusService statusService;
+	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectoralBoardConstitutionService electoralBoardConstitutionService;
-	private final Argon2 argon2;
 
-	public ElectoralBoardConfigService(final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final ConfigurationEntityStatusService statusService,
-			final ElectoralBoardConstitutionService electoralBoardConstitutionService,
-			@Qualifier("argon2Standard")
-			final Argon2 argon2) {
+
+	public ElectoralBoardConfigService(
+			final BoardPasswordHashService boardPasswordHashService,
+			final ElectoralAuthorityRepository electoralAuthorityRepository,
+			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final ElectoralBoardConstitutionService electoralBoardConstitutionService) {
+		this.boardPasswordHashService = boardPasswordHashService;
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
-		this.statusService = statusService;
+		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electoralBoardConstitutionService = electoralBoardConstitutionService;
-		this.argon2 = argon2;
 	}
 
 	/**
-	 * Constitutes the electoral board and updates the electoral authority status.
+	 * Constitutes the electoral board and updates the electoral board status.
 	 *
 	 * @param electionEventId                the election event id
-	 * @param electoralAuthorityId           the electoral authority id
+	 * @param electoralBoardId               the electoral board id
 	 * @param electoralBoardMembersPasswords the electoral board members' passwords
 	 * @return true if constitution and update operations were successful, false otherwise.
 	 */
-	public boolean constitute(final String electionEventId, final String electoralAuthorityId, final List<char[]> electoralBoardMembersPasswords) {
+	public boolean constitute(final String electionEventId, final String electoralBoardId, final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
-		validateUUID(electoralAuthorityId);
+		validateUUID(electoralBoardId);
 
 		checkNotNull(electoralBoardMembersPasswords);
 		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
 		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
 		checkArgument(passwords.size() >= 2);
 		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '\u0000'));
 
-		LOGGER.debug("Constituting electoral board... [electionEventId: {}, electoralAuthorityId: {}]", electionEventId, electoralAuthorityId);
+		LOGGER.debug("Constituting electoral board... [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 
-		final List<byte[]> hashes = hashElectoralBoardMembersPasswords(passwords);
+		final List<byte[]> hashes = boardPasswordHashService.hashPasswords(passwords);
 
-		LOGGER.debug("Hashed electoral board members passwords. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId, electoralAuthorityId);
+		LOGGER.debug("Hashed electoral board members passwords. [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 
 		electoralBoardConstitutionService.constitute(electionEventId, passwords, hashes);
 
-		if (updateElectoralAuthorityStatus(electoralAuthorityId)) {
-			LOGGER.info("Constitute electoral board successful. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-					electoralAuthorityId);
+		if (updateElectoralBoardStatus(electoralBoardId)) {
+			LOGGER.info("Constitute electoral board successful. [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 			return true;
 		} else {
-			LOGGER.error("Constitute electoral board unsuccessful. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-					electoralAuthorityId);
+			LOGGER.error("Constitute electoral board unsuccessful. [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 			return false;
 		}
 	}
 
 	/**
-	 * Hashes the passwords of the electoral board members.
+	 * Change the state of the electoral board from constituted to {@link Status#SIGNED} for a given election event and electoral board id.
 	 *
-	 * @param electoralBoardMembersPasswords the passwords of the electoral board members. Must be a valid EBPassword and non-null.
-	 * @return the hashes of the passwords.
-	 * @throws NullPointerException  if the passwords are null.
-	 * @throws IllegalStateException if any password is invalid.
-	 */
-	private List<byte[]> hashElectoralBoardMembersPasswords(final List<char[]> electoralBoardMembersPasswords) {
-		checkNotNull(electoralBoardMembersPasswords);
-
-		return electoralBoardMembersPasswords.stream().parallel()
-				.map(this::hashEBPassword)
-				.map(byte[]::clone)
-				.toList();
-	}
-
-	/**
-	 * Hashes a password using the Argon2id algorithm.
-	 *
-	 * @param password the password of an electoral board member. Must be non-null.
-	 * @return the hash of the electoral board member's password.
-	 */
-	private byte[] hashEBPassword(final char[] password) {
-		checkNotNull(password);
-		final Argon2Hash hash = argon2.genArgon2id(toBytes(password));
-		return Bytes.concat(hash.getTag(), hash.getSalt());
-	}
-
-	private byte[] toBytes(char[] chars) {
-		CharBuffer charBuffer = CharBuffer.wrap(chars);
-		ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
-		return Arrays.copyOfRange(byteBuffer.array(),
-				byteBuffer.position(), byteBuffer.limit());
-	}
-
-	/**
-	 * Change the state of the electoral authority from constituted to {@link Status#SIGNED} for a given election event and electoral authority id.
-	 *
-	 * @param electionEventId      the election event id.
-	 * @param electoralAuthorityId the electoral authority unique id.
+	 * @param electionEventId  the election event id.
+	 * @param electoralBoardId the electoral board unique id.
 	 * @return true if the status is successfully changed to signed. Otherwise, false.
-	 * @throws ResourceNotFoundException if the electoral authority is not found.
+	 * @throws ResourceNotFoundException if the electoral board is not found.
 	 */
-	public boolean sign(final String electionEventId, final String electoralAuthorityId) throws ResourceNotFoundException {
+	public boolean sign(final String electionEventId, final String electoralBoardId) throws ResourceNotFoundException {
 
-		final JsonObject electoralAuthorityJson = loadElectoralAuthorityJsonObject(electoralAuthorityId);
+		final JsonObject electoralBoardJson = loadElectoralBoardJsonObject(electoralBoardId);
 
-		if (electoralAuthorityJson != null && electoralAuthorityJson.containsKey(JsonConstants.STATUS)) {
-			final String status = electoralAuthorityJson.getString(JsonConstants.STATUS);
+		if (electoralBoardJson != null && electoralBoardJson.containsKey(JsonConstants.STATUS)) {
+			final String status = electoralBoardJson.getString(JsonConstants.STATUS);
 			if (Status.READY.name().equals(status)) {
-				LOGGER.info("Changing the status of the electoral authority... [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-						electoralAuthorityId);
-				statusService.updateWithSynchronizedStatus(Status.SIGNED.name(), electoralAuthorityId, electoralAuthorityRepository,
+				LOGGER.debug("Changing the status of the electoral board... [electionEventId: {}, electoralBoardId: {}]", electionEventId,
+						electoralBoardId);
+				configurationEntityStatusService.updateWithSynchronizedStatus(Status.SIGNED.name(), electoralBoardId, electoralAuthorityRepository,
 						SynchronizeStatus.PENDING);
 
-				LOGGER.info("The electoral authority was successfully signed. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-						electoralAuthorityId);
+				LOGGER.info("The electoral board is successfully signed. [electionEventId: {}, electoralBoardId: {}]", electionEventId,
+						electoralBoardId);
 
 				return true;
 			}
@@ -161,41 +118,41 @@ public class ElectoralBoardConfigService {
 	}
 
 	/**
-	 * Updates the electoral authority status from {@link Status#LOCKED} to {@link Status#READY}.
+	 * Updates the electoral board status from {@link Status#LOCKED} to {@link Status#READY}.
 	 *
-	 * @param electoralAuthorityId the electoral authority id
+	 * @param electoralBoardId the electoral board id
 	 */
-	private boolean updateElectoralAuthorityStatus(final String electoralAuthorityId) {
+	private boolean updateElectoralBoardStatus(final String electoralBoardId) {
 		final String status;
 		try {
-			status = loadElectoralAuthorityJsonObject(electoralAuthorityId).getString("status");
+			status = loadElectoralBoardJsonObject(electoralBoardId).getString("status");
 		} catch (final ResourceNotFoundException e) {
-			LOGGER.warn(String.format("Could not load the electoral authority JSON object. [electoralAuthorityId: %s]", electoralAuthorityId), e);
+			LOGGER.warn(String.format("Could not load the electoral board JSON object. [electoralBoardId: %s]", electoralBoardId), e);
 			return false;
 		}
 		if (!Status.LOCKED.name().equals(status)) {
-			LOGGER.warn("Status of electoral authority is not LOCKED. [electoralAuthorityId: {}, status: {}]", electoralAuthorityId, status);
+			LOGGER.warn("Status of electoral board is not LOCKED. [electoralBoardId: {}, status: {}]", electoralBoardId, status);
 			return false;
 		}
 
-		statusService.update(Status.READY.name(), electoralAuthorityId, electoralAuthorityRepository);
-		LOGGER.debug("Updated status of electoral authority from LOCKED to READY. [electoralAuthorityId: {}]", electoralAuthorityId);
+		configurationEntityStatusService.update(Status.READY.name(), electoralBoardId, electoralAuthorityRepository);
+		LOGGER.debug("Updated status of electoral board from LOCKED to READY. [electoralBoardId: {}]", electoralBoardId);
 		return true;
 	}
 
 	/**
-	 * Loads the electoral authority json object.
+	 * Loads the electoral board json object.
 	 *
-	 * @param electoralAuthorityId the electoral authority id
-	 * @return the electoral authority json object
-	 * @throws ResourceNotFoundException if the electoral authority json object could not be retrieved.
+	 * @param electoralBoardId the electoral board id
+	 * @return the electoral board json object
+	 * @throws ResourceNotFoundException if the electoral board json object could not be retrieved.
 	 */
-	private JsonObject loadElectoralAuthorityJsonObject(final String electoralAuthorityId) throws ResourceNotFoundException {
-		final String electoralAuthorityJSON = electoralAuthorityRepository.find(electoralAuthorityId);
-		if (StringUtils.isEmpty(electoralAuthorityJSON) || JsonConstants.EMPTY_OBJECT.equals(electoralAuthorityJSON)) {
-			throw new ResourceNotFoundException(String.format("Electoral Authority not found. [electoralAuthorityId: %s]", electoralAuthorityId));
+	private JsonObject loadElectoralBoardJsonObject(final String electoralBoardId) throws ResourceNotFoundException {
+		final String electoralBoardJSON = electoralAuthorityRepository.find(electoralBoardId);
+		if (StringUtils.isEmpty(electoralBoardJSON) || JsonConstants.EMPTY_OBJECT.equals(electoralBoardJSON)) {
+			throw new ResourceNotFoundException(String.format("Electoral Board not found. [electoralBoardId: %s]", electoralBoardId));
 		}
-		return JsonUtils.getJsonObject(electoralAuthorityJSON);
+		return JsonUtils.getJsonObject(electoralBoardJSON);
 	}
 
 }

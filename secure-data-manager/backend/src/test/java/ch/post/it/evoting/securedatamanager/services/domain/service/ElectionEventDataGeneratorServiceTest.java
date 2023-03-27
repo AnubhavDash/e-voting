@@ -4,9 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -19,8 +17,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,36 +40,26 @@ class ElectionEventDataGeneratorServiceTest {
 	private String electionEventId;
 
 	@Test
-	void generateWithIdNull() throws IOException {
-		assertFalse(electionEventDataGeneratorService.generate(null).isSuccessful());
+	void generateWithIdNull() {
+		assertFalse(electionEventDataGeneratorService.generate(null));
 	}
 
 	@Test
-	void generateWithIdEmpty() throws IOException {
+	void generateWithIdEmpty() {
 		electionEventId = "";
 
-		assertFalse(electionEventDataGeneratorService.generate(electionEventId).isSuccessful());
-	}
-
-	@Test
-	void generateMakePathThrowIOException() throws IOException {
-		electionEventId = "123";
-
-		when(pathResolverMock.resolve(anyString())).thenReturn(configPathMock);
-		doThrow(new IOException()).when(electionEventDataGeneratorService).makePath(configPathMock);
-
-		assertFalse(electionEventDataGeneratorService.generate(electionEventId).isSuccessful());
+		assertFalse(electionEventDataGeneratorService.generate(electionEventId));
 	}
 
 	@Test
 	void generateElectionEventNotFound() throws IOException {
 		electionEventId = "123";
 
-		when(pathResolverMock.resolve(anyString())).thenReturn(configPathMock);
+		when(pathResolverMock.resolveConfigPath()).thenReturn(configPathMock);
 		doReturn(configPathMock).when(electionEventDataGeneratorService).makePath(configPathMock);
 		when(electionEventRepositoryMock.find(electionEventId)).thenReturn(JsonConstants.EMPTY_OBJECT);
 
-		assertFalse(electionEventDataGeneratorService.generate(electionEventId).isSuccessful());
+		assertFalse(electionEventDataGeneratorService.generate(electionEventId));
 	}
 
 }

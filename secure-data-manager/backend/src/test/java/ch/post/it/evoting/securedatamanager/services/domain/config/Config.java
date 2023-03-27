@@ -29,10 +29,9 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.KeystoreRepository;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
  * MVC Configuration
@@ -42,8 +41,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseMana
 @PropertySource("classpath:config/application.properties")
 @Profile("test")
 public class Config {
-	@Value("${user.home}")
-	private String prefix;
 
 	@Value("${database.type}")
 	private String databaseType;
@@ -76,11 +73,6 @@ public class Config {
 	}
 
 	@Bean
-	public PathResolver getPrefixPathResolver() {
-		return new PrefixPathResolver(prefix);
-	}
-
-	@Bean
 	public ObjectMapper objectMapper() {
 		return new ObjectMapper();
 	}
@@ -105,8 +97,7 @@ public class Config {
 	public EncryptionParametersPayloadService encryptionParametersPayloadService(
 			@Value("${sdm.workspace}")
 			final String workspace) {
-		return new EncryptionParametersPayloadService(new EncryptionParametersPayloadFileRepository(
-				new ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver(workspace), objectMapper()));
+		return new EncryptionParametersPayloadService(new EncryptionParametersPayloadFileRepository(new PathResolver(workspace), objectMapper()));
 	}
 
 	@Bean

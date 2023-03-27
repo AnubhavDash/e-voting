@@ -102,7 +102,7 @@ public class ElectoralBoardConstitutionService {
 		checkArgument(passwords.size() >= 2);
 
 		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.stream().parallel().forEach(pw -> Arrays.fill(pw, '0'));
+		electoralBoardMembersPasswords.stream().parallel().forEach(pw -> Arrays.fill(pw, '\u0000'));
 
 		checkNotNull(electoralBoardMembersHashes);
 		electoralBoardMembersHashes.stream().parallel().forEach(Preconditions::checkNotNull);

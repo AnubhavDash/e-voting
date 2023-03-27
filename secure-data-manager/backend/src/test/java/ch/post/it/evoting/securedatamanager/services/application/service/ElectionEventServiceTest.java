@@ -61,7 +61,6 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
@@ -122,11 +121,9 @@ class ElectionEventServiceTest {
 		doNothing().when(setupKeyPairService).save(anyString(), any());
 		doNothing().when(mapper).writeValue((File) any(), any());
 
-		final DataGeneratorResponse resultElectionEventGeneration = new DataGeneratorResponse();
-		resultElectionEventGeneration.setSuccessful(false);
-		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(resultElectionEventGeneration);
+		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(false);
 
-		assertFalse(electionEventService.create("").isSuccessful());
+		assertFalse(electionEventService.create(""));
 	}
 
 	@DisplayName("executing create(), with a successful election event generation, returns a successful response and write the related file.")
@@ -147,11 +144,9 @@ class ElectionEventServiceTest {
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
 
-		final DataGeneratorResponse resultElectionEventGeneration = new DataGeneratorResponse();
-		resultElectionEventGeneration.setSuccessful(true);
-		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(resultElectionEventGeneration);
+		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(true);
 
-		assertTrue(electionEventService.create("").isSuccessful());
+		assertTrue(electionEventService.create(""));
 		assertTrue(Files.exists(offlinePath.resolve(Constants.SETUP_SECRET_KEY_FILE_NAME)));
 	}
 

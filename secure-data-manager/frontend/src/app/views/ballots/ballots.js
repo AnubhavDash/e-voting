@@ -36,6 +36,7 @@ export default angular
     gettextCatalog,
     ballotprinter,
     toastCustom,
+    adminBoardActivationService
   ) {
     'use strict';
 
@@ -150,12 +151,6 @@ export default angular
       });
     };
 
-    $scope.isAdminAuthorityActivated = function () {
-      // Dummy Admin board activated status check
-      const adminBoard = sessionService.getSelectedAdminBoard();
-      return adminBoard && adminBoard.id;
-    };
-
     const showBallotApprovalError = function () {
       $mdDialog.show(
         $mdDialog.customAlert({
@@ -201,7 +196,7 @@ export default angular
         return;
       }
 
-      if (!$scope.isAdminAuthorityActivated()) {
+      if (!adminBoardActivationService.isActivated()) {
         const p = $mdDialog.show(
           $mdDialog.customConfirm({
             locals: {
@@ -212,9 +207,7 @@ export default angular
           }),
         );
         p.then(
-          function () {
-            $scope.update();
-          },
+          () => adminBoardActivationService.activate($scope, 'setup').then(() => $scope.update()),
           function (error) {
             //Not possible to open the $mdDialog
           },

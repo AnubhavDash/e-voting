@@ -20,12 +20,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
+import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,22 +41,25 @@ class ElectoralBoardTallyServiceTest {
 	private static final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = mock(ElectoralBoardHashesPayloadService.class);
 	@SuppressWarnings("unchecked")
 	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally = mock(SignatureKeystore.class);
+	private static final BoardPasswordHashService boardPasswordHashService = mock(BoardPasswordHashService.class);
 	private static ElectoralBoardTallyService electoralBoardTallyService;
 
 	@BeforeAll
 	static void setUp() throws SignatureException {
-
-		final Argon2Context context = Argon2Profile.TEST.getContext();
-		Argon2 argon2 = Argon2Factory.createArgon2(context);
-
-		electoralBoardTallyService = new ElectoralBoardTallyService(electoralBoardHashesPayloadService, signatureKeystoreServiceSdmTally,
-				argon2);
+		electoralBoardTallyService = new ElectoralBoardTallyService(
+				boardPasswordHashService,
+				signatureKeystoreServiceSdmTally,
+				electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmTally.verifySignature(any(), any(), any(), any())).thenReturn(true);
 	}
 
 	@Test
 	void verifyElectoralBoardMembersPasswordsHappyPath() {
 		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(ELECTORAL_BOARD_HASHES_PAYLOAD);
+		when(boardPasswordHashService.verifyPassword(ELECTORAL_BOARD_PASSWORDS.get(0),
+				ELECTORAL_BOARD_HASHES_PAYLOAD.getElectoralBoardHashes().get(0))).thenReturn(true);
+		when(boardPasswordHashService.verifyPassword(ELECTORAL_BOARD_PASSWORDS.get(1),
+				ELECTORAL_BOARD_HASHES_PAYLOAD.getElectoralBoardHashes().get(1))).thenReturn(true);
 
 		assertTrue(electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 0, ELECTORAL_BOARD_PASSWORDS.get(0)));
 		assertTrue(electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 1, ELECTORAL_BOARD_PASSWORDS.get(1)));
@@ -68,7 +68,8 @@ class ElectoralBoardTallyServiceTest {
 	@Test
 	void verifyElectoralBoardMembersPasswordsInvalidPassword() {
 		when(electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID)).thenReturn(ELECTORAL_BOARD_HASHES_PAYLOAD);
-
+		when(boardPasswordHashService.verifyPassword("Not_EB1_password".toCharArray(),
+				ELECTORAL_BOARD_HASHES_PAYLOAD.getElectoralBoardHashes().get(0))).thenReturn(false);
 		assertFalse(electoralBoardTallyService.verifyElectoralBoardMemberPassword(ELECTION_EVENT_ID, 0, "Not_EB1_password".toCharArray()));
 	}
 

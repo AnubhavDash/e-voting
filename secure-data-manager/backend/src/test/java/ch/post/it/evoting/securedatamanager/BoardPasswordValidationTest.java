@@ -12,13 +12,13 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-@DisplayName("ElectoralBoardPasswordValidation")
-class ElectoralBoardPasswordValidationTest {
+@DisplayName("BoardPasswordValidation")
+class BoardPasswordValidationTest {
 
 	@Test
 	@DisplayName("a null password throws a NullPointerException.")
 	void nullPasswordThrowsNullPointerException() {
-		assertThrows(NullPointerException.class, () -> ElectoralBoardPasswordValidation.validate(null));
+		assertThrows(NullPointerException.class, () -> BoardPasswordValidation.validate(null));
 	}
 
 	@Test
@@ -26,7 +26,7 @@ class ElectoralBoardPasswordValidationTest {
 	void smallSizePasswordThrowsIllegalArgumentException() {
 		final char[] smallSizePW = "PW1_small".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> ElectoralBoardPasswordValidation.validate(smallSizePW));
+				() -> BoardPasswordValidation.validate(smallSizePW));
 		assertTrue(Throwables.getRootCause(exception).getMessage().contains("The password must be at least of size "));
 	}
 
@@ -35,7 +35,7 @@ class ElectoralBoardPasswordValidationTest {
 	void noUpperCasePasswordThrowsIllegalArgumentException() {
 		final char[] noUpperCasePW = "password_eb1_nouppercase".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> ElectoralBoardPasswordValidation.validate(noUpperCasePW));
+				() -> BoardPasswordValidation.validate(noUpperCasePW));
 		assertEquals("The password must contain at least one upper case letter.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -44,7 +44,7 @@ class ElectoralBoardPasswordValidationTest {
 	void noLowerCasePasswordThrowsIllegalArgumentException() {
 		final char[] noLowerCasePW = "PASSWORD_EB1_NOLOWERCASE".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> ElectoralBoardPasswordValidation.validate(noLowerCasePW));
+				() -> BoardPasswordValidation.validate(noLowerCasePW));
 		assertEquals("The password must contain at least one lower case letter.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -53,7 +53,7 @@ class ElectoralBoardPasswordValidationTest {
 	void noSpecialCharacterPasswordThrowsIllegalArgumentException() {
 		final char[] noSpecialCharPW = "PasswordEB1NoSpecialChar".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> ElectoralBoardPasswordValidation.validate(noSpecialCharPW));
+				() -> BoardPasswordValidation.validate(noSpecialCharPW));
 		assertEquals("The password must contain at least one special character.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -62,7 +62,7 @@ class ElectoralBoardPasswordValidationTest {
 	void noDigitPasswordThrowsIllegalArgumentException() {
 		final char[] noDigitPW = "Password_EB_NoDigit".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> ElectoralBoardPasswordValidation.validate(noDigitPW));
+				() -> BoardPasswordValidation.validate(noDigitPW));
 		assertEquals("The password must contain at least one digit.", Throwables.getRootCause(exception).getMessage());
 	}
 }

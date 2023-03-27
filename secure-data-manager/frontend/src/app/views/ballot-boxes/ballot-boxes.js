@@ -4,7 +4,7 @@
 /*jshint maxparams: 12 */
 
 import confirmMixingTemplate from './confirm-mixing.html';
-import membersPasswordsTemplate from "../electoral-authorities-passwords/electoral-authorities-passwords.html";
+import boardMembersPasswordsTemplate from "../board-members-passwords/board-members-passwords.html";
 
 export default angular
   .module('ballot-boxes', ['app.dialogs'])
@@ -25,14 +25,16 @@ export default angular
     statusBox,
     activeFilters,
     configElectionConstants,
-    _
+    _,
+    adminBoardActivationService
   ) {
     'use strict';
 
-    let electoralAuthorityId;
+    let ballotBoxElectoralBoardId;
 
     const electionEventIdPattern = '{electionEventId}';
     const ballotBoxIdPattern = '{ballotBoxId}';
+    const electoralBoardIdPattern = '{electoralBoardId}';
 
     const BALLOT_BOX_SELECT_MSG_ID = 'Please select first a Ballot box';
     const BALLOT_BOX_TEST_MSG_ID = 'Test';
@@ -140,19 +142,14 @@ export default angular
 
     $scope.listBallotBoxes = function () {
       $scope.errors.ballotBoxesFailed = false;
-      $scope.errors.getElectoralAuthoritiesFailed = false;
 
-      const ballotBoxesURL =
-        endpoints.host() +
-        endpoints.ballotboxes.replace(
-          electionEventIdPattern,
-          $scope.selectedElectionEventId,
-        );
+      const ballotBoxesURL = endpoints.host() + endpoints.ballotboxes
+        .replace(electionEventIdPattern, $scope.selectedElectionEventId);
+
       $http.get(ballotBoxesURL).then(
         function (response) {
           const data = response.data;
           try {
-            sessionService.setBallotBoxes(data);
             $scope.ballotBoxes = data;
 
             // Keep ballot boxes with MIXING_ERROR in the MIXING tab.
@@ -178,29 +175,6 @@ export default angular
           $scope.errors.ballotBoxesFailed = true;
           $scope.statusCount = null;
           $scope.typeCount = null;
-        },
-      );
-
-      const electoralAuthoritiesURL =
-        endpoints.host() +
-        endpoints.electoralAuthorities.replace(
-          electionEventIdPattern,
-          $scope.selectedElectionEventId,
-        );
-
-      $http.get(electoralAuthoritiesURL).then(
-        function (response) {
-          const data = response.data;
-          try {
-            $scope.electoralAuthorities = data.result;
-            sessionService.setElectoralAuthorities(data.result);
-          } catch (e) {
-            $scope.data.message = e.message;
-            $scope.errors.getElectoralAuthoritiesFailed = true;
-          }
-        },
-        function () {
-          $scope.errors.getElectoralAuthoritiesFailed = true;
         },
       );
     };
@@ -465,23 +439,19 @@ export default angular
       $scope.selectAll = false;
     });
 
-    $scope.decrypt = function () {
+    $scope.decryptBallotBoxes = function () {
       // collect ballot boxes to decrypt
       const boxesToDecrypt = [];
-      const boxesSelected = [];
 
       $scope.ballotBoxes.result.forEach(function (ballotBox) {
         if (ballotBox.selected && ballotBox.status === 'DOWNLOADED') {
           boxesToDecrypt.push(ballotBox);
         }
-        if (ballotBox.selected) {
-          boxesSelected.push(ballotBox);
-        }
       });
 
       // no selection?
 
-      if (boxesSelected.length <= 0) {
+      if (boxesToDecrypt.length === 0) {
         $mdDialog.show(
           $mdDialog.customAlert({
             locals: {
@@ -493,20 +463,12 @@ export default angular
         return;
       }
 
-      if (boxesToDecrypt.length <= 0) {
-        new CustomDialog()
-          .title(gettextCatalog.getString(BALLOT_BOX_DECRYPTING_MSG_ID))
-          .cannotPerform(gettextCatalog.getString(BALLOT_BOX_MSG_ID))
-          .show();
-        return;
-      }
-
       // all from the same authority?
 
-      electoralAuthorityId = boxesToDecrypt[0].electoralAuthority.id;
+      ballotBoxElectoralBoardId = boxesToDecrypt[0].electoralAuthority.id;
       let same = true;
       boxesToDecrypt.forEach(function (ballotBox) {
-        same = same && ballotBox.electoralAuthority.id === electoralAuthorityId;
+        same = same && ballotBox.electoralAuthority.id === ballotBoxElectoralBoardId;
       });
       if (!same) {
         $mdDialog.show(
@@ -520,8 +482,7 @@ export default angular
         return;
       }
 
-
-      if (!$scope.isAdminAuthorityActivated()) {
+      if (!adminBoardActivationService.isActivated()) {
         const p = $mdDialog.show(
           $mdDialog.customConfirm({
             locals: {
@@ -533,7 +494,7 @@ export default angular
         );
         p.then(
           function () {
-            setElectoralBoardPasswords();
+            adminBoardActivationService.activate($scope, 'tally').then(() => activateElectoralBoard(boxesToDecrypt));
           },
           function (error) {
             //Not possible to open the $mdDialog
@@ -541,82 +502,85 @@ export default angular
         );
 
       } else {
-        setElectoralBoardPasswords();
+        activateElectoralBoard(boxesToDecrypt);
       }
+    };
 
-      function setElectoralBoardPasswords() {
-        $scope.selectedAuthority = sessionService.getSelectedAdminBoard();
-        const electoralAuthorities = sessionService.getElectoralAuthorities();
-        $scope.listOfElectoralAuthorityMembers = [];
-        electoralAuthorities.forEach(function (electoralAuthority) {
-          if (electoralAuthority.id === electoralAuthorityId) {
-            $scope.listOfElectoralAuthorityMembers = electoralAuthority.electoralBoard;
-          }
-        });
+    function activateElectoralBoard(boxesToDecrypt) {
+      const electoralBoards = sessionService.getElectoralBoards();
+      const electoralBoard = electoralBoards.find(el => el.id === ballotBoxElectoralBoardId);
 
-        // Electoral authorities passwords modal config
-        $scope.membersPasswordsMode = 'tally';
-        $scope.selectedElectoralAuthorityId = electoralAuthorityId;
+      $scope.bmpConfig = {
+        membersPasswordsMode: 'activation',
+        selectedBoard: electoralBoard,
+        selectedBoardMembers: electoralBoard.electoralBoard,
+        membersPasswordsThreshold: electoralBoard.electoralBoard.length,
+        membersPasswordsValidationUrl: (endpoints.host() + endpoints.electoralBoardPasswordValidate)
+          .replace(electionEventIdPattern, $scope.selectedElectionEventId)
+          .replace(electoralBoardIdPattern, electoralBoard.id)
+      };
 
-        $mdDialog.show({
-          controller: 'membersPasswords',
-          template: membersPasswordsTemplate,
-          parent: angular.element(document.body),
-          clickOutsideToClose: false,
-          scope: $scope,
-          sessionService: sessionService,
-          escapeToClose: false,
-          preserveScope: true,
-        }).then(function (membersPasswords) {
-          if (membersPasswords.length === $scope.listOfElectoralAuthorityMembers.length) {
+      $mdDialog.show({
+        controller: 'boardMembersPasswordsController',
+        controllerAs: 'ctrl',
+        template: boardMembersPasswordsTemplate,
+        parent: angular.element(document.body),
+        clickOutsideToClose: false,
+        escapeToClose: false,
+        preserveScope: true,
+        scope: $scope
+      }).then(
+        (membersPasswords) => {
+          if (membersPasswords.length === electoralBoard.electoralBoard.length) {
             const passwords = [];
             membersPasswords.forEach(pwd => passwords.push([...pwd]));
             $scope.membersPasswords = [];
-            mix(passwords);
+            mixOffline(boxesToDecrypt, passwords);
           }
-        });
-      }
+        },
+        () => null
+      );
+    }
 
-      function mix(passwords) {
-        $q.allSettled(
-          boxesToDecrypt.map(function (ballotBox) {
-            const url =
-              endpoints.host() +
-              endpoints.mixingOffline
-                .replace(electionEventIdPattern, $scope.selectedElectionEventId)
-                .replace(ballotBoxIdPattern, ballotBox.id);
-            return $http.put(url, passwords);
-          }),
-        ).then(function (responses) {
-          const settled = settler.settle(responses);
-          if (settled.ok) {
-            if (!$scope.checkOkBecauseExtraFastClick(settled.fulfilled)) {
-              $mdToast.show(
-                toastCustom.topCenter(
-                  gettextCatalog.getString(BALLOT_BOX_DECRYPTING_COMPLETE_MSG_ID),
-                  'success',
-                ),
-              );
-            }
+    function mixOffline(boxesToDecrypt, passwords) {
+      $q.allSettled(
+        boxesToDecrypt.map(function (ballotBox) {
+          const url =
+            endpoints.host() +
+            endpoints.mixingOffline
+              .replace(electionEventIdPattern, $scope.selectedElectionEventId)
+              .replace(ballotBoxIdPattern, ballotBox.id);
+          return $http.put(url, passwords);
+        }),
+      ).then(function (responses) {
+        const settled = settler.settle(responses);
+        if (settled.ok) {
+          if (!$scope.checkOkBecauseExtraFastClick(settled.fulfilled)) {
+            $mdToast.show(
+              toastCustom.topCenter(
+                gettextCatalog.getString(BALLOT_BOX_DECRYPTING_COMPLETE_MSG_ID),
+                'success',
+              ),
+            );
           }
-          if (settled.error) {
-            new CustomDialog()
-              .title(gettextCatalog.getString(BALLOT_BOX_DECRYPTING_MSG_ID))
-              .error()
-              .show();
-          }
-          $scope.listBallotBoxes();
-        });
+        }
+        if (settled.error) {
+          new CustomDialog()
+            .title(gettextCatalog.getString(BALLOT_BOX_DECRYPTING_MSG_ID))
+            .error()
+            .show();
+        }
+        $scope.listBallotBoxes();
+      });
 
-        $mdToast.show(
-          toastCustom.topCenter(
-            gettextCatalog.getString(BALLOT_BOX_DECRYPTING_STARTED_MSG_ID),
-            'success',
-          ),
-        );
-        $scope.unselectAll();
-      }
-    };
+      $mdToast.show(
+        toastCustom.topCenter(
+          gettextCatalog.getString(BALLOT_BOX_DECRYPTING_STARTED_MSG_ID),
+          'success',
+        ),
+      );
+      $scope.unselectAll();
+    }
 
     function capitalizeWord(string) {
       const lowerCaseString = string.toLowerCase();
@@ -632,12 +596,6 @@ export default angular
       return out.join(' ');
     };
 
-    $scope.isAdminAuthorityActivated = function () {
-      // Dummy Admin board activated status check
-      const adminBoard = sessionService.getSelectedAdminBoard();
-      return adminBoard && adminBoard.id;
-    };
-
     const showSigningError = function () {
       new CustomDialog()
         .title(gettextCatalog.getString(BALLOT_BOX_SIGNING_MSG_ID))
@@ -645,7 +603,7 @@ export default angular
         .show();
     };
 
-    $scope.sign = function () {
+    $scope.signBallotBoxes = function () {
       const ballotBoxesToSign = [];
       const ballotBoxesSelected = [];
       $scope.ballotBoxes.result.forEach(function (bb) {
@@ -677,7 +635,7 @@ export default angular
         return;
       }
 
-      if (!$scope.isAdminAuthorityActivated()) {
+      if (!adminBoardActivationService.isActivated()) {
         const p = $mdDialog.show(
           $mdDialog.customConfirm({
             locals: {
@@ -689,7 +647,7 @@ export default angular
         );
         p.then(
           function () {
-            $scope.sign();
+            adminBoardActivationService.activate($scope, 'setup').then(() => $scope.signBallotBoxes());
           },
           function (error) {
             //Not possible to open the $mdDialog
@@ -741,11 +699,11 @@ export default angular
       return !generatedBallotBoxSelected;
     };
 
-    $scope.isTallyMode = function() {
-			return sessionService.isTallyMode();
-		}
+    $scope.isTallyMode = function () {
+      return sessionService.isTallyMode();
+    }
 
-		$scope.getTextByBallotBoxSelected = function () {
+    $scope.getTextByBallotBoxSelected = function () {
       const selectBallotBoxText = gettextCatalog.getString(BALLOT_BOX_SELECT_MSG_ID);
       const check = $scope.isThereNoBallotBoxSelected();
       return check ? selectBallotBoxText : '';
@@ -819,7 +777,6 @@ export default angular
     $scope.alert = '';
     $scope.errors = {};
     $scope.selectedElectionEventId = sessionService.getSelectedElectionEvent().id;
-    $scope.electoralAuthorities = [];
     $scope.listBallotBoxes();
     $scope.statusBox = statusBox;
   })

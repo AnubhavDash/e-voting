@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -32,6 +34,7 @@ import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersCo
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
  * Service that invokes the GenVerDat algorithm described in the cryptographic protocol.
@@ -42,10 +45,12 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenVerDatService.class);
 
-	private final BallotConfigService ballotConfigService;
-	private final GenVerDatAlgorithm genVerDatAlgorithm;
-	private final ElectionEventService electionEventService;
+	private final ObjectMapper objectMapper;
+	private final PathResolver pathResolver;
 	private final BallotBoxService ballotBoxService;
+	private final GenVerDatAlgorithm genVerDatAlgorithm;
+	private final BallotConfigService ballotConfigService;
+	private final ElectionEventService electionEventService;
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
 
 	@Value("${choiceCodeGenerationChunkSize:100}")
@@ -53,11 +58,15 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 	@Autowired
 	public GenVerDatService(
-			final BallotConfigService ballotConfigService,
-			final GenVerDatAlgorithm genVerDatAlgorithm,
-			final ElectionEventService electionEventService,
+			final ObjectMapper objectMapper,
+			final PathResolver pathResolver,
 			final BallotBoxService ballotBoxService,
+			final GenVerDatAlgorithm genVerDatAlgorithm,
+			final BallotConfigService ballotConfigService,
+			final ElectionEventService electionEventService,
 			final EncryptionParametersConfigService encryptionParametersConfigService) {
+		this.objectMapper = objectMapper;
+		this.pathResolver = pathResolver;
 		this.ballotConfigService = ballotConfigService;
 		this.genVerDatAlgorithm = genVerDatAlgorithm;
 		this.electionEventService = electionEventService;
@@ -132,8 +141,8 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			// Read the setup secret key from file system.
 			final ElGamalMultiRecipientPrivateKey setupSecretKey = objectMapper.reader()
 					.withAttribute("group", encryptionGroup)
-					.readValue(pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_OFFLINE,
-							Constants.SETUP_SECRET_KEY_FILE_NAME).toFile(), ElGamalMultiRecipientPrivateKey.class);
+					.readValue(pathResolver.resolveOfflinePath(electionEventId).resolve(Constants.SETUP_SECRET_KEY_FILE_NAME).toFile(),
+							ElGamalMultiRecipientPrivateKey.class);
 
 			// Create key pair from the setup secret key and retrieve corresponding setup public key.
 			return ElGamalMultiRecipientKeyPair.from(setupSecretKey, encryptionGroup.getGenerator()).getPublicKey();

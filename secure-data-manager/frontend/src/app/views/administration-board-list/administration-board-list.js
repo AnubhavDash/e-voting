@@ -5,162 +5,154 @@
 /*jshint maxlen: 1800 */
 
 import dialogShowMembersTemplate from '../dialogs/dialog-show-members.html';
+import boardMembersPasswordsTemplate from "../board-members-passwords/board-members-passwords.html";
 
 export default angular
-	.module('administration-board-list', ['app.dialogs'])
-	.controller('administration-board-list', function (
-		$scope,
-		$mdDialog,
-		sessionService,
-		endpoints,
-		$http,
-		$mdToast,
-		$timeout,
-		$q,
-		CustomDialog,
-		gettextCatalog,
-		toastCustom,
-	) {
-		// initialize & populate view
-		let alreadySync = false;
-		$scope.alert = '';
-		$scope.selectedAuthority = null;
-		$scope.adminBoardMembers = [];
-		$scope.showMembersDialogTitle = '';
+  .module('administration-board-list', ['app.dialogs'])
+  .controller('administration-board-list', function (
+    $rootScope,
+    $scope,
+    $mdDialog,
+    sessionService,
+    endpoints,
+    $http,
+    $mdToast,
+    $timeout,
+    $q,
+    CustomDialog,
+    gettextCatalog,
+    toastCustom,
+  ) {
 
-		$scope.checkAutoSynch = function () {
-			if (sessionService.isSync()) {
-				alreadySync = true;
-			}
+    // initialize & populate view
+    $scope.administrationBoardsList = [];
 
-			// perform autosync if needed
+    $scope.listAdminBoards = function () {
+      $http.get(endpoints.host() + endpoints.adminBoardList).then(
+        function (response) {
+          const data = response.data;
+          $rootScope.safeApply(() => {
+            $scope.administrationBoardsList = data.result;
+            sessionService.setAdminBoards(data.result);
+          });
+        }
+      );
+    };
 
-			if (
-				!alreadySync &&
-				(!$scope.administrationBoards ||
-					$scope.administrationBoards.length === 0)
-			) {
-				alreadySync = true;
-				$scope.synchronize();
-			}
-		};
+    $scope.listAdminBoards();
 
-		$scope.showMembers = function (adminBoardId, ev) {
-			$scope.showMembersDialogTitle = gettextCatalog.getString(
-				'Administration Board Members',
-			);
-			$scope.adminBoardMembers = [];
-			$scope.administrationBoards.forEach(function (adminBoard) {
-				if (adminBoard.id === adminBoardId) {
-					adminBoard.administrationBoard.forEach(function (adminBoardMember) {
-						$scope.adminBoardMembers.push(adminBoardMember);
-					});
-				}
-			});
+    $scope.showMembers = function (adminBoard, ev) {
+      $scope.showMembersDialogTitle = gettextCatalog.getString(
+        'Administration Board Members',
+      );
 
-			$scope.listOfMembers = $scope.adminBoardMembers;
-			$scope.closeDialog = () => $mdDialog.cancel();
-			$mdDialog.show({
-				template: dialogShowMembersTemplate,
-				parent: angular.element(document.body),
-				targetEvent: ev,
-				clickOutsideToClose: true,
-				scope: $scope,
-				escapeToClose: true,
-				preserveScope: true,
-			});
-		};
+      $scope.listOfMembers = adminBoard.administrationBoard;
+      $scope.closeDialog = () => $mdDialog.cancel();
+      $mdDialog.show({
+        template: dialogShowMembersTemplate,
+        parent: angular.element(document.body),
+        targetEvent: ev,
+        clickOutsideToClose: true,
+        scope: $scope,
+        escapeToClose: true,
+        preserveScope: true,
+      });
+    };
 
-		$scope.checkSelected = function () {
-			return !$scope.selectedAuthority;
-		};
+    $scope.isAdminBoardSelected = function () {
+      return getSelectedAdminBoard() !== undefined;
+    };
 
-		$scope.isConstituteVisible = function () {
-			return sessionService.isSetupMode();
-		};
+    $scope.isConstituteVisible = function () {
+      return sessionService.isSetupMode();
+    };
 
-		$scope.checkSelectedText = function () {
-			const check = $scope.checkSelected();
-			const selectAdminBoardText = gettextCatalog.getString(
-				'Please select first an Administration board',
-			);
+    $scope.checkSelectedText = function () {
+      const check = $scope.isAdminBoardSelected();
+      const selectAdminBoardText = gettextCatalog.getString(
+        'Please select first an Administration board',
+      );
 
-			return check ? selectAdminBoardText : '';
-		};
+      return check ? selectAdminBoardText : '';
+    };
 
-		$scope.uniqueChoice = function (adminBoardsList, adminBoard) {
-			if (adminBoard.selected) {
-				adminBoardsList.forEach(function (a) {
-					if (a.id !== adminBoard.id) {
-						a.selected = false;
-					}
-				});
-			}
+    $scope.uniqueSelection = function (adminBoard) {
+      if (adminBoard.selected) {
+        $scope.administrationBoardsList.forEach(function (ab) {
+          if (ab.id !== adminBoard.id) {
+            ab.selected = false;
+          }
+        });
+      }
+    };
 
-			if (adminBoard.selected) {
-				$scope.selectedAuthority = adminBoard;
-				$scope.selectedAuthority.ready = false;
-			} else {
-				$scope.selectedAuthority = null;
-			}
+    $scope.constituteAdminBoard = function () {
+      const selectedAdminBoard = getSelectedAdminBoard();
+      if (selectedAdminBoard.status !== 'LOCKED') {
+        new CustomDialog()
+          .title(gettextCatalog.getString('Constitute administration board'))
+          .cannotPerform(gettextCatalog.getString('Administration Board'))
+          .show();
+        return;
+      }
+      $scope.bmpConfig = {
+        membersPasswordsMode: 'constitution',
+        selectedBoard: selectedAdminBoard,
+        selectedBoardMembers: selectedAdminBoard.administrationBoard
+      };
 
-			sessionService.setSelectedAdminBoard($scope.selectedAuthority);
+      // Members passwords modal display
+      $mdDialog.show({
+        controller: 'boardMembersPasswordsController',
+        controllerAs: 'ctrl',
+        template: boardMembersPasswordsTemplate,
+        parent: angular.element(document.body),
+        clickOutsideToClose: false,
+        escapeToClose: false,
+        preserveScope: true,
+        scope: $scope
+      }).then(
+        (membersPasswords) => {
+          if (membersPasswords.length === selectedAdminBoard.administrationBoard.length) {
+            const passwords = [];
+            membersPasswords.forEach(pwd => passwords.push([...pwd]));
 
-			$scope.adminBoardMembers = [];
-			$scope.administrationBoards.forEach(function (a) {
-				if (a.id === adminBoard.id) {
-					$scope.adminBoardMembers = a.administrationBoard;
-				}
-			});
-		};
+            const constituteEndpoint = (endpoints.host() + endpoints.adminBoardConstitution)
+              .replace('{adminBoardId}', selectedAdminBoard.id);
 
-		$scope.constituteAdminBoard = function () {
-			if ($scope.selectedAuthority.status !== 'LOCKED') {
-				new CustomDialog()
-					.title(gettextCatalog.getString('Constitute administration board'))
-					.cannotPerform(gettextCatalog.getString('Administration Board'))
-					.show();
-				return;
-			}
+            $http.post(constituteEndpoint, passwords).then(constituteSuccess, constituteError);
+          }
+        },
+        () => null
+      );
+    };
 
-			const successCallback = function successCallback() {
-				$scope.selectedAuthority.ready = true;
-				sessionService.setSelectedAdminBoard($scope.selectedAuthority);
+    function constituteSuccess() {
+      $scope.listAdminBoards();
 
-				$scope.listAdminBoards();
+      $mdToast.show(
+        toastCustom.topCenter(
+          gettextCatalog.getString('Administration board successfully constituted'),
+          'success',
+        ),
+      );
+    }
 
-				$mdToast.show(
-					toastCustom.topCenter(
-						gettextCatalog.getString('Administration board successfully constituted'),
-						'success',
-					),
-				);
-			};
+    function constituteError() {
+      new CustomDialog()
+        .title('Error')
+        .error()
+        .show();
+    }
 
-			const errorCallback = function errorCallback() {
-				new CustomDialog()
-					.title('Error')
-					.error()
-					.show();
-			};
+    function getSelectedAdminBoard() {
+      return $scope.administrationBoardsList.find(ab => ab.selected);
+    }
 
-			// Dummy Admin board constitution
-			const url =
-				endpoints.host() +
-				endpoints.constituteAdminBoard
-					.replace('{electionEventId}', $scope.selectedElectionEventId)
-					.replace('{adminBoardId}', $scope.selectedAuthority.id);
-
-			const passwords = [];
-			const membersPasswords = ['Password_AB1', 'Password_AB2'];
-			membersPasswords.forEach(pwd => passwords.push([...pwd]));
-			$http.post(url, passwords).then(successCallback, errorCallback);
-		};
-
-		$scope.capitalizeFirstLetter = function (string) {
-			const lowerCaseString = string.toLowerCase();
-			return (
-				lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1)
-			);
-		};
-	});
+    $scope.capitalizeFirstLetter = function (string) {
+      const lowerCaseString = string.toLowerCase();
+      return (
+        lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1)
+      );
+    };
+  });

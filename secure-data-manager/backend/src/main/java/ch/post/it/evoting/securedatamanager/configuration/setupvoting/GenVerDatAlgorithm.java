@@ -44,14 +44,13 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BaseVotingCardSetService;
 
 /**
  * Implements the GenVerDat algorithm described in the cryptographic protocol.
  */
 @Service
 @ConditionalOnProperty("role.isSetup")
-public class GenVerDatAlgorithm extends BaseVotingCardSetService {
+public class GenVerDatAlgorithm {
 
 	private final ElGamal elGamal;
 	private final Hash hash;

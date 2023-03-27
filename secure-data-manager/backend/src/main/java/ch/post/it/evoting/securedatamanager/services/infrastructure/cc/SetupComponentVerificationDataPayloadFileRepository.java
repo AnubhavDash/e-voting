@@ -28,7 +28,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
  * Manages the storage and retrieval of return code generation (for both choice return codes and vote cast return codes) request payloads stored on
@@ -39,14 +39,15 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationDataPayloadFileRepository.class);
 
+	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
-	private final ObjectMapper objectMapper;
-
 	@Autowired
-	public SetupComponentVerificationDataPayloadFileRepository(final PathResolver pathResolver, final ObjectMapper objectMapper) {
-		this.pathResolver = pathResolver;
+	public SetupComponentVerificationDataPayloadFileRepository(
+			final ObjectMapper objectMapper,
+			final PathResolver pathResolver) {
 		this.objectMapper = objectMapper;
+		this.pathResolver = pathResolver;
 	}
 
 	/**
@@ -56,16 +57,13 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @param verificationCardSetId the verification card set the payload was generated for
 	 * @param chunkId               the chunk identifier
 	 */
-	public static Path getStoragePath(final PathResolver pathResolver, final String electionEventId, final String verificationCardSetId,
-			final int chunkId) {
+	private Path getStoragePath(final String electionEventId, final String verificationCardSetId, final int chunkId) {
 		final String fileName = Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + chunkId + Constants.JSON;
-		return getVerificationCardSetFolder(pathResolver, electionEventId, verificationCardSetId).resolve(fileName);
+		return getVerificationCardSetFolder(electionEventId, verificationCardSetId).resolve(fileName);
 	}
 
-	private static Path getVerificationCardSetFolder(final PathResolver pathResolver, final String electionEventId,
-			final String verificationCardSetId) {
-		return pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId);
+	private Path getVerificationCardSetFolder(final String electionEventId, final String verificationCardSetId) {
+		return pathResolver.resolveVoteVerificationPath(electionEventId).resolve(verificationCardSetId);
 	}
 
 	private static boolean isPayloadFile(final Path file) {
@@ -88,7 +86,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 		LOGGER.debug("Storing setup component verification data payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);
 
-		final Path file = getStoragePath(pathResolver, electionEventId, verificationCardSetId, chunkId);
+		final Path file = getStoragePath(electionEventId, verificationCardSetId, chunkId);
 		try {
 			if (!exists(file.getParent())) {
 				createDirectories(file.getParent());
@@ -116,7 +114,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 */
 	public SetupComponentVerificationDataPayload retrieve(final String electionEventId, final String verificationCardSetId, final int chunkId)
 			throws PayloadStorageException {
-		final Path file = getStoragePath(pathResolver, electionEventId, verificationCardSetId, chunkId);
+		final Path file = getStoragePath(electionEventId, verificationCardSetId, chunkId);
 
 		LOGGER.debug("Retrieving choice code generation request payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, path: {}]",
 				electionEventId, verificationCardSetId, chunkId, file.toAbsolutePath());
@@ -178,7 +176,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	}
 
 	private DirectoryStream<Path> getPayloadFiles(final String electionEventId, final String verificationCardSetId) throws IOException {
-		final Path folder = getVerificationCardSetFolder(pathResolver, electionEventId, verificationCardSetId);
+		final Path folder = getVerificationCardSetFolder(electionEventId, verificationCardSetId);
 		final Filter<? super Path> filter = SetupComponentVerificationDataPayloadFileRepository::isPayloadFile;
 		return newDirectoryStream(folder, filter);
 	}

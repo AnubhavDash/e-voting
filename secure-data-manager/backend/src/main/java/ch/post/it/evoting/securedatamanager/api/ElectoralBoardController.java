@@ -17,29 +17,28 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 
 /**
- * The REST endpoint for accessing electoral authority data.
+ * The REST endpoint for accessing electoral board data.
  */
 @RestController
-@RequestMapping("/sdm-backend/electoralauthorities")
-@Api(value = "Electoral authorities REST API")
-public class ElectoralAuthorityController {
+@RequestMapping("/sdm-backend/electoralboard-management")
+@Api(value = "Electoral boards REST API")
+public class ElectoralBoardController {
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
 
-	public ElectoralAuthorityController(final ElectoralAuthorityRepository electoralAuthorityRepository) {
+	public ElectoralBoardController(final ElectoralAuthorityRepository electoralAuthorityRepository) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 	}
 
 	/**
-	 * Returns a list of electoral authorities identified by an election event identifier.
+	 * Returns a list of electoral boards identified by an election event identifier.
 	 *
 	 * @param electionEventId the election event id.
-	 * @return a list of electoral authorities belong to an election event.
+	 * @return a list of electoral boards belong to an election event.
 	 */
-	@GetMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
+	@GetMapping(value = "electionevents/{electionEventId}/electoralboards", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "List electoral authorities", response = String.class, notes = "Service to retrieve the list "
-			+ "of electoral authorities for a given election event.")
-	public String getElectoralAuthorities(
+	@ApiOperation(value = "List electoral boards", response = String.class, notes = "Service to retrieve the list of electoral boards for a given election event.")
+	public String getElectoralBoards(
 			@PathVariable
 			final String electionEventId) {
 

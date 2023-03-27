@@ -1,22 +1,22 @@
 <div class="datatable-controls">
-    <h2 class="sr-only" translate>Electoral Authorities</h2>
+    <h2 class="sr-only" translate>Electoral Boards</h2>
     <div class="datatable-actions">
         <div class="datatable-actions-main">
             <md-button aria-label="{{'Constitute' | translate}}"
                        class="md-primary md-raised"
                        id="constitute"
-                       ng-attr-title="{{getTextIsEASelected()}}"
-                       ng-click="constitute()"
-                       ng-disabled="isThereNoElectoralAuthoritySelected()">
+                       ng-attr-title="{{getTextIsEASelected() | translate}}"
+                       ng-click="constituteElectoralBoard()"
+                       ng-disabled="!isElectoralBoardSelected()">
                 <md-icon aria-label="{{'Constitute' | translate}}" md-svg-src="assets/icons/ic_person_24px.svg"></md-icon>
                 <span class="hide-xs" translate>Constitute</span>
             </md-button>
             <md-button aria-label="{{'Sign' | translate}}"
                        class="md-primary md-raised"
                        id="sign"
-                       ng-attr-title="{{getTextIsEASelected()}}"
-                       ng-click="sign()"
-                       ng-disabled="isThereNoElectoralAuthoritySelected()">
+                       ng-attr-title="{{getTextIsEASelected() | translate}}"
+                       ng-click="signElectoralBoard()"
+                       ng-disabled="!isElectoralBoardSelected()">
                 <md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
                 <span class="hide-xs" translate>Sign</span>
             </md-button>
@@ -47,23 +47,23 @@
         </tr>
         </thead>
         <tbody>
-        <tr data-ng-repeat="authority in electoralAuthorities track by $index">
+        <tr data-ng-repeat="electoralBoard in electoralBoardsList track by $index">
             <td class="table-batchselector">
                 <md-checkbox aria-label="{{'select' | translate}}"
                              class="md-datatable-theme md-primary"
-                             id="check_{{authority.id}}"
-                             ng-change="uniqueChoice(electoralAuthorities,authority)"
-                             ng-model="authority.selected">
+                             id="check_{{electoralBoard.id}}"
+                             ng-change="uniqueSelection(electoralBoard)"
+                             ng-model="electoralBoard.selected">
                 </md-checkbox>
             </td>
             <td class="grow-2">
-                <md-button class="link" data-ng-click="showMembers(authority.id, $event)">{{authority.defaultTitle}}</md-button>
+                <md-button class="link" data-ng-click="showMembers(electoralBoard, $event)">{{electoralBoard.defaultTitle}}</md-button>
             </td>
-            <td>{{authority.alias}}</td>
-            <td class="grow-3">{{authority.ballotBoxAlias | join}}</td>
-            <td><span class="no-wrap" title="{{capitalizeFirstLetter(authority.status) | translate}}">{{capitalizeFirstLetter(authority.status) | translate}}</span>
+            <td>{{electoralBoard.alias}}</td>
+            <td class="grow-3">{{electoralBoard.ballotBoxAlias | join}}</td>
+            <td><span class="no-wrap" title="{{capitalizeFirstLetter(electoralBoard.status) | translate}}">{{capitalizeFirstLetter(electoralBoard.status) | translate}}</span>
             </td>
-            <td><span class="no-wrap" title="{{authority.details | translate}}">{{authority.details | translate}}</span></td>
+            <td><span class="no-wrap" title="{{electoralBoard.details | translate}}">{{electoralBoard.details | translate}}</span></td>
         </tr>
         </tbody>
     </table>

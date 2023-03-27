@@ -47,11 +47,12 @@ import './app/services/settler';
 import './app/services/status-box';
 import './app/services/toast-custom';
 import './app/services/voting-card-set';
+import './app/services/admin-board-activation';
 
 // controllers (not lazy loaded)
 import './app/views/dialogs/dialogs';
 import './app/views/home-manage/uploadZip';
-import './app/views/electoral-authorities-passwords/electoral-authorities-passwords';
+import './app/views/board-members-passwords/board-members-passwords';
 import './app/views/splash/splash';
 
 // styles

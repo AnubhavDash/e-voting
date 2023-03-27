@@ -12,10 +12,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
+import com.google.common.annotations.VisibleForTesting;
+
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 
 /**
@@ -40,37 +40,30 @@ public class ElectionEventDataGeneratorService {
 	 * created and saved on disk.
 	 *
 	 * @param electionEventId The identifier of the election event for whom to generate the data.
-	 * @return a bean containing information about the result of the generation.
+	 * @return a boolean.
 	 */
-	public DataGeneratorResponse generate(final String electionEventId) throws IOException {
-		final DataGeneratorResponse result = new DataGeneratorResponse();
+	public boolean generate(final String electionEventId) {
 
 		// basic validation of the input
 		if (StringUtils.isBlank(electionEventId)) {
-			result.setSuccessful(false);
-
-			return result;
+			return false;
 		}
 
 		// just in case the directory is not created
-		final Path configPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR);
+		final Path configPath = pathResolver.resolveConfigPath();
 		try {
 			makePath(configPath);
 		} catch (final IOException e2) {
-			LOGGER.error("", e2);
-
-			result.setSuccessful(false);
-			return result;
+			LOGGER.error("Failed to create the config path. [configPath: {}]", configPath);
+			return false;
 		}
 
 		final String electionEvent = electionEventRepository.find(electionEventId);
 		if (JsonConstants.EMPTY_OBJECT.equals(electionEvent)) {
-
-			result.setSuccessful(false);
-			return result;
+			return false;
 		}
 
-		return result;
+		return true;
 	}
 
 	/**
@@ -80,6 +73,7 @@ public class ElectionEventDataGeneratorService {
 	 * @return a Path representing the directory created.
 	 * @throws IOException in case there is a I/O problem.
 	 */
+	@VisibleForTesting
 	Path makePath(final Path path) throws IOException {
 		return Files.createDirectories(path);
 	}

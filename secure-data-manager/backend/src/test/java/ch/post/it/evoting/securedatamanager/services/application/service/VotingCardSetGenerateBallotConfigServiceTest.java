@@ -21,7 +21,6 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -75,42 +74,33 @@ class VotingCardSetGenerateBallotConfigServiceTest extends VotingCardSetServiceT
 	void generateWhenBallotBoxIdIsEmptyFails() {
 		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn("");
 
-		assertFalse(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
+		assertFalse(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 
 	@Test
 	void generateWhenBallotIdIsEmptyFails() {
 		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
-
 		when(ballotBoxRepository.getBallotId(BALLOT_BOX_ID)).thenReturn("");
 
-		assertFalse(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
+		assertFalse(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 
 	@Test
 	void generateWhenUnsuccessfulBallotDataGenerationFails() {
 		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
-
 		when(ballotBoxRepository.getBallotId(BALLOT_BOX_ID)).thenReturn(BALLOT_ID);
+		when(ballotDataGeneratorService.generate(BALLOT_ID, ELECTION_EVENT_ID)).thenReturn(false);
 
-		final DataGeneratorResponse ballotDataResult = new DataGeneratorResponse();
-		ballotDataResult.setSuccessful(false);
-		when(ballotDataGeneratorService.generate(BALLOT_ID, ELECTION_EVENT_ID)).thenReturn(ballotDataResult);
-
-		assertFalse(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
+		assertFalse(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 
 	@Test
 	void generateSuccessful() {
 		when(votingCardSetRepository.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
-
 		when(ballotBoxRepository.getBallotId(BALLOT_BOX_ID)).thenReturn(BALLOT_ID);
-
-		final DataGeneratorResponse ballotDataResult = new DataGeneratorResponse();
-		when(ballotDataGeneratorService.generate(BALLOT_ID, ELECTION_EVENT_ID)).thenReturn(ballotDataResult);
-
+		when(ballotDataGeneratorService.generate(BALLOT_ID, ELECTION_EVENT_ID)).thenReturn(true);
 		when(ballotBoxRepository.find(BALLOT_BOX_ID)).thenReturn(getBallotBoxWithStatus(Status.LOCKED));
 
-		assertTrue(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
+		assertTrue(votingCardSetGenerateBallotService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}
 }

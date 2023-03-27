@@ -5,10 +5,6 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
-
-import java.nio.file.Paths;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -28,9 +23,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 
 	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
-	@Autowired
-	private PathResolver pathResolver;
-
 	@Autowired
 	private VotingCardSetSignService votingCardSetSignService;
 
@@ -50,8 +42,6 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 	@Test
 	void sign() throws ResourceNotFoundException {
 		setStatusForVotingCardSetFromRepository("GENERATED", votingCardSetRepositoryMock);
-
-		when(pathResolver.resolve(any())).thenReturn(Paths.get("src/test/resources/votingcardsetservice/"));
 
 		assertTrue(votingCardSetSignService.sign(ELECTION_EVENT_ID, VOTING_CARD_SET_ID));
 	}

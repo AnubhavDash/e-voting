@@ -28,7 +28,7 @@ export default angular
 
 		const refreshElectionEventsState = 'refresh-election-events';
 		$scope.data = {};
-		$scope.administrationBoards = {};
+		$scope.administrationBoardsList = {};
 
 		// set state to be used in the HTML template
 		$scope.state = $state.current.name;
@@ -133,14 +133,13 @@ export default angular
 
 		$scope.listAdminBoards = function () {
 			$scope.errors = {};
-			$scope.selectedAuthority = null;
 
-			$http.get(endpoints.host() + endpoints.listAdminBoards).then(
+			$http.get(endpoints.host() + endpoints.adminBoardList).then(
 				function (response) {
 					const data = response.data;
 					try {
 						sessionService.setAdminBoards(data.result);
-						$scope.administrationBoards = data.result;
+						$scope.administrationBoardsList = data.result;
 						$scope.checkAutoSynch();
 					} catch (e) {
 						console.log(e);
@@ -165,8 +164,8 @@ export default angular
 
 			if (
 				!alreadySync &&
-				(!$scope.administrationBoards ||
-					$scope.administrationBoards.length === 0)
+				(!$scope.administrationBoardsList ||
+					$scope.administrationBoardsList.length === 0)
 			) {
 				alreadySync = true;
 				$scope.synchronize();

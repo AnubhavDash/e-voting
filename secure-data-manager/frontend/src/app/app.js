@@ -38,13 +38,14 @@ angular
 		'toastCustom',
 		'dialogsCustom',
 		'votingCardSet',
+		'adminBoardActivation',
 		'entitiesCounterService',
 		'configElectionConstants',
 		'activeFilters',
 
 		// controllers (not lazy loaded)
-		'splash',
-		'membersPasswords'
+			'splash',
+			'boardMembersPasswords'
 	])
 
 	.config(function ($compileProvider, $provide) {
@@ -133,21 +134,6 @@ angular
 				const data = response.data;
 				setLanguages(data.config.i18n.default, data.config.i18n.languages);
 				$rootScope.switchLanguage($rootScope.i18n.lang);
-
-				sessionService.setGeneratePreVotingOutputsEnabled(
-					data.config.generatePreVotingOutputsEnabled,
-				);
-				sessionService.setGeneratePostVotingOutputsEnabled(
-					data.config.generatePostVotingOutputsEnabled,
-				);
-				sessionService.setVcPrecomputationEnabled(
-					data.config.vcPrecomputationEnabled,
-				);
-				sessionService.setVcComputationEnabled(
-					data.config.vcComputationEnabled,
-				);
-				sessionService.setVcDownloadEnabled(data.config.vcDownloadEnabled);
-				sessionService.setImportExportEnabled(data.config.importExportEnabled);
 
 				// we go to the default page once the promise is a success
 				// this is to prevent view blinking

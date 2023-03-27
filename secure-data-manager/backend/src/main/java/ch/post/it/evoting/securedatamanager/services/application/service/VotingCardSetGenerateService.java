@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -47,17 +46,17 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 	 *
 	 * @param electionEventId The id of the election event.
 	 * @param votingCardSetId The id of the voting card set for which the data is generated.
-	 * @return a DataGeneratorResponse containing information about the result of the generation.
+	 * @return a boolean.
 	 * @throws InvalidStatusTransitionException if the original status does not allow the generation
 	 */
-	public DataGeneratorResponse generate(final String electionEventId, final String votingCardSetId)
+	public boolean generate(final String electionEventId, final String votingCardSetId)
 			throws ResourceNotFoundException, InvalidStatusTransitionException {
 
 		LOGGER.info("Generating the voting card set. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 
 		// Check if generation already started
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
-			return new DataGeneratorResponse();
+			return true;
 		}
 
 		try {
@@ -68,9 +67,8 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 			checkVotingCardSetStatusTransition(electionEventId, votingCardSetId, Status.VCS_DOWNLOADED, Status.GENERATED);
 
 			// Generate the needed data: ballot
-			final DataGeneratorResponse result = votingCardSetGenerateBallotService.generate(electionEventId, votingCardSetId);
-			if (!result.isSuccessful()) {
-				return result;
+			if (!votingCardSetGenerateBallotService.generate(electionEventId, votingCardSetId)) {
+				return false;
 			}
 
 			// Generate the Return Codes payloads
@@ -79,7 +77,7 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 			// Update voting card set status to GENERATING
 			configurationEntityStatusService.update(Status.GENERATING.name(), votingCardSetId, votingCardSetRepository);
 
-			return result;
+			return true;
 
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);

@@ -82,6 +82,22 @@ public class PathResolver {
 	}
 
 	/**
+	 * Provides the election event directory path in the SDM workspace for the given election event.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#CONFIG_FILES_BASE_DIR}/{@value Constants#ADMIN_BOARDS_DIR}/{@code adminBoardId}.
+	 *
+	 * @param adminBoardId the admin board id. Must be non-null and a valid UUID.
+	 * @return the admin board path in the SDM workspace.
+	 * @throws NullPointerException      if {@code adminBoardId} is null.
+	 * @throws FailedValidationException if {@code adminBoardId} is not valid.
+	 */
+	public Path resolveAdminBoardPath(final String adminBoardId) {
+		validateUUID(adminBoardId);
+
+		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, Constants.ADMIN_BOARDS_DIR, adminBoardId);
+	}
+
+	/**
 	 * Provides the offline directory path in the SDM workspace for the given election event.
 	 * <p>
 	 * The path corresponds to the location
@@ -135,6 +151,27 @@ public class PathResolver {
 	}
 
 	/**
+	 * Provides the ballot directory path in the SDM workspace for the given election event and ballot.
+	 * <p>
+	 * The path corresponds to the location
+	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_ONLINE}/{@value
+	 * Constants#CONFIG_DIR_NAME_ELECTIONINFORMATION}/{@value Constants#CONFIG_DIR_NAME_BALLOTS}/{@code ballotId}.
+	 *
+	 * @param electionEventId the election event the ballot belongs to. Must be non-null and a valid UUID.
+	 * @param ballotId        the ballot identification. Must be non-null and a valid UUID.
+	 * @return the ballot path in the SDM workspace.
+	 * @throws NullPointerException      if any of the inputs is null.
+	 * @throws FailedValidationException if any of the inputs is not valid.
+	 */
+	public Path resolveBallotPath(final String electionEventId, final String ballotId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+
+		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
+				Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS, ballotId);
+	}
+
+	/**
 	 * Provides the ballot box directory path in the SDM workspace for the given election event, ballot and ballot box.
 	 * <p>
 	 * The path corresponds to the location
@@ -143,7 +180,7 @@ public class PathResolver {
 	 * {@code ballotId}/{@value Constants#CONFIG_DIR_NAME_BALLOTBOXES}/{@code ballotBoxId}.
 	 *
 	 * @param electionEventId the election event the ballot box belongs to. Must be non-null and a valid UUID.
-	 * @param ballotId        the ballot the ballot box belongs to. Must be non-null and a valid UUID.
+	 * @param ballotId        the ballot belongs to. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     the expected ballot box. Must be non-null and a valid UUID.
 	 * @return the ballot box path in the SDM workspace.
 	 * @throws NullPointerException      if any of the inputs is null.

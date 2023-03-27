@@ -8,11 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -24,12 +20,12 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 
 @Service
@@ -37,18 +33,18 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 public class ElectoralBoardTallyService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardTallyService.class);
 
-	private final Argon2 argon2;
+	private final BoardPasswordHashService boardPasswordHashService;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
-	public ElectoralBoardTallyService(final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService,
+	public ElectoralBoardTallyService(
+			final BoardPasswordHashService boardPasswordHashService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			@Qualifier("argon2Standard")
-			final Argon2 argon2) {
+			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
-		this.argon2 = argon2;
+		this.boardPasswordHashService = boardPasswordHashService;
 	}
 
 	/**
@@ -92,28 +88,12 @@ public class ElectoralBoardTallyService {
 			throw new InvalidPayloadSignatureException(
 					ElectoralBoardHashesPayload.class, String.format("[electionEventId: %s]", electionEventId));
 		}
-
-		final List<byte[]> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 		LOGGER.info("Validated signature of electoral board hashes payload. [electionEventId: {}]", electionEventId);
 
+		final List<byte[]> electoralBoardMembersHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 		checkArgument(electoralBoardMemberIdx < electoralBoardMembersHashes.size());
-
 		final byte[] electoralBoardMemberArgonHash = electoralBoardMembersHashes.get(electoralBoardMemberIdx);
-		final byte[] electoralBoardMemberHashTag = new byte[32];
-		final byte[] electoralBoardMemberHashSalt = new byte[16];
 
-		System.arraycopy(electoralBoardMemberArgonHash, 0, electoralBoardMemberHashTag, 0, 32);
-		System.arraycopy(electoralBoardMemberArgonHash, 32, electoralBoardMemberHashSalt, 0, 16);
-
-		final byte[] electoralBoardMemberHash = argon2.getArgon2id(toBytes(electoralBoardMemberPassword), electoralBoardMemberHashSalt);
-
-		return Arrays.equals(electoralBoardMemberHashTag, electoralBoardMemberHash);
-	}
-
-	private byte[] toBytes(char[] chars) {
-		CharBuffer charBuffer = CharBuffer.wrap(chars);
-		ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
-		return Arrays.copyOfRange(byteBuffer.array(),
-				byteBuffer.position(), byteBuffer.limit());
+		return boardPasswordHashService.verifyPassword(electoralBoardMemberPassword, electoralBoardMemberArgonHash);
 	}
 }

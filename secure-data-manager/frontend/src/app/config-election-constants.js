@@ -80,7 +80,7 @@
 				TO_STATE: {
 					BALLOTS: 'ballots',
 					VOTING_CARDS: 'voting-cards',
-					ELECTORAL_AUTHORITIES: 'electoral-authorities',
+					ELECTORAL_BOARD_LIST: 'electoral-board-list',
 					BALLOT_BOXES: 'ballot-boxes',
 				},
 			};

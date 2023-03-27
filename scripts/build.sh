@@ -52,9 +52,6 @@ rm -rf e-voting
 rm -rf evoting-e2e-dev
 rm -rf crypto-primitives*
 
-echo "Installing the iaikPkcs11Wrapper into Maven local repository"
-mvn install:install-file $mvn_settings -Dfile=/resources/iaik.jar -DgroupId=iaik -DartifactId=iaikPkcs11Wrapper -Dversion=1.6.2 -Dpackaging=jar
-
 echo "Cloning e-voting $evoting_version branch..."
 
 # Get into e-voting and get associated internal projects versions

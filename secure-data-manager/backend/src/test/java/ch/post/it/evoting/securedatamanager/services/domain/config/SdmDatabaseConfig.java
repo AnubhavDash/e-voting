@@ -14,8 +14,6 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.web.client.RestTemplate;
 
-import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.application.service.EncryptedLongReturnCodeSharesService;
@@ -26,6 +24,7 @@ import ch.post.it.evoting.securedatamanager.services.application.service.VotingC
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetSignService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -39,8 +38,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
 @Profile("test")
 public class SdmDatabaseConfig {
 
-	@Value("${user.home}")
-	private String prefix;
+	@Value("${sdm.workspace}")
+	private String workspace;
 
 	@Bean
 	public static PropertySourcesPlaceholderConfigurer propertiesResolver() {
@@ -48,18 +47,19 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public PathResolver getPrefixPathResolver() {
-		return new PrefixPathResolver(prefix);
+	public PathResolver pathResolver() {
+		return new PathResolver(workspace);
 	}
 
 	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
+			final PathResolver pathResolver,
 			final IdleStatusService idleStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VotingCardSetDownloadService(idleStatusService, encryptedLongReturnCodeSharesService, configurationEntityStatusService,
-				setupComponentVerificationDataPayloadFileRepository);
+		return new VotingCardSetDownloadService(pathResolver, idleStatusService, encryptedLongReturnCodeSharesService,
+				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Bean

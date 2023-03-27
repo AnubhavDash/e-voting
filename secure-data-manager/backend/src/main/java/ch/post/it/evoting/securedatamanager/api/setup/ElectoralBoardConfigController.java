@@ -31,17 +31,17 @@ import io.swagger.annotations.ApiResponse;
 import io.swagger.annotations.ApiResponses;
 
 /**
- * The REST endpoint for accessing electoral authority data in Config phase.
+ * The REST endpoint for accessing electoral board data in Configuration phase.
  */
 @RestController
-@RequestMapping("/sdm-backend/electoralauthorities")
-@Api(value = "Electoral authorities REST API")
+@RequestMapping("/sdm-backend/electoralboard-management")
+@Api(value = "Electoral board REST API")
 @ConditionalOnProperty("role.isSetup")
-public class ElectoralAuthorityConfigController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthorityConfigController.class);
+public class ElectoralBoardConfigController {
+	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConfigController.class);
 	private final ElectoralBoardConfigService electoralBoardConfigService;
 
-	public ElectoralAuthorityConfigController(final ElectoralBoardConfigService electoralBoardConfigService) {
+	public ElectoralBoardConfigController(final ElectoralBoardConfigService electoralBoardConfigService) {
 		this.electoralBoardConfigService = electoralBoardConfigService;
 	}
 
@@ -49,10 +49,10 @@ public class ElectoralAuthorityConfigController {
 	 * Execute the constitute action: compute EB keypair from the EB passwords and persist the hashes of the EB passwords.
 	 *
 	 * @param electionEventId         the election event id.
-	 * @param electoralAuthorityId    the electoral authority id.
+	 * @param electoralBoardId        the electoral board id.
 	 * @param electoralBoardPasswords the list of members' password.
 	 */
-	@PostMapping(value = "/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}/constitute")
+	@PostMapping(value = "electionevents/{electionEventId}/electoralboards/{electoralBoardId}")
 	@ApiOperation(value = "Constitute Service", notes = "Service to compute a key pair and save hashes of passwords.")
 	public ResponseEntity<Void> constitute(
 			@ApiParam(value = "String", required = true)
@@ -60,20 +60,19 @@ public class ElectoralAuthorityConfigController {
 			final String electionEventId,
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String electoralAuthorityId,
+			final String electoralBoardId,
 			@ApiParam(value = "electoralBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> electoralBoardPasswords) {
 
 		validateUUID(electionEventId);
-		validateUUID(electoralAuthorityId);
+		validateUUID(electoralBoardId);
 		checkNotNull(electoralBoardPasswords);
 		checkArgument(electoralBoardPasswords.size() >= 2);
 
-		LOGGER.info("Received request to constitute electoral board. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
-				electoralAuthorityId);
+		LOGGER.info("Received request to constitute electoral board. [electionEventId: {}, electoralBoardId: {}]", electionEventId, electoralBoardId);
 
-		if (electoralBoardConfigService.constitute(electionEventId, electoralAuthorityId, electoralBoardPasswords)) {
+		if (electoralBoardConfigService.constitute(electionEventId, electoralBoardId, electoralBoardPasswords)) {
 			return new ResponseEntity<>(HttpStatus.OK);
 		}
 
@@ -81,37 +80,36 @@ public class ElectoralAuthorityConfigController {
 	}
 
 	/**
-	 * Change the state of the electoral authority from constituted to signed for a given election event and electoral authority id.
+	 * Change the state of the electoral board from constituted to signed for a given election event and electoral board id.
 	 *
-	 * @param electionEventId      the election event id.
-	 * @param electoralAuthorityId the electoral authority id.
-	 * @return HTTP status code 200 - If the electoral authority is successfully signed. HTTP status code 404 - If the resource is not found. HTTP
-	 * status code 412 - If the electoral authority is already signed.
+	 * @param electionEventId  the election event id.
+	 * @param electoralBoardId the electoral board id.
+	 * @return HTTP status code 200 - If the electoral board is successfully signed. HTTP status code 404 - If the resource is not found. HTTP status
+	 * code 412 - If the electoral board is already signed.
 	 */
-	@PutMapping(value = "/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}")
-	@ApiOperation(value = "Sign electoral authority", notes = "Service to change the state of the electoral authority from constituted to signed for a given election event and electoral authority id..")
+	@PutMapping(value = "electionevents/{electionEventId}/electoralboards/{electoralBoardId}")
+	@ApiOperation(value = "Sign electoral board", notes = "Service to change the state of the electoral board from constituted to signed for a given election event and electoral board id..")
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 412, message = "Precondition Failed") })
-	public ResponseEntity<Void> signElectoralAuthority(
+	public ResponseEntity<Void> signElectoralBoard(
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String electionEventId,
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String electoralAuthorityId) {
+			final String electoralBoardId) {
 
 		validateUUID(electionEventId);
-		validateUUID(electoralAuthorityId);
+		validateUUID(electoralBoardId);
 
 		try {
-
-			if (electoralBoardConfigService.sign(electionEventId, electoralAuthorityId)) {
+			if (electoralBoardConfigService.sign(electionEventId, electoralBoardId)) {
 				return new ResponseEntity<>(HttpStatus.OK);
 			} else {
-				LOGGER.error("An error occurred while fetching the given electoral authority to sign");
+				LOGGER.error("An error occurred while fetching the given electoral board to sign");
 				return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
 			}
 		} catch (final ResourceNotFoundException e) {
-			LOGGER.error("An error occurred while fetching the given electoral authority to sign", e);
+			LOGGER.error("An error occurred while fetching the given electoral board to sign", e);
 			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		}
 	}

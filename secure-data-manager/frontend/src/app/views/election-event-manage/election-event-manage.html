@@ -4,7 +4,7 @@
 
 	<ov-toolbar class="sv-toolbar">
 
-		<div ng-if="!isAdminAuthorityActivated()">
+		<div ng-if="!isAdminBoardActivated()">
 			<md-button class="md-raised md-secondary"
 					   id="activate"
 					   ng-click="activateAdminBoard()"
@@ -14,7 +14,7 @@
 			</md-button>
 		</div>
 
-		<div ng-if="isAdminAuthorityActivated()">
+		<div ng-if="isAdminBoardActivated()">
 			<md-button class="md-raised md-secondary"
 					   id="deactivate"
 					   ng-click="deactivateAdminBoard()"
@@ -50,7 +50,7 @@
 
 		<div class="sv-content-view" ng-cloak ng-if="state == 'ballots'" ui-view="ballots"></div>
 		<div class="sv-content-view" ng-cloak ng-if="state == 'voting-cards'" ui-view="voting-cards"></div>
-		<div class="sv-content-view" ng-cloak ng-if="state == 'electoral-authorities'" ui-view="electoral-authorities"></div>
+		<div class="sv-content-view" ng-cloak ng-if="state == 'electoral-board-list'" ui-view="electoral-board-list"></div>
 		<div class="sv-content-view" ng-cloak ng-if="state == 'ballot-boxes'" ui-view="ballot-boxes"></div>
 
 	</div>

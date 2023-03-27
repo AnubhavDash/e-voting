@@ -9,20 +9,28 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.nio.CharBuffer;
 
 /**
- * Validation of an electoral board password.
+ * Validation of a board password.
  */
-public class ElectoralBoardPasswordValidation {
+public class BoardPasswordValidation {
 
-	private static final int EB_PASSWORD_LENGTH = 12;
+	private static final int BOARD_PASSWORD_MIN_LENGTH = 12;
 
-	private ElectoralBoardPasswordValidation() {
+	private BoardPasswordValidation() {
 		// Intentionally left blank.
 	}
 
 	/**
-	 * Validates the password of the electoral board member.
-	 *
-	 * @param password the EB password. Must be non-null.
+	 * Validates the password of the board member.
+	 * <br/>
+	 * A password is valid if:
+	 * <ul>
+	 *     <li>the size of the password is equal to or greater than 12;</li>
+	 *     <li>the password contains at least one upper case letter;</li>
+	 *     <li>the password contains at least one lower case letter;</li>
+	 *     <li>the password contains at least one special character;</li>
+	 *     <li>the password contains at least one digit.</li>
+	 * </ul>
+	 * @param password the board password. Must be non-null.
 	 * @throws NullPointerException     if the password is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
@@ -35,7 +43,7 @@ public class ElectoralBoardPasswordValidation {
 	 */
 	public static void validate(final char[] password) {
 		checkNotNull(password);
-		checkArgument(password.length >= EB_PASSWORD_LENGTH, "The password must be at least of size %s.", EB_PASSWORD_LENGTH);
+		checkArgument(password.length >= BOARD_PASSWORD_MIN_LENGTH, "The password must be at least of size %s.", BOARD_PASSWORD_MIN_LENGTH);
 		checkArgument(CharBuffer.wrap(password).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c)),
 				"The password must contain at least one upper case letter.");
 		checkArgument(CharBuffer.wrap(password).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c)),

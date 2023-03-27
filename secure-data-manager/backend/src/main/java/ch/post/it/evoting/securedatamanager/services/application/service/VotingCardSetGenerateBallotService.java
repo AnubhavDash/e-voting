@@ -12,7 +12,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -46,10 +45,9 @@ public class VotingCardSetGenerateBallotService extends BaseVotingCardSetService
 	 *
 	 * @param electionEventId The id of the election event.
 	 * @param votingCardSetId The id of the voting card set for which the data is generated.
-	 * @return a DataGeneratorResponse containing information about the result of the generation.
+	 * @return a boolean about the result of the generation.
 	 */
-	public DataGeneratorResponse generate(final String electionEventId, final String votingCardSetId) {
-		DataGeneratorResponse result = new DataGeneratorResponse();
+	public boolean generate(final String electionEventId, final String votingCardSetId) {
 
 		LOGGER.info("Generating the ballot box and the ballot. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 
@@ -59,21 +57,18 @@ public class VotingCardSetGenerateBallotService extends BaseVotingCardSetService
 		// get ballot box from voting card set repository
 		final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
 		if (StringUtils.isEmpty(ballotBoxId)) {
-			result.setSuccessful(false);
-			return result;
+			return false;
 		}
 
 		// get ballot from ballot box repository
 		final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
 		if (StringUtils.isEmpty(ballotId)) {
-			result.setSuccessful(false);
-			return result;
+			return false;
 		}
 
 		// generate ballot data
-		result = ballotDataGeneratorService.generate(ballotId, electionEventId);
-		if (!result.isSuccessful()) {
-			return result;
+		if (!ballotDataGeneratorService.generate(ballotId, electionEventId)) {
+			return false;
 		}
 
 		// set ballot status to ready
@@ -84,6 +79,6 @@ public class VotingCardSetGenerateBallotService extends BaseVotingCardSetService
 		}
 
 		LOGGER.info("Ballot generated successfully. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
-		return result;
+		return true;
 	}
 }

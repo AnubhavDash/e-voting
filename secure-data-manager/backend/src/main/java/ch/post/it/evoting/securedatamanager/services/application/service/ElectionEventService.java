@@ -37,7 +37,6 @@ import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -96,9 +95,9 @@ public class ElectionEventService {
 	 * Creates an election event based on the given id and if everything ok, it sets its status to ready.
 	 *
 	 * @param electionEventId identifies the election event to be created.
-	 * @return an object containing the result of the creation.
+	 * @return a boolean.
 	 */
-	public DataGeneratorResponse create(final String electionEventId) throws IOException, CCKeysNotExistException {
+	public boolean create(final String electionEventId) throws IOException, CCKeysNotExistException {
 
 		// Check if Control Components keys exists
 		if (!controlComponentPublicKeysService.exist(electionEventId)) {
@@ -122,12 +121,13 @@ public class ElectionEventService {
 		mapper.writeValue(offlinePath.resolve(Constants.SETUP_SECRET_KEY_FILE_NAME).toFile(), setupKeyPair.getPrivateKey());
 
 		// Create election event data.
-		final DataGeneratorResponse result = electionEventDataGeneratorService.generate(electionEventId);
-		if (result.isSuccessful()) {
+		if (electionEventDataGeneratorService.generate(electionEventId)) {
 			configurationEntityStatusService.update(Status.READY.name(), electionEventId, electionEventRepository);
+		} else {
+			return false;
 		}
 
-		return result;
+		return true;
 	}
 
 	/**
