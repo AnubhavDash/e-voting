@@ -40,21 +40,21 @@ angular
       preconfiguration: 'preconfiguration',
       ballots: 'ballots/electionevent/{electionEventId}',
       ballottexts:
-        'ballottexts/electionevent/{electionEventId}/ballottext/{ballotId}',
+      	'ballottexts/electionevent/{electionEventId}/ballottext/{ballotId}',
       ballotUpdate: 'ballots/electionevent/{electionEventId}/ballot/{ballotId}', // PUT
       votingCardSets: 'votingcardsets/electionevent/{electionEventId}',
-      votingCardSetPrecompute:
-        'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/precompute',
+      votingCardSetsPrecompute:
+      	'setup/votingcardsets/electionevent/{electionEventId}/precompute',
       votingCardSetCompute:
-        'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute',
+      	'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute',
       votingCardSetComputationStatus:
-        'online/votingcardsets/electionevent/{electionEventId}/status',
+      	'online/votingcardsets/electionevent/{electionEventId}/status',
       votingCardSetDownload:
-        'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/download',
+      	'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/download',
       votingCardSetSign:
-        'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/sign', // PUT
+      	'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/sign', // PUT
       votingCardSet:
-        'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}',
+      	'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}',
       electoralBoardList: 'electoralboard-management/electionevents/{electionEventId}/electoralboards',
       electoralBoardSign: 'electoralboard-management/electionevents/{electionEventId}/electoralboards/{electoralBoardId}', // PUT
       electoralBoardConstitute: 'electoralboard-management/electionevents/{electionEventId}/electoralboards/{electoralBoardId}', // POST

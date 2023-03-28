@@ -6,12 +6,9 @@ package ch.post.it.evoting.securedatamanager.services.infrastructure.electoralau
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
@@ -35,25 +32,6 @@ public class ElectoralAuthorityUploadRepository {
 
 		this.voteVerificationClient = voteVerificationClient;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
-	}
-
-	/**
-	 * Uploads the election event context payload to the vote verification.
-	 *
-	 * @param electionEventContextPayload the election event context payload to upload. Must be non-null.
-	 * @return true if the upload was successful, false otherwise.
-	 * @throws NullPointerException if the election event context payload is null.
-	 */
-	public void uploadElectionEventContextData(final ElectionEventContextPayload electionEventContextPayload) {
-		checkNotNull(electionEventContextPayload);
-
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
-
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		RemoteService.call(voteVerificationClient.uploadElectionEventContext(electionEventId, electionEventContextPayload))
-				.networkErrorMessage("Failed to communicate with vote verification.")
-				.unsuccessfulResponseErrorMessage("Request for uploading election event context failed. [electionEventId: %s]", electionEventId)
-				.execute();
 	}
 
 	/**

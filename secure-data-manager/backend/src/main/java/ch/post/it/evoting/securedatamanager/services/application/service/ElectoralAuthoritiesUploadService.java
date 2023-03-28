@@ -5,9 +5,7 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkState;
 
-import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,13 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
@@ -48,20 +44,18 @@ public class ElectoralAuthoritiesUploadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthoritiesUploadService.class);
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
 	private final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
-	public ElectoralAuthoritiesUploadService(final ElectoralAuthorityRepository electoralAuthorityRepository,
+	public ElectoralAuthoritiesUploadService(
+			final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.electoralAuthorityUploadRepository = electoralAuthorityUploadRepository;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
@@ -106,7 +100,6 @@ public class ElectoralAuthoritiesUploadService {
 						electionEventId, electoralAuthorityId), ex);
 			}
 
-			uploadElectionEventContextData(electionEventId);
 			uploadSetupComponentPublicKeysData(electionEventId);
 			uploadSetupComponentVerificationCardKeystoresPayloads(electionEventId);
 		}
@@ -142,29 +135,6 @@ public class ElectoralAuthoritiesUploadService {
 		setupComponentVerificationCardKeystoresPayloadService.upload(setupComponentVerificationCardKeystoresPayloads);
 
 		LOGGER.info("Successfully uploaded setup component verification card keystores payloads. [electionEventId: {}]", electionEventId);
-	}
-
-	/**
-	 * Uploads the election event context payload to the vote verification.
-	 *
-	 * @param electionEventId the election event id.
-	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
-	 * @throws IllegalStateException            if
-	 *                                          <ul>
-	 *                                              <li>an error occurred while verifying the signature of the election event context payload or the request for uploading the election event context failed.</li>
-	 *                                              <li>the election event finish date is in the past.</li>
-	 *                                          </ul>
-	 */
-	private void uploadElectionEventContextData(final String electionEventId) {
-		LOGGER.debug("Uploading election event context payload... [electionEventId: {}]", electionEventId);
-
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		checkState(electionEventContextPayload.getElectionEventContext().finishTime().isAfter(LocalDateTime.now()),
-				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
-
-		electoralAuthorityUploadRepository.uploadElectionEventContextData(electionEventContextPayload);
-
-		LOGGER.info("Successfully uploaded election event context payload. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

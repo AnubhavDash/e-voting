@@ -95,6 +95,7 @@
     "Error parsing file, please check the Integration tools logs": "Errore durante il parsing del file, verificare i log degli strumenti di integrazione",
     "Error parsing plugin.xml": "Errore durante l’analisi del plugin.xml",
     "Error synchronizing": "Errore di sincronizzazione",
+    "Error while uploading configuration.": "IT:Error while uploading configuration.",
     "Errors:": "Errori:",
     "Estimated time:": "Tempo stimato:",
     "Estimating": "In corso di valutazione",

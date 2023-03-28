@@ -4,6 +4,9 @@
 package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,10 +18,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotUploadService;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventContextPersistenceService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralAuthoritiesUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetUploadService;
+import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -34,11 +41,13 @@ public class ConfigurationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurationController.class);
 
-	private final BallotUploadService ballotUploadService;
-
 	private final BallotBoxService ballotBoxService;
+	private final BallotUploadService ballotUploadService;
+	private final VotingCardSetRepository votingCardSetRepository;
 	private final VotingCardSetUploadService votingCardSetUploadService;
 	private final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	@Value("${voting.portal.enabled}")
 	private boolean isVoterPortalEnabled;
@@ -46,12 +55,18 @@ public class ConfigurationController {
 	public ConfigurationController(
 			final BallotUploadService ballotUploadService,
 			final BallotBoxService ballotBoxService,
+			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadService votingCardSetUploadService,
-			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService) {
-		this.ballotUploadService = ballotUploadService;
+			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
 		this.ballotBoxService = ballotBoxService;
+		this.ballotUploadService = ballotUploadService;
+		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetUploadService = votingCardSetUploadService;
 		this.electoralAuthoritiesUploadService = electoralAuthoritiesUploadService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
 	}
 
 	/**
@@ -69,22 +84,44 @@ public class ConfigurationController {
 		validateUUID(electionEventId);
 
 		if (isVoterPortalEnabled) {
-			uploadElectionEventData(electionEventId);
+			uploadElectionConfiguration(electionEventId);
 		} else {
 			LOGGER.warn("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");
 		}
 	}
 
-	private void uploadElectionEventData(final String electionEventId) {
-		LOGGER.info("Uploading the configuration of election event {}", electionEventId);
+	private void uploadElectionConfiguration(final String electionEventId) {
+		// The control-components need all voting card sets to be computed before uploading the election event context.
+		final List<String> lockedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
+		final List<String> preComputedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
+		final List<String> computingVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTING);
+		checkState(lockedVotingCardSetIds.isEmpty() && preComputedVotingCardSetIds.isEmpty() && computingVotingCardSetIds.isEmpty(),
+				"Some voting card sets are not computed yet. Uploading nothing. [electionEventId: %s]", electionEventId);
 
-		LOGGER.info("Uploading ballots");
+		if (!electionEventContextPayloadService.exist(electionEventId)) {
+			LOGGER.debug("Election event context does not exist yet. [electionEventId: {}]", electionEventId);
+			electionEventContextPersistenceService.persist(electionEventId);
+			LOGGER.info("Successfully persisted election event context. [electionEventId: {}]", electionEventId);
+		}
+
+		LOGGER.debug("Uploading the election configuration. [electionEventId: {}]", electionEventId);
+
+		if (!electionEventContextPayloadService.isElectionEventContextUploaded(electionEventId)) {
+			electionEventContextPayloadService.uploadElectionEventContextData(electionEventId);
+			upload(electionEventId);
+		} else {
+			upload(electionEventId);
+		}
+	}
+
+	private void upload(final String electionEventId) {
+		LOGGER.debug("Uploading ballots");
 		ballotUploadService.uploadSynchronizableBallots(electionEventId);
-		LOGGER.info("Uploading ballot boxes");
+		LOGGER.debug("Uploading ballot boxes");
 		ballotBoxService.updateSynchronizationStatuses(electionEventId);
-		LOGGER.info("Uploading voting card sets");
+		LOGGER.debug("Uploading voting card sets");
 		votingCardSetUploadService.uploadSynchronizableVotingCardSets(electionEventId);
-		LOGGER.info("Uploading electoral authorities");
+		LOGGER.debug("Uploading electoral authorities");
 		electoralAuthoritiesUploadService.uploadSynchronizableElectoralAuthorities(electionEventId);
 	}
 

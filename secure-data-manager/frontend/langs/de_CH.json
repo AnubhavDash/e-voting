@@ -96,6 +96,7 @@
 		"Error parsing file, please check the Integration tools logs": "Fehler beim Analysieren der Dateien. Bitte prüfen Sie die Integrationstool-Logs.",
 		"Error parsing plugin.xml": "Fehler bei der Analyse von plugin.xlm\n",
 		"Error synchronizing": "Fehler beim Synchronisieren",
+		"Error while uploading configuration.": "DE:Error while uploading configuration.",
 		"Errors:": "Fehler:",
 		"Estimated time:": "Erwartete Zeit:",
 		"Estimating": "Berechnen",

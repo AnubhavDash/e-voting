@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.singletonMap;
 
 import java.util.HashMap;
@@ -26,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.votingcardset.VotingCardSet;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -144,6 +146,30 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 
 		return array.stream()
 				.map(JsonObject.class::cast)
+				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
+				.map(JsonString::getString)
+				.toList();
+	}
+
+	/**
+	 * Finds all voting card set ids related to the given election event id and {@link Status}.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param status          the status for which to retrieve the voting card sets ids.
+	 * @return a list of all voting card set ids related to the {@code electionEventId} and {@code status}.
+	 * @throws NullPointerException      if either parameter is null.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 */
+	public List<String> findAllVotingCardSetIdsByStatus(final String electionEventId, final Status status) {
+		validateUUID(electionEventId);
+		checkNotNull(status);
+
+		final String json = listByElectionEvent(electionEventId);
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+
+		return array.stream()
+				.map(JsonObject.class::cast)
+				.filter(votingCardSet -> status.toString().equals(votingCardSet.getJsonString(JsonConstants.STATUS).getString()))
 				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
 				.map(JsonString::getString)
 				.toList();

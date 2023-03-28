@@ -150,12 +150,12 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPrecomputationPayloads(any(), any(), any(), any(), any(), any());
 
 		assertDoesNotThrow(
-				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID));
+				() -> votingCardSetPrecomputationService.precomputeVotingCardSet(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID));
 	}
 
 	@Test
 	void precomputeInvalidParams() {
-		assertThrows(FailedValidationException.class, () -> votingCardSetPrecomputationService.precompute("", "", ""));
+		assertThrows(FailedValidationException.class, () -> votingCardSetPrecomputationService.precomputeVotingCardSet("", "", ""));
 	}
 
 	@Test
@@ -169,7 +169,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
 
 		assertThrows(InvalidStatusTransitionException.class,
-				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID));
+				() -> votingCardSetPrecomputationService.precomputeVotingCardSet(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID));
 	}
 
 	private void setUpService() throws ResourceNotFoundException, IOException {

@@ -96,7 +96,14 @@ export default angular
         $rootScope.$broadcast('refresh-voting-card-sets');
         $rootScope.$broadcast('refresh-authorities');
         $rootScope.$broadcast('refresh-ballot-boxes');
-      });
+      }, function (_error) {
+			$mdToast.show(
+				toastCustom.topCenter(
+					gettextCatalog.getString('Error while uploading configuration.'),
+					'error'
+				)
+			);
+		});
     }
 
     $scope.activateAdminBoard = function () {

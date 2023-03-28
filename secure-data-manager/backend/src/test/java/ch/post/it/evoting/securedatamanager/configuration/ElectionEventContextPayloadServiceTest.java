@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -51,7 +52,9 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 @SecurityLevelTestingOnly
 @DisplayName("An ElectionEventContextPayloadService")
@@ -76,8 +79,11 @@ class ElectionEventContextPayloadServiceTest {
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
+		final VoteVerificationClient voteVerificationClient = mock(VoteVerificationClient.class);
+		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 
-		electionEventContextPayloadService = new ElectionEventContextPayloadService(electionEventContextPayloadFileRepository);
+		electionEventContextPayloadService = new ElectionEventContextPayloadService(objectMapper, false,
+				voteVerificationClient, electionEventContextRepository, electionEventContextPayloadFileRepository);
 	}
 
 	private ElectionEventContextPayload validElectionEventContextPayload() {
@@ -137,8 +143,11 @@ class ElectionEventContextPayloadServiceTest {
 			pathResolver = new PathResolver(tempDir.toString());
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
+			final VoteVerificationClient voteVerificationClient = mock(VoteVerificationClient.class);
+			final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 
-			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(electionEventContextPayloadFileRepositoryTemp);
+			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(objectMapper, false, voteVerificationClient,
+					electionEventContextRepository, electionEventContextPayloadFileRepositoryTemp);
 		}
 
 		@BeforeEach

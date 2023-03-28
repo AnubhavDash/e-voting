@@ -96,6 +96,7 @@
     "Error parsing file, please check the Integration tools logs": "Error parsing file, please check the Integration tools logs",
     "Error parsing plugin.xml": "Error parsing plugin.xml",
     "Error synchronizing": "Error synchronizing",
+    "Error while uploading configuration.": "Error while uploading configuration.",
     "Errors:": "Errors:",
     "Estimated time:": "Estimated time:",
     "Estimating": "Estimating",

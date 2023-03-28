@@ -115,6 +115,8 @@ public final class JsonConstants {
 
 	public static final String SYNCHRONIZED = "synchronized";
 
+	public static final String UPLOADED = "uploaded";
+
 	public static final String EMPTY_OBJECT = "{}";
 
 	public static final String RESULT_EMPTY = "{\"result\":[]}";
