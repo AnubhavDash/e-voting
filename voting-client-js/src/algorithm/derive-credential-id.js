@@ -9,11 +9,10 @@ const {Argon2Profile} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_pro
 const {validateUUID, validateBase32StringWithoutPadding} = require("../validations/validations");
 const {Base16Service} = require("crypto-primitives-ts/lib/cjs/math/base16_service");
 const {cutToBitLength} = require("crypto-primitives-ts/lib/cjs/arrays");
+const {CHARACTER_LENGTH_OF_START_VOTING_KEY} = require("./constants");
 
 module.exports = (function () {
 	'use strict';
-
-	const CHARACTER_LENGTH_OF_START_VOTING_KEY = 24;
 
 	/**
 	 * Derives a voter's identifier credentialId from the Start Voting Key SVK_id.

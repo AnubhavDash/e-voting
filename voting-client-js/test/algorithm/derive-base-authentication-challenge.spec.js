@@ -62,13 +62,25 @@ describe('Derive base authentication challenge', function () {
 			extendedAuthenticationFactor)).toBeRejectedWith(new FailedValidationError(expectedErrorMessage))
 	}, 30000);
 
-	it('should throw an Error when given non compliant extended authentication factor', async function () {
-		const nonCompliantExtendedAuthenticationFactor = 'a106';
-		const expectedErrorMessage = 'The extended authentication factor must be a digit of correct size.';
+	describe('should throw an Error when given non compliant extended authentication factor', function () {
+		it('non digit', async function () {
+			const nonCompliantExtendedAuthenticationFactor = 'a106';
+			const expectedErrorMessage = 'The given string does not comply with the required format. [string: a106, format: ^(\\d{4})(\\d{4})?$].';
 
-		await expectAsync(deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(
-			electionEventId,
-			startVotingKey,
-			nonCompliantExtendedAuthenticationFactor)).toBeRejectedWith(new FailedValidationError(expectedErrorMessage))
-	}, 30000);
+			await expectAsync(deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(
+				electionEventId,
+				startVotingKey,
+				nonCompliantExtendedAuthenticationFactor)).toBeRejectedWith(new FailedValidationError(expectedErrorMessage))
+		}, 30000);
+
+		it('incorrect size', async function () {
+			const nonCompliantExtendedAuthenticationFactor = '010644';
+			const expectedErrorMessage = 'The given string does not comply with the required format. [string: 010644, format: ^(\\d{4})(\\d{4})?$].';
+
+			await expectAsync(deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(
+				electionEventId,
+				startVotingKey,
+				nonCompliantExtendedAuthenticationFactor)).toBeRejectedWith(new FailedValidationError(expectedErrorMessage))
+		}, 30000);
+	});
 })

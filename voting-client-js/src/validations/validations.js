@@ -61,6 +61,11 @@ module.exports = (function () {
 		return validateInAlphabet(toValidate, BASE64_REGEX);
 	}
 
+	function validateExtendedAuthenticationFactor(toValidate) {
+		checkNotNull(toValidate);
+		return validateInAlphabet(toValidate, "^(\\d{4})(\\d{4})?$");
+	}
+
 
 	const validateInAlphabet = function (toValidate, pattern) {
 		checkNotNull(toValidate);
@@ -76,7 +81,8 @@ module.exports = (function () {
 	return {
 		validateUUID: validateUUID,
 		validateBase32StringWithoutPadding: validateBase32StringWithoutPadding,
-		validateBase64String: validateBase64String
+		validateBase64String: validateBase64String,
+		validateExtendedAuthenticationFactor: validateExtendedAuthenticationFactor
 	};
 
 })();

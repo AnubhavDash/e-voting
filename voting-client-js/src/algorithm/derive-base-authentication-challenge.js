@@ -2,9 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd
  */
 
-const {validateBase32StringWithoutPadding, validateUUID} = require("../validations/validations");
-const {checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
-const {FailedValidationError} = require("../validations/failed_validation_error");
+const {validateBase32StringWithoutPadding, validateUUID, validateExtendedAuthenticationFactor} = require("../validations/validations");
 const {cutToBitLength} = require("crypto-primitives-ts/lib/cjs/arrays");
 const {HashService} = require("crypto-primitives-ts/lib/cjs/hashing/hash_service");
 const {stringToByteArray} = require("crypto-primitives-ts/lib/cjs/conversions");
@@ -12,10 +10,10 @@ const {Argon2Service} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_ser
 const {Argon2Profile} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_profile");
 const {Base64Service} = require("crypto-primitives-ts/lib/cjs/math/base64_service");
 const {ImmutableUint8Array} = require("crypto-primitives-ts/lib/cjs/immutable_uint8Array");
+const {CHARACTER_LENGTH_OF_START_VOTING_KEY} = require("./constants");
+
 module.exports = (function () {
 	'use strict';
-
-	const CHARACTER_LENGTH_OF_START_VOTING_KEY = 24;
 
 	/**
 	 * Derives the base authentication challenge for the given election event from the given start voting key and extended authentication factor
@@ -44,7 +42,7 @@ module.exports = (function () {
 		const ee = validateUUID(electionEventId);
 		const l_SVK = CHARACTER_LENGTH_OF_START_VOTING_KEY;
 		const SVK_id = validateBase32StringWithoutPadding(startVotingKey, l_SVK);
-		const EA_id = validateValidExtendedAuthenticationFactor(extendedAuthenticationFactor);
+		const EA_id = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
 
 		const hashService = new HashService();
 		const argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
@@ -54,16 +52,6 @@ module.exports = (function () {
 		const k = [...stringToByteArray(EA_id).value(), ...stringToByteArray(SVK_id).value()];
 		const bhAuth_id = await argon2Service.getArgon2id(ImmutableUint8Array.from(k), salt_auth);
 		return base64Service.base64Encode(bhAuth_id.value());
-	}
-
-	const validateValidExtendedAuthenticationFactor = function (toValidate) {
-		checkNotNull(toValidate);
-
-		const regExp = new RegExp("^(\\d{4})(\\d{4})?$");
-		if (!toValidate.match(regExp)) {
-			throw new FailedValidationError('The extended authentication factor must be a digit of correct size.');
-		}
-		return toValidate;
 	}
 
 	return {
