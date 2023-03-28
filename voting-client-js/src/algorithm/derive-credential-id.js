@@ -19,7 +19,7 @@ module.exports = (function () {
 	 *
 	 * @param {string} electionEventId, ee the election event id.
 	 * @param {string} startVotingKey, SVK_id the start voting key.
-	 * @return {Promise<string>} credentialId, the derived credentialId.
+	 * @return {Promise<string>} credentialID_id, the derived credentialID_id.
 	 */
 	async function deriveCredentialId(
 		electionEventId,
@@ -36,9 +36,9 @@ module.exports = (function () {
 		const securityLevel = 128;
 		const salt = cutToBitLength(hashService.recursiveHash(ee, 'credentialId'), securityLevel);
 
-		const bCredentialId = await argon2Service.getArgon2id(stringToByteArray(SVK_id), salt);
+		const bCredentialID_id = await argon2Service.getArgon2id(stringToByteArray(SVK_id), salt);
 
-		return base16Service.base16Encode(cutToBitLength(bCredentialId, securityLevel).value());
+		return base16Service.base16Encode(cutToBitLength(bCredentialID_id, securityLevel).value());
 	}
 
 	return {
