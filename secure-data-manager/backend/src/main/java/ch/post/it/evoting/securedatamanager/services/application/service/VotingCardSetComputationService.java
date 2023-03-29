@@ -61,9 +61,8 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 		}
 
 		try {
-			final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
-			final List<String> allVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
-			checkState(votingCardSetIds.size() == allVotingCardSetIds.size(),
+			final List<String> lockedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
+			checkState(lockedVotingCardSetIds.isEmpty(),
 					"Can not compute voting card set before all voting card sets have been pre-computed. [electionEventId: %s]", electionEventId);
 
 			LOGGER.info("Starting computation of voting card set {}...", votingCardSetId);
