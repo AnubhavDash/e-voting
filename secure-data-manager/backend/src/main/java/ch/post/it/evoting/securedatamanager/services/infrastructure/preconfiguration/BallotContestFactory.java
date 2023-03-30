@@ -33,6 +33,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePosi
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
@@ -86,11 +87,13 @@ public class BallotContestFactory {
 		checkNotNull(electionTypeAttributeIdsMap);
 
 		// Create ballot contest for all elections
-		final Map<String, List<Contest>> electionContest = configuration.getContest().getElectionInformation().stream()
-				.collect(Collectors.groupingBy(
-						electionInformationType -> electionInformationType.getElection().getDomainOfInfluence(),
+		final Map<String, List<Contest>> electionContest = configuration.getContest().getElectionGroupBallot().stream().parallel()
+				.collect(Collectors.groupingByConcurrent(
+						ElectionGroupBallotType::getDomainOfInfluence,
 						Collectors.mapping(
-								electionInformationType -> {
+								electionGroupBallotType -> {
+									final ElectionInformationType electionInformationType = electionGroupBallotType.getElectionInformation().stream()
+											.collect(MoreCollectors.onlyElement());
 									final ElectionTypeAttributeIds electionTypeAttributeIds = checkNotNull(electionTypeAttributeIdsMap
 											.get(electionInformationType.getElection().getElectionIdentification()));
 									return createElectionContest(electionInformationType, electionTypeAttributeIds);

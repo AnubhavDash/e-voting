@@ -9,6 +9,7 @@ import static ch.post.it.evoting.securedatamanager.services.infrastructure.preco
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.function.Predicate.not;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
@@ -36,8 +38,9 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestDescriptionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralAuthorityType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
@@ -101,7 +104,7 @@ public class ElectionsConfigFactory {
 		final ArrayNode ballotBoxes = createBallotBoxes(authorizationTypes, electionEventId, authorizationTypeIdsMap, electoralAuthorityId);
 		final ArrayNode votingCardSets = createVotingCardSets(configuration, electionEventId, authorizationTypeIdsMap);
 		final ArrayNode electoralAuthorities = createElectoralAuthorities(configuration, electionEventId, electoralAuthorityId);
-		final ArrayNode administrationAuthorities = createAdministrationAuthorities(administrationAuthorityId);
+		final ArrayNode administrationAuthorities = createAdministrationAuthorities(configuration, administrationAuthorityId);
 		final ArrayNode translations = createTranslations(authorizationTypes, authorizationTypeIdsMap, domainOfInfluenceToTranslations);
 
 		final ObjectNode electionsConfig = createGenericElectionsConfig(electionEvents, settings, ballots, ballotBoxes, votingCardSets,
@@ -182,8 +185,10 @@ public class ElectionsConfigFactory {
 	}
 
 	private static Map<String, ElectionTypeAttributeIds> generateElectionTypeAttributeIds(final Configuration configuration) {
-		return configuration.getContest().getElectionInformation().stream()
-				.collect(Collectors.toMap(
+		return configuration.getContest().getElectionGroupBallot().stream().parallel()
+				.map(ElectionGroupBallotType::getElectionInformation)
+				.flatMap(Collection::stream)
+				.collect(Collectors.toConcurrentMap(
 						electionInformationType -> electionInformationType.getElection().getElectionIdentification(),
 						electionInformationType -> {
 							// generate an attribute id for the attribute candidates
@@ -192,17 +197,18 @@ public class ElectionsConfigFactory {
 							// generate an attribute id for all candidates
 							final Map<String, String> candidateAttributeIdsMap = generateCandidateAttributeIdsMap(electionInformationType);
 
-							// generate an attribute id for the attribute lists if there is at least one non empty list
-							final boolean electionWithLists = electionInformationType.getList().stream().anyMatch(not(ListType::isListEmpty));
+							// generate an attribute id for the attribute lists if there is at least one non-empty list
+							final boolean electionWithLists = electionInformationType.getList().stream().parallel()
+									.anyMatch(not(ListType::isListEmpty));
 							final String listsAttributeId = electionWithLists ? random.genRandomBase16String(Constants.BASE16_ID_LENGTH) : null;
 
 							final Map<String, String> listAttributeIdsMap = electionWithLists
-									// generate an attribute id for all lists if there is at least one non empty list
-									? electionInformationType.getList().stream().collect(Collectors.toMap(
+									// generate an attribute id for all lists if there is at least one non-empty list
+									? electionInformationType.getList().stream().parallel().collect(Collectors.toMap(
 									ListType::getListIdentification,
 									ignored -> random.genRandomBase16String(Constants.BASE16_ID_LENGTH)))
 									// generate an attribute for all candidate's dummy lists otherwise
-									: electionInformationType.getCandidate().stream().collect(Collectors.toMap(
+									: electionInformationType.getCandidate().stream().parallel().collect(Collectors.toMap(
 									CandidateType::getCandidateIdentification,
 									ignored -> random.genRandomBase16String(Constants.BASE16_ID_LENGTH))
 							);
@@ -292,7 +298,7 @@ public class ElectionsConfigFactory {
 
 		final ArrayNode contests = authorizationType.getAuthorizationObject().stream()
 				.map(AuthorizationObjectType::getDomainOfInfluence)
-				.map(DomainOfInfluenceType::getId)
+				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
 				.flatMap(domainOfInfluenceType -> checkNotNull(domainOfInfluenceToContests.get(domainOfInfluenceType),
 						"The domain of influence id of the authorization object does not exist.").stream())
 				.map(Contest::contest)
@@ -369,15 +375,16 @@ public class ElectionsConfigFactory {
 
 	private static ArrayNode createElectoralAuthorities(final Configuration configuration, final ObjectNode electionEventId,
 			final ObjectNode electoralAuthorityId) {
-		final ElectoralAuthorityType electoralAuthorityType = configuration.getContest().getElectoralAuthority();
-		final ArrayNode electoralBoard = electoralAuthorityType.getElectoralAuthorityMembers().getElectoralAuthorityMemberName().stream()
+		final ElectoralBoardType electoralBoardType = configuration.getContest().getElectoralBoard();
+
+		final ArrayNode electoralBoard = electoralBoardType.getElectoralBoardMembers().getElectoralBoardMemberName().stream()
 				.reduce(objectMapper.createArrayNode(), ArrayNode::add, ArrayNode::addAll);
 
 		final ObjectNode electoralAuthority = objectMapper.createObjectNode()
 				.put(JsonConstants.ID, electoralAuthorityId.get(JsonConstants.ELECTORAL_AUTHORITY).get(JsonConstants.ID).asText())
-				.put(JsonConstants.DEFAULT_TITLE, electoralAuthorityType.getElectoralAuthorityName())
-				.put(JsonConstants.DEFAULT_DESCRIPTION, electoralAuthorityType.getElectoralAuthorityDescription())
-				.put(JsonConstants.ALIAS, electoralAuthorityType.getElectoralAuthorityIdentification())
+				.put(JsonConstants.DEFAULT_TITLE, electoralBoardType.getElectoralBoardName())
+				.put(JsonConstants.DEFAULT_DESCRIPTION, electoralBoardType.getElectoralBoardDescription())
+				.put(JsonConstants.ALIAS, electoralBoardType.getElectoralBoardIdentification())
 				.put(JsonConstants.MIX_DEC_KEY, (String) null)
 				.put(JsonConstants.STATUS, STATUS_LOCKED);
 
@@ -387,15 +394,16 @@ public class ElectionsConfigFactory {
 		return objectMapper.createArrayNode().add(electoralAuthority);
 	}
 
-	private static ArrayNode createAdministrationAuthorities(final ObjectNode administrationAuthorityId) {
-		// hard coded until admin board information is in configuration-anonymized.
-		final String defaultTitle = "Admin Board";
-		final String defaultDescription = "AB_DESCRIPTION";
-		final String alias = "AB_ALIAS";
-		final String minimumThreshold = "1";
-		final ArrayNode administrationBoard = objectMapper.createArrayNode();
-		administrationBoard.add("AB1");
-		administrationBoard.add("AB2");
+	private static ArrayNode createAdministrationAuthorities(final Configuration configuration, final ObjectNode administrationAuthorityId) {
+
+		final AdminBoardType adminBoardType = configuration.getContest().getAdminBoard();
+
+		final String defaultTitle = adminBoardType.getAdminBoardName();
+		final String defaultDescription = adminBoardType.getAdminBoardDescription();
+		final String alias = adminBoardType.getAdminBoardIdentification();
+		final String minimumThreshold = adminBoardType.getAdminBoardThresholdValue().toString();
+		final ArrayNode administrationBoard = adminBoardType.getAdminBoardMembers().getAdminBoardMemberName().stream()
+				.reduce(objectMapper.createArrayNode(), ArrayNode::add, ArrayNode::addAll);
 
 		final ObjectNode administrationAuthority = objectMapper.createObjectNode()
 				.put(JsonConstants.ID, administrationAuthorityId.get(JsonConstants.ADMINISTRATION_AUTHORITY).get(JsonConstants.ID).asText())
@@ -425,7 +433,7 @@ public class ElectionsConfigFactory {
 		// group by locale the translations belonging to the same domain of influence
 		final Map<String, List<Translation>> localeToTranslations = authorizationType.getAuthorizationObject().stream()
 				.map(AuthorizationObjectType::getDomainOfInfluence)
-				.map(DomainOfInfluenceType::getId)
+				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
 				.flatMap(domainOfInfluenceType -> checkNotNull(domainOfInfluenceToTranslations.get(domainOfInfluenceType),
 						"The domain of influence id of the authorization object does not exist.").stream())
 				.collect(Collectors.groupingBy(Translation::locale));

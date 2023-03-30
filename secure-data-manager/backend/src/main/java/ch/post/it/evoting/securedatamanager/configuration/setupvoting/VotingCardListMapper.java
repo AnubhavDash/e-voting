@@ -80,7 +80,13 @@ public class VotingCardListMapper {
 				.getVoteInformation().stream().parallel()
 				.map(VoteInformationType::getVote)
 				.toList();
-		final List<ElectionInformationType> electionInformationTypeList = configuration.getContest().getElectionInformation();
+
+		final List<ElectionInformationTypeExtended> electionInformationTypeExtendedList = configuration.getContest().getElectionGroupBallot().stream()
+				.parallel()
+				.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream().parallel()
+						.map(electionInformationType -> new ElectionInformationTypeExtended(electionInformationType,
+								electionGroupBallotType.getDomainOfInfluence())))
+				.toList();
 
 		final List<VotingCardType> votingCardTypesList = configuration.getRegister().getVoter().stream().parallel()
 				.map(voterType -> {
@@ -89,7 +95,7 @@ public class VotingCardListMapper {
 							.map(AuthorizationType::getAuthorizationObject)
 							.flatMap(Collection::stream)
 							.map(AuthorizationObjectType::getDomainOfInfluence)
-							.map(DomainOfInfluenceType::getId)
+							.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
 							.toList();
 
 					final String voterIdentification = voterType.getVoterIdentification();
@@ -116,8 +122,8 @@ public class VotingCardListMapper {
 					}
 
 					// Elections
-					if (!electionInformationTypeList.isEmpty()) {
-						votingCard.setElection(toElections(electionInformationTypeList, domainOfInfluenceList, primesMappingTable,
+					if (!electionInformationTypeExtendedList.isEmpty()) {
+						votingCard.setElection(toElections(electionInformationTypeExtendedList, domainOfInfluenceList, primesMappingTable,
 								encodedVotingOptionToChoiceCodeMap, ballot));
 					}
 
@@ -166,7 +172,8 @@ public class VotingCardListMapper {
 				.toList();
 	}
 
-	private static List<QuestionType> toStandardBallotQuestions(final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType configurationVoteType,
+	private static List<QuestionType> toStandardBallotQuestions(
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType configurationVoteType,
 			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final PrimesMappingTable primesMappingTable) {
 		return configurationVoteType.getBallot().stream().parallel()
 				.map(BallotType::getStandardBallot)
@@ -240,14 +247,15 @@ public class VotingCardListMapper {
 				.toList();
 	}
 
-	private static List<ElectionType> toElections(final List<ElectionInformationType> electionInformationTypeList,
+	private static List<ElectionType> toElections(final List<ElectionInformationTypeExtended> electionInformationTypeExtendedList,
 			final List<String> domainOfInfluenceList, final PrimesMappingTable primesMappingTable,
 			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot) {
 
-		return electionInformationTypeList.stream().parallel()
-				.filter(configurationElectionInformationType -> domainOfInfluenceList.contains(
-						configurationElectionInformationType.getElection().getDomainOfInfluence()))
-				.map(configurationElectionInformationType -> {
+		return electionInformationTypeExtendedList.stream().parallel()
+				.filter(configurationElectionInformationTypeExtended -> domainOfInfluenceList.contains(
+						configurationElectionInformationTypeExtended.domainOfInfluence))
+				.map(configurationElectionInformationTypeExtended -> {
+					final ElectionInformationType configurationElectionInformationType = configurationElectionInformationTypeExtended.electionInformationType;
 					final ElectionType electionType = new ElectionType();
 					electionType.setElectionIdentification(configurationElectionInformationType.getElection().getElectionIdentification());
 
@@ -403,4 +411,6 @@ public class VotingCardListMapper {
 				.toList();
 	}
 
+	private record ElectionInformationTypeExtended(ElectionInformationType electionInformationType, String domainOfInfluence) {
+	}
 }

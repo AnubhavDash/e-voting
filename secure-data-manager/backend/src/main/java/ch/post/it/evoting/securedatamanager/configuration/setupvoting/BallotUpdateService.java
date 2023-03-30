@@ -46,6 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
@@ -161,7 +162,9 @@ public class BallotUpdateService {
 			final Configuration configuration) {
 
 		final String contestAlias = contest.alias();
-		final ElectionInformationType electionInformationMatch = configuration.getContest().getElectionInformation().stream()
+		final ElectionInformationType electionInformationMatch = configuration.getContest().getElectionGroupBallot().stream().parallel()
+				.map(ElectionGroupBallotType::getElectionInformation)
+				.flatMap(Collection::stream)
 				.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(contestAlias))
 				.collect(MoreCollectors.onlyElement());
 
