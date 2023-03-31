@@ -182,7 +182,8 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("invalid base authentication challenges throws an FailedValidationException.")
 		void invalidBaseAuthenticationChallengesThrowsIllegalArgument() {
-			final List<String> invalidBaseAuthenticationChallenges = baseAuthenticationChallenges.stream().map(ignored -> "not valid Base64").toList();
+			final List<String> invalidBaseAuthenticationChallenges = baseAuthenticationChallenges.stream().map(ignored -> "not valid Base64")
+					.toList();
 
 			assertThrows(FailedValidationException.class,
 					() -> new GetVoterAuthenticationDataOutput(derivedVoterIdentifiers, invalidBaseAuthenticationChallenges));

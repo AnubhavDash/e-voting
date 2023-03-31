@@ -50,8 +50,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -78,8 +80,10 @@ import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableServ
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.CantonConfigConfigService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.DeriveBaseAuthenticationChallengeAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.DeriveCredentialIdAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GetVoterAuthenticationDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -113,7 +117,16 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 
 	@Spy
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private final Hash hash = HashFactory.createHash();
+	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
+	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
+			argon2);
+	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
+			hash, argon2, BaseEncodingFactory.createBase64());
+	@Spy
+	private GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
+			deriveCredentialIdAlgorithm, deriveBaseAuthenticationChallengeAlgorithm);
 	@Mock
 	private ElectionEventService electionEventService;
 	@Mock
@@ -142,9 +155,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private BallotConfigService ballotConfigServiceMock;
 	@Mock
 	private VotingCardSetRepository votingCardSetRepositoryMock;
-	@Spy
-	private DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
-			BaseEncodingFactory.createBase16(), Argon2Factory.createArgon2(Argon2Profile.TEST.getContext()));
 	@InjectMocks
 	private VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService;
 

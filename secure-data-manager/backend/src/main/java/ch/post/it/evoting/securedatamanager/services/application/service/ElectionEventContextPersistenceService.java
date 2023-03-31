@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.time.LocalDateTime;
@@ -13,6 +12,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
@@ -33,11 +33,11 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.configuration.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class ElectionEventContextPersistenceService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextPersistenceService.class);
@@ -75,11 +75,6 @@ public class ElectionEventContextPersistenceService {
 	 */
 	public void persist(final String electionEventId) {
 		validateUUID(electionEventId);
-
-		final List<String> lockedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
-		checkState(lockedVotingCardSetIds.isEmpty(),
-				"The voting card sets are not all pre-computed, can not construct the election event context payload. [electionEventId: %s, votingCardSetIds: %s]",
-				electionEventId, lockedVotingCardSetIds);
 
 		LOGGER.debug("Building Verification Card Set Contexts... [electionEventId: {}]", electionEventId);
 

@@ -15,6 +15,15 @@
 				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Sign</span>
 			</md-button>
+			<md-button aria-label="{{'Upload' | translate}}"
+					   class="md-raised md-primary"
+					   id="uploadConfigurations"
+					   ng-click="uploadConfigurations()"
+					   ng-disabled="isThereNoBallotBoxSelected() || uploadInProgress"
+					   ng-if="tableFilter === 'SIGNED' && isOnline()">
+				<md-icon aria-label="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>
+				<span class="hide-xs" translate>Upload</span>
+			</md-button>
 			<md-button aria-label="{{'Mix' | translate}}"
 					   class="md-primary md-raised"
 					   id="Mix"
@@ -108,8 +117,8 @@
 			<td class="table-batchselector">
 				<md-checkbox aria-label="{{'Select' | translate}}" class="md-datatable-theme md-primary"
 							 ng-change="updateSelectAll(ballotBox.selected)"
-							 ng-model="ballotBox.selected"
-							 ng-hide="tableFilter === 'DECRYPTED'"></md-checkbox>
+							 ng-hide="tableFilter === 'DECRYPTED'"
+							 ng-model="ballotBox.selected"></md-checkbox>
 			</td>
 			<td class="grow-2">{{ballotBox.defaultTitle}}</td>
 			<td>{{ballotBox.alias}}</td>

@@ -48,6 +48,21 @@ angular
 					endpoints.votingCardSetsPrecompute.replace('{electionEventId}', electionEventId);
 
 				return $http.put(url, data);
+			},
+
+			/**
+			 * Sign the voting card sets.
+			 *
+			 * @param {string} electionEventId the election event id.
+			 * @param {object} data request body.
+			 * @returns a promise.
+			 */
+			sign: function (electionEventId) {
+				const url =
+					endpoints.host() +
+					endpoints.votingCardSetsSign.replace('{electionEventId}', electionEventId);
+
+				return $http.put(url);
 			}
 		};
 	});

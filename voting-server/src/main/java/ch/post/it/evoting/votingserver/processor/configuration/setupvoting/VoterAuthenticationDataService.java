@@ -59,6 +59,9 @@ public class VoterAuthenticationDataService {
 										credentialId)));
 		LOGGER.info("Retrieved voter authentication data.[electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 
+		// hard coded until new voter authentication algorithms are integrated.
+		final String extendedAuthenticationChallenge = "xrKEvjhreBUeemkNs2ouN1gFumhwT1Pt4EeS17VI9lk=";
+
 		return new SetupComponentVoterAuthenticationData(
 				electionEventId,
 				voterAuthenticationDataEntity.getVerificationCardSetId(),
@@ -67,7 +70,8 @@ public class VoterAuthenticationDataService {
 				voterAuthenticationDataEntity.getBallotId(),
 				voterAuthenticationDataEntity.getVerificationCardId(),
 				voterAuthenticationDataEntity.getVotingCardId(),
-				credentialId
+				credentialId,
+				extendedAuthenticationChallenge
 		);
 	}
 

@@ -66,7 +66,7 @@
 					   id="sign"
 					   ng-attr-title="{{getSelectVCSText()}}"
 					   ng-click="signVotingCardSets()"
-					   ng-disabled="isThereNoVCSSelected()"
+					   ng-disabled="!allVotingCardSetsGenerated() || signInProgress"
 					   ng-if="tableFilter === 'GENERATED'">
 				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Sign</span>
@@ -76,11 +76,21 @@
 					   id="generate_print_files"
 					   ng-attr-title="{{getTextPrintFilesGeneration()}}"
 					   ng-click="generatePrintFiles()"
-					   ng-disabled="!areAllVotingCardsReadyForPrintFilesGeneration()"
+					   ng-disabled="!areAllVotingCardsReadyForPrintFilesGeneration() || uploadInProgress"
 					   ng-if="tableFilter === 'SIGNED'">
 				<md-icon aria-label="{{'Print file generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Print file generation</span>
 			</md-button>
+			<md-button aria-label="{{'Upload' | translate}}"
+					   class="md-raised md-primary"
+					   id="uploadConfigurations"
+					   ng-click="uploadConfigurations()"
+					   ng-disabled="!areAllVotingCardsReadyForPrintFilesGeneration() || uploadInProgress"
+					   ng-if="tableFilter === 'SIGNED' && isOnline()">
+				<md-icon aria-label="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>
+				<span class="hide-xs" translate>Upload</span>
+			</md-button>
+
 		</div>
 	</div>
 </div>
@@ -92,7 +102,7 @@
 			<td class="table-batchselector">
 				<md-checkbox aria-label="{{'Checkbox' | translate}}" class="md-datatable-theme md-primary" data-ng-model="selectAll"
 							 ng-change="onSelectAll(selectAll)" ng-disabled="filteredRows.length === 0"
-							 ng-hide="tableFilter === 'LOCKED' || tableFilter === 'COMPUTING' || tableFilter === 'GENERATING' || tableFilter === 'SIGNED'"></md-checkbox>
+							 ng-hide="tableFilter === 'LOCKED' || tableFilter === 'COMPUTING' || tableFilter === 'GENERATING' || tableFilter === 'GENERATED' || tableFilter === 'SIGNED'"></md-checkbox>
 			</td>
 			<th class="grow-2" scope="col">
 				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
@@ -119,7 +129,7 @@
 			<td class="table-batchselector">
 				<md-checkbox aria-label="{{'Checkbox' | translate}}" class="md-datatable-theme md-primary" data-ng-model="votingCardSet.selected"
 							 id="check_{{votingCardSet.id}}" ng-change="updateSelectAll(votingCardSet.selected)"
-							 ng-hide="tableFilter === 'LOCKED' || tableFilter === 'COMPUTING' || tableFilter === 'GENERATING' || tableFilter === 'SIGNED'"></md-checkbox>
+							 ng-hide="tableFilter === 'LOCKED' || tableFilter === 'COMPUTING' || tableFilter === 'GENERATING' || tableFilter === 'GENERATED' || tableFilter === 'SIGNED'"></md-checkbox>
 			</td>
 			<td class="grow-2">{{votingCardSet.defaultTitle}}</td>
 			<td>{{votingCardSet.alias}}</td>

@@ -25,6 +25,7 @@ import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.EntityRepository;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
@@ -48,6 +49,7 @@ public class ImportExportOrientDbService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
 	private final AdministrationAuthorityRepository administrationAuthorityRepository;
+	private final ElectionEventContextRepository electionEventContextRepository;
 
 	@SuppressWarnings("java:S107")
 	public ImportExportOrientDbService(final ElectionEventRepository electionEventRepository,
@@ -56,7 +58,8 @@ public class ImportExportOrientDbService {
 			final BallotTextRepository ballotTextRepository,
 			final VotingCardSetRepository votingCardSetRepository,
 			final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final AdministrationAuthorityRepository administrationAuthorityRepository) {
+			final AdministrationAuthorityRepository administrationAuthorityRepository,
+			final ElectionEventContextRepository electionEventContextRepository) {
 		this.electionEventRepository = electionEventRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.ballotRepository = ballotRepository;
@@ -64,6 +67,7 @@ public class ImportExportOrientDbService {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.administrationAuthorityRepository = administrationAuthorityRepository;
+		this.electionEventContextRepository = electionEventContextRepository;
 	}
 
 	public void exportOrientDb(final Path dbDump, final String eeid) throws ResourceNotFoundException, IOException {
@@ -105,6 +109,11 @@ public class ImportExportOrientDbService {
 
 		final String electoralAuthorities = electoralAuthorityRepository.listByElectionEvent(eeid);
 		dumpJsonBuilder.add(JsonConstants.ELECTORAL_AUTHORITIES, JsonUtils.getJsonObject(electoralAuthorities).getJsonArray(JsonConstants.RESULT));
+
+		final String electionEventContext = electionEventContextRepository.find(eeid);
+		if (!StringUtils.isEmpty(electionEventContext) && !JsonConstants.EMPTY_OBJECT.equals(electionEventContext)) {
+			dumpJsonBuilder.add(JsonConstants.ELECTION_EVENT_CONTEXT, JsonUtils.getJsonObject(electionEventContext));
+		}
 
 		try {
 			Files.writeString(dbDump, dumpJsonBuilder.build().toString());
@@ -163,6 +172,11 @@ public class ImportExportOrientDbService {
 		final JsonArray electoralAuthorities = dumpJson.getJsonArray(JsonConstants.ELECTORAL_AUTHORITIES);
 		for (final JsonValue electoralAuthority : electoralAuthorities) {
 			saveOrUpdate(electoralAuthority, electoralAuthorityRepository, Status.class);
+		}
+
+		final JsonObject electionEventContext = dumpJson.getJsonObject(JsonConstants.ELECTION_EVENT_CONTEXT);
+		if (electionEventContext != null) {
+			saveOrUpdate(electionEventContext, electionEventContextRepository, Status.class);
 		}
 	}
 

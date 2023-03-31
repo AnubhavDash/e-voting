@@ -27,6 +27,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ElectionEventContextRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority.AdministrationAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -47,6 +48,8 @@ class ImportExportOrientDbServiceTest {
 	private BallotRepository ballotRepository;
 	@Mock
 	private AdministrationAuthorityRepository administrationAuthorityRepository;
+	@Mock
+	private ElectionEventContextRepository electionEventContextRepository;
 	@Mock
 	private ElectionEventRepository electionEventRepository;
 	@Mock
@@ -82,7 +85,8 @@ class ImportExportOrientDbServiceTest {
 				ballotTextRepository,
 				votingCardSetRepository,
 				electoralAuthorityRepository,
-				administrationAuthorityRepository));
+				administrationAuthorityRepository,
+				electionEventContextRepository));
 	}
 
 	@Test

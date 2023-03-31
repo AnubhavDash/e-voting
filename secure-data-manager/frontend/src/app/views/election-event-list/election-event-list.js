@@ -49,8 +49,6 @@ export default angular
 
     const electionEventIdPattern = '{electionEventId}';
 
-    let alreadySynchronized = false;
-
     const progressValue = {};
 
     $scope.data = {};
@@ -67,7 +65,6 @@ export default angular
           $scope.selectedElectionEvent = null;
           try {
             $scope.electionEvents = data;
-            $scope.checkAutoSynch();
           } catch (e) {
             $scope.data.message = e.message;
             $scope.errors.electionEventsFailed = true;
@@ -284,24 +281,6 @@ export default angular
           })
         );
 
-      }
-    };
-
-    $scope.checkAutoSynch = function () {
-      // perform autosynch if needed
-
-      if (sessionService.isSync()) {
-        alreadySynchronized = true;
-      }
-
-      if (
-        !alreadySynchronized &&
-        (!$scope.electionEvents ||
-          !$scope.electionEvents.result ||
-          $scope.electionEvents.result.length === 0)
-      ) {
-        alreadySynchronized = true;
-        $scope.synchronize();
       }
     };
 

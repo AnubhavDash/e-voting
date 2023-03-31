@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotUploadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventContextPersistenceService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralAuthoritiesUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetUploadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -47,7 +46,6 @@ public class ConfigurationController {
 	private final VotingCardSetUploadService votingCardSetUploadService;
 	private final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	@Value("${voting.portal.enabled}")
 	private boolean isVoterPortalEnabled;
@@ -58,15 +56,13 @@ public class ConfigurationController {
 			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadService votingCardSetUploadService,
 			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotUploadService = ballotUploadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetUploadService = votingCardSetUploadService;
 		this.electoralAuthoritiesUploadService = electoralAuthoritiesUploadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
 	}
 
 	/**
@@ -92,17 +88,10 @@ public class ConfigurationController {
 
 	private void uploadElectionConfiguration(final String electionEventId) {
 		// The control-components need all voting card sets to be computed before uploading the election event context.
-		final List<String> lockedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
-		final List<String> preComputedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
-		final List<String> computingVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.COMPUTING);
-		checkState(lockedVotingCardSetIds.isEmpty() && preComputedVotingCardSetIds.isEmpty() && computingVotingCardSetIds.isEmpty(),
-				"Some voting card sets are not computed yet. Uploading nothing. [electionEventId: %s]", electionEventId);
-
-		if (!electionEventContextPayloadService.exist(electionEventId)) {
-			LOGGER.debug("Election event context does not exist yet. [electionEventId: {}]", electionEventId);
-			electionEventContextPersistenceService.persist(electionEventId);
-			LOGGER.info("Successfully persisted election event context. [electionEventId: {}]", electionEventId);
-		}
+		final List<String> signedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.SIGNED);
+		checkState(signedVotingCardSetIds.size() == votingCardSetRepository.findAllVotingCardSetIds(electionEventId).size(),
+				"Some voting card sets are not signed yet. Uploading nothing. [electionEventId: %s]", electionEventId);
+		checkState(electionEventContextPayloadService.exist(electionEventId), "Election event context does not exist yet. [electionEventId: {}]");
 
 		LOGGER.debug("Uploading the election configuration. [electionEventId: {}]", electionEventId);
 

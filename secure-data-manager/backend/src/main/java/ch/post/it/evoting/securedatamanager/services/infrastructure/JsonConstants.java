@@ -112,7 +112,7 @@ public final class JsonConstants {
 	public static final String ELECTION_EVENT_DOT_ID = "electionEvent.id";
 	public static final String BALLOT_DOT_ID = "ballot.id";
 	public static final String ELECTORAL_AUTHORITY_DOT_ID = "electoralAuthority.id";
-
+	public static final String ELECTION_EVENT_CONTEXT = "electionEventContext";
 	public static final String SYNCHRONIZED = "synchronized";
 
 	public static final String UPLOADED = "uploaded";

@@ -78,6 +78,7 @@ public class ElectionEventContextPayloadService {
 		final ObjectNode electionEventContextNode = objectMapper.createObjectNode();
 		electionEventContextNode.put(JsonConstants.ID, electionEventId);
 		electionEventContextNode.put(JsonConstants.UPLOADED, "false");
+		electionEventContextNode.put(JsonConstants.STATUS, "READY");
 		try {
 			electionEventContextRepository.save(objectMapper.writeValueAsString(electionEventContextNode));
 		} catch (JsonProcessingException e) {
@@ -147,6 +148,7 @@ public class ElectionEventContextPayloadService {
 		final ObjectNode electionEventContextNode = objectMapper.createObjectNode();
 		electionEventContextNode.put(JsonConstants.ID, electionEventId);
 		electionEventContextNode.put(JsonConstants.UPLOADED, "true");
+		electionEventContextNode.put(JsonConstants.STATUS, "UPDATED");
 		try {
 			electionEventContextRepository.update(objectMapper.writeValueAsString(electionEventContextNode));
 		} catch (JsonProcessingException e) {

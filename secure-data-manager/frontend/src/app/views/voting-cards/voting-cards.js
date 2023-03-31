@@ -34,7 +34,6 @@ export default angular
 		const votingCardSetIdPattern = '{votingCardSetId}';
 
 		const VOTING_CARDS_SELECTION_MSG_ID = 'Voting cards selection';
-		const VOTING_CARD_SETS_SIGNING_MSG_ID = 'Voting card sets signing';
 
 		const PRINT_FILES_MSG_ID = 'Print file generation';
 		const PRINT_FILES_GENERATED_MSG_ID = 'Print file generation success';
@@ -48,6 +47,8 @@ export default angular
 
 		$scope.printFilesGenerationStatus = [];
 		$scope.isCollapsed = false;
+		$scope.signInProgress = false;
+		$scope.uploadInProgress = false;
 
 		// manage status filters
 		$scope.filterItem = 'votingCards';
@@ -330,6 +331,10 @@ export default angular
 			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'PRECOMPUTED');
 		};
 
+		$scope.allVotingCardSetsGenerated = function () {
+			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'GENERATED');
+		};
+
 		$scope.computeVotingCardSet = function (ev) {
 			findVotingCardSetsWithStatus('PRECOMPUTED').then(function (
 				votingCardSets,
@@ -431,113 +436,82 @@ export default angular
 			return lowerCaseString.charAt(0).toUpperCase() + lowerCaseString.slice(1);
 		};
 
-		const showBallotApprovalError = function () {
-			$mdDialog.show(
-				$mdDialog.customAlert({
-					locals: {
-						title: gettextCatalog.getString(VOTING_CARD_SETS_SIGNING_MSG_ID),
-						content: gettextCatalog.getString(
-							'Some voting card set(s) could not be signed. Please review the list.',
-						),
-					},
-				}),
-			);
-		};
-
 		$scope.signVotingCardSets = function () {
-			const votingCardSetsToSign = [];
-			const votingCardSetsSelected = [];
-			$scope.data.votingCardSets.result.forEach(function (votingCardSet) {
-				if (votingCardSet.selected && votingCardSet.status === 'GENERATED') {
-					votingCardSetsToSign.push(votingCardSet);
-				}
-				if (votingCardSet.selected) {
-					votingCardSetsSelected.push(votingCardSet);
-				}
-			});
+			$scope.signInProgress = true
+			const electionEventId = sessionService.getSelectedElectionEvent().id;
 
-			if (votingCardSetsSelected.length <= 0) {
-				$mdDialog.show(
-					$mdDialog.customAlert({
-						locals: {
-							title: gettextCatalog.getString(VOTING_CARD_SETS_SIGNING_MSG_ID),
-							content: gettextCatalog.getString(
-								'Please, select some voting card sets to sign from the list.',
-							),
-						},
-					}),
-				);
-				return;
-			}
-
-			if (votingCardSetsToSign.length <= 0) {
-				new CustomDialog()
-					.title(gettextCatalog.getString(VOTING_CARD_SETS_SIGNING_MSG_ID))
-					.cannotPerform(gettextCatalog.getString('Voting Card Set(s)'))
-					.show();
-				return;
-			}
-
+			// Ensure the admin board is active.
 			if (!adminBoardActivationService.isActivated()) {
-				$mdDialog.show(
-					$mdDialog.customConfirm({
-						locals: {
-							title: gettextCatalog.getString(VOTING_CARD_SETS_SIGNING_MSG_ID),
-							content: gettextCatalog.getString(
-								'Please, activate the administration board.',
-							),
-							ok: gettextCatalog.getString('Activate now'),
-						},
-					}),
-				).then(
-					() => adminBoardActivationService.activate($scope, 'setup').then(() => $scope.signVotingCardSets()),
-					function (error) {
-						//Not possible to open the $mdDialog
-					},
-				);
-				return;
-			} else {
-				const electionEvent = sessionService.getSelectedElectionEvent();
-				if (!sessionService.doesActivatedABBelongToSelectedEE()) {
-					$mdDialog.show(
-						$mdDialog.customAlert({
+				// It is not, ask the user to activate it.
+				$mdDialog
+					.show(
+						$mdDialog.customConfirm({
 							locals: {
-								title: gettextCatalog.getString('Wrong Administration Board activated'),
-								content: `${gettextCatalog.getString('The active Administration Board does not belong to the Election Event that you are trying to operate. Please deactivate it and activate the corresponding Administration Board for the Election Event')} ${electionEvent.defaultTitle}.`
+								title: gettextCatalog.getString('Sign'),
+								content: gettextCatalog.getString(
+									'Please, activate the administration board.',
+								),
+								ok: gettextCatalog.getString('Activate now'),
 							},
 						}),
-					);
-					return;
-				}
+					)
+					.then(() => adminBoardActivationService.activate($scope, 'setup')
+						.then(() => votingCardSetsSign(electionEventId)));
+			} else {
+				votingCardSetsSign(electionEventId);
 			}
-
-			$q.allSettled(
-				votingCardSetsToSign.map(function (vcs) {
-					const url = (endpoints.host() + endpoints.votingCardSetSign)
-						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-						.replace(votingCardSetIdPattern, vcs.id);
-
-					return $http.put(url);
-				}),
-			).then(function (responses) {
-				const settled = settler.settle(responses);
-				$scope.vcsResults = settled.fulfilled;
-
-				if (settled.ok) {
-					$mdToast.show(
-						toastCustom.topCenter(
-							gettextCatalog.getString('Voting card set(s) signed!'),
-							'success',
-						),
-					);
-					$scope.listVotingCardSets();
-					$scope.unselectAll();
-				}
-				if (settled.error) {
-					showBallotApprovalError();
-				}
-			});
 		};
+
+		/**
+		 * Run the sign.
+		 *
+		 * @param {string} electionEventId the election event id.
+		 * @return a promise resolved once all voting card sets have been processed.
+		 */
+		const votingCardSetsSign = function (electionEventId) {
+			// Sign the voting card sets.
+			votingCardSetService.sign(electionEventId).then(
+				function () {
+					// Refresh VCs list after status change to update tab counters
+					$scope.listVotingCardSets();
+					$scope.signInProgress = false;
+				},
+				function () {
+					// Refresh VCs list after status change to update tab counters
+					$scope.listVotingCardSets();
+					// Show error message
+					showVotingCardSetTransitionError();
+					$scope.signInProgress = false;
+				},
+			)
+		};
+
+		$scope.uploadConfigurations = function () {
+			$scope.uploadInProgress = true;
+			$http.post(endpoints.host() + endpoints.uploadConfigurations.replace(
+				electionEventIdPattern, sessionService.getSelectedElectionEvent().id)
+			).then(function (_response) {
+				$rootScope.$broadcast('refresh-ballots');
+				$rootScope.$broadcast('refresh-voting-card-sets');
+				$rootScope.$broadcast('refresh-authorities');
+				$rootScope.$broadcast('refresh-ballot-boxes');
+				$mdToast.show(
+					toastCustom.topCenter(
+						gettextCatalog.getString('Data uploaded successfully'),
+						'success'
+					)
+				);
+				$scope.uploadInProgress = false;
+			}, function (_error) {
+				$mdToast.show(
+					toastCustom.topCenter(
+						gettextCatalog.getString('Error while uploading configuration.'),
+						'error'
+					)
+				);
+				$scope.uploadInProgress = false;
+			});
+		}
 
 		$scope.isThereNoVCSSelected = function () {
 			let noVCSSelected = true;
@@ -671,6 +645,10 @@ export default angular
 					votingCardSet.selected = value;
 				}
 			});
+		};
+
+		$scope.isOnline = function () {
+			return sessionService.isOnlineMode();
 		};
 
 		$scope.updateSelectAll = function (value) {

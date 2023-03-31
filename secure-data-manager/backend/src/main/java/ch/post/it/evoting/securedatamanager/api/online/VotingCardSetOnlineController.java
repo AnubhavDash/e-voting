@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.api.online;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.io.IOException;
-import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,7 +79,7 @@ public class VotingCardSetOnlineController {
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String votingCardSetId)
-			throws PayloadStorageException, SignatureException {
+			throws PayloadStorageException {
 
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);

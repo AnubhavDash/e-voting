@@ -4,10 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkState;
-
-import java.security.SignatureException;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +12,6 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -51,20 +46,15 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	 * @param electionEventId the identifier of the election event
 	 * @throws InvalidStatusTransitionException if the original status does not allow computing
 	 * @throws PayloadStorageException          if the payload could not be store
-	 * @throws SignatureException               if the payload signature could not be verified
 	 */
 	public void compute(final String votingCardSetId, final String electionEventId)
-			throws InvalidStatusTransitionException, PayloadStorageException, SignatureException {
+			throws InvalidStatusTransitionException, PayloadStorageException {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return;
 		}
 
 		try {
-			final List<String> lockedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.LOCKED);
-			checkState(lockedVotingCardSetIds.isEmpty(),
-					"Can not compute voting card set before all voting card sets have been pre-computed. [electionEventId: %s]", electionEventId);
-
 			LOGGER.info("Starting computation of voting card set {}...", votingCardSetId);
 
 			validateUUID(votingCardSetId);
