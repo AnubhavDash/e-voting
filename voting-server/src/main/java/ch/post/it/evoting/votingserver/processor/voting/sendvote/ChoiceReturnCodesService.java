@@ -13,6 +13,7 @@ import java.util.SortedMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.annotations.VisibleForTesting;
 
@@ -34,6 +35,7 @@ import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreService;
@@ -50,6 +52,7 @@ public class ChoiceReturnCodesService {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final OrchestratorFacade orchestratorFacade;
+	private final IdentifierValidationService identifierValidationService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
 	ChoiceReturnCodesService(
@@ -57,12 +60,14 @@ public class ChoiceReturnCodesService {
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final OrchestratorFacade orchestratorFacade,
+			final IdentifierValidationService identifierValidationService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 
 		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.orchestratorFacade = orchestratorFacade;
+		this.identifierValidationService = identifierValidationService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
@@ -74,16 +79,21 @@ public class ChoiceReturnCodesService {
 	 * @throws IllegalStateException if an error occurs signing the voting server encrypted vote payload.
 	 */
 	@SuppressWarnings("java:S117")
+	@Transactional
 	public List<String> retrieveShortChoiceReturnCodes(final EncryptedVerifiableVote encryptedVerifiableVote, final String ballotId) {
-
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
+
+		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
+		identifierValidationService.validateBallotId(electionEventId, ballotId);
+
 		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = setupComponentVerificationCardKeystoreService.load(
 				electionEventId, verificationCardId);
-		checkArgument(verificationCardSetId.equals(setupComponentVerificationCardKeystoreEntity.getVerificationCardSetId()));
+		checkArgument(verificationCardSetId.equals(
+				setupComponentVerificationCardKeystoreEntity.getVerificationCardEntity().getVerificationCardSetEntity().getVerificationCardSetId()));
 		checkArgument(verificationCardId.equals(setupComponentVerificationCardKeystoreEntity.getVerificationCardId()));
 
 		LOGGER.debug("Requesting Long Choice Return Codes to the control components... [contextIds: {}]", contextIds);
@@ -118,7 +128,7 @@ public class ChoiceReturnCodesService {
 				.setBallotId(ballotId)
 				.build();
 
-		final SortedMap<String, String> CMtable = returnCodesMappingTableService.retrieveReturnCodesMappingTable(verificationCardSetId);
+		final SortedMap<String, String> CMtable = returnCodesMappingTableService.getReturnCodesMappingTable(verificationCardSetId);
 		final ExtractCRCInput extractCRCInput = new ExtractCRCInput.Builder()
 				.setLongChoiceReturnCodeShares(lCCShares)
 				.setVerificationCardId(verificationCardId)

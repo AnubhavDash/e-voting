@@ -320,15 +320,27 @@ export default angular
 		};
 
 		$scope.getLockedVotingCardSets = function () {
-			return $scope.data.votingCardSets.result.filter(vcs => vcs.status === 'LOCKED');
+			if ($scope.data && $scope.data.votingCardSets) {
+				return $scope.data.votingCardSets.result.filter(vcs => vcs.status === 'LOCKED');
+			} else {
+				return [];
+			}
 		};
 
 		$scope.precomputeInProgress = function () {
-			return $scope.data.votingCardSets.result.some(vcs => vcs.processing === true);
+			if ($scope.data && $scope.data.votingCardSets) {
+				return $scope.data.votingCardSets.result.some(vcs => vcs.processing === true);
+			} else {
+				return false;
+			}
 		};
 
 		$scope.allVotingCardSetsPrecomputed = function () {
-			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'PRECOMPUTED');
+			if ($scope.data && $scope.data.votingCardSets) {
+				return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'PRECOMPUTED');
+			} else {
+				return false;
+			}
 		};
 
 		$scope.allVotingCardSetsGenerated = function () {

@@ -95,8 +95,7 @@ class ChoiceReturnCodesControllerTest extends TestGroupSetup {
 		final ChoiceReturnCodesResponsePayload shotChoiceReturnCodes = new ChoiceReturnCodesResponsePayload(List.of("1234"));
 
 		/* Expectations */
-		final byte[] encryptionGroup = objectMapper.writeValueAsBytes(gqGroup);
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
 		when(mockElectionEventService.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 
 		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(EncryptedVerifiableVote.class), anyString())).thenReturn(

@@ -17,10 +17,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
@@ -97,15 +95,7 @@ public class VoteCastReturnCodeController {
 	private ConfirmationKey deserializeConfirmationKey(final String electionEventId, final String confirmationKeyJson) {
 		// Retrieve group data from database.
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
-
-		final JsonNode encryptionGroupNode;
-		try {
-			encryptionGroupNode = objectMapper.readTree(electionEventEntity.getEncryptionGroup());
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize encryption group node. [electionEventId: %s]", electionEventId), e);
-		}
-		// Deserialize it through cache.
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
+		final GqGroup encryptionGroup = electionEventEntity.getEncryptionGroup();
 
 		try {
 			return objectMapper.reader()

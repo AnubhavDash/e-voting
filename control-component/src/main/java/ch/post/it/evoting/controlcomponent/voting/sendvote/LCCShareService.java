@@ -15,16 +15,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.IdentifierValidator;
+import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -54,7 +54,7 @@ public class LCCShareService {
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
-	private final IdentifierValidator identifierValidator;
+	private final IdentifierValidationService identifierValidationService;
 	private final BallotBoxService ballotBoxService;
 
 	@Value("${nodeID}")
@@ -67,7 +67,7 @@ public class LCCShareService {
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
-			final IdentifierValidator identifierValidator,
+			final IdentifierValidationService identifierValidationService,
 			final BallotBoxService ballotBoxService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
@@ -77,7 +77,7 @@ public class LCCShareService {
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
-		this.identifierValidator = identifierValidator;
+		this.identifierValidationService = identifierValidationService;
 		this.ballotBoxService = ballotBoxService;
 	}
 
@@ -91,8 +91,7 @@ public class LCCShareService {
 	LongChoiceReturnCodesShare computeLCCShares(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 
-		identifierValidator.validateContextIds(contextIds);
-
+		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();

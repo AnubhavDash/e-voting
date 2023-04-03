@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
@@ -103,15 +102,7 @@ public class ChoiceReturnCodesController {
 	private EncryptedVerifiableVote deserializeEncryptedVerifiableVote(final String electionEventId, final String encryptedVerifiableVoteJson) {
 		// Retrieve group data from database.
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
-
-		final JsonNode encryptionGroupNode;
-		try {
-			encryptionGroupNode = objectMapper.readTree(electionEventEntity.getEncryptionGroup());
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to deserialize encryption group node. [electionEventId: %s]", electionEventId), e);
-		}
-		// Deserialize it through cache.
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
+		final GqGroup encryptionGroup = electionEventEntity.getEncryptionGroup();
 
 		try {
 			return objectMapper.reader()

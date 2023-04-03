@@ -12,11 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.domain.ContextIds;
 
 @Service
-public class IdentifierValidator {
+public class IdentifierValidationService {
 
 	private final VerificationCardService verificationCardService;
 
-	public IdentifierValidator(final VerificationCardService verificationCardService) {
+	public IdentifierValidationService(final VerificationCardService verificationCardService) {
 		this.verificationCardService = verificationCardService;
 	}
 

@@ -38,12 +38,12 @@ import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
 @DisplayName("IdentifierValidator calling...")
-class IdentifierValidatorTest {
+class IdentifierValidationServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 
 	@Autowired
-	private IdentifierValidator identifierValidator;
+	private IdentifierValidationService identifierValidationService;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -99,13 +99,13 @@ class IdentifierValidatorTest {
 	@Test
 	@DisplayName("validateContextIds with null argument throws a NullPointerException")
 	void validateContextIdsWithNullInputThrows() {
-		assertThrows(NullPointerException.class, () -> identifierValidator.validateContextIds(null));
+		assertThrows(NullPointerException.class, () -> identifierValidationService.validateContextIds(null));
 	}
 
 	@Test
 	@DisplayName("validateContextIds with consistent context ids does not throw")
 	void validateContextIdsWithConsistentIdsDoesNotThrow() {
-		assertDoesNotThrow(() -> identifierValidator.validateContextIds(contextIds));
+		assertDoesNotThrow(() -> identifierValidationService.validateContextIds(contextIds));
 	}
 
 	@Test
@@ -114,7 +114,7 @@ class IdentifierValidatorTest {
 		final String wrongElectionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final ContextIds inconsistentContextIds = new ContextIds(wrongElectionEventId, verificationCardSetId, verificationCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> identifierValidator.validateContextIds(inconsistentContextIds));
+				() -> identifierValidationService.validateContextIds(inconsistentContextIds));
 		final String errorMessage = String.format(
 				"Verification card set and election event are not consistent. [verificationCardSetId: %s, electionEventId: %s]",
 				verificationCardSetId, wrongElectionEventId);
@@ -127,7 +127,7 @@ class IdentifierValidatorTest {
 		final String wrongVerificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final ContextIds inconsistentContextIds = new ContextIds(electionEventId, wrongVerificationCardSetId, verificationCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> identifierValidator.validateContextIds(inconsistentContextIds));
+				() -> identifierValidationService.validateContextIds(inconsistentContextIds));
 		final String errorMessage = String.format(
 				"Verification card and verification card set are not consistent. [verificationCardId: %s, verificationCardSetId: %s]",
 				verificationCardId, wrongVerificationCardSetId);
@@ -140,7 +140,7 @@ class IdentifierValidatorTest {
 		final String wrongVerificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final ContextIds inconsistentContextIds = new ContextIds(electionEventId, verificationCardSetId, wrongVerificationCardId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> identifierValidator.validateContextIds(inconsistentContextIds));
+				() -> identifierValidationService.validateContextIds(inconsistentContextIds));
 		final String errorMessage = "No corresponding verificationCard found. [verificationCardId: %s]";
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 	}

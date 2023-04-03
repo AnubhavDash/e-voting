@@ -66,7 +66,7 @@ public class VoterAuthenticationDataController {
 
 		LOGGER.debug("Saving all voter authentication data... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
-		voterAuthenticationDataService.saveAllVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload);
+		voterAuthenticationDataService.saveVoterAuthenticationData(setupComponentVoterAuthenticationDataPayload);
 	}
 
 	@GetMapping("electionevent/{electionEventId}/credentialid/{credentialId}")

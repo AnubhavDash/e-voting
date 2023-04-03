@@ -13,6 +13,7 @@ import java.util.SortedMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreService;
@@ -45,6 +47,7 @@ public class VoteCastReturnCodeService {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final OrchestratorFacade orchestratorFacade;
+	private final IdentifierValidationService identifierValidationService;
 	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
 	public VoteCastReturnCodeService(
@@ -52,11 +55,13 @@ public class VoteCastReturnCodeService {
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final OrchestratorFacade orchestratorFacade,
+			final IdentifierValidationService identifierValidationService,
 			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 		this.extractVCCAlgorithm = extractVCCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.orchestratorFacade = orchestratorFacade;
+		this.identifierValidationService = identifierValidationService;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
@@ -68,15 +73,19 @@ public class VoteCastReturnCodeService {
 	 * @return The Short Vote Cast Return Code.
 	 */
 	@SuppressWarnings("java:S117")
+	@Transactional
 	public String retrieveShortVoteCastCode(final ConfirmationKey confirmationKey) {
 		final ContextIds contextIds = confirmationKey.contextIds();
+
+		identifierValidationService.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = setupComponentVerificationCardKeystoreService.load(
 				electionEventId, verificationCardId);
-		checkArgument(verificationCardSetId.equals(setupComponentVerificationCardKeystoreEntity.getVerificationCardSetId()));
+		checkArgument(verificationCardSetId.equals(
+				setupComponentVerificationCardKeystoreEntity.getVerificationCardEntity().getVerificationCardSetEntity().getVerificationCardSetId()));
 		checkArgument(verificationCardId.equals(setupComponentVerificationCardKeystoreEntity.getVerificationCardId()));
 
 		LOGGER.debug("Generating the vote cast code... [contextIds: {}]", contextIds);
@@ -95,7 +104,7 @@ public class VoteCastReturnCodeService {
 
 		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(votingServerConfirmPayload.getEncryptionGroup(), electionEventId);
 
-		final SortedMap<String, String> CMtable = returnCodesMappingTableService.retrieveReturnCodesMappingTable(verificationCardSetId);
+		final SortedMap<String, String> CMtable = returnCodesMappingTableService.getReturnCodesMappingTable(verificationCardSetId);
 		final ExtractVCCInput extractVCCInput = new ExtractVCCInput.Builder()
 				.setLongVoteCastReturnCodeShares(lVCCShares)
 				.setVerificationCardId(verificationCardId)

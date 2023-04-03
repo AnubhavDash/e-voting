@@ -9,26 +9,16 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
-/**
- * Saves and retrieves the election event context.
- */
 @Service
 public class ElectionEventService {
 
-	private final ObjectMapper objectMapper;
 	private final ElectionEventRepository electionEventRepository;
 
-	ElectionEventService(
-			final ObjectMapper objectMapper,
-			final ElectionEventRepository electionEventRepository) {
+	public ElectionEventService(final ElectionEventRepository electionEventRepository) {
 		this.electionEventRepository = electionEventRepository;
-		this.objectMapper = objectMapper;
 	}
 
 	/**
@@ -37,19 +27,14 @@ public class ElectionEventService {
 	 * @param electionEventId the election event identifier. Must be non-null.
 	 * @param encryptionGroup the G<sub>q</sub> group. Must be non-null.
 	 * @return the election event encryption parameters entity that was saved.
+	 * @throws NullPointerException      if any input parameter is null.
+	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
 	 */
 	public ElectionEventEntity save(final String electionEventId, final GqGroup encryptionGroup) {
-		checkNotNull(electionEventId);
+		validateUUID(electionEventId);
 		checkNotNull(encryptionGroup);
 
-		final byte[] encryptionGroupBytes;
-		try {
-			encryptionGroupBytes = objectMapper.writeValueAsBytes(encryptionGroup);
-		} catch (final JsonProcessingException e) {
-			throw new IllegalArgumentException("Encryption group could not be deserialized.", e);
-		}
-
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		return electionEventRepository.save(electionEventEntity);
 	}
 
@@ -57,15 +42,16 @@ public class ElectionEventService {
 	 * Retrieves the election event entity for a given election event id.
 	 *
 	 * @param electionEventId the election event id.
-	 * @return the election event context.
+	 * @return the election event entity.
+	 * @throws NullPointerException      if the {@code electionEventId} is null.
 	 * @throws FailedValidationException if the {@code electionEventId} is invalid.
-	 * @throws IllegalStateException     if no election event is found for the given id.
+	 * @throws IllegalStateException     if no election event is found for the given election event id.
 	 */
 	@Transactional
 	public ElectionEventEntity retrieveElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return electionEventRepository.findByElectionEventId(electionEventId)
+		return electionEventRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
 	}
 

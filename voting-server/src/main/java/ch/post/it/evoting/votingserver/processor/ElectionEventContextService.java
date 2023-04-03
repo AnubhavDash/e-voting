@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,29 +16,30 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 
-/**
- * Saves the election event context - in interaction with the control components.
- */
 @Service
 public class ElectionEventContextService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
 
-	private final ElectionEventService electionEventService;
-	private final ElectionEventContextRepository electionEventContextRepository;
 	private final OrchestratorFacade orchestratorFacade;
+	private final ElectionEventService electionEventService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final ElectionEventContextRepository electionEventContextRepository;
 
-	ElectionEventContextService(
+	public ElectionEventContextService(
+			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
-			final ElectionEventContextRepository electionEventContextRepository,
-			final OrchestratorFacade orchestratorFacade) {
-		this.electionEventService = electionEventService;
-		this.electionEventContextRepository = electionEventContextRepository;
+			final VerificationCardSetService verificationCardSetService,
+			final ElectionEventContextRepository electionEventContextRepository) {
 		this.orchestratorFacade = orchestratorFacade;
+		this.electionEventService = electionEventService;
+		this.verificationCardSetService = verificationCardSetService;
+		this.electionEventContextRepository = electionEventContextRepository;
 	}
 
 	/**
@@ -64,6 +66,10 @@ public class ElectionEventContextService {
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
 		LOGGER.info("Election event context successfully saved. [electionEventId: {}]", electionEventId);
 
+		// Save verification card sets.
+		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
+
 		// Upload election event context to control components.
 		orchestratorFacade.uploadElectionEventContext(electionEventId, electionEventContextPayload);
 
@@ -81,7 +87,8 @@ public class ElectionEventContextService {
 	@Transactional
 	public ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventEntity electionEventEntity) {
 		checkNotNull(electionEventEntity);
-		return electionEventContextRepository.findByElectionEventId(electionEventEntity.getElectionEventId())
+
+		return electionEventContextRepository.findById(electionEventEntity.getElectionEventId())
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("No election event context entity found. [electionEventId: %s]", electionEventEntity.getElectionEventId())));
 	}

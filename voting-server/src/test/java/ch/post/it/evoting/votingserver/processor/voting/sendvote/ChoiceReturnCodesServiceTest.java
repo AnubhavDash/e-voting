@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -43,6 +44,7 @@ import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreService;
@@ -61,8 +63,10 @@ class ChoiceReturnCodesServiceTest {
 	private ExtractCRCAlgorithm mockExtractCRCAlgorithm;
 	private ChoiceReturnCodesService choiceReturnCodesService;
 	private SetupComponentVerificationCardKeystoreService mockSetupComponentVerificationCardKeystoreService;
+	private IdentifierValidationService mockIdentifierValidationService;
 	private SignatureKeystore<Alias> mockSignatureKeystoreService;
 	private OrchestratorFacade mockOrchestratorFacade;
+	private ReturnCodesMappingTableService mockReturnCodesMappingTableService;
 	private EncryptedVerifiableVote encryptedVerifiableVote;
 	private String ballotId;
 
@@ -84,8 +88,9 @@ class ChoiceReturnCodesServiceTest {
 	void setUp() throws SignatureException, IOException {
 		mockExtractCRCAlgorithm = mock(ExtractCRCAlgorithm.class);
 		mockSetupComponentVerificationCardKeystoreService = mock(SetupComponentVerificationCardKeystoreService.class);
+		mockIdentifierValidationService = mock(IdentifierValidationService.class);
 		mockSignatureKeystoreService = mock(SignatureKeystore.class);
-		final ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
+		mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		mockOrchestratorFacade = mock(OrchestratorFacade.class);
 
 		choiceReturnCodesService = new ChoiceReturnCodesService(
@@ -93,14 +98,18 @@ class ChoiceReturnCodesServiceTest {
 				mockSignatureKeystoreService,
 				mockReturnCodesMappingTableService,
 				mockOrchestratorFacade,
+				mockIdentifierValidationService,
 				mockSetupComponentVerificationCardKeystoreService);
 
 		final String dummySignature = "dummySignature";
 		when(mockSignatureKeystoreService.generateSignature(any(), any())).thenReturn(dummySignature.getBytes(StandardCharsets.UTF_8));
 
-		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = new SetupComponentVerificationCardKeystoreEntity();
-		setupComponentVerificationCardKeystoreEntity.setVerificationCardSetId(verificationCardSetId);
-		setupComponentVerificationCardKeystoreEntity.setVerificationCardId(verificationCardId);
+		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = mock(
+				SetupComponentVerificationCardKeystoreEntity.class, RETURNS_DEEP_STUBS);
+		when(setupComponentVerificationCardKeystoreEntity.getVerificationCardEntity().getVerificationCardSetEntity()
+				.getVerificationCardSetId()).thenReturn(verificationCardSetId);
+		when(setupComponentVerificationCardKeystoreEntity.getVerificationCardId()).thenReturn(verificationCardId);
+
 		when(mockSetupComponentVerificationCardKeystoreService.load(electionEventId, verificationCardId))
 				.thenReturn(setupComponentVerificationCardKeystoreEntity);
 
