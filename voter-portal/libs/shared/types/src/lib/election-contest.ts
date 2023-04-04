@@ -38,6 +38,10 @@ export class ElectionContest implements IContest {
     return !!this.listQuestion && this.listQuestion.maxChoices > 0;
   }
 
+  get allowsListWithoutCandidate(): boolean {
+    return !!this.candidatesQuestion && this.candidatesQuestion.minChoices === 0;
+  }
+
   private _allCandidates?: ICandidate[];
 
   get allCandidates(): ICandidate[] {

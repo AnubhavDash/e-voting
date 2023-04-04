@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Component, Input} from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import {FormArray, FormControl, FormGroup} from '@angular/forms';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {ConfirmationService} from '@swiss-post/shared/ui';
@@ -9,12 +9,12 @@ import {
   ConfirmationModalConfig,
   ElectionContest,
   ICandidate,
-  ICandidateList,
+  ICandidateList, ICandidateUserData,
   IContestUserData,
 } from '@swiss-post/types';
-import {EMPTY, Observable, of} from 'rxjs';
+import { EMPTY, Observable, of, Subscription } from 'rxjs';
 import {fromPromise} from 'rxjs/internal-compatibility';
-import {catchError, filter, map, switchMap} from 'rxjs/operators';
+import { catchError, filter, map, switchMap } from 'rxjs/operators';
 import {ListSelectionModalComponent} from '@swiss-post/list';
 
 @Component({
@@ -22,9 +22,10 @@ import {ListSelectionModalComponent} from '@swiss-post/list';
   templateUrl: './choose-list.component.html',
   styleUrls: ['./choose-list.component.scss'],
 })
-export class ChooseListComponent {
+export class ChooseListComponent implements OnInit, OnDestroy {
   @Input() electionContest!: ElectionContest;
   @Input() contestFormGroup!: FormGroup;
+  subscription!: Subscription;
 
   get listId(): FormControl {
     return this.contestFormGroup.get('listId') as FormControl;
@@ -41,7 +42,21 @@ export class ChooseListComponent {
   constructor(
     private readonly modalService: NgbModal,
     private readonly confirmationService: ConfirmationService,
-  ) {
+  ) {}
+
+  ngOnInit() {
+    this.subscription = this.candidates.valueChanges.pipe(
+      filter(() => !!this.listId.value && !this.electionContest.allowsListWithoutCandidate),
+      filter((candidateUserData: ICandidateUserData[]) => {
+        return candidateUserData.every(({ candidateId } ) => !candidateId);
+      })
+    ).subscribe(() => {
+      this.listId.setValue(null);
+    });
+  }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
   }
 
   openListSelectionModal() {
