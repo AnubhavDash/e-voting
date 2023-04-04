@@ -21,19 +21,30 @@ public class VerificationCardService {
 	private final VerificationCardRepository verificationCardRepository;
 	private final VerificationCardStateService verificationCardStateService;
 
-	public VerificationCardService(final VerificationCardRepository verificationCardRepository,
+	public VerificationCardService(
+			final VerificationCardRepository verificationCardRepository,
 			final VerificationCardStateService verificationCardStateService) {
 		this.verificationCardRepository = verificationCardRepository;
 		this.verificationCardStateService = verificationCardStateService;
 	}
 
+	@Transactional
 	public void saveVerificationCards(final List<VerificationCardEntity> verificationCardEntities) {
 		checkNotNull(verificationCardEntities);
 
+		// Save cards.
 		verificationCardRepository.saveAll(verificationCardEntities);
-		LOGGER.info("Saved verification cards. [amount: {}]", verificationCardEntities.size());
+
+		// Save associated states.
+		final List<VerificationCardStateEntity> verificationCardStateEntities = verificationCardEntities.stream()
+				.map(VerificationCardEntity::getVerificationCardStateEntity)
+				.toList();
+		verificationCardStateService.saveVerificationCardStates(verificationCardStateEntities);
+
+		LOGGER.info("Saved verification cards and states. [amount: {}]", verificationCardEntities.size());
 	}
 
+	@Transactional
 	public VerificationCardEntity getVerificationCardEntity(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
@@ -80,7 +91,7 @@ public class VerificationCardService {
 		validateUUID(credentialId);
 
 		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getLastSuccessfulAuthenticationChallenge();
+		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getLastSuccessfulAuthenticationAttempt();
 	}
 
 	@Transactional

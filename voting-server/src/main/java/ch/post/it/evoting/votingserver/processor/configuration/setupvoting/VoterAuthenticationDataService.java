@@ -11,6 +11,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
@@ -18,6 +19,7 @@ import ch.post.it.evoting.votingserver.processor.VerificationCardEntity;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.processor.VerificationCardSetService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardStateEntity;
 
 @Service
 public class VoterAuthenticationDataService {
@@ -34,6 +36,7 @@ public class VoterAuthenticationDataService {
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
+	@Transactional
 	public void saveVoterAuthenticationData(final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload) {
 		checkNotNull(setupComponentVoterAuthenticationDataPayload);
 
@@ -48,8 +51,9 @@ public class VoterAuthenticationDataService {
 					final String votingCardId = setupComponentVoterAuthenticationData.votingCardId();
 					final String credentialId = setupComponentVoterAuthenticationData.credentialId();
 
+					final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 					return new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId, votingCardId,
-							setupComponentVoterAuthenticationData);
+							setupComponentVoterAuthenticationData, verificationCardStateEntity);
 				})
 				.toList();
 

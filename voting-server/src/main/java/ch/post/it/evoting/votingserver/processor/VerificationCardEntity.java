@@ -8,9 +8,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import javax.persistence.Convert;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
+import javax.persistence.PrimaryKeyJoinColumn;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
@@ -34,6 +37,10 @@ public class VerificationCardEntity {
 	@Convert(converter = VoterAuthenticationDataConverter.class)
 	private SetupComponentVoterAuthenticationData voterAuthenticationData;
 
+	@PrimaryKeyJoinColumn
+	@OneToOne(fetch = FetchType.LAZY, optional = false)
+	private VerificationCardStateEntity verificationCardStateEntity;
+
 	@Version
 	private Integer changeControlId;
 
@@ -41,12 +48,14 @@ public class VerificationCardEntity {
 	}
 
 	public VerificationCardEntity(final String verificationCardId, final VerificationCardSetEntity verificationCardSetEntity,
-			final String credentialId, final String votingCardId, final SetupComponentVoterAuthenticationData voterAuthenticationData) {
+			final String credentialId, final String votingCardId, final SetupComponentVoterAuthenticationData voterAuthenticationData,
+			final VerificationCardStateEntity verificationCardStateEntity) {
 		this.verificationCardId = validateUUID(verificationCardId);
 		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
 		this.credentialId = validateUUID(credentialId);
 		this.votingCardId = validateUUID(votingCardId);
 		this.voterAuthenticationData = checkNotNull(voterAuthenticationData);
+		this.verificationCardStateEntity = checkNotNull(verificationCardStateEntity);
 	}
 
 	public String getVerificationCardId() {
@@ -68,4 +77,9 @@ public class VerificationCardEntity {
 	public SetupComponentVoterAuthenticationData getVoterAuthenticationData() {
 		return voterAuthenticationData;
 	}
+
+	public VerificationCardStateEntity getVerificationCardStateEntity() {
+		return verificationCardStateEntity;
+	}
+
 }
