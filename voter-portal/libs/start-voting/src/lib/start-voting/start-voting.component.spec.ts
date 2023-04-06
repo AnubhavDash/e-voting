@@ -9,33 +9,31 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
 import { InputMaskModule } from '@ngneat/input-mask';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
-import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
 import { RandomInitializationCode, RandomInt } from '@swiss-post/shared/testing';
 import {
-  BackendErrorComponent, CancelState, ClearableInputComponent, FAQService, ProcessCancellationService, ProgressService,
+  BackendErrorComponent,
+  CancelState,
+  ClearableInputComponent,
+  FAQService,
+  ProcessCancellationService,
+  ProgressService,
+  ReplacePlaceholdersPipe,
 } from '@swiss-post/shared/ui';
-import { BackendError, Identification, IVoterPortalConfig } from '@swiss-post/types';
-import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { Identification } from '@swiss-post/types';
+import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { IdentificationComponent } from '../identification/identification.component';
 
 import { StartVotingComponent } from './start-voting.component';
 
-class MockState {
-  error: BackendError | undefined;
-}
-
 describe('StartVotingComponent', () => {
   let fixture: ComponentFixture<StartVotingComponent>;
   let component: StartVotingComponent;
-  let store: MockStore;
   let processCancellationService: ProcessCancellationService;
   let faqService: FAQService;
-
-  const initialState: MockState = Object.freeze(new MockState());
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -47,24 +45,22 @@ describe('StartVotingComponent', () => {
         HttpClientTestingModule,
         RouterTestingModule,
         TranslateTestingModule.withTranslations({}),
-      ], providers: [
+      ],
+      providers: [
         MockProvider(ProgressService),
-        provideMockStore({
-          initialState: { [SHARED_FEATURE_KEY]: initialState },
-        }),
+        provideMockStore({}),
         MockProvider(ProcessCancellationService, {
           cancelState: CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS,
         }),
-        MockProvider(FAQService), MockProvider(ConfigurationService, {
-          configuration: {
-            identification: '' as Identification,
-          } as IVoterPortalConfig,
-        }),
-      ], declarations: [
+        MockProvider(FAQService),
+        MockProvider(ConfigurationService),
+      ],
+      declarations: [
         StartVotingComponent,
         MockComponent(ClearableInputComponent),
         MockComponent(IdentificationComponent),
         MockComponent(BackendErrorComponent),
+        MockPipe(ReplacePlaceholdersPipe),
       ],
     }).compileComponents();
   });
@@ -73,7 +69,6 @@ describe('StartVotingComponent', () => {
     fixture = TestBed.createComponent(StartVotingComponent);
     component = fixture.componentInstance;
 
-    store = TestBed.inject(MockStore);
     processCancellationService = TestBed.inject(ProcessCancellationService);
     faqService = TestBed.inject(FAQService);
 
@@ -145,37 +140,6 @@ describe('StartVotingComponent', () => {
     });
   });
 
-  describe('backend errors', () => {
-    let pageLevelError: DebugElement;
-    let initialisationCodeError: DebugElement;
-
-    function setBackendError(error: object | undefined) {
-      store.setState({ [SHARED_FEATURE_KEY]: { ...initialState, error } });
-
-      fixture.detectChanges();
-
-      pageLevelError = fixture.debugElement.query(By.css('swp-backenderror'));
-      initialisationCodeError = fixture.debugElement.query(By.css('#initializationCode-invalid'));
-    }
-
-    it('should not show any backend error by default', () => {
-      expect(pageLevelError).toBeFalsy();
-      expect(initialisationCodeError).toBeFalsy();
-    });
-
-    it('should show the backend error at page level if it does not concern the initialisation code', () => {
-      setBackendError({ badKey: false });
-      expect(pageLevelError).toBeTruthy();
-      expect(initialisationCodeError).toBeFalsy();
-    });
-
-    it('should show the backend error at form level if it does concern the initialisation code', () => {
-      setBackendError({ badKey: true });
-      expect(pageLevelError).toBeFalsy();
-      expect(initialisationCodeError).toBeTruthy();
-    });
-  });
-
   describe('information messages', () => {
     function getInfoMessage(id: string): DebugElement {
       return fixture.debugElement.query(By.css(`#${id}`));
@@ -201,7 +165,7 @@ describe('StartVotingComponent', () => {
       processCancellationService.cancelState = CancelState.LEAVE_PROCESS;
 
       Object.values(Identification).forEach(identification => {
-        component.identification = identification;
+        component.configuration.identification = identification;
         fixture.detectChanges();
 
         const leaveMessage = getInfoMessage('leaveMessage');

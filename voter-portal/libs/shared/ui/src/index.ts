@@ -14,7 +14,7 @@ export * from './lib/backend-error/backend-error.component';
 export * from './lib/faq/faq.service';
 export * from './lib/faq/faq-modal/faq-modal.component';
 export * from './lib/markdown/markdown.pipe';
-export * from './lib/placeholder/placeholder.service';
+export * from './lib/placeholder/replace-placeholders.pipe';
 export * from './lib/process-cancellation/process-cancellation.service';
 export * from './lib/progress/progress-modal/progress-modal.component';
 export * from './lib/progress/progress.service';

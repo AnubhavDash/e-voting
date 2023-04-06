@@ -25,7 +25,7 @@ export class LegalTermsComponent implements OnInit {
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly store: Store,
-    private readonly configurationService: ConfigurationService,
+    private readonly configuration: ConfigurationService,
     private readonly translate: TranslateService
   ) {
   }
@@ -37,9 +37,7 @@ export class LegalTermsComponent implements OnInit {
   }
 
   agree(): void {
-    const platformRootCA = this.configurationService.configuration?.platformRootCA;
-
-    if (!platformRootCA || platformRootCA.trim() === '') {
+    if (!this.configuration.platformRootCA || this.configuration.platformRootCA.trim() === '') {
       throw new Error("The platformRootCA is undefined or empty.")
     }
 
@@ -47,7 +45,7 @@ export class LegalTermsComponent implements OnInit {
       lib: this.libPath,
       lang: this.translate.currentLang,
       tenantId: this.tenantId,
-      platformRootCA: platformRootCA,
+      platformRootCA: this.configuration.platformRootCA,
       electionEventId: this.electionEventId,
     };
 

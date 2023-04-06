@@ -85,7 +85,7 @@ export class OvBackendService implements BackendService {
         BallotResponseStatus.WRONG_BALLOT_CASTING_KEY,
       ].includes(this.ballot.status)
     ) {
-      throw new BackendError({ validationErrorMsg: ErrorMessage.INACTIVE_KEY });
+      throw new BackendError({ validationErrorMsg: ErrorMessage.VOTING_CARD_INACTIVE });
     }
 
     // this object has cyclic properties (parent), so it can not be 'serialized'.

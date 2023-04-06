@@ -124,10 +124,10 @@ describe('BackendService', () => {
     );
 
     it(
-      'should throw error with message INACTIVE_KEY for BLOCKED ballot',
+      'should throw error with message VOTING_CARD_INACTIVE for BLOCKED ballot',
       waitForAsync(async () => {
         mockOvApi.requestBallot.mockImplementationOnce(() => {
-          return of({status: BallotResponseStatus.BLOCKED}).toPromise();
+          return of({ status: BallotResponseStatus.BLOCKED }).toPromise();
         });
 
         expect.assertions(2);
@@ -136,7 +136,7 @@ describe('BackendService', () => {
         } catch (e) {
           expect(e).toBeInstanceOf(BackendError);
           expect((e as BackendError).validationErrorMsg).toBe(
-            ErrorMessage.INACTIVE_KEY
+            ErrorMessage.VOTING_CARD_INACTIVE,
           );
         }
       })

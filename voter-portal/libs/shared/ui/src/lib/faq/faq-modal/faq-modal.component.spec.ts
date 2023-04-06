@@ -1,18 +1,18 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from '@angular/platform-browser';
-import {NgbAccordionModule, NgbActiveModal, NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {ConfigurationService} from '@swiss-post/shared/configuration';
-import {RandomKey} from '@swiss-post/shared/testing';
-import {FAQSection, Identification, IVoterPortalConfig} from '@swiss-post/types';
-import { MockDirective, MockProvider } from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NgbAccordionModule, NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { RandomKey } from '@swiss-post/shared/testing';
+import { ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
+import { FAQSection, Identification, IVoterPortalConfig } from '@swiss-post/types';
+import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ParagraphsDirective } from '../../paragraphs/paragraphs.directive';
-import {PlaceholderService} from '../../placeholder/placeholder.service';
 
-import {FAQModalComponent} from './faq-modal.component';
+import { FAQModalComponent } from './faq-modal.component';
 
 describe('FAQModalComponent', () => {
   let component: FAQModalComponent;
@@ -35,8 +35,9 @@ describe('FAQModalComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-          FAQModalComponent,
-          MockDirective(ParagraphsDirective)
+        FAQModalComponent,
+        MockDirective(ParagraphsDirective),
+        MockPipe(ReplacePlaceholdersPipe, value => value),
       ],
       imports: [
         TranslateTestingModule.withTranslations({}),
@@ -45,12 +46,7 @@ describe('FAQModalComponent', () => {
       providers: [
         MockProvider(NgbModal),
         MockProvider(NgbActiveModal, {dismiss}),
-        MockProvider(ConfigurationService, {
-          configuration: voterPortalConfig
-        }),
-        MockProvider(PlaceholderService, {
-          currentValue: {}
-        }),
+        MockProvider(ConfigurationService, voterPortalConfig),
       ],
     }).compileComponents();
   });

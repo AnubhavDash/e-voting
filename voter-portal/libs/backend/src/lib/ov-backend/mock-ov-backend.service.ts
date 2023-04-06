@@ -150,13 +150,11 @@ class MockOvBackendService implements BackendService {
           if (voter.initializationCode.substring(2, 3) === 'r') {
             throwBackendError({
               numberOfRemainingAttempts: 3,
-              validationErrorMsg: ErrorMessage.ERROR_RETRY,
-              badKey: false,
+              validationErrorMsg: ErrorMessage.IDENTIFICATION_INVALID,
             });
           } else if (voter.initializationCode.substring(2, 3) === 'b') {
             throwBackendError({
-              validationErrorMsg: ErrorMessage.VALIDATION_ERROR,
-              badKey: true,
+              validationErrorMsg: ErrorMessage.INITIALIZATION_CODE_INVALID,
             });
           }
 
@@ -183,9 +181,7 @@ class MockOvBackendService implements BackendService {
             this.tokenExpiredScenario === TokenExpiredScenario.ExpiredReview
           ) {
             throwBackendError({
-              validationErrorMsg: ErrorMessage.AUTH_TOKEN_EXPIRED,
-              badKey: false,
-              authTokenExpired: true,
+              validationErrorMsg: ErrorMessage.SESSION_EXPIRED,
             });
           }
           return sendVoteResponse;
@@ -206,20 +202,16 @@ class MockOvBackendService implements BackendService {
             this.tokenExpiredScenario === TokenExpiredScenario.ExpiredVerify
           ) {
             throwBackendError({
-              validationErrorMsg: ErrorMessage.AUTH_TOKEN_EXPIRED,
-              badKey: false,
-              authTokenExpired: true,
+              validationErrorMsg: ErrorMessage.SESSION_EXPIRED,
             });
           } else if (confirmVote.ballotCastingKey.substring(0, 1) === '9') {
             throwBackendError({
               validationErrorMsg: ErrorMessage.CONNECTION_ERROR,
-              badKey: false,
             });
           } else if (confirmVote.ballotCastingKey.substring(0, 1) === '8') {
             throwBackendError({
               numberOfRemainingAttempts: 3,
-              validationErrorMsg: ErrorMessage.BCK_ATTEMPTS_EXCEEDED,
-              badKey: true,
+              validationErrorMsg: ErrorMessage.BALLOT_CASTING_BLOCKED,
             });
           }
           return confirmVoteResponse;

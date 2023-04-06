@@ -51,7 +51,6 @@ describe('AccordionDirective', () => {
   });
 
   it('should render the accordion button with an id', () => {
-    console.log(accordionButton.id);
     expect(accordionButton.id).toBeTruthy();
   });
 

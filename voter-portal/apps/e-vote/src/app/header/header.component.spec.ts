@@ -1,29 +1,29 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By, Title} from '@angular/platform-browser';
-import {RouterTestingModule} from '@angular/router/testing';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {TranslateService} from '@ngx-translate/core';
-import {environment} from '@swiss-post/backend';
-import {IconComponent} from '@swiss-post/shared/icons';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By, Title } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { TranslateService } from '@ngx-translate/core';
+import { environment } from '@swiss-post/backend';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { IconComponent } from '@swiss-post/shared/icons';
 import * as Actions from '@swiss-post/shared/state';
-import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
-import {RandomArray, RandomItem} from '@swiss-post/shared/testing';
-import {FAQService, PlaceholderService} from '@swiss-post/shared/ui';
-import {Identification, IVoterPortalConfig, Language} from '@swiss-post/types';
-import {MockComponent, MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
+import { RandomArray, RandomItem } from '@swiss-post/shared/testing';
+import { FAQService, ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
+import { Identification, IVoterPortalConfig, Language } from '@swiss-post/types';
+import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {HeaderComponent} from './header.component';
-import {ConfigurationService} from "@swiss-post/shared/configuration";
+import { HeaderComponent } from './header.component';
 
 // Mock environment configuration
 jest.mock('@swiss-post/backend');
 environment.availableLanguages = RandomArray((i) => {
-  return {id: `lang-${i}`, label: `Language ${i}`};
+  return { id: `lang-${i}`, label: `Language ${i}` };
 }, 6, 3);
 
 describe('HeaderComponent', () => {
@@ -49,17 +49,18 @@ describe('HeaderComponent', () => {
         RouterTestingModule,
         TranslateTestingModule
           .withTranslations({})
-          .withDefaultLanguage(defaultLanguage.id)
+          .withDefaultLanguage(defaultLanguage.id),
       ],
-      declarations: [HeaderComponent, MockComponent(IconComponent)],
+      declarations: [
+        HeaderComponent,
+        MockComponent(IconComponent),
+        MockPipe(ReplacePlaceholdersPipe),
+      ],
       providers: [
-        provideMockStore({initialState: {}}),
+        provideMockStore({ initialState: {} }),
         MockProvider(FAQService),
         MockProvider(Title),
-        MockProvider(PlaceholderService),
-        MockProvider(ConfigurationService, {
-          configuration: voterPortalConfig
-        }),
+        MockProvider(ConfigurationService, voterPortalConfig),
       ],
     }).compileComponents();
   });

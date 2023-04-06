@@ -1,32 +1,29 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Component} from '@angular/core';
-import {Router} from '@angular/router';
-import {Store} from '@ngrx/store';
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { Store } from '@ngrx/store';
+import * as Actions from '@swiss-post/shared/state';
 import {
   getContestsAndContestsUserData,
-  getLoading,
-  getBackendError,
-  hasBackendError,
   getHasVoteResponse,
+  getLoading,
+  hasBackendError,
 } from '@swiss-post/shared/state';
-import {BackendError, ConfirmationModalConfig, IContestAndContestUserData} from '@swiss-post/types';
-import {Observable, of, partition} from 'rxjs';
-import {map} from 'rxjs/operators';
-import * as Actions from '@swiss-post/shared/state';
-import {ConfirmationService, ProcessCancellationService, ProgressService} from '@swiss-post/shared/ui';
+import { ConfirmationService, ProcessCancellationService, ProgressService } from '@swiss-post/shared/ui';
+import { ConfirmationModalConfig, IContestAndContestUserData } from '@swiss-post/types';
+import { Observable, of, partition } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'swp-review',
   templateUrl: './review.component.html',
-  styleUrls: ['./review.component.scss'],
+  styleUrls: [ './review.component.scss' ],
 })
 export class ReviewComponent {
   contestsAndValues$: Observable<IContestAndContestUserData[] | undefined>;
   isLoading$: Observable<boolean> = this.store.select(getLoading);
-  error$: Observable<BackendError | null | undefined> =
-    this.store.select(getBackendError);
 
   constructor(
     private readonly store: Store,

@@ -1,62 +1,47 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Component, ElementRef, ViewChild} from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
-import {createMask} from '@ngneat/input-mask';
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { createMask } from '@ngneat/input-mask';
+import { Store } from '@ngrx/store';
+import { TranslateService } from '@ngx-translate/core';
 import * as Actions from '@swiss-post/shared/state';
-import {Store} from '@ngrx/store';
 import {
+  getHasConfirmVoteResponse,
   getLoading,
   getSentButNotCast,
-  getBackendError,
   getVerifyData,
   hasBackendError,
-  getHasConfirmVoteResponse,
 } from '@swiss-post/shared/state';
+import { FAQService, ProcessCancellationService, ProgressService } from '@swiss-post/shared/ui';
 import {
-  ProcessCancellationService,
-  FAQService,
-  PlaceholderService,
-  ProgressService,
-} from '@swiss-post/shared/ui';
-import {
+  ErrorMessage,
   FAQSection,
+  IConfirmVote,
   IContest,
   IContestUserData,
-  ISendVoteResponse,
   IContestVerifyData,
-  IConfirmVote,
-  BackendError,
+  ISendVoteResponse,
 } from '@swiss-post/types';
-import {map} from 'rxjs/operators';
-import {Observable} from 'rxjs';
-import {TranslateService} from '@ngx-translate/core';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'swp-verify',
   templateUrl: './verify.component.html',
-  styleUrls: ['./verify.component.scss'],
+  styleUrls: [ './verify.component.scss' ],
 })
 export class VerifyComponent {
   @ViewChild('bckInput') bckInput: ElementRef<HTMLInputElement> | null = null;
 
   readonly FAQSection = FAQSection;
+  readonly ErrorMessage = ErrorMessage;
 
   isLoading$: Observable<boolean> = this.store.select(getLoading);
-  error$: Observable<BackendError | null | undefined> =
-    this.store.select(getBackendError);
-
   sentButNotCast$ = this.store.select(getSentButNotCast);
-
   ballotCastingKeyForm: FormGroup;
   bckMask = createMask('9999 9999 9');
-
   sendVoteResponseAndContests$ = this.store
     .select(getVerifyData)
     .pipe(map((data) => this.buildModel(data)));
@@ -70,7 +55,6 @@ export class VerifyComponent {
     private readonly fb: FormBuilder,
     private readonly cancelProcessService: ProcessCancellationService,
     private readonly faqService: FAQService,
-    public readonly placeholders: PlaceholderService,
     private readonly progress: ProgressService,
     public readonly translate: TranslateService
   ) {

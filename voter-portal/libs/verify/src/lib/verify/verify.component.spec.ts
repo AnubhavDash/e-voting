@@ -1,34 +1,16 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
-import {ReactiveFormsModule} from '@angular/forms';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {IconComponent} from '@swiss-post/shared/icons';
-import {VerifyComponent} from './verify.component';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {InputMaskModule} from '@ngneat/input-mask';
-import {MockComponent, MockProvider} from 'ng-mocks';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 import '@angular/localize/init';
-import {
-  ProcessCancellationService,
-  ClearableInputComponent,
-  FAQService,
-  PlaceholderService,
-  ProgressService,
-  BackendErrorComponent,
-} from '@swiss-post/shared/ui';
-import {
-  BallotResponseStatus,
-  BackendError,
-  IBallotResponse,
-  IContest,
-  IContestUserData,
-  ISendVoteResponse,
-  FAQSection,
-  IBallot,
-} from '@swiss-post/types';
+import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { InputMaskModule } from '@ngneat/input-mask';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { IconComponent } from '@swiss-post/shared/icons';
+import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
 import {
   MockChoiceCodes,
   MockContest,
@@ -36,17 +18,33 @@ import {
   MockQuestions,
   RandomArray,
 } from '@swiss-post/shared/testing';
-import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
-import {VerifyContestContainerComponent} from '../verify-contest-container/verify-contest-container.component';
-import {DebugElement} from '@angular/core';
-import {By} from '@angular/platform-browser';
+import {
+  BackendErrorComponent,
+  ClearableInputComponent,
+  FAQService,
+  ProcessCancellationService,
+  ProgressService,
+  ReplacePlaceholdersPipe,
+} from '@swiss-post/shared/ui';
+import {
+  BallotResponseStatus,
+  FAQSection,
+  IBallot,
+  IBallotResponse,
+  IContest,
+  IContestUserData,
+  ISendVoteResponse,
+} from '@swiss-post/types';
+import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { VerifyContestContainerComponent } from '../verify-contest-container/verify-contest-container.component';
+import { VerifyComponent } from './verify.component';
 
 class MockState {
   ballot: IBallotResponse;
   ballotUserData: { contests: IContestUserData[] } | undefined;
   voteResponse: ISendVoteResponse;
   sentButNotCast: boolean | undefined;
-  error: BackendError | undefined;
   loading = false;
 
   constructor() {
@@ -83,12 +81,12 @@ describe('VerifyComponent', () => {
         MockComponent(VerifyContestContainerComponent),
         MockComponent(BackendErrorComponent),
         MockComponent(IconComponent),
+        MockPipe(ReplacePlaceholdersPipe),
       ],
       providers: [
         provideMockStore({
           initialState: {[SHARED_FEATURE_KEY]: initialState},
         }),
-        MockProvider(PlaceholderService),
         MockProvider(ProcessCancellationService),
         MockProvider(FAQService),
         MockProvider(ProgressService),
@@ -232,40 +230,6 @@ describe('VerifyComponent', () => {
     it('do not show "abandonned process in previous session" message if flag is not set', () => {
       setFlagSentButNotCast(false);
       expect(sentButNotCastDiv).toBeFalsy();
-    });
-  });
-
-  describe('backend-error messages', () => {
-    let allErrorComponents: DebugElement[];
-    const setError = (error: BackendError | undefined) => {
-      store.setState({[SHARED_FEATURE_KEY]: {...initialState, error}});
-      fixture.detectChanges();
-      allErrorComponents = fixture.debugElement.queryAll(
-        By.css('swp-backenderror')
-      );
-    };
-
-    it('should not show any backend-error by default', () => {
-      setError(undefined);
-      expect(allErrorComponents.length).toBe(0);
-    });
-
-    it('should show backend-error in top area', () => {
-      setError({
-        badKey: false,
-      } as BackendError);
-      expect(allErrorComponents.length).toBe(1);
-      expect(allErrorComponents[0].attributes['id']).toBe('backend_error');
-    });
-
-    it('should show backend-error below by the ballot casting key', () => {
-      setError({
-        badKey: true,
-      } as BackendError);
-      expect(allErrorComponents.length).toBe(1);
-      expect(allErrorComponents[0].attributes['id']).toBe(
-        'backend_error_key_related'
-      );
     });
   });
 

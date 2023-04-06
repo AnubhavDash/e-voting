@@ -1,41 +1,37 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {IVoterPortalConfig} from '@swiss-post/types';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
-import {shareReplay, tap} from 'rxjs/operators';
-import {environment} from '@swiss-post/backend';
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { environment } from '@swiss-post/backend';
+import {
+  IContestsCapabilities,
+  Identification,
+  IHeaderConfig,
+  ITranslatePlaceholders,
+  IVoterPortalConfig,
+} from '@swiss-post/types';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ConfigurationService {
-  private config: IVoterPortalConfig | undefined; // Initialized by app.module.ts.
-  private config$: Observable<IVoterPortalConfig> | null = null;
+export class ConfigurationService implements IVoterPortalConfig {
+  contestsCapabilities!: IContestsCapabilities;
+  header!: IHeaderConfig;
+  identification!: Identification;
+  platformRootCA!: string;
+  translatePlaceholders?: ITranslatePlaceholders;
 
   constructor(
-    private readonly http: HttpClient
+    private readonly http: HttpClient,
   ) {
   }
 
-  get configuration$(): Observable<IVoterPortalConfig> {
-    if (!this.config$) {
-      this.config$ = this.http
-        .get<IVoterPortalConfig>(environment.voterPortalConfig)
-        .pipe(
-          tap((config) => {
-            this.config = config;
-          }),
-          // Cache: replay the response on each subscription.
-          shareReplay(1)
-        );
-    }
-    return this.config$;
-  }
-
-  get configuration() {
-    return this.config;
+  fetchPortalConfiguration(): Promise<IVoterPortalConfig> {
+    return this.http
+      .get<IVoterPortalConfig>(environment.voterPortalConfig)
+      .pipe(tap(configuration => Object.assign(this, configuration)))
+      .toPromise();
   }
 }

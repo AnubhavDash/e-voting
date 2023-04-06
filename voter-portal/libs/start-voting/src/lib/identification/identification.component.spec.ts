@@ -1,25 +1,20 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {DebugElement} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import {By} from '@angular/platform-browser';
-import {Identification} from '@swiss-post/types';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {IdentificationComponent} from './identification.component';
-import {MockComponent, MockModule} from 'ng-mocks';
-import {SharedIconsModule} from '@swiss-post/shared/icons';
-import {NgbDatepickerModule} from '@ng-bootstrap/ng-bootstrap';
-import {InputMaskModule} from '@ngneat/input-mask';
-import {ClearableInputComponent} from '@swiss-post/shared/ui';
-import {RandomString} from '@swiss-post/shared/testing';
+import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
+import { InputMaskModule } from '@ngneat/input-mask';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { SharedIconsModule } from '@swiss-post/shared/icons';
+import { RandomString } from '@swiss-post/shared/testing';
+import { BackendErrorComponent, ClearableInputComponent } from '@swiss-post/shared/ui';
+import { Identification } from '@swiss-post/types';
+import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { IdentificationComponent } from './identification.component';
 
 describe('IdentificationComponent', () => {
   let component: IdentificationComponent;
@@ -29,8 +24,8 @@ describe('IdentificationComponent', () => {
 
   function getContestFormGroup(): FormGroup {
     return new FormGroup({
-      initializationCode: new FormControl('', [Validators.required]),
-      dobOrYob: new FormControl('', [Validators.required]),
+      initializationCode: new FormControl('', [ Validators.required ]),
+      dobOrYob: new FormControl('', [ Validators.required ]),
     });
   }
 
@@ -49,7 +44,11 @@ describe('IdentificationComponent', () => {
       declarations: [
         IdentificationComponent,
         MockComponent(ClearableInputComponent),
+        MockComponent(BackendErrorComponent),
       ],
+      providers: [
+        MockProvider(ConfigurationService),
+      ]
     }).compileComponents();
   });
 
@@ -61,7 +60,7 @@ describe('IdentificationComponent', () => {
   });
 
   it('should not crash if there is no identification method', () => {
-    component.identification = undefined;
+    component.configuration.identification = '' as Identification;
     fixture.detectChanges();
     const divs = fixture.debugElement.queryAll(By.css('div'));
     expect(divs.length).toBe(0);
@@ -73,7 +72,7 @@ describe('IdentificationComponent', () => {
     };
 
     beforeEach(() => {
-      component.identification = Identification.DATE_OF_BIRTH;
+      component.configuration.identification = Identification.DATE_OF_BIRTH;
       fixture.detectChanges();
       dateOfBirthInput = fixture.debugElement.query(By.css('#dateOfBirth'));
       yearOfBirthInput = fixture.debugElement.query(By.css('#yearOfBirth'));
@@ -123,7 +122,7 @@ describe('IdentificationComponent', () => {
     };
 
     beforeEach(() => {
-      component.identification = Identification.YEAR_OF_BIRTH;
+      component.configuration.identification = Identification.YEAR_OF_BIRTH;
       fixture.detectChanges();
       dateOfBirthInput = fixture.debugElement.query(By.css('#dateOfBirth'));
       yearOfBirthInput = fixture.debugElement.query(By.css('#yearOfBirth'));

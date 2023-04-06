@@ -1,8 +1,8 @@
 <!--
   (c) Copyright 2022 Swiss Post Ltd.
 -->
-<!-- Full birthdate authentication -->
-<div class="mt-5" *ngIf="identification === Identification.DATE_OF_BIRTH">
+<!-- Full birthdate identification -->
+<div class="mt-5" *ngIf="configuration.identification === Identification.DATE_OF_BIRTH">
   <h2 class="h4">
     <label for="dateOfBirth">
       {{ 'startvoting.dob' | translate }}
@@ -12,23 +12,23 @@
     <swp-clearable-input buttonLabel="startvoting.dob.clear">
       <!-- using a standalone ngModel to prevent ngbDate validators from being added to the dobOrYof form control -->
       <input
-          #datepicker="ngbDatepicker"
-          (dateSelect)="datePickerSelectedDate = $event"
-          (ngModelChange)="dobOrYob.setValue($event)"
-          [class.is-invalid]="showErrors && dobOrYob.invalid"
-          [inputMask]="dateOfBirthMask"
-          [maxDate]="datepickerMaxDate"
-          [minDate]="datepickerMinDate"
-          [ngModelOptions]="{standalone: true}"
-          [placeholder]="'datepicker.placeholder' | translate"
-          [startDate]="datePickerSelectedDate || datepickerDefaultDate"
-          aria-describedby="dateOfBirth-required"
-          class="form-control form-control-lg form-control-monospace"
-          id="dateOfBirth"
-          inputmode="numeric"
-          ngbDatepicker
-          ngModel
-          required
+              #datepicker="ngbDatepicker"
+              (dateSelect)="datePickerSelectedDate = $event"
+              (ngModelChange)="dobOrYob.setValue($event)"
+              [class.is-invalid]="showErrors && dobOrYob.invalid"
+              [inputMask]="dateOfBirthMask"
+              [maxDate]="datepickerMaxDate"
+              [minDate]="datepickerMinDate"
+              [ngModelOptions]="{standalone: true}"
+              [placeholder]="'datepicker.placeholder' | translate"
+              [startDate]="datePickerSelectedDate || datepickerDefaultDate"
+              aria-describedby="dateOfBirth-required identification-invalid"
+              class="form-control form-control-lg form-control-monospace"
+              id="dateOfBirth"
+              inputmode="numeric"
+              ngbDatepicker
+              ngModel
+              required
       >
     </swp-clearable-input>
     <button class="btn btn-outline-dark" (click)="datepicker.toggle()" type="button">
@@ -46,8 +46,8 @@
   </p>
 </div>
 
-<!-- Year of birth authentification -->
-<div class="mt-5" *ngIf="identification === Identification.YEAR_OF_BIRTH">
+<!-- Year of birth identification -->
+<div class="mt-5" *ngIf="configuration.identification === Identification.YEAR_OF_BIRTH">
   <h2 class="h4">
     <label for="yearOfBirth">
       {{ 'startvoting.yob' | translate }}
@@ -59,7 +59,7 @@
         [class.is-invalid]="showErrors && dobOrYob?.invalid"
         [formControl]="dobOrYob"
         [inputMask]="yearOfBirthMask"
-        aria-describedby="yearOfBirth-required"
+        aria-describedby="yearOfBirth-required identification-invalid"
         class="form-control form-control-lg form-control-monospace"
         id="yearOfBirth"
         inputmode="numeric"
@@ -77,3 +77,10 @@
     {{ 'startvoting.validation.yob.required' | translate }}
   </p>
 </div>
+
+<!-- Identification error -->
+<swp-backenderror
+    [includeOnly]="ErrorMessage.IDENTIFICATION_INVALID"
+    alertId="identification-invalid"
+    class="mt-3"
+></swp-backenderror>

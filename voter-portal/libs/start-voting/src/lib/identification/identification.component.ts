@@ -1,27 +1,26 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Component, Input} from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import { NgbCalendar } from '@ng-bootstrap/ng-bootstrap';
-import {NgbDateStruct} from '@ng-bootstrap/ng-bootstrap';
-import {createMask, InputmaskOptions} from '@ngneat/input-mask';
-import {TranslateService} from '@ngx-translate/core';
-import {SwpDateAdapter, SwpDateParserFormatter} from '@swiss-post/shared/ui';
-import {Identification} from '@swiss-post/types';
-import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
+import { Component, Input } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NgbCalendar, NgbDateStruct } from '@ng-bootstrap/ng-bootstrap';
+import { createMask, InputmaskOptions } from '@ngneat/input-mask';
+import { TranslateService } from '@ngx-translate/core';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { SwpDateAdapter, SwpDateParserFormatter } from '@swiss-post/shared/ui';
+import { ErrorMessage, Identification } from '@swiss-post/types';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'swp-identification',
   templateUrl: './identification.component.html',
-  styleUrls: ['./identification.component.scss'],
-  providers: [SwpDateAdapter, SwpDateParserFormatter]
+  styleUrls: [ './identification.component.scss' ],
+  providers: [ SwpDateAdapter, SwpDateParserFormatter ],
 })
 export class IdentificationComponent {
   @Input() voterForm!: FormGroup;
   @Input() showErrors = false;
-  @Input() identification: Identification | undefined;
   yearOfBirthMask = createMask('9999');
   dateOfBirthMask$: Observable<InputmaskOptions<string>>;
   datepickerMinDate: NgbDateStruct;
@@ -29,6 +28,7 @@ export class IdentificationComponent {
   datepickerDefaultDate: NgbDateStruct;
 
   readonly Identification = Identification;
+  readonly ErrorMessage = ErrorMessage;
 
   get dobOrYob(): FormControl {
     return this.voterForm.get('dobOrYob') as FormControl;
@@ -43,6 +43,7 @@ export class IdentificationComponent {
   }
 
   constructor(
+    public readonly configuration: ConfigurationService,
     private readonly translate: TranslateService,
     private readonly dateAdapter: SwpDateAdapter,
     private readonly dateParserFormatter: SwpDateParserFormatter,

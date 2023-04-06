@@ -8,12 +8,14 @@ import { Store } from '@ngrx/store';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import * as Actions from '@swiss-post/shared/state';
 import {
-  getBackendError, getElectionEventId, getIsAuthenticated, getIsBallotDataLoaded, getLoading, hasBackendError,
+  getElectionEventId,
+  getIsAuthenticated,
+  getIsBallotDataLoaded,
+  getLoading,
+  hasBackendError,
 } from '@swiss-post/shared/state';
-import {
-  CancelState, FAQService, PlaceholderService, ProcessCancellationService, ProgressService,
-} from '@swiss-post/shared/ui';
-import { BackendError, FAQSection, Identification } from '@swiss-post/types';
+import { CancelState, FAQService, ProcessCancellationService, ProgressService } from '@swiss-post/shared/ui';
+import { ErrorMessage, FAQSection, Identification } from '@swiss-post/types';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -25,32 +27,28 @@ export class StartVotingComponent implements OnInit {
   @ViewChild('startVotingInput') startVotingInput: ElementRef<HTMLInputElement> | null = null;
   readonly Identification = Identification;
   readonly CancelState = CancelState;
+  readonly ErrorMessage = ErrorMessage;
   isLoading$: Observable<boolean> = this.store.select(getLoading);
-  error$: Observable<BackendError | null | undefined> = this.store.select(getBackendError);
   electionEventId$: Observable<string | null | undefined> = this.store.select(getElectionEventId);
   voterForm: FormGroup;
-  identification: Identification | undefined;
   initializationCodeMask = createMask({
     mask: '**** **** **** **** **** ****',
     parser: (value: string) => value.replace(/[^a-zA-Z0-9]/g, ''),
   });
 
   constructor(
+    public readonly configuration: ConfigurationService,
     private readonly store: Store,
     private readonly fb: FormBuilder,
-    private readonly configurationService: ConfigurationService,
     private readonly progress: ProgressService,
     private readonly faqService: FAQService,
     public readonly cancelProcessService: ProcessCancellationService,
-    public readonly placeholders: PlaceholderService,
   ) {
     this.voterForm = this.fb.group({
       initializationCode: [ '', [Validators.required, Validators.pattern(/^[0-9a-zA-Z]{24}$/)] ],
     });
 
-    this.identification = this.configurationService.configuration?.identification;
-
-    if (this.identification) {
+    if (this.configuration.identification) {
       this.voterForm.addControl('dobOrYob', this.fb.control('', Validators.required));
     }
   }

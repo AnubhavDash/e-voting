@@ -1,44 +1,24 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {
-  ComponentFixture,
-  fakeAsync,
-  TestBed,
-  tick,
-} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
-import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import { ParagraphsDirective } from '../../../../shared/ui/src/lib/paragraphs/paragraphs.directive';
-import {ReviewComponent} from './review.component';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
-import {ReviewContestContainerComponent} from '../review-contest-container/review-contest-container.component';
+import { Location } from '@angular/common';
+import { Component, DebugElement } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import '@angular/localize/init';
-import {IconComponent} from '@swiss-post/shared/icons';
-import {Location} from '@angular/common';
-import {
-  BackendError,
-  BallotResponseStatus,
-  IBallotResponse,
-  IContest,
-  IContestUserData,
-} from '@swiss-post/types';
-import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
-import {Component, DebugElement} from '@angular/core';
-import {By} from '@angular/platform-browser';
-import {
-  MockContest,
-  MockContestUserData,
-  MockQuestions,
-  RandomArray,
-} from '@swiss-post/shared/testing';
-import {
-  BackendErrorComponent,
-  ConfirmationService,
-  ProcessCancellationService,
-} from '@swiss-post/shared/ui';
-import {of} from 'rxjs';
+import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { IconComponent } from '@swiss-post/shared/icons';
+import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
+import { MockContest, MockContestUserData, MockQuestions, RandomArray } from '@swiss-post/shared/testing';
+import { BackendErrorComponent, ConfirmationService, ProcessCancellationService } from '@swiss-post/shared/ui';
+import { BallotResponseStatus, IBallotResponse, IContest, IContestUserData } from '@swiss-post/types';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
+import { of } from 'rxjs';
+import { ParagraphsDirective } from '../../../../shared/ui/src/lib/paragraphs/paragraphs.directive';
+import { ReviewContestContainerComponent } from '../review-contest-container/review-contest-container.component';
+import { ReviewComponent } from './review.component';
 
 @Component({
   selector: 'swp-review',
@@ -48,7 +28,6 @@ class ChooseComponent {
 }
 
 class MockState {
-  error: BackendError | undefined;
   ballot: IBallotResponse;
   ballotUserData: { contests: IContestUserData[] } | undefined;
   loading = false;
@@ -164,25 +143,6 @@ describe('ReviewComponent', () => {
         expect(receivedContest).toBe(contest);
         expect(receivedContestUserData).toBe(contestsUserData[i]);
       });
-    });
-  });
-
-  describe('backend-error messages', () => {
-    let allErrorComponents: DebugElement[];
-    const setError = (error: BackendError | undefined) => {
-      store.setState({[SHARED_FEATURE_KEY]: {...initialState, error}});
-      fixture.detectChanges();
-      allErrorComponents = fixture.debugElement.queryAll(
-        By.css('swp-backenderror')
-      );
-    };
-
-    it('should show error in case there is a backend error', () => {
-      setError({
-        badKey: false,
-      } as BackendError);
-      expect(allErrorComponents.length).toBe(1);
-      expect(allErrorComponents[0].attributes['id']).toBe('backend_error');
     });
   });
 

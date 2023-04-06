@@ -15,15 +15,15 @@ describe('BackendError', () => {
     });
     it('should create correct mesage for 401', () => {
       const error = new BackendError(401);
-      expect(error.validationErrorMsg).toBe(ErrorMessage.ERROR_RETRY);
+      expect(error.validationErrorMsg).toBe(ErrorMessage.IDENTIFICATION_INVALID);
     });
     it('should create correct mesage for 403', () => {
       const error = new BackendError(403);
-      expect(error.validationErrorMsg).toBe(ErrorMessage.ERROR_NORETRIES);
+      expect(error.validationErrorMsg).toBe(ErrorMessage.AUTHENTICATION_BLOCKED);
     });
     it('should create correct mesage for 404', () => {
       const error = new BackendError(404);
-      expect(error.validationErrorMsg).toBe(ErrorMessage.BAD_KEY);
+      expect(error.validationErrorMsg).toBe(ErrorMessage.INITIALIZATION_CODE_INVALID);
     });
   });
 
@@ -35,43 +35,40 @@ describe('BackendError', () => {
       expect(error.validationErrorMsg).toBe(ErrorMessage.BLOCKED);
     });
 
-    it('should create corret message for OvApiValidationError, AUTH_TOKEN_EXPIRED', () => {
+    it('should create corret message for OvApiValidationError, SESSION_EXPIRED', () => {
       const error = new BackendError({
-        validationError: { validationErrorType: 'AUTH_TOKEN_EXPIRED' },
+        validationError: { validationErrorType: 'SESSION_EXPIRED' },
       });
-      expect(error.validationErrorMsg).toBe(ErrorMessage.AUTH_TOKEN_EXPIRED);
+      expect(error.validationErrorMsg).toBe(ErrorMessage.SESSION_EXPIRED);
     });
 
-    it('should create corret message for OvApiValidationError, WRONG_BALLOT_CASTING_KEY_FORMAT', () => {
+    it('should create corret message for OvApiValidationError, BALLOT_CASTING_KEY_INCORRECT', () => {
       const error = new BackendError({
         validationError: {
-          validationErrorType: 'WRONG_BALLOT_CASTING_KEY_FORMAT',
+          validationErrorType: 'BALLOT_CASTING_KEY_INCORRECT',
         },
       });
-      expect(error.badKey).toBe(true);
       expect(error.validationErrorMsg).toBe(
-        ErrorMessage.WRONG_BALLOT_CASTING_KEY_FORMAT
+        ErrorMessage.BALLOT_CASTING_KEY_INCORRECT,
       );
     });
 
-    it('should create corret message for OvApiValidationError, BCK_ATTEMPTS_EXCEEDED', () => {
+    it('should create corret message for OvApiValidationError, BALLOT_CASTING_BLOCKED', () => {
       const error = new BackendError({
-        validationError: { validationErrorType: 'BCK_ATTEMPTS_EXCEEDED' },
+        validationError: { validationErrorType: 'BALLOT_CASTING_BLOCKED' },
       });
-      expect(error.badKey).toBe(true);
-      expect(error.validationErrorMsg).toBe(ErrorMessage.BCK_ATTEMPTS_EXCEEDED);
+      expect(error.validationErrorMsg).toBe(ErrorMessage.BALLOT_CASTING_BLOCKED);
     });
 
-    it('should create corret message for OvApiValidationError, WRONG_BALLOT_CASTING_KEY', () => {
+    it('should create corret message for OvApiValidationError, BALLOT_CASTING_KEY_INVALID', () => {
       const error = new BackendError({
         validationError: {
-          validationErrorType: 'WRONG_BALLOT_CASTING_KEY',
-          errorArgs: [10],
+          validationErrorType: 'BALLOT_CASTING_KEY_INVALID',
+          errorArgs: [ 10 ],
         },
       });
-      expect(error.badKey).toBe(true);
       expect(error.validationErrorMsg).toBe(
-        ErrorMessage.WRONG_BALLOT_CASTING_KEY
+        ErrorMessage.BALLOT_CASTING_KEY_INVALID,
       );
       expect(error.numberOfRemainingAttempts).toBe(10);
     });
@@ -81,7 +78,7 @@ describe('BackendError', () => {
     it('should create corret message for OvApiNumberOfAttemptsError', () => {
       const error = new BackendError({ numberOfRemainingAttempts: 3 });
       expect(error.numberOfRemainingAttempts).toBe(3);
-      expect(error.validationErrorMsg).toBe(ErrorMessage.ERROR_RETRY);
+      expect(error.validationErrorMsg).toBe(ErrorMessage.IDENTIFICATION_INVALID);
     });
 
     it('should create corret message for OvApiShortValidationError', () => {
@@ -89,10 +86,10 @@ describe('BackendError', () => {
       expect(error.validationErrorMsg).toBe('TEST');
     });
 
-    it('should create message AUTH_TOKEN_EXPIRED for httpStatus 401, 412 and 433', () => {
-      [401, 412, 422].forEach((httpStatus) => {
+    it('should create message SESSION_EXPIRED for httpStatus 401, 412 and 433', () => {
+      [ 401, 412, 422 ].forEach((httpStatus) => {
         const error = new BackendError({ httpStatus: httpStatus });
-        expect(error.validationErrorMsg).toBe(ErrorMessage.AUTH_TOKEN_EXPIRED);
+        expect(error.validationErrorMsg).toBe(ErrorMessage.SESSION_EXPIRED);
       });
     });
 

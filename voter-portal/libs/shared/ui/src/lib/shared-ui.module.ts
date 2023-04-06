@@ -19,6 +19,7 @@ import { MarkdownPipe } from './markdown/markdown.pipe';
 import { MultilineInputDirective } from './multiline-input/multiline-input.directive';
 import { MultilineMaskDirective } from './multiline-input/multiline-mask.directive';
 import { ParagraphsDirective } from './paragraphs/paragraphs.directive';
+import { ReplacePlaceholdersPipe } from './placeholder/replace-placeholders.pipe';
 import { ProgressModalComponent } from './progress/progress-modal/progress-modal.component';
 
 @NgModule({
@@ -44,6 +45,7 @@ import { ProgressModalComponent } from './progress/progress-modal/progress-modal
     ConditionallyDescribedByDirective,
     MultilineInputDirective,
     MultilineMaskDirective,
+    ReplacePlaceholdersPipe,
   ],
   exports: [
     FAQModalComponent,
@@ -58,6 +60,7 @@ import { ProgressModalComponent } from './progress/progress-modal/progress-modal
     ConditionallyDescribedByDirective,
     MultilineInputDirective,
     MultilineMaskDirective,
+    ReplacePlaceholdersPipe,
   ],
 })
 export class SharedUiModule {

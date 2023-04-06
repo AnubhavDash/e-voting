@@ -14,7 +14,7 @@
   <h1 class="mt-5">{{ 'confirm.main.votecast' | translate }}</h1>
 
   <p class="lead mt-2">
-    {{ 'confirm.main.matchcodes' | translate: placeholders.currentValue }}
+    {{ 'confirm.main.matchcodes' | translate | replacePlaceholders }}
   </p>
 
   <div class="card my-5">
@@ -46,10 +46,7 @@
   </div>
 
   <p>
-    <span>{{
-        'confirm.main.dogeneratedcodesmatch'
-                | translate: placeholders.currentValue
-      }}</span>
+    <span>{{ 'confirm.main.dogeneratedcodesmatch' | translate | replacePlaceholders }}</span>
 
     <br/>
 

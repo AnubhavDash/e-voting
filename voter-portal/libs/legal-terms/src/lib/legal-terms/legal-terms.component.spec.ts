@@ -39,9 +39,7 @@ describe('LegalTermsComponent', () => {
 			declarations: [LegalTermsComponent],
 			providers: [
 				provideMockStore({}),
-				MockProvider(ConfigurationService, {
-					configuration: voterPortalConfig
-				}),
+				MockProvider(ConfigurationService, voterPortalConfig),
 			],
 		}).compileComponents();
 	});

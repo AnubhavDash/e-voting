@@ -1,20 +1,20 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {Router} from '@angular/router';
-import {Store} from '@ngrx/store';
-import {from, merge, of} from 'rxjs';
-import {catchError, map, tap, filter, exhaustMap, delay} from 'rxjs/operators';
-import {createEffect, Actions, ofType, concatLatestFrom} from '@ngrx/effects';
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { Actions, concatLatestFrom, createEffect, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
+
+import { BackendService, environment } from '@swiss-post/backend';
+import { BallotResponseStatus, ErrorMessage } from '@swiss-post/types';
+import { from, merge, of } from 'rxjs';
+import { catchError, delay, exhaustMap, filter, map, tap } from 'rxjs/operators';
 
 import * as SharedActions from './shared-state.actions';
+import * as SharedOperators from './shared-state.operators';
 import * as SharedReducers from './shared-state.reducer';
 import * as SharedSelectors from './shared-state.selectors';
-import * as SharedOperators from './shared-state.operators';
-
-import {BackendService, environment} from '@swiss-post/backend';
-import {BallotResponseStatus} from '@swiss-post/types';
 
 @Injectable()
 export class SharedStateEffects {
@@ -174,10 +174,10 @@ export class SharedStateEffects {
       this.actions$.pipe(
         ofType(SharedActions.loadSealedVoteFailure),
         concatLatestFrom(() =>
-          this.store.select(SharedSelectors.getBackendError)
+          this.store.select(SharedSelectors.getBackendError),
         ),
-        filter(([_action, error]) => error?.authTokenExpired === true),
-        tap(() => this.router.navigate(['/start-voting']))
+        filter(([ _action, error ]) => error?.validationErrorMsg === ErrorMessage.SESSION_EXPIRED),
+        tap(() => this.router.navigate([ '/start-voting' ])),
       ),
     {dispatch: false}
   );
@@ -203,10 +203,10 @@ export class SharedStateEffects {
       this.actions$.pipe(
         ofType(SharedActions.loadConfirmVoteFailure),
         concatLatestFrom(() =>
-          this.store.select(SharedSelectors.getBackendError)
+          this.store.select(SharedSelectors.getBackendError),
         ),
-        filter(([_action, error]) => error?.authTokenExpired === true),
-        tap(() => this.router.navigate(['/start-voting']))
+        filter(([ _action, error ]) => error?.validationErrorMsg === ErrorMessage.SESSION_EXPIRED),
+        tap(() => this.router.navigate([ '/start-voting' ])),
       ),
     {dispatch: false}
   );
