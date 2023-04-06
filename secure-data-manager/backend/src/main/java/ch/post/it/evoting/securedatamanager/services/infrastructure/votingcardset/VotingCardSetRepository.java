@@ -23,12 +23,12 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.VotingCardSet;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
-import ch.post.it.evoting.securedatamanager.services.domain.model.votingcardset.VotingCardSet;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;

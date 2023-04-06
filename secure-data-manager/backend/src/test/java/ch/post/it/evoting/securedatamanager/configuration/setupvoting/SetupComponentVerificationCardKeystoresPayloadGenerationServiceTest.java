@@ -190,8 +190,9 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
 
 			final String actualVotingOption = "actualVotingOption";
+			final String semanticInformation = "semantics";
 			final PrimesMappingTable primesMappingTable = new PrimesMappingTable(
-					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption)));
+					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation)));
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));

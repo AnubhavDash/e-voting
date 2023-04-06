@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
@@ -53,7 +54,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescripti
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.BallotContestFactory.Contest;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.ElectionTypeAttributeIds;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.VoteTypeAttributeIds;
 
@@ -65,7 +65,6 @@ public class TranslationsFactory {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TranslationsFactory.class);
 	private static final String TYPE_TEXT = "text";
 	private static final String SUFFIX_LANGUAGE_CH = "-CH";
-	private static final String LIST_ATTRIBUTE_1_HEADER_TRANSLATION = "list.attribute.1.header.translation.";
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	private TranslationsFactory() {
@@ -453,14 +452,13 @@ public class TranslationsFactory {
 		final List<Contest> contests = checkNotNull(domainOfInfluenceToContests.get(domainOfInfluence),
 				"The contest for the given domain of influence does not exist.");
 		return contests.stream()
-				.filter(contest -> contest.getAlias().equals(identification))
-				.map(Contest::getContestId)
+				.filter(contest -> contest.alias().equals(identification))
+				.map(Contest::id)
 				.collect(MoreCollectors.onlyElement());
 	}
 
-	private static <T> String getInLanguage(final LanguageType languageType, final List<T> descriptionInfo,
-			final Function<T, LanguageType> getLanguage,
-			final Function<T, String> getDescription) {
+	public static <T> String getInLanguage(final LanguageType languageType, final List<T> descriptionInfo,
+			final Function<T, LanguageType> getLanguage, final Function<T, String> getDescription) {
 		return descriptionInfo.stream()
 				.filter(info -> getLanguage.apply(info).equals(languageType))
 				.map(getDescription)

@@ -30,15 +30,17 @@ import ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline.DecodeVoti
 @DisplayName("A DecodeVotingOptionsAlgorithm calling decodeVotingOptions")
 class DecodeVotingOptionsAlgorithmTest {
 
-	private static DecodeVotingOptionsAlgorithm decodeVotingOptionsAlgorithm;
-
 	private static final List<String> actualVotingOptions = List.of(
 			"57a30570-1722-3a7e-a8f9-7dd643d7f33",
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3");
+	private static final List<String> semantics = List.of(
+			"Semantics 1",
+			"Semantics 2",
+			"Semantics 3");
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private static final int desiredNumberOfPrimes = 3;
-
+	private static DecodeVotingOptionsAlgorithm decodeVotingOptionsAlgorithm;
 	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 	private static GroupVector<PrimeGqElement, GqGroup> biggerEncodedVotingOptions;
 	private static PrimesMappingTable primesMappingTable;
@@ -51,7 +53,7 @@ class DecodeVotingOptionsAlgorithmTest {
 		encodedVotingOptions = GroupVector.from(biggerEncodedVotingOptions.subVector(0, desiredNumberOfPrimes));
 
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i)))
 				.toList();
 
 		primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);

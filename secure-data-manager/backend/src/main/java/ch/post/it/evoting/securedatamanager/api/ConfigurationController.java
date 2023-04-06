@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotUploadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralAuthoritiesUploadService;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralBoardsUploadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetUploadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -44,7 +44,7 @@ public class ConfigurationController {
 	private final BallotUploadService ballotUploadService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final VotingCardSetUploadService votingCardSetUploadService;
-	private final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService;
+	private final ElectoralBoardsUploadService electoralBoardsUploadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	@Value("${voting.portal.enabled}")
@@ -55,13 +55,13 @@ public class ConfigurationController {
 			final BallotBoxService ballotBoxService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadService votingCardSetUploadService,
-			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService,
+			final ElectoralBoardsUploadService electoralBoardsUploadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotUploadService = ballotUploadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetUploadService = votingCardSetUploadService;
-		this.electoralAuthoritiesUploadService = electoralAuthoritiesUploadService;
+		this.electoralBoardsUploadService = electoralBoardsUploadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
@@ -110,8 +110,8 @@ public class ConfigurationController {
 		ballotBoxService.updateSynchronizationStatuses(electionEventId);
 		LOGGER.debug("Uploading voting card sets");
 		votingCardSetUploadService.uploadSynchronizableVotingCardSets(electionEventId);
-		LOGGER.debug("Uploading electoral authorities");
-		electoralAuthoritiesUploadService.uploadSynchronizableElectoralAuthorities(electionEventId);
+		LOGGER.debug("Uploading electoral board");
+		electoralBoardsUploadService.uploadSynchronizableElectoralBoards(electionEventId);
 	}
 
 }

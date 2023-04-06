@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority;
+package ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -14,10 +14,10 @@ import ch.post.it.evoting.securedatamanager.commons.RemoteService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
 /**
- * Implements the repository for electoral authority uploadDataInContext.
+ * Implements the repository for electoral board uploadDataInContext.
  */
 @Repository
-public class ElectoralAuthorityUploadRepository {
+public class ElectoralBoardUploadRepository {
 
 	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 
@@ -25,7 +25,7 @@ public class ElectoralAuthorityUploadRepository {
 
 	private final boolean isVotingPortalEnabled;
 
-	public ElectoralAuthorityUploadRepository(
+	public ElectoralBoardUploadRepository(
 			final VoteVerificationClient voteVerificationClient,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
@@ -39,7 +39,7 @@ public class ElectoralAuthorityUploadRepository {
 	 *
 	 * @param setupComponentPublicKeysPayload the setup component public keys payload to upload. Must be non-null.
 	 * @throws IllegalStateException if the upload was unsuccessful.
-	 * @throws NullPointerException if the setup component public keys payload is null.
+	 * @throws NullPointerException  if the setup component public keys payload is null.
 	 */
 	public void uploadSetupComponentPublicKeysData(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);

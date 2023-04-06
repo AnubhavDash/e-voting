@@ -83,8 +83,7 @@ public class BallotConfigService {
 	}
 
 	private JsonObject removeBallotMetaData(final JsonObject ballot) {
-		JsonObject modifiedBallot = removeField(JsonConstants.STATUS, ballot);
-		modifiedBallot = removeField(JsonConstants.DETAILS, modifiedBallot);
+		final JsonObject modifiedBallot = removeField(JsonConstants.DETAILS, ballot);
 		return removeField(JsonConstants.SYNCHRONIZED, modifiedBallot);
 	}
 

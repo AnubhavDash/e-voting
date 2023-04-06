@@ -218,7 +218,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					+ "\", "
 					+ "\"dateFrom\": \"12/12/2012\", \"dateTo\": \"14/12/2012\","
 					+ "\"electionEvent\": { \"id\": \"314bd34dcf6e4de4b771a92fa3849d3d\"},"
-					+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralAuthority\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
+					+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
 					+ "}"
 					+ "]}";
 			final Ballot ballot = objectMapper.readValue(
@@ -310,7 +310,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
 			final GroupVector<PrimeGqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
 			final PrimesMappingTable pTable = IntStream.range(0, 3)
-					.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i)))
+					.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i), "semantics"))
 					.collect(Collectors.collectingAndThen(Collectors.toList(), PrimesMappingTable::from));
 
 			return new GenVerDatOutput.Builder()

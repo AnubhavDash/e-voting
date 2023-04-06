@@ -74,8 +74,13 @@ class ProcessPlaintextsAlgorithmTest {
 				"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 				"1-3");
 
+		final List<String> semantics = List.of(
+				"Semantics 1",
+				"Semantics 2",
+				"Semantics 3");
+
 		final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTableEntries = IntStream.range(0, actualVotingOptions.size())
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i)))
 				.collect(GroupVector.toGroupVector());
 
 		primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
@@ -105,8 +110,14 @@ class ProcessPlaintextsAlgorithmTest {
 				"8814c2b6-8c73-38e8-99e6-830bffdf32c6",
 				"1-3");
 
+		final List<String> semantics = List.of(
+				"Semantics 1",
+				"Semantics 2",
+				"Semantics 3",
+				"Semantics 4");
+
 		final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTableEntries = IntStream.range(0, actualVotingOptions.size())
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i)))
 				.collect(GroupVector.toGroupVector());
 
 		final PrimesMappingTable pTable = PrimesMappingTable.from(primesMappingTableEntries);

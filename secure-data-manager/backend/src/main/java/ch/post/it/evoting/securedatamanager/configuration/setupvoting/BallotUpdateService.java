@@ -142,9 +142,9 @@ public class BallotUpdateService {
 
 						attribute.setAlias(
 								switch (template) {
-									case Contest.OPTIONS_TEMPLATE ->
+									case Contest.VOTES_TEMPLATE ->
 											getUpdatedAliasForOptionsContestBlankAttributeAlias(aliasOfRelatedAttribute, configuration);
-									case Contest.LISTS_AND_CANDIDATES_TEMPLATE ->
+									case Contest.ELECTIONS_TEMPLATE ->
 											getUpdatedAliasForListsAndCandidatesContestBlankAttributeAlias(aliasOfRelatedAttribute, contest,
 													configuration);
 									default -> throw new IllegalArgumentException(

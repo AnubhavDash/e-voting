@@ -18,14 +18,17 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 5
 						}
 					]
@@ -42,38 +45,47 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 5
 						},
 						{
 							"actualVotingOption": "BLANK_a3abe71b2bb2482f95d3044b838bec0e",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 53
 						},
 						{
 							"actualVotingOption": "1-1",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 37
 						},
 						{
 							"actualVotingOption": "1-2",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 61
 						},
 						{
 							"actualVotingOption": "1-3",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 41
 						},
 						{
 							"actualVotingOption": "1-4",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 59
 						},
 						{
 							"actualVotingOption": "1-5",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 43
 						}
 					]
@@ -90,14 +102,17 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 5
 						}
 					]
@@ -114,38 +129,47 @@
 					"pTable": [
 						{
 							"actualVotingOption": "BLANK_7ac8937b0c0548a09a74ff085ffff62c",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 19
 						},
 						{
 							"actualVotingOption": "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 17
 						},
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 5
 						},
 						{
 							"actualVotingOption": "BLANK_a3abe71b2bb2482f95d3044b838bec0e",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 53
 						},
 						{
 							"actualVotingOption": "1-1",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 37
 						},
 						{
 							"actualVotingOption": "1-2",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 61
 						},
 						{
 							"actualVotingOption": "1-3",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 41
 						},
 						{
 							"actualVotingOption": "1-4",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 59
 						},
 						{
 							"actualVotingOption": "1-5",
+							"semanticInformation": "semanticInformation",
 							"encodedVotingOption": 43
 						}
 					]

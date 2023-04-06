@@ -71,6 +71,11 @@ class VerifyVotingClientProofsAlgorithmTest {
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3");
 
+	private final List<String> semantics = List.of(
+			"Semantics 1",
+			"Semantics 2",
+			"Semantics 3");
+
 	private VerifyVotingClientProofsContext verifyVotingClientProofsContext;
 	private VerifyVotingClientProofsInput verifyVotingClientProofsInput;
 	private VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
@@ -78,7 +83,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 	@BeforeEach
 	void setup() {
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i)))
 				.toList();
 
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());

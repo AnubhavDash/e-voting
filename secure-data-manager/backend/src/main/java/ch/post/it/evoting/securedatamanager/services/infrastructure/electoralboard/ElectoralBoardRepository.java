@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority;
+package ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard;
 
 import static java.util.Collections.singletonMap;
 
@@ -17,9 +17,9 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectoralBoard;
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.electoralauthority.ElectoralAuthority;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -29,7 +29,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.Ba
  * Implementation of the interface which offers operations on the repository of electoral repository.
  */
 @Repository
-public class ElectoralAuthorityRepository extends AbstractEntityRepository {
+public class ElectoralBoardRepository extends AbstractEntityRepository {
 
 	@Autowired
 	BallotBoxRepository ballotBoxRepository;
@@ -40,7 +40,7 @@ public class ElectoralAuthorityRepository extends AbstractEntityRepository {
 	 * @param databaseManager the injected database manager
 	 */
 	@Autowired
-	public ElectoralAuthorityRepository(final DatabaseManager databaseManager) {
+	public ElectoralBoardRepository(final DatabaseManager databaseManager) {
 		super(databaseManager);
 	}
 
@@ -53,15 +53,15 @@ public class ElectoralAuthorityRepository extends AbstractEntityRepository {
 	/**
 	 * Updates the related ballot box(es).
 	 *
-	 * @param list The list of identifiers of the electoral authorities where to update the identifiers of the related ballot boxes.
+	 * @param electoralBoardsIds The list of identifiers of the electoral board where to update the identifiers of the related ballot boxes.
 	 */
-	public void updateRelatedBallotBox(final List<String> electoralAuthoritiesIds) {
+	public void updateRelatedBallotBox(final List<String> electoralBoardsIds) {
 		try {
-			for (final String id : electoralAuthoritiesIds) {
-				final ODocument authority = getDocument(id);
+			for (final String id : electoralBoardsIds) {
+				final ODocument board = getDocument(id);
 				final List<String> aliases = getBallotBoxAliases(id);
-				authority.field(JsonConstants.BALLOT_BOX_ALIAS, aliases);
-				saveDocument(authority);
+				board.field(JsonConstants.BALLOT_BOX_ALIAS, aliases);
+				saveDocument(board);
 			}
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to update related ballot box.", e);
@@ -69,11 +69,11 @@ public class ElectoralAuthorityRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Lists the electoral authorities matching a specific election event ID.
+	 * Lists the electoral boards matching a specific election event ID.
 	 *
 	 * @param electionEventId the election event identifier
-	 * @return the electoral authorities in JSON format
-	 * @throws DatabaseException failed to list the electoral authorities
+	 * @return the electoral boards in JSON format
+	 * @throws DatabaseException failed to list the electoral boards
 	 */
 	public String listByElectionEvent(final String electionEventId) {
 		return list(singletonMap("electionEvent.id", electionEventId));
@@ -81,13 +81,13 @@ public class ElectoralAuthorityRepository extends AbstractEntityRepository {
 
 	@Override
 	protected String entityName() {
-		return ElectoralAuthority.class.getSimpleName();
+		return ElectoralBoard.class.getSimpleName();
 	}
 
-	// Return the aliases of all the ballot boxes for the electoral authority
-	// identified by electoralAuthorityId.
-	private List<String> getBallotBoxAliases(final String electoralAuthorityId) {
-		final JsonArray ballotBoxesResult = JsonUtils.getJsonObject(ballotBoxRepository.findByElectoralAuthority(electoralAuthorityId))
+	// Return the aliases of all the ballot boxes for the electoral board
+	// identified by electoralBoardId.
+	private List<String> getBallotBoxAliases(final String electoralBoardId) {
+		final JsonArray ballotBoxesResult = JsonUtils.getJsonObject(ballotBoxRepository.findByElectoralBoard(electoralBoardId))
 				.getJsonArray(JsonConstants.RESULT);
 		final List<String> ballotBoxIds = new ArrayList<>();
 		for (int index = 0; index < ballotBoxesResult.size(); index++) {

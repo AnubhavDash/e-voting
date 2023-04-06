@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.infrastructure.administrationauthority;
+package ch.post.it.evoting.securedatamanager.services.infrastructure.administrationboard;
 
 import javax.annotation.PostConstruct;
 
@@ -10,16 +10,16 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.securedatamanager.services.domain.model.administrationauthority.AdministrationAuthority;
+import ch.post.it.evoting.cryptoprimitives.domain.election.AdministrationBoard;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 
 /**
- * Implementation of operations with election event.
+ * Implementation of operations with administration board.
  */
 @Repository
 @Transactional(propagation = Propagation.MANDATORY)
-public class AdministrationAuthorityRepository extends AbstractEntityRepository {
+public class AdministrationBoardRepository extends AbstractEntityRepository {
 
 	/**
 	 * Constructor.
@@ -27,7 +27,7 @@ public class AdministrationAuthorityRepository extends AbstractEntityRepository 
 	 * @param databaseManager
 	 */
 	@Autowired
-	public AdministrationAuthorityRepository(final DatabaseManager databaseManager) {
+	public AdministrationBoardRepository(final DatabaseManager databaseManager) {
 		super(databaseManager);
 	}
 
@@ -39,6 +39,6 @@ public class AdministrationAuthorityRepository extends AbstractEntityRepository 
 
 	@Override
 	protected String entityName() {
-		return AdministrationAuthority.class.getSimpleName();
+		return AdministrationBoard.class.getSimpleName();
 	}
 }

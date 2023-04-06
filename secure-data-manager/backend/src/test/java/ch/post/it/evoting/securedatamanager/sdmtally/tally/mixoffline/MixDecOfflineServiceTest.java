@@ -46,7 +46,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	private static String electionEventId;
 	private static String ballotId;
 	private static String ballotBoxId;
-	final List<char[]> ELECTORAL_AUTHORITY_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 	private MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private EncryptionParametersTallyService encryptionParametersTallyService;
 	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;
@@ -105,7 +105,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		when(ballotBoxService.getBallotId(ballotBoxId)).thenReturn(ballotId);
 
 		IllegalStateException ex = assertThrows(IllegalStateException.class,
-				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, 1, lastPayload, ELECTORAL_AUTHORITY_PASSWORDS));
+				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, 1, lastPayload, ELECTORAL_BOARD_PASSWORDS));
 
 		final String expectedMesage = "Failed to generate payload signature [TallyComponentShufflePayload, ch.post.it.evoting.cryptoprimitives.hashing.HashableList";
 		assertTrue(ex.getMessage().startsWith(expectedMesage));
@@ -130,7 +130,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 				verifiableDecryptions, verifiableShuffle);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOfflineService.mixDecrypt(nonExistingElectionEventId, ballotId, ballotBoxId, 1, lastPayload,
-						ELECTORAL_AUTHORITY_PASSWORDS));
+						ELECTORAL_BOARD_PASSWORDS));
 
 		final String expectedMesage = String.format("The given election event ID does not exist. [electionEventId: %s]", nonExistingElectionEventId);
 		assertEquals(expectedMesage, exception.getMessage());
@@ -157,7 +157,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, nonExistingBallotBoxId, 1, lastPayload,
-						ELECTORAL_AUTHORITY_PASSWORDS));
+						ELECTORAL_BOARD_PASSWORDS));
 
 		final String expectedMesage = String.format(
 				"The given ballot box ID does not belong to the given election event ID. [ballotBoxId: %s, electionEventId: %s]",
@@ -188,7 +188,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOfflineService.mixDecrypt(electionEventId, nonExistingBallotId, ballotBoxId, 1, lastPayload,
-						ELECTORAL_AUTHORITY_PASSWORDS));
+						ELECTORAL_BOARD_PASSWORDS));
 
 		final String expectedMessage = String.format(
 				"The given ballot ID does not belong to the given ballot box ID. [ballotId: %s, ballotBoxId: %s]", nonExistingBallotId, ballotBoxId);
