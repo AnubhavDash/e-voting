@@ -6,10 +6,16 @@
 	},
 	"electionEventContext": {
 		"electionEventId": "a04474fad0d046e3b636604b9812dfda",
+		"electionEventAlias": "a04474fad0d046e3b636604b9812dfda_alias",
+		"electionEventDescription": "a04474fad0d046e3b636604b9812dfda_description",
 		"verificationCardSetContexts": [
 			{
 				"verificationCardSetId": "6e5e81f0b8924853a6c7f28ed58bdd7a",
+				"verificationCardSetAlias": "6e5e81f0b8924853a6c7f28ed58bdd7a_alias",
+				"verificationCardSetDescription": "6e5e81f0b8924853a6c7f28ed58bdd7a_description",
 				"ballotBoxId": "db179b4e53ce476ebc45d76330a9a3d7",
+				"ballotBoxStartTime": "2022-12-14T08:00:00",
+				"ballotBoxFinishTime": "2023-12-14T22:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 1,
@@ -326,7 +332,11 @@
 			},
 			{
 				"verificationCardSetId": "8b51a11e130246feaaf564426c01d5a2",
+				"verificationCardSetAlias": "8b51a11e130246feaaf564426c01d5a2_alias",
+				"verificationCardSetDescription": "8b51a11e130246feaaf564426c01d5a2_description",
 				"ballotBoxId": "a57fbd6e2cf3476f9faf8d5038f26daa",
+				"ballotBoxStartTime": "2022-12-14T08:00:00",
+				"ballotBoxFinishTime": "2023-12-14T22:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 1,
 				"numberOfVotingCards": 20,
@@ -663,7 +673,11 @@
 			},
 			{
 				"verificationCardSetId": "005525f0bac04b27936aff0c0e599375",
+				"verificationCardSetAlias": "005525f0bac04b27936aff0c0e599375_alias",
+				"verificationCardSetDescription": "005525f0bac04b27936aff0c0e599375_description",
 				"ballotBoxId": "e5683d875940415192cc52147aa3830e",
+				"ballotBoxStartTime": "2022-12-14T08:00:00",
+				"ballotBoxFinishTime": "2023-12-14T22:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 1,
 				"numberOfVotingCards": 20,
@@ -695,7 +709,11 @@
 			},
 			{
 				"verificationCardSetId": "a044b4f9b8c24aadb980587f6d4634d2",
+				"verificationCardSetAlias": "a044b4f9b8c24aadb980587f6d4634d2_alias",
+				"verificationCardSetDescription": "a044b4f9b8c24aadb980587f6d4634d2_description",
 				"ballotBoxId": "2ce731a891a243a8a533cb0f8fda3c25",
+				"ballotBoxStartTime": "2022-12-14T08:00:00",
+				"ballotBoxFinishTime": "2023-12-14T22:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 35,

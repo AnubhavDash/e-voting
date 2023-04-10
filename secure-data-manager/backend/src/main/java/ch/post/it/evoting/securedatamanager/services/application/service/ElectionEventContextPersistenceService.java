@@ -80,11 +80,13 @@ public class ElectionEventContextPersistenceService {
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId);
 
+		final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
+		final String electionEventDescription = electionEventService.getElectionEventDescription(electionEventId);
 		final LocalDateTime startTime = electionEventService.getDateFrom(electionEventId);
 		final LocalDateTime finishTime = electionEventService.getDateTo(electionEventId);
 
-		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, verificationCardSetContexts, startTime,
-				finishTime);
+		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
+				verificationCardSetContexts, startTime, finishTime);
 		final GqGroup encryptionGroup = verificationCardSetContexts.get(0).primesMappingTable().getPTable().getGroup();
 		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(encryptionGroup, electionEventContext);
 		electionEventContextPayloadService.save(electionEventContextPayload);
@@ -108,7 +110,11 @@ public class ElectionEventContextPersistenceService {
 		return votingCardSetIds.stream().parallel()
 				.map(votingCardSetId -> {
 					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+					final String votingCardSetAlias = votingCardSetRepository.getVotingCardSetAlias(votingCardSetId);
+					final String votingCardSetDefaultDescription = votingCardSetRepository.getVotingCardSetDefaultDescription(votingCardSetId);
 					final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
+					final LocalDateTime ballotBoxDateFrom = ballotBoxRepository.getDateFrom(ballotBoxId);
+					final LocalDateTime ballotBoxDateTo = ballotBoxRepository.getDateTo(ballotBoxId);
 					final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
 					final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
 
@@ -126,7 +132,8 @@ public class ElectionEventContextPersistenceService {
 										votingCardSetId));
 					}
 
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields,
+					return new VerificationCardSetContext(verificationCardSetId, votingCardSetAlias, votingCardSetDefaultDescription, ballotBoxId,
+							ballotBoxDateFrom, ballotBoxDateTo, testBallotBox, numberOfWriteInFields,
 							numberOfVotingCards, gracePeriod, primesMappingTable);
 				})
 				.toList();

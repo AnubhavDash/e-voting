@@ -19,6 +19,7 @@ public final class JsonConstants {
 	public static final String ELECTION_EVENTS = "electionEvents";
 	public static final String ID = "id";
 	public static final String DEFAULT_TITLE = "defaultTitle";
+	public static final String DEFAULT_DESCRIPTION = "defaultDescription";
 	public static final String ALIAS = "alias";
 	public static final String DATE_FROM = "dateFrom";
 	public static final String DATE_TO = "dateTo";

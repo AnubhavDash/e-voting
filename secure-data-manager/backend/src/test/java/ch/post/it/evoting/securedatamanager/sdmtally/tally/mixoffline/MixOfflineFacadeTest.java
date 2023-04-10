@@ -325,12 +325,17 @@ class MixOfflineFacadeTest {
 		}
 
 		private VerificationCardSetContext createVerificationCardSet(final String uuid) {
+			final String verificationCardSetAlias = ANY_ID + "_alias";
+			final String verificationCardSetDescription = ANY_ID + "_description";
+			final LocalDateTime startTime = LocalDateTime.now();
+			final LocalDateTime finishTime = startTime.plusDays(5);
 			final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 					encryptionGroup, 1);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
-			return new VerificationCardSetContext(ANY_ID, uuid, false, 0, 0, 0, primesMappingTable);
+			return new VerificationCardSetContext(ANY_ID, verificationCardSetAlias, verificationCardSetDescription, uuid, startTime, finishTime,
+					false, 0, 1, 0, primesMappingTable);
 		}
 	}
 

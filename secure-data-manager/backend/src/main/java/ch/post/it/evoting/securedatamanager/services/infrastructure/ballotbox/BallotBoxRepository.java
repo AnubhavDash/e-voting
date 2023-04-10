@@ -7,6 +7,8 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Collections.singletonMap;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -82,6 +84,44 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
 		return ballotBox.getJsonObject(JSON_NAME_PARAM_BALLOT).getString(JsonConstants.ID);
+	}
+
+	/**
+	 * Returns the date from which the ballot box identified by the given ballotBoxId is valid.
+	 *
+	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
+	 * @return the ballot box start date.
+	 * @throws FailedValidationException if the given ballot box is null or not a valid UUID.
+	 * @throws IllegalArgumentException  if the found ballot box is a {@link JsonConstants#EMPTY_OBJECT}.
+	 * @throws DatabaseException         if no ballot box is found.
+	 */
+	public LocalDateTime getDateFrom(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		final String ballotBoxAsJson = find(ballotBoxId);
+		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
+
+		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
+		return LocalDateTime.parse(ballotBox.getString(JsonConstants.DATE_FROM), DateTimeFormatter.ISO_DATE_TIME);
+	}
+
+	/**
+	 * Returns the date until which the ballot box identified by the given ballotBoxId is valid.
+	 *
+	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
+	 * @return the ballot box finish date.
+	 * @throws FailedValidationException if the given ballot box is null or not a valid UUID.
+	 * @throws IllegalArgumentException  if the found ballot box is a {@link JsonConstants#EMPTY_OBJECT}.
+	 * @throws DatabaseException         if no ballot box is found.
+	 */
+	public LocalDateTime getDateTo(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		final String ballotBoxAsJson = find(ballotBoxId);
+		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
+
+		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
+		return LocalDateTime.parse(ballotBox.getString(JsonConstants.DATE_TO), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
 	/**

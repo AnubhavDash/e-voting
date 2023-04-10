@@ -185,11 +185,21 @@ public class ElectionEventService {
 	}
 
 	/**
-	 * This method returns election event alias based on the given id
+	 * @return the election event alias based on the given id.
 	 */
 	public String getElectionEventAlias(final String electionEventId) {
+		validateUUID(electionEventId);
 
 		return electionEventRepository.getElectionEventAlias(electionEventId);
+	}
+
+	/**
+	 * @return the election event description based on the given id.
+	 */
+	public String getElectionEventDescription(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return electionEventRepository.getElectionEventDescription(electionEventId);
 	}
 
 	public LocalDateTime getDateFrom(final String electionEventId) {

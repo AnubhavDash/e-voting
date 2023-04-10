@@ -284,7 +284,28 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set alias.", e);
 		}
-		return documents.isEmpty() ? "" : documents.get(0).field("alias", String.class);
+		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.ALIAS, String.class);
+	}
+
+	/**
+	 * Returns the voting card set default description related to the given voting card set id.
+	 *
+	 * @param votingCardSetId identifies the voting card set where to search. Must be non-null and a valid UUID.
+	 * @return the voting card set default description
+	 * @throws FailedValidationException if {@code votingCardSetId} is null or not a valid UUID.
+	 */
+	public String getVotingCardSetDefaultDescription(final String votingCardSetId) {
+		validateUUID(votingCardSetId);
+
+		final String sql = "select defaultDescription from " + entityName() + " where id = :id";
+		final Map<String, Object> parameters = singletonMap(JsonConstants.ID, votingCardSetId);
+		final List<ODocument> documents;
+		try {
+			documents = selectDocuments(sql, parameters, 1);
+		} catch (final OException e) {
+			throw new DatabaseException("Failed to get voting card set default description.", e);
+		}
+		return documents.isEmpty() ? "" : documents.get(0).field(JsonConstants.DEFAULT_DESCRIPTION, String.class);
 	}
 
 	/**

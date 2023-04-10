@@ -6,10 +6,16 @@
 	},
 	"electionEventContext": {
 		"electionEventId": "b643acd93ccc453db5b1ed3ed910f4b2",
+		"electionEventAlias": "b643acd93ccc453db5b1ed3ed910f4b2_alias",
+		"electionEventDescription": "b643acd93ccc453db5b1ed3ed910f4b2_description",
 		"verificationCardSetContexts": [
 			{
 				"verificationCardSetId": "c2270ff347bf4d3daec7317f89824792",
+				"verificationCardSetAlias": "c2270ff347bf4d3daec7317f89824792_alias",
+				"verificationCardSetDescription": "c2270ff347bf4d3daec7317f89824792_description",
 				"ballotBoxId": "13e6c0de7fd4422cbfdf9fd5325a2b80",
+				"ballotBoxStartTime": "2022-08-01T13:00:00",
+				"ballotBoxFinishTime": "2023-03-31T16:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
@@ -36,7 +42,11 @@
 			},
 			{
 				"verificationCardSetId": "5ff0fc8c2e97469a96c8ec3998f2b69c",
+				"verificationCardSetAlias": "5ff0fc8c2e97469a96c8ec3998f2b69c_alias",
+				"verificationCardSetDescription": "5ff0fc8c2e97469a96c8ec3998f2b69c_description",
 				"ballotBoxId": "14aa46269c6944d3a764a1ee83b34bd2",
+				"ballotBoxStartTime": "2022-08-01T13:00:00",
+				"ballotBoxFinishTime": "2023-03-31T16:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
@@ -93,7 +103,11 @@
 			},
 			{
 				"verificationCardSetId": "619a0e530a7d456593c8754a055858f1",
+				"verificationCardSetAlias": "619a0e530a7d456593c8754a055858f1_alias",
+				"verificationCardSetDescription": "619a0e530a7d456593c8754a055858f1_description",
 				"ballotBoxId": "cc76466e6ec94fd58ca3ff75eef1c7f8",
+				"ballotBoxStartTime": "2022-08-01T13:00:00",
+				"ballotBoxFinishTime": "2023-03-31T16:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
@@ -120,7 +134,11 @@
 			},
 			{
 				"verificationCardSetId": "2c15d8b9407c4895a6b7aa4ac3d5c811",
+				"verificationCardSetAlias": "2c15d8b9407c4895a6b7aa4ac3d5c811_alias",
+				"verificationCardSetDescription": "2c15d8b9407c4895a6b7aa4ac3d5c811_description",
 				"ballotBoxId": "b2a84dce235d471899c220686da827af",
+				"ballotBoxStartTime": "2022-08-01T13:00:00",
+				"ballotBoxFinishTime": "2023-03-31T16:00:00",
 				"testBallotBox": true,
 				"numberOfWriteInFields": 0,
 				"numberOfVotingCards": 10,
