@@ -77,7 +77,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComp
 @ConditionalOnProperty("role.isSetup")
 public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCardSetService {
 
-	public static final String VOTING_CARD_SUFFIX = "a13eca37fa";
+	public static final String VOTING_CARD_SUFFIX = "A13ECA37FA";
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationPersistenceService.class);
 	private static final String EA_BIRTH_YEAR = "birthYear";
 	private static final String EA_BIRTH_DATE = "birthDate";
@@ -370,10 +370,11 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 				.parallel()
 				.mapToObj(i -> {
 					final String verificationCardId = verificationCardIds.get(i);
+					final String votingCardId = getVotingCardId(verificationCardId);
 					final String credentialId = getVoterAuthenticationDataOutput.derivedVoterIdentifiers().get(i);
 					final String baseAuthenticationChallenge = getVoterAuthenticationDataOutput.baseAuthenticationChallenges().get(i);
 					return new SetupComponentVoterAuthenticationData(electionEventId, verificationCardSetId, votingCardSetId, ballotBoxId, ballotId,
-							verificationCardId, verificationCardId, credentialId, baseAuthenticationChallenge);
+							verificationCardId, votingCardId, credentialId, baseAuthenticationChallenge);
 				})
 				.toList();
 		final SetupComponentVoterAuthenticationDataPayload payload = new SetupComponentVoterAuthenticationDataPayload(
