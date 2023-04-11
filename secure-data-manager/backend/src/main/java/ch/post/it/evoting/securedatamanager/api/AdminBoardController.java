@@ -22,8 +22,6 @@ import io.swagger.annotations.ApiOperation;
 @Api(value = "Administration Board REST API")
 public class AdminBoardController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(AdminBoardController.class);
-
 	private final AdminBoardService adminBoardService;
 
 	public AdminBoardController(final AdminBoardService adminBoardService) {

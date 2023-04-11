@@ -46,7 +46,7 @@ export default angular
         'Administration Board Members',
       );
 
-      $scope.listOfMembers = adminBoard.administrationBoard;
+      $scope.listOfMembers = adminBoard.boardMembers;
       $scope.closeDialog = () => $mdDialog.cancel();
       $mdDialog.show({
         template: dialogShowMembersTemplate,
@@ -98,7 +98,7 @@ export default angular
       $scope.bmpConfig = {
         membersPasswordsMode: 'constitution',
         selectedBoard: selectedAdminBoard,
-        selectedBoardMembers: selectedAdminBoard.administrationBoard
+        selectedBoardMembers: selectedAdminBoard.boardMembers
       };
 
       // Members passwords modal display
@@ -113,7 +113,7 @@ export default angular
         scope: $scope
       }).then(
         (membersPasswords) => {
-          if (membersPasswords.length === selectedAdminBoard.administrationBoard.length) {
+          if (membersPasswords.length === selectedAdminBoard.boardMembers.length) {
             const passwords = [];
             membersPasswords.forEach(pwd => passwords.push([...pwd]));
 

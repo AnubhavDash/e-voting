@@ -79,7 +79,7 @@ export default angular
     $scope.showMembers = function (electoralBoard, ev) {
       $scope.showMembersDialogTitle = ELECTORAL_BOARD_MEMBERS_MSG_ID;
       $scope.showMembersDialogIconText = ELECTORAL_BOARD_MEMBERS_MSG_ID;
-      $scope.listOfMembers = electoralBoard.electoralBoard;
+      $scope.listOfMembers = electoralBoard.boardMembers;
       $scope.closeDialog = () => $mdDialog.cancel();
       $mdDialog.show({
         template: dialogShowMembersTemplate,
@@ -120,7 +120,7 @@ export default angular
       $scope.bmpConfig = {
         membersPasswordsMode: 'constitution',
         selectedBoard: selectedElectoralBoard,
-        selectedBoardMembers: selectedElectoralBoard.electoralBoard
+        selectedBoardMembers: selectedElectoralBoard.boardMembers
       }
 
       // Members passwords modal display
@@ -135,7 +135,7 @@ export default angular
         scope: $scope
       }).then(
         (membersPasswords) => {
-          if (membersPasswords.length === selectedElectoralBoard.electoralBoard.length) {
+          if (membersPasswords.length === selectedElectoralBoard.boardMembers.length) {
             const passwords = [];
             membersPasswords.forEach(pwd => passwords.push([...pwd]));
 

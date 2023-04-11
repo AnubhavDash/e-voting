@@ -174,7 +174,7 @@ export default angular
 
       if (
         !$scope.isABConstituted(
-          $scope.selectedElectionEvent.administrationAuthority.id,
+          $scope.selectedElectionEvent.administrationBoard.id,
         )
       ) {
         $mdDialog.show(

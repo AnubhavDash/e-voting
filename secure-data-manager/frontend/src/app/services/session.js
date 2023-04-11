@@ -78,7 +78,7 @@ angular
 			const adminBoard = this.getActivatedAdminBoard();
 
 			if (electionEvent && adminBoard) {
-				return electionEvent.administrationAuthority.id === adminBoard.id;
+				return electionEvent.administrationBoard.id === adminBoard.id;
 			}
 		};
 

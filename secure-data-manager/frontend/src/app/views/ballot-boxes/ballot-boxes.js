@@ -545,8 +545,8 @@ export default angular
 			$scope.bmpConfig = {
 				membersPasswordsMode: 'activation',
 				selectedBoard: electoralBoard,
-				selectedBoardMembers: electoralBoard.electoralBoard,
-				membersPasswordsThreshold: electoralBoard.electoralBoard.length,
+				selectedBoardMembers: electoralBoard.boardMembers,
+				membersPasswordsThreshold: electoralBoard.boardMembers.length,
 				membersPasswordsValidationUrl: (endpoints.host() + endpoints.electoralBoardPasswordValidate)
 					.replace(electionEventIdPattern, $scope.selectedElectionEventId)
 					.replace(electoralBoardIdPattern, electoralBoard.id)
@@ -563,7 +563,7 @@ export default angular
 				scope: $scope
 			}).then(
 				(membersPasswords) => {
-					if (membersPasswords.length === electoralBoard.electoralBoard.length) {
+					if (membersPasswords.length === electoralBoard.boardMembers.length) {
 						const passwords = [];
 						membersPasswords.forEach(pwd => passwords.push([...pwd]));
 						$scope.membersPasswords = [];
