@@ -112,6 +112,9 @@ public class ServerStatusController {
 			if (!isTally && isSetup) {
 				return ServerMode.SERVER_MODE_SETUP;
 			}
+			if (isTally && isSetup) {
+				return ServerMode.SERVER_MODE_TESTING;
+			}
 		}
 
 		throw new IllegalStateException(String.format(
