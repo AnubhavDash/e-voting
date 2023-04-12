@@ -497,10 +497,10 @@ export default angular
 
 			// all from the same authority?
 
-			ballotBoxElectoralBoardId = boxesToDecrypt[0].electoralAuthority.id;
+			ballotBoxElectoralBoardId = boxesToDecrypt[0].electoralBoard.id;
 			let same = true;
 			boxesToDecrypt.forEach(function (ballotBox) {
-				same = same && ballotBox.electoralAuthority.id === ballotBoxElectoralBoardId;
+				same = same && ballotBox.electoralBoard.id === ballotBoxElectoralBoardId;
 			});
 			if (!same) {
 				$mdDialog.show(
