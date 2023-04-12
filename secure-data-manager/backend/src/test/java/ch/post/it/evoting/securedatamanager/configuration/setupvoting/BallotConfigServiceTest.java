@@ -186,7 +186,6 @@ class BallotConfigServiceTest {
 		final JsonObject jsonObject = JsonUtils.getJsonObject(value);
 
 		when(ballotUpdateService.updateOptionsRepresentation(anyString(), any())).thenReturn(jsonObject);
-		when(ballotUpdateService.updateBlankVotingOptionsAlias(anyString(), any())).thenReturn(jsonObject);
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn(JSON_BALLOT_WITHOUT_REPRESENTATIONS);
 

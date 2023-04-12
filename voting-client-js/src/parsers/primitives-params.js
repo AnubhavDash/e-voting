@@ -81,9 +81,17 @@ module.exports = (function () {
 	function validateActualVotingOptions(actualVotingOptions) {
 		checkNotNull(actualVotingOptions);
 		actualVotingOptions.forEach(actualVotingOption => {
-			checkArgument(0 < actualVotingOption.length && actualVotingOption.length <= MAX_SIZE,
-				"The length of each actual voting option must be in between 1 and 50.");
-			checkArgument(actualVotingOption.match(VALID_XML_TOKEN_PATTERN), "The actual voting options must match a valid xml xs:token.");
+			checkNotNull(actualVotingOption);
+
+			const identifications = actualVotingOption.split("\|");
+			checkArgument(identifications.length === 1 || identifications.length === 2,
+				"The actual voting option should be either one identification or two identifications concatenated using |.");
+
+			identifications.forEach(identification => {
+				checkArgument(0 < identification.length && identification.length <= MAX_SIZE,
+					"The length of each actual voting option must be in between 1 and 50.");
+				checkArgument(identification.match(VALID_XML_TOKEN_PATTERN), "The actual voting options must match a valid xml xs:token.");
+			});
 		});
 	}
 

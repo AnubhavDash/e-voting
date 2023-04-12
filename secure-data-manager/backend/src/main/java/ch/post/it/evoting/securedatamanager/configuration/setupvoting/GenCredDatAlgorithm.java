@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.Streams;
 import com.google.common.primitives.Bytes;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionObjectValidations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
@@ -75,7 +75,7 @@ public class GenCredDatAlgorithm {
 
 		checkArgument(context.encryptionGroup().hasSameOrderAs(input.verificationCardSecretKeys().getGroup()),
 				"The context and input must have the same GqGroup.");
-		context.actualVotingOptions().forEach(Validations::validateXsToken);
+		context.actualVotingOptions().forEach(ElectionObjectValidations::validateActualVotingOption);
 
 		final GqGroup encryptionGroup = context.encryptionGroup();
 		final BigInteger p = encryptionGroup.getP();

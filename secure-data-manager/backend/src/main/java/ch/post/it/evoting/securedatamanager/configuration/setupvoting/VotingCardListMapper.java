@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -149,8 +150,9 @@ public class VotingCardListMapper {
 		return voteTypeList.stream().parallel()
 				.filter(configurationVoteType -> domainOfInfluenceList.contains(configurationVoteType.getDomainOfInfluence()))
 				.map(configurationVoteType -> {
+					final String voteIdentification = configurationVoteType.getVoteIdentification();
 					final VoteType voteType = new VoteType();
-					voteType.setVoteIdentification(configurationVoteType.getVoteIdentification());
+					voteType.setVoteIdentification(voteIdentification);
 
 					// StandardBallot
 					voteType.getQuestion()
@@ -164,10 +166,10 @@ public class VotingCardListMapper {
 
 					voteType.getQuestion()
 							.addAll(toVariantBallotStandardQuestions(variantBallotTypeList, primesMappingTable,
-									encodedVotingOptionToChoiceCodeMap));
+									encodedVotingOptionToChoiceCodeMap, voteIdentification));
 					voteType.getQuestion()
 							.addAll(toVariantBallotTieBreakQuestions(variantBallotTypeList, primesMappingTable,
-									encodedVotingOptionToChoiceCodeMap));
+									encodedVotingOptionToChoiceCodeMap, voteIdentification));
 
 					return voteType;
 				})
@@ -177,14 +179,17 @@ public class VotingCardListMapper {
 	private static List<QuestionType> toStandardBallotQuestions(
 			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType configurationVoteType,
 			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final PrimesMappingTable primesMappingTable) {
+		final String voteIdentification = configurationVoteType.getVoteIdentification();
 		return configurationVoteType.getBallot().stream().parallel()
 				.map(BallotType::getStandardBallot)
 				.filter(Objects::nonNull)
 				.map(standardBallotType -> {
 					final List<AnswerType> answers = standardBallotType.getAnswer().stream()
 							.map(standardAnswerType -> {
-								final String choiceCode = getChoiceCodeFromActualVotingOption(standardAnswerType.getAnswerIdentification(),
-										primesMappingTable, encodedVotingOptionToChoiceCodeMap)
+								final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, voteIdentification,
+										standardAnswerType.getAnswerIdentification());
+								final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
+										encodedVotingOptionToChoiceCodeMap)
 										.orElseThrow(() -> new IllegalStateException("Standard ballot answer choice code must not be null"));
 								return new AnswerType()
 										.withAnswerIdentification(standardAnswerType.getAnswerIdentification())
@@ -200,15 +205,18 @@ public class VotingCardListMapper {
 	}
 
 	private static List<QuestionType> toVariantBallotStandardQuestions(final List<VariantBallotType> variantBallotTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
+			final String voteIdentification) {
 		return variantBallotTypeList.stream()
 				.map(VariantBallotType::getStandardQuestion)
 				.flatMap(Collection::stream)
 				.map(standardQuestionType -> {
 					final List<AnswerType> answers = standardQuestionType.getAnswer().stream()
 							.map(standardAnswerType -> {
-								final String choiceCode = getChoiceCodeFromActualVotingOption(standardAnswerType.getAnswerIdentification(),
-										primesMappingTable, encodedVotingOptionToChoiceCodeMap)
+								final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, voteIdentification,
+										standardAnswerType.getAnswerIdentification());
+								final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
+										encodedVotingOptionToChoiceCodeMap)
 										.orElseThrow(() -> new IllegalStateException("Variant ballot standard answer choice code must not be null"));
 
 								return new AnswerType()
@@ -225,15 +233,18 @@ public class VotingCardListMapper {
 	}
 
 	private static List<QuestionType> toVariantBallotTieBreakQuestions(final List<VariantBallotType> variantBallotTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
+			final String voteIdentification) {
 		return variantBallotTypeList.stream()
 				.map(VariantBallotType::getTieBreakQuestion)
 				.flatMap(Collection::stream)
 				.map(tieBreakQuestionType -> {
 					final List<AnswerType> answers = tieBreakQuestionType.getAnswer().stream()
 							.map(tiebreakAnswerType -> {
-								final String choiceCode = getChoiceCodeFromActualVotingOption(tiebreakAnswerType.getAnswerIdentification(),
-										primesMappingTable, encodedVotingOptionToChoiceCodeMap)
+								final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, voteIdentification,
+										tiebreakAnswerType.getAnswerIdentification());
+								final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
+										encodedVotingOptionToChoiceCodeMap)
 										.orElseThrow(() -> new IllegalStateException("Variant ballot tiebreak answer choice code must not be null"));
 
 								return new AnswerType()
@@ -287,10 +298,13 @@ public class VotingCardListMapper {
 
 	private static List<CandidateType> toCandidates(final ElectionInformationType configurationElectionInformationType,
 			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
+		final String electionIdentification = configurationElectionInformationType.getElection().getElectionIdentification();
 		return configurationElectionInformationType.getCandidate().stream()
 				.map(configurationCandidateType -> {
+					final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
+							configurationCandidateType.getCandidateIdentification());
 					final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
-							configurationCandidateType.getCandidateIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+							actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
 
 					checkState(!choiceCodeList.isEmpty(), "Candidate choice code list must not be empty");
 
@@ -304,16 +318,19 @@ public class VotingCardListMapper {
 
 	private static List<ListType> toLists(final ElectionInformationType configurationElectionInformationType,
 			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
+		final String electionIdentification = configurationElectionInformationType.getElection().getElectionIdentification();
 		return configurationElectionInformationType.getList().stream()
 				.map(configListType -> {
-					final String choiceCode = getChoiceCodeFromActualVotingOption(configListType.getListIdentification(), primesMappingTable,
+					final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
+							configListType.getListIdentification());
+					final String choiceCode = getChoiceCodeFromActualVotingOption(actualVotingOption, primesMappingTable,
 							encodedVotingOptionToChoiceCodeMap)
 							.orElse(null);
 
 					final List<CandidateListType> candidateListTypes;
 					if (!configListType.isListEmpty()) {
 						candidateListTypes = toCandidateLists(configListType.getCandidatePosition(), primesMappingTable,
-								encodedVotingOptionToChoiceCodeMap);
+								encodedVotingOptionToChoiceCodeMap, electionIdentification);
 					} else {
 						candidateListTypes = toCandidateEmptyLists(configListType.getCandidatePosition(), primesMappingTable,
 								encodedVotingOptionToChoiceCodeMap);
@@ -363,11 +380,14 @@ public class VotingCardListMapper {
 	}
 
 	private static List<CandidateListType> toCandidateLists(final List<CandidatePositionType> candidatePositionTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
+			final PrimesMappingTable primesMappingTable, final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
+			final String electionIdentification) {
 		return candidatePositionTypeList.stream()
 				.map(candidatePositionType -> {
+					final String actualVotingOption = String.join(ALIAS_JOIN_DELIMITER, electionIdentification,
+							candidatePositionType.getCandidateIdentification());
 					final List<String> choiceCodeList = getChoiceCodeListFromActualVotingOption(
-							candidatePositionType.getCandidateIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+							actualVotingOption, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
 
 					checkState(!choiceCodeList.isEmpty(), "CandidateList choice code list must not be empty");
 

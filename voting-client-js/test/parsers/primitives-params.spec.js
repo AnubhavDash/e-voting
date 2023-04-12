@@ -26,7 +26,7 @@ describe('Primitives params parser', function () {
 	});
 
 	it('should accept actual voting option when valid XML xs:token', function () {
-		const validXMLTokens = ['asdfoublaj', 'vaner82', 'xyz', 'a_token', 'another-token'];
+		const validXMLTokens = ['asdfoublaj', 'vaner82', 'xyz', 'a_token', 'another-token', 'another|token'];
 
 		const temp = authResponse.verificationCard.actualVotingOptions[0];
 		validXMLTokens.forEach(validXMLToken => {

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.BallotContestFactory.createContest;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.TranslationsFactory.Translation;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.TranslationsFactory.createTranslationsWithoutBallotId;
@@ -72,7 +73,6 @@ public class ElectionsConfigFactory {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionsConfigFactory.class);
 	private static final String STATUS_LOCKED = "LOCKED";
-	private static final String ALIAS_PREFIX_WRITE_IN = "WRITE_IN_";
 	private static final String RESOURCE_TYPE_CONFIGURATION = "configuration";
 
 	private static final Random random = RandomFactory.createRandom();

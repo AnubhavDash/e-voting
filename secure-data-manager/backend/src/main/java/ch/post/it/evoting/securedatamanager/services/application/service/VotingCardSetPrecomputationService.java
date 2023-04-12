@@ -95,18 +95,14 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 					try {
 						precomputeVotingCardSet(votingCardSetId, electionEventId, adminBoardId);
 					} catch (final InvalidStatusTransitionException e) {
-						LOGGER.error("Error trying to set voting card set status to precomputed. [electionEventId: {}, votingCardSetId: {}]",
-								electionEventId, votingCardSetId, e);
 						throw new IllegalStateException(
 								String.format(
 										"Error trying to set voting card set status to precomputed. [electionEventId: %s, votingCardSetId: %s]",
-										electionEventId, votingCardSetId));
+										electionEventId, votingCardSetId), e);
 					} catch (final PayloadStorageException | ResourceNotFoundException e) {
-						LOGGER.error("Failed to pre-compute voting card sets. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
-								votingCardSetId, e);
 						throw new IllegalStateException(
 								String.format("Failed to pre-compute voting card set. [electionEventId: %s, votingCardSetId: %s]",
-										electionEventId, votingCardSetId));
+										electionEventId, votingCardSetId), e);
 					}
 				})
 				// Run the pre-computation tasks.
@@ -118,7 +114,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			CompletableFuture.allOf(precomputeFutures.toArray(new CompletableFuture[] {})).join();
 		} catch (final CompletionException e) {
 			// The CompletableFuture.allOf completes exceptionally if at least one precomputeFuture completes exceptionally.
-			throw new IllegalStateException(String.format("Some of the pre-computations failed. [electionEventId: %s]", electionEventId));
+			throw new IllegalStateException(String.format("Some of the pre-computations failed. [electionEventId: %s]", electionEventId), e);
 		}
 	}
 
