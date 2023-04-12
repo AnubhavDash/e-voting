@@ -163,7 +163,7 @@ class TranslationsFactoryTest {
 				.mapToObj(i -> {
 					final StandardAnswerType standardAnswerType = new StandardAnswerType();
 					standardAnswerType.setAnswerIdentification(ANSWER_IDENTIFICATION + i);
-					standardAnswerType.setAnswerPosition(BigInteger.valueOf(i + 1));
+					standardAnswerType.setAnswerPosition(i + 1);
 					standardAnswerType.setStandardAnswerType(ANSWER_TYPE.get(i));
 					standardAnswerType.setAnswerInfo(Arrays.stream(LanguageType.values())
 							.map(languageType -> {
@@ -180,7 +180,7 @@ class TranslationsFactoryTest {
 		// Create ballot
 		final BallotType ballotType = new BallotType();
 		ballotType.setBallotIdentification("1000000000");
-		ballotType.setBallotPosition(BigInteger.ONE);
+		ballotType.setBallotPosition(1);
 		ballotType.setStandardBallot(standardBallotType);
 
 		// Create vote

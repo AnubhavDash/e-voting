@@ -175,7 +175,7 @@ public class BallotUpdateService {
 		return switch (aliasOfRelatedAttribute) {
 			case "lists" -> emptyList.getListIdentification();
 			case "candidates" -> emptyList.getCandidatePosition().stream()
-					.filter(candidatePositionType -> candidatePositionType.getPositionOnList().equals(BigInteger.ONE))
+					.filter(candidatePositionType -> candidatePositionType.getPositionOnList() == 1)
 					.map(CandidatePositionType::getCandidateListIdentification)
 					.collect(MoreCollectors.onlyElement());
 			default -> throw new IllegalStateException(

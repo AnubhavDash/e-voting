@@ -132,7 +132,7 @@ public class BallotContestFactory {
 		final ListType emptyListType = electionInformationType.getList().stream()
 				.filter(ListType::isListEmpty)
 				.collect(MoreCollectors.onlyElement());
-		checkArgument(electionInformationType.getElection().getNumberOfMandates().intValue() == emptyListType.getCandidatePosition().size());
+		checkArgument(electionInformationType.getElection().getNumberOfMandates() == emptyListType.getCandidatePosition().size());
 
 		final boolean electionWithLists = electionInformationType.getList().stream().anyMatch(not(ListType::isListEmpty));
 
@@ -309,7 +309,7 @@ public class BallotContestFactory {
 
 		// create a candidate question
 		questions.add(createGenericQuestion(random.genRandomBase16String(Constants.BASE16_ID_LENGTH),
-				electionType.getNumberOfMandates().intValue(), electionType.getMinimalCandidateSelectionInList().intValue(),
+				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
 				electionType.getCandidateAccumulation().intValue(), candidateAttributeIdsMap.get(candidateListIdentification), writeInAttributeId,
 				electionTypeAttributeIds.candidatesAttributeId()));
 

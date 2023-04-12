@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <configuration xmlns="http://www.evoting.ch/xmlns/config/5">
   <header>
-    <fileDate>2023-03-29T09:42:34.314+02:00</fileDate>
+    <fileDate>2023-04-11T14:37:56.862+02:00</fileDate>
     <voterTotal>43</voterTotal>
   </header>
   <contest>
@@ -51,7 +51,7 @@
       <keyName>birthDate</keyName>
     </extendedAuthenticationKeys>
     <electionGroupBallot>
-      <electionGroupIdentification>majorz_test</electionGroupIdentification>
+      <electionGroupIdentification>ca127938-5e2f-372f-8a4e-a0cb1da35b3b</electionGroupIdentification>
       <domainOfInfluence>doid-ct1-mu</domainOfInfluence>
       <electionGroupDescription>
         <electionGroupDescriptionInfo>
@@ -102,7 +102,7 @@
               <electionDescription>Elecziuns d'exempel cun Write-Ins</electionDescription>
             </electionDescriptionInfo>
           </electionDescription>
-          <electionPosition>0</electionPosition>
+          <electionPosition>1</electionPosition>
           <numberOfMandates>1</numberOfMandates>
           <writeInsAllowed>true</writeInsAllowed>
           <candidateAccumulation>1</candidateAccumulation>
@@ -310,12 +310,13 @@
           </candidatePosition>
         </list>
         <writeInCandidate>
-          <writeInCandidateIdentification>b8b21b21-8905-3d42-a231-ee35d5801cf9</writeInCandidateIdentification>
+          <writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+          <position>1</position>
         </writeInCandidate>
       </electionInformation>
     </electionGroupBallot>
     <electionGroupBallot>
-      <electionGroupIdentification>nrw_test</electionGroupIdentification>
+      <electionGroupIdentification>bb58e1f2-659c-3fb1-9897-c396e40c9b9e</electionGroupIdentification>
       <domainOfInfluence>doid-ch1-mu</domainOfInfluence>
       <electionGroupDescription>
         <electionGroupDescriptionInfo>
@@ -366,7 +367,7 @@
               <electionDescription>Elecziuns d'exempel cun glistas</electionDescription>
             </electionDescriptionInfo>
           </electionDescription>
-          <electionPosition>0</electionPosition>
+          <electionPosition>1</electionPosition>
           <numberOfMandates>6</numberOfMandates>
           <writeInsAllowed>false</writeInsAllowed>
           <candidateAccumulation>2</candidateAccumulation>
@@ -3192,5 +3193,5 @@
       <voterType>SWISSABROAD</voterType>
     </voter>
   </register>
-  <signature>jKuevcfDRyi4nLk6WRI7qi8TOjbXcZNi1guxjbR9T0be0S+gplpCh/yMzmaIhhjnRmBv/QoEnvSkcxsN5cOYezLMgcIRweU2PZ05rvGqSi1JKtpD+kHPvkSPYPNhzk5iZXfn11fZL6zCj649Tf5yF30FbyhmwhWYlAU41ecpfODzpBukEbCME0XQxSPT6ro9wo1y5jtF+Vwg86kT2LHZGiJwacjVk+jlCdi+v/8E6lAui5duYftgbthSK7sBGg6uLjb606h4/a7wwVxfK4rvh2AfXYm5Ti1cYoMvO6eJa4FBWnxKcI+AXiXngf1gAQaaEXK+MFxdioIjB0KxZkRD27N2MKm7fDTRQlFQLeqOWOSAWHE56ThEalUu4G4NBlBX+xd8Lz3XNjlPgw95cUJ5rdEZagQihT+wUo/dwziIikddxHIlvIfamP8mEqOELmR+WmeT0L3Bqv22mYwmQNFWGfnu0zeQ4Nh/bj0VMDJ7EH2s2L9AKP8EmtnCPstApGfI</signature>
+  <signature>uIW6bxAAXcwkntKGQ4c1otj7ZwXvqz3t4yP5QDHLHblKGP/b0/eyI0FPwD0397aOdwi7IEU5h7+yhGO4OwhXsAcqqSmwPqK855BA4Mc6gSURVFc+JMwf0iDUFgw4dxTKRTTiuI9uS4P5fyT5kqQfhwbBMjh2IOYzYadaNqQ+jGCv/kmhSlw59yG03OUqObDwcvhjaTS3CqhBk/DhEHfnfcYnCri+KEXArV4PCCS8cGO8cqzi+oQzX66o+NSGmihbj0T/FZTRbvWE+VoXa0XTNSdwOVnjVkv9YuQRPBw0jy/CEuO+mwigVZckX5FjINENcRd9KTEvNf1Erxlp1o0l1p2Dqo2WZsx40O31SQmyvHYRu6xAVTDndtT/FCd3yqsJo8u3wFM6jd8oI20/kGInk8B/+bAjYDG/syAj742dLpstrkG77LEa01PVcGlhny4k8y+76gsMFrCEAEIqKtUODX8b15QARmmACQVuZ57VBGllBAWkWpJa44GAMTjCEiPe</signature>
 </configuration>

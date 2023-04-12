@@ -263,7 +263,7 @@ public class ElectionsConfigFactory {
 				.filter(contestDescriptionInfo -> contestDescriptionInfo.getLanguage().equals(LanguageType.DE))
 				.map(ContestDescriptionInformationType.ContestDescriptionInfo::getContestDescription)
 				.collect(MoreCollectors.onlyElement());
-		final int gracePeriod = configuration.getAuthorizations().getAuthorization().get(0).getAuthorizationGracePeriod().intValue();
+		final int gracePeriod = configuration.getAuthorizations().getAuthorization().get(0).getAuthorizationGracePeriod();
 
 		final ElectionEvent electionEvent = new ElectionEvent.ElectionEventBuilder()
 				.setId(electionEventId.get(JsonConstants.ELECTION_EVENT).get(JsonConstants.ID).asText())
@@ -361,7 +361,7 @@ public class ElectionsConfigFactory {
 				.setDateTo(authorizationType.getAuthorizationToDate())
 				.setTest(authorizationType.isAuthorizationTest())
 				.setStatus(STATUS_LOCKED)
-				.setGracePeriod(authorizationType.getAuthorizationGracePeriod().intValue())
+				.setGracePeriod(authorizationType.getAuthorizationGracePeriod())
 				.setElectionEvent(electionEvent)
 				.setBallot(ballot)
 				.setElectoralBoard(electoralBoard)
@@ -451,7 +451,7 @@ public class ElectionsConfigFactory {
 		final String defaultTitle = adminBoardType.getAdminBoardName();
 		final String defaultDescription = adminBoardType.getAdminBoardDescription();
 		final String alias = adminBoardType.getAdminBoardIdentification();
-		final int minimumThreshold = adminBoardType.getAdminBoardThresholdValue().intValue();
+		final int minimumThreshold = adminBoardType.getAdminBoardThresholdValue();
 		final List<String> boardMembers = adminBoardType.getAdminBoardMembers().getAdminBoardMemberName();
 
 		final AdministrationBoard administrationBoard = new AdministrationBoard.AdministrationBoardBuilder()

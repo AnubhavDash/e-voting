@@ -122,7 +122,7 @@ public class PreconfigurationRepository {
 		final Configuration configuration = cantonConfigConfigFileRepository.loadPreconfiguration()
 				.orElseThrow(() -> new IllegalArgumentException(
 						"A configuration-anonymized.xml file in sdm/input is needed for the election event pre-configuration."));
-		checkState(configuration.getHeader().getVoterTotal().intValue() == configuration.getRegister().getVoter().size(),
+		checkState(configuration.getHeader().getVoterTotal() == configuration.getRegister().getVoter().size(),
 				"The counted number of voters in the configuration-anonymized does not equal the voter total.");
 
 		final EncryptionParametersPayload encryptionParametersPayload = encryptionParametersPayloadService.loadPreconfiguration();

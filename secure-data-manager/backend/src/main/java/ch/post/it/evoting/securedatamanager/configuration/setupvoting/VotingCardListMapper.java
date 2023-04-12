@@ -7,6 +7,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -44,6 +45,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.QuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.WriteInCandidateType;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VoterInitialCodesPayloadService.VoterInitialCodesByVcs;
 
 /**
@@ -114,7 +116,7 @@ public class VotingCardListMapper {
 					votingCard.setVotingCardId(voterInitialCodes.votingCardId());
 					votingCard.setStartVotingKey(voterInitialCodes.startVotingKey());
 					votingCard.setBallotCastingKey(voterInitialCodes.ballotCastingKey());
-					votingCard.setVoteCastCode(voterReturnCodes.voteCastReturnCode());
+					votingCard.setVoteCastReturnCode(voterReturnCodes.voteCastReturnCode());
 
 					// Votes
 					if (!voteTypeList.isEmpty()) {
@@ -186,7 +188,7 @@ public class VotingCardListMapper {
 										.orElseThrow(() -> new IllegalStateException("Standard ballot answer choice code must not be null"));
 								return new AnswerType()
 										.withAnswerIdentification(standardAnswerType.getAnswerIdentification())
-										.withChoiceCode(choiceCode);
+										.withChoiceReturnCode(choiceCode);
 							})
 							.toList();
 
@@ -211,7 +213,7 @@ public class VotingCardListMapper {
 
 								return new AnswerType()
 										.withAnswerIdentification(standardAnswerType.getAnswerIdentification())
-										.withChoiceCode(choiceCode);
+										.withChoiceReturnCode(choiceCode);
 							})
 							.toList();
 
@@ -236,7 +238,7 @@ public class VotingCardListMapper {
 
 								return new AnswerType()
 										.withAnswerIdentification(tiebreakAnswerType.getAnswerIdentification())
-										.withChoiceCode(choiceCode);
+										.withChoiceReturnCode(choiceCode);
 							})
 							.toList();
 
@@ -273,9 +275,9 @@ public class VotingCardListMapper {
 
 					// Write-ins
 					if (configurationElectionInformationType.getElection().isWriteInsAllowed()) {
-						electionType.getWriteInsChoiceCode()
+						electionType.getWriteInCandidate()
 								.addAll(toWriteInsChoiceCodes(configurationElectionInformationType.getElection().getElectionIdentification(),
-										primesMappingTable, encodedVotingOptionToChoiceCodeMap, ballot));
+										primesMappingTable, encodedVotingOptionToChoiceCodeMap, ballot, configurationElectionInformationType));
 					}
 
 					return electionType;
@@ -294,9 +296,9 @@ public class VotingCardListMapper {
 
 					return new CandidateType()
 							.withCandidateIdentification(configurationCandidateType.getCandidateIdentification())
-							.withChoiceCode(choiceCodeList);
+							.withChoiceReturnCode(choiceCodeList);
 				})
-				.filter(candidateType -> !candidateType.getChoiceCode().isEmpty())
+				.filter(candidateType -> !candidateType.getChoiceReturnCode().isEmpty())
 				.toList();
 	}
 
@@ -319,14 +321,16 @@ public class VotingCardListMapper {
 
 					return new ListType()
 							.withListIdentification(configListType.getListIdentification())
-							.withChoiceCode(choiceCode)
+							.withChoiceReturnCode(choiceCode)
 							.withCandidate(candidateListTypes);
 				})
 				.toList();
 	}
 
-	private static List<String> toWriteInsChoiceCodes(final String electionIdentification, final PrimesMappingTable primesMappingTable,
-			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot) {
+	private static List<WriteInCandidateType> toWriteInsChoiceCodes(final String electionIdentification,
+			final PrimesMappingTable primesMappingTable,
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot,
+			final ElectionInformationType configurationElectionInformationType) {
 
 		final String alias = ballot.contests().stream()
 				.filter(contest -> contest.alias().equals(electionIdentification))
@@ -342,7 +346,17 @@ public class VotingCardListMapper {
 				.collect(MoreCollectors.onlyElement());
 
 		if (alias != null) {
-			return getChoiceCodeListFromActualVotingOption(alias, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+			final List<String> choiceCodes = getChoiceCodeListFromActualVotingOption(alias, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
+			final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType> writeInCandidates = configurationElectionInformationType.getWriteInCandidate()
+					.stream()
+					.sorted(Comparator.comparing(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getPosition))
+					.toList();
+			return IntStream
+					.range(0, writeInCandidates.size()).parallel()
+					.mapToObj(i -> new WriteInCandidateType()
+							.withWriteInCandidateIdentification(writeInCandidates.get(i).getWriteInCandidateIdentification())
+							.withChoiceReturnCode(choiceCodes.get(i))
+					).toList();
 		} else {
 			return List.of();
 		}
@@ -359,7 +373,7 @@ public class VotingCardListMapper {
 
 					return new CandidateListType()
 							.withCandidateListIdentification(candidatePositionType.getCandidateListIdentification())
-							.withChoiceCode(choiceCodeList);
+							.withChoiceReturnCode(choiceCodeList);
 				})
 				.toList();
 	}
@@ -373,7 +387,7 @@ public class VotingCardListMapper {
 		return IntStream.range(0, candidatePositionTypeList.size())
 				.mapToObj(i -> new CandidateListType()
 						.withCandidateListIdentification(candidatePositionTypeList.get(i).getCandidateListIdentification())
-						.withChoiceCode(choiceCodesList.get(i))
+						.withChoiceReturnCode(choiceCodesList.get(i))
 				)
 				.toList();
 	}

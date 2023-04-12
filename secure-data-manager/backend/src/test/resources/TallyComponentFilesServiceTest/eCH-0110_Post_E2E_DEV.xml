@@ -348,7 +348,7 @@
           <eCH-0110:election>
             <eCH-0155:electionIdentification>nrw_test</eCH-0155:electionIdentification>
             <eCH-0155:typeOfElection>1</eCH-0155:typeOfElection>
-            <eCH-0155:electionPosition>0</eCH-0155:electionPosition>
+            <eCH-0155:electionPosition>1</eCH-0155:electionPosition>
             <eCH-0155:electionDescription>
               <eCH-0155:electionDescriptionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>
@@ -2386,7 +2386,7 @@
           <eCH-0110:election>
             <eCH-0155:electionIdentification>majorz_test</eCH-0155:electionIdentification>
             <eCH-0155:typeOfElection>2</eCH-0155:typeOfElection>
-            <eCH-0155:electionPosition>0</eCH-0155:electionPosition>
+            <eCH-0155:electionPosition>1</eCH-0155:electionPosition>
             <eCH-0155:electionDescription>
               <eCH-0155:electionDescriptionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>
@@ -2540,7 +2540,7 @@
           <eCH-0110:election>
             <eCH-0155:electionIdentification>nrw_test</eCH-0155:electionIdentification>
             <eCH-0155:typeOfElection>1</eCH-0155:typeOfElection>
-            <eCH-0155:electionPosition>0</eCH-0155:electionPosition>
+            <eCH-0155:electionPosition>1</eCH-0155:electionPosition>
             <eCH-0155:electionDescription>
               <eCH-0155:electionDescriptionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>
@@ -4329,7 +4329,7 @@
           <eCH-0110:election>
             <eCH-0155:electionIdentification>majorz_test</eCH-0155:electionIdentification>
             <eCH-0155:typeOfElection>2</eCH-0155:typeOfElection>
-            <eCH-0155:electionPosition>0</eCH-0155:electionPosition>
+            <eCH-0155:electionPosition>1</eCH-0155:electionPosition>
             <eCH-0155:electionDescription>
               <eCH-0155:electionDescriptionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>
@@ -4768,7 +4768,7 @@
           <eCH-0110:election>
             <eCH-0155:electionIdentification>nrw_test</eCH-0155:electionIdentification>
             <eCH-0155:typeOfElection>1</eCH-0155:typeOfElection>
-            <eCH-0155:electionPosition>0</eCH-0155:electionPosition>
+            <eCH-0155:electionPosition>1</eCH-0155:electionPosition>
             <eCH-0155:electionDescription>
               <eCH-0155:electionDescriptionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>

@@ -204,7 +204,7 @@ public class TranslationsFactory {
 					final String candidateTypeInitialAccumulation = Integer.toString(candidatePositionTypes.size());
 					final String candidateTypePositionOnList = candidatePositionTypes.stream()
 							.map(CandidatePositionType::getPositionOnList)
-							.map(BigInteger::toString)
+							.map(pos -> String.format("%d", pos))
 							.collect(Collectors.joining(","));
 
 					final ArrayNode textCandidate = createGenericElectionTranslationTextCandidate(candidateType, languageType);
