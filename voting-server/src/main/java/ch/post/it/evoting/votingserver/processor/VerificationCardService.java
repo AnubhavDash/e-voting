@@ -6,10 +6,13 @@ package ch.post.it.evoting.votingserver.processor;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,15 +20,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class VerificationCardService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardService.class);
-
 	private final VerificationCardRepository verificationCardRepository;
 	private final VerificationCardStateService verificationCardStateService;
+	private final VerificationCardStateRepository verificationCardStateRepository;
+	private final int votingCardLimitNumber;
 
-	public VerificationCardService(
-			final VerificationCardRepository verificationCardRepository,
-			final VerificationCardStateService verificationCardStateService) {
+	public VerificationCardService(final VerificationCardRepository verificationCardRepository,
+			final VerificationCardStateService verificationCardStateService,
+			final VerificationCardStateRepository verificationCardStateRepository,
+			@Value("${voting-card.limit.number}")
+			final int votingCardLimitNumber) {
 		this.verificationCardRepository = verificationCardRepository;
 		this.verificationCardStateService = verificationCardStateService;
+		this.verificationCardStateRepository = verificationCardStateRepository;
+		this.votingCardLimitNumber = votingCardLimitNumber;
 	}
 
 	@Transactional
@@ -110,6 +118,62 @@ public class VerificationCardService {
 		return verificationCardRepository.findByCredentialId(credentialId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Verification card not found. [credentialId: %s]", credentialId)))
 				.getVerificationCardId();
+	}
+
+	@Transactional
+	public List<VotingCardDto> searchVerificationCards(final String partialVotingCardId) throws TooManyVerificationCardsException {
+
+		long matchingVerificationCards = verificationCardRepository.countVerificationCardByContainingPartialId(
+				partialVotingCardId);
+
+		if (matchingVerificationCards > votingCardLimitNumber) {
+			throw new TooManyVerificationCardsException(
+					String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]", votingCardLimitNumber,
+							matchingVerificationCards, partialVotingCardId));
+		}
+
+		final List<VerificationCardEntity> searchedVerificationCardsEntity = verificationCardRepository.findAllByContainingPartialId(
+				partialVotingCardId);
+
+		final List<String> searchedVotingsIds = searchedVerificationCardsEntity.stream()
+				.map(VerificationCardEntity::getVotingCardId).toList();
+
+		final Iterable<VerificationCardStateEntity> searchedState = verificationCardStateRepository.findAllById(searchedVotingsIds);
+
+		return StreamSupport.stream(searchedState.spliterator(), false)
+				.map(vcs -> new VotingCardDto(vcs.getVerificationCardId(), vcs.getVerificationCardState(), vcs.getStateDate()))
+				.toList();
+	}
+
+	@Transactional
+	public VotingCardDto blockVerificationCard(final String votingCardId) throws VerificationCardNotFoundException {
+		validateUUID(votingCardId);
+
+		VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(
+				() -> new VerificationCardNotFoundException(String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
+
+		VerificationCardStateEntity verificationCardStateEntity = verificationCardStateRepository.findById(
+						verificationCardEntity.getVerificationCardId())
+				.orElseThrow(
+						() -> new VerificationCardNotFoundException(
+								String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
+
+		final VerificationCardState state = verificationCardStateEntity.getVerificationCardState();
+
+		if (state.equals(VerificationCardState.BLOCKED) || state.equals(VerificationCardState.CAST) || state.equals(
+				VerificationCardState.WRONG_BALLOT_CASTING_KEY)) {
+			throw new IllegalStateException(String.format(
+					"Verification card not blocked. The current state does not allow to block it. [verificationCardId: %s, verificationCardState: %s]",
+					votingCardId, state));
+		}
+
+		verificationCardStateEntity.setVerificationCardState(VerificationCardState.BLOCKED);
+		verificationCardStateEntity.setStateDate(LocalDateTime.now());
+
+		verificationCardStateRepository.save(verificationCardStateEntity);
+
+		return new VotingCardDto(verificationCardEntity.getVotingCardId(),
+				verificationCardStateEntity.getVerificationCardState(), verificationCardStateEntity.getStateDate());
 	}
 
 }

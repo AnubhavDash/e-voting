@@ -7,5 +7,7 @@ public enum VerificationCardState {
 	NOT_SENT,
 	SENT,
 	CAST,
-	BLOCKED
+	BLOCKED,
+	WRONG_BALLOT_CASTING_KEY,
+	MAX_ALLOWED_LOGIN_ATTEMPTS
 }

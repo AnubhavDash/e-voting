@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import java.time.LocalDateTime;
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -19,13 +21,15 @@ public class VerificationCardStateEntity {
 
 	private String shortVoteCastReturnCode;
 
-	private VerificationCardState state;
+	private VerificationCardState verificationCardState;
 
 	private Integer authenticationAttempts;
 
 	private Long lastTimestamp;
 
 	private String lastSuccessfulAuthenticationAttempt;
+
+	private LocalDateTime stateDate;
 
 	@Version
 	private Integer changeControlId;
@@ -35,8 +39,9 @@ public class VerificationCardStateEntity {
 
 	public VerificationCardStateEntity(final String verificationCardId) {
 		this.verificationCardId = verificationCardId;
-		this.state = VerificationCardState.NOT_SENT;
+		this.verificationCardState = VerificationCardState.NOT_SENT;
 		this.authenticationAttempts = 0;
+		this.stateDate = LocalDateTime.now();
 	}
 
 	public String getVerificationCardId() {
@@ -59,12 +64,12 @@ public class VerificationCardStateEntity {
 		this.shortVoteCastReturnCode = shortVoteCastReturnCode;
 	}
 
-	public VerificationCardState getState() {
-		return state;
+	public VerificationCardState getVerificationCardState() {
+		return verificationCardState;
 	}
 
-	public void setState(final VerificationCardState state) {
-		this.state = state;
+	public void setVerificationCardState(final VerificationCardState verificationCardState) {
+		this.verificationCardState = verificationCardState;
 	}
 
 	public Integer getAuthenticationAttempts() {
@@ -89,6 +94,14 @@ public class VerificationCardStateEntity {
 
 	public void setLastSuccessfulAuthenticationAttempt(final String lastSuccessfulAuthenticationChallenge) {
 		this.lastSuccessfulAuthenticationAttempt = lastSuccessfulAuthenticationChallenge;
+	}
+
+	public LocalDateTime getStateDate() {
+		return stateDate;
+	}
+
+	public void setStateDate(final LocalDateTime stateDate) {
+		this.stateDate = stateDate;
 	}
 
 }
