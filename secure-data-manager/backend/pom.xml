@@ -107,6 +107,10 @@
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>protocol-algorithms</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>xml</artifactId>
 		</dependency>
 		<dependency>

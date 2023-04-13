@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.votingserver.common.Constants;
 import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;

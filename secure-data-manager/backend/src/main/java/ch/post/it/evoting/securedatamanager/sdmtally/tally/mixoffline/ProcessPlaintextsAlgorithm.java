@@ -18,6 +18,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithmInput;
 
 /**
  * Implements the ProcessPlaintexts algorithm.
@@ -26,19 +30,19 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 public final class ProcessPlaintextsAlgorithm {
 
 	private final ElGamal elGamal;
-	private final FactorizeService factorizeService;
+	private final FactorizeAlgorithm factorizeAlgorithm;
 	private final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
-	private final DecodeVotingOptionsAlgorithm decodeVotingOptionsAlgorithm;
+	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
 
 	public ProcessPlaintextsAlgorithm(
 			final ElGamal elGamal,
-			final FactorizeService factorizeService,
+			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
-			final DecodeVotingOptionsAlgorithm decodeVotingOptionsAlgorithm) {
+			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm) {
 		this.elGamal = elGamal;
-		this.factorizeService = factorizeService;
+		this.factorizeAlgorithm = factorizeAlgorithm;
 		this.decodeWriteInsAlgorithm = decodeWriteInsAlgorithm;
-		this.decodeVotingOptionsAlgorithm = decodeVotingOptionsAlgorithm;
+		this.getActualVotingOptionsAlgorithm = getActualVotingOptionsAlgorithm;
 	}
 
 	/**
@@ -110,8 +114,8 @@ public final class ProcessPlaintextsAlgorithm {
 				.filter(m_i -> !m_i.equals(one_vector))
 				.map(m_i -> {
 					final GqElement phi_i_0 = m_i.get(0);
-					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeService.factorize(phi_i_0, p_tilde, psi);
-					final List<String> v_k_hat = decodeVotingOptionsAlgorithm.decodeVotingOptions(p_k_hat, pTable);
+					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(phi_i_0, p_tilde, psi);
+					final List<String> v_k_hat = getActualVotingOptionsAlgorithm.getActualVotingOptions(pTable, p_k_hat);
 
 					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, l);
 					final List<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsAlgorithmInput.Builder()

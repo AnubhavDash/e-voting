@@ -30,8 +30,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @SecurityLevelTestingOnly
 @SpringBootTest(properties = { "application.bootstrap.enabled=true" })

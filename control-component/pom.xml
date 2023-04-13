@@ -75,6 +75,10 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>protocol-algorithms</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 			<artifactId>crypto-primitives</artifactId>
 		</dependency>

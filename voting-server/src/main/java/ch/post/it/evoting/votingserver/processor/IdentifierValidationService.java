@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 
 @Service
 public class IdentifierValidationService {
