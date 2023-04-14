@@ -23,12 +23,11 @@
 			</md-button>
 		</div>
 
-		<div>
+		<div ng-if="showPreconfigure() && isPreconfigureEnabled()">
 			<md-button class="md-raised md-primary"
 					   id="preconfigure"
 					   ng-click="preconfigure()"
 					   ng-disabled="preconfigureInProgress"
-					   ng-if="isPreconfigureEnabled()"
 					   title="{{'Preconfigure'|translate}}">
 				<md-icon aria-label="{{'Preconfigure'|translate}}" md-svg-src="assets/icons/ic_auto_fix_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Preconfigure</span>

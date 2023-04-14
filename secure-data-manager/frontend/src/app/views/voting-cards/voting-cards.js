@@ -49,6 +49,8 @@ export default angular
 		$scope.isCollapsed = false;
 		$scope.signInProgress = false;
 		$scope.uploadInProgress = false;
+		$scope.isPrecomputeInProgress = false;
+		$scope.isDownloadInProgress = false;
 
 		// manage status filters
 		$scope.filterItem = 'votingCards';
@@ -92,65 +94,20 @@ export default angular
 			const deferred = $q.defer();
 
 			const chosenVotingCardSets = [];
-			const selectedVotingCardSets = [];
 			// Put all selected voting cards with the selected status in a list.
 			$scope.data.votingCardSets.result.forEach(function (votingCardSet) {
-				if (votingCardSet.selected) {
-					selectedVotingCardSets.push(votingCardSet);
-					if (votingCardSet.status === status) {
-						chosenVotingCardSets.push(votingCardSet);
-					}
+				if (votingCardSet.status === status) {
+					chosenVotingCardSets.push(votingCardSet);
 				}
 			});
 
-			if (selectedVotingCardSets.length < 1) {
-				// No selected voting card sets.
-				$mdDialog
-					.show(
-						$mdDialog.customAlert({
-							locals: {
-								title: gettextCatalog.getString(VOTING_CARDS_SELECTION_MSG_ID),
-								content: gettextCatalog.getString(
-									'Please, select some {{status}} voting cards sets',
-									{status: status},
-								),
-							},
-						}),
-					)
-					.then(null, function () {
-						deferred.reject(
-							gettextCatalog.getString('No selected voting card sets'),
-						);
-					});
-			} else if (chosenVotingCardSets.length < 1) {
-				// Some selected voting card sets, but none in the desired status.
+			if (chosenVotingCardSets.length < 1) {
 				new CustomDialog()
 					.title(gettextCatalog.getString(VOTING_CARDS_SELECTION_MSG_ID))
 					.cannotPerform(gettextCatalog.getString('Voting Card Set(s)'))
 					.show()
 					.then(null, function () {
 						deferred.reject('No chosen voting card sets');
-					});
-			} else if (chosenVotingCardSets.length < selectedVotingCardSets.length) {
-				// Less chosen voting card sets than selected ones, meaning
-				// that not all voting cards sets can be processed. Only those
-				// in the desired stated will be processed.
-				$mdDialog
-					.show(
-						$mdDialog.customConfirm({
-							locals: {
-								title: gettextCatalog.getString(VOTING_CARDS_SELECTION_MSG_ID),
-								content: gettextCatalog.getString(
-									'This action will only be performed on {{status}} voting cards sets',
-									{status: status},
-								),
-								ok: gettextCatalog.getString('Continue'),
-							},
-						}),
-					)
-					.then(function () {
-						// Warn, but still provide the chosen voting card sets.
-						deferred.resolve(chosenVotingCardSets);
 					});
 			} else {
 				deferred.resolve(chosenVotingCardSets);
@@ -204,12 +161,16 @@ export default angular
 							votingCardSet.selected = false;
 							// Refresh VCs list after status change to update tab counters
 							$rootScope.$broadcast(refreshVotingCardSetsState);
+
+							$scope.isDownloadInProgress = false;
 						},
 						function (failure) {
 							// Remove the processing flag.
 							delete votingCardSet.processing;
 							// Show error message
 							showVotingCardSetTransitionError();
+
+							$scope.isDownloadInProgress = false;
 						},
 					);
 			});
@@ -226,6 +187,9 @@ export default angular
 			electionEventId,
 			votingCardSets,
 		) {
+
+			$scope.isPrecomputeInProgress = true;
+
 			const adminBoard = sessionService.getActivatedAdminBoard();
 			const options = {
 				adminBoardId: adminBoard.id
@@ -244,6 +208,8 @@ export default angular
 					});
 					// Refresh VCs list after status change to update tab counters
 					$scope.listVotingCardSets();
+
+					$scope.isPrecomputeInProgress = false;
 				},
 				function () {
 					// Remove the processing flag.
@@ -254,6 +220,8 @@ export default angular
 					$scope.listVotingCardSets();
 					// Show error message
 					showVotingCardSetTransitionError();
+
+					$scope.isPrecomputeInProgress = false;
 				},
 			)
 		};
@@ -347,6 +315,14 @@ export default angular
 			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'GENERATED');
 		};
 
+		$scope.allVotingCardSetsComputed = function () {
+			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'COMPUTED');
+		};
+
+		$scope.allVotingCardSetsDownloaded = function () {
+			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'VCS_DOWNLOADED');
+		};
+
 		$scope.computeVotingCardSet = function (ev) {
 			findVotingCardSetsWithStatus('PRECOMPUTED').then(function (
 				votingCardSets,
@@ -358,6 +334,7 @@ export default angular
 
 		$scope.downloadVotingCardSet = function (ev) {
 			findVotingCardSetsWithStatus('COMPUTED').then(function (votingCardSets) {
+				$scope.isDownloadInProgress = true;
 				// Start downloading.
 				transitionVotingCardSets(endpoints.votingCardSetDownload, votingCardSets, 'VCS_DOWNLOADED');
 			});

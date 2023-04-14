@@ -27,6 +27,8 @@ export default angular
     // initialize & populate view
     $scope.administrationBoardsList = [];
 
+    $scope.isConstituting = false;
+
     $scope.listAdminBoards = function () {
       $http.get(endpoints.host() + endpoints.adminBoardList).then(
         function (response) {
@@ -101,6 +103,8 @@ export default angular
         selectedBoardMembers: selectedAdminBoard.boardMembers
       };
 
+      $scope.isConstituting = true;
+
       // Members passwords modal display
       $mdDialog.show({
         controller: 'boardMembersPasswordsController',
@@ -123,8 +127,10 @@ export default angular
             $http.post(constituteEndpoint, passwords).then(constituteSuccess, constituteError);
           }
         },
-        () => null
-      );
+        () => {
+          $scope.isConstituting = false;
+        }
+      )
     };
 
     function constituteSuccess() {
@@ -136,6 +142,8 @@ export default angular
           'success',
         ),
       );
+
+      $scope.isConstituting = false;
     }
 
     function constituteError() {
@@ -143,6 +151,8 @@ export default angular
         .title('Error')
         .error()
         .show();
+
+      $scope.isConstituting = false;
     }
 
     function getSelectedAdminBoard() {

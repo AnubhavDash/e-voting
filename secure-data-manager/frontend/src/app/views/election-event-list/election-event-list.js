@@ -52,6 +52,8 @@ export default angular
     const progressValue = {};
 
     $scope.data = {};
+    $scope.isRequestCCKeysInProgress = false;
+    $scope.isSecureInProgress = false;
 
     $scope.selectEEText = function () {
       return gettextCatalog.getString(ELECTION_EVENT_SELECT_FIRST_MSG_ID);
@@ -117,6 +119,8 @@ export default angular
             toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_REQUESTED_MSG_ID), 'success')
           );
 
+          $scope.isRequestCCKeysInProgress = true;
+
           // Prepare request keys url
           const requestKeysUrl = endpoints.host() + endpoints.requestKeys.replace('{electionEventId}', $scope.selectedElectionEvent.id);
           // Post call
@@ -127,6 +131,7 @@ export default angular
               $mdToast.show(
                 toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_SUCCESS_MSG_ID), 'success')
               );
+              $scope.isRequestCCKeysInProgress = false;
             },
             // Error handler
             (response) => requestCCKeysErrorHandler(response)
@@ -158,6 +163,7 @@ export default angular
           .error()
           .show();
       }
+      $scope.isRequestCCKeysInProgress = false;
     };
 
     /**
@@ -193,6 +199,9 @@ export default angular
       if ($scope.selectedElectionEvent) {
         if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
           $scope.progressInit($scope.selectedElectionEvent.id);
+
+          $scope.isSecureInProgress = true;
+
           try {
             const url = endpoints.electionEvent.replace(
               '{electionEventId}',
@@ -216,6 +225,7 @@ export default angular
                   );
                   $rootScope.$broadcast('refresh-election-events');
                 });
+                $scope.isSecureInProgress = false;
               },
               function (response) {
                 $scope.progressFinish($scope.selectedElectionEvent.id);
@@ -232,6 +242,7 @@ export default angular
                     .error()
                     .show();
                 }
+                $scope.isSecureInProgress = false;
               }
             );
           } catch (e) {

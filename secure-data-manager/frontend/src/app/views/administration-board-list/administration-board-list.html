@@ -5,11 +5,15 @@
 			<md-button aria-label="{{'Constitute' | translate}}"
 					   class="md-primary md-raised"
 					   id="constitute"
-					   ng-attr-title="{{checkSelectedText()}}"
 					   ng-click="constituteAdminBoard()"
-					   ng-disabled="!isAdminBoardSelected()"
+					   ng-disabled="!isAdminBoardSelected() || isConstituting"
 					   ng-if="isConstituteVisible()">
-				<md-icon aria-label="{{'Constitute' | translate}}" md-svg-src="assets/icons/ic_person_24px.svg"></md-icon>
+				<span ng-if="!isConstituting">
+					<md-icon aria-label="{{'Constitute' | translate}}" md-svg-src="assets/icons/ic_person_24px.svg"></md-icon>
+				</span>
+				<span ng-if="isConstituting">
+					<md-icon aria-label="{{'Constitute' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
 				<span class="hide-xs" translate>Constitute</span>
 			</md-button>
 		</div>

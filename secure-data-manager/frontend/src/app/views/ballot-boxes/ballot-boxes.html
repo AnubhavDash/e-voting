@@ -19,9 +19,14 @@
 					   class="md-raised md-primary"
 					   id="uploadConfigurations"
 					   ng-click="uploadConfigurations()"
-					   ng-disabled="isThereNoBallotBoxSelected() || uploadInProgress"
+					   ng-disabled="!areAllBallotBoxesSigned() || uploadInProgress"
 					   ng-if="tableFilter === 'SIGNED' && isOnline()">
-				<md-icon aria-label="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>
+				<span ng-if="!uploadInProgress">
+					<md-icon aria-label="{{'Upload' | translate}}" md-svg-src="assets/icons/ic_upload.svg"></md-icon>
+				</span>
+				<span ng-if="uploadInProgress">
+					<md-icon aria-label="{{'Upload' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
 				<span class="hide-xs" translate>Upload</span>
 			</md-button>
 			<md-button aria-label="{{'Mix' | translate}}"
@@ -29,7 +34,7 @@
 					   id="Mix"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="confirmMixing($event)"
-					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing"
+					   ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing || uploadInProgress"
 					   ng-if="tableFilter === 'SIGNED'">
 				<md-icon aria-label="{{'Mix' | translate}}" md-svg-src="assets/icons/ic_shuffle_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Mix</span>
@@ -59,9 +64,14 @@
 					   id="Decrypt"
 					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
 					   ng-click="decryptBallotBoxes()"
-					   ng-disabled="isThereNoBallotBoxSelected()"
+					   ng-disabled="isThereNoBallotBoxSelected() || isDecryptInProgress"
 					   ng-if="tableFilter === 'DOWNLOADED' && isTallyMode()">
-				<md-icon aria-label="{{'Decrypt' | translate}}" md-svg-src="assets/icons/ic_lock_open_24px.svg"></md-icon>
+				<span ng-if="!isDecryptInProgress">
+					<md-icon aria-label="{{'Decrypt' | translate}}" md-svg-src="assets/icons/ic_lock_open_24px.svg"></md-icon>
+				</span>
+				<span ng-if="isDecryptInProgress">
+					<md-icon aria-label="{{'Decrypt' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
 				<span class="hide-xs" translate>Decrypt</span>
 			</md-button>
 			<md-button aria-label="{{'Tally files generation' || translate}}"
@@ -69,9 +79,14 @@
 					   id="generate_tally_files"
 					   ng-attr-title="{{getTextTallyFilesGeneration()}}"
 					   ng-click="generateTallyFiles()"
-					   ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration()"
+					   ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration() || isGenerateTallyFilesInProgress"
 					   ng-if="tableFilter === 'DECRYPTED'">
-				<md-icon aria-label="{{'Tally files generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
+				<span ng-if="!isGenerateTallyFilesInProgress">
+					<md-icon aria-label="{{'Tally files generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
+				</span>
+				<span ng-if="isGenerateTallyFilesInProgress">
+					<md-icon aria-label="{{'Tally files generation' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
 				<span class="hide-xs" translate>Tally files generation</span>
 			</md-button>
 		</div>
@@ -95,17 +110,14 @@
 							 ng-disabled="filteredRows.length === 0"
 							 ng-hide="tableFilter === 'DECRYPTED'"></md-checkbox>
 			</td>
-			<th class="grow-2" scope="col">
+			<th class="col" scope="col">
 				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
 			</th>
 			<th scope="col">
 				<span class="no-wrap" title="{{'Alias'|translate}}" translate>Alias</span>
 			</th>
 			<th scope="col">
-				<span class="no-wrap" title="{{'Ballot'|translate}}" translate>Ballot</span>
-			</th>
-			<th scope="col">
-				<span class="no-wrap" title="{{'Next step'|translate}}" translate>Next step</span>
+				<span class="no-wrap" title="{{'Ballot Box ID'|translate}}" translate>Ballot Box ID</span>
 			</th>
 			<th scope="col">
 				<span class="no-wrap" title="{{'Details'|translate}}" translate>Details</span>
@@ -120,18 +132,9 @@
 							 ng-hide="tableFilter === 'DECRYPTED'"
 							 ng-model="ballotBox.selected"></md-checkbox>
 			</td>
-			<td class="grow-2">{{ballotBox.defaultTitle}}</td>
+			<td class="col">{{ballotBox.defaultTitle}}</td>
 			<td>{{ballotBox.alias}}</td>
-			<td>{{ballotBox.ballotAlias}}</td>
-			<td>
-				<span ng-if="ballotBox.status=='LOCKED'" translate>Pending to generate voting card sets</span>
-				<span ng-if="ballotBox.status=='READY'" translate>To sign</span>
-				<span ng-if="ballotBox.status=='SIGNED'" translate>To mix</span>
-				<span ng-if="ballotBox.status=='MIXING'" translate>To update</span>
-				<span ng-if="ballotBox.status=='MIXED'" translate>To download</span>
-				<span ng-if="ballotBox.status=='DOWNLOADED'" translate>To decrypt</span>
-				<span ng-if="ballotBox.status=='DECRYPTED'">Done</span>
-			</td>
+			<td>{{ballotBox.id}}</td>
 			<td>
 				<div class="no-wrap" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
 				<div data-ng-if="ballotBox.status=='SIGNED' && getMixingStatus(ballotBox.id) === 'ERROR'">

@@ -21,7 +21,7 @@ import io.swagger.annotations.ApiOperation;
  */
 @RestController
 @RequestMapping("/sdm-backend/electoralboard-management")
-@Api(value = "Electoral boards REST API")
+@Api(value = "Electoral board REST API")
 public class ElectoralBoardController {
 	private final ElectoralBoardRepository electoralBoardRepository;
 

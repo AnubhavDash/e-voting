@@ -62,7 +62,7 @@ public class EncryptionParametersConfigService {
 		return encryptionParametersPayload.getEncryptionGroup();
 	}
 
-	private void validateSignature(EncryptionParametersPayload encryptionParametersPayload) {
+	private void validateSignature(final EncryptionParametersPayload encryptionParametersPayload) {
 		final CryptoPrimitivesSignature signature = encryptionParametersPayload.getSignature();
 
 		checkState(signature != null, "The signature of the encryption parameters payload is null.");
@@ -73,8 +73,7 @@ public class EncryptionParametersConfigService {
 					encryptionParametersPayload.getSignature().signatureContents());
 
 			if (!isSignatureValid) {
-				throw new InvalidPayloadSignatureException(ControlComponentCodeSharesPayload.class,
-						"Invalid signature of EncryptionParametersPayload");
+				throw new InvalidPayloadSignatureException(EncryptionParametersPayload.class);
 			}
 		} catch (final SignatureException e) {
 			throw new IllegalStateException("Unable to verify signature of EncryptionParametersPayload", e);

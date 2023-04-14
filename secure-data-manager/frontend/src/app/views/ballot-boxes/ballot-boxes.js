@@ -67,6 +67,8 @@ export default angular
 		$scope.ballotBoxMixStatuses = [];
 		$scope.isCollapsed = false;
 		$scope.uploadInProgress = false;
+		$scope.isDecryptInProgress = false;
+		$scope.isGenerateTallyFilesInProgress = false;
 
 		// manage status filters
 		$scope.filterItem = 'ballotBoxes';
@@ -575,6 +577,7 @@ export default angular
 		}
 
 		function mixOffline(boxesToDecrypt, passwords) {
+			$scope.isDecryptInProgress = true;
 			$q.allSettled(
 				boxesToDecrypt.map(function (ballotBox) {
 					const url =
@@ -603,6 +606,7 @@ export default angular
 						.show();
 				}
 				$scope.listBallotBoxes();
+				$scope.isDecryptInProgress = false;
 			});
 
 			$mdToast.show(
@@ -717,6 +721,10 @@ export default angular
 			$scope.unselectAll();
 		};
 
+		$scope.areAllBallotBoxesSigned = function () {
+			return $scope.ballotBoxes.result.every(bb => bb.status === 'SIGNED');
+		};
+
 		$scope.isThereNoBallotBoxSelected = function () {
 			let generatedBallotBoxSelected = false;
 
@@ -787,12 +795,16 @@ export default angular
 				endpoints.generateTallyFiles
 					.replace(electionEventIdPattern, $scope.selectedElectionEventId);
 
+			$scope.isGenerateTallyFilesInProgress = true;
+
 			$http
 				.post(url)
 				.then(function () {
 					$mdToast.show(toastCustom.topCenter(gettextCatalog.getString(TALLY_FILES_GENERATED_MSG_ID), 'success'));
+					$scope.isGenerateTallyFilesInProgress = false;
 				})
 				.catch(function (e) {
+					$scope.isGenerateTallyFilesInProgress = false;
 					$mdToast.show(
 						toastCustom.topCenter(
 							`${gettextCatalog.getString(TALLY_FILES_MSG_ID)}: 

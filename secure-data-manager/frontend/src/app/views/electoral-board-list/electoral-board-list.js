@@ -28,7 +28,6 @@ export default angular
     const ELECTORAL_BOARD_SIGNING_MSG_ID = 'Electoral board signing';
     const ELECTORAL_BOARD_SIGNED_MSG_ID = 'Electoral board signed!';
     const ELECTORAL_BOARD_MSG_ID = 'Electoral Board';
-    const ELECTORAL_BOARD_SELECT_FIRST_MSG_ID = 'Please select first a constituted Electoral board';
     const ELECTORAL_BOARD_CONSTITUTE_MSG_ID = 'Constitute electoral board';
     const ELECTORAL_BOARD_CONSTITUTE_SUCCESS_MSG_ID = 'Electoral board successfully constituted';
     const ELECTORAL_BOARD_MEMBERS_MSG_ID = 'Electoral board members';
@@ -42,6 +41,8 @@ export default angular
     $scope.selectedElectionEventId = sessionService.getSelectedElectionEvent().id;
     $scope.electoralBoardsList = [];
     $scope.showMembersDialogTitle = '';
+    $scope.isConstitutionInProgress = false;
+    $scope.isSigningInProgress = false;
 
     // List the electoral boards
     $scope.listElectoralBoards = function () {
@@ -63,18 +64,6 @@ export default angular
       $scope.listElectoralBoards();
     });
 
-    // Checkbox unique selection
-    $scope.uniqueSelection = function (electoralBoard) {
-      if (electoralBoard.selected) {
-        // Unselect all the others
-        $scope.electoralBoardsList.forEach(function (eb) {
-          if (eb.id !== electoralBoard.id) {
-            eb.selected = false;
-          }
-        });
-      }
-    };
-
     // Members popup display
     $scope.showMembers = function (electoralBoard, ev) {
       $scope.showMembersDialogTitle = ELECTORAL_BOARD_MEMBERS_MSG_ID;
@@ -91,16 +80,6 @@ export default angular
         preserveScope: true,
       });
     };
-
-    $scope.isElectoralBoardSelected = function () {
-      return getSelectedElectoralBoard() !== undefined;
-    };
-
-    $scope.getTextIsEASelected = function () {
-      const check = !$scope.isElectoralBoardSelected();
-      return check ? ELECTORAL_BOARD_SELECT_FIRST_MSG_ID : '';
-    };
-
 
     /***
      * Electoral Board constitution
@@ -143,6 +122,8 @@ export default angular
               .replace(electionEventIdPattern, $scope.selectedElectionEventId)
               .replace(electoralBoardIdPattern, selectedElectoralBoard.id);
 
+            $scope.isConstitutionInProgress = true;
+
             $http.post(constituteEndpoint, passwords).then(constituteSuccess, constituteError);
           }
         },
@@ -153,6 +134,8 @@ export default angular
     function constituteSuccess() {
       $scope.listElectoralBoards();
 
+      $scope.isConstitutionInProgress = false;
+
       $mdToast.show(
         toastCustom.topCenter(
           getText(ELECTORAL_BOARD_CONSTITUTE_SUCCESS_MSG_ID),
@@ -162,10 +145,22 @@ export default angular
     }
 
     function constituteError() {
+      $scope.isConstitutionInProgress = false;
+
       new CustomDialog()
         .title(getText(ELECTORAL_BOARD_CONSTITUTE_MSG_ID))
         .error()
         .show();
+    }
+
+    $scope.isBoardReadyToConstitute = function() {
+      const selectedElectoralBoard = getSelectedElectoralBoard();
+      return selectedElectoralBoard.status === 'LOCKED';
+    }
+
+    $scope.isBoardReadyToSign = function() {
+      const selectedElectoralBoard = getSelectedElectoralBoard();
+      return selectedElectoralBoard.status === 'READY';
     }
 
     /***
@@ -218,9 +213,12 @@ export default angular
         .replace(electionEventIdPattern, $scope.selectedElectionEventId)
         .replace(electoralBoardIdPattern, selectedElectoralBoard.id);
 
+      $scope.isSigningInProgress = true;
+
       $http.put(url).then(
         function () {
           $rootScope.safeApply(function () {
+            $scope.isSigningInProgress = false;
             $mdToast.show(
               toastCustom.topCenter(
                 getText(ELECTORAL_BOARD_SIGNED_MSG_ID),
@@ -228,19 +226,13 @@ export default angular
               ),
             );
             $scope.listElectoralBoards();
-            $scope.unselectAll();
           });
         },
         function () {
+          $scope.isSigningInProgress = false;
           showSigningError();
         },
       );
-    };
-
-    $scope.unselectAll = function () {
-      $scope.electoralBoardsList.forEach(function (authority) {
-        authority.selected = false;
-      });
     };
 
     $scope.capitalizeFirstLetter = function (string) {
@@ -257,7 +249,7 @@ export default angular
     }
 
     function getSelectedElectoralBoard() {
-      return $scope.electoralBoardsList.find(eb => eb.selected);
+      return $scope.electoralBoardsList[0];
     }
 
     function getText(textId) {
