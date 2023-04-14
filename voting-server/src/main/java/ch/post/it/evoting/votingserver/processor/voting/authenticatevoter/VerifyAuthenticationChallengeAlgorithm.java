@@ -56,6 +56,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 	 * @return {@code true} if the verification was successful, {@code false} if not.
 	 * @throws NullPointerException if the context or the input is null.
 	 */
+	@SuppressWarnings("java:S117")
 	public boolean verifyAuthenticationChallenge(final VerifyAuthenticationChallengeContext context, final VerifyAuthenticationChallengeInput input) {
 		checkNotNull(context);
 		checkNotNull(input);

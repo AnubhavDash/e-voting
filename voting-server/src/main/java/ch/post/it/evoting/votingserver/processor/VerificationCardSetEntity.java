@@ -18,6 +18,7 @@ import javax.persistence.Version;
 
 @Entity
 @Table(name = "VERIFICATION_CARD_SET")
+@SuppressWarnings("java:S1068")
 public class VerificationCardSetEntity {
 
 	@Id

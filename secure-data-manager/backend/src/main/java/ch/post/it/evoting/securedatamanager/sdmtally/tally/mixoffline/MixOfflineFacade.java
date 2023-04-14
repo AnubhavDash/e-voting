@@ -51,7 +51,6 @@ import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadServic
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
 /**

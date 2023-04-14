@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -52,15 +53,15 @@ class OperationsControllerTest {
 	}
 
 	@Test
-	void testExportOperationErrorInService() {
+	void testExportOperationErrorInService() throws IOException {
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
 		doThrow(new IllegalStateException("test")).when(importExportService).exportSdmData(any(), anyString());
 
-		assertThrows(IllegalStateException.class, () -> {
-			try (final NullOutputStream fos = NullOutputStream.NULL_OUTPUT_STREAM) {
-				operationsController.exportOperation(ELECTION_EVENT_ID).getBody().writeTo(fos);
-			}
-		});
+		final StreamingResponseBody body = operationsController.exportOperation(ELECTION_EVENT_ID).getBody();
+		assertNotNull(body);
+		try (final NullOutputStream fos = NullOutputStream.NULL_OUTPUT_STREAM) {
+			assertThrows(IllegalStateException.class, () -> body.writeTo(fos));
+		}
 	}
 
 	@Test
