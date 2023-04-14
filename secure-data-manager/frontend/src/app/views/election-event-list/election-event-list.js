@@ -354,9 +354,6 @@ export default angular
           '{electionEventId}',
           $scope.selectedElectionEvent.id
         );
-      const body = {
-        path: "",
-      };
 
       $scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
 
@@ -369,7 +366,7 @@ export default angular
       });
 
       $http
-        .post(url, body, {responseType: 'blob'})
+        .get(url, {responseType: 'blob'})
         .then(function (res) {
           $mdDialog.hide();
           $mdToast.show(

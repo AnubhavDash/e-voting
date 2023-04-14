@@ -78,25 +78,4 @@ public class VerificationCardSetEntity {
 	public String getBallotBoxId() {
 		return ballotBoxId;
 	}
-
-	public int getGracePeriod() {
-		return gracePeriod;
-	}
-
-	public int getNumberOfVotingCards() {
-		return numberOfVotingCards;
-	}
-
-	public int getNumberOfWriteInFields() {
-		return numberOfWriteInFields;
-	}
-
-	public byte[] getPrimesMappingTable() {
-		return primesMappingTable;
-	} // TODO copies?
-
-	public boolean isTestBallotBox() {
-		return testBallotBox;
-	}
-
 }

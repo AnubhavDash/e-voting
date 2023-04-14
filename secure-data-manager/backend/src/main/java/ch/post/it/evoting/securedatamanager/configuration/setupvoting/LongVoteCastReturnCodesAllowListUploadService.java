@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -25,16 +24,12 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 
 	private final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-	private final boolean isVotingPortalEnabled;
 
 	public LongVoteCastReturnCodesAllowListUploadService(
 			final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
 		this.setupComponentLVCCAllowListPayloadService = setupComponentLVCCAllowListPayloadService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**

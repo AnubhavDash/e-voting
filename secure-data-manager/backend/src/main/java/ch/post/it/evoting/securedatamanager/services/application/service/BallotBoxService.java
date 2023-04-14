@@ -45,17 +45,14 @@ public class BallotBoxService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxService.class);
 
 	private final ObjectMapper objectMapper;
-	private final PathResolver pathResolver;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ConfigurationEntityStatusService statusService;
 
 	public BallotBoxService(
 			final ObjectMapper objectMapper,
-			final PathResolver pathResolver,
 			final BallotBoxRepository ballotBoxRepository,
 			final ConfigurationEntityStatusService statusService) {
 		this.objectMapper = objectMapper;
-		this.pathResolver = pathResolver;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.statusService = statusService;
 	}

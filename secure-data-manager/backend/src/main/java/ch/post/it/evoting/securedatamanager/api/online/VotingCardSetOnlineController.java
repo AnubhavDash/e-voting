@@ -41,9 +41,6 @@ import io.swagger.annotations.ApiResponses;
 public class VotingCardSetOnlineController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetOnlineController.class);
-
-	private static final String VOTING_CARD_SET_URL_PATH = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}";
-
 	private final VotingCardSetDownloadService votingCardSetDownloadService;
 	private final VotingCardSetComputationService votingCardSetComputationService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
@@ -68,7 +65,7 @@ public class VotingCardSetOnlineController {
 	 * @param votingCardSetId the voting card set id.
 	 * @return a list of ids of the created voting card sets.
 	 */
-	@PutMapping(value = VOTING_CARD_SET_URL_PATH + "/compute", produces = "application/json")
+	@PutMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}" + "/compute", produces = "application/json")
 	@ApiOperation(value = "Change the status of a voting card set to computing",
 			notes = "Change the status of a voting card set to computing, performing the compute operation")
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
@@ -127,7 +124,7 @@ public class VotingCardSetOnlineController {
 	 * @param votingCardSetId the voting card set id.
 	 * @return a list of ids of the created voting card sets.
 	 */
-	@PutMapping(value = VOTING_CARD_SET_URL_PATH + "/download", produces = "application/json")
+	@PutMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}" + "/download", produces = "application/json")
 	@ApiOperation(value = "Change the status of a voting card set to downloaded",
 			notes = "Change the status of a voting card set to downloaded, performing the download operation")
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })

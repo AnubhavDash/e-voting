@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
@@ -92,35 +93,28 @@ public class MixDecryptTallyController {
 					.forEach(memberIndex -> checkArgument(
 							electoralBoardTallyService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex,
 									electoralBoardPasswords.get(memberIndex))));
-		} catch (final Exception e) {
+		} catch (final NullPointerException | IllegalArgumentException | FailedValidationException e) {
 			LOGGER.warn("Some of the received parameters are invalid.");
 			return ResponseEntity.badRequest().build();
 		}
 
-		// If the ballot box is already being operated on, exit immediately.
-		final IdleState idleState = new IdleState();
-		if (!(idleStatusService.getIdLock(ballotBoxId))) {
-			idleState.setIdle(true);
-			return ResponseEntity.ok(idleState);
-		}
-
 		try {
+			// If the ballot box is already being operated on, exit immediately.
+			final IdleState idleState = new IdleState();
+			if (!(idleStatusService.getIdLock(ballotBoxId))) {
+				idleState.setIdle(true);
+				return ResponseEntity.ok(idleState);
+			}
+
 			mixOfflineFacade.mixOffline(electionEventId, ballotBoxId, electoralBoardPasswords);
-		} catch (final ResourceNotFoundException e) {
-			LOGGER.error("This ballot box could not be found", e);
-			idleStatusService.freeIdLock(ballotBoxId);
-			return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 		} catch (final CheckedIllegalStateException e) {
 			LOGGER.error("The ballot box cannot be mixed", e);
 			idleStatusService.freeIdLock(ballotBoxId);
 			return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-		} catch (final Exception e) {
-			LOGGER.error("Internal error when performing the mixing", e);
+		} finally {
 			idleStatusService.freeIdLock(ballotBoxId);
-			return ResponseEntity.internalServerError().build();
 		}
 
-		idleStatusService.freeIdLock(ballotBoxId);
 		return ResponseEntity.ok().build();
 	}
 }

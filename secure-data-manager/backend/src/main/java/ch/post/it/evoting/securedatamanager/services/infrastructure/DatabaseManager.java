@@ -24,8 +24,6 @@ import com.orientechnologies.orient.core.metadata.security.OUser;
  */
 public class DatabaseManager {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(DatabaseManager.class);
-
 	private final ODatabaseType type;
 	private final String name;
 	private final OrientDB orientDB;

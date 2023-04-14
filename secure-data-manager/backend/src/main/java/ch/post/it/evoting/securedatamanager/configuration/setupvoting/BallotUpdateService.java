@@ -45,17 +45,13 @@ public class BallotUpdateService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotUpdateService.class);
 
 	private final ObjectMapper objectMapper;
-	private final CantonConfigConfigService cantonConfigConfigService;
-
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 	private final Map<String, SmallPrimesTuple> electionEventRepresentationMap = new ConcurrentHashMap<>();
 	private final Map<String, String> optionIdRepresentationMap = new ConcurrentHashMap<>();
 
-	public BallotUpdateService(final EncryptionParametersPayloadService encryptionParametersPayloadService,
-			final ObjectMapper objectMapper, final CantonConfigConfigService cantonConfigConfigService) {
+	public BallotUpdateService(final EncryptionParametersPayloadService encryptionParametersPayloadService, final ObjectMapper objectMapper) {
 		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 		this.objectMapper = objectMapper;
-		this.cantonConfigConfigService = cantonConfigConfigService;
 	}
 
 	/**

@@ -57,12 +57,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 
 	private final DatabaseManager manager;
 
-	/**
-	 * Constructor.
-	 *
-	 * @param manager
-	 */
-	public AbstractEntityRepository(final DatabaseManager manager) {
+	protected AbstractEntityRepository(final DatabaseManager manager) {
 		this.manager = manager;
 	}
 
@@ -195,8 +190,7 @@ public abstract class AbstractEntityRepository implements EntityRepository {
 	 */
 	protected void deleteDocuments(final String sql, final Map<String, Object> parameters) {
 		try (final ODatabaseDocument database = openDatabase()) {
-			final OCommandSQL command = new OCommandSQL(sql);
-			database.command(command).execute(parameters);
+			database.command(sql, parameters);
 		}
 	}
 

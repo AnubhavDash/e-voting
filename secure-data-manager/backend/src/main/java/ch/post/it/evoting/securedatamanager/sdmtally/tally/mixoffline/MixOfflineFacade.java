@@ -104,11 +104,10 @@ public class MixOfflineFacade {
 	 * @param electionEventId                the id of the election event for which we want to mix a ballot box. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                    the id of the ballot box to mix. Must be non-null and a valid UUID.
 	 * @param electoralBoardMembersPasswords the list of electoral board members' password. Not null
-	 * @throws ResourceNotFoundException    if no ballot can be found for this ballot box id.
 	 * @throws CheckedIllegalStateException if the ballot box has not been downloaded prior.
 	 */
 	public void mixOffline(final String electionEventId, final String ballotBoxId, final List<char[]> electoralBoardMembersPasswords)
-			throws ResourceNotFoundException, CheckedIllegalStateException {
+			throws CheckedIllegalStateException {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 		checkNotNull(electoralBoardMembersPasswords);

@@ -35,8 +35,6 @@ import io.swagger.annotations.ApiResponses;
 @Api(value = "Ballot Box REST API")
 public class BallotBoxController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxController.class);
-
 	private final BallotBoxService ballotBoxService;
 
 	public BallotBoxController(final BallotBoxService ballotBoxService) {
