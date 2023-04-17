@@ -18,11 +18,29 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 
 	Optional<VerificationCardEntity> findByVotingCardId(final String votingCardId);
 
+	@Query("select new ch.post.it.evoting.votingserver.processor.UsedVotingCardDTO("
+			+ "vc.verificationCardSetEntity.electionEventEntity.electionEventId, "
+			+ "vc.verificationCardSetEntity.verificationCardSetId, "
+			+ "vc.verificationCardId, "
+			+ "vc.votingCardId, "
+			+ "vcst.state, "
+			+ "vcst.stateDate) "
+			+ "from VerificationCardStateEntity vcst "
+			+ "join VerificationCardEntity vc on vcst.verificationCardId = vc.verificationCardId "
+			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like %?1% and vcst.state <> 0")
+	List<UsedVotingCardDTO> findAllUsedByElectionEventId(final String electionEventId);
+
 	Optional<VerificationCardEntity> findByCredentialId(final String credentialId);
 
 	@Query("select v from VerificationCardEntity v where v.votingCardId LIKE %?1%")
-	List<VerificationCardEntity> findAllByContainingPartialId(final String partialId);
+	List<VerificationCardEntity> findAllByContainingPartialId(final String partialVotingCardId);
 
 	@Query("select count(v) from VerificationCardEntity v where v.votingCardId LIKE %?1%")
-	long countVerificationCardByContainingPartialId(final String partialId);
+	long countAllByPartialVotingCardId(final String partialVotingCardId);
+
+	@Query("select count(vcst) "
+			+ "from VerificationCardStateEntity vcst "
+			+ "join VerificationCardEntity vc on vcst.verificationCardId = vc.verificationCardId "
+			+ "where vc.verificationCardSetEntity.electionEventEntity.electionEventId like %?1% and vcst.state <> 0")
+	long countAllUsedByElectionEventId(final String electionEventId);
 }

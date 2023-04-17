@@ -25,16 +25,20 @@ public class VerificationCardService {
 	private final VerificationCardStateService verificationCardStateService;
 	private final VerificationCardStateRepository verificationCardStateRepository;
 	private final int votingCardLimitNumber;
+	private final int usedVotingCardLimitNumber;
 
 	public VerificationCardService(final VerificationCardRepository verificationCardRepository,
 			final VerificationCardStateService verificationCardStateService,
 			final VerificationCardStateRepository verificationCardStateRepository,
 			@Value("${voting-card.limit.number}")
-			final int votingCardLimitNumber) {
+			final int votingCardLimitNumber,
+			@Value("${used-voting-card.limit.number}")
+			final int usedVotingCardLimitNumber) {
 		this.verificationCardRepository = verificationCardRepository;
 		this.verificationCardStateService = verificationCardStateService;
 		this.verificationCardStateRepository = verificationCardStateRepository;
 		this.votingCardLimitNumber = votingCardLimitNumber;
+		this.usedVotingCardLimitNumber = usedVotingCardLimitNumber;
 	}
 
 	@Transactional
@@ -195,7 +199,7 @@ public class VerificationCardService {
 	@Transactional
 	public List<VotingCardDto> searchVerificationCards(final String partialVotingCardId) throws TooManyVerificationCardsException {
 
-		long matchingVerificationCards = verificationCardRepository.countVerificationCardByContainingPartialId(
+		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(
 				partialVotingCardId);
 
 		if (matchingVerificationCards > votingCardLimitNumber) {
@@ -221,10 +225,10 @@ public class VerificationCardService {
 	public VotingCardDto blockVerificationCard(final String votingCardId) throws VerificationCardNotFoundException {
 		validateUUID(votingCardId);
 
-		VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(
+		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(
 				() -> new VerificationCardNotFoundException(String.format("Verification card not found. [votingCardIdSearched: %s]", votingCardId)));
 
-		VerificationCardStateEntity verificationCardStateEntity = verificationCardStateRepository.findById(
+		final VerificationCardStateEntity verificationCardStateEntity = verificationCardStateRepository.findById(
 						verificationCardEntity.getVerificationCardId())
 				.orElseThrow(
 						() -> new VerificationCardNotFoundException(
@@ -246,6 +250,21 @@ public class VerificationCardService {
 
 		return new VotingCardDto(verificationCardEntity.getVotingCardId(),
 				verificationCardStateEntity.getState(), verificationCardStateEntity.getStateDate());
+	}
+
+	@Transactional
+	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(final String electionEventId) throws TooManyVerificationCardsException {
+
+		validateUUID(electionEventId);
+
+		final long count = verificationCardRepository.countAllUsedByElectionEventId(electionEventId);
+
+		if (count > usedVotingCardLimitNumber) {
+			throw new TooManyVerificationCardsException(
+					String.format("Too many voting cards match the partialId. [limit: %s, found: %s]", votingCardLimitNumber, count));
+		}
+
+		return verificationCardRepository.findAllUsedByElectionEventId(electionEventId);
 	}
 
 }

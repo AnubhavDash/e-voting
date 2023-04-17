@@ -15,14 +15,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.common.Constants;
 
-/**
- * Web service for retrieving the verification cards.
- */
 @RestController
 @RequestMapping("api/v1/processor/configuration/verification-cards/")
 public class VerificationCardsController {
@@ -45,13 +43,14 @@ public class VerificationCardsController {
 	 * @return a list of VotingCardDto corresponding to the partial verification id searched.
 	 */
 	@GetMapping("{partialVerificationCardId}")
-	public ResponseEntity<List<VotingCardDto>> searchVerificationCards(
+	@ResponseStatus(HttpStatus.OK)
+	public List<VotingCardDto> searchVerificationCards(
 			@PathVariable(Constants.PARTIAL_VERIFICATION_CARD_ID)
 			final String partialVerificationCardId) throws TooManyVerificationCardsException {
 
-		validatePartialUUID(partialVerificationCardId, PARTIAL_UUID_PATTERN);
+		validatePartialUUID(partialVerificationCardId);
 
-		return new ResponseEntity<>(verificationCardService.searchVerificationCards(partialVerificationCardId), HttpStatus.OK);
+		return verificationCardService.searchVerificationCards(partialVerificationCardId);
 	}
 
 	/**
@@ -61,6 +60,7 @@ public class VerificationCardsController {
 	 * @return the blocked VotingCardDto.
 	 */
 	@PutMapping("{votingCardId}")
+	@ResponseStatus(HttpStatus.OK)
 	public VotingCardDto blockVerificationCard(
 			@PathVariable(Constants.VOTING_CARD_ID)
 			final String votingCardId) throws VerificationCardNotFoundException {
@@ -70,13 +70,30 @@ public class VerificationCardsController {
 		return verificationCardService.blockVerificationCard(votingCardId);
 	}
 
-	private static void validatePartialUUID(String toValidate, Pattern pattern) {
+	private static void validatePartialUUID(final String toValidate) {
 		checkNotNull(toValidate);
-		checkNotNull(pattern);
-		if (!pattern.matcher(toValidate).matches()) {
+		if (!VerificationCardsController.PARTIAL_UUID_PATTERN.matcher(toValidate).matches()) {
 			throw new FailedValidationException(
 					String.format("The given string does not comply with the required format. [string: %s, format: %s].", toValidate,
-							pattern.pattern()));
+							VerificationCardsController.PARTIAL_UUID_PATTERN.pattern()));
 		}
 	}
+
+	/**
+	 * Lists all used voting cards for a given election event id.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return The list of used voting cards for a given election event id.
+	 */
+	@GetMapping(value = "used-voting-cards/{electionEventId}", produces = "application/json")
+	@ResponseStatus(HttpStatus.OK)
+	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
+			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId) throws TooManyVerificationCardsException {
+
+		validateUUID(electionEventId);
+
+		return verificationCardService.getUsedVotingCardsByElectionEventId(electionEventId);
+	}
+
 }
