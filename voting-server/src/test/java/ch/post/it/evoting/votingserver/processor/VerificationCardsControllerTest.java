@@ -58,16 +58,16 @@ class VerificationCardsControllerTest {
 		final String targetUrl = String.format("/api/v1/processor/configuration/verification-cards/%s", votingCardId);
 
 		final List<VotingCardDto> expectedVotingCards = new ArrayList<>();
-		expectedVotingCards.add(new VotingCardDto(votingCardId, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId2, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId3, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId4, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId5, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId6, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId7, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId8, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId9, VerificationCardState.CAST, LocalDateTime.now()));
-		expectedVotingCards.add(new VotingCardDto(votingCardId10, VerificationCardState.CAST, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId2, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId3, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId4, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId5, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId6, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId7, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId8, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId9, VerificationCardState.CONFIRMED, LocalDateTime.now()));
+		expectedVotingCards.add(new VotingCardDto(votingCardId10, VerificationCardState.CONFIRMED, LocalDateTime.now()));
 
 		when(verificationCardService.searchVerificationCards(votingCardId)).thenReturn(expectedVotingCards);
 

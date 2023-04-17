@@ -1,36 +1,35 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '@swiss-post/backend';
 import {
-  IContestsCapabilities,
-  Identification,
-  IHeaderConfig,
-  ITranslatePlaceholders,
-  IVoterPortalConfig,
+  ContestsCapabilities,
+  ExtendedFactor,
+  HeaderConfig,
+  TranslatePlaceholders,
+  VoterPortalConfig,
 } from '@swiss-post/types';
 import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ConfigurationService implements IVoterPortalConfig {
-  contestsCapabilities!: IContestsCapabilities;
-  header!: IHeaderConfig;
-  identification!: Identification;
-  platformRootCA!: string;
-  translatePlaceholders?: ITranslatePlaceholders;
+export class ConfigurationService implements VoterPortalConfig {
+  contestsCapabilities!: ContestsCapabilities;
+  header!: HeaderConfig;
+  identification!: ExtendedFactor;
+  translatePlaceholders?: TranslatePlaceholders;
 
   constructor(
     private readonly http: HttpClient,
   ) {
   }
 
-  fetchPortalConfiguration(): Promise<IVoterPortalConfig> {
+  fetchPortalConfiguration(): Promise<VoterPortalConfig> {
     return this.http
-      .get<IVoterPortalConfig>(environment.voterPortalConfig)
+      .get<VoterPortalConfig>(environment.voterPortalConfig)
       .pipe(tap(configuration => Object.assign(this, configuration)))
       .toPromise();
   }

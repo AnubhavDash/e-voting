@@ -27,6 +27,13 @@ public class VerificationCardStateService {
 		verificationCardStateRepository.saveAll(verificationCardStateEntities);
 	}
 
+	@Transactional
+	public void saveVerificationCardState(final VerificationCardStateEntity verificationCardStateEntity) {
+		checkNotNull(verificationCardStateEntity);
+
+		verificationCardStateRepository.save(verificationCardStateEntity);
+	}
+
 	public VerificationCardStateEntity getVerificationCardStateEntity(final String verificationCardId) {
 		return verificationCardStateRepository.findById(verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
@@ -34,7 +41,7 @@ public class VerificationCardStateService {
 	}
 
 	@Transactional
-	public void incrementAuthenticationAttempts(final String verificationCardId) {
+	public int incrementAuthenticationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
@@ -43,16 +50,17 @@ public class VerificationCardStateService {
 		verificationCardStateEntity.setAuthenticationAttempts(++authenticationAttempts);
 
 		verificationCardStateRepository.save(verificationCardStateEntity);
+		return verificationCardStateEntity.getAuthenticationAttempts();
 	}
 
 	@Transactional
-	public void setLastTimestampAndSuccessfulAuthenticationChallenge(final String verificationCardId, final long timestamp,
+	public void setLastTimeStepAndSuccessfulAuthenticationChallenge(final String verificationCardId, final long timestamp,
 			final String authenticationChallenge) {
 		validateUUID(verificationCardId);
 		checkNotNull(authenticationChallenge);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
-		verificationCardStateEntity.setLastTimestamp(timestamp);
+		verificationCardStateEntity.setLastTimeStep(timestamp);
 		verificationCardStateEntity.setLastSuccessfulAuthenticationAttempt(authenticationChallenge);
 
 		verificationCardStateRepository.save(verificationCardStateEntity);

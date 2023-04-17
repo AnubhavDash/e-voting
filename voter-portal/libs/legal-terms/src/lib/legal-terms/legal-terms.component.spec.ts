@@ -1,33 +1,32 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
-import {provideMockStore} from '@ngrx/store/testing';
-import {TranslateTestingModule} from 'ngx-translate-testing';
-import {HttpClientTestingModule} from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import { ConfigurationService } from '@swiss-post/shared/configuration';
+import { ExtendedFactor, VoterPortalConfig } from '@swiss-post/types';
+import { MockProvider } from 'ng-mocks';
+import { TranslateTestingModule } from 'ngx-translate-testing';
 
-import {LegalTermsComponent} from './legal-terms.component';
-import {ConfigurationService} from "@swiss-post/shared/configuration";
-import {MockProvider} from "ng-mocks";
-import {Identification, IVoterPortalConfig} from "@swiss-post/types";
+import { LegalTermsComponent } from './legal-terms.component';
 
 describe('LegalTermsComponent', () => {
 	let component: LegalTermsComponent;
 	let fixture: ComponentFixture<LegalTermsComponent>;
-	let voterPortalConfig: IVoterPortalConfig;
+	let voterPortalConfig: VoterPortalConfig;
 
 	beforeEach(async () => {
 		voterPortalConfig = {
-			identification: Identification.YEAR_OF_BIRTH,
+			identification: ExtendedFactor.YearOfBirth,
 			contestsCapabilities: {
 				writeIns: true,
 			},
-			platformRootCA: '',
 			header: {
-				logoPath: {desktop: "", mobile: ""},
-				logoHeight: {desktop: 0, mobile: 0}
-			}
+				logoPath: { desktop: '', mobile: '' },
+				logoHeight: { desktop: 0, mobile: 0 },
+			},
 		};
 
 		await TestBed.configureTestingModule({
@@ -52,9 +51,5 @@ describe('LegalTermsComponent', () => {
 
 	it('should create', () => {
 		expect(component).toBeTruthy();
-	});
-
-	it('platform root ca undefined', () => {
-		expect(() => component.agree()).toThrowError("The platformRootCA is undefined or empty.")
 	});
 });

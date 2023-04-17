@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeContext;
 
 class VerifyAuthenticationChallengeContextTest {
 
@@ -21,12 +23,12 @@ class VerifyAuthenticationChallengeContextTest {
 	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private String electionEventId;
-	private String authenticationStep;
+	private AuthenticationStep authenticationStep;
 
 	@BeforeEach
 	void setup() {
 		electionEventId = RANDOM.genRandomBase16String(32);
-		authenticationStep = AuthenticationSteps.values()[SECURE_RANDOM.nextInt(AuthenticationSteps.values().length)].name();
+		authenticationStep = AuthenticationStep.values()[SECURE_RANDOM.nextInt(AuthenticationStep.values().length)];
 	}
 
 	@Test
@@ -43,12 +45,6 @@ class VerifyAuthenticationChallengeContextTest {
 		assertThrows(FailedValidationException.class, () -> new VerifyAuthenticationChallengeContext(tooShortElectionEventId, authenticationStep));
 		final String electionEventIdBadCharacter = "$" + electionEventId.substring(1);
 		assertThrows(FailedValidationException.class, () -> new VerifyAuthenticationChallengeContext(electionEventIdBadCharacter, authenticationStep));
-	}
-
-	@Test
-	void constructWithInvalidAuthenticationStepThrows() {
-		final String invalidAuthenticationStep = "invalid";
-		assertThrows(IllegalArgumentException.class, () -> new VerifyAuthenticationChallengeContext(electionEventId, invalidAuthenticationStep));
 	}
 
 	@Test

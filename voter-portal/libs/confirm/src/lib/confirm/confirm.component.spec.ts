@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -9,20 +9,14 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { IconComponent } from '@swiss-post/shared/icons';
 import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
 import { FAQService, ProcessCancellationService, ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
-import { FAQSection, IConfirmVoteResponse } from '@swiss-post/types';
+import { FAQSection } from '@swiss-post/types';
 import { MockComponent, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ConfirmComponent } from './confirm.component';
 
 class MockState {
-  confirmVoteResponse?: IConfirmVoteResponse | null;
+  voteCastReturnCode = '12345678';
   cast = false;
-
-  constructor() {
-    this.confirmVoteResponse = {
-      voteCastCode: '12345678',
-    };
-  }
 }
 
 describe('ConfirmComponent', () => {

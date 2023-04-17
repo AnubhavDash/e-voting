@@ -4,10 +4,10 @@
 package ch.post.it.evoting.votingserver.processor;
 
 public enum VerificationCardState {
-	NOT_SENT,
+	INITIAL,
 	SENT,
-	CAST,
+	CONFIRMED,
 	BLOCKED,
-	WRONG_BALLOT_CASTING_KEY,
-	MAX_ALLOWED_LOGIN_ATTEMPTS
+	AUTHENTICATION_ATTEMPTS_EXCEEDED,
+	CONFIRMATION_ATTEMPTS_EXCEEDED
 }

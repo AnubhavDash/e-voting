@@ -6,6 +6,9 @@ package ch.post.it.evoting.votingserver.processor;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Optional;
+
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +56,27 @@ public class ElectionEventService {
 
 		return electionEventRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)));
+	}
+
+	/**
+	 * Gets the encryption group for the given {@code electionEventId}. The result of this method is cached.
+	 *
+	 * @param electionEventId the election event id for which to get the encryption group.
+	 * @return the encryption group corresponding to {@code electionEventId}.
+	 * @throws NullPointerException      if {@code electionEventId} is null.
+	 * @throws FailedValidationException if {@code electionEventId} is invalid.
+	 * @throws IllegalStateException     if the encryption group is not found for this {@code electionEventId}.
+	 */
+	@Transactional
+	@Cacheable("gqGroups")
+	public GqGroup getEncryptionGroup(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Optional<ElectionEventEntity> electionEventEntity = electionEventRepository.findById(electionEventId);
+
+		return electionEventEntity
+				.orElseThrow(() -> new IllegalStateException(String.format("Election event not found. [electionEventId: %s]", electionEventId)))
+				.getEncryptionGroup();
 	}
 
 }

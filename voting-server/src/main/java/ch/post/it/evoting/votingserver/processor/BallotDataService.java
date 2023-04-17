@@ -59,16 +59,19 @@ public class BallotDataService {
 		final String electionEventId = ballotDataPayload.electionEventId();
 		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
 
-		final BallotDataEntity ballotDataEntity = new BallotDataEntity(ballotDataPayload.ballotId(), electionEventEntity, serializedBallot,
+		final String ballotId = ballotDataPayload.ballotId();
+		final BallotDataEntity ballotDataEntity = new BallotDataEntity(ballotId, electionEventEntity, serializedBallot,
 				ballotDataPayload.ballotTextsJson().getBytes(StandardCharsets.UTF_8));
 
 		ballotDataRepository.save(ballotDataEntity);
-		LOGGER.info("Ballot and ballotTexts successfully saved. [electionEventId: {}, ballotId: {}]", electionEventId,
-				ballotDataEntity.getBallotId());
+		LOGGER.info("Ballot and ballotTexts successfully saved. [electionEventId: {}, ballotId: {}]", electionEventId, ballotId);
 	}
 
 	@Transactional
 	public Ballot findBallotByElectionEventIdAndBallotId(final String electionEventId, final String ballotId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+
 		final BallotDataEntity ballotDataEntity = findBallotDataEntity(electionEventId, ballotId);
 
 		try {
@@ -82,12 +85,14 @@ public class BallotDataService {
 
 	@Transactional
 	public String findBallotTextByElectionEventIdAndBallotId(final String electionEventId, final String ballotId) {
-		final BallotDataEntity ballotDataEntity = findBallotDataEntity(electionEventId, ballotId);
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
 
-		return new String(ballotDataEntity.getBallotTextsJson(), StandardCharsets.UTF_8);
+		return findBallotDataEntity(electionEventId, ballotId).getBallotTextsJson();
 	}
 
-	private BallotDataEntity findBallotDataEntity(final String electionEventId, final String ballotId) {
+	@Transactional
+	public BallotDataEntity findBallotDataEntity(final String electionEventId, final String ballotId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 

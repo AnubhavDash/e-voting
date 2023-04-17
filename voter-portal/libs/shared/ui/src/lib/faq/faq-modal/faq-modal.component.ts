@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { AfterViewInit, Component, Input } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import { FAQSection, Identification } from '@swiss-post/types';
+import { ExtendedFactor, FAQSection } from '@swiss-post/types';
 
 @Component({
   selector: 'swp-faq',
@@ -15,8 +15,8 @@ export class FAQModalComponent implements AfterViewInit {
   @Input() activeFAQSection: FAQSection | undefined;
 
   readonly FAQSection = FAQSection;
-  readonly Identification = Identification;
-  readonly allowedCharacters = "ÀÁÂÃÄÅ àáâãäå ÈÉÊË èéêë ÌÍÎÏ ìíîï ÒÓÔÕÖ òóôõö ÙÚÛÜ ùúûü Ææ Çç Œœ Þþ Ññ Øø Šš Ýý Ÿÿ Žž ¢ () ð Ð ß ' , - . /";
+  readonly ExtendedFactor = ExtendedFactor;
+  readonly allowedCharacters = 'ÀÁÂÃÄÅ àáâãäå ÈÉÊË èéêë ÌÍÎÏ ìíîï ÒÓÔÕÖ òóôõö ÙÚÛÜ ùúûü Ææ Çç Œœ Þþ Ññ Øø Šš Ýý Ÿÿ Žž ¢ () ð Ð ß \' , - . /';
 
   public constructor(
     public readonly configuration: ConfigurationService,

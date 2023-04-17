@@ -1,14 +1,20 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import { getDefinedBackendError, getLoading } from '@swiss-post/shared/state';
-import { BackendError, ErrorMessage } from '@swiss-post/types';
+import { getBackendError, getLoading } from '@swiss-post/shared/state';
+import { BackendError, ErrorStatus } from '@swiss-post/types';
 import { Observable } from 'rxjs';
 import { filter } from 'rxjs/operators';
+
+function matches(error: BackendError, errorMessages: ErrorStatus | ErrorStatus[]): boolean {
+  return typeof errorMessages === 'string'
+    ? error.errorStatus === errorMessages
+    : errorMessages.includes(error.errorStatus as ErrorStatus);
+}
 
 @Component({
   selector: 'swp-backenderror',
@@ -16,50 +22,41 @@ import { filter } from 'rxjs/operators';
   styleUrls: [ './backend-error.component.scss' ],
 })
 export class BackendErrorComponent {
-  @Input() exclude: ErrorMessage | ErrorMessage[] = [];
-  @Input() includeOnly: ErrorMessage | ErrorMessage[] = Object.values(ErrorMessage);
+  @Input() exclude: ErrorStatus | ErrorStatus[] = [];
+  @Input() includeOnly: ErrorStatus | ErrorStatus[] = Object.values(ErrorStatus);
   @Input() alertId: string | undefined;
   loading$: Observable<boolean> = this.store.select(getLoading);
-  error$: Observable<BackendError>;
+  error$: Observable<BackendError | null | undefined>;
 
   constructor(
     public readonly translate: TranslateService,
     private readonly configuration: ConfigurationService,
     private readonly store: Store,
   ) {
-    this.error$ = this.store.pipe(
-      getDefinedBackendError,
-      filter(error => {
-        return typeof this.includeOnly === 'string'
-          ? error.validationErrorMsg === this.includeOnly
-          : this.includeOnly.includes(error.validationErrorMsg as ErrorMessage);
-      }),
-      filter(error => {
-        return typeof this.exclude === 'string'
-          ? error.validationErrorMsg !== this.exclude
-          : !this.exclude.includes(error.validationErrorMsg as ErrorMessage);
-      }),
-    );
+    this.error$ = this.store.select(getBackendError)
+      .pipe(
+        filter(error => {
+          return !error || (matches(error, this.includeOnly) && !matches(error, this.exclude));
+        }),
+      );
   }
 
-  getErrorMessageKey({ validationErrorMsg }: BackendError) {
-    switch (validationErrorMsg) {
-      case ErrorMessage.VOTE_ENDED:
-      case ErrorMessage.SESSION_EXPIRED:
-      case ErrorMessage.VOTE_NOT_STARTED:
-      case ErrorMessage.AUTHENTICATION_BLOCKED:
-      case ErrorMessage.VOTING_CARD_INACTIVE:
-      case ErrorMessage.CONNECTION_ERROR:
-      case ErrorMessage.BALLOT_CASTING_KEY_INCORRECT:
-      case ErrorMessage.BALLOT_CASTING_KEY_INVALID:
-      case ErrorMessage.BALLOT_CASTING_BLOCKED:
-      case ErrorMessage.VOTE_INVALID:
-      case ErrorMessage.INITIALIZATION_CODE_INVALID:
-        return `backenderror.${validationErrorMsg}`;
-      case ErrorMessage.IDENTIFICATION_INVALID:
-        return `backenderror.IDENTIFICATION_INVALID.${this.configuration.identification}`;
+  getErrorMessageKey({ errorStatus }: BackendError) {
+    switch (errorStatus) {
+      case ErrorStatus.StartVotingKeyInvalid:
+      case ErrorStatus.BallotBoxEnded:
+      case ErrorStatus.BallotBoxNotStarted:
+      case ErrorStatus.AuthenticationAttemptsExceeded:
+      case ErrorStatus.VotingCardBlocked:
+      case ErrorStatus.ConnectionError:
+      case ErrorStatus.ConfirmationKeyInvalid:
+      case ErrorStatus.ConfirmationAttemptsExceeded:
+      case ErrorStatus.VoteInvalid:
+        return `backenderror.${errorStatus}`;
+      case ErrorStatus.ExtendedFactorInvalid:
+        return `backenderror.${errorStatus}.${this.configuration.identification}`;
       default:
-        return `backenderror.default`;
+        return `backenderror.${ErrorStatus.Default}`;
     }
   }
 }

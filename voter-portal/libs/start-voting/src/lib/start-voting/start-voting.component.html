@@ -1,8 +1,11 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
-<div class="container">
-  <swp-backenderror [exclude]="[ErrorMessage.INITIALIZATION_CODE_INVALID, ErrorMessage.IDENTIFICATION_INVALID]"></swp-backenderror>
+<div class="container position-relative">
+  <swp-backenderror
+      [exclude]="[ErrorMessage.StartVotingKeyInvalid, ErrorMessage.ExtendedFactorInvalid]"
+      class="sticky-top pt-1"
+  ></swp-backenderror>
 
   <ng-container [ngSwitch]="cancelProcessService.cancelState">
     <ng-template #cancellationMessage let-contentKey="contentKey" let-messageId="messageId">
@@ -38,9 +41,9 @@
   </ng-container>
 
   <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
-  <p class="lead mt-2" id="enterIdentificationCodeMessage">
-    <span *ngIf="configuration.identification">{{ ('startvoting.enterinitializationcode.' +
-            configuration.identification) | translate }}</span>
+  <p class="lead mt-2" id="enterExtendedFactorCodeMessage">
+    <span *ngIf="configuration.identification">{{ ('startvoting.enterstartvotingkey.' +
+        configuration.identification) | translate }}</span>
     <br/>
     <span>{{ 'startvoting.browserinstructions' | translate }}</span>
   </p>
@@ -53,11 +56,11 @@
           class="mt-5"
           novalidate
   >
-    <!-- initialization code -->
+    <!-- start voting key -->
     <div class="card">
       <div class="card-header">
         <h2 class="card-title h4">
-          <label class="d-flex align-items-center gap-3" for="initializationCode">
+          <label class="d-flex align-items-center gap-3" for="startVotingKey">
             <swp-icon class="voting-card-symbol" name="voting-card-triangle"></swp-icon>
             <span>{{ 'startvoting.key.label' | translate }}</span>
           </label>
@@ -76,47 +79,51 @@
       <div class="card-body">
         <swp-clearable-input buttonLabel="startvoting.key.clear">
             <textarea
-                    #startVotingInput
-                    [class.is-invalid]="initializationCode.invalid && startVotingForm.submitted"
-                    [inputMask]="initializationCodeMask"
-                    aria-describedby="initializationCode-charcaseinfo initializationCode-required initializationCode-invalid"
-                    class="form-control form-control-lg form-control-monospace"
-                    formControlName="initializationCode"
-                    id="initializationCode"
-                    multilineInput
-                    placeholder="____ ____ ____ ____ ____ ____"
-                    required
+                #startVotingInput
+                [class.is-invalid]="startVotingKey.invalid && startVotingForm.submitted"
+                [inputMask]="startVotingKeyMask"
+                aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
+                class="form-control form-control-lg form-control-monospace"
+                formControlName="startVotingKey"
+                id="startVotingKey"
+                multilineInput
+                placeholder="____ ____ ____ ____ ____ ____"
+                required
             ></textarea>
         </swp-clearable-input>
 
         <p class="mt-2 mb-0 small">
-          <em id="initializationCode-charcaseinfo">{{
-              'startvoting.key.charcaseinfo' | translate
+          <em id="startVotingKey-charcaseinfo">{{
+            'startvoting.key.charcaseinfo' | translate
             }}</em>
         </p>
 
         <p
-            *ngIf="initializationCode?.invalid && startVotingForm.submitted"
+            *ngIf="startVotingKey?.invalid && startVotingForm.submitted"
             class="alert alert-warning mt-3"
-            id="initializationCode-required"
+            id="startVotingKey-required"
         >
           {{ 'startvoting.key.required' | translate | replacePlaceholders }}
         </p>
 
         <swp-backenderror
-            [includeOnly]="ErrorMessage.INITIALIZATION_CODE_INVALID"
-            alertId="initializationCode-invalid"
+            [includeOnly]="ErrorMessage.StartVotingKeyInvalid"
+            alertId="startVotingKey-invalid"
             class="mt-3"
         ></swp-backenderror>
       </div>
     </div>
 
-    <swp-identification
+    <swp-extended-factor
         [showErrors]="startVotingForm.submitted"
         [voterForm]="voterForm"
-    ></swp-identification>
+    ></swp-extended-factor>
 
     <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+      <div aria-live="polite" class="visually-hidden" role="region">
+        <p *ngIf="isLoading$ | async">{{ 'common.loadingnextpage' | translate }}</p>
+      </div>
+
       <button
           [disabled]="isLoading$ | async"
           class="btn btn-dark btn-lg"
@@ -124,6 +131,13 @@
           type="submit"
       >
         {{ 'startvoting.start' | translate }}
+
+        <span
+            *ngIf="isLoading$ | async"
+            aria-hidden="true"
+            class="spinner-border spinner-border-sm"
+            role="status"
+        ></span>
       </button>
       <button
           *ngIf="electionEventId$ | async as electionEventId"

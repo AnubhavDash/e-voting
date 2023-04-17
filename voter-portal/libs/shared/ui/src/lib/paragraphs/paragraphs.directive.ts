@@ -1,10 +1,16 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Directive, Input, TemplateRef, ViewContainerRef } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { race } from 'rxjs';
-import { take, tap } from 'rxjs/operators';
+import { merge } from 'rxjs';
+import { filter, take, tap } from 'rxjs/operators';
+
+function translationExists(translationObject: object): boolean {
+  return Object.entries(translationObject).every(([ translationKey, translation ]) => {
+    return !!translation && translation !== translationKey;
+  });
+}
 
 @Directive({
   selector: '[swpParagraphs]',
@@ -26,13 +32,17 @@ export class ParagraphsDirective {
 
     this.translationKey = translationKey;
 
-    const singleParagraph$ = this.translate.get(translationKey)
-      .pipe(tap(() => this.showSingleParagraph()));
+    const singleParagraph$ = this.translate.get([ translationKey ]).pipe(
+      filter(translationExists),
+      tap(() => this.showSingleParagraph()),
+    );
 
-    const multipleParagraphs$ = this.translate.get(`${translationKey}.p1`)
-      .pipe(tap(() => this.showMultipleParagraphs()));
+    const multipleParagraphs$ = this.translate.get([ `${translationKey}.p1` ]).pipe(
+      filter(translationExists),
+      tap(() => this.showMultipleParagraphs()),
+    );
 
-    race(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
+    merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
   }
 
   private showSingleParagraph(): void {
@@ -41,15 +51,22 @@ export class ParagraphsDirective {
 
   private showMultipleParagraphs(): void {
     let position = 1;
-    let paragraphKey: string;
-    while ((paragraphKey = `${this.translationKey}.p${position}`) && this.translationExists(paragraphKey)) {
+    let paragraphKey = this.getParagraphKey(position);
+
+    while (paragraphKey && this.translationExistsForKey(paragraphKey)) {
       this.viewContainer.createEmbeddedView(this.templateRef, { paragraphKey });
+
       position++;
+      paragraphKey = this.getParagraphKey(position);
     }
   }
 
-  private translationExists(key: string): boolean {
-    const translation = this.translate.instant(key);
-    return translation && translation !== key;
+  private translationExistsForKey(key: string): boolean {
+    const translation = this.translate.instant([ key ]);
+    return translationExists(translation);
+  }
+
+  private getParagraphKey(position: number): string {
+    return `${this.translationKey}.p${position}`;
   }
 }

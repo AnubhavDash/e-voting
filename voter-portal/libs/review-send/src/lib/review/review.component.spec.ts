@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Location } from '@angular/common';
 import { Component, DebugElement } from '@angular/core';
@@ -9,10 +9,10 @@ import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { IconComponent } from '@swiss-post/shared/icons';
-import { SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
+import { ReviewActions, SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
 import { MockContest, MockContestUserData, MockQuestions, RandomArray } from '@swiss-post/shared/testing';
 import { BackendErrorComponent, ConfirmationService, ProcessCancellationService } from '@swiss-post/shared/ui';
-import { BallotResponseStatus, IBallotResponse, IContest, IContestUserData } from '@swiss-post/types';
+import { Ballot, Contest, ContestUserData } from '@swiss-post/types';
 import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { of } from 'rxjs';
@@ -28,18 +28,15 @@ class ChooseComponent {
 }
 
 class MockState {
-  ballot: IBallotResponse;
-  ballotUserData: { contests: IContestUserData[] } | undefined;
+  ballot: Ballot;
+  ballotUserData: { contests: ContestUserData[] } | undefined;
   loading = false;
 
   constructor() {
     this.ballot = {
-      ballot: {
-        contests: [],
-        id: '1',
-        correctnessIds: {},
-        status: BallotResponseStatus.NOT_SENT,
-      },
+      contests: [],
+      id: '1',
+      correctnessIds: {},
     };
   }
 }
@@ -89,9 +86,9 @@ describe('ReviewComponent', () => {
   });
 
   describe('propagate data to child components', () => {
-    let contestsUserData: IContestUserData[];
+    let contestsUserData: ContestUserData[];
     let contestContainerComponents: DebugElement[];
-    let contests: IContest[];
+    let contests: Contest[];
     let newState: MockState;
 
     function setContests(): void {
@@ -117,10 +114,10 @@ describe('ReviewComponent', () => {
 
       newState = {
         ...initialState,
-        ballotUserData: {contests: contestsUserData},
+        ballotUserData: { contests: contestsUserData },
       };
-      newState.ballot.ballot.contests = contests;
-      store.setState({[SHARED_FEATURE_KEY]: newState});
+      newState.ballot.contests = contests;
+      store.setState({ [SHARED_FEATURE_KEY]: newState });
       fixture.detectChanges();
       contestContainerComponents = fixture.debugElement.queryAll(
         By.css('swp-review-contest-container')
@@ -150,9 +147,7 @@ describe('ReviewComponent', () => {
     it('check call to dispatch store action', () => {
       jest.spyOn(store, 'dispatch');
       component.confirmSeal();
-      expect(store.dispatch).toBeCalledWith({
-        type: '[ReviewSend Page] Seal Vote click',
-      });
+      expect(store.dispatch).toBeCalledWith(ReviewActions.sealVoteClicked());
     });
 
     it('should call confirmSeal on seal button click', () => {

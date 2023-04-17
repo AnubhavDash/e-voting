@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -7,7 +7,7 @@ import { NgbAccordionModule, NgbActiveModal, NgbModal } from '@ng-bootstrap/ng-b
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { RandomKey } from '@swiss-post/shared/testing';
 import { ReplacePlaceholdersPipe } from '@swiss-post/shared/ui';
-import { FAQSection, Identification, IVoterPortalConfig } from '@swiss-post/types';
+import { ExtendedFactor, FAQSection, VoterPortalConfig } from '@swiss-post/types';
 import { MockDirective, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ParagraphsDirective } from '../../paragraphs/paragraphs.directive';
@@ -18,19 +18,18 @@ describe('FAQModalComponent', () => {
   let component: FAQModalComponent;
   let fixture: ComponentFixture<FAQModalComponent>;
   let dismiss: jest.Mock<() => void>;
-  let voterPortalConfig: IVoterPortalConfig;
+  let voterPortalConfig: VoterPortalConfig;
 
   beforeEach(async () => {
     voterPortalConfig = {
-      identification: Identification.YEAR_OF_BIRTH,
+      identification: ExtendedFactor.YearOfBirth,
       contestsCapabilities: {
         writeIns: true,
       },
-      platformRootCA: '',
       header: {
-        logoPath: {desktop: "", mobile: ""},
-        logoHeight: {desktop: 0, mobile: 0}
-      }
+        logoPath: { desktop: '', mobile: '' },
+        logoHeight: { desktop: 0, mobile: 0 },
+      },
     };
 
     await TestBed.configureTestingModule({

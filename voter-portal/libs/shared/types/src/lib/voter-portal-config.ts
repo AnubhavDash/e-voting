@@ -1,39 +1,38 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import {Identification} from './identification';
+import { ExtendedFactor } from './extended-factor';
 
-export interface IVoterPortalConfig {
-  identification: Identification;
-  contestsCapabilities: IContestsCapabilities;
-  platformRootCA: string;
-  translatePlaceholders?: ITranslatePlaceholders;
-  header: IHeaderConfig;
+export interface VoterPortalConfig {
+  identification: ExtendedFactor;
+  contestsCapabilities: ContestsCapabilities;
+  translatePlaceholders?: TranslatePlaceholders;
+  header: HeaderConfig;
 }
 
-export interface IContestsCapabilities {
+export interface ContestsCapabilities {
   writeIns: boolean;
 }
 
-export type ITranslatePlaceholders = {
+export type TranslatePlaceholders = {
   [lang in 'de' | 'fr' | 'it' | 'rm' | 'en']: Record<string, string>
 }
 
-export interface IHeaderConfig {
-  logoPath: IResponsiveConfig<string>;
-  logoHeight: IResponsiveConfig<number>;
+export interface HeaderConfig {
+  logoPath: ResponsiveConfig<string>;
+  logoHeight: ResponsiveConfig<number>;
   reverse?: boolean;
   background?: string;
-  bars?: IHeaderBarConfig[];
+  bars?: HeaderBarConfig[];
 }
 
-interface IHeaderBarConfig {
-  height: IResponsiveConfig<number>;
+interface HeaderBarConfig {
+  height: ResponsiveConfig<number>;
   color: string;
 }
 
-interface IResponsiveConfig<T=unknown> {
+interface ResponsiveConfig<T=unknown> {
   desktop: T;
   mobile: T;
 }

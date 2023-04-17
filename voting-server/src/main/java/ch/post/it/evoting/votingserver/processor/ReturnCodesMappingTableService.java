@@ -71,6 +71,7 @@ public class ReturnCodesMappingTableService {
 				verificationCardSetId);
 	}
 
+	@Transactional
 	public SortedMap<String, String> getReturnCodesMappingTable(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 

@@ -1,9 +1,10 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
-<div class="container">
+<div class="container position-relative">
   <swp-backenderror
-      [exclude]="[ErrorMessage.BALLOT_CASTING_KEY_INCORRECT, ErrorMessage.BALLOT_CASTING_KEY_INVALID, ErrorMessage.BALLOT_CASTING_BLOCKED]"
+      [exclude]="[ErrorMessage.ConfirmationKeyInvalid, ErrorMessage.ConfirmationAttemptsExceeded]"
+      class="sticky-top pt-1"
   ></swp-backenderror>
 
   <p
@@ -27,7 +28,7 @@
         <span>{{ 'verify.main.choicecodes' | translate }}</span>
       </h2>
       <button
-          (click)="showFAQ(FAQSection.WhatAreChoiceCodes)"
+          (click)="showFAQ(FAQSection.WhatAreChoiceReturnCodes)"
           class="btn btn-link"
           id="show-faq-choice-codes-link"
           type="button"
@@ -53,11 +54,11 @@
   </div>
 
   <form
-          #keyForm="ngForm"
-          (ngSubmit)="cast()"
-          [formGroup]="ballotCastingKeyForm"
-          autocomplete="off"
-          novalidate
+      #keyForm="ngForm"
+      (ngSubmit)="cast()"
+      [formGroup]="confirmationKeyForm"
+      autocomplete="off"
+      novalidate
   >
     <p class="lead">
         <span>{{
@@ -80,51 +81,52 @@
     <div class="card my-5">
       <div class="card-header">
         <h2 class="card-title h4">
-          <label class="d-flex align-items-center gap-3" for="bck">
+          <label class="d-flex align-items-center gap-3" for="confirmationKey">
             <swp-icon class="voting-card-symbol" name="voting-card-pentagon"></swp-icon>
-            <span>{{ 'verify.bck.label' | translate }}</span>
+            <span>{{ 'verify.confirmationkey.label' | translate }}</span>
           </label>
         </h2>
 
         <button
-            (click)="showFAQ(FAQSection.WhatIsBallotCastingKey)"
+            (click)="showFAQ(FAQSection.WhatIsConfirmationKey)"
             class="btn btn-link"
-            id="show-faq-whatis-bck-link"
+            id="show-faq-whatis-confirmationkey-link"
             type="button"
         >
           <swp-icon name="question-circle"></swp-icon>
-          <span>{{ 'verify.bck.help' | translate }}</span>
+          <span>{{ 'verify.confirmationkey.help' | translate }}</span>
         </button>
       </div>
 
       <div class="card-body">
-        <swp-clearable-input buttonLabel="verify.bck.clear">
+        <swp-clearable-input buttonLabel="verify.confirmationkey.clear">
           <input
-                  #bckInput
-                  [class.is-invalid]="bck?.invalid && keyForm.submitted"
-                  [inputMask]="bckMask"
-                  aria-describedby="bck-required bck-invalid"
-                  class="form-control form-control-lg form-control-monospace"
-                  formControlName="ballotCastingKey"
-                  id="bck"
-                  inputmode="numeric"
-                  placeholder="____ ____ _"
-                  required
-                  type="text"
+              #confirmationKeyInput
+              [class.is-invalid]="confirmationKey?.invalid && keyForm.submitted"
+              [inputMask]="confirmationKeyMask"
+              aria-describedby="confirmation-key-required confirmation-key-invalid"
+              class="form-control form-control-lg form-control-monospace"
+              formControlName="confirmationKey"
+              id="confirmationKey"
+              inputmode="numeric"
+              placeholder="____ ____ _"
+              required
+              type="text"
           />
         </swp-clearable-input>
 
         <p
-            *ngIf="bck?.invalid && keyForm.submitted"
+            *ngIf="confirmationKey?.invalid && keyForm.submitted"
             class="alert alert-warning mt-3"
-            id="bck-required"
+            id="confirmation-key-required"
         >
-          {{ 'verify.bck.required' | translate | replacePlaceholders }}
+          {{ 'verify.confirmationkey.required' | translate | replacePlaceholders }}
         </p>
 
         <swp-backenderror
-            [includeOnly]="[ErrorMessage.BALLOT_CASTING_KEY_INCORRECT, ErrorMessage.BALLOT_CASTING_KEY_INVALID, ErrorMessage.BALLOT_CASTING_BLOCKED]"
-            alertId="bck-invalid"
+            [includeOnly]="[ErrorMessage.ConfirmationKeyInvalid, ErrorMessage.ConfirmationAttemptsExceeded]"
+            alertId="confirmation-key-invalid"
+            class="mt-3"
         ></swp-backenderror>
       </div>
     </div>
@@ -138,6 +140,10 @@
     </p>
 
     <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+      <div aria-live="polite" class="visually-hidden" role="region">
+        <p *ngIf="isLoading$ | async">{{ 'common.loadingnextpage' | translate }}</p>
+      </div>
+
       <button
           [disabled]="isLoading$ | async"
           aria-describedby="verify-main-warning-voteiscast"
@@ -146,6 +152,13 @@
           type="submit"
       >
         {{ 'verify.main.castvote' | translate }}
+
+        <span
+            *ngIf="isLoading$ | async"
+            aria-hidden="true"
+            class="spinner-border spinner-border-sm"
+            role="status"
+        ></span>
       </button>
 
       <button

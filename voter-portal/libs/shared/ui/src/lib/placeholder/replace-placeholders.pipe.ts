@@ -1,11 +1,11 @@
 /*
- * Copyright 2023 by Swiss Post, Information Technology
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 
 import { Pipe, PipeTransform } from '@angular/core';
 import { TranslateParser, TranslateService } from '@ngx-translate/core';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import { ITranslatePlaceholders } from '@swiss-post/types';
+import { TranslatePlaceholders } from '@swiss-post/types';
 
 @Pipe({
   name: 'replacePlaceholders',
@@ -14,7 +14,7 @@ import { ITranslatePlaceholders } from '@swiss-post/types';
 export class ReplacePlaceholdersPipe implements PipeTransform {
   query: string | undefined;
   value: string | undefined;
-  placeholders: ITranslatePlaceholders | undefined;
+  placeholders: TranslatePlaceholders | undefined;
   lang: string | undefined;
 
   constructor(
@@ -36,7 +36,7 @@ export class ReplacePlaceholdersPipe implements PipeTransform {
       return this.value ?? query;
     }
 
-    const currentPlaceholders = this.placeholders[this.lang as keyof ITranslatePlaceholders];
+    const currentPlaceholders = this.placeholders[this.lang as keyof TranslatePlaceholders];
     this.query = query;
     this.value = this.parser.interpolate(query, currentPlaceholders) ?? query;
     return this.value;

@@ -1,20 +1,16 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
-import * as Actions from '@swiss-post/shared/state';
-import {
-  getContestsAndContestsUserData,
-  getHasVoteResponse,
-  getLoading,
-  hasBackendError,
-} from '@swiss-post/shared/state';
-import { ConfirmationService, ProcessCancellationService, ProgressService } from '@swiss-post/shared/ui';
-import { ConfirmationModalConfig, IContestAndContestUserData } from '@swiss-post/types';
-import { Observable, of, partition } from 'rxjs';
+import { getContestsAndContestsUserData, getLoading, ReviewActions } from '@swiss-post/shared/state';
+import { ConfirmationService, ProcessCancellationService } from '@swiss-post/shared/ui';
+import { ConfirmationModalConfig, ContestAndContestUserData } from '@swiss-post/types';
+import { Observable, partition } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { SendVoteModalComponent } from '../send-vote-modal/send-vote-modal.component';
 
 @Component({
   selector: 'swp-review',
@@ -22,12 +18,12 @@ import { map } from 'rxjs/operators';
   styleUrls: [ './review.component.scss' ],
 })
 export class ReviewComponent {
-  contestsAndValues$: Observable<IContestAndContestUserData[] | undefined>;
+  contestsAndValues$: Observable<ContestAndContestUserData[] | undefined>;
   isLoading$: Observable<boolean> = this.store.select(getLoading);
 
   constructor(
     private readonly store: Store,
-    private readonly progress: ProgressService,
+    private readonly modalService: NgbModal,
     private readonly cancelProcessService: ProcessCancellationService,
     private readonly confirmationService: ConfirmationService,
     private readonly router: Router,
@@ -53,10 +49,10 @@ export class ReviewComponent {
   confirmSeal(): void {
     const sealingModalConfig: ConfirmationModalConfig = {
       title: 'review.confirm.title',
-      content: ['review.confirm.questionsealvote', 'review.confirm.hintconfirm'],
+      content: [ 'review.confirm.questionsealvote', 'review.confirm.hintconfirm' ],
       confirmLabel: 'review.confirm.yes',
       cancelLabel: 'review.confirm.no',
-      modalOptions: {size: 'lg'},
+      modalOptions: { size: 'lg' },
     };
 
     const [sealingConfirmed$, sealingRejected$] = partition(
@@ -69,25 +65,12 @@ export class ReviewComponent {
   }
 
   private seal() {
-    this.store.dispatch(Actions.seal());
+    this.store.dispatch(ReviewActions.sealVoteClicked());
 
-    this.progress.open({
-      titleLabel: 'review.progress.title',
-      titleSlowLabel: 'review.progress.titleslow',
-      waitingTimeBeforeTitleChanges: 2000,
-      steps: [
-        {
-          isDone: this.store.pipe(getHasVoteResponse),
-          inProgressLabel: 'review.progress.step.sealing.inprogress',
-          doneLabel: 'review.progress.step.sealing.done',
-        },
-        {
-          isDone: of(true),
-          inProgressLabel: 'review.progress.step.generatechoices.inprogress',
-          doneLabel: 'review.progress.step.generatechoices.done',
-        },
-      ],
-      error: this.store.select(hasBackendError),
+    this.modalService.open(SendVoteModalComponent, {
+      size: 'lg',
+      backdrop: 'static',
+      keyboard: false,
     });
   }
 }

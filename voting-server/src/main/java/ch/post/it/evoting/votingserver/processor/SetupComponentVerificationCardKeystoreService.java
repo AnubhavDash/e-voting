@@ -103,6 +103,7 @@ public class SetupComponentVerificationCardKeystoreService {
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 * @throws IllegalStateException     if the related election event is closed.
 	 */
+	@Transactional
 	public VerificationCardKeystore loadVerificationCardKeystore(final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 		return loadVerificationCardKeystore(electionEventId, verificationCardSetId, verificationCardId, LocalDateTime::now);
@@ -149,7 +150,7 @@ public class SetupComponentVerificationCardKeystoreService {
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 */
-	public SetupComponentVerificationCardKeystoreEntity load(final String electionEventId, final String verificationCardId) {
+	private SetupComponentVerificationCardKeystoreEntity load(final String electionEventId, final String verificationCardId) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardId);

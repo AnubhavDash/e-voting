@@ -1,5 +1,5 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
 <div class="modal-header">
   <h1 class="h4 modal-title">{{ 'common.help' | translate }}</h1>
@@ -16,10 +16,10 @@
     <ngb-panel [id]="FAQSection.HowToStart" [title]="'faq.howtostart.title' | translate">
       <ng-template ngbPanelContent>
         <div [ngSwitch]="configuration.identification" id="{{ FAQSection.HowToStart }}-content" class="faq-content">
-          <p *ngSwitchCase="Identification.YEAR_OF_BIRTH">
+          <p *ngSwitchCase="ExtendedFactor.YearOfBirth">
             {{ 'faq.howtostart.content.yob' | translate | replacePlaceholders }}
           </p>
-          <p *ngSwitchCase="Identification.DATE_OF_BIRTH">
+          <p *ngSwitchCase="ExtendedFactor.DateOfBirth">
             {{ 'faq.howtostart.content.dob' | translate | replacePlaceholders }}
           </p>
           <p *ngSwitchDefault>
@@ -47,10 +47,10 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsInitializationCode" [title]="'faq.whatisinitializationcode.title' | translate">
+    <ngb-panel [id]="FAQSection.WhatIsStartVotingKey" [title]="'faq.whatisstartvotingkey.title' | translate">
       <ng-template ngbPanelContent>
-        <div id="{{ FAQSection.WhatIsInitializationCode }}-content" class="faq-content">
-          <p>{{ 'faq.whatisinitializationcode.p1' | translate | replacePlaceholders }}</p>
+        <div class="faq-content" id="{{ FAQSection.WhatIsStartVotingKey }}-content">
+          <p>{{ 'faq.whatisstartvotingkey.p1' | translate | replacePlaceholders }}</p>
         </div>
       </ng-template>
     </ngb-panel>
@@ -75,9 +75,9 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatAreChoiceCodes" [title]="'faq.whatarechoicecodes.title' | translate">
+    <ngb-panel [id]="FAQSection.WhatAreChoiceReturnCodes" [title]="'faq.whatarechoicecodes.title' | translate">
       <ng-template ngbPanelContent>
-        <div id="{{ FAQSection.WhatAreChoiceCodes }}-content" class="faq-content">
+        <div class="faq-content" id="{{ FAQSection.WhatAreChoiceReturnCodes }}-content">
           <p *swpParagraphs="'faq.whatarechoicecodes'; paragraphKey as paragraph">
             {{ paragraph | translate | replacePlaceholders }}
           </p>
@@ -85,11 +85,11 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsBallotCastingKey" [title]="'faq.whatisballotcastingkey.title' | translate">
+    <ngb-panel [id]="FAQSection.WhatIsConfirmationKey" [title]="'faq.whatisconfirmationkey.title' | translate">
       <ng-template ngbPanelContent>
-        <div id="{{ FAQSection.WhatIsBallotCastingKey }}-content" class="faq-content">
-          <p>{{ 'faq.whatisballotcastingkey.p1' | translate | replacePlaceholders }}</p>
-          <p>{{ 'faq.whatisballotcastingkey.p2' | translate }}</p>
+        <div class="faq-content" id="{{ FAQSection.WhatIsConfirmationKey }}-content">
+          <p>{{ 'faq.whatisconfirmationkey.p1' | translate | replacePlaceholders }}</p>
+          <p>{{ 'faq.whatisconfirmationkey.p2' | translate }}</p>
         </div>
       </ng-template>
     </ngb-panel>

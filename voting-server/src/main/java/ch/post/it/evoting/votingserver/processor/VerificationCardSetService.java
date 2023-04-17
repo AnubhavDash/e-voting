@@ -12,6 +12,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -37,6 +38,7 @@ public class VerificationCardSetService {
 		this.verificationCardSetRepository = verificationCardSetRepository;
 	}
 
+	@Transactional
 	public void saveAllFromContext(final String electionEventId, final List<VerificationCardSetContext> verificationCardSetContexts) {
 		validateUUID(electionEventId);
 		checkNotNull(verificationCardSetContexts);
@@ -60,7 +62,8 @@ public class VerificationCardSetService {
 					return new VerificationCardSetEntity(verificationCardSetId,
 							electionEventEntity, verificationCardSetContext.ballotBoxId(), verificationCardSetContext.gracePeriod(),
 							verificationCardSetContext.numberOfVotingCards(), verificationCardSetContext.numberOfWriteInFields(),
-							primesMappingTableBytes, verificationCardSetContext.testBallotBox());
+							primesMappingTableBytes, verificationCardSetContext.ballotBoxStartTime(),
+							verificationCardSetContext.ballotBoxFinishTime(), verificationCardSetContext.testBallotBox());
 
 				})
 				.toList();

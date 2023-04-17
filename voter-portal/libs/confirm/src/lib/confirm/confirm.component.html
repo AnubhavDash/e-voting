@@ -1,5 +1,5 @@
 <!--
-  (c) Copyright 2022 Swiss Post Ltd.
+  (c) Copyright 2023 Swiss Post Ltd.
 -->
 <div class="container">
   <p
@@ -38,9 +38,9 @@
       <p
           class="word-break h4 m-0"
           id="cvrt"
-          *ngIf="voteCastCode$ | async as voteCastCode"
+          *ngIf="voteCastReturnCode$ | async as voteCastReturnCode"
       >
-        {{ voteCastCode }}
+        {{ voteCastReturnCode }}
       </p>
     </div>
   </div>

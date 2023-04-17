@@ -6,6 +6,8 @@ package ch.post.it.evoting.votingserver.processor;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.nio.charset.StandardCharsets;
+
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
@@ -54,8 +56,8 @@ public class BallotDataEntity {
 		return ballotJson;
 	}
 
-	public byte[] getBallotTextsJson() {
-		return ballotTextsJson;
+	public String getBallotTextsJson() {
+		return new String(ballotTextsJson, StandardCharsets.UTF_8);
 	}
 
 	public Integer getChangeControlId() {

@@ -1,14 +1,14 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-import { ErrorMessage } from './error-message';
+import { ErrorStatus } from './error-status';
 
 type OvApiNumberOfAttemptsError = {
   numberOfRemainingAttempts: number;
 };
 
 type OvApiShortValidationError = {
-  validationErrorMsg: string;
+  errorStatus: string;
 }
 
 type OvApiValidationError = {
@@ -16,12 +16,8 @@ type OvApiValidationError = {
   httpStatus: number;
 };
 
-type OvHttpStatusError = {
-  httpStatus: number;
-};
-
 export class BackendError extends Error {
-  validationErrorMsg: string = ErrorMessage.ERROR;
+  errorStatus: string = ErrorStatus.Default;
   numberOfRemainingAttempts?: number;
 
   constructor(error?: unknown) {
@@ -34,17 +30,15 @@ export class BackendError extends Error {
     if (error && typeof error === 'object') {
       if ('numberOfRemainingAttempts' in error) {
         this.numberOfRemainingAttempts = (error as OvApiNumberOfAttemptsError).numberOfRemainingAttempts;
-        this.validationErrorMsg = ErrorMessage.IDENTIFICATION_INVALID;
+        this.errorStatus = ErrorStatus.ExtendedFactorInvalid;
       }
 
-      if ('validationErrorMsg' in error) {
-        this.validationErrorMsg = (error as OvApiShortValidationError).validationErrorMsg;
+      if ('errorStatus' in error) {
+        this.errorStatus = (error as OvApiShortValidationError).errorStatus;
       }
 
       if ('validationError' in error) {
         this.parseValidationError(error as OvApiValidationError);
-      } else if ('httpStatus' in error && [401, 412, 422].includes((error as OvHttpStatusError).httpStatus)) {
-        this.validationErrorMsg = ErrorMessage.SESSION_EXPIRED;
       }
     }
   }
@@ -52,27 +46,25 @@ export class BackendError extends Error {
   private parseNumberError(error: number): void {
     switch (error) {
       case 0:
-        this.validationErrorMsg = ErrorMessage.CONNECTION_ERROR;
+        this.errorStatus = ErrorStatus.ConnectionError;
         break;
       case 401:
-        this.validationErrorMsg = ErrorMessage.IDENTIFICATION_INVALID;
+        this.errorStatus = ErrorStatus.ExtendedFactorInvalid;
         break;
       case 403:
-        this.validationErrorMsg = ErrorMessage.AUTHENTICATION_BLOCKED;
+        this.errorStatus = ErrorStatus.AuthenticationAttemptsExceeded;
         break;
       case 404:
-        this.validationErrorMsg = ErrorMessage.INITIALIZATION_CODE_INVALID;
+        this.errorStatus = ErrorStatus.StartVotingKeyInvalid;
     }
   }
 
   private parseValidationError(error: OvApiValidationError): void {
     const { validationErrorType, errorArgs } = error.validationError;
 
-    this.validationErrorMsg = errorArgs && errorArgs[0] === ErrorMessage.BLOCKED
-      ? ErrorMessage.BLOCKED
-      : validationErrorType;
+    this.errorStatus = validationErrorType;
 
-    if (this.validationErrorMsg === ErrorMessage.BALLOT_CASTING_KEY_INVALID && errorArgs?.length) {
+    if (this.errorStatus === ErrorStatus.ConfirmationKeyInvalid && errorArgs?.length) {
       this.numberOfRemainingAttempts = parseInt(errorArgs[0]);
     }
   }

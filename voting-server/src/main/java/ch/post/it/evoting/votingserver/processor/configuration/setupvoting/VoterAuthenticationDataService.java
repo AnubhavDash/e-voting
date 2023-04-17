@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.processor.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
+import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.processor.VerificationCardEntity;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardSetEntity;
@@ -62,12 +64,19 @@ public class VoterAuthenticationDataService {
 				verificationCardSetId);
 	}
 
+	@Transactional
 	public SetupComponentVoterAuthenticationData getVoterAuthenticationData(final String electionEventId, final String credentialId) {
 		validateUUID(electionEventId);
 		validateUUID(credentialId);
 
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntityByCredentialId(
 				credentialId);
+
+		final ElectionEventEntity electionEventEntity = verificationCardEntity.getVerificationCardSetEntity().getElectionEventEntity();
+		checkState(electionEventId.equals(electionEventEntity.getElectionEventId()),
+				"The request election event id does not match the election event id associated to the credential id. [electionEventId: %s, credentialId: %s]",
+				electionEventId, credentialId);
+
 		LOGGER.info("Retrieved voter authentication data. [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
 
 		return verificationCardEntity.getVoterAuthenticationData();

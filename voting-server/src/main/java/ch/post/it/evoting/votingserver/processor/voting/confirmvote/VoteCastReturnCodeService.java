@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
@@ -13,7 +14,6 @@ import java.util.SortedMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -30,68 +30,85 @@ import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
-import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreEntity;
-import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
+import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 /**
- * Generate the short vote cast return code based on the confirmation message - in interaction with the control components.
+ * Generate the short Vote Cast Return Code based on the confirmation message - in interaction with the control components.
  */
 @Service
 public class VoteCastReturnCodeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastReturnCodeService.class);
 
-	private final ExtractVCCAlgorithm extractVCCAlgorithm;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final OrchestratorFacade orchestratorFacade;
+	private final ExtractVCCAlgorithm extractVCCAlgorithm;
+	private final ElectionEventService electionEventService;
+	private final VerificationCardService verificationCardService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final IdentifierValidationService identifierValidationService;
-	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
+	private final ReturnCodesMappingTableService returnCodesMappingTableService;
+	private final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService;
 
 	public VoteCastReturnCodeService(
-			final ExtractVCCAlgorithm extractVCCAlgorithm,
-			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final OrchestratorFacade orchestratorFacade,
+			final ExtractVCCAlgorithm extractVCCAlgorithm,
+			final ElectionEventService electionEventService,
+			final VerificationCardService verificationCardService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final IdentifierValidationService identifierValidationService,
-			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
+			final ReturnCodesMappingTableService returnCodesMappingTableService,
+			final VerifyAuthenticationChallengeService verifyAuthenticationChallengeService) {
 		this.extractVCCAlgorithm = extractVCCAlgorithm;
+		this.electionEventService = electionEventService;
+		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.orchestratorFacade = orchestratorFacade;
 		this.identifierValidationService = identifierValidationService;
-		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
+		this.verifyAuthenticationChallengeService = verifyAuthenticationChallengeService;
 	}
 
 	/**
-	 * Calculates in interaction with the control components the short vote cast return code based on the confirmation message received by the voting
+	 * Calculates in interaction with the control components the short Vote Cast Return Code based on the confirmation message received by the voting
 	 * client.
 	 *
-	 * @param confirmationKey The confirmation key received by the voting client.
-	 * @return The Short Vote Cast Return Code.
+	 * @param contextIds              the context ids.
+	 * @param confirmationKey         the confirmation key.
+	 * @param authenticationChallenge the {@link AuthenticationChallenge} containing the credential id and derived authentication challenge.
+	 * @return The short Vote Cast Return Code.
+	 * @throws NullPointerException if any parameter is null.
 	 */
 	@SuppressWarnings("java:S117")
-	@Transactional
-	public String retrieveShortVoteCastCode(final ConfirmationKey confirmationKey) {
-		final ContextIds contextIds = confirmationKey.contextIds();
+	public String retrieveShortVoteCastCode(final ContextIds contextIds, final GqElement confirmationKey,
+			final AuthenticationChallenge authenticationChallenge) {
 
-		identifierValidationService.validateContextIds(contextIds);
+		checkNotNull(contextIds);
+		checkNotNull(confirmationKey);
+		checkNotNull(authenticationChallenge);
+
+		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
+		identifierValidationService.validateContextIds(contextIds, credentialId);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = setupComponentVerificationCardKeystoreService.load(
-				electionEventId, verificationCardId);
-		checkArgument(verificationCardSetId.equals(
-				setupComponentVerificationCardKeystoreEntity.getVerificationCardEntity().getVerificationCardSetEntity().getVerificationCardSetId()));
-		checkArgument(verificationCardId.equals(setupComponentVerificationCardKeystoreEntity.getVerificationCardId()));
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+		checkArgument(encryptionGroup.equals(confirmationKey.getGroup()),
+				"The encryption group does not match the confirmation key's group. [contextIds: %s]", contextIds);
 
-		LOGGER.debug("Generating the vote cast code... [contextIds: {}]", contextIds);
+		// Verify authentication challenge.
+		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, authenticationChallenge);
+
+		LOGGER.debug("Generating the short Vote Cast Return Code... [contextIds: {}]", contextIds);
 
 		// Create VotingServerConfirmPayload to send.
-		final VotingServerConfirmPayload votingServerConfirmPayload = createVotingServerConfirmPayload(confirmationKey);
+		final VotingServerConfirmPayload votingServerConfirmPayload = createVotingServerConfirmPayload(contextIds, confirmationKey);
 
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
 		final List<LongVoteCastReturnCodesShare> longVoteCastReturnCodesShares = collectLongVoteCastReturnCodeShares(contextIds,
@@ -113,12 +130,17 @@ public class VoteCastReturnCodeService {
 		final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCAlgorithm.extractVCC(extractVCCContext, extractVCCInput);
 		LOGGER.info("Short Vote Cast Return Code successfully retrieved. [contextIds: {}]", contextIds);
 
-		return voteCastReturnCodeOutput.shortVoteCastReturnCode();
+		// Save the short Vote Cast Return Code for later use in case of a re-login.
+		final String shortVoteCastReturnCode = voteCastReturnCodeOutput.shortVoteCastReturnCode();
+		verificationCardService.saveShortVoteCastReturnCode(verificationCardId, shortVoteCastReturnCode);
+		LOGGER.info("Successfully saved short Vote Cast Return Code. [contextIds: {}]", contextIds);
+
+		return shortVoteCastReturnCode;
 	}
 
-	private VotingServerConfirmPayload createVotingServerConfirmPayload(final ConfirmationKey confirmationKey) {
-		final ContextIds contextIds = confirmationKey.contextIds();
-		final GqGroup encryptionGroup = confirmationKey.element().getGroup();
+	private VotingServerConfirmPayload createVotingServerConfirmPayload(final ContextIds contextIds, final GqElement confirmationKeyElement) {
+		final GqGroup encryptionGroup = confirmationKeyElement.getGroup();
+		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, confirmationKeyElement);
 
 		// Create and sign payload.
 		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey);

@@ -7,6 +7,8 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.LocalDateTime;
+
 import javax.persistence.Column;
 import javax.persistence.Convert;
 import javax.persistence.Entity;
@@ -39,6 +41,10 @@ public class VerificationCardSetEntity {
 
 	private byte[] primesMappingTable;
 
+	private LocalDateTime ballotBoxStartTime;
+
+	private LocalDateTime ballotBoxFinishTime;
+
 	@Convert(converter = BooleanConverter.class)
 	private boolean testBallotBox;
 
@@ -50,7 +56,8 @@ public class VerificationCardSetEntity {
 
 	public VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity,
 			final String ballotBoxId, final int gracePeriod, final int numberOfVotingCards, final int numberOfWriteInFields,
-			final byte[] primesMappingTable, final boolean testBallotBox) {
+			final byte[] primesMappingTable, final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime,
+			final boolean testBallotBox) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.ballotBoxId = validateUUID(ballotBoxId);
@@ -63,6 +70,11 @@ public class VerificationCardSetEntity {
 
 		checkArgument(numberOfWriteInFields >= 0, "The number of write-in field must be positive.");
 		this.numberOfWriteInFields = numberOfWriteInFields;
+
+		checkArgument(ballotBoxStartTime.isBefore(ballotBoxFinishTime) || ballotBoxStartTime.equals(ballotBoxFinishTime),
+				"The ballot box start time must not be after the ballot box finish time.");
+		this.ballotBoxStartTime = ballotBoxStartTime;
+		this.ballotBoxFinishTime = ballotBoxFinishTime;
 
 		this.primesMappingTable = checkNotNull(primesMappingTable);
 		this.testBallotBox = testBallotBox;
@@ -79,4 +91,17 @@ public class VerificationCardSetEntity {
 	public String getBallotBoxId() {
 		return ballotBoxId;
 	}
+
+	public int getGracePeriod() {
+		return gracePeriod;
+	}
+
+	public LocalDateTime getBallotBoxStartTime() {
+		return ballotBoxStartTime;
+	}
+
+	public LocalDateTime getBallotBoxFinishTime() {
+		return ballotBoxFinishTime;
+	}
+
 }

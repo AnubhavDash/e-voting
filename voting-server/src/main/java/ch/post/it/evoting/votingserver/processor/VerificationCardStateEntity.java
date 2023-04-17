@@ -3,8 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import java.time.LocalDateTime;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
@@ -17,15 +23,16 @@ public class VerificationCardStateEntity {
 	@Id
 	private String verificationCardId;
 
-	private String shortChoiceReturnCodes;
+	@Convert(converter = ListConverter.class)
+	private List<String> shortChoiceReturnCodes;
 
 	private String shortVoteCastReturnCode;
 
-	private VerificationCardState verificationCardState;
+	private VerificationCardState state;
 
-	private Integer authenticationAttempts;
+	private int authenticationAttempts;
 
-	private Long lastTimestamp;
+	private long lastTimeStep;
 
 	private String lastSuccessfulAuthenticationAttempt;
 
@@ -39,8 +46,10 @@ public class VerificationCardStateEntity {
 
 	public VerificationCardStateEntity(final String verificationCardId) {
 		this.verificationCardId = verificationCardId;
-		this.verificationCardState = VerificationCardState.NOT_SENT;
+		this.state = VerificationCardState.INITIAL;
 		this.authenticationAttempts = 0;
+		this.lastTimeStep = 0;
+		this.lastSuccessfulAuthenticationAttempt = "dummyString";
 		this.stateDate = LocalDateTime.now();
 	}
 
@@ -48,12 +57,13 @@ public class VerificationCardStateEntity {
 		return verificationCardId;
 	}
 
-	public String getShortChoiceReturnCodes() {
-		return shortChoiceReturnCodes;
+	public List<String> getShortChoiceReturnCodes() {
+		return List.copyOf(shortChoiceReturnCodes);
 	}
 
-	public void setShortChoiceReturnCodes(final String shortChoiceReturnCodes) {
-		this.shortChoiceReturnCodes = shortChoiceReturnCodes;
+	public void setShortChoiceReturnCodes(final List<String> shortChoiceReturnCodes) {
+		checkNotNull(shortChoiceReturnCodes);
+		this.shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
 	}
 
 	public String getShortVoteCastReturnCode() {
@@ -61,31 +71,35 @@ public class VerificationCardStateEntity {
 	}
 
 	public void setShortVoteCastReturnCode(final String shortVoteCastReturnCode) {
+		checkNotNull(shortVoteCastReturnCode);
 		this.shortVoteCastReturnCode = shortVoteCastReturnCode;
 	}
 
-	public VerificationCardState getVerificationCardState() {
-		return verificationCardState;
+	public VerificationCardState getState() {
+		return state;
 	}
 
-	public void setVerificationCardState(final VerificationCardState verificationCardState) {
-		this.verificationCardState = verificationCardState;
+	public void setState(final VerificationCardState state) {
+		checkNotNull(state);
+		this.state = state;
 	}
 
-	public Integer getAuthenticationAttempts() {
+	public int getAuthenticationAttempts() {
 		return authenticationAttempts;
 	}
 
-	public void setAuthenticationAttempts(final Integer authenticationAttempts) {
+	public void setAuthenticationAttempts(final int authenticationAttempts) {
+		checkArgument(authenticationAttempts > 0 && authenticationAttempts <= 5, "Authentication attempt must be in ]0,5].");
 		this.authenticationAttempts = authenticationAttempts;
 	}
 
-	public Long getLastTimestamp() {
-		return lastTimestamp;
+	public long getLastTimeStep() {
+		return lastTimeStep;
 	}
 
-	public void setLastTimestamp(final Long lastTimestamp) {
-		this.lastTimestamp = lastTimestamp;
+	public void setLastTimeStep(final long lastTimeStep) {
+		checkArgument(lastTimeStep >= 0, "Last time step must be positive.");
+		this.lastTimeStep = lastTimeStep;
 	}
 
 	public String getLastSuccessfulAuthenticationAttempt() {
@@ -93,6 +107,7 @@ public class VerificationCardStateEntity {
 	}
 
 	public void setLastSuccessfulAuthenticationAttempt(final String lastSuccessfulAuthenticationChallenge) {
+		validateBase64Encoded(lastSuccessfulAuthenticationChallenge);
 		this.lastSuccessfulAuthenticationAttempt = lastSuccessfulAuthenticationChallenge;
 	}
 

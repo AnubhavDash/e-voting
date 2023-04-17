@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DebugElement } from '@angular/core';
@@ -12,20 +12,19 @@ import { InputMaskModule } from '@ngneat/input-mask';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
-import { RandomInitializationCode, RandomInt } from '@swiss-post/shared/testing';
+import { RandomInt, RandomStartVotingKey } from '@swiss-post/shared/testing';
 import {
   BackendErrorComponent,
   CancelState,
   ClearableInputComponent,
   FAQService,
   ProcessCancellationService,
-  ProgressService,
   ReplacePlaceholdersPipe,
 } from '@swiss-post/shared/ui';
-import { Identification } from '@swiss-post/types';
+import { ExtendedFactor } from '@swiss-post/types';
 import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
-import { IdentificationComponent } from '../identification/identification.component';
+import { ExtendedFactorComponent } from '../extended-factor/extended-factor.component';
 
 import { StartVotingComponent } from './start-voting.component';
 
@@ -47,7 +46,6 @@ describe('StartVotingComponent', () => {
         TranslateTestingModule.withTranslations({}),
       ],
       providers: [
-        MockProvider(ProgressService),
         provideMockStore({}),
         MockProvider(ProcessCancellationService, {
           cancelState: CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS,
@@ -58,7 +56,7 @@ describe('StartVotingComponent', () => {
       declarations: [
         StartVotingComponent,
         MockComponent(ClearableInputComponent),
-        MockComponent(IdentificationComponent),
+        MockComponent(ExtendedFactorComponent),
         MockComponent(BackendErrorComponent),
         MockPipe(ReplacePlaceholdersPipe),
       ],
@@ -89,9 +87,9 @@ describe('StartVotingComponent', () => {
     expect(faqService.showFAQ).toBeCalled();
   });
 
-  describe('initialization code input', () => {
+  describe('start voting key input', () => {
     function getValidationError(): DebugElement {
-      return fixture.debugElement.query(By.css('#initializationCode-required'));
+      return fixture.debugElement.query(By.css('#startVotingKey-required'));
     }
 
     function submitForm(): void {
@@ -105,12 +103,12 @@ describe('StartVotingComponent', () => {
 
     describe('correct value', () => {
       beforeEach(() => {
-        component.initializationCode.setValue(RandomInitializationCode());
+        component.startVotingKey.setValue(RandomStartVotingKey());
         fixture.detectChanges();
       });
 
       it('should mark the initialisation code form control as valid', () => {
-        expect(component.initializationCode.valid).toBeTruthy();
+        expect(component.startVotingKey.valid).toBeTruthy();
       });
 
       it('should not show a validation error on submit', () => {
@@ -122,14 +120,14 @@ describe('StartVotingComponent', () => {
 
     describe('incorrect value', () => {
       beforeEach(() => {
-        const validCode = RandomInitializationCode();
+        const validCode = RandomStartVotingKey();
         const invalidCode = validCode.substring(0, RandomInt(validCode.length - 1));
-        component.initializationCode.setValue(invalidCode);
+        component.startVotingKey.setValue(invalidCode);
         fixture.detectChanges();
       });
 
       it('should mark the initialisation code form control as invalid', () => {
-        expect(component.initializationCode.valid).toBeFalsy();
+        expect(component.startVotingKey.valid).toBeFalsy();
       });
 
       it('should show a validation error on submit', () => {
@@ -164,13 +162,13 @@ describe('StartVotingComponent', () => {
     it('should show the proper message if the voting process was left', () => {
       processCancellationService.cancelState = CancelState.LEAVE_PROCESS;
 
-      Object.values(Identification).forEach(identification => {
-        component.configuration.identification = identification;
+      Object.values(ExtendedFactor).forEach(extendedFactor => {
+        component.configuration.identification = extendedFactor;
         fixture.detectChanges();
 
         const leaveMessage = getInfoMessage('leaveMessage');
         expect(leaveMessage).toBeTruthy();
-        expect(leaveMessage.nativeElement.textContent).toContain(`startvoting.leave.${identification}`);
+        expect(leaveMessage.nativeElement.textContent).toContain(`startvoting.leave.${extendedFactor}`);
       });
     });
 

@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { getConfirmVoteResponse, getVoteCastedInPreviousSession } from '@swiss-post/shared/state';
+import { getDefinedVoteCastReturnCode, getVoteCastedInPreviousSession } from '@swiss-post/shared/state';
 import { FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
 import { FAQSection } from '@swiss-post/types';
 import { map } from 'rxjs/operators';
@@ -16,31 +16,28 @@ import { map } from 'rxjs/operators';
 export class ConfirmComponent {
   readonly FAQSection = FAQSection;
 
-  voteCastCode$ = this.store
-    .select(getConfirmVoteResponse)
-    .pipe(map((response) => this.formatVoteCastCode(response?.voteCastCode)));
+  voteCastReturnCode$ = this.store.pipe(
+    getDefinedVoteCastReturnCode,
+    map((voteCastReturnCode) => this.formatVoteCastCode(voteCastReturnCode)),
+  );
 
   voteCastedInPreviousSession$ = this.store.select(getVoteCastedInPreviousSession);
 
   constructor(
     private readonly store: Store,
     private readonly faqService: FAQService,
-    private readonly cancelProcessService: ProcessCancellationService
-  ) {}
+    private readonly cancelProcessService: ProcessCancellationService,
+  ) {
+  }
 
   showFAQ(section: FAQSection): void {
     this.faqService.showFAQ(section);
   }
 
-  formatVoteCastCode(voteCastCode: string | undefined): string | undefined {
-    if (voteCastCode) {
-      const regexVoteCastCode = /^(\d{4})(\d{4})$/;
-      const match = voteCastCode.match(regexVoteCastCode);
-      if (match?.length === 3) {
-        return `${match[1]} ${match[2]}`;
-      }
-    }
-    return voteCastCode;
+  formatVoteCastCode(voteCastReturnCode: string): string | null {
+    return new RegExp(/^\d{8}$/).test(voteCastReturnCode)
+      ? `${voteCastReturnCode.slice(0, 4)} ${voteCastReturnCode.slice(4)}`
+      : null;
   }
 
   quit() {

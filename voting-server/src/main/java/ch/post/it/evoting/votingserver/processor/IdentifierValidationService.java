@@ -10,44 +10,55 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundException;
 
 @Service
 public class IdentifierValidationService {
 
-	private final BallotDataService ballotDataService;
 	private final VerificationCardService verificationCardService;
 
-	public IdentifierValidationService(final BallotDataService ballotDataService, final VerificationCardService verificationCardService) {
-		this.ballotDataService = ballotDataService;
+	public IdentifierValidationService(final VerificationCardService verificationCardService) {
 		this.verificationCardService = verificationCardService;
 	}
 
 	/**
-	 * Validates that the given ballot ID corresponds to the given election event ID.
+	 * Validates that the given {@code credentialId} corresponds to an existing election event identifier by {@code electionEventId}.
 	 *
-	 * @param electionEventId the identifier of the election event. Must be a valid UUID.
-	 * @param ballotId        the identifier of the ballot. Must be a valid UUID.
-	 * @throws NullPointerException      if any of the IDs is null.
-	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
-	 * @throws IllegalStateException     if the ballot ID does not exist in the database for the given election event ID.
+	 * @param electionEventId the election event id.
+	 * @param credentialId    the credential id.
 	 */
 	@Transactional
-	public void validateBallotId(final String electionEventId, final String ballotId) {
+	public void validateCredentialId(final String electionEventId, final String credentialId) {
 		validateUUID(electionEventId);
-		validateUUID(ballotId);
-		ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
+		validateUUID(credentialId);
+
+		// If the verification card is not found, it means the start voting key (from which the credentialId is derived) given by the voter is wrong.
+		final VerificationCardEntity verificationCardEntity;
+		try {
+			verificationCardEntity = verificationCardService.getVerificationCardEntityByCredentialId(credentialId);
+		} catch (final IllegalStateException e) {
+			throw new CredentialIdNotFoundException(
+					String.format("No verification card found for given credentialId. [electionEventId: %s, credentialId: %s]", electionEventId,
+							credentialId));
+		}
+
+		final ElectionEventEntity electionEventEntity = verificationCardEntity.getVerificationCardSetEntity().getElectionEventEntity();
+
+		checkArgument(electionEventEntity.getElectionEventId().equals(electionEventId),
+				"Election event and credential id are not consistent. [electionEventId: %s, credentialId: %s", electionEventId, credentialId);
 	}
 
 	/**
 	 * Validates that the given context ids are stored in the database
 	 *
-	 * @param contextIds the context ids to be validated. Must be non-null.
+	 * @param contextIds   the context ids to be validated. Must be non-null.
+	 * @param credentialId the credential id to validate against the verification card. Must be a valid uuid.
 	 */
 	@Transactional
-	public void validateContextIds(final ContextIds contextIds) {
+	public void validateContextIds(final ContextIds contextIds, final String credentialId) {
 		checkNotNull(contextIds);
+		validateUUID(credentialId);
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -64,5 +75,8 @@ public class IdentifierValidationService {
 		checkArgument(verificationCardSetEntity.getVerificationCardSetId().equals(verificationCardSetId),
 				"Verification card and verification card set are not consistent. [verificationCardId: %s, verificationCardSetId: %s]",
 				verificationCardId, verificationCardSetId);
+		checkArgument(verificationCardEntity.getCredentialId().equals(credentialId),
+				"Verification card id and credential id are not consistent. [verificationCardId: %, credentialId: %]", verificationCardId,
+				credentialId);
 	}
 }

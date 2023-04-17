@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 
 import { Component } from '@angular/core';
@@ -8,8 +8,7 @@ import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { environment } from '@swiss-post/backend';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import * as Actions from '@swiss-post/shared/state';
-import { getConfig } from '@swiss-post/shared/state';
+import { getConfig, LanguageSelectorActions } from '@swiss-post/shared/state';
 import { FAQService } from '@swiss-post/shared/ui';
 import { Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
@@ -47,7 +46,7 @@ export class HeaderComponent {
   }
 
   translateApp(lang: string) {
-    this.store.dispatch(Actions.setLanguage({lang}));
+    this.store.dispatch(LanguageSelectorActions.languageClicked({ lang }));
   }
 
   showFAQ(): void {

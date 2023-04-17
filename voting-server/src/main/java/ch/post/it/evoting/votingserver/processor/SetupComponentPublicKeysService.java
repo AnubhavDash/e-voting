@@ -79,6 +79,7 @@ public class SetupComponentPublicKeysService {
 	 * @return the voting client public keys.
 	 * @throws FailedValidationException if {@code electionEventId} is not valid.
 	 */
+	@Transactional
 	public VotingClientPublicKeys getVotingClientPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 

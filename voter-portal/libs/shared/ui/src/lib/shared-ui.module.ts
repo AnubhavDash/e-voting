@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
@@ -20,7 +20,6 @@ import { MultilineInputDirective } from './multiline-input/multiline-input.direc
 import { MultilineMaskDirective } from './multiline-input/multiline-mask.directive';
 import { ParagraphsDirective } from './paragraphs/paragraphs.directive';
 import { ReplacePlaceholdersPipe } from './placeholder/replace-placeholders.pipe';
-import { ProgressModalComponent } from './progress/progress-modal/progress-modal.component';
 
 @NgModule({
   imports: [
@@ -35,7 +34,6 @@ import { ProgressModalComponent } from './progress/progress-modal/progress-modal
   declarations: [
     FAQModalComponent,
     BackendErrorComponent,
-    ProgressModalComponent,
     MarkdownPipe,
     ContestAccordionComponent,
     ClearableInputComponent,
@@ -50,7 +48,6 @@ import { ProgressModalComponent } from './progress/progress-modal/progress-modal
   exports: [
     FAQModalComponent,
     BackendErrorComponent,
-    ProgressModalComponent,
     MarkdownPipe,
     ContestAccordionComponent,
     ClearableInputComponent,

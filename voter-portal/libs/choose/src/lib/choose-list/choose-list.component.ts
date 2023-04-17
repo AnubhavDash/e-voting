@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import {FormArray, FormControl, FormGroup} from '@angular/forms';
@@ -8,9 +8,9 @@ import {ConfirmationService} from '@swiss-post/shared/ui';
 import {
   ConfirmationModalConfig,
   ElectionContest,
-  ICandidate,
-  ICandidateList, ICandidateUserData,
-  IContestUserData,
+  Candidate,
+  CandidateList, CandidateUserData,
+  ContestUserData,
 } from '@swiss-post/types';
 import { EMPTY, Observable, of, Subscription } from 'rxjs';
 import {fromPromise} from 'rxjs/internal-compatibility';
@@ -35,8 +35,8 @@ export class ChooseListComponent implements OnInit, OnDestroy {
     return this.contestFormGroup.get('candidates') as FormArray;
   }
 
-  get contestUserData(): IContestUserData {
-    return this.contestFormGroup.value as IContestUserData;
+  get contestUserData(): ContestUserData {
+    return this.contestFormGroup.value as ContestUserData;
   }
 
   constructor(
@@ -47,7 +47,7 @@ export class ChooseListComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.subscription = this.candidates.valueChanges.pipe(
       filter(() => !!this.listId.value && !this.electionContest.allowsListWithoutCandidate),
-      filter((candidateUserData: ICandidateUserData[]) => {
+      filter((candidateUserData: CandidateUserData[]) => {
         return candidateUserData.every(({ candidateId } ) => !candidateId);
       })
     ).subscribe(() => {
@@ -78,12 +78,12 @@ export class ChooseListComponent implements OnInit, OnDestroy {
             : this.confirmListChange(selectedList)
         ),
         catchError(() => EMPTY),
-        filter((selectedList): selectedList is ICandidateList => !!selectedList)
+        filter((selectedList): selectedList is CandidateList => !!selectedList)
       )
       .subscribe((selectedList) => {
         this.listId.setValue(selectedList.id);
 
-        const orderedCandidates: (ICandidate | null)[] = Array.from(
+        const orderedCandidates: (Candidate | null)[] = Array.from(
           {length: this.candidates.controls.length},
           () => null
         );
@@ -121,7 +121,7 @@ export class ChooseListComponent implements OnInit, OnDestroy {
       });
   }
 
-  private confirmListChange(newList: ICandidateList): Observable<ICandidateList | null> {
+  private confirmListChange(newList: CandidateList): Observable<CandidateList | null> {
     const changeModalConfig = {
       content: 'listandcandidates.changelistquestion.text',
       confirmLabel: 'listandcandidates.changelistquestion.yes',
