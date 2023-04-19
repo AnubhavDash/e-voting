@@ -107,12 +107,6 @@
 									<type>zip</type>
 									<outputDirectory>${project.build.directory}/install/</outputDirectory>
 								</artifactItem>
-								<artifactItem>
-									<groupId>ch.post.it.evoting.securedatamanager</groupId>
-									<artifactId>backend</artifactId>
-									<type>zip</type>
-									<outputDirectory>${project.build.directory}/install/sdm/</outputDirectory>
-								</artifactItem>
 							</artifactItems>
 						</configuration>
 					</execution>

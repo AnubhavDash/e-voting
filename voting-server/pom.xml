@@ -17,8 +17,8 @@
 	<name>Voting Server</name>
 
 	<properties>
-		<amqp-client.version>5.16.0</amqp-client.version>
-		<caffeine.version>3.1.2</caffeine.version>
+		<amqp-client.version>5.17.0</amqp-client.version>
+		<caffeine.version>3.1.6</caffeine.version>
 	</properties>
 
 	<dependencyManagement>
