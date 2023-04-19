@@ -1,21 +1,10 @@
-# Commands
+# Database Module
 
-## H2
+database that is commonly used for development and testing purposes due to its simplicity and ease of use. On the other hand, in production
+environments, we use Oracle databases, which are known for their high performance, scalability, and reliability. Oracle databases are enterprise-grade
+databases that can handle large amounts of data and support complex transactions, making them ideal for mission-critical applications. It's important
+to note that the passwords stored in this repository are only meant for testing and development purposes and are never used in a production
+environment.
 
-## Build
+## Usage
 
-First you need to build the H2 base image. Then run
-
-`docker build -f h2/h2.dockerfile --no-cache -t ev/h2:<docker-image-version> .`
-
-## Run
-
-`docker run --name h2 -p 8082:8082 -p 9092:9093 ev/h2:<docker-image-version>`
-
-https://www.h2database.com/html/cheatSheet.html
-
-## Not supported
-
-_Sequence_ NOORDER -> Specify NOORDER if you do not want to guarantee sequence numbers are generated in order of request. **This is the default**.
-
-_ALTER table ... ENABLE_ **ENABLE** is redundant TBC 
