@@ -1,10 +1,11 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.application.service;
+package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -16,12 +17,13 @@ import javax.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.LongVoteCastReturnCodesAllowListUploadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentCMTablePayloadUploadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.LongVoteCastReturnCodesAllowListUploadService;
+import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.SetupComponentCMTablePayloadUploadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -39,16 +41,20 @@ public class VotingCardSetUploadService {
 	private final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
 	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
 	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
+	private final boolean isVotingPortalEnabled;
 
 	public VotingCardSetUploadService(
 			final VotingCardSetRepository votingCardSetRepository,
 			final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService,
 			final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService,
-			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService) {
+			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVoterAuthenticationPayloadService = setupComponentVoterAuthenticationPayloadService;
 		this.setupComponentCMTablePayloadUploadService = setupComponentCMTablePayloadUploadService;
 		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -61,6 +67,8 @@ public class VotingCardSetUploadService {
 	 */
 	public void uploadSynchronizableVotingCardSets(final String electionEventId) {
 		validateUUID(electionEventId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
 		addSigned(votingCardSetsParams);
 		addPendingToSynchronize(votingCardSetsParams);

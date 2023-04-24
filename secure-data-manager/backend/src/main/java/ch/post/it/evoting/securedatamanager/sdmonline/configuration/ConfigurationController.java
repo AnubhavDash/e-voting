@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.api;
+package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
@@ -20,9 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotUploadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralBoardsUploadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetUploadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -46,9 +43,7 @@ public class ConfigurationController {
 	private final VotingCardSetUploadService votingCardSetUploadService;
 	private final ElectoralBoardsUploadService electoralBoardsUploadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-
-	@Value("${voting.portal.enabled}")
-	private boolean isVoterPortalEnabled;
+	private final boolean isVotingPortalEnabled;
 
 	public ConfigurationController(
 			final BallotUploadService ballotUploadService,
@@ -56,13 +51,16 @@ public class ConfigurationController {
 			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadService votingCardSetUploadService,
 			final ElectoralBoardsUploadService electoralBoardsUploadService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotUploadService = ballotUploadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetUploadService = votingCardSetUploadService;
 		this.electoralBoardsUploadService = electoralBoardsUploadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -76,10 +74,9 @@ public class ConfigurationController {
 			@PathVariable
 			final
 			String electionEventId) {
-
 		validateUUID(electionEventId);
 
-		if (isVoterPortalEnabled) {
+		if (isVotingPortalEnabled) {
 			uploadElectionConfiguration(electionEventId);
 		} else {
 			LOGGER.warn("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");

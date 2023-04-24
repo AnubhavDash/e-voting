@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
+package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -58,7 +58,6 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayload);
-
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final byte[] setupComponentCMTablePayloadBytes;
@@ -73,7 +72,8 @@ public class SetupComponentCMTablePayloadUploadRepository {
 
 		RemoteService.call(voteVerificationClient.saveReturnCodeMappingTable(electionEventId, verificationCardSetId, requestBody))
 				.networkErrorMessage("Failed to communicate with vote verification.")
-				.unsuccessfulResponseErrorMessage("Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
+				.unsuccessfulResponseErrorMessage(
+						"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
 						electionEventId, verificationCardSetId)
 				.execute();
 

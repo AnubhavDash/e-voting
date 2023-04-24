@@ -1,10 +1,11 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.application.service;
+package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +19,7 @@ import javax.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
@@ -47,18 +49,22 @@ public class ElectoralBoardsUploadService {
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
+	private final boolean isVotingPortalEnabled;
 
 	public ElectoralBoardsUploadService(
 			final ElectoralBoardRepository electoralBoardRepository,
 			final ElectoralBoardUploadRepository electoralBoardUploadRepository,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
+			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.electoralBoardUploadRepository = electoralBoardUploadRepository;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -66,6 +72,7 @@ public class ElectoralBoardsUploadService {
 	 */
 	public void uploadSynchronizableElectoralBoards(final String electionEventId) {
 		validateUUID(electionEventId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final Map<String, Object> params = new HashMap<>();
 		params.put(JsonConstants.STATUS, Status.SIGNED.name());

@@ -1,19 +1,21 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
+package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.securedatamanager.commons.RemoteService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentLVCCAllowListPayloadService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 
 @Service
@@ -23,12 +25,16 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 
 	private final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+	private final boolean isVotingPortalEnabled;
 
 	public LongVoteCastReturnCodesAllowListUploadService(
 			final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.setupComponentLVCCAllowListPayloadService = setupComponentLVCCAllowListPayloadService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -43,13 +49,9 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 	 */
 	public void upload(final String electionEventId, final String verificationCardSetId) {
 		checkNotNull(electionEventId);
-		if (StringUtils.isBlank(electionEventId)) {
-			LOGGER.info("Blank election event id input for setup component LVCC allow list payload upload request. Returning without uploading.");
-			return;
-		}
-
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		LOGGER.debug("Uploading setup component LVCC allow list payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
@@ -58,9 +60,10 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 				verificationCardSetId);
 
 		RemoteService.call(messageBrokerOrchestratorClient.uploadLongVoteCastReturnCodesAllowList(electionEventId, verificationCardSetId,
-				setupComponentLVCCAllowListPayload))
+						setupComponentLVCCAllowListPayload))
 				.networkErrorMessage("Failed to connect to orchestrator")
-				.unsuccessfulResponseErrorMessage("Request for uploading long vote cast return codes allow list failed. [electionEventId: %s, verificationCardSetId: %s]",
+				.unsuccessfulResponseErrorMessage(
+						"Request for uploading long vote cast return codes allow list failed. [electionEventId: %s, verificationCardSetId: %s]",
 						electionEventId, verificationCardSetId)
 				.execute();
 

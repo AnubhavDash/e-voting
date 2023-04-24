@@ -19,6 +19,7 @@ import javax.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -46,14 +47,18 @@ public class BallotBoxService {
 	private final ObjectMapper objectMapper;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ConfigurationEntityStatusService statusService;
+	private final boolean isVotingPortalEnabled;
 
 	public BallotBoxService(
 			final ObjectMapper objectMapper,
 			final BallotBoxRepository ballotBoxRepository,
-			final ConfigurationEntityStatusService statusService) {
+			final ConfigurationEntityStatusService statusService,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.objectMapper = objectMapper;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.statusService = statusService;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -68,6 +73,8 @@ public class BallotBoxService {
 
 	public void updateSynchronizationStatuses(final String electionEventId) {
 		validateUUID(electionEventId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final JsonArray ballotBoxes = getBallotBoxesReadyToSynchronize(electionEventId);
 
 		for (int i = 0; i < ballotBoxes.size(); i++) {

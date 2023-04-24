@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.services.application.service;
+package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -54,21 +54,21 @@ public class BallotUploadService {
 	private final ObjectMapper objectMapper;
 	private final BallotRepository ballotRepository;
 	private final BallotTextRepository ballotTextRepository;
-
 	private final VoteVerificationClient voteVerificationClient;
-
-	@Value("${voting.portal.enabled}")
-	private boolean isVotingPortalEnabled;
+	private final boolean isVotingPortalEnabled;
 
 	public BallotUploadService(
 			final ObjectMapper objectMapper,
 			final BallotRepository ballotRepository,
 			final BallotTextRepository ballotTextRepository,
-			final VoteVerificationClient voteVerificationClient) {
+			final VoteVerificationClient voteVerificationClient,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.objectMapper = objectMapper;
 		this.ballotRepository = ballotRepository;
 		this.ballotTextRepository = ballotTextRepository;
 		this.voteVerificationClient = voteVerificationClient;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -76,6 +76,7 @@ public class BallotUploadService {
 	 */
 	public void uploadSynchronizableBallots(final String electionEventId) {
 		validateUUID(electionEventId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		// Get the synchronizable ballots
 		final Map<String, Object> ballotParams = new HashMap<>();
@@ -126,9 +127,7 @@ public class BallotUploadService {
 	}
 
 	private boolean uploadBallotDataPayload(final BallotDataPayload ballotDataPayload) {
-
 		checkNotNull(ballotDataPayload);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final String electionEventId = ballotDataPayload.electionEventId();
 		final String ballotId = ballotDataPayload.ballotId();

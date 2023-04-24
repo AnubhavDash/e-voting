@@ -1,16 +1,19 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
+package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentCMTablePayloadService;
 
 /**
  * Service which uploads setup component CMTable payload files to the voter portal.
@@ -22,12 +25,16 @@ public class SetupComponentCMTablePayloadUploadService {
 
 	private final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService;
 	private final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository;
+	private final boolean isVotingPortalEnabled;
 
 	public SetupComponentCMTablePayloadUploadService(
 			final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService,
-			final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository) {
+			final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository,
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled) {
 		this.setupComponentCMTablePayloadService = setupComponentCMTablePayloadService;
 		this.setupComponentCMTablePayloadUploadRepository = setupComponentCMTablePayloadUploadRepository;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -40,6 +47,7 @@ public class SetupComponentCMTablePayloadUploadService {
 	public void upload(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		LOGGER.debug("Uploading setup component CMTable payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
