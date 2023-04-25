@@ -38,7 +38,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
@@ -53,7 +52,6 @@ import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
 
-@SecurityLevelTestingOnly
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Use MixDecryptOnlineService to ")
 class MixDecryptOnlineServiceTest extends TestGroupSetup {

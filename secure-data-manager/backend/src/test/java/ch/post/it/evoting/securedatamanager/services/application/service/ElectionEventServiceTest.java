@@ -50,7 +50,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
@@ -69,7 +68,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
 import retrofit2.Call;
 import retrofit2.Response;
 
-@SecurityLevelTestingOnly
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)
 class ElectionEventServiceTest {

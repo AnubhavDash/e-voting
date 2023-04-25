@@ -36,7 +36,21 @@
 
 	<build>
 		<plugins>
-
+			<plugin>
+				<!-- Skip JaCoCo -->
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<phase>none</phase>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>none</phase>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<!-- Skip integration tests -->
 				<groupId>org.apache.maven.plugins</groupId>
@@ -44,27 +58,10 @@
 				<executions>
 					<execution>
 						<id>integration-test</id>
-						<phase/>
+						<phase>none</phase>
 					</execution>
 				</executions>
 			</plugin>
-
-			<plugin>
-				<!-- Skip Junit tests -->
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>prepare-agent</id>
-						<phase/>
-					</execution>
-					<execution>
-						<id>report</id>
-						<phase/>
-					</execution>
-				</executions>
-			</plugin>
-
 
 			<plugin>
 				<!-- Cleaning directories -->

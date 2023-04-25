@@ -271,9 +271,6 @@
 						<testBuildDirectory>${project.build.testOutputDirectory}</testBuildDirectory>
 						<testResourcesDirectory>${project.basedir}/src/test/resources</testResourcesDirectory>
 					</systemPropertyVariables>
-					<environmentVariables>
-						<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
-					</environmentVariables>
 					<!-- Spring-boot tests need to use the compiled classes rather instead of the repackaged jar -->
 					<classesDirectory>${project.build.outputDirectory}</classesDirectory>
 				</configuration>
