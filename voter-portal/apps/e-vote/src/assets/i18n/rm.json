@@ -88,7 +88,7 @@
   "backenderror.AUTHENTICATION_ATTEMPTS_EXCEEDED": "Vus avais cuntanschì il dumber permess maximalmain d'emprovas per endatar Voss code d'inizialisaziun e Voss element d'autentificaziun. Vus pudais anc adina votar per correspundenza u a l'urna.",
   "backenderror.VOTING_CARD_BLOCKED": "Quest attest da votar è inactiv. Contactai p.pl. {{support}} per ulteriurs detagls.",
   "backenderror.CONNECTION_ERROR": "La connexiun d'internet è interruta. Empruvai p.pl. anc ina giada pli tard.La connexiun d'internet è interruta. P.pl. empruvar anc ina giada pli tard.",
-  "backenderror.CONFIRMATION_KEY_INVALID": "Incorrect. Vus avais 5 emprovas. Controllai il code sin Vossa carta da votar ed empruvai anc ina giada.",
+  "backenderror.CONFIRMATION_KEY_INVALID": "Incorrect. Vus avais {{retries}} ulteriuras emprovas. Controllai il code sin Vossa carta da votar ed empruvai anc ina giada.",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "Vus avais cuntanschì il dumber permess maximalmain d'emprovas per endatar Voss code. Vus pudais anc adina votar per correspundenza u a l'urna.",
   "backenderror.VOTE_INVALID": "La vusch che Vus empruvais da dar giu è nunvalaivla. Reinizialisai p.pl. il process da votar.",
   "backenderror.ERROR.p1": "Noss server intern ha chaschunà in sbagl. Empruvai p.pl. anc ina giada pli tard u contactai il {{support}}",

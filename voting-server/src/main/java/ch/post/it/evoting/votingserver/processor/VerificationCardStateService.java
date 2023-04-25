@@ -66,4 +66,17 @@ public class VerificationCardStateService {
 		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
+	@Transactional
+	public int incrementConfirmationAttempts(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
+
+		int confirmationAttempts = verificationCardStateEntity.getConfirmationAttempts();
+		verificationCardStateEntity.setConfirmationAttempts(++confirmationAttempts);
+
+		verificationCardStateRepository.save(verificationCardStateEntity);
+		return verificationCardStateEntity.getConfirmationAttempts();
+	}
+
 }

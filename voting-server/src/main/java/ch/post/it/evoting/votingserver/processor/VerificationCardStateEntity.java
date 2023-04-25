@@ -36,6 +36,8 @@ public class VerificationCardStateEntity {
 
 	private String lastSuccessfulAuthenticationAttempt;
 
+	private int confirmationAttempts;
+
 	private LocalDateTime stateDate;
 
 	@Version
@@ -50,6 +52,7 @@ public class VerificationCardStateEntity {
 		this.authenticationAttempts = 0;
 		this.lastTimeStep = 0;
 		this.lastSuccessfulAuthenticationAttempt = "dummyString";
+		this.confirmationAttempts = 0;
 		this.stateDate = LocalDateTime.now();
 	}
 
@@ -109,6 +112,15 @@ public class VerificationCardStateEntity {
 	public void setLastSuccessfulAuthenticationAttempt(final String lastSuccessfulAuthenticationChallenge) {
 		validateBase64Encoded(lastSuccessfulAuthenticationChallenge);
 		this.lastSuccessfulAuthenticationAttempt = lastSuccessfulAuthenticationChallenge;
+	}
+
+	public int getConfirmationAttempts() {
+		return confirmationAttempts;
+	}
+
+	public void setConfirmationAttempts(final int confirmationAttempts) {
+		checkArgument(confirmationAttempts > 0 && confirmationAttempts <= 5, "Confirmation attempt must be in ]0,5].");
+		this.confirmationAttempts = confirmationAttempts;
 	}
 
 	public LocalDateTime getStateDate() {

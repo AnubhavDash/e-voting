@@ -167,7 +167,7 @@ class ChoiceReturnCodesServiceTest {
 		);
 		when(mockVoterAuthenticationDataService.getVoterAuthenticationData(anyString(), anyString())).thenReturn(
 				setupComponentVoterAuthenticationData);
-		doNothing().when(mockVerificationCardService).saveShortChoiceReturnCodes(anyString(), any());
+		doNothing().when(mockVerificationCardService).saveSentState(anyString(), any());
 
 		// when
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);

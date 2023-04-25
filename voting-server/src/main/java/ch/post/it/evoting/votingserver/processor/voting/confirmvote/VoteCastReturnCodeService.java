@@ -34,6 +34,7 @@ import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardState;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
@@ -130,10 +131,10 @@ public class VoteCastReturnCodeService {
 		final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCAlgorithm.extractVCC(extractVCCContext, extractVCCInput);
 		LOGGER.info("Short Vote Cast Return Code successfully retrieved. [contextIds: {}]", contextIds);
 
-		// Save the short Vote Cast Return Code for later use in case of a re-login.
+		// Save the short Vote Cast Return Code for later use in case of a re-login and transition to CONFIRMED.
 		final String shortVoteCastReturnCode = voteCastReturnCodeOutput.shortVoteCastReturnCode();
-		verificationCardService.saveShortVoteCastReturnCode(verificationCardId, shortVoteCastReturnCode);
-		LOGGER.info("Successfully saved short Vote Cast Return Code. [contextIds: {}]", contextIds);
+		verificationCardService.saveConfirmedState(verificationCardId, shortVoteCastReturnCode);
+		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.CONFIRMED);
 
 		return shortVoteCastReturnCode;
 	}

@@ -40,6 +40,7 @@ import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardState;
 import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
@@ -160,12 +161,12 @@ public class ChoiceReturnCodesService {
 				.build();
 
 		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCAlgorithm.extractCRC(extractCRCContext, extractCRCInput);
-		LOGGER.info("Successfully retrieved short Choice Return Codes successfully. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully retrieved short Choice Return Codes. [contextIds: {}]", contextIds);
 
-		// Save the short Choice Return Codes for later use in case of a re-login.
+		// Save the short Choice Return Codes for later use in case of a re-login and transition to SENT.
 		final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesOutput.getShortChoiceReturnCodes();
-		verificationCardService.saveShortChoiceReturnCodes(verificationCardId, shortChoiceReturnCodes);
-		LOGGER.info("Successfully saved short Choice Return Codes. [contextIds: {}]", contextIds);
+		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
+		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.SENT);
 
 		return shortChoiceReturnCodes;
 	}

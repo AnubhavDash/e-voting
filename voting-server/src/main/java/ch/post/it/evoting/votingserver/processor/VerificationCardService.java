@@ -4,6 +4,8 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.votingserver.common.Constants.MAX_AUTHENTICATION_ATTEMPTS;
+import static ch.post.it.evoting.votingserver.common.Constants.MAX_CONFIRMATION_ATTEMPTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -16,6 +18,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 
 @Service
 public class VerificationCardService {
@@ -115,7 +119,7 @@ public class VerificationCardService {
 		final int authenticationAttempts = verificationCardStateService.incrementAuthenticationAttempts(verificationCardId);
 
 		// Check if the attempts have been exceeded.
-		if (authenticationAttempts >= 5) {
+		if (authenticationAttempts >= MAX_AUTHENTICATION_ATTEMPTS) {
 			final VerificationCardEntity verificationCardEntity = getVerificationCardEntityByCredentialId(credentialId);
 			final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 			final VerificationCardState verificationCardState = verificationCardStateEntity.getState();
@@ -155,7 +159,34 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public void saveShortChoiceReturnCodes(final String verificationCardId, final List<String> shortChoiceReturnCodes) {
+	public int incrementConfirmationAttempts(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final int confirmationAttempts = verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
+
+		// Check if the attempts have been exceeded.
+		if (confirmationAttempts >= MAX_CONFIRMATION_ATTEMPTS) {
+			final VerificationCardEntity verificationCardEntity = getVerificationCardEntity(verificationCardId);
+			final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
+
+			verificationCardStateEntity.setState(VerificationCardState.CONFIRMATION_ATTEMPTS_EXCEEDED);
+			verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
+		}
+
+		return confirmationAttempts;
+	}
+
+	/**
+	 * Saves the short Choice Return Codes and updates the verification card state to {@link VerificationCardState#SENT}.
+	 *
+	 * @param verificationCardId     the id of the verification card to update. Must be non-null and a valid uuid.
+	 * @param shortChoiceReturnCodes the list of short Choice Return Codes to save. Must be non-null and not empty.
+	 * @throws NullPointerException      if any parameter is null.
+	 * @throws FailedValidationException if {@code verificationCardId} is not a valid uuid.
+	 * @throws IllegalArgumentException  if {@code shortChoiceReturnCodes} is empty.
+	 */
+	@Transactional
+	public void saveSentState(final String verificationCardId, final List<String> shortChoiceReturnCodes) {
 		validateUUID(verificationCardId);
 		checkNotNull(shortChoiceReturnCodes);
 
@@ -170,11 +201,19 @@ public class VerificationCardService {
 		verificationCardStateEntity.setState(VerificationCardState.SENT);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
-		LOGGER.info("Updated short Choice Return Codes. [verificationCardId: {}]", verificationCardId);
+		LOGGER.info("Saved short Choice Return Codes and updated state. [verificationCardId: {}]", verificationCardId);
 	}
 
+	/**
+	 * Saves the short Vote Cast Return Code and updates the verification card state to {@link VerificationCardState#CONFIRMED}.
+	 *
+	 * @param verificationCardId      the id of the verification card to update. Must be non-null and a valid uuid.
+	 * @param shortVoteCastReturnCode the short Vote Cast Return code to save. Must be non-null.
+	 * @throws NullPointerException      if any parameter is null.
+	 * @throws FailedValidationException if {@code verificationCardId} is not a valid uuid.
+	 */
 	@Transactional
-	public void saveShortVoteCastReturnCode(final String verificationCardId, final String shortVoteCastReturnCode) {
+	public void saveConfirmedState(final String verificationCardId, final String shortVoteCastReturnCode) {
 		validateUUID(verificationCardId);
 		checkNotNull(shortVoteCastReturnCode);
 
@@ -185,7 +224,7 @@ public class VerificationCardService {
 		verificationCardStateEntity.setState(VerificationCardState.CONFIRMED);
 
 		verificationCardStateService.saveVerificationCardState(verificationCardStateEntity);
-		LOGGER.info("Updated short Vote Cast Return Code. [verificationCardId: {}]", verificationCardId);
+		LOGGER.info("Saved short Vote Cast Return Code and updated state. [verificationCardId: {}]", verificationCardId);
 	}
 
 	private String getVerificationCardIdByCredentialId(final String credentialId) {

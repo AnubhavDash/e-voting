@@ -36,6 +36,10 @@ public final class Constants {
 
 	public static final String VOTING_CARD_ID = "votingCardId";
 
+	public static final int MAX_AUTHENTICATION_ATTEMPTS = 5;
+
+	public static final int MAX_CONFIRMATION_ATTEMPTS = 5;
+
 	// Avoid instantiation.
 	private Constants() {
 	}

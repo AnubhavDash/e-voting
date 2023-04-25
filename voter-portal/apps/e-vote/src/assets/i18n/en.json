@@ -88,7 +88,7 @@
   "backenderror.AUTHENTICATION_ATTEMPTS_EXCEEDED": "You reached the maximum number of attempts for entering your keys. Please contact the support team.",
   "backenderror.VOTING_CARD_BLOCKED": "This Voting Card is inactive. Please contact the Support team for further details.",
   "backenderror.CONNECTION_ERROR": "The Internet connection is lost. Please try again later.",
-  "backenderror.CONFIRMATION_KEY_INVALID": "Incorrect. You have 5 attempts. Review the Key provided in your Voting Card and try again",
+  "backenderror.CONFIRMATION_KEY_INVALID": "Incorrect. You have {{retries}} attempts left. Review the Key provided in your Voting Card and try again",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "You reached the maximum number of attempts entering your key. Please contact the Support team",
   "backenderror.VOTE_INVALID": "The vote you're trying to send is invalid. Please restart the voting process.",
   "backenderror.ERROR.p1": "We are experiencing an internal server error. Please try again later or contact the support team.",

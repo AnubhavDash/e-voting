@@ -100,6 +100,12 @@ public class VerifyAuthenticationChallengeService {
 
 		final VerificationCardState verificationCardState = verificationCardEntity.getVerificationCardStateEntity().getState();
 
+		// If the verification card is in an inactive state, return blocked.
+		if (verificationCardState.isInactive()) {
+			throw new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.VOTING_CARD_BLOCKED);
+		}
+
+		// Otherwise check state is coherent with current step.
 		switch (authenticationStep) {
 		case AUTHENTICATE_VOTER -> {
 			if (!ALLOWED_STATES.contains(verificationCardState)) {

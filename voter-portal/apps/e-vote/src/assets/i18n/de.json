@@ -88,7 +88,7 @@
   "backenderror.AUTHENTICATION_ATTEMPTS_EXCEEDED": "Sie haben die maximal erlaubte Anzahl an Versuchen, Ihren Initialisierungscode und Authentifizierungsmerkmal einzugeben, erreicht. Sie können immer noch brieflich oder an der Urne abstimmen.",
   "backenderror.VOTING_CARD_BLOCKED": "{{voting_card_3}} ist inaktiv. Bitte kontaktieren Sie {{support}} für weitere Details.",
   "backenderror.CONNECTION_ERROR": "Die Internetverbindung wurde unterbrochen. Bitte versuchen Sie es später noch einmal.",
-  "backenderror.CONFIRMATION_KEY_INVALID": "Falscher Code. Sie haben 5 Versuche. Überprüfen Sie den Code auf {{voting_card_2}} und versuchen Sie es erneut.",
+  "backenderror.CONFIRMATION_KEY_INVALID": "Falscher Code. Sie haben noch {{retries}} Versuch(e). Überprüfen Sie den Code auf {{voting_card_2}} und versuchen Sie es erneut.",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "Sie haben die maximal erlaubte Anzahl an Versuchen, Ihren Code einzugeben, erreicht. Sie können immer noch brieflich oder an der Urne abstimmen.",
   "backenderror.VOTE_INVALID": "Die Stimme, die Sie abgeben möchten, ist ungültig. Bitte beginnen Sie den Wahl- oder Abstimmungsvorgang von Neuem.",
   "backenderror.ERROR.p1": "Es ist ein interner Serverfehler aufgetreten.\r\nBitte versuchen Sie es später erneut oder kontaktieren Sie {{support}}.",

@@ -165,7 +165,7 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 	@DisplayName("returns 401 when confirmation key is invalid")
 	void invalidConfirmationKey() throws Exception {
 		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), any(EncryptedVerifiableVote.class),
-				any(AuthenticationChallenge.class))).thenThrow(new ConfirmationKeyInvalidException("Invalid confirmation key."));
+				any(AuthenticationChallenge.class))).thenThrow(new ConfirmationKeyInvalidException("Invalid confirmation key.", 4));
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/sendvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",
@@ -177,6 +177,7 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 		// Expected response payload.
 		final ObjectNode errorMessageNode = objectMapper.createObjectNode();
 		errorMessageNode.put("errorStatus", "CONFIRMATION_KEY_INVALID");
+		errorMessageNode.put("numberOfRemainingAttempts", 4);
 
 		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
 						.contentType(MediaType.APPLICATION_JSON)
