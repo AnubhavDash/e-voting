@@ -52,7 +52,8 @@
       border-color: var(--bs-btn-hover-color);
     }
 
-    &.btn-link {
+    &.btn-link,
+    &.btn-light {
       --bs-btn-color: LinkText;
       --bs-btn-border-color: Window;
       --bs-btn-hover-border-color: Window;
