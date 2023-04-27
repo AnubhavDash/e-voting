@@ -1,11 +1,12 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {Router} from '@angular/router';
-import {ConfirmationModalConfig} from '@swiss-post/types';
-import {filter} from 'rxjs/operators';
-import {ConfirmationService} from '../confirmation/confirmation.service';
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { SharedActions } from '@swiss-post/shared/state';
+import { ConfirmationModalConfig } from '@swiss-post/types';
+import { filter } from 'rxjs/operators';
+import { ConfirmationService } from '../confirmation/confirmation.service';
 
 export enum CancelState {
   NO_CANCEL_VOTE_OR_LEAVE_PROCESS = 'NO_CANCEL_OR_LEAVE_PROCESS',
@@ -22,7 +23,7 @@ export class ProcessCancellationService {
   public backButtonPressed = false;
 
   constructor(
-    private readonly router: Router,
+    private readonly store: Store,
     private readonly confirmationService: ConfirmationService,
   ) {
   }
@@ -73,6 +74,6 @@ export class ProcessCancellationService {
 
   private goToStartVoting(cancelState: CancelState) {
     this.cancelState = cancelState;
-    this.router.navigate(['/start-voting']);
+    this.store.dispatch(SharedActions.loggedOut());
   }
 }

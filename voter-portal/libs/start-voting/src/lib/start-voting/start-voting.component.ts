@@ -53,7 +53,6 @@ export class StartVotingComponent implements OnInit {
     if (this.cancelProcessService.cancelState !== CancelState.NO_CANCEL_VOTE_OR_LEAVE_PROCESS) {
       this.store.dispatch(SharedActions.serverErrorCleared());
     }
-    this.store.dispatch(SharedActions.loggedOut());
   }
 
   start(): void {

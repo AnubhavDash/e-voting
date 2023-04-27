@@ -2,7 +2,6 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Store } from '@ngrx/store';
 import { getContestsAndContestsUserData, getLoading, ReviewActions } from '@swiss-post/shared/state';
@@ -26,7 +25,6 @@ export class ReviewComponent {
     private readonly modalService: NgbModal,
     private readonly cancelProcessService: ProcessCancellationService,
     private readonly confirmationService: ConfirmationService,
-    private readonly router: Router,
   ) {
     this.contestsAndValues$ = this.store
       .select(getContestsAndContestsUserData)
@@ -61,7 +59,7 @@ export class ReviewComponent {
     );
 
     sealingConfirmed$.subscribe(() => this.seal());
-    sealingRejected$.subscribe(() => this.router.navigate(['/choose']));
+    sealingRejected$.subscribe(() => this.store.dispatch(ReviewActions.sealVoteCanceled()));
   }
 
   private seal() {
