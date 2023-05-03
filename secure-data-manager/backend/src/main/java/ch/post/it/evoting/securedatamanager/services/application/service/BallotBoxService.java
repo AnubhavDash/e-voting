@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -203,6 +204,19 @@ public class BallotBoxService {
 	public boolean isTestBallotBox(final String ballotBoxId) {
 		validateUUID(ballotBoxId);
 		return ballotBoxRepository.isTestBallotBox(ballotBoxId);
+	}
+
+	/**
+	 * Returns the date until which the ballot box identified by the given ballotBoxId is valid.
+	 *
+	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
+	 * @return the ballot box finish date.
+	 * @throws NullPointerException      if {@code ballotId} is null.
+	 * @throws FailedValidationException if {@code ballotId} is not a valid UUID.
+	 */
+	public LocalDateTime getDateTo(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+		return ballotBoxRepository.getDateTo(ballotBoxId);
 	}
 
 	/**

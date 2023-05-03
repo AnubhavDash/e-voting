@@ -46,6 +46,7 @@ export default angular
 		const BALLOT_BOX_SELECT_MIX_MSG_ID = 'Please, select some ballot box(es) to be mixed from the list';
 		const BALLOT_BOX_MIXED_MSG_ID = 'Mixing started!';
 		const BALLOT_BOX_MIX_ERROR_MSG_ID = 'Failed to send ballot box for mixing';
+		const BALLOT_BOX_MIX_ERROR_NOT_CLOSED_MSG_ID = 'Ballot box not yet closed and cannot be mixed';
 		const BALLOT_BOX_MSG_ID = 'Ballot Box(es)';
 		const BALLOT_BOX_DECRYPTING_MSG_ID = 'Ballot Box decrypting';
 		const BALLOT_BOX_SELECT_DECRYPTING_MSG_ID = 'Please, select some ballot boxes to decrypt from the list';
@@ -313,15 +314,25 @@ export default angular
 
 				$scope.listBallotBoxes();
 				$scope.unselectAll();
-			}, function () {
+			}, function (response) {
 				$scope.mixingOnGoing = false;
 				$scope.ballotBoxMixStatuses[ballotBoxId] = 'ERROR';
-				$mdToast.show(
-					toastCustom.topCenter(
-						gettextCatalog.getString(BALLOT_BOX_MIX_ERROR_MSG_ID),
-						'error',
-					),
-				);
+
+				if (response.status === 409) {
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString(BALLOT_BOX_MIX_ERROR_NOT_CLOSED_MSG_ID),
+							'error',
+						),
+					);
+				} else {
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString(BALLOT_BOX_MIX_ERROR_MSG_ID),
+							'error',
+						),
+					);
+				}
 			});
 		}
 
