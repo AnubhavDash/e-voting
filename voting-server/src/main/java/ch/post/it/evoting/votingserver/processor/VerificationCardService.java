@@ -250,10 +250,10 @@ public class VerificationCardService {
 		final List<VerificationCardEntity> searchedVerificationCardsEntity = verificationCardRepository.findAllByContainingPartialId(
 				partialVotingCardId);
 
-		final List<String> searchedVotingsIds = searchedVerificationCardsEntity.stream()
-				.map(VerificationCardEntity::getVotingCardId).toList();
+		final List<String> searchedVerificationCardIds = searchedVerificationCardsEntity.stream()
+				.map(VerificationCardEntity::getVerificationCardId).toList();
 
-		final Iterable<VerificationCardStateEntity> searchedState = verificationCardStateRepository.findAllById(searchedVotingsIds);
+		final Iterable<VerificationCardStateEntity> searchedState = verificationCardStateRepository.findAllById(searchedVerificationCardIds);
 
 		return StreamSupport.stream(searchedState.spliterator(), false)
 				.map(vcs -> new VotingCardDto(vcs.getVerificationCardId(), vcs.getState(), vcs.getStateDate()))
