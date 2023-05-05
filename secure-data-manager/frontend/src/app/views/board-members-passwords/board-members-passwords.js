@@ -93,9 +93,7 @@
           setCurrentMemberStatusToDone();
         }
       } else {
-        if (checkMainPasswordPolicy()) {
-          validateMainPasswordHash();
-        }
+        validateMainPasswordHash();
       }
     }
 
