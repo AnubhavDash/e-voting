@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.StreamSupport;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -250,13 +249,12 @@ public class VerificationCardService {
 		final List<VerificationCardEntity> searchedVerificationCardsEntity = verificationCardRepository.findAllByContainingPartialId(
 				partialVotingCardId);
 
-		final List<String> searchedVerificationCardIds = searchedVerificationCardsEntity.stream()
-				.map(VerificationCardEntity::getVerificationCardId).toList();
-
-		final Iterable<VerificationCardStateEntity> searchedState = verificationCardStateRepository.findAllById(searchedVerificationCardIds);
-
-		return StreamSupport.stream(searchedState.spliterator(), false)
-				.map(vcs -> new VotingCardDto(vcs.getVerificationCardId(), vcs.getState(), vcs.getStateDate()))
+		return searchedVerificationCardsEntity.stream()
+				.map(verificationCardEntity -> {
+					final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
+					return new VotingCardDto(verificationCardEntity.getVotingCardId(), verificationCardStateEntity.getState(),
+							verificationCardStateEntity.getStateDate());
+				})
 				.toList();
 	}
 
