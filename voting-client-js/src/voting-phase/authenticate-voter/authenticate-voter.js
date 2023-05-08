@@ -3,19 +3,19 @@
  */
 /* global require */
 
-const ballotParser = require("../../model/ballot-parser");
-const {validateUUID, validateBase32StringWithoutPadding, validateExtendedAuthenticationFactor} = require("../../services/validation-service");
+const { translateBallot, parseBallot } = require("../../model/ballot-parser");
+const { validateUUID, validateBase32StringWithoutPadding, validateExtendedAuthenticationFactor } = require("../../services/validation-service");
 const sessionService = require("../../services/session-service");
 const getKeyAlgorithm = require("./get-key-algorithm");
-const endpointService = require('../../services/endpoint-service.js');
+const endpointService = require("../../services/endpoint-service.js");
 const primitivesParamsParser = require("../../services/primitives-params-service");
-const {VotingServerResponseError} = require("../../services/voting-server-response-error");
+const { VotingServerResponseError } = require("../../services/voting-server-response-error");
 const getAuthenticationChallengeAlgorithm = require("./get-authentication-challenge-algorithm");
-const {CHARACTER_LENGTH_OF_START_VOTING_KEY, START_VOTING_KEY_INVALID_ERROR_CODE} = require("../../voter-authentication/constants");
-const {VoterPortalInputError} = require("../../services/voter-portal-input-error");
+const { CHARACTER_LENGTH_OF_START_VOTING_KEY, START_VOTING_KEY_INVALID_ERROR_CODE } = require("../../voter-authentication/constants");
+const { VoterPortalInputError } = require("../../services/voter-portal-input-error");
 
-module.exports = (function () {
-  'use strict';
+module.exports = (function() {
+  "use strict";
 
   /**
    * Implements the authenticateVoter phase of the protocol.
@@ -23,9 +23,10 @@ module.exports = (function () {
    * @param {string} startVotingKey, the voter start voting key.
    * @param {string} extendedAuthenticationFactor, the voter extended authentication factor (i.e. birthdate).
    * @param {string} electionEventId, the election event id.
+   * @param {string} lang, the supported language code.
    * @returns {Promise<AuthenticateVoterResponse>}, the authenticateVoter response expected by the Voter-Portal.
    */
-  async function authenticateVoterPhase(startVotingKey, extendedAuthenticationFactor, electionEventId) {
+  async function authenticateVoterPhase(startVotingKey, extendedAuthenticationFactor, electionEventId, lang) {
 
     validateStartVotingKeyInput(startVotingKey);
 
@@ -33,7 +34,7 @@ module.exports = (function () {
     const authenticationChallenge = await getAuthenticationChallengeAlgorithm.getAuthenticationChallenge(
       {
         electionEventId: electionEventId,
-        authenticationStep: 'authenticateVoter'
+        authenticationStep: "authenticateVoter"
       },
       startVotingKey,
       extendedAuthenticationFactor
@@ -91,18 +92,19 @@ module.exports = (function () {
       votingCardState: authenticateVoterResponsePayload.verificationCardState
     };
 
-    if ('ballot' in authenticateVoterResponsePayload.voterMaterial) {
+    if ("ballot" in authenticateVoterResponsePayload.voterMaterial) {
       // The ballotTexts in the payload is escaped as string, we must convert it before returning its value.
       authenticateVoterResponsePayload.voterMaterial.ballotTexts = JSON.parse(authenticateVoterResponsePayload.voterMaterial.ballotTexts);
       // The ballot must be parsed to integrate the ballotTexts and prepare a specific ballot for the Voter-Portal.
-      authenticateVoterResponse.ballot = ballotParser.parseBallotResponse(authenticateVoterResponsePayload.voterMaterial);
+      authenticateVoterResponse.ballot = parseBallot(authenticateVoterResponsePayload.voterMaterial.ballot,
+        authenticateVoterResponsePayload.voterMaterial.ballotTexts, lang);
     }
 
-    if ('shortChoiceReturnCodes' in authenticateVoterResponsePayload.voterMaterial) {
+    if ("shortChoiceReturnCodes" in authenticateVoterResponsePayload.voterMaterial) {
       authenticateVoterResponse.choiceReturnCodes = authenticateVoterResponsePayload.voterMaterial.shortChoiceReturnCodes;
     }
 
-    if ('shortVoteCastReturnCode' in authenticateVoterResponsePayload.voterMaterial) {
+    if ("shortVoteCastReturnCode" in authenticateVoterResponsePayload.voterMaterial) {
       authenticateVoterResponse.voteCastReturnCode = authenticateVoterResponsePayload.voterMaterial.shortVoteCastReturnCode;
     }
 
@@ -138,7 +140,7 @@ module.exports = (function () {
     const authenticateVoterPayload = {
       electionEventId: electionEventId,
       authenticationChallenge: authenticationChallenge
-    }
+    };
 
     // Prepare endpoint
     const authenticateVoterEndpoint = endpointService.authenticateVoter(
@@ -149,10 +151,10 @@ module.exports = (function () {
     // Post the payload
     const response = await fetch(authenticateVoterEndpoint,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json;charset=UTF-8'
+          "Accept": "application/json",
+          "Content-Type": "application/json;charset=UTF-8"
         },
         body: JSON.stringify(authenticateVoterPayload)
       }
@@ -200,6 +202,6 @@ module.exports = (function () {
   }
 
   return {
-    authenticateVoterPhase: authenticateVoterPhase,
+    authenticateVoterPhase: authenticateVoterPhase
   };
 })();
