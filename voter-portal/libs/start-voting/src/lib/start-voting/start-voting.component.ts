@@ -58,7 +58,7 @@ export class StartVotingComponent implements OnInit {
   start(): void {
     if (this.voterForm.invalid) {
       this.resetInvalidControls();
-      const firstInvalid = document.querySelector<HTMLInputElement>('input.ng-invalid');
+      const firstInvalid = document.querySelector<HTMLInputElement>('.form-control.ng-invalid');
       if (firstInvalid) {
         firstInvalid.focus();
       }
