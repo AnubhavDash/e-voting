@@ -1,20 +1,19 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {ConfirmationModalConfig} from '@swiss-post/types';
-import {Observable, of} from 'rxjs';
-import {fromPromise} from 'rxjs/internal-compatibility';
-import {catchError, filter} from 'rxjs/operators';
-import {ConfirmationModalComponent} from './confirmation-modal/confirmation-modal.component';
+import { Injectable } from '@angular/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalConfig } from '@swiss-post/types';
+import { from, Observable, of } from 'rxjs';
+import { catchError, filter } from 'rxjs/operators';
+import { ConfirmationModalComponent } from './confirmation-modal/confirmation-modal.component';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ConfirmationService {
   constructor(
-    private readonly modalService: NgbModal
+    private readonly modalService: NgbModal,
   ) {
   }
 
@@ -26,10 +25,10 @@ export class ConfirmationService {
     modalRef.componentInstance.confirmLabel = config.confirmLabel ?? 'common.confirm';
     modalRef.componentInstance.cancelLabel = config.cancelLabel ?? 'common.cancel';
 
-    return fromPromise(modalRef.result)
+    return from(modalRef.result)
       .pipe(
         catchError(() => of(null)),
-        filter((modalResult: boolean | null): modalResult is boolean => typeof modalResult === 'boolean')
+        filter((modalResult: boolean | null): modalResult is boolean => typeof modalResult === 'boolean'),
       );
   }
 }

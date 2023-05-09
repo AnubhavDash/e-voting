@@ -30,7 +30,7 @@
   "stepper.voteCast": "A voté!",
   "stepper.stepindex": "Étape {{index}} :",
   "stepper.completed": "(terminé)",
-  "datepicker.placeholder": "dd.mm.yyyy",
+  "datepicker.placeholder": "jj.mm.aaaa",
   "datepicker.open": "Ouvrir le calendrier",
   "datepicker.weekday.monday": "Lun",
   "datepicker.weekday.tuesday": "Mar",

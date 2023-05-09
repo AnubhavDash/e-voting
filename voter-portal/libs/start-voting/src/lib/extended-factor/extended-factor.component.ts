@@ -60,7 +60,7 @@ export class ExtendedFactorComponent {
           const parsedValue = this.dateParserFormatter.parse(value);
           return this.dateAdapter.toModel(parsedValue);
         },
-      }))
+      })),
     );
 
     const today = this.calendar.getToday();
