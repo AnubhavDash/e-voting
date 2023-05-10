@@ -11,12 +11,16 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { IconComponent } from '@swiss-post/shared/icons';
 import { ReviewActions, SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
 import { MockContest, MockContestUserData, MockQuestions, RandomArray } from '@swiss-post/shared/testing';
-import { BackendErrorComponent, ConfirmationService, ProcessCancellationService } from '@swiss-post/shared/ui';
+import {
+  BackendErrorComponent,
+  ConfirmationService,
+  ParagraphsDirective,
+  ProcessCancellationService,
+} from '@swiss-post/shared/ui';
 import { Ballot, Contest, ContestUserData } from '@swiss-post/types';
 import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { of } from 'rxjs';
-import { ParagraphsDirective } from '../../../../shared/ui/src/lib/paragraphs/paragraphs.directive';
 import { ReviewContestContainerComponent } from '../review-contest-container/review-contest-container.component';
 import { ReviewComponent } from './review.component';
 

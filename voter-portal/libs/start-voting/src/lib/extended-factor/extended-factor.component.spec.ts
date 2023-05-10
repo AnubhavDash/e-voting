@@ -6,13 +6,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
-import { InputMaskModule } from '@ngneat/input-mask';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
 import { RandomString } from '@swiss-post/shared/testing';
 import { BackendErrorComponent, ClearableInputComponent } from '@swiss-post/shared/ui';
 import { ExtendedFactor } from '@swiss-post/types';
 import { MockComponent, MockModule, MockProvider } from 'ng-mocks';
+import { NgxMaskModule } from 'ngx-mask';
 import { TranslateTestingModule } from 'ngx-translate-testing';
 import { ExtendedFactorComponent } from './extended-factor.component';
 
@@ -35,11 +35,11 @@ describe('ExtendedFactorComponent', () => {
         FormsModule,
         ReactiveFormsModule,
         TranslateTestingModule.withTranslations('fr', {
-          datepicker: {placeholder: 'dd.mm.yyyy'},
+          datepicker: { placeholder: 'dd.mm.yyyy' },
         }).withDefaultLanguage('fr'),
-        InputMaskModule,
         MockModule(SharedIconsModule),
         MockModule(NgbDatepickerModule),
+        NgxMaskModule.forRoot(),
       ],
       declarations: [
         ExtendedFactorComponent,

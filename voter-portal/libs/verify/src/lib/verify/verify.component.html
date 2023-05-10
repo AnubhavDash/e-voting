@@ -103,12 +103,13 @@
           <input
               #confirmationKeyInput
               [class.is-invalid]="confirmationKey?.invalid && keyForm.submitted"
-              [inputMask]="confirmationKeyMask"
+              [formControl]="confirmationKey"
+              [showMaskTyped]="!!confirmationKey.value"
               aria-describedby="confirmation-key-required confirmation-key-invalid"
               class="form-control form-control-lg form-control-monospace"
-              formControlName="confirmationKey"
               id="confirmationKey"
               inputmode="numeric"
+              mask="0000 0000 0"
               placeholder="____ ____ _"
               required
               type="text"
@@ -116,7 +117,7 @@
         </swp-clearable-input>
 
         <p
-            *ngIf="confirmationKey?.invalid && keyForm.submitted"
+            *ngIf="confirmationKey?.invalid && keyForm.submitted && !confirmationKeyBackendError.error"
             class="alert alert-warning mt-3"
             id="confirmation-key-required"
         >
@@ -124,6 +125,7 @@
         </p>
 
         <swp-backenderror
+            #confirmationKeyBackendError
             [includeOnly]="[ErrorMessage.ConfirmationKeyInvalid, ErrorMessage.ConfirmationAttemptsExceeded]"
             alertId="confirmation-key-invalid"
             class="mt-3"

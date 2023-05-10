@@ -3,7 +3,6 @@
  */
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { createMask } from '@ngneat/input-mask';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { getLoading, getSentButNotCast, getVerifyData, VerifyActions } from '@swiss-post/shared/state';
@@ -34,10 +33,6 @@ export class VerifyComponent {
   isLoading$: Observable<boolean> = this.store.select(getLoading);
   sentButNotCast$ = this.store.select(getSentButNotCast);
   confirmationKeyForm: FormGroup;
-  confirmationKeyMask = createMask({
-    mask: '9999 9999 9',
-    parser: (value: string) => value.replace(/\D/g, ''),
-  });
   sendVoteResponseAndContests$ = this.store
     .select(getVerifyData)
     .pipe(map((data) => this.buildModel(data)));

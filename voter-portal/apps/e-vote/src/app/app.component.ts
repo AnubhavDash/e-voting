@@ -45,6 +45,8 @@ export class AppComponent implements OnInit {
       return false;
     });
 
+    this.store.dispatch(SharedActions.serverErrorCleared());
+
     this.isCurrentlyAuthenticated$.pipe(
       filter(Boolean),
     ).subscribe(() => {

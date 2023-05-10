@@ -91,7 +91,7 @@ describe('AppComponent', () => {
       setState({ isAuthenticated: true });
       app.ngOnInit();
 
-      expect(dispatchSpy).toHaveBeenNthCalledWith(1, SharedActions.loggedOut());
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedActions.loggedOut());
     });
   });
 
@@ -101,6 +101,6 @@ describe('AppComponent', () => {
     setState({ isAuthenticated: false });
     app.ngOnInit();
 
-    expect(dispatchSpy).not.toHaveBeenCalled();
+    expect(dispatchSpy).not.toHaveBeenCalledWith(SharedActions.loggedOut());
   });
 });
