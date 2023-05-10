@@ -23,7 +23,7 @@
 		<maven-jaxb2-plugin.version>0.15.1</maven-jaxb2-plugin.version>
 		<orientdb.version>3.2.16</orientdb.version>
 		<spring-integration-core.version>5.5.16</spring-integration-core.version>
-		<spring-security.version>6.0.1</spring-security.version>
+		<spring-security.version>6.0.3</spring-security.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
 		<zip4j.version>2.11.5</zip4j.version>
