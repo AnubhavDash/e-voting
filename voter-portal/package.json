@@ -11,6 +11,7 @@
     "build": "nx build",
     "build:without-cache": "nx build --skip-nx-cache",
     "test": "nx e-vote:test --coverage --coverageReporters=lcov",
+    "test:jest": "jest --coverage --colors --logHeapUsage",
     "test:coverage": "nx run-many --target=test --all --coverage --coverageReporters=lcov && node ./consolidate-coverage-report.js",
     "test:merge": "node ./consolidate-coverage-report.js"
   },

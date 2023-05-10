@@ -152,23 +152,6 @@
 				<artifactId>exec-maven-plugin</artifactId>
 				<executions>
 					<execution>
-						<id>npm install (initialize)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>initialize</phase>
-						<configuration>
-							<environmentVariables>
-								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
-							</environmentVariables>
-							<executable>npm</executable>
-							<arguments>
-								<argument>install</argument>
-								<argument>--package-lock=false</argument>
-							</arguments>
-						</configuration>
-					</execution>
-					<execution>
 						<id>npm ci (initialize)</id>
 						<goals>
 							<goal>exec</goal>
@@ -181,6 +164,8 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>ci</argument>
+								<argument>--omit=optional</argument>
+								<argument>--fund=false</argument>
 							</arguments>
 						</configuration>
 					</execution>
@@ -208,7 +193,7 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>run</argument>
-								<argument>test:coverage</argument>
+								<argument>test:jest</argument>
 							</arguments>
 							<skip>${skipTests}</skip>
 						</configuration>
