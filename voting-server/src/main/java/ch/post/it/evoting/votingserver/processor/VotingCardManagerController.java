@@ -21,8 +21,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.votingserver.common.Constants;
 
 @RestController
-@RequestMapping("api/v1/processor/configuration/verification-cards/")
-public class VerificationCardsController {
+@RequestMapping("api/v1/voting-card-manager/")
+public class VotingCardManagerController {
 
 	private static final Pattern PARTIAL_UUID_PATTERN;
 	private static final String PARTIAL_UUID_REGEX = String.format("^[%s]%s$", "0123456789abcdefABCDEF", "{3,32}");
@@ -33,48 +33,48 @@ public class VerificationCardsController {
 
 	private final VerificationCardService verificationCardService;
 
-	public VerificationCardsController(final VerificationCardService verificationCardService) {
+	public VotingCardManagerController(final VerificationCardService verificationCardService) {
 		this.verificationCardService = verificationCardService;
 	}
 
 	/**
-	 * @param partialVerificationCardId partial verification card id. Must be non-null and a valid partial UUID.
-	 * @return a list of VotingCardDto corresponding to the partial verification id searched.
+	 * @param partialVotingCardId partial voting card id. Must be non-null and a valid partial UUID.
+	 * @return a list of VotingCardDto corresponding to the partial voting id searched.
 	 */
-	@GetMapping("{partialVerificationCardId}")
+	@GetMapping("voting-cards/{partialVotingCardId}")
 	@ResponseStatus(HttpStatus.OK)
-	public List<VotingCardDto> searchVerificationCards(
-			@PathVariable(Constants.PARTIAL_VERIFICATION_CARD_ID)
-			final String partialVerificationCardId) throws TooManyVerificationCardsException {
+	public List<VotingCardDto> searchVotingCards(
+			@PathVariable(Constants.PARTIAL_VOTING_CARD_ID)
+			final String partialVotingCardId) throws TooManyVerificationCardsException {
 
-		validatePartialUUID(partialVerificationCardId);
+		validatePartialUUID(partialVotingCardId);
 
-		return verificationCardService.searchVerificationCards(partialVerificationCardId);
+		return verificationCardService.searchVotingCards(partialVotingCardId);
 	}
 
 	/**
-	 * Block the specified verification card.
+	 * Block the specified voting card.
 	 *
 	 * @param votingCardId the voting card id. Must be non-null and a valid UUID.
 	 * @return the blocked VotingCardDto.
 	 */
-	@PutMapping("{votingCardId}")
+	@PutMapping("voting-card/block/{votingCardId}")
 	@ResponseStatus(HttpStatus.OK)
-	public VotingCardDto blockVerificationCard(
+	public VotingCardDto blockVotingCard(
 			@PathVariable(Constants.VOTING_CARD_ID)
 			final String votingCardId) throws VerificationCardNotFoundException {
 
 		validateUUID(votingCardId);
 
-		return verificationCardService.blockVerificationCard(votingCardId);
+		return verificationCardService.blockVotingCard(votingCardId);
 	}
 
 	private static void validatePartialUUID(final String toValidate) {
 		checkNotNull(toValidate);
-		if (!VerificationCardsController.PARTIAL_UUID_PATTERN.matcher(toValidate).matches()) {
+		if (!VotingCardManagerController.PARTIAL_UUID_PATTERN.matcher(toValidate).matches()) {
 			throw new FailedValidationException(
 					String.format("The given string does not comply with the required format. [string: %s, format: %s].", toValidate,
-							VerificationCardsController.PARTIAL_UUID_PATTERN.pattern()));
+							VotingCardManagerController.PARTIAL_UUID_PATTERN.pattern()));
 		}
 	}
 
@@ -84,7 +84,7 @@ public class VerificationCardsController {
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return The list of used voting cards for a given election event id.
 	 */
-	@GetMapping(value = "used-voting-cards/{electionEventId}", produces = "application/json")
+	@GetMapping(value = "used-voting-cards/election-event/{electionEventId}", produces = "application/json")
 	@ResponseStatus(HttpStatus.OK)
 	public List<UsedVotingCardDTO> getUsedVotingCardsByElectionEventId(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)

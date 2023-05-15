@@ -235,7 +235,7 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public List<VotingCardDto> searchVerificationCards(final String partialVotingCardId) throws TooManyVerificationCardsException {
+	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) throws TooManyVerificationCardsException {
 
 		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(
 				partialVotingCardId);
@@ -259,7 +259,7 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public VotingCardDto blockVerificationCard(final String votingCardId) throws VerificationCardNotFoundException {
+	public VotingCardDto blockVotingCard(final String votingCardId) throws VerificationCardNotFoundException {
 		validateUUID(votingCardId);
 
 		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(

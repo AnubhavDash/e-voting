@@ -26,8 +26,8 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
-@WebMvcTest(controllers = VerificationCardsController.class)
-class VerificationCardsControllerTest {
+@WebMvcTest(controllers = VotingCardManagerController.class)
+class VotingCardManagerControllerTest {
 
 	private static ObjectMapper objectMapper;
 	@Autowired
@@ -55,7 +55,7 @@ class VerificationCardsControllerTest {
 		final String votingCardId9 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 		final String votingCardId10 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 
-		final String targetUrl = String.format("/api/v1/processor/configuration/verification-cards/%s", votingCardId);
+		final String targetUrl = String.format("/api/v1/voting-card-manager/voting-cards/%s", votingCardId);
 
 		final List<VotingCardDto> expectedVotingCards = new ArrayList<>();
 		expectedVotingCards.add(new VotingCardDto(votingCardId, VerificationCardState.CONFIRMED, LocalDateTime.now()));
@@ -69,7 +69,7 @@ class VerificationCardsControllerTest {
 		expectedVotingCards.add(new VotingCardDto(votingCardId9, VerificationCardState.CONFIRMED, LocalDateTime.now()));
 		expectedVotingCards.add(new VotingCardDto(votingCardId10, VerificationCardState.CONFIRMED, LocalDateTime.now()));
 
-		when(verificationCardService.searchVerificationCards(votingCardId)).thenReturn(expectedVotingCards);
+		when(verificationCardService.searchVotingCards(votingCardId)).thenReturn(expectedVotingCards);
 
 		// when
 		final String jsonResult = mockMvc.perform(MockMvcRequestBuilders.get(targetUrl))
