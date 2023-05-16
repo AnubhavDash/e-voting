@@ -20,7 +20,7 @@ import { combineLatest, distinctUntilChanged, pairwise, startWith, Subscription 
 export class ExtendedFactorComponent implements AfterViewInit, OnDestroy {
   @ViewChild('dateOfBirthInput') dateOfBirthInput: ElementRef<HTMLInputElement> | undefined;
   @Input() voterForm!: FormGroup;
-  @Input() showErrors = false;
+  @Input() formSubmitted = false;
   datepickerMinDate: NgbDateStruct;
   datepickerMaxDate: NgbDateStruct;
   datepickerDefaultDate: NgbDateStruct;

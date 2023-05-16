@@ -12,7 +12,7 @@
       <swp-clearable-input buttonLabel="startvoting.dob.clear">
           <input
                   #dateOfBirthInput
-                  [class.is-invalid]="showErrors && extendedFactor.invalid"
+                  [class.is-invalid]="formSubmitted && extendedFactor.invalid || extendedFactorBackendError.error"
                   [formControl]="extendedFactor"
                   [placeholder]="'datepicker.placeholder' | translate"
                   [showMaskTyped]="!!extendedFactor.value"
@@ -49,7 +49,7 @@
   <p
       id="dateOfBirth-required"
       class="alert alert-warning mt-3"
-      *ngIf="showErrors && extendedFactor?.invalid && !extendedFactorBackendError.error"
+      *ngIf="formSubmitted && extendedFactor?.invalid && !extendedFactorBackendError.error"
   >
     {{ 'startvoting.validation.dob.required' | translate }}
   </p>
@@ -65,7 +65,7 @@
 
   <swp-clearable-input buttonLabel="startvoting.yob.clear">
     <input
-        [class.is-invalid]="showErrors && extendedFactor?.invalid"
+        [class.is-invalid]="formSubmitted && extendedFactor?.invalid || extendedFactorBackendError.error"
         [formControl]="extendedFactor"
         [showMaskTyped]="!!extendedFactor.value"
         aria-describedby="yearOfBirth-required extended-factor-invalid"
@@ -82,7 +82,7 @@
   <p
       id="yearOfBirth-required"
       class="alert alert-warning mt-3"
-      *ngIf="showErrors && extendedFactor?.invalid && !extendedFactorBackendError.error"
+      *ngIf="formSubmitted && extendedFactor?.invalid && !extendedFactorBackendError.error"
   >
     {{ 'startvoting.validation.yob.required' | translate }}
   </p>

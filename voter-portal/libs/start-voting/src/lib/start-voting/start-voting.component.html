@@ -11,7 +11,7 @@
     <ng-template #cancellationMessage let-contentKey="contentKey" let-messageId="messageId">
       <p
           [id]="messageId"
-          class="alert alert-success d-flex align-items-center gap-3"
+          class="alert alert-success d-flex align-items-start gap-3"
           role="alert"
       >
         <swp-icon name="check-lg"></swp-icon>
@@ -82,7 +82,7 @@
                 (keydown.enter)="submitFormOnEnter()"
                 [formControl]="startVotingKey"
                 [showMaskTyped]="!!startVotingKey.value"
-                [class.is-invalid]="startVotingKey.invalid && formSubmitted"
+                [class.is-invalid]="formSubmitted && startVotingKey.invalid || startVotingKeyBackendError.error"
                 aria-describedby="startVotingKey-charcaseinfo startVotingKey-required startVotingKey-invalid"
                 class="form-control form-control-lg form-control-monospace"
                 id="startVotingKey"
@@ -117,11 +117,11 @@
     </div>
 
     <swp-extended-factor
-        [showErrors]="formSubmitted"
+        [formSubmitted]="formSubmitted"
         [voterForm]="voterForm"
     ></swp-extended-factor>
 
-    <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+    <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-4">
       <div aria-live="polite" class="visually-hidden" role="region">
         <p *ngIf="isLoading$ | async">{{ 'common.loadingnextpage' | translate }}</p>
       </div>

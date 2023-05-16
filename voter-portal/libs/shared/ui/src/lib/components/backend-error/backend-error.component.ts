@@ -45,7 +45,7 @@ export class BackendErrorComponent implements OnChanges, OnDestroy {
           return !error || (matches(error, this.includeOnly) && !matches(error, this.exclude));
         }),
       ).subscribe(error => {
-        this.error = error;
+        this.error = error ?? undefined;
       });
   }
 

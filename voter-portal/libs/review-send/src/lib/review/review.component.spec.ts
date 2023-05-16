@@ -7,6 +7,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import '@angular/localize/init';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { IconComponent } from '@swiss-post/shared/icons';
 import { ReviewActions, SHARED_FEATURE_KEY } from '@swiss-post/shared/state';
@@ -71,10 +72,11 @@ describe('ReviewComponent', () => {
       ],
       providers: [
         provideMockStore({
-          initialState: {[SHARED_FEATURE_KEY]: initialState},
+          initialState: { [SHARED_FEATURE_KEY]: initialState },
         }),
-        MockProvider(ConfirmationService, {confirm: () => of(true)}),
+        MockProvider(ConfirmationService, { confirm: () => of(true) }),
         MockProvider(ProcessCancellationService),
+        MockProvider(NgbModal, { open: () => ({ shown: of(null) } as unknown as NgbModalRef) }),
       ],
     }).compileComponents();
   });

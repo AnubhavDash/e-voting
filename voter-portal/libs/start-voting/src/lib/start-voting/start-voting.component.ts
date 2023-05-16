@@ -5,10 +5,23 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
-import { getElectionEventId, getLoading, SharedActions, StartVotingActions } from '@swiss-post/shared/state';
+import {
+  getBackendError,
+  getElectionEventId,
+  getLoading,
+  SharedActions,
+  StartVotingActions,
+} from '@swiss-post/shared/state';
 import { CancelState, FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
 import { ErrorStatus, FAQSection } from '@swiss-post/types';
-import { Observable } from 'rxjs';
+import { Observable, take } from 'rxjs';
+
+function focusFirstInvalidControl() {
+  setTimeout(() => {
+    const firstInvalid = document.querySelector<HTMLInputElement>('.form-control.is-invalid');
+    firstInvalid?.focus();
+  });
+}
 
 @Component({
   selector: 'swp-start-voting',
@@ -60,15 +73,17 @@ export class StartVotingComponent implements OnInit {
     this.formSubmitted = true;
     if (this.voterForm.invalid) {
       this.resetInvalidControls();
-      const firstInvalid = document.querySelector<HTMLInputElement>('.form-control.ng-invalid');
-      if (firstInvalid) {
-        firstInvalid.focus();
-      }
+      focusFirstInvalidControl();
       return;
     }
 
     this.cancelProcessService.reset();
     this.store.dispatch(StartVotingActions.startClicked({ voter: this.voterForm.value }));
+    this.store.select(getBackendError)
+      .pipe(take(1))
+      .subscribe(() => {
+        focusFirstInvalidControl();
+      });
   }
 
   showFAQ(): void {

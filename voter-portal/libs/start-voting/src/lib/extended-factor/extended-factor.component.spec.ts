@@ -56,7 +56,7 @@ describe('ExtendedFactorComponent', () => {
     fixture = TestBed.createComponent(ExtendedFactorComponent);
     component = fixture.componentInstance;
     component.voterForm = getContestFormGroup();
-    component.showErrors = false;
+    component.formSubmitted = false;
   });
 
   it('should not crash if there is no extended factor', () => {
@@ -91,13 +91,13 @@ describe('ExtendedFactorComponent', () => {
     });
 
     it('should show validation error "dateOfBirth-required" if form is submitted and invalid', () => {
-      component.showErrors = true;
+      component.formSubmitted = true;
       fixture.detectChanges();
       expect(getDobRequiredAlert()).toBeTruthy();
     });
 
     it('should not show validation error "dateOfBirth-required" if form is submitted and valid', () => {
-      component.showErrors = true;
+      component.formSubmitted = true;
       component.extendedFactor.setValue('01011975');
 
       fixture.detectChanges();
@@ -141,13 +141,13 @@ describe('ExtendedFactorComponent', () => {
     });
 
     it('should show validation error "yearOfBirth-required" if form is submitted and invalid', () => {
-      component.showErrors = true;
+      component.formSubmitted = true;
       fixture.detectChanges();
       expect(getYobRequiredAlert()).toBeTruthy();
     });
 
     it('should not show validation error "yearOfBirth-required" if form is submitted and valid', () => {
-      component.showErrors = true;
+      component.formSubmitted = true;
       component.extendedFactor.setValue('1975');
       fixture.detectChanges();
       expect(getYobRequiredAlert()).toBeFalsy();

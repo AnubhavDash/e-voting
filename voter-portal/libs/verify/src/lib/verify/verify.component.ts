@@ -5,10 +5,10 @@ import { Component, ElementRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { getLoading, getSentButNotCast, getVerifyData, VerifyActions } from '@swiss-post/shared/state';
+import { getBackendError, getLoading, getSentButNotCast, getVerifyData, VerifyActions } from '@swiss-post/shared/state';
 import { FAQService, ProcessCancellationService } from '@swiss-post/shared/ui';
 import { Contest, ContestUserData, ContestVerifyData, ErrorStatus, FAQSection } from '@swiss-post/types';
-import { Observable } from 'rxjs';
+import { Observable, take } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 function getNumChoiceReturnCodesOfContest(contest: Contest): number {
@@ -17,6 +17,14 @@ function getNumChoiceReturnCodesOfContest(contest: Contest): number {
   numChoiceCodeForContest += contest.listQuestion?.maxChoices ?? 0;
   numChoiceCodeForContest += contest.candidatesQuestion?.maxChoices ?? 0;
   return numChoiceCodeForContest;
+}
+
+function focusFirstInvalidControl() {
+  setTimeout(() => {
+    const firstInvalid = document.querySelector<HTMLInputElement>('.form-control.is-invalid');
+    console.log(firstInvalid);
+    firstInvalid?.focus();
+  });
 }
 
 @Component({
@@ -93,13 +101,15 @@ export class VerifyComponent {
   cast() {
     if (this.confirmationKeyForm.invalid) {
       this.confirmationKeyForm.reset();
-      const firstInvalid = document.querySelector<HTMLInputElement>('input.ng-invalid');
-      if (firstInvalid) {
-        firstInvalid.focus();
-      }
+      focusFirstInvalidControl();
       return;
     }
 
     this.store.dispatch(VerifyActions.castVoteClicked({ confirmationKey: this.confirmationKey.value }));
+    this.store.select(getBackendError)
+      .pipe(take(1))
+      .subscribe(() => {
+        focusFirstInvalidControl();
+      });
   }
 }
