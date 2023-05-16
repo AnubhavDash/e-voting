@@ -24,6 +24,7 @@ import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,11 +52,11 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
-import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 @ExtendWith(MockitoExtension.class)
@@ -76,11 +77,11 @@ class ChoiceReturnCodesServiceTest {
 	private IdentifierValidationService mockIdentifierValidationService;
 	private SignatureKeystore<Alias> mockSignatureKeystoreService;
 	private OrchestratorFacade mockOrchestratorFacade;
-	private ReturnCodesMappingTableService mockReturnCodesMappingTableService;
 	private VerifyAuthenticationChallengeService mockVerifyAuthenticationChallengeService;
 	private VoterAuthenticationDataService mockVoterAuthenticationDataService;
 	private VerificationCardService mockVerificationCardService;
 	private ElectionEventService mockElectionEventService;
+	private ReturnCodesMappingTableSupplier mockReturnCodesMappingTableSupplier;
 	private EncryptedVerifiableVote encryptedVerifiableVote;
 	private String ballotId;
 	private String credentialId;
@@ -105,22 +106,22 @@ class ChoiceReturnCodesServiceTest {
 		mockExtractCRCAlgorithm = mock(ExtractCRCAlgorithm.class);
 		mockIdentifierValidationService = mock(IdentifierValidationService.class);
 		mockSignatureKeystoreService = mock(SignatureKeystore.class);
-		mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		mockOrchestratorFacade = mock(OrchestratorFacade.class);
 		mockVoterAuthenticationDataService = mock(VoterAuthenticationDataService.class);
 		mockVerifyAuthenticationChallengeService = mock(VerifyAuthenticationChallengeService.class);
 		mockVerificationCardService = mock(VerificationCardService.class);
 		mockElectionEventService = mock(ElectionEventService.class);
+		mockReturnCodesMappingTableSupplier = mock(ReturnCodesMappingTableSupplier.class);
 
 		choiceReturnCodesService = new ChoiceReturnCodesService(
 				mockExtractCRCAlgorithm,
 				mockSignatureKeystoreService,
-				mockReturnCodesMappingTableService,
 				mockOrchestratorFacade,
 				mockElectionEventService,
 				mockVerificationCardService,
 				mockIdentifierValidationService,
 				mockVoterAuthenticationDataService,
+				mockReturnCodesMappingTableSupplier,
 				mockVerifyAuthenticationChallengeService);
 
 		final String dummySignature = "dummySignature";
@@ -167,6 +168,7 @@ class ChoiceReturnCodesServiceTest {
 		);
 		when(mockVoterAuthenticationDataService.getVoterAuthenticationData(anyString(), anyString())).thenReturn(
 				setupComponentVoterAuthenticationData);
+		when(mockReturnCodesMappingTableSupplier.get(verificationCardSetId)).thenReturn(hashedLongReturnCode -> Optional.empty());
 		doNothing().when(mockVerificationCardService).saveSentState(anyString(), any());
 
 		// when
