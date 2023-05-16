@@ -53,6 +53,7 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
 
 	private final List<String> shortChoiceReturnCodes = List.of("1111", "2222", "3333", "4444");
 
@@ -188,11 +189,12 @@ class ChoiceReturnCodesControllerIT extends TestGroupSetup {
 
 	private SendVotePayload createSendVotePayload(final String verificationCardSetId, final String verificationCardId) {
 		final String derivedAuthenticationChallenge = random.genRandomBase64String(44);
+		final BigInteger authenticationNonce = random.genRandomInteger(new BigInteger(TWO_POW_256));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(elGamalGenerator, contextIds);
-		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge);
+		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge, authenticationNonce);
 
 		return new SendVotePayload(contextIds, gqGroup, encryptedVerifiableVote, authenticationChallenge);
 	}

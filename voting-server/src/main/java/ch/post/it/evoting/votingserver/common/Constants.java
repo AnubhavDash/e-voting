@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.common;
 
+import java.math.BigInteger;
+
 /**
  * Class for holding constants used in the rest web services.
  */
@@ -39,6 +41,8 @@ public final class Constants {
 	public static final int MAX_AUTHENTICATION_ATTEMPTS = 5;
 
 	public static final int MAX_CONFIRMATION_ATTEMPTS = 5;
+
+	public static final BigInteger TWO_POW_256 = BigInteger.ONE.shiftLeft(256);
 
 	// Avoid instantiation.
 	private Constants() {

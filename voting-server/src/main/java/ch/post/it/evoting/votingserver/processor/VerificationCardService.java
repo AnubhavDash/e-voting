@@ -136,25 +136,26 @@ public class VerificationCardService {
 		validateUUID(credentialId);
 
 		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getLastTimeStep();
+		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getLastSuccessfulAuthenticationTimeStep();
 	}
 
 	@Transactional
-	public String getLastSuccessfulAuthenticationChallenge(final String credentialId) {
+	public List<String> getSuccessfulAuthenticationChallenges(final String credentialId) {
 		validateUUID(credentialId);
 
 		final String verificationCardId = getVerificationCardIdByCredentialId(credentialId);
-		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getLastSuccessfulAuthenticationAttempt();
+		return verificationCardStateService.getVerificationCardStateEntity(verificationCardId).getSuccessfulAuthenticationAttempts()
+				.successfulChallenges();
 	}
 
 	@Transactional
-	public void setLastTimeStepAndSuccessfulAuthenticationChallenge(final String credentialId, final long timestamp,
+	public void setLastTimeStepAndSuccessfulAuthenticationChallenge(final String credentialId, final long timeStepT1,
 			final String authenticationChallenge) {
 		validateUUID(credentialId);
 		checkNotNull(authenticationChallenge);
 
 		final String verificationCard = getVerificationCardIdByCredentialId(credentialId);
-		verificationCardStateService.setLastTimeStepAndSuccessfulAuthenticationChallenge(verificationCard, timestamp, authenticationChallenge);
+		verificationCardStateService.addToListOfSuccessfulAuthenticationChallenges(verificationCard, timeStepT1, authenticationChallenge);
 	}
 
 	@Transactional
