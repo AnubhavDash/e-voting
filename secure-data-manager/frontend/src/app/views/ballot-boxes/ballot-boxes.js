@@ -54,7 +54,6 @@ export default angular
 		const BALLOT_BOX_DECRYPTING_COMPLETE_MSG_ID = 'Decrypting complete!';
 		const BALLOT_BOX_DECRYPTING_STARTED_MSG_ID = 'Decrypting started';
 		const BALLOT_BOX_SIGNING_MSG_ID = 'Ballot Box signing';
-		const BALLOT_BOX_SELECT_SIGNING_MSG_ID = 'Please, select a ballot box to sign from the list';
 		const BALLOT_BOX_SIGNED_MSG_ID = 'Ballot box(es) signed!';
 		const ADMIN_BOARD_ACTIVATE_MSG_ID = 'Please, activate the administration board.';
 		const ADMIN_BOARD_ACTIVATE_OK_MSG_ID = 'Activate now';
@@ -108,6 +107,21 @@ export default angular
 		$scope.parseFilterActiveTest = function (filter) {
 			return filter === 'Test' ? 'true' : 'false';
 		};
+		$scope.formatDate = function (dateStr) {
+			try {
+				return new Date(dateStr).toLocaleString('fr-CH', {
+					day: '2-digit',
+					month: '2-digit',
+					year: 'numeric',
+					hour: '2-digit',
+					minute: '2-digit',
+					second: '2-digit',
+					timeZone: 'Europe/Zurich'
+				});
+			} catch (error) {
+				return dateStr;
+			}
+		}
 		$scope.countTestInFilterActive = function (filter) {
 			const testStatus = {};
 			testStatus.false = _.filter($scope.ballotBoxes.result, {
@@ -433,14 +447,14 @@ export default angular
 		};
 
 		$scope.updateMixingStatuses = function () {
-			const ballotBoxesSelected = [];
+			const ballotBoxesMixing = [];
 			$scope.ballotBoxes.result.forEach(function (ballotBox) {
-				if (ballotBox.selected) {
-					ballotBoxesSelected.push(ballotBox.id);
+				if (ballotBox.status === 'MIXING') {
+					ballotBoxesMixing.push(ballotBox.id);
 				}
 			});
 
-			ballotBoxesSelected.forEach(ballotBoxId => {
+			ballotBoxesMixing.forEach(ballotBoxId => {
 				const url = (endpoints.host() + endpoints.updateMixingStatus)
 					.replace(electionEventIdPattern, $scope.selectedElectionEventId)
 					.replace(ballotBoxIdPattern, ballotBoxId);
@@ -562,7 +576,8 @@ export default angular
 				membersPasswordsThreshold: electoralBoard.boardMembers.length,
 				membersPasswordsValidationUrl: (endpoints.host() + endpoints.electoralBoardPasswordValidate)
 					.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-					.replace(electoralBoardIdPattern, electoralBoard.id)
+					.replace(electoralBoardIdPattern, electoralBoard.id),
+				boardType: 'electoral'
 			};
 
 			$mdDialog.show({
@@ -650,29 +665,14 @@ export default angular
 				.show();
 		};
 
+
 		$scope.signBallotBoxes = function () {
 			const ballotBoxesToSign = [];
-			const ballotBoxesSelected = [];
 			$scope.ballotBoxes.result.forEach(function (bb) {
-				if (bb.selected && bb.status === 'READY') {
+				if (bb.status === 'READY') {
 					ballotBoxesToSign.push(bb);
 				}
-				if (bb.selected) {
-					ballotBoxesSelected.push(bb);
-				}
 			});
-
-			if (ballotBoxesSelected.length <= 0) {
-				$mdDialog.show(
-					$mdDialog.customAlert({
-						locals: {
-							title: gettextCatalog.getString(BALLOT_BOX_SIGNING_MSG_ID),
-							content: gettextCatalog.getString(BALLOT_BOX_SELECT_SIGNING_MSG_ID),
-						},
-					}),
-				);
-				return;
-			}
 
 			if (ballotBoxesToSign.length <= 0) {
 				new CustomDialog()
@@ -734,6 +734,18 @@ export default angular
 
 		$scope.areAllBallotBoxesSigned = function () {
 			return $scope.ballotBoxes.result.every(bb => bb.status === 'SIGNED');
+		};
+
+		$scope.areAllBallotBoxesReady = function () {
+			return $scope.ballotBoxes.result.every(bb => bb.status === 'READY');
+		};
+
+		$scope.areAllBallotBoxesUploaded = function() {
+			return $scope.ballotBoxes.result.every(bb => bb.synchronized === 'true');
+		}
+
+		$scope.areSomeBallotBoxesMixing = function () {
+			return $scope.ballotBoxes.result.some(bb => bb.status === 'MIXING');
 		};
 
 		$scope.isThereNoBallotBoxSelected = function () {

@@ -104,6 +104,14 @@
       return bmpCtrl.config.membersPasswordsMode === 'activation';
     }
 
+    bmpCtrl.isAdministrationBoardType = function () {
+      return bmpCtrl.config.boardType === 'administration';
+    }
+
+    bmpCtrl.isElectoralBoardType = function () {
+      return bmpCtrl.config.boardType === 'electoral';
+    }
+
     bmpCtrl.isValidatePasswordButtonDisabled = function () {
       return bmpCtrl.mainPassword.value.length < 12
         || bmpCtrl.isMemberInSelectionProcess

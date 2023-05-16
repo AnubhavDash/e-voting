@@ -93,23 +93,6 @@
 							</artifactItems>
 						</configuration>
 					</execution>
-					<execution>
-						<id>unpack</id>
-						<goals>
-							<goal>unpack</goal>
-						</goals>
-						<phase>prepare-package</phase>
-						<configuration>
-							<artifactItems>
-								<artifactItem>
-									<groupId>ch.post.it.evoting.securedatamanager</groupId>
-									<artifactId>frontend</artifactId>
-									<type>zip</type>
-									<outputDirectory>${project.build.directory}/install/</outputDirectory>
-								</artifactItem>
-							</artifactItems>
-						</configuration>
-					</execution>
 				</executions>
 			</plugin>
 			<plugin>
