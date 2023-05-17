@@ -85,7 +85,7 @@ The [building guide](./BUILDING.md) contains detailed instructions on how to bui
 We provide [reproducible builds](https://reproducible-builds.org/), allowing researchers to verify the path from source code to binaries. We publish the hashes of a Linux-based build.
 
 
-See the repository [evoting-e2e-dev](https://gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev) for instructions on how to simulate an election
+See the repository [infrastructure](https://gitlab.com/swisspost-evoting/e-voting/infrastructure) for instructions on how to simulate an election
 event.
 
 Certain operations run significantly faster using native optimizations. You can check
