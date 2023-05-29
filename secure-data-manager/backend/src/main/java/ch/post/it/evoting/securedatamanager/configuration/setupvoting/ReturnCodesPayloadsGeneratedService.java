@@ -146,6 +146,7 @@ public class ReturnCodesPayloadsGeneratedService {
 
 		final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.getPTable().stream()
+				.parallel()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
@@ -153,12 +154,14 @@ public class ReturnCodesPayloadsGeneratedService {
 		final List<List<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
 		final List<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
 
-		final List<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size()).parallel()
+		final List<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size())
+				.parallel()
 				.mapToObj(i -> {
 					final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesList.get(i);
 
 					final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
 							IntStream.range(0, encodedVotingOptions.size())
+									.parallel()
 									.mapToObj(idx ->
 											new ChoiceReturnCodeToEncodedVotingOptionEntry(shortChoiceReturnCodes.get(idx),
 													encodedVotingOptions.get(idx)))
