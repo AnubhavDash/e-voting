@@ -315,8 +315,8 @@ export default angular
 			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'GENERATED');
 		};
 
-		$scope.allVotingCardSetsComputed = function () {
-			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'COMPUTED');
+		$scope.someVotingCardSetsComputed = function () {
+			return $scope.data.votingCardSets.result.some(vcs => vcs.status === 'COMPUTED');
 		};
 
 		$scope.allVotingCardSetsDownloaded = function () {
@@ -566,6 +566,14 @@ export default angular
 		$scope.isGeneratingPrintFiles = function () {
 			return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId];
 		}
+
+		$scope.isSetupMode = function () {
+			return sessionService.isSetupMode();
+		};
+
+		$scope.isOnlineMode = function () {
+			return sessionService.isOnlineMode();
+		};
 
 		$scope.completePrintFilesGeneration = function () {
 			return $scope.printFilesGenerationStatus[$scope.selectedElectionEventId] = false;
