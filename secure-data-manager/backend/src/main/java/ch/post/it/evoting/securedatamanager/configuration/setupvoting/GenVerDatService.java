@@ -114,7 +114,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 		// Build full-sized chunks (i.e. with `chunkSize` elements)
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
-		final List<GenVerDatOutput> genVerDatOutputs = IntStream.range(0, fullChunkCount).parallel()
+		final List<GenVerDatOutput> genVerDatOutputs = IntStream.range(0, fullChunkCount)
 				.mapToObj(chunkId -> {
 
 					LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
@@ -126,7 +126,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 							genVerDatAlgorithm.genVerDat(chunkSize, encodedVotingOptions, actualVotingOptions, semanticInformation, precomputeContext,
 									setupPublicKey);
 
-					LOGGER.debug(
+					LOGGER.info(
 							"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
 
