@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.prepareFixBaseOptimizations;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -29,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -61,7 +61,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	@Value("${choiceCodeGenerationChunkSize:100}")
 	private int chunkSize;
 
-	@Value("${genVerDatCacheSize:500}")
+	@Value("${genVerDatCacheSize}")
 	private int cacheSize;
 
 	@Autowired
@@ -191,10 +191,10 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 		IntStream.range(0, maximumEncodedVotingOptions)
 				.parallel()
-				.forEach(i -> prepareFixBaseOptimizations(encodedVotingOptions.get(i).getValue(), encryptionGroup.getP()));
+				.forEach(i -> BigIntegersOptimizations.prepareFixedBaseOptimizations(encodedVotingOptions.get(i).getValue(), encryptionGroup.getP()));
 		IntStream.range(0, maximumSetupPublicKeyElements)
 				.parallel()
-				.forEach(i -> prepareFixBaseOptimizations(setupPublicKey.get(i).getValue(), encryptionGroup.getP()));
+				.forEach(i -> BigIntegersOptimizations.prepareFixedBaseOptimizations(setupPublicKey.get(i).getValue(), encryptionGroup.getP()));
 	}
 
 }
