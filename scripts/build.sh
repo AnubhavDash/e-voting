@@ -143,8 +143,8 @@ if [ -n "$infrastructure_tagInfo" ]; then
   # Clone infrastructure
   echo "A compatible version of the end-to-end is available."
   git clone -b infrastructure-$infrastructure_version ${repository_base_url}e-voting/infrastructure.git
-  export_default_folders="${export_default_folders} infrastructure/"
-  mv infrastructure/scripts/e2e.sh ${export_dir}
+  export_default_folders="${export_default_folders} evoting-e2e-dev/"
+  mv evoting-e2e-dev/scripts/e2e.sh ${export_dir}
 else
   echo "WARN: A compatible version of end-to-end is not available. Skipping the clone of infrastructure."
 fi
