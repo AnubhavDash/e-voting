@@ -473,9 +473,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>${maven-compiler-plugin.version}</version>
 				<configuration>
-					<optimize>true</optimize>
 					<compilerArgs>
 						<arg>-Xlint:all,-processing</arg>
 					</compilerArgs>

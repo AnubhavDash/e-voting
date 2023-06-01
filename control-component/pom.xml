@@ -327,7 +327,6 @@
 	</dependencies>
 
 	<build>
-
 		<finalName>${project.artifactId}</finalName>
 
 		<testResources>
