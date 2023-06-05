@@ -8,7 +8,7 @@
 					   class="md-primary md-raised"
 					   id="precompute"
 					   ng-click="precomputeVotingCardSets()"
-					   ng-disabled="getLockedVotingCardSets().length === 0 || isPrecomputeInProgress"
+					   ng-disabled="getLockedVotingCardSets().length === 0 || isPrecomputeInProgress || !areAllBallotsUpdated()"
 					   ng-if=" tableFilter === 'LOCKED' && isSetupMode()">
 				<span ng-if="!isPrecomputeInProgress">
 					<md-icon aria-label="{{'Precompute' | translate}}" md-svg-src="assets/icons/ic_menu_24px.svg"></md-icon>
@@ -22,7 +22,7 @@
 					   class="md-primary md-raised"
 					   id="compute"
 					   ng-click="computeVotingCardSet()"
-					   ng-disabled="!allVotingCardSetsPrecomputed()"
+					   ng-disabled="!someVotingCardSetsPrecomputed()"
 					   ng-if=" tableFilter === 'PRECOMPUTED' && isOnlineMode()">
 				<md-icon aria-label="{{'Compute' | translate}}" md-svg-src="assets/icons/ic_list_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Compute</span>
