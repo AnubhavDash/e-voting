@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -260,13 +259,12 @@ public class TranslationsFactory {
 
 	private static ObjectNode createElectionTranslationTextListUnion(final String listUnionAttribute, final BigInteger listUnionType,
 			final List<ListUnionType> listUnionTypes, final String listIdentification, final LanguageType languageType) {
-		final Optional<ListUnionType> optionalListUnion = listUnionTypes.stream()
+		final String unionDescription = listUnionTypes.stream()
 				.filter(type -> type.getListUnionType().equals(listUnionType))
-				.findAny();
-		final String unionDescription = optionalListUnion
 				.filter(listUnion -> listUnion.getReferencedList().stream().anyMatch(listIdentification::equals))
 				.map(listUnion -> getInLanguage(languageType, listUnion.getListUnionDescription().getListUnionDescriptionInfo(),
 						ListUnionDescriptionInfo::getLanguage, ListUnionDescriptionInfo::getListUnionDescription))
+				.findAny()
 				.orElse("");
 		return objectMapper.createObjectNode()
 				.put(listUnionAttribute, unionDescription);
