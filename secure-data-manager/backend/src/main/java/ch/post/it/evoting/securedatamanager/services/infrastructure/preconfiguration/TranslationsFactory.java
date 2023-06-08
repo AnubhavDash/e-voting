@@ -54,6 +54,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescripti
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.BallotContestFactory.ContestWithPosition;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.ElectionTypeAttributeIds;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.preconfiguration.ElectionsConfigFactory.VoteTypeAttributeIds;
 
@@ -80,7 +81,7 @@ public class TranslationsFactory {
 	 */
 	public static Map<String, List<Translation>> createTranslationsWithoutBallotId(final Configuration configuration,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap,
-			final Map<String, List<Contest>> domainOfInfluenceToContests,
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests,
 			final Map<String, ElectionTypeAttributeIds> electionTypeAttributeIdsMap) {
 		checkNotNull(configuration);
 		checkNotNull(voteTypeAttributeIdsMap);
@@ -130,7 +131,7 @@ public class TranslationsFactory {
 	}
 
 	private static Stream<Translation> createElectionTranslations(final ElectionInformationType electionInformationType,
-			final Map<String, List<Contest>> domainOfInfluenceToContests, final ElectionTypeAttributeIds electionTypeAttributeIds,
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests, final ElectionTypeAttributeIds electionTypeAttributeIds,
 			final String domainOfInfluence) {
 		final ElectionType electionType = electionInformationType.getElection();
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
@@ -347,7 +348,8 @@ public class TranslationsFactory {
 				}).collect(MoreCollectors.onlyElement());
 	}
 
-	private static Stream<Translation> createVoteTranslations(final VoteType voteType, final Map<String, List<Contest>> domainOfInfluenceToContests,
+	private static Stream<Translation> createVoteTranslations(final VoteType voteType,
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
 		return Arrays.stream(LanguageType.values())
 				.map(languageType -> {
@@ -449,10 +451,11 @@ public class TranslationsFactory {
 	}
 
 	private static String getContestId(final String domainOfInfluence, final String identification,
-			final Map<String, List<Contest>> domainOfInfluenceToContests) {
-		final List<Contest> contests = checkNotNull(domainOfInfluenceToContests.get(domainOfInfluence),
+			final Map<String, List<ContestWithPosition>> domainOfInfluenceToContests) {
+		final List<ContestWithPosition> contests = checkNotNull(domainOfInfluenceToContests.get(domainOfInfluence),
 				"The contest for the given domain of influence does not exist.");
 		return contests.stream()
+				.map(ContestWithPosition::contest)
 				.filter(contest -> contest.alias().equals(identification))
 				.map(Contest::id)
 				.collect(MoreCollectors.onlyElement());
