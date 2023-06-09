@@ -8,6 +8,7 @@ angular
 		'lodash',
 		'routes',
 		'ngMaterial',
+		'ngPromiseExtras',
 		'settler',
 		'gettext',
 		'ngFileUpload',
