@@ -41,7 +41,7 @@
 		<maven-javadoc-plugin.version>3.5.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0</maven-release-plugin.version>
 		<versions-maven-plugin.version>2.15.0</versions-maven-plugin.version>
-		<spring-boot-maven-plugin.version>2.7.10</spring-boot-maven-plugin.version>
+		<spring-boot-maven-plugin.version>2.7.12</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.build.outputTimestamp>2023-06-06T10:53:29+02:00</project.build.outputTimestamp>
