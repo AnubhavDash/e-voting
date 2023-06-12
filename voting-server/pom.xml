@@ -61,6 +61,10 @@
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>domain</artifactId>
 		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>direct-trust</artifactId>
+		</dependency>
 
 		<!-- Other dependencies -->
 		<dependency>
@@ -149,6 +153,12 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 			<artifactId>domain</artifactId>
+			<type>test-jar</type>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>direct-trust</artifactId>
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
