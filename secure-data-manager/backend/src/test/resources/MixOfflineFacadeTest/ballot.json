@@ -1,94 +1,94 @@
 {
-	"id": "AA0A6B8DFB014EAE19B44F01F954D121",
+	"id": "9743F603A2BBC3F4E7575F8373E2D0D3",
 	"defaultTitle": "ballot_CH_Testurne3",
 	"defaultDescription": "ballot_7228df42-9812-3434-a123-7af149a88672",
 	"alias": "ballot_3",
 	"status": "UPDATED",
 	"electionEvent": {
-		"id": "E1774E4BC7E61A4C9407B21AA94384A7"
+		"id": "E71D96A123981E4E1C23E23CDD951799"
 	},
 	"contests": [
 		{
-			"id": "EA4CF58AA0EE0A82355D3B060D3B331C",
+			"id": "64A6F3AD31F2DAB32C1C9F29A23E1296",
 			"defaultTitle": "Beispielwahl mit Write-Ins",
 			"defaultDescription": "Beispielwahl mit Write-Ins",
 			"alias": "majorz_test",
 			"template": "listsAndCandidates",
 			"options": [
 				{
-					"id": "7F3C020BCFA74665E055AAB623D7AE7D",
-					"attribute": "7E7A2DB7022B5091733A8AEA992047C7",
+					"id": "4664FC22FAA2CC0ADA1E28CDC6AE6DF5",
+					"attribute": "519C1875B6FB8DC50B82592A5ADA03F5",
 					"semantics": "Beispielwahl mit Write-Ins-EMPTY_CANDIDATE_POSITION",
 					"representation": "677"
 				},
 				{
-					"id": "93E595F0BB494568C99667CB0932F7CF",
-					"attribute": "6710F88B3DA2B303E7345BEEEFB24E08",
+					"id": "F391169A7C94B6A573DF271CD791AACC",
+					"attribute": "5D3E38D1413FFE46B7171BD682701D77",
 					"semantics": "Beispielwahl mit Write-Ins-WRITE_IN_POSITION",
 					"representation": "683"
 				},
 				{
-					"id": "8DBCCE47366F6DCD62852E160B88290B",
-					"attribute": "30D54DE15C1DB6E24AC25CFBE5200CC0",
+					"id": "C774E8D1F978B9724D014BA54415B750",
+					"attribute": "46A131B97A0C5A6602B3B36E19D7E300",
 					"semantics": "Rot-Doris-Doris-1961-11-29",
 					"representation": "691"
 				},
 				{
-					"id": "BFB06C42078F3EE914DF65931C07D562",
-					"attribute": "87DE50A78D28DFF32866CDD67F9273EC",
+					"id": "C6C9E908ECF6E7EC0F29790013204499",
+					"attribute": "5504F28FC421FF59D66543ADBC7C33F7",
 					"semantics": "Gelb-Henry-Henry-1954-11-29",
 					"representation": "709"
 				}
 			],
 			"attributes": [
 				{
-					"id": "889281DCA6CE2F23926F514AAFF9800B",
+					"id": "15912D148D6F5F49AF873304D06F9E6B",
 					"alias": "candidates",
 					"related": [],
 					"correctness": "true"
 				},
 				{
-					"id": "30D54DE15C1DB6E24AC25CFBE5200CC0",
+					"id": "46A131B97A0C5A6602B3B36E19D7E300",
 					"alias": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a",
 					"related": [
-						"889281DCA6CE2F23926F514AAFF9800B",
-						"ACE43E7F4F74F069F0BDEA01389CCB8B"
+						"15912D148D6F5F49AF873304D06F9E6B",
+						"8EB7D10476EC2577CBAF6BA58487D4B1"
 					],
 					"correctness": "false"
 				},
 				{
-					"id": "87DE50A78D28DFF32866CDD67F9273EC",
+					"id": "5504F28FC421FF59D66543ADBC7C33F7",
 					"alias": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3",
 					"related": [
-						"889281DCA6CE2F23926F514AAFF9800B",
-						"A67920132E5EB3410034BB358BB31C82"
+						"15912D148D6F5F49AF873304D06F9E6B",
+						"09CCD8ACDDC87ED058E813A7FF0A3082"
 					],
 					"correctness": "false"
 				},
 				{
-					"id": "7E7A2DB7022B5091733A8AEA992047C7",
+					"id": "519C1875B6FB8DC50B82592A5ADA03F5",
 					"alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
 					"related": [
-						"889281DCA6CE2F23926F514AAFF9800B"
+						"15912D148D6F5F49AF873304D06F9E6B"
 					],
 					"correctness": "false"
 				},
 				{
-					"id": "6710F88B3DA2B303E7345BEEEFB24E08",
+					"id": "5D3E38D1413FFE46B7171BD682701D77",
 					"alias": "WRITE_IN_1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
 					"related": [
-						"889281DCA6CE2F23926F514AAFF9800B"
+						"15912D148D6F5F49AF873304D06F9E6B"
 					],
 					"correctness": "false"
 				},
 				{
-					"id": "ACE43E7F4F74F069F0BDEA01389CCB8B",
+					"id": "8EB7D10476EC2577CBAF6BA58487D4B1",
 					"alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
 					"related": [],
 					"correctness": "false"
 				},
 				{
-					"id": "A67920132E5EB3410034BB358BB31C82",
+					"id": "09CCD8ACDDC87ED058E813A7FF0A3082",
 					"alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
 					"related": [],
 					"correctness": "false"
@@ -96,10 +96,10 @@
 			],
 			"questions": [
 				{
-					"id": "1446BD1E5B36FF73CEBE4701530C0F98",
-					"blankAttribute": "7E7A2DB7022B5091733A8AEA992047C7",
-					"writeInAttribute": "6710F88B3DA2B303E7345BEEEFB24E08",
-					"attribute": "889281DCA6CE2F23926F514AAFF9800B",
+					"id": "ABAC988B198258C4579D0AD10EB44DFD",
+					"blankAttribute": "519C1875B6FB8DC50B82592A5ADA03F5",
+					"writeInAttribute": "5D3E38D1413FFE46B7171BD682701D77",
+					"attribute": "15912D148D6F5F49AF873304D06F9E6B",
 					"fusions": [],
 					"max": "1",
 					"min": "1",
