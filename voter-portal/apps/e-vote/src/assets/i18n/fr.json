@@ -90,6 +90,7 @@
   "backenderror.AUTHENTICATION_ATTEMPTS_EXCEEDED": "Vous avez atteint le nombre maximal de tentatives autorisées pour saisir votre code d'initialisation et votre identifiant d'authentification. Vous pouvez encore voter par correspondance ou à l’urne.",
   "backenderror.VOTING_CARD_BLOCKED": "{{voting_card_3}} est inactive. Veuillez contacter {{support}} pour plus de détails.",
   "backenderror.CONNECTION_ERROR": "La connexion à Internet a été perdue. Veuillez réessayer ultérieurement.",
+  "backenderror.CONFIRMATION_KEY_INCORRECT": "Code incorrect. Vérifiez le code inscrit sur {{voting_card_2}} et réessayez.",
   "backenderror.CONFIRMATION_KEY_INVALID": "Code incorrect. Il vous reste {{retries}} tentatives. Vérifiez le code inscrit sur {{voting_card_2}} et réessayez.",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "Vous avez atteint le nombre maximal de tentatives autorisées pour saisir votre code. Vous pouvez encore voter par correspondance ou à l’urne.",
   "backenderror.VOTE_INVALID": "Le vote que vous essayez d’envoyer est invalide. Veuillez recommencer la procédure de vote.",
