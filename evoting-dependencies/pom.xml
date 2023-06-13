@@ -35,7 +35,7 @@
 		<build.version>${project.version}</build.version>
 		<byte-buddy.version>1.14.4</byte-buddy.version>
 		<crypto-primitives.version>1.3.1.0-RC6</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.3.1.0-RC6</crypto-primitives-domain.version>
+		<crypto-primitives-domain.version>1.3.0.5</crypto-primitives-domain.version>
 		<crypto-primitives-ts.version>1.3.1.0-RC6</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
