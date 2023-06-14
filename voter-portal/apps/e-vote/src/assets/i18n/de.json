@@ -146,7 +146,7 @@
   "confirm.main.finalizationcode.help": "Was ist der Finalisierungscode?",
   "confirm.main.dogeneratedcodesmatch": "Stimmt der angezeigte Finalisierungscode mit demjenigen auf {{voting_card_2}} überein? Falls ja, wurde Ihre Stimme in die elektronische Urne abgegeben.",
   "confirm.main.help.codesdonotmatch": "Wie gehe ich vor, wenn die Codes nicht übereinstimmen?",
-  "confirm.main.process.completed": "<b>Die Stimmabgabe wurde erfolgreich abgeschlossen<\b>. Sie können Ihren Browser schliessen.",
+  "confirm.main.process.completed": "<b>Die Stimmabgabe wurde erfolgreich abgeschlossen</b>. Sie können Ihren Browser schliessen.",
   "confirm.main.securityinfo": "Als zusätzliche Sicherheitsmassnahme empfehlen wir Ihnen, den Browsercache zu löschen, damit keine Rückschlüsse auf Ihre Stimmabgabe möglich sind. Eine Anleitung dafür finden Sie <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/de/readme.md\">hier</a>.",
   "confirm.main.quit": "Beenden",
   "listandcandidates.selection": "Auswahl {{position}}",

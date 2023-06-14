@@ -146,7 +146,7 @@
   "confirm.main.finalizationcode.help": "Cosa è il codice di finalizzazione?",
   "confirm.main.dogeneratedcodesmatch": "Il codice di finalizzazione indicato qui sotto corrisponde a quello sul Suo certificato elettorale? Se corrisponde, Lei ha votato con successo.",
   "confirm.main.help.codesdonotmatch": "Cosa succede se i codici non corrispondono?",
-  "confirm.main.process.completed": "<b>La procedura di voto è terminata con successo<\b>. Puoi chiudere il tuo browser.",
+  "confirm.main.process.completed": "<b>La procedura di voto è terminata con successo</b>. Puoi chiudere il tuo browser.",
   "confirm.main.securityinfo": "Consigliamo di vuotare la cache del browser dopo ogni procedura di voto, per far sì che non si possa in alcun modo risalire ai dati del Suo voto. Le istruzioni sono disponibili <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/it/readme.md\">qui</a>.",
   "confirm.main.quit": "Terminare",
   "listandcandidates.selection": "Scelta {{position}}",

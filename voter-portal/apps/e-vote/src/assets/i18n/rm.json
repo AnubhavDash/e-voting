@@ -146,7 +146,7 @@
   "confirm.main.finalizationcode.help": "Tge è il code da finalisaziun?",
   "confirm.main.dogeneratedcodesmatch": "Correspunda il code inditgà qua sura al code sin Vossa carta da votar? Sche quai è il cas, è Vossa vusch vegnida messa cun success en l'urna electronica.",
   "confirm.main.help.codesdonotmatch": "Tge fatsch jau, sch'ils codes na correspundan betg in a l'auter?",
-  "confirm.main.process.completed": "<b>Il process da votar è vegnì terminà cun success<\b>. Tü pos zavrar tia navigatur.",
+  "confirm.main.process.completed": "<b>Il process da votar è vegnì terminà cun success</b>. Tü pos zavrar tia navigatur.",
   "confirm.main.securityinfo": "Nus cussegliain a Vus da svidar il cache dal navigatur suenter mintga votaziun/elecziun per stizzar tut las datas en connex cun Vossa votaziun. In'instrucziun chattais Vus <a target=\"_blank\" href=\"https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/blob/master/Security-advices/rm/readme.md\">qua</a>.",
   "confirm.main.quit": "Terminar",
   "listandcandidates.selection": "Selecziun {{position}}",
