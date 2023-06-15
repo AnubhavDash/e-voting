@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -189,7 +190,8 @@ public class EncryptedLongReturnCodeSharesService {
 			this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		}
 
-		@Retryable(retryFor = UncheckedIOException.class, maxAttemptsExpression = "${download-genenclongcodeshares.retryable-calls.max-attempts}")
+		@Retryable(retryFor = { UncheckedIOException.class,
+				IOException.class }, maxAttemptsExpression = "${download-genenclongcodeshares.retryable-calls.max-attempts}")
 		Response<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
 				final String verificationCardSetId, final int chunkId) {
 			validateUUID(electionEventId);
