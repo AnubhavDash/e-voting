@@ -250,7 +250,7 @@ public class VerificationCardService {
 		final VerificationCardStateEntity verificationCardStateEntity = verificationCardEntity.getVerificationCardStateEntity();
 		final VerificationCardState state = verificationCardStateEntity.getState();
 
-		checkState(!state.isInactive() && !VerificationCardState.CONFIRMED.equals(state),
+		checkState(!VerificationCardState.BLOCKED.equals(state) && !VerificationCardState.CONFIRMED.equals(state),
 				"Verification card not blocked. The current state does not allow to block it. [verificationCardId: %s, verificationCardState: %s]",
 				votingCardId, state);
 
