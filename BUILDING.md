@@ -16,7 +16,7 @@ since it requires no installation nor configuration on the user machine, except 
   The provided Docker image and e-voting system are published on GitLab.
   
 
-  Please check if the corresponding version of "infrastructure" exists.
+  Please check if the corresponding version of "evoting-e2e-dev" exists.
 
 ## Pull the Docker image
 
