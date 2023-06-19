@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 
 @ExtendWith(MockitoExtension.class)
 class MixDecryptOnlineControllerTest {

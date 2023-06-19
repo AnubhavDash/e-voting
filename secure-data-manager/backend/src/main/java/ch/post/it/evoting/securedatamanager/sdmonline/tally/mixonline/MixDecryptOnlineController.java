@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiParam;

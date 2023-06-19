@@ -35,9 +35,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 
 class MixDecOfflineServiceTest extends TestGroupSetup {
 

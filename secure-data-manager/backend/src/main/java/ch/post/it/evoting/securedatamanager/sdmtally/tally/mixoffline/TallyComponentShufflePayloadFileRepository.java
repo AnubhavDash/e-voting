@@ -19,8 +19,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @Repository
 public class TallyComponentShufflePayloadFileRepository {

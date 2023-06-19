@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentCMTablePayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.configuration.setupvoting.SetupComponentCMTablePayloadService;
 
 /**
  * Service which uploads setup component CMTable payload files to the voter portal.

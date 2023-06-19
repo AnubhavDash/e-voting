@@ -58,9 +58,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
-import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentBallotBoxPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.tally.ControlComponentShufflePayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentBallotBoxPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentShufflePayloadFileRepository;
 
 /**
  * Handles the verifying steps of the offline mixing: verifying voting client proofs and verifying mixing and decryption.

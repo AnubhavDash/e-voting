@@ -20,14 +20,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
+import ch.post.it.evoting.securedatamanager.sdmcommon.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.LongVoteCastReturnCodesAllowListUploadService;
 import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.SetupComponentCMTablePayloadUploadService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 
 /**
  * Service which will upload the information related to the voting card sets.

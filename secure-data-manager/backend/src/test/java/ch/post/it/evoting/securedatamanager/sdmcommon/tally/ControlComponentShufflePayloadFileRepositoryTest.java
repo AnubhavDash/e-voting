@@ -24,8 +24,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @DisplayName("Use ControlComponentShufflePayloadFileRepository to ")
 class ControlComponentShufflePayloadFileRepositoryTest {

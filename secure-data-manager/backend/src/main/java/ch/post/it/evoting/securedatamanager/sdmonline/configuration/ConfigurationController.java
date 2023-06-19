@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

@@ -25,9 +25,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunks;
-import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
-import ch.post.it.evoting.securedatamanager.commons.RemoteService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ChunkedRequestBodyCreator;
+import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
 
 import okhttp3.RequestBody;
 

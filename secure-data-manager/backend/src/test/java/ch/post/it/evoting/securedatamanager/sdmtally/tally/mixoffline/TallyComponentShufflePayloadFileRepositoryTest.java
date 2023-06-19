@@ -26,8 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecr
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @DisplayName("Use TallyComponentShufflePayloadPersistenceService to ")
 class TallyComponentShufflePayloadFileRepositoryTest {

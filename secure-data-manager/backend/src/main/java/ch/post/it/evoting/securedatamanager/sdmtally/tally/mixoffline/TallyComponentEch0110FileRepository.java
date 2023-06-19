@@ -5,7 +5,7 @@ package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0110;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.TALLY_COMPONENT_ECH_0110_XML;
+import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.TALLY_COMPONENT_ECH_0110_XML;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -41,7 +41,8 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0110Factory;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @Repository
 @ConditionalOnProperty("role.isTally")
@@ -60,7 +61,7 @@ public class TallyComponentEch0110FileRepository extends XmlFileRepository<Deliv
 	}
 
 	/**
-	 * Saves the given delivery in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#TALLY_COMPONENT_ECH_0110_XML} file while
+	 * Saves the given delivery in the {@value Constants#TALLY_COMPONENT_ECH_0110_XML} file while
 	 * validating it against the related {@value XsdConstants#TALLY_COMPONENT_ECH_0110}.
 	 *
 	 * @param delivery        the delivery. Must be non-null.
@@ -113,7 +114,7 @@ public class TallyComponentEch0110FileRepository extends XmlFileRepository<Deliv
 
 	/**
 	 * Loads the tally component eCH-0110 for the given election event id and validates it against the related XSD. The tally component eCH-0110 is
-	 * located in the {@value ch.post.it.evoting.securedatamanager.commons.Constants#TALLY_COMPONENT_ECH_0110_XML} file and the related XSD in
+	 * located in the {@value Constants#TALLY_COMPONENT_ECH_0110_XML} file and the related XSD in
 	 * {@value XsdConstants#TALLY_COMPONENT_ECH_0110}.
 	 * <p>
 	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.

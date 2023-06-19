@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
-import ch.post.it.evoting.securedatamanager.commons.RemoteService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentLVCCAllowListPayloadService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.configuration.setupvoting.SetupComponentLVCCAllowListPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
 
 @Service
 public class LongVoteCastReturnCodesAllowListUploadService {

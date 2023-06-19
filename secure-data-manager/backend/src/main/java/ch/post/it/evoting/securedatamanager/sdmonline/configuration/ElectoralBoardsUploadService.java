@@ -26,16 +26,15 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
-import ch.post.it.evoting.securedatamanager.commons.JsonUtils;
-import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
-import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralboard.ElectoralBoardUploadRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationCardKeystoresPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.DatabaseException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 
 /**
  * Service which uploads files to voter portal after creating the electoral board

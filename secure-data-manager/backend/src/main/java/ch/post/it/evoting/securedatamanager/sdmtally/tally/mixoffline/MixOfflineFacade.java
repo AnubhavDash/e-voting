@@ -47,11 +47,11 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
-import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.CheckedIllegalStateException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 
 /**
  * Handles the offline mixing steps.

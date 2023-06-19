@@ -60,11 +60,11 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.RestClientService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
 
 @Configuration
 public class SecureDataManagerConfig {

@@ -25,8 +25,8 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.securedatamanager.BoardPasswordHashService;
-import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BoardPasswordHashService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardHashesPayloadService;
 
 @Service
 @ConditionalOnProperty("role.isTally")
