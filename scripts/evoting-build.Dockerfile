@@ -17,15 +17,15 @@ RUN mkdir -p /opt/customtools/java && curl -ksSL -o jdk.tar.gz $JAVA_URL && tar 
 ENV JAVA_HOME="/opt/customtools/java/jdk-17.0.7+7/"
 
 #MAVEN
-RUN mkdir -p /opt/customtools/maven && curl -sSL -o maven.tar.gz $MAVEN_URL && tar xvzf maven.tar.gz -C /opt/customtools/maven && rm maven.tar.gz
+RUN mkdir -p /opt/customtools/maven && curl -ksSL -o maven.tar.gz $MAVEN_URL && tar xvzf maven.tar.gz -C /opt/customtools/maven && rm maven.tar.gz
 ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.9.1/"
 
 #NODE
-RUN mkdir -p /opt/customtools/node && curl -sSL -o node.tar.xz $NODE_URL && tar -xf node.tar.xz -C /opt/customtools/node && rm node.tar.xz
+RUN mkdir -p /opt/customtools/node && curl -ksSL -o node.tar.xz $NODE_URL && tar -xf node.tar.xz -C /opt/customtools/node && rm node.tar.xz
 ENV NODE_HOME="/opt/customtools/node/node-v16.20.0-linux-x64/"
 
 #CHROMIUM
-RUN curl -sSL -o google-chrome.rpm $CHROMIUM_URL && yum install google-chrome.rpm -y && rm google-chrome.rpm
+RUN curl -ksSL -o google-chrome.rpm $CHROMIUM_URL && yum install google-chrome.rpm -y && rm google-chrome.rpm
 
 #WINE
 RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then cd /usr && curl -ksSL -o wine-binaries.tar.gz $WINE_BINARIES_CENTOS7_URL \
@@ -34,7 +34,7 @@ RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then cd /usr && curl -ksSL -o wine
 ENV PATH="${JAVA_HOME}bin/:${MAVEN_HOME}bin/:${NODE_HOME}bin:${PATH}"
 
 #OPENSSL
-RUN yum install openssl -y
+RUN yum install --setopt=sslverify=false openssl -y
 
 #GULP & GRUNT
 RUN npm install -g grunt-cli@1.3.2 && npm install -g gulp-cli@2.3.0
