@@ -20,6 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessIn
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.votingserver.processor.BallotData;
 import ch.post.it.evoting.votingserver.processor.BallotDataService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentVerificationCardKeystoreService;
@@ -93,23 +94,23 @@ public class AuthenticateVoterService {
 
 		return switch (verificationCardState) {
 			case INITIAL -> {
-				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String ballotTexts = ballotDataService.findBallotTextsByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballotId);
+				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
+				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId,
+						ballotData.ballot());
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballot, ballotTexts);
+				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson());
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardJson,
 						votingClientPublicKeys);
 			}
 			case SENT -> {
-				final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String ballotTexts = ballotDataService.findBallotTextsByElectionEventIdAndBallotId(electionEventId, ballotId);
-				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId, ballotId);
+				final BallotData ballotData = ballotDataService.getBallotData(electionEventId, ballotId);
+				final String verificationCardJson = getVerificationCardJson(electionEventId, verificationCardSetId, verificationCardId,
+						ballotData.ballot());
 				final VotingClientPublicKeys votingClientPublicKeys = setupComponentPublicKeysService.getVotingClientPublicKeys(electionEventId);
 
 				final List<String> shortChoiceReturnCodes = verificationCardService.getShortChoiceReturnCodes(credentialId);
-				final VoterMaterial voterMaterial = new VoterMaterial(ballot, ballotTexts, shortChoiceReturnCodes);
+				final VoterMaterial voterMaterial = new VoterMaterial(ballotData.ballot(), ballotData.ballotTextsJson(), shortChoiceReturnCodes);
 
 				yield new AuthenticateVoterResponsePayload(verificationCardState, voterMaterial, voterAuthenticationData, verificationCardJson,
 						votingClientPublicKeys);
@@ -126,12 +127,11 @@ public class AuthenticateVoterService {
 	}
 
 	private String getVerificationCardJson(final String electionEventId, final String verificationCardSetId, final String verificationCardId,
-			final String ballotId) {
+			final Ballot ballot) {
 
 		final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 				electionEventId, verificationCardSetId, verificationCardId);
 
-		final Ballot ballot = ballotDataService.findBallotByElectionEventIdAndBallotId(electionEventId, ballotId);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
 		final JsonNode encodedVotingOptionsJson;

@@ -132,7 +132,7 @@ public class ExtractCRCAlgorithm {
 	}
 
 	private Ballot getBallot(final ExtractCRCContext context) {
-		return ballotDataService.findBallotByElectionEventIdAndBallotId(context.electionEventId(), context.ballotId());
+		return ballotDataService.getBallotData(context.electionEventId(), context.ballotId()).ballot();
 	}
 
 }
