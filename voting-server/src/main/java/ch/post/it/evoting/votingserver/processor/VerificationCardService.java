@@ -241,7 +241,7 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public VotingCardDto blockVotingCard(final String votingCardId) throws VerificationCardNotFoundException {
+	public VotingCardDto blockVotingCard(final String votingCardId) {
 		validateUUID(votingCardId);
 
 		final VerificationCardEntity verificationCardEntity = verificationCardRepository.findByVotingCardId(votingCardId).orElseThrow(

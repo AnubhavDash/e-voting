@@ -56,7 +56,7 @@ public class VotingCardManagerController {
 	@ResponseStatus(HttpStatus.OK)
 	public VotingCardDto blockVotingCard(
 			@PathVariable(Constants.VOTING_CARD_ID)
-			final String votingCardId) throws VerificationCardNotFoundException {
+			final String votingCardId) {
 
 		validateUUID(votingCardId);
 
