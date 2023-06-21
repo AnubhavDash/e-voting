@@ -4,6 +4,8 @@
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
@@ -48,6 +50,10 @@ public class EncryptedLongReturnCodeSharesController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
+		checkArgument(chunkId >= 0);
+		checkNotNull(setupComponentVerificationDataPayload);
+		checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
+		checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
 
 		LOGGER.debug("Received request to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 				electionEventId, verificationCardSetId, chunkId);
@@ -72,6 +78,7 @@ public class EncryptedLongReturnCodeSharesController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
+		checkArgument(chunkCount >= 0);
 
 		LOGGER.debug(
 				"Received request to check EncLongCodeShares generation status. [electionEventId: {}, verificationCardSetId: {},  chunkCount: {}]",
@@ -97,6 +104,7 @@ public class EncryptedLongReturnCodeSharesController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
+		checkArgument(chunkId >= 0);
 
 		LOGGER.debug(
 				"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
