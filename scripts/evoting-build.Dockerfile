@@ -36,9 +36,6 @@ ENV PATH="${JAVA_HOME}bin/:${MAVEN_HOME}bin/:${NODE_HOME}bin:${PATH}"
 #OPENSSL
 RUN yum install --setopt=sslverify=false openssl -y
 
-#GULP & GRUNT
-RUN npm install -g grunt-cli@1.3.2 && npm install -g gulp-cli@2.3.0
-
 RUN useradd baseuser
 
 #DOCKER
