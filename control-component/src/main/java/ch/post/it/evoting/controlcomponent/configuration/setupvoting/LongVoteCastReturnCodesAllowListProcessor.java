@@ -89,7 +89,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		final String verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
 		final String contextId = String.join("-", electionEventId, verificationCardSetId);
 
-		LOGGER.info("Received long vote cast return codes allow list request. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Received long vote cast return codes allow list request. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
@@ -100,14 +100,14 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
-		LOGGER.debug("Long vote cast return codes allow list task successfully processed. [contextId: {}, correlationId: {}]", contextId,
-				correlationId);
+		LOGGER.debug("Long vote cast return codes allow list task successfully processed. [contextId: {}, nodeId: {}, correlationId: {}]", contextId,
+				nodeId, correlationId);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("Long vote cast return codes allow list response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Long vote cast return codes allow list response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
 	private void verifyPayloadSignature(final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
@@ -127,18 +127,18 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
-					"Cannot verify the signature of setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId), e);
+					"Cannot verify the signature of setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s, nodeId: %s]",
+					electionEventId, verificationCardSetId, nodeId), e);
 		}
 
 		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(SetupComponentLVCCAllowListPayload.class,
-					String.format("[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId));
+					String.format("[electionEventId: %s, verificationCardSetId: %s, nodeId: %s]", electionEventId, verificationCardSetId, nodeId));
 		}
 
 		LOGGER.info(
-				"Successfully verified setup component LVCC allow list payload signature. [electionEventId: {}, verificationCardSetId: {}]",
-				electionEventId, verificationCardSetId);
+				"Successfully verified setup component LVCC allow list payload signature. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}]",
+				electionEventId, verificationCardSetId, nodeId);
 	}
 
 	private byte[] createLongVoteCastReturnCodesAllowListResponse(final SetupComponentLVCCAllowListPayload longVoteCastCodeAllowListPayload) {
@@ -148,8 +148,8 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, longVoteCastReturnCodesAllowList);
 
-		LOGGER.info("Saved long vote return codes code allow list. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-				verificationCardSetId);
+		LOGGER.info("Saved long vote return codes code allow list. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}]", electionEventId,
+				verificationCardSetId, nodeId);
 
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =
 				new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId);
@@ -158,8 +158,8 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 			return objectMapper.writeValueAsBytes(longVoteCastReturnCodesAllowListResponsePayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format(
-					"Could not serialize long vote cast return codes allow list response payload. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId), e);
+					"Could not serialize long vote cast return codes allow list response payload. [electionEventId: %s, verificationCardSetId: %s, nodeId: %s]",
+					electionEventId, verificationCardSetId, nodeId), e);
 		}
 	}
 

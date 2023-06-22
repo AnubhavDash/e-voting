@@ -103,7 +103,7 @@ public class ElectionContextProcessor {
 		verifyElectionEventContext(electionEventContext);
 
 		final String contextId = electionEventContext.electionEventId();
-		LOGGER.info("Received election event context request. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Received election event context request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
 
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
@@ -116,7 +116,7 @@ public class ElectionContextProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Election event context response sent. [contextId: {}]", contextId);
+		LOGGER.info("Election event context response sent. [contextId: {}, nodeId: {}]", contextId, nodeId);
 	}
 
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
@@ -124,7 +124,8 @@ public class ElectionContextProcessor {
 
 		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
 
-		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s, nodeId: %s]",
+				electionEventId, nodeId);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 
@@ -134,12 +135,13 @@ public class ElectionContextProcessor {
 					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s]", electionEventId));
+					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s, nodeId: %s]",
+							electionEventId, nodeId));
 		}
 
 		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
-					String.format("[electionEventId: %s]", electionEventId));
+					String.format("[electionEventId: %s, nodeId: %s]", electionEventId, nodeId));
 		}
 	}
 
@@ -153,8 +155,8 @@ public class ElectionContextProcessor {
 		final int savedNumberOfVerificationCardSetIds = verificationCardSetService.numberOfVotingCardSets(electionEventId);
 		checkArgument(numberOfVerificationCardSetIds == savedNumberOfVerificationCardSetIds,
 				"The number of verification card set IDs should be equal to the one saved for the given election event ID. "
-						+ "[electionEventId: %s, numberOfVerificationCardSetIds: %s savedNumberOfVerificationCardSetIds: %s]", electionEventId,
-				numberOfVerificationCardSetIds, savedNumberOfVerificationCardSetIds);
+						+ "[electionEventId: %s, nodeId: %s, numberOfVerificationCardSetIds: %s savedNumberOfVerificationCardSetIds: %s]",
+				electionEventId, nodeId, numberOfVerificationCardSetIds, savedNumberOfVerificationCardSetIds);
 
 		verificationCardSetContexts.forEach(context -> {
 			final String verificationCardSetId = context.verificationCardSetId();
@@ -162,12 +164,12 @@ public class ElectionContextProcessor {
 			final int savedNumberOfVerificationCardIds = verificationCardService.numberOfVotingCards(electionEventId, verificationCardSetId);
 			checkArgument(numberOfVerificationCardIds == savedNumberOfVerificationCardIds,
 					"The number of verification card IDs should be equal to the one saved for the given election event and verification card set ID. "
-							+ "[electionEventId: %s, verificationCardSetId: %s, numberOfVerificationCardIds: %s, savedNumberOfVerificationCardIds: %s]",
-					electionEventId, verificationCardSetId, numberOfVerificationCardIds, savedNumberOfVerificationCardIds);
+							+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfVerificationCardIds: %s, savedNumberOfVerificationCardIds: %s]",
+					electionEventId, nodeId, verificationCardSetId, numberOfVerificationCardIds, savedNumberOfVerificationCardIds);
 		});
 
 		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
-				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
+				"The election event period should not be finished yet. [electionEventId: %s, nodeId: %s]", electionEventId, nodeId);
 	}
 
 	private byte[] createElectionContextResponse(final ElectionEventContext electionEventContext) {
@@ -175,7 +177,7 @@ public class ElectionContextProcessor {
 
 		electionContextService.save(electionEventContext);
 
-		LOGGER.info("Saved election event context. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Saved election event context. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		final ElectionContextResponsePayload electionContextResponsePayload = new ElectionContextResponsePayload(nodeId, electionEventId);
 
@@ -183,7 +185,8 @@ public class ElectionContextProcessor {
 			return objectMapper.writeValueAsBytes(electionContextResponsePayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize election event context response payload. [electionEventId: %s]", electionEventId), e);
+					String.format("Could not serialize election event context response payload. [electionEventId: %s, nodeId: %s]", electionEventId,
+							nodeId), e);
 		}
 	}
 

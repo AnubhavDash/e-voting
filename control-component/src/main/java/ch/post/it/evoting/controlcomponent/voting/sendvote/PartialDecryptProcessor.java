@@ -188,13 +188,14 @@ public class PartialDecryptProcessor {
 
 		controlComponentPartialDecryptPayload.setSignature(getPayloadSignature(controlComponentPartialDecryptPayload));
 
-		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}, nodeId: {}]", contextIds, nodeId);
 
 		try {
 			return objectMapper.writeValueAsBytes(controlComponentPartialDecryptPayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize control component partial decrypt payload. [contextIds: %s]", contextIds), e);
+					String.format("Could not serialize control component partial decrypt payload. [contextIds: %s, nodeId: %s]", contextIds, nodeId),
+					e);
 		}
 	}
 
@@ -213,7 +214,8 @@ public class PartialDecryptProcessor {
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not generate control component partial decrypt payload signature. [contextIds: %s]", contextIds));
+					String.format("Could not generate control component partial decrypt payload signature. [contextIds: %s, nodeId: %s]", contextIds,
+							nodeId));
 		}
 	}
 }

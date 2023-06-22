@@ -88,7 +88,7 @@ public class KeyGenerationProcessor {
 				ControlComponentKeyGenerationRequestPayload.class);
 
 		final String contextId = controlComponentKeyGenerationRequestPayload.electionEventId();
-		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
 
 		// Process key generation payload.
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
@@ -103,7 +103,7 @@ public class KeyGenerationProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("CCR generation key response sent. [contextId: {}]", contextId);
+		LOGGER.info("CCR generation key response sent. [contextId: {}, nodeId: {}]", contextId, nodeId);
 	}
 
 	private byte[] generateKeysPayload(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
@@ -112,7 +112,7 @@ public class KeyGenerationProcessor {
 
 		// Save the encryption parameters.
 		electionEventService.save(electionEventId, controlComponentKeyGenerationRequestPayload.encryptionParameters());
-		LOGGER.info("Saved encryption parameters. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Saved encryption parameters. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		// Generate ccrj and ccmj keys.
 		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionParameters);
@@ -122,12 +122,13 @@ public class KeyGenerationProcessor {
 				electionEventId, controlComponentPublicKeys);
 		controlComponentPublicKeysPayload.setSignature(getPayloadSignature(controlComponentPublicKeysPayload));
 
-		LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 		try {
 			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize control component public keys payload. [electionEventId: %s]", electionEventId), e);
+					String.format("Could not serialize control component public keys payload. [electionEventId: %s, nodeId: %s]", electionEventId,
+							nodeId), e);
 		}
 	}
 
@@ -142,7 +143,8 @@ public class KeyGenerationProcessor {
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not generate control component public keys payload signature. [contextIds: %s]", electionEventId));
+					String.format("Could not generate control component public keys payload signature. [contextIds: %s, nodeId: %s]", electionEventId,
+							nodeId));
 		}
 	}
 

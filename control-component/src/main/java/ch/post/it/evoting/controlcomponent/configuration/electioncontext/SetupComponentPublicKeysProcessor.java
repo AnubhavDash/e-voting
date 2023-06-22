@@ -92,7 +92,7 @@ public class SetupComponentPublicKeysProcessor {
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 
 		final String contextId = setupComponentPublicKeysPayload.getElectionEventId();
-		LOGGER.info("Received setup component public keys request. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Received setup component public keys request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
 
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
@@ -105,7 +105,7 @@ public class SetupComponentPublicKeysProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Setup component public keys response sent. [contextId: {}]", contextId);
+		LOGGER.info("Setup component public keys response sent. [contextId: {}, nodeId: {}]", contextId, nodeId);
 	}
 
 	private void verifyPayloadSignature(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
@@ -113,7 +113,8 @@ public class SetupComponentPublicKeysProcessor {
 
 		final CryptoPrimitivesSignature signature = setupComponentPublicKeysPayload.getSignature();
 
-		checkState(signature != null, "The signature of the setup component public keys payload is null. [electionEventId: %s]", electionEventId);
+		checkState(signature != null, "The signature of the setup component public keys payload is null. [electionEventId: %s, nodeId: %s]",
+				electionEventId, nodeId);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
 
@@ -123,20 +124,20 @@ public class SetupComponentPublicKeysProcessor {
 					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not verify the signature of the setup component public keys payload. [electionEventId: %s]",
-							electionEventId));
+					String.format("Could not verify the signature of the setup component public keys payload. [electionEventId: %s, nodeId: %s]",
+							electionEventId, nodeId));
 		}
 
 		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
-					String.format("[electionEventId: %s]", electionEventId));
+					String.format("[electionEventId: %s, nodeId: %s]", electionEventId, nodeId));
 		}
 	}
 
 	private byte[] createSetupComponentPublicKeysResponse(final String electionEventId, final SetupComponentPublicKeys setupComponentPublicKeys) {
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 
-		LOGGER.info("Saved setup component public keys. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Saved setup component public keys. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload = new SetupComponentPublicKeysResponsePayload(nodeId,
 				electionEventId);
@@ -145,7 +146,8 @@ public class SetupComponentPublicKeysProcessor {
 			return objectMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize setup component public keys response payload. [electionEventId: %s]", electionEventId), e);
+					String.format("Could not serialize setup component public keys response payload. [electionEventId: %s, nodeId: %s]",
+							electionEventId, nodeId), e);
 		}
 	}
 

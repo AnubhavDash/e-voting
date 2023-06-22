@@ -87,15 +87,10 @@ public class GenEncLongCodeSharesProcessor {
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public GenEncLongCodeSharesProcessor(
-			final RabbitTemplate rabbitTemplate,
-			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ObjectMapper objectMapper,
-			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
-			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final ElectionEventService electionEventService,
-			final VerificationCardSetService verificationCardSetService,
+	public GenEncLongCodeSharesProcessor(final RabbitTemplate rabbitTemplate, final SignatureKeystore<Alias> signatureKeystoreService,
+			final ObjectMapper objectMapper, final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
+			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm, final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final ElectionEventService electionEventService, final VerificationCardSetService verificationCardSetService,
 			final PCCAllowListEntryService pccAllowListEntryService) {
 		this.rabbitTemplate = rabbitTemplate;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -135,7 +130,8 @@ public class GenEncLongCodeSharesProcessor {
 		final int chunkId = payload.getChunkId();
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
 
-		LOGGER.info("Received GenEncLongCodeShares request. [contextId: {}, correlationId: {}, chunkId: {}]", contextId, correlationId, chunkId);
+		LOGGER.info("Received GenEncLongCodeShares request. [contextId: {}, nodeId: {}, correlationId: {}, chunkId: {}]", contextId, nodeId,
+				correlationId, chunkId);
 
 		final RetryContext retryContext = RetrySynchronizationManager.getContext();
 		final int retryNumber = retryContext.getRetryCount();
@@ -145,12 +141,10 @@ public class GenEncLongCodeSharesProcessor {
 							+ "[retryNumber: {}, chunkId: {}]", retryNumber, chunkId);
 		}
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
-				.setCorrelationId(correlationId)
-				.setContextId(contextId)
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder().setCorrelationId(correlationId).setContextId(contextId)
 				.setContext(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES.toString())
-				.setTask(() -> genEncLongCodeSharesPayload(payload, electionEventId, verificationCardSetId, chunkId))
-				.setRequestContent(messageBytes).build();
+				.setTask(() -> genEncLongCodeSharesPayload(payload, electionEventId, verificationCardSetId, chunkId)).setRequestContent(messageBytes)
+				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
@@ -158,7 +152,7 @@ public class GenEncLongCodeSharesProcessor {
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("GenEncLongCodeShares response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("GenEncLongCodeShares response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
 	private byte[] genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload payload, final String electionEventId,
@@ -182,37 +176,31 @@ public class GenEncLongCodeSharesProcessor {
 		final List<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = payloadValidatedAllowList.stream()
 				.map(partialChoiceCode -> new PCCAllowListEntryEntity(verificationCardSetEntity, partialChoiceCode, chunkId)).toList();
 		pccAllowListEntryService.saveAll(partialChoiceReturnCodeAllowList);
-		LOGGER.info("AllowList saved chunk. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId, verificationCardSetId,
-				chunkId);
+		LOGGER.info("AllowList saved chunk. [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]", electionEventId,
+				verificationCardSetId, nodeId, chunkId);
 
-		final GenEncLongCodeSharesContext genEncLongCodeSharesContext = new GenEncLongCodeSharesContext.Builder()
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setEncryptionGroup(gqGroup)
-				.setNodeId(nodeId)
-				.setNumberOfVotingOptions(combinedCorrectnessInformation.getTotalNumberOfVotingOptions())
-				.build();
+		final GenEncLongCodeSharesContext genEncLongCodeSharesContext = new GenEncLongCodeSharesContext.Builder().setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId).setEncryptionGroup(gqGroup).setNodeId(nodeId)
+				.setNumberOfVotingOptions(combinedCorrectnessInformation.getTotalNumberOfVotingOptions()).build();
 
-		final GenEncLongCodeSharesInput genEncLongCodeSharesInput = new GenEncLongCodeSharesInput.Builder()
-				.returnCodesGenerationSecretKey(ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey())
-				.verificationCardIds(getVerificationCardIDs(payload))
+		final GenEncLongCodeSharesInput genEncLongCodeSharesInput = new GenEncLongCodeSharesInput.Builder().returnCodesGenerationSecretKey(
+						ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey()).verificationCardIds(getVerificationCardIDs(payload))
 				.verificationCardPublicKeys(getVerificationCardPublicKeys(payload))
 				.encryptedHashedPartialChoiceReturnCodes(getEncryptedHashedPartialChoiceReturnCodes(payload))
-				.encryptedHashedConfirmationKeys(getEncryptedHashedConfirmationKeys(payload))
-				.build();
+				.encryptedHashedConfirmationKeys(getEncryptedHashedConfirmationKeys(payload)).build();
 
 		final GenEncLongCodeSharesOutput genEncLongCodeSharesOutput = genEncLongCodeSharesAlgorithm.genEncLongCodeShares(genEncLongCodeSharesContext,
 				genEncLongCodeSharesInput);
 
-		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload =
-				toControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, gqGroup, payload, genEncLongCodeSharesOutput);
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = toControlComponentCodeSharesPayload(electionEventId,
+				verificationCardSetId, gqGroup, payload, genEncLongCodeSharesOutput);
 
 		try {
 			return objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format(
-					"Could not serialize EncLongCodeShares response payload. [electionEventId: %s, verificationCardSetId: %s,  chunkId: %s]",
-					electionEventId, verificationCardSetId, chunkId), e);
+					"Could not serialize EncLongCodeShares response payload. [electionEventId: %s, verificationCardSetId: %s, nodeId: %s,  chunkId: %s]",
+					electionEventId, verificationCardSetId, nodeId, chunkId), e);
 		}
 	}
 
@@ -223,37 +211,27 @@ public class GenEncLongCodeSharesProcessor {
 
 		checkArgument(vc.size() == output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size());
 
-		final List<ControlComponentCodeShare> returnCodeGenerationOutputs =
-				IntStream.range(0, output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size())
-						.parallel()
-						.mapToObj(id -> {
-							final String vc_id = vc.get(id);
-							final GqElement voterChoiceReturnCodeGenerationPublicKeys = output.getVoterChoiceReturnCodeGenerationPublicKeys().get(id);
-							final GqElement voterVoteCastReturnCodeGenerationPublicKeys = output.getVoterVoteCastReturnCodeGenerationPublicKeys()
-									.get(id);
-							final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedPartialChoiceReturnCodes =
-									output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().get(id);
-							final ExponentiationProof proofsCorrectExponentiationPartialChoiceReturnCodes =
-									output.getProofsCorrectExponentiationPartialChoiceReturnCodes().get(id);
-							final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedConfirmationKeys =
-									output.getExponentiatedEncryptedHashedConfirmationKeys().get(id);
-							final ExponentiationProof proofsCorrectExponentiationConfirmationKeys =
-									output.getProofsCorrectExponentiationConfirmationKeys().get(id);
+		final List<ControlComponentCodeShare> returnCodeGenerationOutputs = IntStream.range(0,
+				output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size()).parallel().mapToObj(id -> {
+			final String vc_id = vc.get(id);
+			final GqElement voterChoiceReturnCodeGenerationPublicKeys = output.getVoterChoiceReturnCodeGenerationPublicKeys().get(id);
+			final GqElement voterVoteCastReturnCodeGenerationPublicKeys = output.getVoterVoteCastReturnCodeGenerationPublicKeys().get(id);
+			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedPartialChoiceReturnCodes = output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes()
+					.get(id);
+			final ExponentiationProof proofsCorrectExponentiationPartialChoiceReturnCodes = output.getProofsCorrectExponentiationPartialChoiceReturnCodes()
+					.get(id);
+			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedHashedConfirmationKeys = output.getExponentiatedEncryptedHashedConfirmationKeys()
+					.get(id);
+			final ExponentiationProof proofsCorrectExponentiationConfirmationKeys = output.getProofsCorrectExponentiationConfirmationKeys().get(id);
 
-							return new ControlComponentCodeShare(
-									vc_id,
-									new ElGamalMultiRecipientPublicKey(GroupVector.of(voterChoiceReturnCodeGenerationPublicKeys)),
-									new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
-									exponentiatedEncryptedHashedPartialChoiceReturnCodes,
-									proofsCorrectExponentiationPartialChoiceReturnCodes,
-									exponentiatedEncryptedHashedConfirmationKeys,
-									proofsCorrectExponentiationConfirmationKeys);
-						})
-						.toList();
+			return new ControlComponentCodeShare(vc_id, new ElGamalMultiRecipientPublicKey(GroupVector.of(voterChoiceReturnCodeGenerationPublicKeys)),
+					new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
+					exponentiatedEncryptedHashedPartialChoiceReturnCodes, proofsCorrectExponentiationPartialChoiceReturnCodes,
+					exponentiatedEncryptedHashedConfirmationKeys, proofsCorrectExponentiationConfirmationKeys);
+		}).toList();
 
-		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload =
-				new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, payload.getChunkId(), gqGroup,
-						returnCodeGenerationOutputs, nodeId);
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
+				verificationCardSetId, payload.getChunkId(), gqGroup, returnCodeGenerationOutputs, nodeId);
 
 		final CryptoPrimitivesSignature controlComponentCodeSharesPayloadSignature = getPayloadSignature(controlComponentCodeSharesPayload);
 		controlComponentCodeSharesPayload.setSignature(controlComponentCodeSharesPayloadSignature);
@@ -266,10 +244,7 @@ public class GenEncLongCodeSharesProcessor {
 	private List<String> getVerificationCardIDs(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream()
-				.parallel()
-				.map(SetupComponentVerificationData::verificationCardId)
-				.toList();
+		return returnCodeGenerationInputs.stream().parallel().map(SetupComponentVerificationData::verificationCardId).toList();
 	}
 
 	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
@@ -298,21 +273,19 @@ public class GenEncLongCodeSharesProcessor {
 	private void validateSignature(final SetupComponentVerificationDataPayload payload) {
 		final String electionEventId = payload.getElectionEventId();
 		final String verificationCardSetId = payload.getVerificationCardSetId();
-		final String payloadId = String.format("[electionEventId: %s, verificationCardSetId: %s, chunkID: %s, nodeId: %s]",
-				electionEventId, verificationCardSetId, payload.getChunkId(), nodeId);
+		final String payloadId = String.format("[electionEventId: %s, verificationCardSetId: %s, chunkID: %s, nodeId: %s]", electionEventId,
+				verificationCardSetId, payload.getChunkId(), nodeId);
 
 		final CryptoPrimitivesSignature signature = payload.getSignature();
 		checkState(signature != null, "The signature of the setup component verification data payload is null. %s", payloadId);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId,
-				verificationCardSetId);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId);
 
 		LOGGER.info("Checking the signature of payload... {}", payloadId);
 
 		final boolean isSignatureValid;
 		try {
-			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
-					additionalContextData,
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload, additionalContextData,
 					signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Unable to verify the setup component verification data payload signature. %s", payloadId),
@@ -333,9 +306,7 @@ public class GenEncLongCodeSharesProcessor {
 		checkArgument(totalNumberOfVotingOptions * numberOfVotingCards == payloadAllowList.size(), String.format(
 				"The total number of voting options times the number of voting cards must be equal to the size of the partial Choice Return Codes allow list. [voting options: %s, voting cards: %s, allow list: %s]",
 				totalNumberOfVotingOptions, numberOfVotingCards, payloadAllowList.size()));
-		payloadAllowList.stream()
-				.parallel()
-				.forEach(element -> checkArgument(validateBase64Encoded(element).length() == l_HB64, String.format(
+		payloadAllowList.stream().parallel().forEach(element -> checkArgument(validateBase64Encoded(element).length() == l_HB64, String.format(
 				"At least one element in the partial Choice Return Codes allow list has incorrect length. [element: %s, allowed length: %s]", element,
 				l_HB64)));
 		final ArrayList<String> payloadAllowListCopy = new ArrayList<>(payloadAllowList);

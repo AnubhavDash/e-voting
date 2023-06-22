@@ -174,7 +174,7 @@ public class PartialDecryptService {
 		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCAlgorithm.partialDecryptPCC(decryptPCCContext,
 				partialDecryptPCCInput);
 
-		LOGGER.info("Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}, nodeId: {}]", contextIds, nodeId);
 
 		final GroupVector<GqElement, GqGroup> exponentiatedGammas = partialDecryptPCCOutput.exponentiatedGammas();
 		final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs = partialDecryptPCCOutput.exponentiationProofs();
