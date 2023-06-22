@@ -68,6 +68,7 @@ class ElectionEventContextControllerTest {
 		electionEventContextController.saveElectionEventContext(electionEventId, electionEventContextPayload);
 
 		verify(electionEventContextService, times(1)).saveElectionEventContext(any());
+		verify(electionEventService, times(1)).save(any(), any());
 	}
 
 	@Test
@@ -77,6 +78,7 @@ class ElectionEventContextControllerTest {
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> electionEventContextController.saveElectionEventContext(electionEventId, electionEventContextPayload));
+
 		assertEquals(String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId),
 				exception.getMessage());
 	}
@@ -85,8 +87,10 @@ class ElectionEventContextControllerTest {
 	@DisplayName("Saving payload with invalid signature throws InvalidPayloadSignatureException")
 	void savingInvalidSignatureThrows() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), eq(electionEventContextPayload), any(), any())).thenReturn(false);
+
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
 				() -> electionEventContextController.saveElectionEventContext(electionEventId, electionEventContextPayload));
+
 		assertEquals(String.format("Signature of payload %s is invalid. [electionEventId: %s]", ElectionEventContextPayload.class.getSimpleName(),
 				electionEventId), exception.getMessage());
 	}

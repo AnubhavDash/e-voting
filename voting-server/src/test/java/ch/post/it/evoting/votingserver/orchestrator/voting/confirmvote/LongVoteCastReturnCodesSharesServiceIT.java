@@ -50,6 +50,7 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 
 	private static GqGroup encryptionGroup;
 	private static ConfirmationKey confirmationKey;
+	private static ContextIds contextIds;
 
 	@Autowired
 	private LongVoteCastReturnCodesSharesService longVoteCastReturnCodesSharesService;
@@ -69,7 +70,7 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 	static void setUpAll() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 	}
 
@@ -93,8 +94,8 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			longVoteCastReturnCodesSharesService.getLongVoteCastReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId,
-					votingServerConfirmPayload);
+			longVoteCastReturnCodesSharesService.getLongVoteCastReturnCodesContributions(contextIds,
+					votingServerConfirmPayload.getConfirmationKey().element());
 
 			serviceCountDownLatch.countDown();
 		});

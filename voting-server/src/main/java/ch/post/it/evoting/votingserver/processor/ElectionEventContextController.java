@@ -4,6 +4,8 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
@@ -57,6 +59,8 @@ public class ElectionEventContextController {
 			final ElectionEventContextPayload electionEventContextPayload) {
 
 		validateUUID(electionEventId);
+		checkNotNull(electionEventContextPayload);
+		checkArgument(electionEventId.equals(electionEventContextPayload.getElectionEventContext().electionEventId()));
 		verifyPayloadSignature(electionEventContextPayload);
 
 		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());

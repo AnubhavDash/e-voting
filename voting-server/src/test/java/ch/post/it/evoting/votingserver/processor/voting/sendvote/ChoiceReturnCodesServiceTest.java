@@ -19,7 +19,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,13 +51,9 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.ReturnCodesMappingTableService;
-import ch.post.it.evoting.votingserver.processor.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
-import ch.post.it.evoting.votingserver.processor.voting.AuthenticationChallenge;
-import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
-import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ChoiceReturnCodesService")
@@ -124,7 +119,6 @@ class ChoiceReturnCodesServiceTest {
 		);
 
 		final String dummySignature = "dummySignature";
-		when(mockSignatureKeystoreService.generateSignature(any(), any())).thenReturn(dummySignature.getBytes(StandardCharsets.UTF_8));
 
 		when(mockElectionEventService.getEncryptionGroup(electionEventId)).thenReturn(gqGroup);
 
@@ -176,7 +170,6 @@ class ChoiceReturnCodesServiceTest {
 
 		// then
 		verify(mockSignatureKeystoreService, atLeast(1)).verifySignature(any(), any(), any(), any());
-		verify(mockSignatureKeystoreService).generateSignature(any(), any());
 
 		assertNotNull(shortChoiceReturnCodes);
 		assertFalse(shortChoiceReturnCodes.isEmpty());
@@ -213,8 +206,7 @@ class ChoiceReturnCodesServiceTest {
 		final InputStream is = getResourceAsStream(path);
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = Arrays.asList(
 				objectMapper.readValue(is, ControlComponentPartialDecryptPayload[].class));
-		when(mockOrchestratorFacade.getChoiceReturnCodesPartialDecryptContributions(eq(electionEventId), eq(verificationCardSetId),
-				eq(verificationCardId), any())).thenReturn(controlComponentPartialDecryptPayloads);
+		when(mockOrchestratorFacade.getChoiceReturnCodesPartialDecryptContributions(any(), any())).thenReturn(controlComponentPartialDecryptPayloads);
 	}
 
 	private ExtractCRCOutput getExtractCRCOutput(final int psi) {

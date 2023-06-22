@@ -46,7 +46,7 @@ public class SetupComponentPublicKeysController {
 	public SetupComponentPublicKeysController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-            final IdempotenceService<IdempotenceContext> idempotenceService) {
+			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.idempotenceService = idempotenceService;
@@ -60,8 +60,9 @@ public class SetupComponentPublicKeysController {
 			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 
 		validateUUID(electionEventId);
-		verifyPayloadSignature(setupComponentPublicKeysPayload);
+		checkNotNull(setupComponentPublicKeysPayload);
 		checkArgument(electionEventId.equals(setupComponentPublicKeysPayload.getElectionEventId()));
+		verifyPayloadSignature(setupComponentPublicKeysPayload);
 
 		idempotenceService.execute(IdempotenceContext.SAVE_SETUP_COMPONENT_PUBLIC_KEYS, electionEventId,
 				() -> setupComponentPublicKeysService.saveSetupComponentPublicKeys(setupComponentPublicKeysPayload));

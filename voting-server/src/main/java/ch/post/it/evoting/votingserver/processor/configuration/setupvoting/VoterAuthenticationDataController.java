@@ -43,7 +43,7 @@ public class VoterAuthenticationDataController {
 	public VoterAuthenticationDataController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VoterAuthenticationDataService voterAuthenticationDataService,
-            final IdempotenceService<IdempotenceContext> idempotenceService) {
+			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.voterAuthenticationDataService = voterAuthenticationDataService;
 		this.idempotenceService = idempotenceService;
@@ -60,10 +60,8 @@ public class VoterAuthenticationDataController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkArgument(electionEventId.equals(setupComponentVoterAuthenticationDataPayload.getElectionEventId()),
-				"The request's election event id must match the payload's election event id.");
-		checkArgument(verificationCardSetId.equals(setupComponentVoterAuthenticationDataPayload.getVerificationCardSetId()),
-				"The request's verification card set id must match the payload's verification card set id.");
+		checkArgument(electionEventId.equals(setupComponentVoterAuthenticationDataPayload.getElectionEventId()));
+		checkArgument(verificationCardSetId.equals(setupComponentVoterAuthenticationDataPayload.getVerificationCardSetId()));
 
 		LOGGER.debug("Verifying voter authentication data payload signature... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
