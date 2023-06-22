@@ -58,14 +58,15 @@ export class OvBackendService implements BackendService {
 
   async translateBallot(ballot: Ballot, lang: string): Promise<Ballot> {
     const mutableBallot = deepClone(ballot);
+    let translatedBallot: Ballot;
 
     try {
-      this.ovApi.translateBallot(mutableBallot, `${lang}-CH`);
+      translatedBallot = await this.ovApi.translateBallot(mutableBallot, `${lang}-CH`);
     } catch (error) {
       throw new BackendError(error);
     }
 
-    return mutableBallot;
+    return translatedBallot;
   }
 
   async sendVote(

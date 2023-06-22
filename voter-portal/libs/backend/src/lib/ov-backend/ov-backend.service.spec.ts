@@ -85,6 +85,7 @@ describe('BackendService', () => {
       const mockBallot = { id: 'mockBallot' };
       const mockTranslate = (ballot: Record<string, string>, swissLanguage: string) => {
         ballot.translatedInto = swissLanguage;
+        return ballot;
       };
 
       mockOvApi.translateBallot.mockImplementationOnce(mockTranslate);
