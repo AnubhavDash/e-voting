@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -22,9 +22,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
  * Saves the setup component verification card keystores.

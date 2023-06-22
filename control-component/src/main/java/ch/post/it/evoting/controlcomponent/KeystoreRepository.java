@@ -12,7 +12,7 @@ import java.nio.file.Paths;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Repository
 public class KeystoreRepository {

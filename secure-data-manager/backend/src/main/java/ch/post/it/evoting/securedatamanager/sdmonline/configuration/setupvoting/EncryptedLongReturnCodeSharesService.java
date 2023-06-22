@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -29,17 +29,17 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
-import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
 import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
 
 import retrofit2.Response;
 

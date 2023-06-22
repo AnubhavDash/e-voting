@@ -31,28 +31,28 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
-import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentShufflePayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.CheckedIllegalStateException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
 
 @ExtendWith(MockitoExtension.class)
 class MixOfflineFacadeTest {

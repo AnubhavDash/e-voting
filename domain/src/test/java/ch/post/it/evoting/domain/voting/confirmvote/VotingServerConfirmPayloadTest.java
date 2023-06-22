@@ -20,7 +20,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @DisplayName("VotingServerConfirmPayload")
 class VotingServerConfirmPayloadTest extends MapperSetUp {

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.BallotContestFactory.createContest;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.Translation;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.createTranslationsWithoutBallotId;
@@ -37,17 +37,17 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.AdministrationBoard;
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.BallotBox;
-import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEvent;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectoralBoard;
-import ch.post.it.evoting.cryptoprimitives.domain.election.Identifier;
-import ch.post.it.evoting.cryptoprimitives.domain.election.VotingCardSet;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.election.AdministrationBoard;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
+import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEvent;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralBoard;
+import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
+import ch.post.it.evoting.evotinglibraries.domain.election.VotingCardSet;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;

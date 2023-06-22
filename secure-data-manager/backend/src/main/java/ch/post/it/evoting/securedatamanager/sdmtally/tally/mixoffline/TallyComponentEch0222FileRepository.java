@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.TALLY_COMPONENT_ECH_0222;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.TALLY_COMPONENT_ECH_0222_XML;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -33,11 +33,11 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.ech.xmlns.ech_0155._4.ExtensionType;
 import ch.ech.xmlns.ech_0222._1.Delivery;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0222Factory;

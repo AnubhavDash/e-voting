@@ -24,7 +24,6 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -33,13 +32,14 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
-import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.EncryptionParametersConfigService;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.EncryptionParametersConfigService;
 
 /**
  * Service that invokes the GenVerDat algorithm described in the cryptographic protocol.

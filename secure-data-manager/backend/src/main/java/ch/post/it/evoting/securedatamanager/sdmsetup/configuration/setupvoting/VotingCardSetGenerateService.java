@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,11 +11,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 
 /**
  * This is an application service that manages voting card sets.

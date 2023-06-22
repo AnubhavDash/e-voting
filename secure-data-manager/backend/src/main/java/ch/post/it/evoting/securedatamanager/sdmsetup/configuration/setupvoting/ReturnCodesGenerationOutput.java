@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
@@ -12,7 +12,7 @@ import java.util.SortedMap;
 
 import com.google.common.collect.ImmutableSortedMap;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
  * Regroups the outputs produced by the {@link VotingCardSetDataGenerationService}.

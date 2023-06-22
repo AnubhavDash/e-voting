@@ -29,8 +29,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -42,10 +40,12 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentShufflePayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
 
 import okhttp3.MediaType;

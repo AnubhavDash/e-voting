@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -28,11 +28,11 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
 
 /**

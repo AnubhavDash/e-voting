@@ -21,8 +21,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -35,6 +33,8 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePay
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
 
@@ -136,7 +136,7 @@ public class LongVoteCastReturnCodesSharesService {
 	private ControlComponenthlVCCPayload deserializeHashPayload(final byte[] payload) {
 		try {
 			return objectMapper.readValue(payload, ControlComponenthlVCCPayload.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
@@ -144,7 +144,7 @@ public class LongVoteCastReturnCodesSharesService {
 	private ControlComponentlVCCSharePayload deserializeControlComponentlVCCSharePayload(final byte[] payload) {
 		try {
 			return objectMapper.readValue(payload, ControlComponentlVCCSharePayload.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}

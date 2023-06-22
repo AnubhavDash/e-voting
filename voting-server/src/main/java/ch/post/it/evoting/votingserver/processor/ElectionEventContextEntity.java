@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;

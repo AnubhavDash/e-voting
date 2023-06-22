@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.voting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;

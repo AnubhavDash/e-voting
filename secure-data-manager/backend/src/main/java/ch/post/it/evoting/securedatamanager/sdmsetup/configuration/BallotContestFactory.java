@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_CANDIDATES;
-import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
-import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_LISTS;
-import static ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_CANDIDATES;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_LISTS;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.getInLanguage;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -27,12 +27,12 @@ import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
-import ch.post.it.evoting.cryptoprimitives.domain.election.Question;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;

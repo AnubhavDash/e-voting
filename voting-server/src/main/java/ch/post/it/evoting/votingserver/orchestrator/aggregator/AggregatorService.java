@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.aggregator;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 
 import java.util.concurrent.CompletableFuture;
 

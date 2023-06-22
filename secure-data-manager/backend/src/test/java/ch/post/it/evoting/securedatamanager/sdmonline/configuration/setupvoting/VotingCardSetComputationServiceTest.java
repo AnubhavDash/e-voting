@@ -29,14 +29,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -44,14 +36,22 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
 
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {

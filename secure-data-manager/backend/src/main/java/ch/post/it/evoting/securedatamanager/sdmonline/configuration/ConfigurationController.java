@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

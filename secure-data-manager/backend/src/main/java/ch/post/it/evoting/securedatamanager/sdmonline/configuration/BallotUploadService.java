@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -26,18 +26,18 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.configuration.BallotDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ChunkedRequestBodyCreator;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
-import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.DatabaseException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotTextRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ChunkedRequestBodyCreator;
+import ch.post.it.evoting.securedatamanager.sdmcommon.DatabaseException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
+import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
 
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;

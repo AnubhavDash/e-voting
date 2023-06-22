@@ -33,9 +33,9 @@ import org.springframework.test.annotation.DirtiesContext;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.CcmjElectionKeysService;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @TestClassOrder(ClassOrderer.OrderAnnotation.class)
 @Order(1)

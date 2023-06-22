@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseFixture;
 
 /**

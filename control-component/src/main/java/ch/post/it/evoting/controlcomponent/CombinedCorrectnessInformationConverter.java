@@ -14,7 +14,7 @@ import javax.persistence.Converter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 
 @Converter
 public class CombinedCorrectnessInformationConverter implements AttributeConverter<CombinedCorrectnessInformation, byte[]> {

@@ -35,14 +35,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -56,17 +48,25 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardHashesPayloadService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentPublicKeysPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.PrimesMappingTableService;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @DisplayName("An ElectoralBoardConstitutionService")
 @ExtendWith(MockitoExtension.class)

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.election.Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN;
+import static ch.post.it.evoting.evotinglibraries.domain.election.Question.WRITE_IN_ATTRIBUTE_NO_WRITE_IN;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.ElectionsConfigFactory.ElectionTypeAttributeIds;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.ElectionsConfigFactory.VoteTypeAttributeIds;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.Translation;
@@ -26,13 +26,13 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
-import ch.post.it.evoting.cryptoprimitives.domain.election.Question;
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.Question;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;

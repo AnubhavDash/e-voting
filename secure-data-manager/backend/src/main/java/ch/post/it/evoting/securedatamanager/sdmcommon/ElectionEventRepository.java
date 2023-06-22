@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 import static java.util.Collections.emptyMap;
 
@@ -18,8 +18,8 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEvent;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEvent;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
 
 /**

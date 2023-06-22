@@ -35,24 +35,24 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
-import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.CantonConfigConfigFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.EntityRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.sdmcommon.AdministrationBoardRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotTextRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.EntityRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
+import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.CantonConfigConfigFileRepository;
 
 /**
  * Saves the election configuration information to the corresponding repositories.

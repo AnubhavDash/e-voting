@@ -3,20 +3,20 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
-import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
 
 /**
  * This is an application service that deals with the computation of voting card data.

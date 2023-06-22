@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.io.IOException;
 
@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.ElectionEventConfigService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.CCKeysNotExistException;
+import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.ElectionEventConfigService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

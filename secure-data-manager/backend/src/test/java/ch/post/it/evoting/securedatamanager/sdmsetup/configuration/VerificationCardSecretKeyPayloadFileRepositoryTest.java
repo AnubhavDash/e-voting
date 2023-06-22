@@ -24,14 +24,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.VerificationCardSecretKeyPayloadFileRepository;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.VerificationCardSecretKey;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.VerificationCardSecretKeyPayload;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.VerificationCardSecretKeyPayloadFileRepository;
 
 @DisplayName("A VerificationCardSecretKeyFileRepository")
 class VerificationCardSecretKeyPayloadFileRepositoryTest {

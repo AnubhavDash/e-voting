@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectoralBoard;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralBoard;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
 
 /**

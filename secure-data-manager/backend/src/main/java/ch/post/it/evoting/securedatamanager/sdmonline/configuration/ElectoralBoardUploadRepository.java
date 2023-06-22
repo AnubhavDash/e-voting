@@ -9,7 +9,7 @@ import static com.google.common.base.Preconditions.checkState;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
 

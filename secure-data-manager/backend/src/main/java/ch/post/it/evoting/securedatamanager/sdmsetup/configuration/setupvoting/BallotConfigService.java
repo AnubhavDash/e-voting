@@ -23,14 +23,14 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 
 /**
  * Service for operates with ballots.

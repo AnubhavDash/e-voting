@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -20,19 +20,19 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
-import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.EncryptionParametersConfigService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.EncryptionParametersConfigService;
 
 /**
  * Service that deals with the pre-computation of voting card sets.

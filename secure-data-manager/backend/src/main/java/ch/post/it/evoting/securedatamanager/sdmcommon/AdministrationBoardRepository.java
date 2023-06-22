@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.AdministrationBoard;
+import ch.post.it.evoting.evotinglibraries.domain.election.AdministrationBoard;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
 
 /**

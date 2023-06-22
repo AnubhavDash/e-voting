@@ -5,7 +5,7 @@ package ch.post.it.evoting.votingserver.processor;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 
 /**
  * Holds the ballot data: the ballot itself and the texts for translations.

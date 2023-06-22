@@ -33,19 +33,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.sdmcommon.CCKeysNotExistException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)

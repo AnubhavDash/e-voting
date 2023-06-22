@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.configuration;
 
 import static ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenKeysCCRAlgorithm.GenKeysCCROutput;
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 
 import javax.transaction.Transactional;
 
@@ -18,13 +18,13 @@ import ch.post.it.evoting.controlcomponent.configuration.setuptally.SetupTallyCC
 import ch.post.it.evoting.controlcomponent.configuration.setuptally.SetupTallyCCMContext;
 import ch.post.it.evoting.controlcomponent.configuration.setuptally.SetupTallyCCMOutput;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenKeysCCRAlgorithm;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 
 @Service
 class KeyGenerationService {

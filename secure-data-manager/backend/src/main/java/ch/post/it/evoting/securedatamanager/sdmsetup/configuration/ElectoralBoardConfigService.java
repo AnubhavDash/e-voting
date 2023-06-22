@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -21,13 +21,13 @@ import org.springframework.stereotype.Service;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.BoardPasswordHashService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")

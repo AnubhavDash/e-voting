@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 

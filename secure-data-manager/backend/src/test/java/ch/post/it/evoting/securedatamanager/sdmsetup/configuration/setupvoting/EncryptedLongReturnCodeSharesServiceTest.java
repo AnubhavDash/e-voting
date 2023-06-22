@@ -30,21 +30,21 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
-import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.EncryptedLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.VotingCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestSpringConfig;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestSpringConfig;
+import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.EncryptedLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.VotingCardSetDownloadService;
 
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)

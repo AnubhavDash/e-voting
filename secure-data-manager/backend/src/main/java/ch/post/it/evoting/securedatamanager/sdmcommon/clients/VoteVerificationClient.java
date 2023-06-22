@@ -5,8 +5,8 @@ package ch.post.it.evoting.securedatamanager.sdmcommon.clients;
 
 import javax.ws.rs.core.MediaType;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 import okhttp3.RequestBody;

@@ -12,7 +12,7 @@ import javax.persistence.Converter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 
 @Converter
 public class BallotConverter implements AttributeConverter<Ballot, byte[]> {

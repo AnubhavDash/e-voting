@@ -13,9 +13,9 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 
 /**
  * Service for operates with ballots.

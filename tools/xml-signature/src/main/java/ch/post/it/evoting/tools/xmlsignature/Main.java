@@ -15,11 +15,11 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.signers.CantonConfigSigner;
 import ch.post.it.evoting.domain.signers.SetupComponentEvotingPrintSigner;
 import ch.post.it.evoting.domain.signers.XmlSigner;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public class Main {
 

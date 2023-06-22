@@ -91,7 +91,7 @@
 		<!-- Testing dependencies -->
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>direct-trust</artifactId>
+			<artifactId>e-voting-libraries-direct-trust</artifactId>
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
