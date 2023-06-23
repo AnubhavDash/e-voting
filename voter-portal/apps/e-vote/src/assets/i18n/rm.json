@@ -100,6 +100,7 @@
   "backenderror.CONFIRMATION_KEY_INVALID": "Incorrect. Vus avais {{retries}} ulteriuras emprovas. Controllai il code sin Vossa carta da votar ed empruvai anc ina giada.",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "Vus avais cuntanschì il dumber permess maximalmain d'emprovas per endatar Voss code. Vus pudais anc adina votar per correspundenza u a l'urna.",
   "backenderror.VOTE_INVALID": "La vusch che Vus empruvais da dar giu è nunvalaivla. Reinizialisai p.pl. il process da votar.",
+  "backenderror.TIMESTAMP_MISALIGNMENT": "Voss temp da sistem para fallà. Per motivs da segirezza dovri in temp correct da sistem per As annunziar en il sistem dad e voting. As infurmai per plaschair Voss temp da sistem u duvrai in auter apparat per As annunziar.",
   "backenderror.ERROR": "Inavvertentamain è capità ina errur (codice da status: {{httpStatus}}). Perfaovur, pruvai pli tard u chattai {{support}}.",
   "backenderror.unknownhttpstatus": "nunenconuschent",
   "choose.main.title": "Dar la vusch",

@@ -132,6 +132,16 @@ module.exports = (function () {
     // Check if errors
     if (!response.ok) {
       const errorJson = await response.json();
+
+      if (errorJson.errorStatus === 'EXTENDED_FACTOR_INVALID') {
+        const serverTimestamp = errorJson.timestamp;
+        const clientTimestamp = Math.floor(Date.now() / 1000);
+
+        const timestampDifference = clientTimestamp - serverTimestamp;
+        if (Math.abs(timestampDifference) > 30) {
+          errorJson.errorStatus = 'TIMESTAMP_MISALIGNMENT';
+        }
+      }
       throw new VotingServerResponseError(errorJson);
     }
 

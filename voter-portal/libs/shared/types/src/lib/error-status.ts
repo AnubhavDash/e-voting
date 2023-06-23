@@ -13,6 +13,7 @@ export enum ErrorStatus {
   ConfirmationKeyInvalid = 'CONFIRMATION_KEY_INVALID',
   ConfirmationAttemptsExceeded = 'CONFIRMATION_ATTEMPTS_EXCEEDED',
   VoteInvalid = 'VOTE_INVALID',
+  TimestampMisaligned = 'TIMESTAMP_MISALIGNMENT',
 
   // only in the voter portal
   ConnectionError = 'CONNECTION_ERROR',

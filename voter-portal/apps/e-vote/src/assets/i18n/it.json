@@ -100,6 +100,7 @@
   "backenderror.CONFIRMATION_KEY_INVALID": "Codice errato. Ha ancora {{retries}} tentativo(i). Riprovi immettendo il codice indicato sul Suo certificato elettorale.",
   "backenderror.CONFIRMATION_ATTEMPTS_EXCEEDED": "Lei ha effettuato il numero massimo di tentativi autorizzato per immettere il codice. Può comunque votare per corrispondenza o recarsi alle urne.",
   "backenderror.VOTE_INVALID": "Il voto che si sta tentando di inviare non è valido. Si prega di riavviare il processo di voto.",
+  "backenderror.TIMESTAMP_MISALIGNMENT": "L'ora del sistema sembra non essere corretta. Per motivi di sicurezza, è necessario che l'ora del sistema sia corretta per accedere al sistema e-voting. Si prega di regolare l'ora del sistema o di utilizzare un altro dispositivo per accedere.",
   "backenderror.ERROR": "Si è verificato un errore imprevisto (codice di stato: {{httpStatus}}). Riprova più tardi o contatta {{support}}.",
   "backenderror.unknownhttpstatus": "sconosciuto",
   "choose.main.title": "Esprimere il voto",
