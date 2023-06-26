@@ -39,7 +39,7 @@ public class VotingCardManagerController {
 	@ResponseStatus(HttpStatus.OK)
 	public List<VotingCardDto> searchVotingCards(
 			@PathVariable(Constants.PARTIAL_VOTING_CARD_ID)
-			final String partialVotingCardId) throws TooManyVerificationCardsException {
+			final String partialVotingCardId) {
 
 		validatePartialUUID(partialVotingCardId, MIN_PARTIAL_UUID_LENGTH);
 

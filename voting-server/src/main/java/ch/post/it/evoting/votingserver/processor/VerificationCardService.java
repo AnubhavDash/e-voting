@@ -217,7 +217,7 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) throws TooManyVerificationCardsException {
+	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
 
 		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(
 				partialVotingCardId);
