@@ -35,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
 @DisplayName("A verificationCardSetService")
-class VerificationCardSetServiceTest {
+class VerificationCardSetServiceIT {
 	private static final Random random = RandomFactory.createRandom();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32);
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32);

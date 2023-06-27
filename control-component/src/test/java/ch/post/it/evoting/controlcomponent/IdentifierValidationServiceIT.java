@@ -32,11 +32,11 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 
-@SpringBootTest(properties = { "application.bootstrap.enabled=true" })
+@SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
 @DisplayName("IdentifierValidator calling...")
-class IdentifierValidationServiceTest {
+class IdentifierValidationServiceIT {
 
 	private static final Random random = RandomFactory.createRandom();
 

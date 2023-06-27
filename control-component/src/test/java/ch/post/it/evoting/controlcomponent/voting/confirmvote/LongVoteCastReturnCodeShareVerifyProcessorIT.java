@@ -127,7 +127,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		hlVCC.add(hashedLongVoteCastReturnCode);
 		hlVCC.addAll(otherCCRsHashedLongVoteCastReturnCodes);
 
-		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", electionEventId, verificationCardSetId, verificationCardId)
+		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID)
 				.map(HashableString::from)
 				.toList();
 		final HashableList i_aux = HashableList.from(i_aux_list);
@@ -142,11 +142,11 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 
 		encryptionGroup = GroupTestData.getLargeGqGroup();
 
-		savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity,
+		savedElectionEventEntity = electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity,
 				new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
-		verificationCardSetService.setLongVoteCastReturnCodesAllowList(verificationCardSetId, L_lVCC);
+		verificationCardSetService.setLongVoteCastReturnCodesAllowList(VERIFICATION_CARD_SET_ID, L_lVCC);
 
 		// Create ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
@@ -154,9 +154,9 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 				encryptionGroup, 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
+		ballotBoxService.save(ballotBoxId, VERIFICATION_CARD_SET_ID, true, 1, 1, 900, primesMappingTable);
 
-		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
+		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(VERIFICATION_CARD_ID, verificationCardSetEntity,
 				new byte[] {});
 
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity();
@@ -172,7 +172,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
 		exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember());
 
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, new GqGroupGenerator(encryptionGroup).genMember());
 
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity =
@@ -211,7 +211,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 				.setStartTime(now.minusHours(1))
 				.setFinishTime(now.plusHours(1))
 				.build();
-		when(electionContextService.getElectionContextEntity(electionEventId)).thenReturn(electionContextEntity);
+		when(electionContextService.getElectionContextEntity(ELECTION_EVENT_ID)).thenReturn(electionContextEntity);
 
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
@@ -236,9 +236,9 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		assertNotNull(longVoteCastReturnCodesShare);
 
 		assertEquals(1, longVoteCastReturnCodesShare.nodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesShare.electionEventId());
-		assertEquals(verificationCardSetId, longVoteCastReturnCodesShare.verificationCardSetId());
-		assertEquals(verificationCardId, longVoteCastReturnCodesShare.verificationCardId());
+		assertEquals(ELECTION_EVENT_ID, longVoteCastReturnCodesShare.electionEventId());
+		assertEquals(VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesShare.verificationCardSetId());
+		assertEquals(VERIFICATION_CARD_ID, longVoteCastReturnCodesShare.verificationCardId());
 		assertEquals(longVoteCastReturnCodeShare, longVoteCastReturnCodesShare.longVoteCastReturnCodeShare());
 		assertEquals(exponentiationProof, longVoteCastReturnCodesShare.exponentiationProof());
 	}
@@ -252,7 +252,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
 				Alias.getControlComponentByNodeId(nodeId));
 		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
-				ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+				ChannelSecurityContextData.controlComponenthlVCC(nodeId, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID));
 
 		return controlComponenthlVCCPayload;
 	}

@@ -33,7 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
 @DisplayName("ElectionEventService")
-class ElectionEventServiceTest {
+class ElectionEventServiceIT {
 
 	private static final Random random = RandomFactory.createRandom();
 

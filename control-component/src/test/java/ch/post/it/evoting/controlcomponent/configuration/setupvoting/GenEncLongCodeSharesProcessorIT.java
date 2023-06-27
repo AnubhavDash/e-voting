@@ -119,7 +119,7 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 	@Test
 	@DisplayName("Happy Path Gen Enc Long Code Share Processing")
 	void happyPathGenEncLongCodeShareProcessing() throws SignatureException, IOException {
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(ELECTION_EVENT_ID.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
 		final MessageProperties messageProperties = new MessageProperties();
@@ -150,7 +150,7 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 	@Test
 	@DisplayName("Happy Path concurrent Gen Enc Long Code Share Processing")
 	void happyPathConcurrentGenEncLongCodeShareProcessing() throws SignatureException, IOException {
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(ELECTION_EVENT_ID.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
 
 		final Resource payloadsResource0 = new ClassPathResource(

@@ -97,12 +97,12 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 
 		// Save election event.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
+		final ElectionEventEntity electionEventEntity = electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 
 		// Save verification card set.
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 				Collections.singletonList(new CorrectnessInformation("1", 5, 5, listOfWriteInOptions)));
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, electionEventEntity,
 				combinedCorrectnessInformation);
 		verificationCardSetService.save(verificationCardSetEntity);
 
@@ -110,7 +110,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		final String verificationCardId = "dd4063884c144446a6dfb63c42eb9e86";
-		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
+		verificationCardService.save(new VerificationCard(verificationCardId, VERIFICATION_CARD_SET_ID, publicKey));
 
 		// Save ElectionEventContext.
 		final URL electionEventContextPayloadUrl = PartialDecryptProcessorIT.class.getResource(
@@ -142,7 +142,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 	@Test
 	@DisplayName("a request for the first time perform calculation")
 	void firstTimeCommand() throws SignatureException {
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(ELECTION_EVENT_ID.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		// Send to request queue the VotingServerEncryptedVotePayload.

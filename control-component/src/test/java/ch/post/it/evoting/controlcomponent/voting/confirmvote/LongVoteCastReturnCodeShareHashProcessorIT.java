@@ -105,7 +105,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 			@Autowired
 			final VerificationCardStateService verificationCardStateService) throws IOException, SignatureException {
 
-		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 
 		// Election group.
 		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
@@ -113,10 +113,10 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 
 		// Create election event.
-		savedElectionEventEntity = electionEventService.save(electionEventId, gqGroup);
+		savedElectionEventEntity = electionEventService.save(ELECTION_EVENT_ID, gqGroup);
 
 		// Create verification card set.
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity,
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity,
 				new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 
@@ -126,19 +126,19 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 				gqGroup, 1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
+		ballotBoxService.save(ballotBoxId, VERIFICATION_CARD_SET_ID, true, 1, 1, 900, primesMappingTable);
 
 		// Create verification card.
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
-		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
+		verificationCardService.save(new VerificationCard(VERIFICATION_CARD_ID, VERIFICATION_CARD_SET_ID, publicKey));
 
 		// Create CCRj election keys.
 		final ZqElement ccrKey = zqGroupGenerator.genRandomZqElementMember();
 		final ElGamalMultiRecipientKeyPair elGamalMultiRecipientKeyPair = elGamalGenerator.genRandomKeyPair(10);
-		ccrjReturnCodesKeysService.save(new CcrjReturnCodesKeys(electionEventId, ccrKey, elGamalMultiRecipientKeyPair));
+		ccrjReturnCodesKeysService.save(new CcrjReturnCodesKeys(ELECTION_EVENT_ID, ccrKey, elGamalMultiRecipientKeyPair));
 
 		//Mark card as LCC share created
-		verificationCardStateService.setSentVote(verificationCardId);
+		verificationCardStateService.setSentVote(VERIFICATION_CARD_ID);
 
 		// Generate request payload.
 		final GqElement confirmationKeyElement = new GqGroupGenerator(gqGroup).genMember();
@@ -148,7 +148,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 
 		votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey);
 		votingServerSigner.sign(votingServerConfirmPayload,
-				ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId, verificationCardId));
+				ChannelSecurityContextData.votingServerConfirm(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID));
 	}
 
 	@AfterAll
@@ -168,7 +168,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 				.setStartTime(now.minusHours(1))
 				.setFinishTime(now.plusHours(1))
 				.build();
-		when(electionContextService.getElectionContextEntity(electionEventId)).thenReturn(electionContextEntity);
+		when(electionContextService.getElectionContextEntity(ELECTION_EVENT_ID)).thenReturn(electionContextEntity);
 
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();

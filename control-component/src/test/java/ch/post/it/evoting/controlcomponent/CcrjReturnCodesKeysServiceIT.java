@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
 @DisplayName("CcrjReturnCodesKeysService")
-class CcrjReturnCodesKeysServiceTest {
+class CcrjReturnCodesKeysServiceIT {
 
 	private static final Random random = RandomFactory.createRandom();
 

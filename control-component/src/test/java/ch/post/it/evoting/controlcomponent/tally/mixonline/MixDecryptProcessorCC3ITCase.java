@@ -42,12 +42,13 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @TestClassOrder(ClassOrderer.OrderAnnotation.class)
 @Order(3)
-@SpringBootTest(properties = { "nodeID=3" })
+@SpringBootTest(properties = { "nodeID=3", "application.bootstrap.enabled=true" })
 @DisplayName("MixDecryptProcessor on node 3 consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_3 = 3;
+	private static final String electionEventId = electionEventContext.electionEventId();
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;

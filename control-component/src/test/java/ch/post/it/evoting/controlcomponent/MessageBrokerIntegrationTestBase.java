@@ -37,8 +37,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 
-import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
-
 @SpringBootTest(properties = { "application.bootstrap.enabled=true" })
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
@@ -143,9 +141,9 @@ public abstract class MessageBrokerIntegrationTestBase {
 	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_4 = MIX_DEC_ONLINE_REQUEST_PATTERN + "4";
 	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_4 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "4";
 	// These must match the ids in the test jsons.
-	protected static final String electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
-	protected static final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
-	protected static final String verificationCardId = "dd4063884c144446a6dfb63c42eb9e86";
+	protected static final String ELECTION_EVENT_ID = "e3e3c2fd8a16489291c5c24e7b74b26e";
+	protected static final String VERIFICATION_CARD_SET_ID = "e77dbe3c70874ea584c490a0c6ac0ca4";
+	protected static final String VERIFICATION_CARD_ID = "dd4063884c144446a6dfb63c42eb9e86";
 
 	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.11.13-management")
 			.withNetworkAliases("bridge")

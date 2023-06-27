@@ -47,7 +47,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @SpringBootTest
 @ActiveProfiles("test")
 @DisplayName("BallotBoxService")
-class BallotBoxServiceTest {
+class BallotBoxServiceIT {
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final int ID_LENGTH = 32;

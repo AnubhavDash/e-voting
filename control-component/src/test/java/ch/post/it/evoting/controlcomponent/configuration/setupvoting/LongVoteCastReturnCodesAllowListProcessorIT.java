@@ -85,7 +85,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 			final KeystoreRepository repository) throws SignatureException, IOException {
 
 		// Save election event.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
+		final ElectionEventEntity electionEventEntity = electionEventService.save(ELECTION_EVENT_ID, GroupTestData.getGqGroup());
 
 		// Save verification card sets.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, electionEventEntity,
@@ -94,12 +94,12 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 
 		// Request payload.
 		signedSetupComponentLVCCAllowListPayload =
-				new SetupComponentLVCCAllowListPayload(electionEventId, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
+				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
 		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(),
 				"PKCS12",
 				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG);
 		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
-				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, VERIFICATION_CARD_SET_ID));
+				ChannelSecurityContextData.setupComponentLVCCAllowList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(signature));
 	}
 
@@ -139,6 +139,6 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 				objectMapper.readValue(responseMessage.getBody(), LongVoteCastReturnCodesAllowListResponsePayload.class);
 
 		assertEquals(1, longVoteCastReturnCodesAllowListResponsePayload.nodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
+		assertEquals(ELECTION_EVENT_ID, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
 	}
 }

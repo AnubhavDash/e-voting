@@ -39,7 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
 @DisplayName("ExactlyOnceCommandExecutor calling")
-class ExactlyOnceCommandExecutorTest {
+class ExactlyOnceCommandExecutorIT {
 
 	private static final String BAD_INPUT_ID = "Bad input";
 	private static final Random random = RandomFactory.createRandom();
