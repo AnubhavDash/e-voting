@@ -11,7 +11,7 @@ import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
-import { RandomInt, RandomStartVotingKey } from '@swiss-post/shared/testing';
+import { ParagraphsTestingDirective, RandomInt, RandomStartVotingKey } from '@swiss-post/shared/testing';
 import {
   BackendErrorComponent,
   CancelState,
@@ -55,6 +55,7 @@ describe('StartVotingComponent', () => {
       ],
       declarations: [
         StartVotingComponent,
+        ParagraphsTestingDirective,
         MockComponent(ClearableInputComponent),
         MockComponent(ExtendedFactorComponent),
         MockComponent(BackendErrorComponent),
@@ -170,6 +171,16 @@ describe('StartVotingComponent', () => {
         expect(leaveMessage).toBeTruthy();
         expect(leaveMessage.nativeElement.textContent).toContain(`startvoting.leave.${extendedFactor}`);
       });
+    });
+
+    it('should show the proper message if the voting process was quit', () => {
+      processCancellationService.cancelState = CancelState.QUIT;
+
+      fixture.detectChanges();
+
+      const leaveMessage = getInfoMessage('quitMessage');
+      expect(leaveMessage).toBeTruthy();
+      expect(leaveMessage.nativeElement.textContent).toContain(`startvoting.quittedsuccessfully`);
     });
   });
 });
