@@ -4,7 +4,9 @@
 package ch.post.it.evoting.votingserver.orchestrator.voting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkState;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -44,16 +46,12 @@ public class CommandFacade {
 				.nodeId(nodeId)
 				.build();
 		commandService.saveRequest(commandId, payload);
-		LOGGER.info("Saved request [context: {}, contextId: {}, correlationId: {}, nodeId: {}]", context, contextId, correlationId, nodeId);
+		LOGGER.info("Saved request [commandId: {}]", commandId);
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveResponse(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
-		if (!commandService.isRequestForContextIdAndContextAndNodeIdPresent(contextId, context.toString(), nodeId)) {
-			LOGGER.warn("No request corresponding to this response found. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId,
-					nodeId);
-		}
 
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
@@ -61,9 +59,24 @@ public class CommandFacade {
 				.correlationId(correlationId)
 				.nodeId(nodeId)
 				.build();
-		commandService.saveResponse(commandId, encodedResponse);
 
-		LOGGER.info("Saved response [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
+		final List<Command> identicalCommand = commandService.findSemanticallyIdenticalCommand(commandId);
+		checkState(identicalCommand.size() <= 1, "Multiple semantically identical commands exist. [commandId: {}]", commandId);
+
+		if (identicalCommand.size() == 1) {
+			final byte[] responsePayload = identicalCommand.get(0).getResponsePayload();
+			if (Arrays.equals(encodedResponse, responsePayload)) {
+				LOGGER.warn("Received duplicated response, doing nothing. [commandId: {}]", commandId);
+			} else {
+				LOGGER.error("New response does not match previous response, doing nothing. [commandId: {}]", commandId);
+			}
+
+		} else {
+			LOGGER.warn("No request corresponding to this response found. [commandId: {}]", commandId);
+		}
+
+		commandService.saveResponse(commandId, encodedResponse);
+		LOGGER.info("Saved response. [commandId: {}]", commandId);
 	}
 
 	/**
