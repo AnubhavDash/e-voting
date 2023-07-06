@@ -65,18 +65,24 @@ public class CommandFacade {
 
 		if (identicalCommand.size() == 1) {
 			final byte[] responsePayload = identicalCommand.get(0).getResponsePayload();
+
+			// First time receiving a corresponding response, save it.
+			if (responsePayload == null) {
+				commandService.saveResponse(commandId, encodedResponse);
+				LOGGER.info("Saved response. [commandId: {}]", commandId);
+				return;
+			}
+
+			// Otherwise check if response is duplicated or not. In both cases, discard response.
 			if (Arrays.equals(encodedResponse, responsePayload)) {
 				LOGGER.warn("Received duplicated response, doing nothing. [commandId: {}]", commandId);
 			} else {
-				LOGGER.error("New response does not match previous response, doing nothing. [commandId: {}]", commandId);
+				LOGGER.error("New response does not match previous response. [commandId: {}]", commandId);
 			}
-
 		} else {
-			LOGGER.warn("No request corresponding to this response found. [commandId: {}]", commandId);
+			LOGGER.warn("No request corresponding to this response found, doing nothing. [commandId: {}]", commandId);
 		}
 
-		commandService.saveResponse(commandId, encodedResponse);
-		LOGGER.info("Saved response. [commandId: {}]", commandId);
 	}
 
 	/**
