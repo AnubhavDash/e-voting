@@ -15,6 +15,17 @@ class WorkerWrapper {
     this.worker.onmessage = handleResponseFromWorker;
   }
 
+  /**
+   * Provides a fresh new instance of WorkerWrapper.
+   * @returns {WorkerWrapper}
+   */
+  static getInstance() {
+    if (!WorkerWrapper.instance) {
+      WorkerWrapper.instance = new WorkerWrapper();
+    }
+    return WorkerWrapper.instance;
+  }
+
   invoke(operation) {
     return sendRequestToWorker(this.worker, {
       operation: operation,

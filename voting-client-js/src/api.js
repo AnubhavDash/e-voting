@@ -2,14 +2,14 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-const { WorkerWrapper } = require('./worker-wrapper');
+const { WorkerWrapper } = require("./worker-wrapper");
 
 /**
  * Provides an api to the Voter-Portal to communicate with the Voting-Server for all the voting phases described in the protocol.
  */
 window.OvApi = function() {
 
-  const workerWrapper = new WorkerWrapper();
+  const workerWrapper = WorkerWrapper.getInstance();
   return {
     /**
      * Authenticates the voter to the Voting-Server.
