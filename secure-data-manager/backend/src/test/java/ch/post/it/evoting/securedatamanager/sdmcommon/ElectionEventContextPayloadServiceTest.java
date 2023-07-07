@@ -46,8 +46,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
 @DisplayName("An ElectionEventContextPayloadService")
 class ElectionEventContextPayloadServiceTest {
@@ -71,11 +71,13 @@ class ElectionEventContextPayloadServiceTest {
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
-		final VoteVerificationClient voteVerificationClient = mock(VoteVerificationClient.class);
+
 		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 
+		final WebClientFactory webClientFactory = mock(WebClientFactory.class);
+
 		electionEventContextPayloadService = new ElectionEventContextPayloadService(objectMapper, false,
-				voteVerificationClient, electionEventContextRepository, electionEventContextPayloadFileRepository);
+				webClientFactory, electionEventContextRepository, electionEventContextPayloadFileRepository);
 	}
 
 	private ElectionEventContextPayload validElectionEventContextPayload() {
@@ -136,10 +138,12 @@ class ElectionEventContextPayloadServiceTest {
 			pathResolver = new PathResolver(tempDir.toString());
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
-			final VoteVerificationClient voteVerificationClient = mock(VoteVerificationClient.class);
+
 			final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
 
-			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(objectMapper, false, voteVerificationClient,
+			final WebClientFactory webClientFactory = mock(WebClientFactory.class);
+
+			electionEventContextPayloadServiceTemp = new ElectionEventContextPayloadService(objectMapper, false, webClientFactory,
 					electionEventContextRepository, electionEventContextPayloadFileRepositoryTemp);
 		}
 
@@ -222,5 +226,4 @@ class ElectionEventContextPayloadServiceTest {
 		}
 
 	}
-
 }

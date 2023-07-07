@@ -7,44 +7,35 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.UncheckedIOException;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ChunkedRequestBodyCreator;
-import ch.post.it.evoting.securedatamanager.sdmcommon.RemoteService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import okhttp3.RequestBody;
+import reactor.core.publisher.Mono;
 
 @Service
 public class SetupComponentVoterAuthenticationPayloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVoterAuthenticationPayloadService.class);
 
-	private final ObjectMapper objectMapper;
 	private final boolean isVotingPortalEnabled;
-	private final VoteVerificationClient voteVerificationClient;
 	private final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository;
+	private final WebClientFactory webClientFactory;
 
 	public SetupComponentVoterAuthenticationPayloadService(
-			final ObjectMapper objectMapper,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled,
-			final VoteVerificationClient voteVerificationClient,
-			final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository) {
-		this.objectMapper = objectMapper;
+			final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository,
+			final WebClientFactory webClientFactory) {
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
-		this.voteVerificationClient = voteVerificationClient;
 		this.setupComponentVoterAuthenticationPayloadFileRepository = setupComponentVoterAuthenticationPayloadFileRepository;
+		this.webClientFactory = webClientFactory;
 	}
 
 	/**
@@ -101,26 +92,22 @@ public class SetupComponentVoterAuthenticationPayloadService {
 
 		final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload = load(electionEventId,
 				verificationCardSetId);
-		final byte[] payloadBytes;
-		try {
-			payloadBytes = objectMapper.writeValueAsBytes(setupComponentVoterAuthenticationDataPayload);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize voter authentication payload. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId), e);
-		}
 
-		final RequestBody requestBody = ChunkedRequestBodyCreator.forJsonPayload(payloadBytes);
+		ResponseEntity<Void> response = webClientFactory.getWebClient(
+						String.format("Request for uploading voter authentication payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
+								electionEventId, verificationCardSetId))
+				.post()
+				.uri(uriBuilder -> uriBuilder.path(
+								"api/v1/processor/configuration/setupvoting/voterauthenticationdata/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+						.build(electionEventId, verificationCardSetId))
+				.body(Mono.just(setupComponentVoterAuthenticationDataPayload), setupComponentVoterAuthenticationDataPayload.getClass())
+				.retrieve()
+				.toBodilessEntity()
+				.block();
 
-		RemoteService.call(voteVerificationClient.uploadVoterAuthenticationData(electionEventId, verificationCardSetId, requestBody))
-				.networkErrorMessage("Failed to communicate with vote verification.")
-				.unsuccessfulResponseErrorMessage(
-						"Request for uploading voter authentication payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
-						electionEventId, verificationCardSetId)
-				.execute();
+		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 
 		LOGGER.info("Successfully uploaded voter authentication payload. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 	}
-
 }

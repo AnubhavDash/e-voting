@@ -27,7 +27,6 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
@@ -100,7 +99,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 								String.format(
 										"Error trying to set voting card set status to precomputed. [electionEventId: %s, votingCardSetId: %s]",
 										electionEventId, votingCardSetId), e);
-					} catch (final PayloadStorageException | ResourceNotFoundException e) {
+					} catch (final ResourceNotFoundException e) {
 						throw new IllegalStateException(
 								String.format("Failed to pre-compute voting card set. [electionEventId: %s, votingCardSetId: %s]",
 										electionEventId, votingCardSetId), e);
@@ -123,11 +122,10 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * Pre-compute a voting card set.
 	 *
 	 * @throws InvalidStatusTransitionException If the original status does not allow pre-computing
-	 * @throws PayloadStorageException          If an error occurs while storing the payload.
 	 */
 	@VisibleForTesting
 	void precomputeVotingCardSet(final String votingCardSetId, final String electionEventId, final String adminBoardId)
-			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException {
+			throws ResourceNotFoundException, InvalidStatusTransitionException {
 
 		validateUUID(votingCardSetId);
 		validateUUID(electionEventId);
@@ -151,7 +149,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	private void precomputeVerificationCardSet(final VerificationCardSet precomputeContext)
-			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException {
+			throws ResourceNotFoundException, InvalidStatusTransitionException {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final String votingCardSetId = precomputeContext.votingCardSetId();

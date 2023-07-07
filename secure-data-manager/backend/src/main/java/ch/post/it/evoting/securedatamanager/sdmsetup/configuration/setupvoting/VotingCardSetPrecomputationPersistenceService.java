@@ -55,7 +55,6 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
@@ -118,8 +117,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	 * Persists the payloads containing the information from the output of the GenVerDat algorithm.
 	 */
 	public void persistPrecomputationPayloads(final VerificationCardSet precomputeContext, final List<GenVerDatOutput> genVerDatOutputs,
-			final String ballotId, final String ballotAlias, final String ballotBoxesByElectionEvent, final Ballot ballot)
-			throws PayloadStorageException {
+			final String ballotId, final String ballotAlias, final String ballotBoxesByElectionEvent, final Ballot ballot) {
 		checkNotNull(precomputeContext);
 		checkNotNull(genVerDatOutputs);
 		validateUUID(ballotId);
@@ -175,7 +173,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private void persistSetupComponentVerificationData(final VerificationCardSet precomputeContext, final GqGroup encryptionGroup,
-			final List<GenVerDatOutput> genVerDatOutputs, final Ballot ballot) throws PayloadStorageException {
+			final List<GenVerDatOutput> genVerDatOutputs, final Ballot ballot) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);

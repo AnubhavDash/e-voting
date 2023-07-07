@@ -28,7 +28,6 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusS
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
@@ -87,12 +86,7 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 			deleteNodeContributions(electionEventId, verificationCardSetId);
 
-			final int chunkCount;
-			try {
-				chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
-			} catch (final PayloadStorageException e) {
-				throw new IllegalStateException("Failed to get the chunk count.", e);
-			}
+			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 
 			IntStream.range(0, chunkCount)
 					.parallel()

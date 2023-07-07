@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,9 +24,9 @@ import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequ
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import retrofit2.Response;
+import reactor.core.publisher.Mono;
 
 /**
  * This is a service for handling election event entities.
@@ -35,20 +36,20 @@ public class ElectionEventService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventService.class);
 	private final ElectionEventRepository electionEventRepository;
-	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 	private final boolean isVotingPortalEnabled;
+	private final WebClientFactory webClientFactory;
 
 	public ElectionEventService(
 			final ElectionEventRepository electionEventRepository,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final WebClientFactory webClientFactory,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final EncryptionParametersPayloadService encryptionParametersPayloadService,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.electionEventRepository = electionEventRepository;
-		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.webClientFactory = webClientFactory;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
@@ -73,18 +74,23 @@ public class ElectionEventService {
 		final GqGroup gqGroup = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);
 		final ControlComponentKeyGenerationRequestPayload requestPayload = new ControlComponentKeyGenerationRequestPayload(electionEventId, gqGroup);
 
-		final Response<List<ControlComponentPublicKeysPayload>> response =
-				RemoteService.call(messageBrokerOrchestratorClient.generateCCKeys(electionEventId, requestPayload))
-						.networkErrorMessage("Failed to communicate with message broker orchestrator.")
-						.unsuccessfulResponseErrorMessage("Request for the Control Components keys failed. [electionEventId: %s]", electionEventId)
-						.execute();
+		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
+						String.format("Request for the Control Components keys failed. [electionEventId: %s]", electionEventId))
+				.post()
+				.uri(uriBuilder -> uriBuilder.path("api/v1/configuration/setupvoting/keygeneration/electionevent/{electionEventId}")
+						.build(electionEventId))
+				.accept(MediaType.APPLICATION_JSON)
+				.body(Mono.just(requestPayload), ControlComponentKeyGenerationRequestPayload.class)
+				.retrieve()
+				.bodyToFlux(ControlComponentPublicKeysPayload.class)
+				.collectList()
+				.block();
 
-		checkState(response.body() != null, "Response body of the request for the Control Components keys body is null. [electionEventId: %s]",
+		checkState(controlComponentPublicKeysPayloads != null,
+				"Response of the request for the Control Components keys body is null. [electionEventId: %s]",
 				electionEventId);
 
 		LOGGER.info("Successfully retrieved control component public keys payloads. [electionEventId: {}]", electionEventId);
-
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = response.body();
 
 		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentConstants.NODE_IDS.size(),
 				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",

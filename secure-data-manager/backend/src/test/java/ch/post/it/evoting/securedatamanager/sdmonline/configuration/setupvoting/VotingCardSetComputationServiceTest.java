@@ -47,7 +47,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
@@ -81,7 +80,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Test
-	void compute() throws IOException, URISyntaxException, PayloadStorageException {
+	void compute() throws IOException, URISyntaxException {
 		ballot = DomainObjectMapper.getNewInstance()
 				.readValue(VotingCardSetComputationServiceTest.class.getClassLoader().getResource("ballot.json"), Ballot.class);
 

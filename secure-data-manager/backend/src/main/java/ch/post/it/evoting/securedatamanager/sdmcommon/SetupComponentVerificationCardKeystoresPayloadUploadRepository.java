@@ -6,35 +6,27 @@ package ch.post.it.evoting.securedatamanager.sdmcommon;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.UncheckedIOException;
-
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import okhttp3.RequestBody;
+import reactor.core.publisher.Mono;
 
 @Repository
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 
-	private final ObjectMapper objectMapper;
-	private final VoteVerificationClient voteVerificationClient;
-
 	private final boolean isVotingPortalEnabled;
+	private WebClientFactory webClientFactory;
 
 	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(
-			final ObjectMapper objectMapper,
-			final VoteVerificationClient voteVerificationClient,
+			final WebClientFactory webClientFactory,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
-
-		this.objectMapper = objectMapper;
-		this.voteVerificationClient = voteVerificationClient;
+		this.webClientFactory = webClientFactory;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
@@ -52,21 +44,21 @@ public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 
 		final String electionEventId = setupComponentVerificationCardKeystoresPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId();
-		final RequestBody requestBody;
-		try {
-			requestBody = ChunkedRequestBodyCreator.forJsonPayload(objectMapper.writeValueAsBytes(setupComponentVerificationCardKeystoresPayload));
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format(
-							"Failed to serialize setupComponentVerificationCardKeystoresPayload. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId), e);
-		}
 
-		RemoteService.call(voteVerificationClient.uploadSetupComponentVerificationCardKeystores(electionEventId, verificationCardSetId, requestBody))
-				.networkErrorMessage("Failed to communicate with vote verification.")
-				.unsuccessfulResponseErrorMessage("Request for uploading setup component verification card keystores payload failed. "
-								+ "[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId)
-				.execute();
+		final ResponseEntity<Void> response = webClientFactory.getWebClient(
+						String.format("Request for uploading setup component verification card keystores payload failed. "
+								+ "[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId))
+				.post()
+				.uri(uriBuilder -> uriBuilder.path(
+								"api/v1/processor/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+						.build(electionEventId, verificationCardSetId))
+				.accept(MediaType.APPLICATION_JSON)
+				.body(Mono.just(setupComponentVerificationCardKeystoresPayload), SetupComponentVerificationCardKeystoresPayload.class)
+				.retrieve()
+				.toBodilessEntity()
+				.block();
+
+		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 	}
 
 }

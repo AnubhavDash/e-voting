@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -18,6 +17,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import com.google.common.base.Throwables;
 
@@ -41,10 +42,10 @@ import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import retrofit2.Call;
-import retrofit2.Response;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)
@@ -58,15 +59,14 @@ class ElectionEventServiceTest {
 	private EncryptionParametersPayloadService encryptionParametersPayloadServiceMock;
 	@Mock
 	private ControlComponentPublicKeysService controlComponentPublicKeysService;
-	@Mock
-	private MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-
 	private ElectionEventService electionEventService;
+	@Mock
+	private WebClientFactory webClientFactory;
 
 	@BeforeEach
 	void setUp() {
 		electionEventService = new ElectionEventService(mock(
-				ElectionEventRepository.class), messageBrokerOrchestratorClient, controlComponentPublicKeysService,
+				ElectionEventRepository.class), webClientFactory, controlComponentPublicKeysService,
 				encryptionParametersPayloadServiceMock,
 				true);
 	}
@@ -78,6 +78,7 @@ class ElectionEventServiceTest {
 
 	@DisplayName("executing requestCCKeys(), with an invalid number of keys retrieved, throws an IllegalStateException.")
 	@Test
+	@SuppressWarnings("unchecked")
 	void requestCCKeysInvalidTotalExpectedKeys() throws IOException {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
@@ -88,10 +89,20 @@ class ElectionEventServiceTest {
 				.map(this::createControlComponentPayload)
 				.toList();
 
-		@SuppressWarnings("unchecked")
-		final Call<List<ControlComponentPublicKeysPayload>> responseBody = mock(Call.class);
-		when(responseBody.execute()).thenReturn(Response.success(controlComponentPublicKeysPayloads));
-		when(messageBrokerOrchestratorClient.generateCCKeys(eq(ELECTION_EVENT_ID), any())).thenReturn(responseBody);
+		final WebClient webClient = mock(WebClient.class);
+		final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
+		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+		final Flux<ControlComponentPublicKeysPayload> flux = mock(Flux.class);
+		final Mono<List<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
+		when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
+		when(webClient.post()).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.accept(any())).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
+		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
+		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
+		when(flux.collectList()).thenReturn(mono);
+		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
 		final IllegalStateException illegalStateException =
 				assertThrows(IllegalStateException.class, () -> electionEventService.requestCCKeys(ELECTION_EVENT_ID));
@@ -105,7 +116,8 @@ class ElectionEventServiceTest {
 
 	@DisplayName("executing requestCCKeys(), with keys retrieved from invalid nodes, throws an IllegalStateException.")
 	@Test
-	void requestCCKeysInvalidExpectedKeys() throws IOException {
+	@SuppressWarnings("unchecked")
+	void requestCCKeysInvalidExpectedKeys() {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
@@ -116,11 +128,20 @@ class ElectionEventServiceTest {
 				.collect(Collectors.toList());
 		controlComponentPublicKeysPayloads.add(createControlComponentPayload(ControlComponentConstants.NODE_IDS.last()));
 
-		@SuppressWarnings("unchecked")
-		final Call<List<ControlComponentPublicKeysPayload>> responseBody = mock(Call.class);
-		when(responseBody.execute()).thenReturn(Response.success(controlComponentPublicKeysPayloads));
-
-		when(messageBrokerOrchestratorClient.generateCCKeys(eq(ELECTION_EVENT_ID), any())).thenReturn(responseBody);
+		final WebClient webClient = mock(WebClient.class);
+		final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
+		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+		final Flux<ControlComponentPublicKeysPayload> flux = mock(Flux.class);
+		final Mono<List<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
+		when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
+		when(webClient.post()).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.accept(any())).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
+		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
+		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
+		when(flux.collectList()).thenReturn(mono);
+		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
 		final IllegalStateException illegalStateException =
 				assertThrows(IllegalStateException.class, () -> electionEventService.requestCCKeys(ELECTION_EVENT_ID));
@@ -147,7 +168,8 @@ class ElectionEventServiceTest {
 
 	@DisplayName("executing requestCCKeys(), with valid keys retrieved, does not throw and saves.")
 	@Test
-	void requestCCKeysHappyPath() throws IOException {
+	@SuppressWarnings("unchecked")
+	void requestCCKeysHappyPath() {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
@@ -156,11 +178,20 @@ class ElectionEventServiceTest {
 				.map(this::createControlComponentPayload)
 				.collect(Collectors.toList());
 
-		@SuppressWarnings("unchecked")
-		final Call<List<ControlComponentPublicKeysPayload>> responseBody = mock(Call.class);
-		when(responseBody.execute()).thenReturn(Response.success(controlComponentPublicKeysPayloads));
-
-		when(messageBrokerOrchestratorClient.generateCCKeys(eq(ELECTION_EVENT_ID), any())).thenReturn(responseBody);
+		final WebClient webClient = mock(WebClient.class);
+		final WebClient.RequestBodyUriSpec requestBodyUriSpec = mock(WebClient.RequestBodyUriSpec.class);
+		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+		final Flux<ControlComponentPublicKeysPayload> flux = mock(Flux.class);
+		final Mono<List<ControlComponentPublicKeysPayload>> mono = mock(Mono.class);
+		when(webClientFactory.getWebClient(anyString())).thenReturn(webClient);
+		when(webClient.post()).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.uri(any(Function.class))).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.accept(any())).thenReturn(requestBodyUriSpec);
+		when(requestBodyUriSpec.retrieve()).thenReturn(responseSpec);
+		when(requestBodyUriSpec.body(any(), any(Class.class))).thenReturn(requestBodyUriSpec);
+		when(responseSpec.bodyToFlux(ControlComponentPublicKeysPayload.class)).thenReturn(flux);
+		when(flux.collectList()).thenReturn(mono);
+		when(mono.block()).thenReturn(controlComponentPublicKeysPayloads);
 
 		assertDoesNotThrow(() -> electionEventService.requestCCKeys(ELECTION_EVENT_ID));
 		verify(controlComponentPublicKeysService, times(ControlComponentConstants.NODE_IDS.size())).save(any());

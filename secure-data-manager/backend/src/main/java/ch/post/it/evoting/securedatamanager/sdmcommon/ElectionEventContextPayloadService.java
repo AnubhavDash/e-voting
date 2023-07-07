@@ -18,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -26,7 +27,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
+
+import reactor.core.publisher.Mono;
 
 /**
  * Allows saving, retrieving and finding existing election event context payloads.
@@ -39,20 +42,20 @@ public class ElectionEventContextPayloadService {
 
 	private final ObjectMapper objectMapper;
 	private final boolean isVotingPortalEnabled;
-	private final VoteVerificationClient voteVerificationClient;
 	private final ElectionEventContextRepository electionEventContextRepository;
 	private final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
+	private WebClientFactory webClientFactory;
 
 	public ElectionEventContextPayloadService(
 			final ObjectMapper objectMapper,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled,
-			final VoteVerificationClient voteVerificationClient,
+			final WebClientFactory webClientFactory,
 			final ElectionEventContextRepository electionEventContextRepository,
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository) {
 		this.objectMapper = objectMapper;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
-		this.voteVerificationClient = voteVerificationClient;
+		this.webClientFactory = webClientFactory;
 		this.electionEventContextRepository = electionEventContextRepository;
 		this.electionEventContextPayloadFileRepository = electionEventContextPayloadFileRepository;
 	}
@@ -135,10 +138,17 @@ public class ElectionEventContextPayloadService {
 		checkState(electionEventContextPayload.getElectionEventContext().finishTime().isAfter(LocalDateTime.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 
-		RemoteService.call(voteVerificationClient.uploadElectionEventContext(electionEventId, electionEventContextPayload))
-				.networkErrorMessage("Failed to communicate with vote verification.")
-				.unsuccessfulResponseErrorMessage("Request for uploading election event context failed. [electionEventId: %s]", electionEventId)
-				.execute();
+		final ResponseEntity<Void> response = webClientFactory.getWebClient(
+						String.format("Request for uploading election event context failed. [electionEventId: %s]", electionEventId))
+				.post()
+				.uri(uriBuilder -> uriBuilder.path("api/v1/processor/configuration/electioncontext/electionevent/{electionEventId}")
+						.build(electionEventId))
+				.body(Mono.just(electionEventContextPayload), ElectionEventContextPayload.class)
+				.retrieve()
+				.toBodilessEntity()
+				.block();
+
+		checkState(checkNotNull(response).getStatusCode().is2xxSuccessful());
 
 		// Update status
 		final ObjectNode electionEventContextNode = objectMapper.createObjectNode();

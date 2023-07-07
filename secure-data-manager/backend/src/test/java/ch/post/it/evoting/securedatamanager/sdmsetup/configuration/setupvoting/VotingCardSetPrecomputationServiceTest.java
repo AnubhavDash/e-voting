@@ -16,7 +16,6 @@ import static org.mockito.Mockito.when;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
-import java.net.URISyntaxException;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
@@ -56,7 +55,6 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusS
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
@@ -119,7 +117,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	}
 
 	@Test
-	void precompute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadStorageException {
+	void precompute() throws ResourceNotFoundException, IOException {
 
 		setUpService();
 

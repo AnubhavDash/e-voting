@@ -60,11 +60,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.securedatamanager.sdmcommon.clients.VoteVerificationClient;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManagerFactory;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.RestClientService;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -247,30 +244,6 @@ public class SecureDataManagerConfig {
 					}
 					return result.isVerified();
 				}, sdmTally);
-	}
-
-	@Bean
-	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient(
-			final RestClientService restClientService,
-			@Value("${voting-server.url}")
-			final String votingServerUrl,
-			@Value("${voting-server.connection.timeout}")
-			final long connectionTimeout) {
-		return restClientService
-				.getRestClientWithJacksonConverter(votingServerUrl, connectionTimeout)
-				.create(MessageBrokerOrchestratorClient.class);
-	}
-
-	@Bean
-	VoteVerificationClient voteVerificationClient(
-			final RestClientService restClientService,
-			@Value("${voting-server.url}")
-			final String votingServerUrl,
-			@Value("${voting-server.connection.timeout}")
-			final long connectionTimeout) {
-		return restClientService
-				.getRestClientWithJacksonConverter(votingServerUrl, connectionTimeout)
-				.create(VoteVerificationClient.class);
 	}
 
 	@Bean

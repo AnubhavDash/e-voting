@@ -125,10 +125,8 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @param verificationCardSetId the identifier of the verification card set the payload is for
 	 * @param chunkId               the chunk identifier
 	 * @return the requested setup component verification data payload
-	 * @throws PayloadStorageException if retrieving the payload did not succeed
 	 */
-	public SetupComponentVerificationDataPayload retrieve(final String electionEventId, final String verificationCardSetId, final int chunkId)
-			throws PayloadStorageException {
+	public SetupComponentVerificationDataPayload retrieve(final String electionEventId, final String verificationCardSetId, final int chunkId) {
 		final Path file = getStoragePath(electionEventId, verificationCardSetId, chunkId);
 
 		LOGGER.debug("Retrieving choice code generation request payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, path: {}]",
@@ -138,7 +136,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 		try (final InputStream stream = newInputStream(file)) {
 			payload = objectMapper.readValue(stream, SetupComponentVerificationDataPayload.class);
 		} catch (final IOException e) {
-			throw new PayloadStorageException(e);
+			throw new UncheckedIOException(e);
 		}
 
 		LOGGER.info("Successfully retrieved Choice code generation request payload. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
@@ -152,9 +150,8 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 *
 	 * @param electionEventId       the election event identifier
 	 * @param verificationCardSetId the verification card set identifier
-	 * @throws PayloadStorageException failed to remove payloads
 	 */
-	public void remove(final String electionEventId, final String verificationCardSetId) throws PayloadStorageException {
+	public void remove(final String electionEventId, final String verificationCardSetId) {
 		try (final DirectoryStream<Path> files = getPayloadFiles(electionEventId, verificationCardSetId)) {
 			for (final Path file : files) {
 				deleteIfExists(file);
@@ -163,7 +160,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 			LOGGER.debug("The verification card set folder does not exist.", e);
 			// nothing to do, the verification card set folder does not exist.
 		} catch (final IOException e) {
-			throw new PayloadStorageException(e);
+			throw new UncheckedIOException(e);
 		}
 	}
 
@@ -173,9 +170,8 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @param electionEventId       the election event identifier
 	 * @param verificationCardSetId the verification card set identifier
 	 * @return the number of payloads
-	 * @throws PayloadStorageException failed to get the number of payloads
 	 */
-	public int getCount(final String electionEventId, final String verificationCardSetId) throws PayloadStorageException {
+	public int getCount(final String electionEventId, final String verificationCardSetId) {
 		int count = 0;
 		try (final DirectoryStream<Path> files = getPayloadFiles(electionEventId, verificationCardSetId)) {
 			for (
@@ -184,7 +180,7 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 				count++;
 			}
 		} catch (final IOException e) {
-			throw new PayloadStorageException(e);
+			throw new UncheckedIOException(e);
 		}
 		return count;
 	}

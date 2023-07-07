@@ -75,7 +75,6 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
@@ -161,7 +160,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	@Nested
 	class PersistPrecomputationPayloadsTest {
 		@BeforeEach
-		void setUp() throws NoSuchAlgorithmException, NoSuchProviderException, PayloadStorageException, SignatureException {
+		void setUp() throws NoSuchAlgorithmException, NoSuchProviderException, SignatureException {
 			Security.addProvider(new BouncyCastleProvider());
 
 			gqGroup = new GqGroup(P, Q, G);

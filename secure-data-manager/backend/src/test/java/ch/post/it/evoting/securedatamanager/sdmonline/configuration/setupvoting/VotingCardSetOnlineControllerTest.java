@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
-import java.security.SignatureException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
 
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,8 +42,7 @@ class VotingCardSetOnlineControllerTest {
 	}
 
 	@Test
-	void testCorrectStatusTransition()
-			throws PayloadStorageException, ResourceNotFoundException, IOException, SignatureException {
+	void testCorrectStatusTransition() throws ResourceNotFoundException, IOException {
 
 		final HttpStatus statusCodeComputing = votingCardSetOnlineController.setVotingCardSetStatusComputing(VALID_ELECTION_EVENT_ID,
 				VALID_VOTING_CARD_SET_ID).getStatusCode();

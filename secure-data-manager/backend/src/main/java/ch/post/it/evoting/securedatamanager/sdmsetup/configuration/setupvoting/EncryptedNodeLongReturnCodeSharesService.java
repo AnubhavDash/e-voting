@@ -21,7 +21,6 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.NodeContributionsResponsesService.NodeContributionsChunk;
 
@@ -51,7 +50,8 @@ public class EncryptedNodeLongReturnCodeSharesService {
 	 * @return an {@link EncryptedNodeLongReturnCodeSharesChunk}
 	 * @throws FailedValidationException if {@code electionEventId}, {@code verificationCardSetId} is invalid.
 	 */
-	public ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesChunk convertNodeContributionsChunk(final String electionEventId, final String verificationCardSetId,
+	public ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesChunk convertNodeContributionsChunk(
+			final String electionEventId, final String verificationCardSetId,
 			final NodeContributionsChunk nodeContributionsChunk) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -173,14 +173,9 @@ public class EncryptedNodeLongReturnCodeSharesService {
 	private SetupComponentVerificationDataPayloadContent getSetupComponentVerificationDataPayloadContent(final String electionEventId,
 			final String verificationCardSetId, final int chunkId) {
 		final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
-		try {
-			setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId,
-					verificationCardSetId, chunkId);
-		} catch (final PayloadStorageException e) {
-			throw new IllegalStateException(
-					String.format("No SetupComponentVerificationDataPayload found. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-							electionEventId, verificationCardSetId, chunkId), e);
-		}
+
+		setupComponentVerificationDataPayload = setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId,
+				verificationCardSetId, chunkId);
 
 		checkState(electionEventId.equals(setupComponentVerificationDataPayload.getElectionEventId()),
 				"The electionEventId in SetupComponentVerificationDataPayload is not correct. [expected: %s, actual: %s]", electionEventId,
