@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon.importexport;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.importexport.WhiteList.MAX_DEPTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -44,7 +45,9 @@ public class ImportExportFileSystemService {
 	private final PathResolver pathResolver;
 	private final WhiteList whiteList;
 
-	public ImportExportFileSystemService(final PathResolver pathResolver, final WhiteList whiteList) {
+	public ImportExportFileSystemService(
+			final PathResolver pathResolver,
+			final WhiteList whiteList) {
 		this.pathResolver = pathResolver;
 		this.whiteList = whiteList;
 	}
@@ -78,7 +81,7 @@ public class ImportExportFileSystemService {
 
 			return paths.map(directory::relativize).toList();
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException("Cannot retrieve the list of file to import/export.", e);
 		}
 	}
@@ -103,8 +106,34 @@ public class ImportExportFileSystemService {
 				.forEach(file -> copyFile().accept(localSdmDirectory.resolve(file), usbDirectory.resolve(file)));
 	}
 
+	public void collectForVerifier(final String electionEventId, final Path zipDirectory) {
+		validateUUID(electionEventId);
+		checkNotNull(zipDirectory);
+
+		final Path sdmDirectory = pathResolver.resolveSdmPath();
+		checkArgument(Files.isDirectory(sdmDirectory), "sdmDirectory is not a directory. [%s]", sdmDirectory);
+
+		record FileEntry(Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
+		}
+
+		VerifierWhiteList.getList(electionEventId).stream()
+				.flatMap(verifierEntry -> getEligibleFiles(sdmDirectory, verifierEntry.pattern())
+						.stream()
+						.map(file -> new FileEntry(file, verifierEntry)))
+				.parallel()
+				.forEach(fileEntry -> {
+					final Path file = fileEntry.file();
+					final int nameCount = file.getNameCount();
+					final boolean extendWithParentFolder = fileEntry.verifierEntry().extendWithParentFolder();
+
+					final Path destinationFinalPath = extendWithParentFolder ? file.subpath(nameCount - 2, nameCount) : file.getFileName();
+
+					copyFile().accept(sdmDirectory.resolve(file), zipDirectory.resolve(fileEntry.verifierEntry().destinationPath()).resolve(destinationFinalPath));
+				});
+	}
+
 	private static BiConsumer<Path, Path> copyFileIfNotExist() {
-		return (Path source, Path target) -> {
+		return (final Path source, final Path target) -> {
 			if (Files.notExists(target)) {
 				copyFile().accept(source, target);
 			} else {
@@ -115,7 +144,7 @@ public class ImportExportFileSystemService {
 	}
 
 	private static BiConsumer<Path, Path> copyFile() {
-		return (Path source, Path target) -> {
+		return (final Path source, final Path target) -> {
 			try {
 				if (Files.isSymbolicLink(source)) {
 					throw new IllegalStateException(format(
@@ -123,7 +152,7 @@ public class ImportExportFileSystemService {
 				}
 				Files.createDirectories(target.getParent());
 				Files.copy(source, target, COPY_OPTIONS);
-			} catch (IOException e) {
+			} catch (final IOException e) {
 				throw new UncheckedIOException(e);
 			}
 		};

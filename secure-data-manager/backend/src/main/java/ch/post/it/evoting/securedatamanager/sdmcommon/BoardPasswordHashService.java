@@ -18,6 +18,7 @@ import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
+import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 @Service
 public class BoardPasswordHashService {
@@ -40,7 +41,7 @@ public class BoardPasswordHashService {
 	 */
 	public List<byte[]> hashPasswords(final List<char[]> boardMembersPasswords) {
 		checkNotNull(boardMembersPasswords);
-		boardMembersPasswords.forEach(BoardPasswordValidation::validate);
+		boardMembersPasswords.forEach(pwd -> PasswordValidation.validate(pwd, "board member"));
 
 		return boardMembersPasswords.stream().parallel()
 				.map(this::hashPassword)
@@ -58,7 +59,7 @@ public class BoardPasswordHashService {
 	 * @throws IllegalArgumentException if password is invalid.
 	 */
 	public boolean verifyPassword(final char[] boardMemberPassword, final byte[] boardMemberArgonHash) {
-		BoardPasswordValidation.validate(boardMemberPassword);
+		PasswordValidation.validate(boardMemberPassword, "board member");
 		checkNotNull(boardMemberArgonHash);
 		final byte[] boardMemberHashTag = new byte[32];
 		final byte[] boardMemberHashSalt = new byte[16];

@@ -34,10 +34,10 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.sdmcommon.AdminBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.AdministrationBoardRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BoardPasswordHashService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.BoardPasswordValidation;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;
@@ -87,7 +87,7 @@ public class AdminBoardConfigService {
 		validateUUID(adminBoardId);
 
 		checkNotNull(adminBoardPasswords);
-		adminBoardPasswords.forEach(BoardPasswordValidation::validate);
+		adminBoardPasswords.forEach(pwd -> PasswordValidation.validate(pwd, "admin board member"));
 		final JsonObject administrationBoard = getAdminBoardJsonObject(adminBoardId);
 		final JsonArray administrationBoardMembers = administrationBoard.getJsonArray(JsonConstants.BOARD_MEMBERS);
 		checkArgument(adminBoardPasswords.size() == administrationBoardMembers.size());

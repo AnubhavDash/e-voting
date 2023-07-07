@@ -22,6 +22,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 
+import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionDecryptionService;
+import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 
@@ -33,25 +35,26 @@ public class ImportExportService {
 	private final ImportExportFileSystemService filesystemService;
 	private final ImportExportOrientDbService orientDbService;
 	private final CompressionService compressionService;
-	private final StreamedEncryptionService streamedEncryptionService;
+	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService;
 	private final char[] importExportZipPassword;
 
 	public ImportExportService(final CompressionService compressionService,
 			final ImportExportOrientDbService orientDbService,
 			final ImportExportFileSystemService filesystemService,
-			final StreamedEncryptionService streamedEncryptionService,
+			final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService,
 			@Value("${import.export.zip.password}")
 			final char[] importExportZipPassword) {
 		this.compressionService = compressionService;
 		this.orientDbService = orientDbService;
 		this.filesystemService = filesystemService;
-		this.streamedEncryptionService = streamedEncryptionService;
+		this.streamedEncryptionDecryptionService = streamedEncryptionDecryptionService;
 		this.importExportZipPassword = importExportZipPassword;
+		PasswordValidation.validate(this.importExportZipPassword, "import export zip");
 	}
 
 	public void importSdmData(final InputStream inputStream) {
 		checkNotNull(inputStream);
-		try (final InputStream decryptedStream = streamedEncryptionService.decrypt(inputStream, importExportZipPassword, ASSOCIATED_DATA)) {
+		try (final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(inputStream, importExportZipPassword, ASSOCIATED_DATA)) {
 			final Path unzipDirectory = unzip(decryptedStream);
 			final Path sdmDirectory = unzipDirectory.resolve(Constants.SDM_DIR_NAME);
 
@@ -114,7 +117,7 @@ public class ImportExportService {
 					}
 				});
 				t.start();
-				streamedEncryptionService.encrypt(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
+				streamedEncryptionDecryptionService.encrypt(outputStream, zipPipedInputStream, importExportZipPassword, ASSOCIATED_DATA);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Error during export.", e);

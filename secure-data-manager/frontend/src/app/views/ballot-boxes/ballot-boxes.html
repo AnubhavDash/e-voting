@@ -29,6 +29,16 @@
 				</span>
 				<span class="hide-xs" translate>Upload</span>
 			</md-button>
+			<md-button
+					aria-label="{{'Collect Setup Data' || translate}}"
+					class="md-primary md-raised"
+					id="collectSetupData"
+					ng-click="collectData()"
+					ng-disabled="!areSomeBallotBoxesSigned() || uploadInProgress"
+					ng-if="tableFilter === 'SIGNED' && isSetupMode()">
+				<md-icon aria-label="{{'Collect Setup Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Collect Setup Data</span>
+			</md-button>
 			<md-button aria-label="{{'Mix' | translate}}"
 					   class="md-primary md-raised"
 					   id="Mix"
@@ -88,6 +98,16 @@
 					<md-icon aria-label="{{'Tally files generation' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
 				</span>
 				<span class="hide-xs" translate>Tally files generation</span>
+			</md-button>
+			<md-button
+					aria-label="{{'Collect Tally Data' || translate}}"
+					class="md-primary md-raised"
+					id="collectTallyData"
+					ng-click="collectData()"
+					ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration() || isGenerateTallyFilesInProgress"
+					ng-if="tableFilter === 'DECRYPTED' && isTallyMode()">
+				<md-icon aria-label="{{'Collect Tally Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Collect Tally Data</span>
 			</md-button>
 		</div>
 		<div class="datatable-actions-auxiliary mbs">
