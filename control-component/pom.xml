@@ -19,7 +19,6 @@
 		<build-helper-maven-plugin.version>3.4.0</build-helper-maven-plugin.version>
 		<commons-collections.version>3.2.2</commons-collections.version>
 		<javax.transaction-api.version>1.3</javax.transaction-api.version>
-		<validation-api.version>2.0.1.Final</validation-api.version>
 	</properties>
 
 	<dependencyManagement>

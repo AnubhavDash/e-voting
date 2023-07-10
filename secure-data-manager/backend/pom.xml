@@ -22,7 +22,7 @@
 		<mapstruct.version>1.5.5.Final</mapstruct.version>
 		<orientdb.version>3.2.20</orientdb.version>
 		<spring-integration-core.version>5.5.18</spring-integration-core.version>
-		<spring-security.version>6.1.0</spring-security.version>
+		<spring-security.version>6.1.1</spring-security.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
 		<zip4j.version>2.11.5</zip4j.version>
