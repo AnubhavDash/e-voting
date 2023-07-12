@@ -44,7 +44,7 @@ export class OvBackendService implements BackendService {
     try {
       this.initializeOvApi();
       authenticateVoterResponse = await this.ovApi.authenticateVoter(
-        voter.startVotingKey,
+        voter.startVotingKey.toLowerCase(),
         voter.extendedFactor,
         config.electionEventId,
         `${config.lang}-CH`,
