@@ -90,6 +90,10 @@ public class VoteCastReturnCodeService {
 
 		LOGGER.debug("Generating the short Vote Cast Return Code... [contextIds: {}]", contextIds);
 
+		// Transition to CONFIRMING.
+		verificationCardService.saveConfirmingState(verificationCardId);
+		LOGGER.info("Successfully saved state. [contextIds: {}, state: {}]", contextIds, VerificationCardState.CONFIRMING);
+
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
 		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads = collectLongVoteCastReturnCodeShares(contextIds,
 				confirmationKey);

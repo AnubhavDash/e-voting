@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.orchestrator.voting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Arrays;
 import java.util.List;
@@ -61,9 +60,8 @@ public class CommandFacade {
 				.build();
 
 		final List<Command> identicalCommand = commandService.findSemanticallyIdenticalCommand(commandId);
-		checkState(identicalCommand.size() <= 1, "Multiple semantically identical commands exist. [commandId: {}]", commandId);
 
-		if (identicalCommand.size() == 1) {
+		if (!identicalCommand.isEmpty()) {
 			final byte[] responsePayload = identicalCommand.get(0).getResponsePayload();
 
 			// First time receiving a corresponding response, save it.
