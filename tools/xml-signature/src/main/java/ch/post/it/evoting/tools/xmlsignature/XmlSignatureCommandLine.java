@@ -13,7 +13,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.signers.XmlSigner;
+import ch.post.it.evoting.evotinglibraries.xml.XmlSigner;
 
 public class XmlSignatureCommandLine {
 

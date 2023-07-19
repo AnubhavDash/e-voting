@@ -3,10 +3,8 @@
  */
 package ch.post.it.evoting.tools.xmlsignature;
 
-import ch.post.it.evoting.domain.signers.CantonConfigSigner;
-import ch.post.it.evoting.domain.signers.SetupComponentEvotingPrintSigner;
-import ch.post.it.evoting.domain.signers.XmlSigner;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.xml.XmlSigner;
 
 public enum Signer {
 
