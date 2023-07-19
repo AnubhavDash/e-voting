@@ -86,7 +86,7 @@
 		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
 		<spring-boot.version>2.7.13</spring-boot.version>
 		<spring-integration.version>6.1.1</spring-integration.version>
-		<spring.version>5.3.28</spring.version>
+		<spring.version>5.3.29</spring.version>
 		<spring-retry.version>2.0.2</spring-retry.version>
 		<system-stubs-jupiter.version>2.0.2</system-stubs-jupiter.version>
 		<swagger-annotations.version>1.6.11</swagger-annotations.version>
