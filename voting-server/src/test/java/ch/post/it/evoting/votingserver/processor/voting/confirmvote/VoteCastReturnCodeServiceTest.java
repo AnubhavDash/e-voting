@@ -5,10 +5,15 @@ package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
+import java.security.SignatureException;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +42,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePay
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
@@ -62,9 +68,11 @@ class VoteCastReturnCodeServiceTest {
 
 	private static VoteCastReturnCodeService voteCastReturnCodeService;
 	private static OrchestratorFacade orchestratorFacade;
+	private static SignatureKeystoreService<Alias> signatureKeystoreService;
 	private static ElectionEventRepository electionEventRepository;
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardService verificationCardService;
+	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 
 	private ContextIds contextIds;
 	private GqElement confirmationKey;
@@ -81,11 +89,11 @@ class VoteCastReturnCodeServiceTest {
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
 		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
 				5);
-		final SignatureKeystoreService signatureKeystoreService = mock(SignatureKeystoreService.class);
+		signatureKeystoreService = mock(SignatureKeystoreService.class);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(DomainObjectMapper.getNewInstance(),
 				electionEventService, verificationCardSetRepository);
-		final ReturnCodesMappingTableRepository returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
+		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
 		final ReturnCodesMappingTableService returnCodesMappingTableService = new ReturnCodesMappingTableService(verificationCardSetService,
 				returnCodesMappingTableRepository, 10);
 		final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier = new ReturnCodesMappingTableSupplier(returnCodesMappingTableService);
@@ -95,6 +103,7 @@ class VoteCastReturnCodeServiceTest {
 
 	@BeforeEach
 	void setup() {
+		reset(orchestratorFacade, electionEventRepository, verificationCardRepository, signatureKeystoreService, returnCodesMappingTableRepository);
 		final String electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
 		final String verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
 		final String verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
@@ -226,6 +235,66 @@ class VoteCastReturnCodeServiceTest {
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
 		final String expectedErrorMessage = String.format("Signature of payload %s is invalid. [nodeId: %s, contextIds: %s]",
 				ControlComponentlVCCSharePayload.class.getSimpleName(), 1, contextIds);
+		assertEquals(expectedErrorMessage, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("when Encrypted short Vote Cast Return Code not found then throws an IllegalStateException")
+	void retrieveShortVoteCastCodeWhenEncryptedShortVoteCastReturnCodeNotFoundThrows() throws SignatureException {
+		final GqGroup encryptionGroup = confirmationKey.getGroup();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+
+		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
+		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
+		final ExponentiationProof exponentiationProof1 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementMember());
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare1 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
+				verificationCardId, 1, gqGroupGenerator.genMember(), exponentiationProof1);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1 = new ControlComponentlVCCSharePayload(electionEventId,
+				verificationCardSetId, verificationCardId, 1, encryptionGroup, longVoteCastReturnCodesShare1, true,
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+		final ExponentiationProof exponentiationProof2 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementMember());
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare2 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
+				verificationCardId, 2, gqGroupGenerator.genMember(), exponentiationProof2);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2 = new ControlComponentlVCCSharePayload(electionEventId,
+				verificationCardSetId, verificationCardId, 2, encryptionGroup, longVoteCastReturnCodesShare2, true,
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+		final ExponentiationProof exponentiationProof3 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementMember());
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare3 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
+				verificationCardId, 3, gqGroupGenerator.genMember(), exponentiationProof3);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3 = new ControlComponentlVCCSharePayload(electionEventId,
+				verificationCardSetId, verificationCardId, 3, encryptionGroup, longVoteCastReturnCodesShare3, true,
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+		final ExponentiationProof exponentiationProof4 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementMember());
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare4 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
+				verificationCardId, 4, gqGroupGenerator.genMember(), exponentiationProof4);
+		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4 = new ControlComponentlVCCSharePayload(electionEventId,
+				verificationCardSetId, verificationCardId, 4, encryptionGroup, longVoteCastReturnCodesShare4, true,
+				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
+		final List<ControlComponentlVCCSharePayload> longVoteCastReturnCodesContributions = List.of(controlComponentlVCCSharePayload1,
+				controlComponentlVCCSharePayload2, controlComponentlVCCSharePayload3, controlComponentlVCCSharePayload4);
+
+		when(orchestratorFacade.getLongVoteCastReturnCodesContributions(contextIds, confirmationKey)).thenReturn(
+				longVoteCastReturnCodesContributions);
+
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
+
+		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
+
+
+		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
+		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
+		final String expectedErrorMessage = String.format(
+				"Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]", electionEventId,
+				verificationCardId);
 		assertEquals(expectedErrorMessage, exception.getMessage());
 	}
 }
