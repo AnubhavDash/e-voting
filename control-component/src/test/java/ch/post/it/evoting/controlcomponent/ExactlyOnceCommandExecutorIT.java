@@ -9,11 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
@@ -182,6 +189,88 @@ class ExactlyOnceCommandExecutorIT {
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
 		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes2));
 
+	}
+
+	@Test
+	@DisplayName("processExactlyOnce twice with the same message but different correlation id throws for one")
+	void twiceWithSameMessageButDifferentCorrelationIds() throws JsonProcessingException {
+		final TestPayload testPayload = new TestPayload("PayloadToBeSavedDifferentCorrelationId");
+		final byte[] testPayloadBytes = objectMapper.writeValueAsBytes(testPayload);
+
+		final CommandId commandId = CommandId.builder()
+				.contextId(contextId)
+				.context(context)
+				.correlationId(correlationId)
+				.nodeId(nodeId)
+				.build();
+
+		final String differentCorrelationId = random.genRandomBase64String(RANDOM_SIZE);
+		final CommandId differentCommandId = CommandId.builder()
+				.contextId(contextId)
+				.context(context)
+				.correlationId(differentCorrelationId)
+				.nodeId(nodeId)
+				.build();
+
+		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
+		assertFalse(commandService.findIdenticalCommand(differentCommandId).isPresent());
+
+		// Use a latch to synchronize threads, ensuring both are concurrently trying to save their command.
+		final CountDownLatch countDownLatch = new CountDownLatch(2);
+
+		// 1. Call
+		final Callable<byte[]> firstTask = () -> {
+			countDownLatch.countDown();
+			countDownLatch.await();
+			return getTestPayloadBytes(testPayload);
+		};
+		final ExactlyOnceCommand firstExactlyOnceCommand = new ExactlyOnceCommand.Builder()
+				.setCorrelationId(correlationId)
+				.setContextId(contextId)
+				.setContext(context)
+				.setTask(firstTask)
+				.setRequestContent(testPayloadBytes)
+				.build();
+		final Runnable firstProcess = () -> processor.process(firstExactlyOnceCommand);
+
+		// 2. Call
+		final Callable<byte[]> secondTask = () -> {
+			countDownLatch.countDown();
+			countDownLatch.await();
+			return getTestPayloadBytes(testPayload);
+		};
+		final ExactlyOnceCommand secondExactlyOnceCommand = new ExactlyOnceCommand.Builder()
+				.setCorrelationId(differentCorrelationId)
+				.setContextId(contextId)
+				.setContext(context)
+				.setTask(secondTask)
+				.setRequestContent(testPayloadBytes)
+				.build();
+		final Runnable secondProcess = () -> processor.process(secondExactlyOnceCommand);
+
+		// Execute the two process asynchronously.
+		final ExecutorService executorService = Executors.newFixedThreadPool(2);
+		final CompletableFuture<Void> firstCompletableFuture = CompletableFuture.runAsync(firstProcess, executorService);
+		final CompletableFuture<Void> secondCompletableFuture = CompletableFuture.runAsync(secondProcess, executorService);
+
+		// Block until both are completed. One should fail and complete exceptionally.
+		final CompletableFuture<Void> allCompletableFuture = CompletableFuture.allOf(firstCompletableFuture, secondCompletableFuture);
+		final CompletionException completionException = assertThrows(CompletionException.class, allCompletableFuture::join);
+
+		// Assert the constraint violation happens because they have same (CONTEXT_ID, CONTEXT, NODE_ID).
+		assertTrue(completionException.getCause() instanceof DataIntegrityViolationException);
+		assertTrue(Throwables.getRootCause(completionException).getMessage().contains("Unique index or primary key violation"));
+
+		// Verify save was indeed called for both commands.
+		verify(commandService).save(eq(commandId), any(), any(), any(), any());
+		verify(commandService).save(eq(differentCommandId), any(), any(), any(), any());
+
+		// Exactly one command must be present.
+		final boolean commandPresent = commandService.findIdenticalCommand(commandId).isPresent();
+		final boolean differentCommandPresent = commandService.findIdenticalCommand(differentCommandId).isPresent();
+
+		assertTrue(commandPresent || differentCommandPresent);
+		assertFalse(commandPresent && differentCommandPresent);
 	}
 
 	@Test
