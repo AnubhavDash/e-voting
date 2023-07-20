@@ -134,7 +134,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 		final WebTestClient.ResponseSpec response = resultFuture.get();
 
-		response.expectStatus().isCreated();
+		response.expectStatus().isAccepted();
 
 		assertNull(response.expectBody(MixDecryptOnlineRequestPayload.class).returnResult().getResponseBody());
 

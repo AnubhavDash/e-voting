@@ -7,6 +7,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.commandmessaging.CommandId;
+import ch.post.it.evoting.commandmessaging.CommandRepository;
 import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.commandmessaging.Context;
 
@@ -29,9 +32,12 @@ public class CommandFacade {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CommandFacade.class);
 
 	private final CommandService commandService;
+	private final CommandRepository commandRepository;
 
-	public CommandFacade(final CommandService commandService) {
+	public CommandFacade(final CommandService commandService,
+			final CommandRepository commandRepository) {
 		this.commandService = commandService;
+		this.commandRepository = commandRepository;
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -49,7 +55,7 @@ public class CommandFacade {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveResponse(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
+	public boolean saveResponse(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
 
 		final CommandId commandId = CommandId.builder()
@@ -59,28 +65,40 @@ public class CommandFacade {
 				.nodeId(nodeId)
 				.build();
 
-		final List<Command> identicalCommand = commandService.findSemanticallyIdenticalCommand(commandId);
+		final List<Command> semanticallyIdenticalCommands = commandService.findSemanticallyIdenticalCommand(commandId);
 
-		if (!identicalCommand.isEmpty()) {
-			final byte[] responsePayload = identicalCommand.get(0).getResponsePayload();
+		// Check if it is the first response for the whole context (ignoring correlation id).
+		final boolean firstTimeResponseForContext = semanticallyIdenticalCommands.stream()
+				.allMatch(semanticallyIdenticalCommand -> Objects.isNull(semanticallyIdenticalCommand.getResponsePayload()));
 
-			// First time receiving a corresponding response, save it.
-			if (responsePayload == null) {
-				commandService.saveResponse(commandId, encodedResponse);
-				LOGGER.info("Saved response. [commandId: {}]", commandId);
-				return;
-			}
+		final Optional<Command> identicalCommandOptional = semanticallyIdenticalCommands.stream()
+				.filter(semanticallyIdenticalCommand -> semanticallyIdenticalCommand.getCorrelationId().equals(correlationId))
+				.findFirst();
 
-			// Otherwise check if response is duplicated or not. In both cases, discard response.
-			if (Arrays.equals(encodedResponse, responsePayload)) {
-				LOGGER.warn("Received duplicated response, doing nothing. [commandId: {}]", commandId);
-			} else {
-				LOGGER.error("New response does not match previous response. [commandId: {}]", commandId);
-			}
-		} else {
-			LOGGER.warn("No request corresponding to this response found, doing nothing. [commandId: {}]", commandId);
-		}
+		return identicalCommandOptional
+				.map(identicalCommand -> {
+					final byte[] responsePayload = identicalCommand.getResponsePayload();
 
+					// First time receiving a corresponding response for this correlation id, save it.
+					if (responsePayload == null) {
+						commandService.saveResponse(commandId, encodedResponse);
+						LOGGER.info("Saved response. [commandId: {}]", commandId);
+						return firstTimeResponseForContext;
+					}
+
+					// Otherwise check if response is duplicated or not. In both cases, discard response.
+					if (Arrays.equals(encodedResponse, responsePayload)) {
+						LOGGER.warn("Received duplicated response, doing nothing. [commandId: {}]", commandId);
+					} else {
+						LOGGER.error("New response does not match previous response. [commandId: {}]", commandId);
+					}
+
+					return false;
+				})
+				.orElseGet(() -> {
+					LOGGER.warn("No request corresponding to this response found, doing nothing. [commandId: {}]", commandId);
+					return false;
+				});
 	}
 
 	/**
@@ -99,4 +117,12 @@ public class CommandFacade {
 		}
 		return allMessagesWithCorrelationId;
 	}
+
+	@Transactional
+	public String getCorrelationId(final String contextId, final int nodeId) {
+		return commandRepository.findCorrelationId(contextId, Context.MIXING_TALLY_MIX_DEC_ONLINE.toString(), nodeId)
+				.orElseThrow();
+
+	}
+
 }

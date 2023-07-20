@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -38,31 +37,58 @@ public class MixDecryptOnlineProducer {
 
 	private static final String RABBITMQ_EXCHANGE = "evoting-exchange";
 
-	private final RabbitTemplate rabbitTemplate;
 	private final ObjectMapper objectMapper;
 	private final CommandFacade commandFacade;
+	private final RabbitTemplate rabbitTemplate;
+	private final MixnetPayloadService mixnetPayloadService;
 
-	public MixDecryptOnlineProducer(final ObjectMapper objectMapper, final RabbitTemplate rabbitTemplate,
-			final CommandFacade commandFacade) {
+	public MixDecryptOnlineProducer(
+			final ObjectMapper objectMapper,
+			final CommandFacade commandFacade,
+			final RabbitTemplate rabbitTemplate,
+			final MixnetPayloadService mixnetPayloadService) {
 		this.objectMapper = objectMapper;
-		this.rabbitTemplate = rabbitTemplate;
 		this.commandFacade = commandFacade;
+		this.rabbitTemplate = rabbitTemplate;
+		this.mixnetPayloadService = mixnetPayloadService;
 	}
 
 	@Transactional
-	public void initialSend(final String electionEventId, final String ballotBoxId) {
-		final String correlationId = UUID.randomUUID().toString();
-		final int initialNodeId = 1;
-
+	public boolean send(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		send(electionEventId, ballotBoxId, correlationId, initialNodeId, Collections.emptyList());
+		// Get the nodeId where the mixing is at. Either 0 for not started, 1-2-3 for in progress and 4 for finished.
+		final int currentNodeId = mixnetPayloadService.getMaxNodeId(electionEventId, ballotBoxId);
+
+		if (currentNodeId == NODE_IDS.size()) {
+			LOGGER.info("The ballot box is already mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+			return false;
+		} else if (currentNodeId == 0) {
+			LOGGER.info("Starting mixing. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+
+			final String correlationId = UUID.randomUUID().toString();
+			final int initialNodeId = 1;
+
+			send(electionEventId, ballotBoxId, correlationId, initialNodeId, Collections.emptyList(), false);
+		} else {
+			LOGGER.info("Resuming mixing. [electionEventId: {}, ballotBoxId: {}, currentNodeId: {}]", electionEventId, ballotBoxId, currentNodeId);
+
+			final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloadsOrderByNodeId(
+					electionEventId, ballotBoxId);
+			// Retrieve the correlation id of the command for which the mixing stopped.
+			final String correlationId = commandFacade.getCorrelationId(String.join("-", electionEventId, ballotBoxId), currentNodeId);
+
+			final int nextNodeId = currentNodeId + 1;
+			send(electionEventId, ballotBoxId, correlationId, nextNodeId, shufflePayloads, true);
+		}
+
+		return true;
 	}
 
 	@Transactional
 	public void send(final String electionEventId, final String ballotBoxId, final String correlationId, final int nodeId,
-			final List<ControlComponentShufflePayload> shufflePayloads) {
+			final List<ControlComponentShufflePayload> shufflePayloads, final boolean resuming) {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
@@ -70,18 +96,20 @@ public class MixDecryptOnlineProducer {
 		checkNotNull(shufflePayloads);
 		checkArgument(NODE_IDS.contains(nodeId));
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
-
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload =
 				new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxId, nodeId, shufflePayloads);
 
 		final byte[] payload;
 		try {
 			payload = objectMapper.writeValueAsBytes(mixDecryptOnlineRequestPayload);
-
-			commandFacade.saveRequest(payload, correlationId, contextId, Context.MIXING_TALLY_MIX_DEC_ONLINE, nodeId);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to process the mixing DTO", e);
+		}
+
+		// When resuming the mixing, we used the correlation id of the command where it stopped. In this case, we already saved the request.
+		if (!resuming) {
+			final String contextId = String.join("-", electionEventId, ballotBoxId);
+			commandFacade.saveRequest(payload, correlationId, contextId, Context.MIXING_TALLY_MIX_DEC_ONLINE, nodeId);
 		}
 
 		final MessageProperties messageProperties = new MessageProperties();

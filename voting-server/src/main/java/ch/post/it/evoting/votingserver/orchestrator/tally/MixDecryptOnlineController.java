@@ -25,13 +25,14 @@ public class MixDecryptOnlineController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineController.class);
 
-	private final MixDecryptOnlineProducer mixDecryptOnlineProducer;
 	private final MixnetPayloadService mixnetPayloadService;
+	private final MixDecryptOnlineProducer mixDecryptOnlineProducer;
 
-	public MixDecryptOnlineController(final MixDecryptOnlineProducer mixDecryptOnlineProducer,
-			final MixnetPayloadService mixnetPayloadService) {
-		this.mixDecryptOnlineProducer = mixDecryptOnlineProducer;
+	public MixDecryptOnlineController(
+			final MixnetPayloadService mixnetPayloadService,
+			final MixDecryptOnlineProducer mixDecryptOnlineProducer) {
 		this.mixnetPayloadService = mixnetPayloadService;
+		this.mixDecryptOnlineProducer = mixDecryptOnlineProducer;
 	}
 
 	/**
@@ -43,14 +44,17 @@ public class MixDecryptOnlineController {
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
-		LOGGER.info("Mix online [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		mixDecryptOnlineProducer.initialSend(electionEventId, ballotBoxId);
+		LOGGER.info("Received mix online request. [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		return new ResponseEntity<>(HttpStatus.CREATED);
+		if (mixDecryptOnlineProducer.send(electionEventId, ballotBoxId)) {
+			return new ResponseEntity<>(HttpStatus.ACCEPTED);
+		} else {
+			return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+		}
 	}
 
 	/**

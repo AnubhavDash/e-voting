@@ -87,6 +87,14 @@ public class MixnetPayloadService {
 	}
 
 	@Transactional
+	public int getMaxNodeId(final String electionEventId, final String ballotBoxId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
+		return shufflePayloadRepository.maxNodeId(electionEventId, ballotBoxId);
+	}
+
+	@Transactional
 	public Optional<MixDecryptOnlinePayload> getMixnetPayloads(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);

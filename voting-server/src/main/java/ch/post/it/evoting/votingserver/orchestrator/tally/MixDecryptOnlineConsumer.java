@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -49,30 +48,30 @@ public class MixDecryptOnlineConsumer {
 
 	@RabbitListener(queues = "#{queueNameResolver.get(\"MIX_DEC_ONLINE_RESPONSE_PATTERN\")}")
 	public void consumer(final Message message) {
+		final String correlationId = message.getMessageProperties().getCorrelationId();
+		final byte[] byteContent = message.getBody();
+
+		final MixDecryptOnlineResponsePayload payload;
 		try {
-			final String correlationId = message.getMessageProperties().getCorrelationId();
-			final byte[] byteContent = message.getBody();
+			payload = objectMapper.readValue(byteContent, MixDecryptOnlineResponsePayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to deserialize mix decrypt online response payload.", e);
+		}
 
-			final MixDecryptOnlineResponsePayload payload = objectMapper.readValue(byteContent, MixDecryptOnlineResponsePayload.class);
+		final String electionEventId = payload.controlComponentShufflePayload().getElectionEventId();
+		final String ballotBoxId = payload.controlComponentShufflePayload().getBallotBoxId();
+		final int nodeId = payload.controlComponentShufflePayload().getNodeId();
 
-			final String electionEventId = payload.controlComponentShufflePayload().getElectionEventId();
-			final String ballotBoxId = payload.controlComponentShufflePayload().getBallotBoxId();
-			final int nodeId = payload.controlComponentShufflePayload().getNodeId();
+		final String contextId = String.join("-", electionEventId, ballotBoxId);
+		final Context context = Context.MIXING_TALLY_MIX_DEC_ONLINE;
 
-			final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
-			final Context context = Context.MIXING_TALLY_MIX_DEC_ONLINE;
+		LOGGER.info("Received mix online response [nodeId:{}, electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nodeId, electionEventId,
+				ballotBoxId, correlationId);
 
-			LOGGER.info("Received mix online response [nodeId:{}, electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nodeId, electionEventId,
-					ballotBoxId, correlationId);
+		transactionalCommandRepositorySave.save(correlationId, contextId, context, nodeId, payload, byteContent);
 
-			transactionalCommandRepositorySave.save(correlationId, contextId, context, nodeId, payload, byteContent);
-
-			if (nodeId < NODE_IDS.size()) {
-				sendNextRequest(correlationId, electionEventId, ballotBoxId, nodeId);
-			}
-
-		} catch (final IOException ex) {
-			throw new UncheckedIOException("Failed to process the mixing DTO", ex);
+		if (nodeId < NODE_IDS.size()) {
+			sendNextRequest(correlationId, electionEventId, ballotBoxId, nodeId);
 		}
 	}
 
@@ -80,7 +79,7 @@ public class MixDecryptOnlineConsumer {
 		final int nextNodeId = nodeId + 1;
 		final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloadsOrderByNodeId(
 				electionEventId, ballotBoxId);
-		mixDecryptOnlineProducer.send(electionEventId, ballotBoxId, correlationId, nextNodeId, shufflePayloads);
+		mixDecryptOnlineProducer.send(electionEventId, ballotBoxId, correlationId, nextNodeId, shufflePayloads, false);
 		LOGGER.info("Sent next request to node {} [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nextNodeId, electionEventId, ballotBoxId,
 				correlationId);
 	}
@@ -102,7 +101,13 @@ public class MixDecryptOnlineConsumer {
 		public void save(final String correlationId, final String contextId, final Context context, final int nodeId,
 				final MixDecryptOnlineResponsePayload payload, final byte[] byteContent) {
 
-			commandFacade.saveResponse(byteContent, correlationId, contextId, context, nodeId);
+			final boolean responseSaved = commandFacade.saveResponse(byteContent, correlationId, contextId, context, nodeId);
+
+			// If the response has been saved, do nothing since we already saved the payloads previously (guaranteed by this transaction).
+			if (!responseSaved) {
+				LOGGER.info("Mixnet payloads already saved previously, skipping. [contextId: {}, nodeId: {}]", context, nodeId);
+				return;
+			}
 
 			final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = payload.controlComponentBallotBoxPayload();
 			mixnetPayloadService.saveControlComponentBallotBoxPayload(controlComponentBallotBoxPayload);
