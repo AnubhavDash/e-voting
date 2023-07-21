@@ -48,6 +48,7 @@ public class VerificationCardStateEntity {
 
 	public VerificationCardStateEntity(final String verificationCardId) {
 		this.verificationCardId = verificationCardId;
+		this.shortChoiceReturnCodes = List.of();
 		this.state = VerificationCardState.INITIAL;
 		this.authenticationAttempts = 0;
 		this.lastSuccessfulAuthenticationTimeStep = 0;
