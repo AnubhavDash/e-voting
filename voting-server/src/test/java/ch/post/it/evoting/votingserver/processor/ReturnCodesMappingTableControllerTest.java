@@ -26,6 +26,7 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotentExecutionRepository;
 
@@ -38,7 +39,6 @@ class ReturnCodesMappingTableControllerTest {
 	private static int chunkId;
 	private static SignatureKeystore<Alias> signatureKeystoreService;
 	private static IdempotentExecutionRepository idempotentExecutionRepository;
-	private static IdempotenceService idempotenceService;
 	private static ReturnCodesMappingTableService returnCodesMappingTableService;
 	private static ReturnCodesMappingTableController returnCodesMappingTableController;
 
@@ -46,11 +46,10 @@ class ReturnCodesMappingTableControllerTest {
 	static void setUpAll() throws IOException {
 		signatureKeystoreService = mock(SignatureKeystore.class);
 		idempotentExecutionRepository = mock(IdempotentExecutionRepository.class);
-		idempotenceService = new IdempotenceService(idempotentExecutionRepository);
+		final IdempotenceService<IdempotenceContext> idempotenceService = new IdempotenceService<>(idempotentExecutionRepository);
 		returnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		returnCodesMappingTableController = new ReturnCodesMappingTableController(
-				signatureKeystoreService,
-				returnCodesMappingTableService, idempotenceService);
+				signatureKeystoreService, returnCodesMappingTableService, idempotenceService);
 
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL returnCodesMappingTablePayloadUrl = ReturnCodesMappingTableControllerTest.class.getResource(

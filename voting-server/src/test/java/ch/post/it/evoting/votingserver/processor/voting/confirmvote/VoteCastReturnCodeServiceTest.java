@@ -287,7 +287,6 @@ class VoteCastReturnCodeServiceTest {
 
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
 
-
 		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
