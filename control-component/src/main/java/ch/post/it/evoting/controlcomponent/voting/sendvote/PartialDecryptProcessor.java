@@ -28,6 +28,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
@@ -54,10 +56,11 @@ public class PartialDecryptProcessor {
 
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final PartialDecryptService partialDecryptService;
 	private final ElectionEventService electionEventService;
+	private final PartialDecryptService partialDecryptService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 
 	private String responseQueue;
 
@@ -67,16 +70,18 @@ public class PartialDecryptProcessor {
 	public PartialDecryptProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final PartialDecryptService partialDecryptService,
 			final ElectionEventService electionEventService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final PartialDecryptService partialDecryptService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
-		this.partialDecryptService = partialDecryptService;
 		this.electionEventService = electionEventService;
+		this.partialDecryptService = partialDecryptService;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventStateService = electionEventStateService;
+		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 	}
 
 	@PostConstruct
@@ -88,7 +93,7 @@ public class PartialDecryptProcessor {
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id must not be null.");
+		checkNotNull(correlationId);
 
 		// Deserialize message.
 		final byte[] messageBytes = message.getBody();
@@ -137,7 +142,6 @@ public class PartialDecryptProcessor {
 	 * @param votingServerEncryptedVotePayload the payload to be verified.
 	 */
 	private void verifyPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
-
 		final ContextIds contextIds = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -177,12 +181,20 @@ public class PartialDecryptProcessor {
 	private byte[] generatePartiallyDecryptedEncryptedPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
-		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
+		final String electionEventId = contextIds.electionEventId();
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
 
 		// Perform partial decryption.
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = partialDecryptService.performPartialDecrypt(encryptedVerifiableVote);
 
 		// Create and sign response payload.
+		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
 				new ControlComponentPartialDecryptPayload(encryptionGroup, partiallyDecryptedEncryptedPCC);
 

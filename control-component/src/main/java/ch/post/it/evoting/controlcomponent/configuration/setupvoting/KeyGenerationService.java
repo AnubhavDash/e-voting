@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.configuration;
+package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
 import static ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenKeysCCRAlgorithm.GenKeysCCROutput;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
@@ -16,7 +16,6 @@ import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.configuration.setuptally.SetupTallyCCMAlgorithm;
 import ch.post.it.evoting.controlcomponent.configuration.setuptally.SetupTallyCCMContext;
 import ch.post.it.evoting.controlcomponent.configuration.setuptally.SetupTallyCCMOutput;
-import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenKeysCCRAlgorithm;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;

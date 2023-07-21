@@ -42,6 +42,9 @@ public class TestDatabaseCleanUpService {
 	private ElectionEventRepository electionEventRepository;
 
 	@Autowired
+	private ElectionEventStateRepository electionEventStateRepository;
+
+	@Autowired
 	private LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository;
 
 	@Autowired
@@ -59,6 +62,7 @@ public class TestDatabaseCleanUpService {
 		ccmjElectionKeysRepository.deleteAll();
 		setupComponentPublicKeysRepository.deleteAll();
 		electionContextRepository.deleteAll();
+		electionEventStateRepository.deleteAll();
 		electionEventRepository.deleteAll();
 	}
 

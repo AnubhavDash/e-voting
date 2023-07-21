@@ -30,6 +30,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
@@ -53,42 +55,47 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 public class LongVoteCastReturnCodesShareHashProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesShareHashProcessor.class);
+
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final IdentifierValidationService identifierValidationService;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final CreateLVCCShareAlgorithm createLVCCShareAlgorithm;
-	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
+	private final ElectionEventStateService electionEventStateService;
+	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final IdentifierValidationService identifierValidationService;
 	private final VerificationCardStateService verificationCardStateService;
+	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 
 	private String responseQueue;
+
 	@Value("${nodeID}")
 	private int nodeId;
 
 	LongVoteCastReturnCodesShareHashProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final IdentifierValidationService identifierValidationService,
 			final ElectionEventService electionEventService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final CreateLVCCShareAlgorithm createLVCCShareAlgorithm,
-			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
-			final VerificationCardStateService verificationCardStateService) {
+			final ElectionEventStateService electionEventStateService,
+			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final IdentifierValidationService identifierValidationService,
+			final VerificationCardStateService verificationCardStateService,
+			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.electionEventService = electionEventService;
-		this.identifierValidationService = identifierValidationService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.createLVCCShareAlgorithm = createLVCCShareAlgorithm;
-		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
+		this.electionEventStateService = electionEventStateService;
+		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
+		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.identifierValidationService = identifierValidationService;
 		this.verificationCardStateService = verificationCardStateService;
+		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 	}
 
 	@PostConstruct
@@ -99,7 +106,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	@RabbitListener(queues = CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id must not be null");
+		checkNotNull(correlationId);
 
 		final byte[] messageBytes = message.getBody();
 
@@ -173,6 +180,13 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(contextIds.electionEventId());
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
 
 		// Compute the LVCC share hash.
 		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).ccrjReturnCodesGenerationSecretKey();

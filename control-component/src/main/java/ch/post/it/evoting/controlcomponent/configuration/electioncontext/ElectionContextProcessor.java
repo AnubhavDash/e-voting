@@ -31,6 +31,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
@@ -58,31 +60,34 @@ public class ElectionContextProcessor {
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final ElectionContextService electionContextService;
-	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardService verificationCardService;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 
 	private String responseQueue;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public ElectionContextProcessor(final ObjectMapper objectMapper,
+	public ElectionContextProcessor(
+			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
 			final ElectionContextService electionContextService,
-			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardService verificationCardService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
-
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService,
+			final VerificationCardSetService verificationCardSetService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.electionContextService = electionContextService;
-		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardService = verificationCardService;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventStateService = electionEventStateService;
+		this.verificationCardSetService = verificationCardSetService;
+		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 	}
 
 	@PostConstruct
@@ -93,7 +98,7 @@ public class ElectionContextProcessor {
 	@RabbitListener(queues = ELECTION_CONTEXT_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id must not be null.");
+		checkNotNull(correlationId);
 
 		final byte[] messageBytes = message.getBody();
 		final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(messageBytes, ElectionEventContextPayload.class);
@@ -174,6 +179,13 @@ public class ElectionContextProcessor {
 
 	private byte[] createElectionContextResponse(final ElectionEventContext electionEventContext) {
 		final String electionEventId = electionEventContext.electionEventId();
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.INITIAL;
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
 
 		electionContextService.save(electionEventContext);
 

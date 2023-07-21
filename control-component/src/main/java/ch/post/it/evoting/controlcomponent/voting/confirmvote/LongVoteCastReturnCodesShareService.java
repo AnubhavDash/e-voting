@@ -26,7 +26,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.VerificationCardEntity;
@@ -162,14 +161,12 @@ public class LongVoteCastReturnCodesShareService {
 
 	@Transactional
 	public void validateConfirmationIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
-		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
-				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
-
-		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
-		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
+		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
+		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
 		final LocalDateTime currentTime = now.get();
 
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
+				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
 		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
 		final boolean beforeEndTime = currentTime.isBefore(electionEndTime.plusSeconds(ballotBox.getGracePeriod())) || currentTime
 				.isEqual(electionEndTime.plusSeconds(ballotBox.getGracePeriod()));

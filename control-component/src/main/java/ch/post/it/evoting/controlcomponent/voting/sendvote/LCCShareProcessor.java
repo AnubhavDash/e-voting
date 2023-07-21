@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.List;
 
 import javax.annotation.PostConstruct;
@@ -32,6 +31,8 @@ import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
@@ -57,12 +58,14 @@ public class LCCShareProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LCCShareProcessor.class);
 
-	private final CommandService commandService;
-	private final RabbitTemplate rabbitTemplate;
-	private final LCCShareService lccShareService;
 	private final ObjectMapper objectMapper;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final RabbitTemplate rabbitTemplate;
+	private final CommandService commandService;
+	private final LCCShareService lccShareService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+
 	private String responseQueue;
 
 	@Value("${nodeID}")
@@ -71,14 +74,16 @@ public class LCCShareProcessor {
 	public LCCShareProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final LCCShareService lccShareService,
 			final CommandService commandService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final LCCShareService lccShareService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.lccShareService = lccShareService;
 		this.commandService = commandService;
+		this.electionEventStateService = electionEventStateService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
@@ -92,7 +97,7 @@ public class LCCShareProcessor {
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id must not be null.");
+		checkNotNull(correlationId);
 
 		// Deserialize message.
 		final byte[] messageBytes = message.getBody();
@@ -141,7 +146,7 @@ public class LCCShareProcessor {
 		combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().forEach(this::verifySignature);
 
 		// Retrieve the partially decrypted encrypted PCC previously computed.
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId);
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
 				.context(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
@@ -196,15 +201,22 @@ public class LCCShareProcessor {
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
-		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.CONFIGURED;
+		final String electionEventId = contextIds.electionEventId();
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
 
 		// Perform LCC share computation.
 		final LongChoiceReturnCodesShare longReturnCodesShare = lccShareService.computeLCCShares(controlComponentPartialDecryptPayloads);
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.
-		final ControlComponentLCCSharePayload controlComponentLCCSharePayload =
-				new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
+		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
+		final ControlComponentLCCSharePayload controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare);
 
 		try {
 			controlComponentLCCSharePayload.setSignature(getPayloadSignature(controlComponentLCCSharePayload));

@@ -114,7 +114,7 @@ class ElectionEventServiceIT {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventService.getEncryptionGroup(nonExistentId));
 
-			final String expectedMessage = String.format("Encryption group not found. [electionEventId: %s]", nonExistentId);
+			final String expectedMessage = String.format("Election event not found. [electionEventId: %s]", nonExistentId);
 			assertEquals(expectedMessage, Throwables.getRootCause(exception).getMessage());
 		}
 

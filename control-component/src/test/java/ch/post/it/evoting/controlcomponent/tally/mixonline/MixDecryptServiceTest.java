@@ -35,7 +35,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -72,12 +71,10 @@ class MixDecryptServiceTest {
 			currentTime = LocalDateTime.now();
 			electionEndTime = currentTime.plusSeconds(3600);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
-			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
 
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
-			when(electionContextEntity.getFinishTime()).thenReturn(electionEndTime);
 			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
-			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
+			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
 		}
 
 		@Test

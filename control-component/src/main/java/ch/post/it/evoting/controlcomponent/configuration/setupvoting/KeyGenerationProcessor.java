@@ -1,12 +1,13 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent.configuration;
+package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
 import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -48,9 +49,9 @@ public class KeyGenerationProcessor {
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final KeyGenerationService keyGenerationService;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -61,9 +62,9 @@ public class KeyGenerationProcessor {
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
 			final KeyGenerationService keyGenerationService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final ElectionEventService electionEventService,
-			final SignatureKeystore<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.keyGenerationService = keyGenerationService;
@@ -79,9 +80,8 @@ public class KeyGenerationProcessor {
 
 	@RabbitListener(queues = GEN_KEYS_CCR_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
-
 		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id must not be null");
+		checkNotNull(correlationId);
 
 		final byte[] messageBytes = message.getBody();
 		final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload = objectMapper.readValue(messageBytes,
@@ -108,13 +108,16 @@ public class KeyGenerationProcessor {
 
 	private byte[] generateKeysPayload(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
 		final String electionEventId = controlComponentKeyGenerationRequestPayload.electionEventId();
-		final GqGroup encryptionParameters = controlComponentKeyGenerationRequestPayload.encryptionParameters();
+
+		// Validate election does not already exist.
+		checkState(!electionEventService.exists(electionEventId), "The election already exists. [electionEventId: %s]", electionEventId);
 
 		// Save the encryption parameters.
 		electionEventService.save(electionEventId, controlComponentKeyGenerationRequestPayload.encryptionParameters());
 		LOGGER.info("Saved encryption parameters. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		// Generate ccrj and ccmj keys.
+		final GqGroup encryptionParameters = controlComponentKeyGenerationRequestPayload.encryptionParameters();
 		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionParameters);
 
 		// Create and sign payload.

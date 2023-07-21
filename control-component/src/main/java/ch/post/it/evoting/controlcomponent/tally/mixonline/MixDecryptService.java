@@ -27,7 +27,6 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.CcmjElectionKeysService;
-import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
@@ -221,11 +220,9 @@ class MixDecryptService {
 
 	@VisibleForTesting
 	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
-		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
-		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
-
-		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
 		final LocalDateTime currentTime = now.get();
+		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 
 		final boolean afterEndTime = currentTime.isAfter(electionEndTime.plusSeconds(ballotBoxEntity.getGracePeriod()));
 

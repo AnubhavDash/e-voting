@@ -20,7 +20,6 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
@@ -186,10 +185,8 @@ public class PartialDecryptService {
 	void validateVoteIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now,
 			final BallotBoxEntity ballotBox) {
 
-		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
-
-		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
-		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
+		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
+		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
 		final LocalDateTime currentTime = now.get();
 
 		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);

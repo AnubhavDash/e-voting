@@ -23,11 +23,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.controlcomponent.ElectionContextEntity;
+import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 
 @ExtendWith(MockitoExtension.class)
 class PartialDecryptServiceTest {
@@ -55,11 +54,9 @@ class PartialDecryptServiceTest {
 			electionStartTime = currentTime.minusSeconds(GRACE_PERIOD);
 			electionEndTime = currentTime.plusSeconds(GRACE_PERIOD);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
-			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
 
-			when(electionContextEntity.getStartTime()).thenReturn(electionStartTime);
-			when(electionContextEntity.getFinishTime()).thenReturn(electionEndTime);
-			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
+			when(electionContextService.getElectionEventStartTime(anyString())).thenReturn(electionStartTime);
+			when(electionContextService.getElectionEventFinishTime(anyString())).thenReturn(electionEndTime);
 			when(verificationCardService.getVerificationCardEntity(anyString()).getVerificationCardSetEntity()).thenReturn(
 					new VerificationCardSetEntity());
 		}

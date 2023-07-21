@@ -137,7 +137,24 @@ public class VerificationCardSetService {
 
 	@Transactional
 	public List<String> getLongVoteCastReturnCodesAllowList(final String verificationCardSetId) {
+		validateUUID(verificationCardSetId);
+
 		return lvccAllowListEntryService.getLongVoteCastReturnCodeEntities(verificationCardSetId).stream()
-				.map(LVCCAllowListEntryEntity::getLongVoteCastReturnCode).toList();
+				.map(LVCCAllowListEntryEntity::getLongVoteCastReturnCode)
+				.toList();
 	}
+
+	@Transactional
+	public int getMaxNumberOfWriteIns(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final List<VerificationCardSetEntity> verificationCardSets = verificationCardSetRepository.findAllByElectionEventId(electionEventId);
+
+		return verificationCardSets.stream()
+				.map(VerificationCardSetEntity::getCombinedCorrectnessInformation)
+				.map(CombinedCorrectnessInformation::getTotalNumberOfWriteInOptions)
+				.max(Integer::compareTo)
+				.orElse(0);
+	}
+
 }

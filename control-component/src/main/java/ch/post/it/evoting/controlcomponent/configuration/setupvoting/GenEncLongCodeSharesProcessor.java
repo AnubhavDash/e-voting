@@ -41,6 +41,8 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.Messages;
@@ -73,34 +75,43 @@ public class GenEncLongCodeSharesProcessor {
 	@SuppressWarnings("java:S115")
 	private static final int l_HB64 = 44;
 
-	private final RabbitTemplate rabbitTemplate;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ObjectMapper objectMapper;
-	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
-	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final RabbitTemplate rabbitTemplate;
 	private final ElectionEventService electionEventService;
-	private final VerificationCardSetService verificationCardSetService;
 	private final PCCAllowListEntryService pccAllowListEntryService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final ElectionEventStateService electionEventStateService;
+	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 
 	private String responseQueue;
+
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public GenEncLongCodeSharesProcessor(final RabbitTemplate rabbitTemplate, final SignatureKeystore<Alias> signatureKeystoreService,
-			final ObjectMapper objectMapper, final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
-			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm, final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final ElectionEventService electionEventService, final VerificationCardSetService verificationCardSetService,
-			final PCCAllowListEntryService pccAllowListEntryService) {
-		this.rabbitTemplate = rabbitTemplate;
-		this.signatureKeystoreService = signatureKeystoreService;
+	public GenEncLongCodeSharesProcessor(
+			final ObjectMapper objectMapper,
+			final RabbitTemplate rabbitTemplate,
+			final ElectionEventService electionEventService,
+			final PCCAllowListEntryService pccAllowListEntryService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ElectionEventStateService electionEventStateService,
+			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
+			final VerificationCardSetService verificationCardSetService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm) {
 		this.objectMapper = objectMapper;
-		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
-		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.rabbitTemplate = rabbitTemplate;
 		this.electionEventService = electionEventService;
-		this.verificationCardSetService = verificationCardSetService;
 		this.pccAllowListEntryService = pccAllowListEntryService;
+		this.signatureKeystoreService = signatureKeystoreService;
+		this.electionEventStateService = electionEventStateService;
+		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
+		this.verificationCardSetService = verificationCardSetService;
+		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 	}
 
 	@PostConstruct
@@ -112,7 +123,7 @@ public class GenEncLongCodeSharesProcessor {
 	 * Since the request is treated per chunk, it is possible that multiple chunks try to create the initial verification card set. In that case, only
 	 * one will succeed and the other retry once. When retrying, the verification card set will be created, and they can fetch it.
 	 */
-	@Retryable(value = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
+	@Retryable(retryFor = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
 	@RabbitListener(queues = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
@@ -141,9 +152,12 @@ public class GenEncLongCodeSharesProcessor {
 							+ "[retryNumber: {}, chunkId: {}]", retryNumber, chunkId);
 		}
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder().setCorrelationId(correlationId).setContextId(contextId)
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+				.setCorrelationId(correlationId)
+				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES.toString())
-				.setTask(() -> genEncLongCodeSharesPayload(payload, electionEventId, verificationCardSetId, chunkId)).setRequestContent(messageBytes)
+				.setTask(() -> genEncLongCodeSharesPayload(payload, electionEventId, verificationCardSetId, chunkId))
+				.setRequestContent(messageBytes)
 				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
@@ -160,6 +174,13 @@ public class GenEncLongCodeSharesProcessor {
 		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
 				electionEventId);
 		checkArgument(chunkId == payload.getChunkId(), "The given payload does not correspond to the given chunkId");
+
+		// Validate election event state.
+		final ElectionEventState expectedState = ElectionEventState.INITIAL;
+		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
+		checkState(expectedState.equals(electionEventState),
+				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
+				nodeId, expectedState, electionEventState);
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
