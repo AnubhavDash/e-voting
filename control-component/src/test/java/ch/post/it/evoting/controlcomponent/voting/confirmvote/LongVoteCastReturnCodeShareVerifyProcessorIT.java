@@ -170,6 +170,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, new GqGroupGenerator(gqGroup).genMember());
 
+		// Simulate call to CreateLVCCShare algorithm
+		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(
 				hash.hashAndSquare(confirmationKey.element().getValue(), gqGroup),
 				longVoteCastReturnCodeShare,
