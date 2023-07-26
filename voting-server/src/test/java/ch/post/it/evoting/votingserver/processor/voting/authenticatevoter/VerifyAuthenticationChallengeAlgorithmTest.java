@@ -54,7 +54,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
 	private static final Hash hash = HashFactory.createHash();
-	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final BigInteger TWO_POW_256 = new BigInteger("115792089237316195423570985008687907853269984665640564039457584007913129639936");
 

@@ -92,7 +92,7 @@ class VerifyAuthenticationChallengeServiceTest {
 		final VoterAuthenticationDataService voterAuthenticationDataService = new VoterAuthenticationDataService(verificationCardService,
 				verificationCardSetService);
 		hash = HashFactory.createHash();
-		argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+		argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 		base64 = BaseEncodingFactory.createBase64();
 		final VerifyAuthenticationChallengeAlgorithm verifyAuthenticationChallengeAlgorithm = new VerifyAuthenticationChallengeAlgorithm(hash, argon2, base64, verificationCardService);
 		verifyAuthenticationChallengeService = new VerifyAuthenticationChallengeService(verificationCardService, voterAuthenticationDataService,

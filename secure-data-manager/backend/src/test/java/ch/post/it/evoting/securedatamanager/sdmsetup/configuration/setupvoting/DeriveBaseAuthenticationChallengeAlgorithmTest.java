@@ -40,7 +40,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@BeforeAll
 	static void setupAll() {
 		final Hash hash = HashFactory.createHash();
-		final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+		final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		algorithm = new DeriveBaseAuthenticationChallengeAlgorithm(hash, argon2, base64);
 	}

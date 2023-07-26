@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
-import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 
@@ -30,8 +29,8 @@ class BoardPasswordHashServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		final Argon2Context context = Argon2Profile.TEST.getContext();
-		final Argon2 argon2 = Argon2Factory.createArgon2(context);
+		final Argon2Profile profile = Argon2Profile.TEST;
+		final Argon2 argon2 = Argon2Factory.createArgon2(profile);
 		boardPasswordHashService = new BoardPasswordHashService(argon2);
 	}
 

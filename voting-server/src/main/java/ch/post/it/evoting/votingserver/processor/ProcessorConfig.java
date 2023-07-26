@@ -67,6 +67,6 @@ public class ProcessorConfig {
 
 	@Bean
 	public Argon2 argon2() {
-		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY.getContext());
+		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY);
 	}
 }

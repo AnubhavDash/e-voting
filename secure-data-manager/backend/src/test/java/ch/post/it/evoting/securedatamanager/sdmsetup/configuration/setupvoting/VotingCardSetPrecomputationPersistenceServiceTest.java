@@ -109,7 +109,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	@Spy
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private final Hash hash = HashFactory.createHash();
-	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
 			argon2);

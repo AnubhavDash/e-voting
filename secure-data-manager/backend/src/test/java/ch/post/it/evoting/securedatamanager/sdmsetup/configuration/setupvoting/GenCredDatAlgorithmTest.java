@@ -94,7 +94,7 @@ class GenCredDatAlgorithmTest {
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 	private final Base64 base64 = BaseEncodingFactory.createBase64();
-	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
 	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
 	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();

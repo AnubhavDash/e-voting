@@ -250,12 +250,12 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	Argon2 argon2Standard() {
-		return Argon2Factory.createArgon2(Argon2Profile.STANDARD.getContext());
+		return Argon2Factory.createArgon2(Argon2Profile.STANDARD);
 	}
 
 	@Bean
 	Argon2 argon2LessMemory() {
-		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY.getContext());
+		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY);
 	}
 
 	@Bean

@@ -42,7 +42,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors);
 	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
 	private final Hash hash = HashFactory.createHash();
-	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
 			argon2);
 	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
