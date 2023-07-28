@@ -33,6 +33,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
@@ -46,6 +47,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 @DisplayName("ControlComponentPublicKeysPayloadFileRepository")
 class ControlComponentPublicKeysPayloadFileRepositoryTest {
 
+	public static final String NON_EXISTING_ELECTIOn_EVENT_ID = RandomFactory.createRandom().genRandomBase16String(32);
 	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
@@ -53,7 +55,6 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	private static final int CORRUPTED_NODE_ID = 0;
 	private static final int NON_EXISTING_NODE_ID = 5;
 	private static final int KEY_SIZE = 3;
-
 	private static GqGroup gqGroup;
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -157,9 +158,16 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		}
 
 		@Test
+		@DisplayName("with invalid node id throws IllegalArgumentException")
+		void invalidNodeId() {
+			assertThrows(IllegalArgumentException.class,
+					() -> controlComponentPublicKeysPayloadFileRepository.existsById(ELECTION_EVENT_ID, NON_EXISTING_NODE_ID));
+		}
+
+		@Test
 		@DisplayName("for non existing payload returns false")
 		void nonExistingPayload() {
-			assertFalse(controlComponentPublicKeysPayloadFileRepository.existsById(ELECTION_EVENT_ID, NON_EXISTING_NODE_ID));
+			assertFalse(controlComponentPublicKeysPayloadFileRepository.existsById(NON_EXISTING_ELECTIOn_EVENT_ID, NODE_ID));
 		}
 
 	}
@@ -178,16 +186,15 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for non existing payload return empty optional")
 		void nonExistingPayload() {
-			assertFalse(controlComponentPublicKeysPayloadFileRepository.findById(ELECTION_EVENT_ID, NON_EXISTING_NODE_ID).isPresent());
+			assertFalse(controlComponentPublicKeysPayloadFileRepository.findById(NON_EXISTING_ELECTIOn_EVENT_ID, NODE_ID)
+					.isPresent());
 		}
 
 		@Test
 		@DisplayName("for corrupted payload throws UncheckedIOException")
 		void corruptedPayload() {
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+			assertThrows(IllegalArgumentException.class,
 					() -> controlComponentPublicKeysPayloadFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID, CORRUPTED_NODE_ID));
-
-			assertEquals("Failed to deserialize encryption group.", exception.getMessage());
 		}
 
 	}

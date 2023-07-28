@@ -81,7 +81,8 @@ class IdentifierValidationServiceTest {
 		when(verificationCardRepository.findByCredentialId(credentialId)).thenReturn(Optional.empty());
 		final CredentialIdNotFoundException exception = assertThrows(CredentialIdNotFoundException.class,
 				() -> identifierValidationService.validateCredentialId(electionEventId, credentialId));
-		final String expectedMessage = String.format("No verification card found for given credentialId. [electionEventId: %s, credentialId: %s]", electionEventId,
+		final String expectedMessage = String.format("No verification card found for given credentialId. [electionEventId: %s, credentialId: %s]",
+				electionEventId,
 				credentialId);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
@@ -94,7 +95,8 @@ class IdentifierValidationServiceTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> identifierValidationService.validateCredentialId(electionEventId, credentialId));
-		final String expectedMessage = String.format("Election event and credential id are not consistent. [electionEventId: %s, credentialId: %s", electionEventId, credentialId);
+		final String expectedMessage = String.format("Election event and credential id are not consistent. [electionEventId: %s, credentialId: %s",
+				electionEventId, credentialId);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 
@@ -108,22 +110,20 @@ class IdentifierValidationServiceTest {
 	}
 
 	@Test
-	@DisplayName("validateContextIds with null arguments throws a NullPointerException")
-	void validateContextIdsWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class, () -> identifierValidationService.validateContextIds(null, credentialId));
+	@DisplayName("validateContextIdsAndCredentialId with null arguments throws a NullPointerException")
+	void validateContextIdsAndCredentialIdWithNullArgumentsThrows() {
+		assertThrows(NullPointerException.class, () -> identifierValidationService.validateContextIdsAndCredentialId(null, credentialId));
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		assertThrows(NullPointerException.class, () -> identifierValidationService.validateContextIds(contextIds, null));
+		assertThrows(NullPointerException.class, () -> identifierValidationService.validateContextIdsAndCredentialId(contextIds, null));
 	}
 
 	@Test
-	@DisplayName("validateContextIds with non UUID arguments throws a FailedValidationException")
-	void validateContextIdsWithNonUuidArgumentsThrows() {
+	@DisplayName("validateContextIdsAndCredentialId with non UUID arguments throws a FailedValidationException")
+	void validateContextIdsAndCredentialIdWithNonUuidArgumentsThrows() {
 		final String nonUuid = "This is not a UUID";
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		assertThrows(FailedValidationException.class, () -> identifierValidationService.validateContextIds(contextIds, nonUuid));
+		assertThrows(FailedValidationException.class, () -> identifierValidationService.validateContextIdsAndCredentialId(contextIds, nonUuid));
 	}
-
-
 
 	private VerificationCardEntity genVerificationCardEntity(final String electionEventId, final String credentialId) {
 		final String verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);

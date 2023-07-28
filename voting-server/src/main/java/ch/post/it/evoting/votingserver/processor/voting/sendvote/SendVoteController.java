@@ -92,7 +92,7 @@ public class SendVoteController {
 		checkArgument(credentialId.equals(payloadCredentialId), "The request credential id does not match the payload credential id.");
 
 		// Validate contexts ids coherence.
-		identifierValidationService.validateContextIds(contextIds, credentialId);
+		identifierValidationService.validateContextIdsAndCredentialId(contextIds, credentialId);
 		LOGGER.debug("Validated context ids. [contextIds: {}, credentialId: {}", contextIds, credentialId);
 
 		// Verify authentication challenge.

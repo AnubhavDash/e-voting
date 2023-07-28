@@ -114,8 +114,7 @@ public class EncryptedSingleNodeLongReturnCodeSharesChunk {
 		 *                                   </ul>
 		 */
 		public EncryptedSingleNodeLongReturnCodeSharesChunk build() {
-			checkArgument(NODE_IDS.contains(nodeId),
-					String.format("Control component node id is incorrect. [required node ids: %s, found: %s]", NODE_IDS, nodeId));
+			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			checkArgument(chunkId >= 0, String.format("Control component chunk id must be positive. [chunkId: %s]", chunkId));
 			checkNotNull(verificationCardIds);
 			verificationCardIds.forEach(Validations::validateUUID);

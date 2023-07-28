@@ -49,7 +49,7 @@ class EncLongCodeShareEntity {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		checkState(chunkId >= 0);
 		this.chunkId = chunkId;
-		checkState(NODE_IDS.contains(nodeId));
+		checkState(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.encLongCodeShare = checkNotNull(encLongCodeShare);
 	}

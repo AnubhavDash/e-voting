@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseFixture;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
@@ -115,7 +116,8 @@ class VotingCardSetRepositoryTest {
 
 	@Test
 	void testListByElectionEventUnknown() {
-		String json = repository.listByElectionEvent("unknownElectionEvent");
+		final String unknownElectionEvent = RandomFactory.createRandom().genRandomBase16String(32);
+		String json = repository.listByElectionEvent(unknownElectionEvent);
 		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}
@@ -139,9 +141,9 @@ class VotingCardSetRepositoryTest {
 	}
 
 	@Test
-	void testGetNumberOfVotingCardsWithInvalidParameters() {
-		assertThrows(ResourceNotFoundException.class, () -> repository.getNumberOfVotingCards("", VOTING_CARD_SET_ID));
-		assertThrows(ResourceNotFoundException.class, () -> repository.getNumberOfVotingCards(ELECTION_EVENT_ID, ""));
+	void testGetNumberOfVotingCardsWithInvalidParametersThrows() {
+		assertThrows(FailedValidationException.class, () -> repository.getNumberOfVotingCards("", VOTING_CARD_SET_ID));
+		assertThrows(FailedValidationException.class, () -> repository.getNumberOfVotingCards(ELECTION_EVENT_ID, ""));
 	}
 
 	@Test

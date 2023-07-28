@@ -209,14 +209,14 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		final Set<Integer> payloadsNodeIdsSet = new HashSet<>(payloadNodeIds);
 		checkArgument(payloadsNodeIdsSet.equals(NODE_IDS),
-				"The Control Component hlVCC Payloads node ids do not match the expected node ids. [received: %s, expected: %s, contextIds: %]",
+				"The Control Component hlVCC Payloads node ids do not match the expected node ids. [received: %s, expected: %s, contextIds: %s]",
 				payloadsNodeIdsSet, NODE_IDS, contextIds);
 
 		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), ControlComponenthlVCCPayload::getConfirmationKey),
-				"The Long Vote Cast Return Codes Share hash payloads do not contain all the same confirmation key.[contextIds: %]", contextIds);
+				"The Long Vote Cast Return Codes Share hash payloads do not contain all the same confirmation key.[contextIds: %s]", contextIds);
 
 		checkArgument(allEqual(controlComponenthlVCCPayloads.stream(), payload -> payload.getConfirmationKey().contextIds()),
-				"The Control Component hlVCC Payloads do not contain all the same context ids. [contextIds: %]", contextIds);
+				"The Control Component hlVCC Payloads do not contain all the same context ids. [contextIds: %s]", contextIds);
 
 		// Verify that the confirmation key exists in the internal view.
 		checkArgument(longVoteCastReturnCodesShareService.exists(contextIds.verificationCardId(), confirmationKey),

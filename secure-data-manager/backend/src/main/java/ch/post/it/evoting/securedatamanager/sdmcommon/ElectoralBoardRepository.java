@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static java.util.Collections.singletonMap;
 
 import java.util.ArrayList;
@@ -71,6 +72,7 @@ public class ElectoralBoardRepository extends AbstractEntityRepository {
 	 * @throws DatabaseException failed to list the electoral boards
 	 */
 	public String listByElectionEvent(final String electionEventId) {
+		validateUUID(electionEventId);
 		return list(singletonMap("electionEvent.id", electionEventId));
 	}
 

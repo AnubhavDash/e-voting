@@ -31,6 +31,7 @@ import com.orientechnologies.orient.core.db.document.ODatabaseDocument;
 import com.orientechnologies.orient.core.iterator.ORecordIteratorClass;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseFixture;
 
 /**
@@ -117,7 +118,8 @@ class ElectoralBoardRepositoryTest {
 
 	@Test
 	void testListByElectionEventNotFound() {
-		final String json = repository.listByElectionEvent("unknownElectionEvent");
+		final String unknownElectionEvent = RandomFactory.createRandom().genRandomBase16String(32);
+		final String json = repository.listByElectionEvent(unknownElectionEvent);
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}

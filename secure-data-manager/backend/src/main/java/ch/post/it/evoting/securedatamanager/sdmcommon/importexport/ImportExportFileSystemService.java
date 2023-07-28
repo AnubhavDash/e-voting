@@ -93,7 +93,7 @@ public class ImportExportFileSystemService {
 	 * @param usbDirectory    where export.
 	 */
 	public void exportFileSystem(final String electionEventId, final Path usbDirectory) {
-		checkNotNull(electionEventId);
+		validateUUID(electionEventId);
 		checkNotNull(usbDirectory);
 		checkArgument(Files.isDirectory(usbDirectory), "usbDirectory is not a directory. [%s]", usbDirectory);
 
@@ -128,7 +128,8 @@ public class ImportExportFileSystemService {
 
 					final Path destinationFinalPath = extendWithParentFolder ? file.subpath(nameCount - 2, nameCount) : file.getFileName();
 
-					copyFile().accept(sdmDirectory.resolve(file), zipDirectory.resolve(fileEntry.verifierEntry().destinationPath()).resolve(destinationFinalPath));
+					copyFile().accept(sdmDirectory.resolve(file),
+							zipDirectory.resolve(fileEntry.verifierEntry().destinationPath()).resolve(destinationFinalPath));
 				});
 	}
 

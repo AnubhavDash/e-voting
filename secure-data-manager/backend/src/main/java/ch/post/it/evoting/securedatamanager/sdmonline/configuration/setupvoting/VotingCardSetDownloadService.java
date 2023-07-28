@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static java.nio.file.Files.delete;
 import static java.nio.file.Files.newDirectoryStream;
 
@@ -68,6 +69,8 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 	 */
 	public void download(final String votingCardSetId, final String electionEventId)
 			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException {
+		validateUUID(votingCardSetId);
+		validateUUID(electionEventId);
 
 		LOGGER.info("Downloading the computed values. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 

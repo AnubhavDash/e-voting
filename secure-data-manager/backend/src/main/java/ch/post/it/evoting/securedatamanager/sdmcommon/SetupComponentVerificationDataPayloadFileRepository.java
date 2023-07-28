@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.sdmcommon;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD;
+import static com.google.common.base.Preconditions.checkArgument;
 import static java.nio.file.Files.createDirectories;
 import static java.nio.file.Files.deleteIfExists;
 import static java.nio.file.Files.exists;
@@ -127,6 +128,10 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @return the requested setup component verification data payload
 	 */
 	public SetupComponentVerificationDataPayload retrieve(final String electionEventId, final String verificationCardSetId, final int chunkId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkArgument(chunkId >= 0);
+
 		final Path file = getStoragePath(electionEventId, verificationCardSetId, chunkId);
 
 		LOGGER.debug("Retrieving choice code generation request payload... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, path: {}]",
@@ -152,6 +157,9 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @param verificationCardSetId the verification card set identifier
 	 */
 	public void remove(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
 		try (final DirectoryStream<Path> files = getPayloadFiles(electionEventId, verificationCardSetId)) {
 			for (final Path file : files) {
 				deleteIfExists(file);
@@ -172,6 +180,9 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 	 * @return the number of payloads
 	 */
 	public int getCount(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
 		int count = 0;
 		try (final DirectoryStream<Path> files = getPayloadFiles(electionEventId, verificationCardSetId)) {
 			for (

@@ -51,7 +51,6 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 	 *                                   valid UUID.
 	 */
 	public void upload(final String electionEventId, final String verificationCardSetId) {
-		checkNotNull(electionEventId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");

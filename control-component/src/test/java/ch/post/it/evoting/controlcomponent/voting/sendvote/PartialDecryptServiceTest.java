@@ -27,6 +27,7 @@ import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @ExtendWith(MockitoExtension.class)
 class PartialDecryptServiceTest {
@@ -40,7 +41,7 @@ class PartialDecryptServiceTest {
 
 	@Nested
 	class ValidateVoteIsAllowed {
-		private static final String ANY_ID = "53";
+		private static final String ANY_ID = RandomFactory.createRandom().genRandomBase16String(32);
 		private static final int GRACE_PERIOD = 3600;
 		private BallotBoxEntity ballotBoxEntity;
 

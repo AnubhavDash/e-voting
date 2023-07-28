@@ -194,6 +194,10 @@ class MixDecryptService {
 	@VisibleForTesting
 	void validateShufflePayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId,
 			final List<ControlComponentShufflePayload> shufflePayloads) {
+		checkNotNull(encryptionGroup);
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		checkNotNull(shufflePayloads);
 		checkArgument(shufflePayloads.size() == nodeId - 1,
 				"There must be exactly the expected number of shuffle payloads. [expected: %s, actual: %s]", nodeId - 1, shufflePayloads.size());
 
@@ -220,6 +224,10 @@ class MixDecryptService {
 
 	@VisibleForTesting
 	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		checkNotNull(now);
+
 		final LocalDateTime currentTime = now.get();
 		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);

@@ -30,6 +30,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
@@ -40,9 +42,10 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
  */
 class BallotDataGeneratorServiceTest {
 
+	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final String JSON = "{\"ballot\": \"Test Ballot\"}";
-	private static final String ID = "id";
-	private static final String ELECTION_EVENT_ID = "electionEventId";
+	private static final String ID = RANDOM.genRandomBase16String(32);
+	private static final String ELECTION_EVENT_ID = RANDOM.genRandomBase16String(32);
 
 	private BallotRepository repository;
 	private Path baseFolder;

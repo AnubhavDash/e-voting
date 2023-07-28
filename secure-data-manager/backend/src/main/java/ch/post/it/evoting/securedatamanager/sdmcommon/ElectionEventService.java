@@ -63,8 +63,8 @@ public class ElectionEventService {
 	 */
 	@Transactional
 	public void requestCCKeys(final String electionEventId) throws CCKeysAlreadyExistException {
-
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		validateUUID(electionEventId);
 
 		if (controlComponentPublicKeysService.exist(electionEventId)) {
 			throw new CCKeysAlreadyExistException(

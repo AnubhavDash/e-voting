@@ -5,6 +5,8 @@ package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
 import static ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenKeysCCRAlgorithm.GenKeysCCROutput;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -48,6 +50,9 @@ class KeyGenerationService {
 
 	@Transactional
 	public ControlComponentPublicKeys generateCCKeys(final String electionEventId, final GqGroup encryptionParameters) {
+		validateUUID(electionEventId);
+		checkNotNull(encryptionParameters);
+
 		// Generate ccrj keys and save them.
 		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters, electionEventId);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();

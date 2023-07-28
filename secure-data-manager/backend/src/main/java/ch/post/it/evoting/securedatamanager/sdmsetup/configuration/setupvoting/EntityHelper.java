@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +33,9 @@ public class EntityHelper {
 	}
 
 	public Ballot getBallotFromVotingCardSet(final String electionEventId, final String votingCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(votingCardSetId);
+
 		final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
 		final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
 		return ballotConfigService.getBallot(electionEventId, ballotId);

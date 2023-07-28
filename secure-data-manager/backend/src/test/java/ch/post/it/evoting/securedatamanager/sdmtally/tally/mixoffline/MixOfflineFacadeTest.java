@@ -35,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -149,7 +150,7 @@ class MixOfflineFacadeTest {
 
 	@Nested
 	class ValidateMixIsAllowedTest {
-		private static final String ANY_ID = "53";
+		private static final String ANY_ID = RandomFactory.createRandom().genRandomBase16String(32);
 		private static final int GRACE_PERIOD = 3600;
 
 		private LocalDateTime electionEndTime;

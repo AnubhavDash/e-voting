@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import javax.json.JsonObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +35,11 @@ public class BaseVotingCardSetService {
 	 */
 	protected void checkVotingCardSetStatusTransition(final String electionEventId, final String votingCardSetId, final Status from, final Status to)
 			throws ResourceNotFoundException, InvalidStatusTransitionException {
+		validateUUID(electionEventId);
+		validateUUID(votingCardSetId);
+		checkNotNull(from);
+		checkNotNull(to);
+
 		final JsonObject votingCardSetJson = votingCardSetRepository.getVotingCardSetJson(electionEventId, votingCardSetId);
 
 		if (votingCardSetJson != null) {

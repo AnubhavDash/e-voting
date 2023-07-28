@@ -49,9 +49,6 @@ public class TallyComponentShufflePayloadFileRepository {
 	 * @see PathResolver to get the resolved file Path.
 	 */
 	public TallyComponentShufflePayload getPayload(final String electionEventId, final String ballotId, final String ballotBoxId) {
-		checkNotNull(electionEventId);
-		checkNotNull(ballotId);
-		checkNotNull(ballotBoxId);
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
@@ -79,13 +76,10 @@ public class TallyComponentShufflePayloadFileRepository {
 	 */
 	public Path savePayload(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final TallyComponentShufflePayload payload) {
-		checkNotNull(electionEventId);
-		checkNotNull(ballotId);
-		checkNotNull(ballotBoxId);
-		checkNotNull(payload);
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
+		checkNotNull(payload);
 
 		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId);
 
@@ -100,6 +94,10 @@ public class TallyComponentShufflePayloadFileRepository {
 
 	@VisibleForTesting
 	Path payloadPath(final String electionEventId, final String ballotId, final String ballotBoxId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+		validateUUID(ballotBoxId);
+
 		final Path ballotBoxPath = payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
 		return ballotBoxPath.resolve(fileName + Constants.JSON);
 	}

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.HashMap;
@@ -66,6 +68,8 @@ public class BallotConfigService {
 	 * @throws ResourceNotFoundException if the ballot is not found.
 	 */
 	public void updateBallot(final String electionEventId, final String ballotId) throws ResourceNotFoundException {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
 
 		final JsonObject ballot = getValidBallot(electionEventId, ballotId);
 		final JsonObject modifiedBallot = removeBallotMetaData(ballot);
@@ -142,6 +146,9 @@ public class BallotConfigService {
 	}
 
 	public Ballot getBallot(final String electionEventId, final String ballotId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+
 		final Map<String, Object> attributeValueMap = new HashMap<>();
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		attributeValueMap.put(JsonConstants.ID, ballotId);

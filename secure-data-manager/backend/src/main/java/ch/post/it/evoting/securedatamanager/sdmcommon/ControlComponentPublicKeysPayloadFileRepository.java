@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -95,6 +97,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 	 */
 	public boolean existsById(final String electionEventId, final int nodeId) {
 		validateUUID(electionEventId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, nodeId));
@@ -115,6 +118,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 	 */
 	public Optional<ControlComponentPublicKeysPayload> findById(final String electionEventId, final int nodeId) {
 		validateUUID(electionEventId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, nodeId));

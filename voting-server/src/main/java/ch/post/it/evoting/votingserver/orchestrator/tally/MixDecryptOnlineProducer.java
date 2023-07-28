@@ -94,7 +94,7 @@ public class MixDecryptOnlineProducer {
 		validateUUID(ballotBoxId);
 		checkNotNull(correlationId);
 		checkNotNull(shufflePayloads);
-		checkArgument(NODE_IDS.contains(nodeId));
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload =
 				new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxId, nodeId, shufflePayloads);

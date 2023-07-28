@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static java.nio.file.Files.createDirectories;
 import static java.nio.file.Files.exists;
 import static java.nio.file.Files.readAllBytes;
@@ -20,10 +21,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.sdmcommon.BallotRepository;
 
 /**
  * This service accesses a generator of ballot data.
@@ -53,6 +54,8 @@ public class BallotDataGeneratorService {
 	 * @return a boolean about the result of the generation.
 	 */
 	public boolean generate(final String ballotId, final String electionEventId) {
+		validateUUID(ballotId);
+		validateUUID(electionEventId);
 
 		// basic validation of input
 		if (StringUtils.isEmpty(ballotId)) {

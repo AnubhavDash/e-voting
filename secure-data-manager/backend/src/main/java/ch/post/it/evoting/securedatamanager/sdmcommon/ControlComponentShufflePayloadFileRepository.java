@@ -47,7 +47,7 @@ public class ControlComponentShufflePayloadFileRepository {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
-		checkArgument(nodeId >= NODE_IDS.first() && nodeId <= NODE_IDS.last());
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, nodeId);
 

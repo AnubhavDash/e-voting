@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -184,6 +185,10 @@ public class PartialDecryptService {
 	@VisibleForTesting
 	void validateVoteIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now,
 			final BallotBoxEntity ballotBox) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardId);
+		checkNotNull(now);
+		checkNotNull(ballotBox);
 
 		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
 		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);

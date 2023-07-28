@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.sdmcommon;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.singletonMap;
 
 import java.time.LocalDateTime;
@@ -26,6 +27,7 @@ import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.BallotBox;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
 
 /**
@@ -165,6 +167,8 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	 * @throws DatabaseException failed to list aliases.
 	 */
 	public List<String> listAliases(final String ballotId) {
+		validateUUID(ballotId);
+
 		final String sql = "select alias from " + entityName() + " where ballot.id = :ballotId";
 		final Map<String, Object> parameters = singletonMap("ballotId", ballotId);
 		final List<ODocument> documents;
@@ -186,9 +190,11 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	 * @param ballotBoxIds - the list of ballotboxes to update.
 	 */
 	public void updateRelatedBallotAlias(final List<String> ballotBoxIds) {
+		checkNotNull(ballotBoxIds).forEach(Validations::validateUUID);
+		final List<String> ballotBoxIdsCopy = List.copyOf(ballotBoxIds);
 		try {
-			for (final String id : ballotBoxIds) {
-				final ODocument ballotBox = getDocument(id);
+			for (final String ballotBoxId : ballotBoxIdsCopy) {
+				final ODocument ballotBox = getDocument(ballotBoxId);
 				final String ballotId = ballotBox.field("ballot.id", String.class);
 				final List<String> aliases = ballotRepository.listAliases(ballotId);
 				// should be only one alias. to maintain compatibility with FE,
@@ -205,11 +211,13 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	/**
 	 * Returns the ballot boxes corresponding to a specific electoral board ID.
 	 *
-	 * @param id the electoralBoardId.
+	 * @param electoralBoardId the electoral board identifier.
 	 * @return the ballot boxes in JSON format.
 	 */
-	public String findByElectoralBoard(final String id) {
-		final Map<String, Object> attributes = singletonMap(JsonConstants.ELECTORAL_BOARD_DOT_ID, id);
+	public String findByElectoralBoard(final String electoralBoardId) {
+		validateUUID(electoralBoardId);
+
+		final Map<String, Object> attributes = singletonMap(JsonConstants.ELECTORAL_BOARD_DOT_ID, electoralBoardId);
 		return list(attributes);
 	}
 
@@ -221,6 +229,8 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	 * @throws DatabaseException failed to list the ballot boxes.
 	 */
 	public String listByElectionEvent(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		return list(singletonMap("electionEvent.id", electionEventId));
 	}
 

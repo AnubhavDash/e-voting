@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -46,26 +49,43 @@ public class OrchestratorFacade {
 
 	public List<ControlComponentlVCCSharePayload> getLongVoteCastReturnCodesContributions(final ContextIds contextIds,
 			final GqElement confirmationKey) {
+		checkNotNull(contextIds);
+		checkNotNull(confirmationKey);
+
 		return longVoteCastReturnCodesSharesService.getLongVoteCastReturnCodesContributions(contextIds, confirmationKey);
 	}
 
 	public List<ControlComponentPartialDecryptPayload> getChoiceReturnCodesPartialDecryptContributions(final ContextIds contextIds,
 			final EncryptedVerifiableVote encryptedVerifiableVote) {
+		checkNotNull(contextIds);
+		checkNotNull(encryptedVerifiableVote);
+
 		return returnCodesPartialDecryptContributionsService.getChoiceReturnCodesPartialDecryptContributions(contextIds, encryptedVerifiableVote);
 	}
 
 	public List<ControlComponentLCCSharePayload> getLongChoiceReturnCodesContributions(final String electionEventId,
 			final String verificationCardSetId, final String verificationCardId,
 			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		validateUUID(verificationCardId);
+		checkNotNull(combinedControlComponentPartialDecryptPayload);
+
 		return returnCodesLCCShareContributionsService.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId,
 				verificationCardId, combinedControlComponentPartialDecryptPayload);
 	}
 
 	public void uploadElectionEventContext(final String electionEventId, final ElectionEventContextPayload electionEventContextPayload) {
+		validateUUID(electionEventId);
+		checkNotNull(electionEventContextPayload);
+
 		electionEventContextService.uploadElectionEventContextPayload(electionEventId, electionEventContextPayload);
 	}
 
 	public void uploadSetupComponentPublicKeys(final String electionEventId, final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+		validateUUID(electionEventId);
+		checkNotNull(setupComponentPublicKeysPayload);
+
 		setupComponentPublicKeysService.uploadSetupComponentPublicKeys(electionEventId, setupComponentPublicKeysPayload);
 	}
 

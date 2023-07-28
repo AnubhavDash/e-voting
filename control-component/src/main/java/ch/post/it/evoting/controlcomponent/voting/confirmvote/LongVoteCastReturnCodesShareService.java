@@ -161,6 +161,10 @@ public class LongVoteCastReturnCodesShareService {
 
 	@Transactional
 	public void validateConfirmationIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardId);
+		checkNotNull(now);
+
 		final LocalDateTime electionStartTime = electionContextService.getElectionEventStartTime(electionEventId);
 		final LocalDateTime electionEndTime = electionContextService.getElectionEventFinishTime(electionEventId);
 		final LocalDateTime currentTime = now.get();

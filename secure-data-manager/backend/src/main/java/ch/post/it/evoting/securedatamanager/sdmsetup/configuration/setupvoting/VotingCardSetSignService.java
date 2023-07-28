@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
@@ -13,9 +14,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 
 /**
  * This is an application service that manages voting card sets.
@@ -42,6 +43,8 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 	 * @param electionEventId the election event id.
 	 */
 	public void sign(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.GENERATED);
 		checkState(votingCardSetRepository.findAllVotingCardSetIds(electionEventId).size() == votingCardSetIds.size(),
 				"The voting card sets are not all generated. [electionEventId: %s, votingCardSetIds: %s]", electionEventId, votingCardSetIds);

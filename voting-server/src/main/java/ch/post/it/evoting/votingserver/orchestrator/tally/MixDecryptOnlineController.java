@@ -67,6 +67,9 @@ public class MixDecryptOnlineController {
 			@PathVariable
 			final String ballotBoxId) {
 
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
 		LOGGER.info("Download MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
 		return mixnetPayloadService.getMixnetPayloads(electionEventId, ballotBoxId)
@@ -83,6 +86,10 @@ public class MixDecryptOnlineController {
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
+
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
 		LOGGER.info("Status MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
 		final BallotBoxStatus status = switch (mixnetPayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)) {

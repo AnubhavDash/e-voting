@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,7 +51,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 class ElectionEventConfigServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32);
 
 	private static GqGroup gqGroup;
 	private static ElGamalMultiRecipientKeyPair keyPair;
@@ -103,7 +102,7 @@ class ElectionEventConfigServiceTest {
 
 		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(false);
 
-		assertFalse(electionEventConfigService.create(""));
+		assertFalse(electionEventConfigService.create(ELECTION_EVENT_ID));
 	}
 
 	@DisplayName("executing create(), with a successful election event generation, returns a successful response and write the related file.")
@@ -126,7 +125,7 @@ class ElectionEventConfigServiceTest {
 
 		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(true);
 
-		assertTrue(electionEventConfigService.create(""));
+		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID));
 		assertTrue(Files.exists(offlinePath.resolve(Constants.SETUP_SECRET_KEY_FILE_NAME)));
 	}
 

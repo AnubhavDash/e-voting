@@ -44,6 +44,7 @@ public class SetupComponentPublicKeysService {
 
 	@Transactional
 	public void save(final String electionEventId, final SetupComponentPublicKeys setupComponentPublicKeys) {
+		validateUUID(electionEventId);
 		checkNotNull(setupComponentPublicKeys);
 
 		// Save setup component public keys entity.

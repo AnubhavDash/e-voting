@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,14 +15,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.CCKeysNotExistException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 
 /**
  * This is a service for handling election event entities.
@@ -66,6 +68,7 @@ public class ElectionEventConfigService {
 	 * @return a boolean.
 	 */
 	public boolean create(final String electionEventId) throws IOException, CCKeysNotExistException {
+		validateUUID(electionEventId);
 
 		// Check if Control Components keys exists
 		if (!controlComponentPublicKeysService.exist(electionEventId)) {

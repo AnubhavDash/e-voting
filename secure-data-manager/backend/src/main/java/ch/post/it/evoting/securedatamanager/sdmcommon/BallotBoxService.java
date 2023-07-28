@@ -63,6 +63,8 @@ public class BallotBoxService {
 	 * @param ballotBoxId the ballot box id.
 	 */
 	public void sign(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
 		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}]", ballotBoxId);
 	}
@@ -88,13 +90,12 @@ public class BallotBoxService {
 	 *
 	 * @return JsonArray with ballot boxes to upload
 	 */
-	private JsonArray getBallotBoxesReadyToSynchronize(final String electionEvent) {
-
+	private JsonArray getBallotBoxesReadyToSynchronize(final String electionEventId) {
 		final Map<String, Object> params = new HashMap<>();
 
 		params.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
 		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-		params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
+		params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		final String serializedBallotBoxes = ballotBoxRepository.list(params);
 
 		return JsonUtils.getJsonObject(serializedBallotBoxes).getJsonArray(JsonConstants.RESULT);
@@ -261,6 +262,8 @@ public class BallotBoxService {
 	 * @return the new status after update.
 	 */
 	public BallotBoxStatus updateBallotBoxStatus(final String ballotBoxId, final BallotBoxStatus newStatus) {
+		validateUUID(ballotBoxId);
+		checkNotNull(newStatus);
 
 		final JsonNode ballotBox = getBallotBox(ballotBoxId);
 
@@ -307,6 +310,7 @@ public class BallotBoxService {
 	 * @throws UncheckedIOException if the deserialization of the ballot box fails.
 	 */
 	public JsonNode getBallotBox(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
 		try {
 			return objectMapper.readTree(ballotBoxRepository.find(ballotBoxId));
 		} catch (final JsonProcessingException e) {

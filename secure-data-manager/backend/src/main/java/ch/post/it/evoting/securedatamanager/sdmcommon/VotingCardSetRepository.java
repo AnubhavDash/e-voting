@@ -121,6 +121,8 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 * @throws DatabaseException if the operation failed to list the voting card sets
 	 */
 	public String listByElectionEvent(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		return list(singletonMap("electionEvent.id", electionEventId));
 	}
 
@@ -238,6 +240,9 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 * @return the verification card set id
 	 */
 	public JsonObject getVotingCardSetJson(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException {
+		validateUUID(electionEventId);
+		validateUUID(votingCardSetId);
+
 		final JsonObject votingCardSet;
 		final Map<String, Object> attributeValueMap = new HashMap<>();
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
@@ -309,6 +314,9 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 * @return the number of voting cards in the set
 	 */
 	public int getNumberOfVotingCards(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException {
+		validateUUID(electionEventId);
+		validateUUID(votingCardSetId);
+
 		final JsonObject votingCardSet = this.getVotingCardSetJson(electionEventId, votingCardSetId);
 		// Extract the number of voting cards in the set, which corresponds to the number of eligible voters for that voting card set.
 		return votingCardSet.getInt(JsonConstants.NUMBER_OF_VOTING_CARDS_TO_GENERATE);

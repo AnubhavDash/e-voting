@@ -95,7 +95,7 @@ public class SetupTallyCCMContext {
 		 */
 		public SetupTallyCCMContext build() {
 			checkNotNull(encryptionGroup);
-			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %]", nodeId);
+			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 			validateUUID(electionEventId);
 			checkArgument(maximumNumberOfSupportedWriteInsPlusOne > 0,
 					"The maximum number of supported write-ins plus one must be strictly positive.");

@@ -95,6 +95,8 @@ public class ElectoralBoardConfigService {
 	 * @throws ResourceNotFoundException if the electoral board is not found.
 	 */
 	public boolean sign(final String electionEventId, final String electoralBoardId) throws ResourceNotFoundException {
+		validateUUID(electionEventId);
+		validateUUID(electoralBoardId);
 
 		final JsonObject electoralBoardJson = loadElectoralBoardJsonObject(electoralBoardId);
 

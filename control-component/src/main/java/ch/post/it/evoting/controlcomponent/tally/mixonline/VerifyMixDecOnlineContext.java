@@ -26,7 +26,7 @@ public record VerifyMixDecOnlineContext(GqGroup encryptionGroup, int nodeId, Str
 
 	public VerifyMixDecOnlineContext {
 		checkNotNull(encryptionGroup);
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %]", nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkArgument(nodeId != 1, "The first node must omit the VerifyMixDecOnline algorithm.");
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);

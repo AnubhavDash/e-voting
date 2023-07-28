@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon.importexport;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -55,6 +57,8 @@ public class WhiteList {
 	}
 
 	public List<Pattern> getExportList(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		final SyncExportPhase actualPhase = determineActualExportPhase(electionEventId);
 		return getList(electionEventId).stream()
 				.filter(pair -> fullExport || pair.getRight().isEmpty() || pair.getRight().stream().anyMatch(phase -> phase == actualPhase))

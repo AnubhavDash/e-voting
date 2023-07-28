@@ -44,7 +44,7 @@ public class ElectionEventContextPayloadService {
 	private final boolean isVotingPortalEnabled;
 	private final ElectionEventContextRepository electionEventContextRepository;
 	private final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
-	private WebClientFactory webClientFactory;
+	private final WebClientFactory webClientFactory;
 
 	public ElectionEventContextPayloadService(
 			final ObjectMapper objectMapper,
@@ -165,6 +165,8 @@ public class ElectionEventContextPayloadService {
 	}
 
 	public boolean isElectionEventContextUploaded(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		final JsonObject electionEventContext = getElectionEventContextEntity(electionEventId);
 
 		return !electionEventContext.isEmpty() && "true".equals(electionEventContext.getString(JsonConstants.UPLOADED));

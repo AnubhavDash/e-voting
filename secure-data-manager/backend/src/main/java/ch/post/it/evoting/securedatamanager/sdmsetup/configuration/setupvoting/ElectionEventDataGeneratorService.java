@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,9 +16,9 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 
 /**
  * This implementation generates the election event data.
@@ -43,6 +45,7 @@ public class ElectionEventDataGeneratorService {
 	 * @return a boolean.
 	 */
 	public boolean generate(final String electionEventId) {
+		validateUUID(electionEventId);
 
 		// basic validation of the input
 		if (StringUtils.isBlank(electionEventId)) {

@@ -92,7 +92,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 200 with correct response body")
 	void happyPath() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
 
 		doNothing()
 				.when(verifyAuthenticationChallengeService)
@@ -122,7 +122,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when verification of authentication challenge fails")
 	void verifyAuthenticationChallengeFails() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
 
 		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, 3))
 				.when(verifyAuthenticationChallengeService)
@@ -152,7 +152,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when verification corresponding to credential id is not found")
 	void credentialIdNotFound() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
 
 		doThrow(new CredentialIdNotFoundException("Not found"))
 				.when(verifyAuthenticationChallengeService)
@@ -179,7 +179,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 401 when confirmation key is invalid")
 	void invalidConfirmationKey() throws Exception {
-		doNothing().when(identifierValidationService).validateContextIds(contextIds, credentialId);
+		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
 
 		doThrow(new ConfirmationKeyInvalidException("Invalid confirmation key.", 4))
 				.when(verifyAuthenticationChallengeService)

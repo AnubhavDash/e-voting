@@ -31,14 +31,17 @@ import com.orientechnologies.orient.core.db.document.ODatabaseDocument;
 import com.orientechnologies.orient.core.iterator.ORecordIteratorClass;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
-import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseFixture;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseManager;
 
 /**
  * Tests of {@link BallotBoxRepository}.
  */
 class BallotBoxRepositoryTest {
 
+	private Random random;
 	private DatabaseFixture fixture;
 	private DatabaseManager manager;
 	private BallotRepository ballotRepository;
@@ -46,6 +49,7 @@ class BallotBoxRepositoryTest {
 
 	@BeforeEach
 	void setUp() throws OException, IOException {
+		random = RandomFactory.createRandom();
 		fixture = new DatabaseFixture(getClass());
 		fixture.setUp();
 		manager = fixture.databaseManager();
@@ -77,7 +81,8 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testFindByElectoralBoardNotFound() {
-		final String json = repository.findByElectoralBoard("unknownElectoralBoard");
+		final String unknownElectoralBoard = random.genRandomBase16String(32);
+		final String json = repository.findByElectoralBoard(unknownElectoralBoard);
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}
@@ -108,7 +113,8 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testListAliasesNotFound() {
-		assertTrue(repository.listAliases("unknownBallot").isEmpty());
+		final String unknownBallot = random.genRandomBase16String(32);
+		assertTrue(repository.listAliases(unknownBallot).isEmpty());
 	}
 
 	@Test
@@ -126,7 +132,8 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testListByElectionEventNotFound() {
-		final String json = repository.listByElectionEvent("unknownElectionEvent");
+		final String unknownElectionEvent = random.genRandomBase16String(32);
+		final String json = repository.listByElectionEvent(unknownElectionEvent);
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}
@@ -153,7 +160,8 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testUpdateRelatedBallotAliasNotFound() {
-		final List<String> unknownBallotBox = singletonList("unknownBallotBox");
+		final String unknownBallotBoxId = random.genRandomBase16String(32);
+		final List<String> unknownBallotBox = singletonList(unknownBallotBoxId);
 		assertThrows(DatabaseException.class, () -> repository.updateRelatedBallotAlias(unknownBallotBox));
 	}
 

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 
@@ -17,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
@@ -41,19 +44,19 @@ class ElectionEventDataGeneratorServiceTest {
 
 	@Test
 	void generateWithIdNull() {
-		assertFalse(electionEventDataGeneratorService.generate(null));
+		assertThrows(NullPointerException.class, () -> electionEventDataGeneratorService.generate(null));
 	}
 
 	@Test
 	void generateWithIdEmpty() {
 		electionEventId = "";
 
-		assertFalse(electionEventDataGeneratorService.generate(electionEventId));
+		assertThrows(FailedValidationException.class, () -> electionEventDataGeneratorService.generate(electionEventId));
 	}
 
 	@Test
 	void generateElectionEventNotFound() throws IOException {
-		electionEventId = "123";
+		electionEventId = RandomFactory.createRandom().genRandomBase16String(32);
 
 		when(pathResolverMock.resolveConfigPath()).thenReturn(configPathMock);
 		doReturn(configPathMock).when(electionEventDataGeneratorService).makePath(configPathMock);

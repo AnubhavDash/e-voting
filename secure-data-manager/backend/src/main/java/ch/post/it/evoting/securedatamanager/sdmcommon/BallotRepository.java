@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static java.util.Collections.singletonMap;
 
 import java.util.ArrayList;
@@ -134,6 +135,7 @@ public class BallotRepository extends AbstractEntityRepository {
 	 * @return the ballots.
 	 */
 	public String listByElectionEvent(final String electionEventId) {
+		validateUUID(electionEventId);
 		return list(singletonMap("electionEvent.id", electionEventId));
 	}
 

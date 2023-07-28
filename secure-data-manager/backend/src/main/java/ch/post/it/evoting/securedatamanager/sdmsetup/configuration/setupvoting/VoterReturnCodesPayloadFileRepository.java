@@ -105,6 +105,8 @@ public class VoterReturnCodesPayloadFileRepository {
 	 * @throws UncheckedIOException      if the deserialization of the voter return codes payloads fails.
 	 */
 	public List<VoterReturnCodesPayload> findAllByElectionEventId(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		final List<Path> votingCarSetIdPaths;
 		final Path printingPath = payloadResolver.resolvePrintingPath(electionEventId);
 		try (final Stream<Path> paths = Files.walk(printingPath, 1)) {

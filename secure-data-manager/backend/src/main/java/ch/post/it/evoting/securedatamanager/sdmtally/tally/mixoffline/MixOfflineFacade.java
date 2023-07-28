@@ -174,6 +174,10 @@ public class MixOfflineFacade {
 
 	@VisibleForTesting
 	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		checkNotNull(now);
+
 		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
 		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
 		final ElectionEventContext electionEventContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext();
@@ -188,6 +192,8 @@ public class MixOfflineFacade {
 
 	@VisibleForTesting
 	void validateBallotBoxConsistency(final String electionEventId) {
+		validateUUID(electionEventId);
+
 		final List<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
 				.verificationCardSetContexts().stream()
 				.map(VerificationCardSetContext::ballotBoxId)
