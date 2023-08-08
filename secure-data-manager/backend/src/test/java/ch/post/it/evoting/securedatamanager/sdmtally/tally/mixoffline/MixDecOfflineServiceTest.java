@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,7 +41,6 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
-	private static final int UUID_LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
 	private static String electionEventId;
 	private static String ballotId;
@@ -195,6 +195,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	}
 
 	private static String genValidUUID() {
-		return random.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
+		return random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ROOT);
 	}
 }

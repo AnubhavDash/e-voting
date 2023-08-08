@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -30,10 +32,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "chunkId", "returnCodesMappingTable", "signature" })
 public final class SetupComponentCMTablePayload implements SignedPayload {
 
-	private static final int BASE64_ENCODED_HASH_OUTPUT_LENGTH = 44;
-	private static final int ENCODED_CHOICE_RETURN_CODE_SIZE = 44;
-	private static final int ENCODED_CAST_RETURN_CODE_SIZE = 48;
-
+	private static final int ENCODED_CHOICE_RETURN_CODE_SIZE = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+	private static final int ENCODED_CAST_RETURN_CODE_SIZE = BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final int chunkId;

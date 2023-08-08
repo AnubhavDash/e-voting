@@ -3,7 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DERIVATION_BYTES_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -46,13 +50,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessIn
 @ConditionalOnProperty("role.isSetup")
 public class GenCMTableAlgorithm {
 
-	static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-	static final int CHOICE_RETURN_CODES_LENGTH = 4;
-	static final int VOTE_CAST_RETURN_CODE_LENGTH = 8;
-	static final int ENCODED_CHOICE_RETURN_CODE_LENGTH = 44;
-	static final int ENCODED_CAST_RETURN_CODE_LENGTH = 48;
-
-	private static final int KEY_DERIVATION_BYTE_LENGTH = 32;
+	static final int ENCODED_CHOICE_RETURN_CODE_LENGTH = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+	static final int ENCODED_CAST_RETURN_CODE_LENGTH = BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 
 	private final KeyDerivation keyDerivation;
 	private final Hash hash;
@@ -105,8 +104,8 @@ public class GenCMTableAlgorithm {
 		// Variables.
 		final String ee = context.getElectionEventId();
 		final ElGamalMultiRecipientPrivateKey sk_setup = context.getSetupSecretKey();
-		final int L_CC = CHOICE_RETURN_CODES_LENGTH;
-		final int L_VCC = VOTE_CAST_RETURN_CODE_LENGTH;
+		final int L_CC = SHORT_CHOICE_RETURN_CODE_LENGTH;
+		final int L_VCC = SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 
 		final List<String> vc = input.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pC = input.getEncryptedPreChoiceReturnCodes();
@@ -140,7 +139,7 @@ public class GenCMTableAlgorithm {
 						final byte[] lCC_id_k = hash.recursiveHash(pC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k)));
 
-						final byte[] skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTE_LENGTH);
+						final byte[] skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
 						final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
 								Collections.emptyList());
@@ -156,7 +155,7 @@ public class GenCMTableAlgorithm {
 
 					final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
 
-					final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTE_LENGTH);
+					final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
 					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id),
 							Collections.emptyList());

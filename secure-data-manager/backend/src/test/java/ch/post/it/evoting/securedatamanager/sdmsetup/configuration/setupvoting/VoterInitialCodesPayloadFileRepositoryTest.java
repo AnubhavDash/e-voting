@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.SVK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;

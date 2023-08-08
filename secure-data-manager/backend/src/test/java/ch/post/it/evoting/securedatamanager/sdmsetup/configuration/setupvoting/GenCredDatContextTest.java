@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,7 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 class GenCredDatContextTest {
 
@@ -59,8 +59,8 @@ class GenCredDatContextTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		electionEventId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		verificationCardSetId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
@@ -69,15 +69,15 @@ class GenCredDatContextTest {
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
 				.distinct()
 				.collect(GroupVector.toGroupVector());
-		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(encodedVotingOptions.size())
+		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH)).limit(encodedVotingOptions.size())
 				.toList();
 		primesMappingTable = PrimesMappingTable.from(IntStream.range(0, encodedVotingOptions.size())
 				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information"))
 				.toList());
 
-		ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
+		ciSelections = Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
 				.toList();
-		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
+		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
 				.toList();
 	}
 
@@ -321,7 +321,8 @@ class GenCredDatContextTest {
 			final GqGroupGenerator gqGroupGenerator2 = new GqGroupGenerator(gqGroup2);
 
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsDifferentGqGroup =
-					Stream.generate(gqGroupGenerator2::genSmallPrimeMember).limit(actualVotingOptions.size()).distinct().collect(GroupVector.toGroupVector());
+					Stream.generate(gqGroupGenerator2::genSmallPrimeMember).limit(actualVotingOptions.size()).distinct()
+							.collect(GroupVector.toGroupVector());
 			final PrimesMappingTable primesMappingTableDifferentGqGroup = PrimesMappingTable.from(
 					IntStream.range(0, encodedVotingOptionsDifferentGqGroup.size())
 							.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptionsDifferentGqGroup.get(i),

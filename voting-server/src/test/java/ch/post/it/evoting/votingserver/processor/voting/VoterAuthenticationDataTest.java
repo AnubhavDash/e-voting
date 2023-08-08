@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,7 +18,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class VoterAuthenticationDataTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -30,14 +30,14 @@ class VoterAuthenticationDataTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		votingCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		ballotBoxId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		ballotId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		votingCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		credentialId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
+		ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
 	}
 
 	@Test

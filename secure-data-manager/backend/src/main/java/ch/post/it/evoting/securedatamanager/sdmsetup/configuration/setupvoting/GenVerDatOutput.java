@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -71,8 +72,8 @@ public class GenVerDatOutput {
 				String.format("There must be %d elements in the allow list.", n * this.size));
 
 		partialChoiceReturnCodesAllowListCopy.forEach(
-				element -> checkArgument(validateBase64Encoded(element).length() == Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH,
-						String.format("Elements in allowList must be of length %s.", Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH)));
+				element -> checkArgument(validateBase64Encoded(element).length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
+						String.format("Elements in allowList must be of length %s.", BASE64_ENCODED_HASH_OUTPUT_LENGTH)));
 
 		final GqGroup group = verificationCardKeyPairsCopy.get(0).getGroup();
 		checkArgument(group.equals(encryptedHashedPartialChoiceReturnCodes.get(0).getGroup()) && group

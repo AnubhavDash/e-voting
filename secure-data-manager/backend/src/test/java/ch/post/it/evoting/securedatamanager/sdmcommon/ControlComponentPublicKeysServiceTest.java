@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,7 +47,6 @@ class ControlComponentPublicKeysServiceTest {
 	private static final String NOT_ENOUGH_ELECTION_EVENT_ID = "614bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
 	private static final int NODE_ID = 1;
-	private static final int KEY_SIZE = 3;
 
 	private static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
@@ -94,9 +94,9 @@ class ControlComponentPublicKeysServiceTest {
 		@BeforeEach
 		void setUp() {
 			// Create keys.
-			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_SIZE);
-			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_SIZE);
-			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(KEY_SIZE);
+			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_LENGTH);
+			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_LENGTH);
+			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(KEY_LENGTH);
 			final ControlComponentPublicKeys controlComponentPublicKeys = new ControlComponentPublicKeys(NODE_ID,
 					ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -25,7 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 class GenCredDatInputTest {
 
@@ -38,11 +39,11 @@ class GenCredDatInputTest {
 	private final int size = srand.nextInt(bound) + 1;
 
 	private final List<String> verificationCardIds = List.copyOf(
-			Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+			Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(size).toList());
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
 	private final List<String> startVotingKeys = List.copyOf(
-			Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+			Stream.generate(() -> rand.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH)).limit(size).toList());
 
 	@Test
 	@DisplayName("happyPath")
@@ -137,7 +138,7 @@ class GenCredDatInputTest {
 		@DisplayName("verificationCardIds has element with item =/ length")
 		void elementsDifferenLengthVerificationCardIdsTest() {
 			final List<String> verificationCardIdsElementDifferentLength = List.copyOf(
-					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+					Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH - 1).toLowerCase(Locale.ENGLISH)).limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIdsElementDifferentLength, verificationCardSecretKeys, startVotingKeys));
@@ -151,7 +152,7 @@ class GenCredDatInputTest {
 		@DisplayName("verificationCardIds has element without the padding character =")
 		void elementsWithPaddingStartVerificationCardIdsTest() {
 			List<String> verificationCardIdsElementWithPadding = List.copyOf(
-					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase(Locale.ENGLISH) + "=").limit(size).toList());
+					Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH - 1).toLowerCase(Locale.ENGLISH) + "=").limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIdsElementWithPadding, verificationCardSecretKeys, startVotingKeys));
@@ -208,7 +209,7 @@ class GenCredDatInputTest {
 		@DisplayName("startVotingKeys has element with item =/ length")
 		void elementsDifferenLengthStartVotingKeysTest() {
 			final List<String> startVotingKeysElementDifferentLength = List.copyOf(
-					Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH - 1).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+					Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH - 1).toLowerCase(Locale.ENGLISH)).limit(size).toList());
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeysElementDifferentLength));

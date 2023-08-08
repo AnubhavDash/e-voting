@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -58,7 +60,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
@@ -76,11 +77,11 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
-	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
-	private final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
-	private final String ballotBoxAlias = random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
-	private final String votingCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
+	private final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+	private final String ballotBoxAlias = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String ballotBoxId = random.genRandomBase16String(ID_LENGTH);
+	private final String votingCardSetId = random.genRandomBase16String(ID_LENGTH);
 	private final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
 	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService = mock(
 			VerificationCardSecretKeyPayloadService.class);
@@ -184,7 +185,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 
 			verificationCardIds =
-					Stream.generate(() -> random.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(SIZE).toList();
+					Stream.generate(() -> random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(SIZE).toList();
 
 			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
@@ -220,7 +221,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 
 			final VoterInitialCodesPayload voterInitialCodesPayload = mock(VoterInitialCodesPayload.class);
 			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
-			when(voterInitialCodes.startVotingKey()).thenReturn(random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH));
+			when(voterInitialCodes.startVotingKey()).thenReturn(random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH));
 			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream().map(id -> voterInitialCodes).toList());
 			when(voterInitialCodesPayloadService.load(electionEventId, votingCardSetId)).thenReturn(voterInitialCodesPayload);
 

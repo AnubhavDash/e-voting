@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -40,7 +41,6 @@ class MixDecOfflineAlgorithmTest {
 
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final int ID_LENGTH = 32;
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
 
 	private static MixDecOfflineAlgorithm mixDecOfflineAlgorithm;

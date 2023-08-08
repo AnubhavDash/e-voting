@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
@@ -45,12 +46,12 @@ public class DeriveCredentialIdAlgorithm {
 	 * @param startVotingKey  SVK<sub>id</sub>, the Start Voting Key. Must be non-null and a valid Base32 string of size l<sub>SVK</sub>.
 	 * @return the derived credentialID<sub>id</sub>.
 	 * @throws NullPointerException      if any parameter is null.
-	 * @throws IllegalArgumentException  if the Start Voting Key's size is not l<sub>SVK</sub>={@value Constants#SVK_LENGTH}.
+	 * @throws IllegalArgumentException  if the Start Voting Key's size is not l<sub>SVK</sub>={@value SVK_LENGTH}.
 	 * @throws FailedValidationException if the election event id is not a valid UUID or the start voting key is not a valid Base32 string.
 	 */
 	@SuppressWarnings("java:S117")
 	public String deriveCredentialId(final String electionEventId, final String startVotingKey) {
-		final int l_SVK = Constants.SVK_LENGTH;
+		final int l_SVK = SVK_LENGTH;
 		final String SVK_id = validateBase32NoPadAlphabet(startVotingKey, l_SVK);
 		final String ee = validateUUID(electionEventId);
 

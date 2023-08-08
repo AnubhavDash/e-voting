@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTOR_LENGTHS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,13 +27,13 @@ public record GetVoterAuthenticationDataInput(List<String> startVotingKeys, List
 		checkNotNull(startVotingKeys).forEach(Preconditions::checkNotNull);
 		final List<String> startVotingKeysCopy = List.copyOf(startVotingKeys);
 		checkArgument(!startVotingKeysCopy.isEmpty(), "The start voting keys must not be empty.");
-		startVotingKeysCopy.forEach(startVotingKey -> validateBase32NoPadAlphabet(startVotingKey, Constants.SVK_LENGTH));
+		startVotingKeysCopy.forEach(startVotingKey -> validateBase32NoPadAlphabet(startVotingKey, SVK_LENGTH));
 
 		checkNotNull(extendedAuthenticationFactors).forEach(Preconditions::checkNotNull);
 		final List<String> extendedAuthenticationFactorsCopy = List.copyOf(extendedAuthenticationFactors);
 		checkArgument(!extendedAuthenticationFactorsCopy.isEmpty(), "The extended authentication factors must not be empty.");
 
-		checkArgument(extendedAuthenticationFactorsCopy.stream().allMatch(ea -> Constants.EXTENDED_AUTHENTICATION_FACTOR_LENGTHS.stream()
+		checkArgument(extendedAuthenticationFactorsCopy.stream().allMatch(ea -> EXTENDED_AUTHENTICATION_FACTOR_LENGTHS.stream()
 						.anyMatch(extendedAuthenticationFactorLength -> ea.matches(String.format("^\\d{%s}$", extendedAuthenticationFactorLength)))),
 				"The elements of the extended authentication factors must be digit sequences of correct size.");
 

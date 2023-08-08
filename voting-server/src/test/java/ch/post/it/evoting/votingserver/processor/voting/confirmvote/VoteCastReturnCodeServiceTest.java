@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -64,7 +65,6 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableS
 class VoteCastReturnCodeServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 
 	private static VoteCastReturnCodeService voteCastReturnCodeService;
 	private static OrchestratorFacade orchestratorFacade;
@@ -104,9 +104,9 @@ class VoteCastReturnCodeServiceTest {
 	@BeforeEach
 	void setup() {
 		reset(orchestratorFacade, electionEventRepository, verificationCardRepository, signatureKeystoreService, returnCodesMappingTableRepository);
-		final String electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
@@ -118,11 +118,11 @@ class VoteCastReturnCodeServiceTest {
 
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 
-		final String votingCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String credentialId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String votingCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String baseAuthenticationChallenge = RANDOM.genRandomBase64String(44);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,

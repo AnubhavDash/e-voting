@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MIN_PASSWORD_LENGTH;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -40,7 +41,6 @@ import com.orientechnologies.orient.core.metadata.security.OUser;
 @Component
 public final class DatabaseManagerFactory implements AutoCloseable {
 
-	private static final int MIN_PASSWORD_LENGTH = 12;
 	private static final String DEFAULT_USERNAME = OUser.ADMIN;
 
 	private final OrientDB orientDB;

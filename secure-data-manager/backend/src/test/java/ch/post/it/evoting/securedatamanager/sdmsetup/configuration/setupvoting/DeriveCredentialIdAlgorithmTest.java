@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,7 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 /**
  * Tests of DeriveCredentialIdAlgorithm.
@@ -28,8 +29,8 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 class DeriveCredentialIdAlgorithmTest {
 
 	private final Random random = RandomFactory.createRandom();
-	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
-	private final String startVotingKey = random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
+	private final String startVotingKey = random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH);
 
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
 			BaseEncodingFactory.createBase16(), Argon2Factory.createArgon2(Argon2Profile.TEST));

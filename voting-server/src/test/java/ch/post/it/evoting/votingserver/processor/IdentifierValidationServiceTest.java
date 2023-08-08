@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,7 +32,6 @@ import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundExce
 class IdentifierValidationServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 
 	private static IdentifierValidationService identifierValidationService;
 	private static VerificationCardRepository verificationCardRepository;
@@ -54,10 +54,10 @@ class IdentifierValidationServiceTest {
 	@BeforeEach
 	void setup() {
 		Mockito.reset(verificationCardRepository);
-		electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		credentialId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 	}
 
 	@Test
@@ -126,12 +126,12 @@ class IdentifierValidationServiceTest {
 	}
 
 	private VerificationCardEntity genVerificationCardEntity(final String electionEventId, final String credentialId) {
-		final String verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String votingCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String votingCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
@@ -147,7 +147,7 @@ class IdentifierValidationServiceTest {
 	}
 
 	private VerificationCardEntity genVerificationCardEntity(final String credentialId) {
-		final String electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		return genVerificationCardEntity(electionEventId, credentialId);
 	}
 }

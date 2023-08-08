@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.SVK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -71,7 +73,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthe
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
@@ -97,7 +98,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private static final String VERIFICATION_CARD_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
 	private static final String VOTING_CARD_SET_ID = "28b5c934a7be4ea9abf0171470f6844a";
 
-	private static final int SIGNING_KEY_SIZE = 1024;
 	private static final BigInteger P = new BigInteger(
 			"4688924687101842747043789622943639451238379583421515083490992727662966887592566806385937818968022125389969548661587837554751555551125316712096348517237427873704786293289327916804886782297937842786976257115026543950184245775805780806466220397371589271121288423507399259602000829340247207828163695625078614543895796426520749021726851028889703185286047412971103954221566262244551464311742715148749253272752397456639673970809661134301137187709504653404337846916552289737947354931132013578668381751783880929044628310827581093820299384525520498865891279620245835238216578248104372858793870818677470303875907983918128169426975079981824932085456362035949171853839641915630629131160070262536188292899390408699336228786000874475423989873636678599713537438189405718684830889918695758274995475275472436678812224043372657209577592652124268309300980776740510688847875393810499063675510899395946989871928027318991345508642195522561212328039");
 	private static final BigInteger Q = new BigInteger(
@@ -152,9 +152,9 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	@RepeatedTest(100)
 	void getVotingCardTest() {
 		final String votingCardId = votingCardSetPrecomputationPersistenceService.getVotingCardId(VERIFICATION_CARD_ID);
-		assertEquals(Constants.BASE16_ID_LENGTH, votingCardId.length());
+		assertEquals(ID_LENGTH, votingCardId.length());
 		assertEquals(VotingCardSetPrecomputationPersistenceService.VOTING_CARD_SUFFIX,
-				votingCardId.substring(Constants.BASE16_ID_LENGTH - VotingCardSetPrecomputationPersistenceService.VOTING_CARD_SUFFIX.length()));
+				votingCardId.substring(ID_LENGTH - VotingCardSetPrecomputationPersistenceService.VOTING_CARD_SUFFIX.length()));
 	}
 
 	@Nested
@@ -167,7 +167,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 
 			// Generate the signing key pair.
 			final KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA", BouncyCastleProvider.PROVIDER_NAME);
-			generator.initialize(SIGNING_KEY_SIZE);
+			generator.initialize(SIGNING_KEY_LENGTH);
 
 			when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
 			when(encryptionParametersConfigService.loadEncryptionGroup(any())).thenReturn(gqGroup);

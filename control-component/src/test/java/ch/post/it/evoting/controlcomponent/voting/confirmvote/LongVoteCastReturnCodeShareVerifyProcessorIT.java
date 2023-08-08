@@ -5,6 +5,7 @@ package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -72,7 +73,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final int HLVCC_LENGTH = 44;
 
 	private static List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads;
 	private static GqElement longVoteCastReturnCodeShare;
@@ -136,9 +136,9 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		// Save allow list.
-		final String hashedLongVoteCastReturnCode = random.genRandomBase64String(HLVCC_LENGTH);
-		final List<String> otherCCRsHashedLongVoteCastReturnCodes = List.of(random.genRandomBase64String(HLVCC_LENGTH),
-				random.genRandomBase64String(HLVCC_LENGTH), random.genRandomBase64String(HLVCC_LENGTH));
+		final String hashedLongVoteCastReturnCode = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+		final List<String> otherCCRsHashedLongVoteCastReturnCodes = List.of(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
+				random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
 
 		final List<String> hlVCC = new ArrayList<>();
 		hlVCC.add(hashedLongVoteCastReturnCode);

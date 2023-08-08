@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,7 +43,6 @@ class DecryptPCCInputTest extends TestGroupSetup {
 
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int PSI = 5;
-	private static final int ID_STRING_LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
 	private static ElGamalGenerator elGamalGenerator;
 	private final int NUM_OTHER_NODES = 3;
@@ -62,7 +62,7 @@ class DecryptPCCInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		verificationCardId = random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(Locale.ROOT);
+		verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ROOT);
 		exponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI);
 		otherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(PSI, NUM_OTHER_NODES).columnStream()
 				.collect(GroupVector.toGroupVector());

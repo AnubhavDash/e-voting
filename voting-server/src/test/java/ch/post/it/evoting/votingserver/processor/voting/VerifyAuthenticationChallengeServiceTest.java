@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver.processor.voting;
 import static ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.votingserver.common.Constants.TWO_POW_256;
 import static com.google.common.primitives.Bytes.concat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -62,7 +63,6 @@ import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.Voter
 class VerifyAuthenticationChallengeServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 
 	private static Hash hash;
 	private static Argon2 argon2;
@@ -102,7 +102,7 @@ class VerifyAuthenticationChallengeServiceTest {
 	@BeforeEach
 	void setup() {
 		Mockito.reset(verificationCardRepository, verificationCardStateRepository);
-		electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		authenticationStep = Arrays.stream(AuthenticationStep.values()).findAny().orElseThrow();
 		final String baseAuthenticationChallenge = RANDOM.genRandomBase64String(44);
 		authenticationChallenge = getAuthenticationChallenge(electionEventId, authenticationStep, baseAuthenticationChallenge);
@@ -153,13 +153,13 @@ class VerifyAuthenticationChallengeServiceTest {
 	}
 
 	private VerificationCardEntity genVerificationCardEntity(final String baseAuthenticationChallenge) {
-		final String verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String votingCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
-		final String votingCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
@@ -175,7 +175,7 @@ class VerifyAuthenticationChallengeServiceTest {
 	}
 
 	private AuthenticationChallenge getAuthenticationChallenge(final String electionEventId, final AuthenticationStep authenticationStep, final String baseAuthenticationChallenge) {
-		final String derivedVoterIdentifier = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String derivedVoterIdentifier = RANDOM.genRandomBase16String(ID_LENGTH);
 		final BigInteger authenticationNonce = RANDOM.genRandomInteger(TWO_POW_256);
 		final byte[] salt = cutToBitLength(
 				hash.recursiveHash(HashableString.from(electionEventId), HashableString.from(derivedVoterIdentifier), HashableString.from("dAuth"),

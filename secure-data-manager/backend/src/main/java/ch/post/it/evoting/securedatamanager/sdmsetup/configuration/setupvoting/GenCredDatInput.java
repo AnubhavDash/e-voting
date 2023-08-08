@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -20,7 +21,7 @@ public record GenCredDatInput(List<String> verificationCardIds, GroupVector<ZqEl
 
 	public GenCredDatInput(final List<String> verificationCardIds, final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys,
 			final List<String> startVotingKeys) {
-		final int l_SVK = Constants.SVK_LENGTH;
+		final int l_SVK = SVK_LENGTH;
 
 		checkNotNull(verificationCardIds);
 		checkNotNull(verificationCardSecretKeys);
@@ -30,7 +31,7 @@ public record GenCredDatInput(List<String> verificationCardIds, GroupVector<ZqEl
 		final List<String> startVotingKeysCopy = List.copyOf(startVotingKeys);
 
 		verificationCardIdsCopy.forEach(Validations::validateUUID);
-		startVotingKeysCopy.forEach(startVotingKey -> validateBase32NoPadAlphabet(startVotingKey, Constants.SVK_LENGTH));
+		startVotingKeysCopy.forEach(startVotingKey -> validateBase32NoPadAlphabet(startVotingKey, SVK_LENGTH));
 
 		checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card ID must not be empty.");
 		checkArgument(!verificationCardSecretKeys.isEmpty(), "The vector of verification card secret key must not be empty.");

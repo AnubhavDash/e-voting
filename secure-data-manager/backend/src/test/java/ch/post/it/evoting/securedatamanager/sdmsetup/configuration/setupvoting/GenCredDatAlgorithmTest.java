@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -43,7 +45,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 /**
  * Tests of GenCredDatAlgorithm.
@@ -58,9 +59,9 @@ class GenCredDatAlgorithmTest {
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
 	private final List<String> verificationCardIds = Stream.generate(
-					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(size).toList();
-	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH))
+	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(size)
 			.toList();
 	private final int delta = srand.nextInt(bound) + 1;
@@ -77,19 +78,19 @@ class GenCredDatAlgorithmTest {
 			.distinct()
 			.collect(GroupVector.toGroupVector());
 	private final List<String> actualVotingOptions = Stream.generate(
-					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(encodedVotingOptions.size()).toList();
 	private final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(IntStream.range(0, actualVotingOptions.size())
 			.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information"))
 			.toList());
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
-	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String verificationCardSetId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final List<String> ciSelections = Stream.generate(
-					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(maxSize).toList();
 	private final List<String> ciVotingOptions = Stream.generate(
-					() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase(Locale.ENGLISH))
+					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(maxSize).toList();
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();

@@ -6,6 +6,8 @@ package ch.post.it.evoting.votingserver.processor.voting.authenticatevoter;
 import static ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static com.google.common.primitives.Bytes.concat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,8 +50,6 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 @DisplayName("VerifyAuthenticationChallenge with")
 class VerifyAuthenticationChallengeAlgorithmTest {
 
-	private static final int UUID_LENGTH = 32;
-	private static final int BASE64_LENGTH = 44;
 	private static final List<AuthenticationStep> VALID_AUTHENTICATION_STEPS = Arrays.asList(AuthenticationStep.values());
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
@@ -72,13 +72,13 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = random.genRandomBase16String(UUID_LENGTH);
+		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
 		final AuthenticationStep authenticationStep = VALID_AUTHENTICATION_STEPS.get(SECURE_RANDOM.nextInt(VALID_AUTHENTICATION_STEPS.size()));
 		context = new VerifyAuthenticationChallengeContext(electionEventId, authenticationStep);
 
-		final String credentialId = random.genRandomBase16String(UUID_LENGTH);
-		final String derivedAuthenticationChallenge = random.genRandomBase64String(BASE64_LENGTH);
-		final String baseAuthenticationChallenge = random.genRandomBase64String(BASE64_LENGTH);
+		final String credentialId = random.genRandomBase16String(ID_LENGTH);
+		final String derivedAuthenticationChallenge = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+		final String baseAuthenticationChallenge = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
 		input = new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge, baseAuthenticationChallenge, BigInteger.ONE);
 	}
 

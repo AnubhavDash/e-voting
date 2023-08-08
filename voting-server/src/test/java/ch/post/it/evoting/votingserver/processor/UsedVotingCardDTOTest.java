@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDateTime;
@@ -17,7 +18,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class UsedVotingCardDTOTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -28,10 +28,10 @@ class UsedVotingCardDTOTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		votingCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		votingCardState = VerificationCardState.INITIAL;
 		votingCardStateDate = LocalDateTime.now();
 	}

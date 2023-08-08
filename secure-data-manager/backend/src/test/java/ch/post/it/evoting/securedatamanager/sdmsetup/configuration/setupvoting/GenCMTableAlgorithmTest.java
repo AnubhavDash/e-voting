@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.GenCMTableAlgorithm.CHOICE_RETURN_CODES_LENGTH;
-import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.GenCMTableAlgorithm.OMEGA;
-import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.GenCMTableAlgorithm.VOTE_CAST_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.OMEGA;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -114,12 +114,12 @@ class GenCMTableAlgorithmTest {
 		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
 		CMtable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
 
-		final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
-				random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH));
+		final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(SHORT_CHOICE_RETURN_CODE_LENGTH),
+				random.genRandomBase64String(SHORT_CHOICE_RETURN_CODE_LENGTH));
 		shortCC = Arrays.asList(choiceCodes, choiceCodes);
 
-		shortVCC = Arrays.asList(random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
-				random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
+		shortVCC = Arrays.asList(random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
+				random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH));
 
 		genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID)
 				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(setupSecretKey).build();
@@ -407,25 +407,25 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling GenCMTableOutput constructor with invalid choice code length throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidChoiceCodeLengthThrows() {
-			final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
-					random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH + 1));
+			final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(SHORT_CHOICE_RETURN_CODE_LENGTH),
+					random.genRandomBase64String(SHORT_CHOICE_RETURN_CODE_LENGTH + 1));
 			final List<List<String>> invalidShortCC = Arrays.asList(choiceCodes, choiceCodes);
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
 					.setShortChoiceReturnCodes(invalidShortCC).setShortVoteCastReturnCodes(shortVCC);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals(String.format("Short Choice Return Codes values must have a length of %s.", CHOICE_RETURN_CODES_LENGTH),
+			assertEquals(String.format("Short Choice Return Codes values must have a length of %s.", SHORT_CHOICE_RETURN_CODE_LENGTH),
 					exception.getMessage());
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableOutput constructor with invalid vote cast code length throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidVoteCastCodeLengthThrows() {
-			final List<String> invalidShortVCC = Arrays.asList(random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
-					random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH + 1));
+			final List<String> invalidShortVCC = Arrays.asList(random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
+					random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH + 1));
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(invalidShortVCC);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals(String.format("Short Vote Cast Return Codes values must have a length of %s.", VOTE_CAST_RETURN_CODE_LENGTH),
+			assertEquals(String.format("Short Vote Cast Return Codes values must have a length of %s.", SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
 					exception.getMessage());
 		}
 
@@ -433,7 +433,7 @@ class GenCMTableAlgorithmTest {
 		@DisplayName("calling GenCMTableOutput constructor with invalid short code list size throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidShortCodeListSizeThrows() {
 			final List<String> invalidShortVCC = new ArrayList<>(shortVCC);
-			invalidShortVCC.add(random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
+			invalidShortVCC.add(random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH));
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(invalidShortVCC);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);

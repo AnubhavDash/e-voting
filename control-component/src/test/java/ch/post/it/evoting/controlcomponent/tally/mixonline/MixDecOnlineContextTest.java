@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -23,14 +24,13 @@ class MixDecOnlineContextTest {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 
 	private MixDecOnlineContext.Builder mixDecOnlineContextBuilder;
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 		final int numberAllowedWriteInsPlusOne = RANDOM.nextInt(10) + 1;
 		mixDecOnlineContextBuilder = new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(GroupTestData.getGqGroup())

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,7 +29,6 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 class VerificationCardServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final int UUID_LENGTH = 32;
 	private static final int VOTING_CARD_LIMIT = 5;
 
 	private static VerificationCardRepository verificationCardRepository;
@@ -49,17 +49,17 @@ class VerificationCardServiceTest {
 
 	@BeforeEach
 	void setup() {
-		verificationCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 		doReturn(Optional.of(verificationCardStateEntity)).when(verificationCardStateRepository).findById(verificationCardId);
 
-		final String electionEventId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String votingCardSetId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		credentialId = RANDOM.genRandomBase16String(UUID_LENGTH);
-		votingCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
+		credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
+		votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String baseAuthenticationChallenge = RANDOM.genRandomBase64String(44);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
@@ -256,7 +256,7 @@ class VerificationCardServiceTest {
 		@Test
 		@DisplayName("when VerificationCardEntity not found throws a VerificationCardNotFoundException ")
 		void blockVotingCardWhenVerificationCardEntityNotFindThrows() {
-			final String nonExistingVotingCardId = RANDOM.genRandomBase16String(UUID_LENGTH);
+			final String nonExistingVotingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final VerificationCardNotFoundException exception = assertThrows(VerificationCardNotFoundException.class,
 					() -> verificationCardService.blockVotingCard(nonExistingVotingCardId));
 			final String expectedErrorMessage = String.format("Verification card not found. [votingCardIdSearched: %s]", nonExistingVotingCardId);

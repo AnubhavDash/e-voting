@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,7 +51,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class BallotBoxServiceIT {
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final int ID_LENGTH = 32;
 	private static final String BAD_ID = "Bad Id";
 
 	private static PrimesMappingTable primesMappingTable;

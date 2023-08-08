@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,7 +28,6 @@ import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 @DisplayName("GetVoterAuthenticationDataAlgorithm")
 class GetVoterAuthenticationDataAlgorithmTest {
@@ -34,13 +35,13 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private final Random random = RandomFactory.createRandom();
 	private final int numberOfEligibleVoters = random.genRandomInteger(BigInteger.valueOf(2L)).intValue() + 1;
 	private final List<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
-			.mapToObj(ignored -> random.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase(Locale.ENGLISH))
+			.mapToObj(ignored -> random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH))
 			.toList();
 	private final List<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(i -> "1944")
 			.toList();
 	private final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors);
-	private final String electionEventId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
 	private final Hash hash = HashFactory.createHash();
 	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),

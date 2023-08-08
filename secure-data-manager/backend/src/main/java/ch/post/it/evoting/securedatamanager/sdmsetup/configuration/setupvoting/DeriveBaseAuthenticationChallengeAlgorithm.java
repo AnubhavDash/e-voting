@@ -5,6 +5,8 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTOR_LENGTHS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -64,8 +66,8 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 	public String deriveBaseAuthenticationChallenge(final String electionEventId, final String startVotingKey,
 			final String extendedAuthenticationFactor) {
 		final String ee = validateUUID(electionEventId);
-		final String SVK_id = validateBase32NoPadAlphabet(startVotingKey, Constants.SVK_LENGTH);
-		final Predicate<String> isDigitOfCorrectSize = ea -> Constants.EXTENDED_AUTHENTICATION_FACTOR_LENGTHS.stream()
+		final String SVK_id = validateBase32NoPadAlphabet(startVotingKey, SVK_LENGTH);
+		final Predicate<String> isDigitOfCorrectSize = ea -> EXTENDED_AUTHENTICATION_FACTOR_LENGTHS.stream()
 				.parallel()
 				.anyMatch(extendedAuthenticationFactorLength -> ea.matches(String.format("^\\d{%s}$", extendedAuthenticationFactorLength)));
 		checkArgument(isDigitOfCorrectSize.test(extendedAuthenticationFactor),

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.OMEGA;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -104,7 +105,7 @@ public class GenCMTableContext {
 			checkArgument(encryptionGroup.hasSameOrderAs(setupSecretKey.getGroup()),
 					"The setup secret key must have the same group order than the encryption group.");
 
-			checkArgument(setupSecretKey.size() == GenCMTableAlgorithm.OMEGA, "The setup secret key must have omega elements.");
+			checkArgument(setupSecretKey.size() == OMEGA, "The setup secret key must have omega elements.");
 			return new GenCMTableContext(encryptionGroup, electionEventId, ballotId, verificationCardSetId, setupSecretKey);
 		}
 	}

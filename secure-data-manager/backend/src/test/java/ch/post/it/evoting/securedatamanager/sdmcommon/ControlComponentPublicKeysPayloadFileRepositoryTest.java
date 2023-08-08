@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_LENGTH;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -54,7 +55,6 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	private static final int NODE_ID = 1;
 	private static final int CORRUPTED_NODE_ID = 0;
 	private static final int NON_EXISTING_NODE_ID = 5;
-	private static final int KEY_SIZE = 3;
 	private static GqGroup gqGroup;
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -97,9 +97,9 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@BeforeEach
 		void setUp() {
 			// Create keys.
-			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_SIZE);
-			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_SIZE);
-			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(KEY_SIZE);
+			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_LENGTH);
+			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_LENGTH);
+			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(KEY_LENGTH);
 			final ControlComponentPublicKeys controlComponentPublicKeys = new ControlComponentPublicKeys(NODE_ID,
 					ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 
