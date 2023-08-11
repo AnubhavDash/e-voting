@@ -10,10 +10,15 @@
       <div class="col-md-9" [id]="'question-' + question.id">
         <p
             [attr.aria-level]="headingLevel"
-            [innerHTML]="question.text | markdown: ['link', 'image']"
-            class="fs-5 question--title mb-0"
+            class="fs-5 mb-0 d-flex gap-1"
             role="heading"
-        ></p>
+        >
+          <span class="question--number">{{ question.questionNumber }}</span>
+          <span
+              [innerHTML]="question.text | markdown: ['link', 'image']"
+              class="question--title flex-fill"
+          ></span>
+        </p>
 
         <ng-container
             [ngTemplateOutlet]="$any(leftColumnTemplate)"

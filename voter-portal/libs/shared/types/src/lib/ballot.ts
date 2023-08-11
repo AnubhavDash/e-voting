@@ -94,6 +94,7 @@ export interface Question {
   optionsMinChoices: number;
   ordinal: number;
   text?: string;
+  questionNumber?: string;
   title?: string;
   chosen?: string;
 }

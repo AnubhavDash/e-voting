@@ -61,7 +61,8 @@
 					"details": {
 						"questionType_text": "Findest du auch, dass das Brüllen des Löwen im Karneval der Tiere von Camille Saint-Saëns sehr gut dargestellt wird?"
 					},
-					"text": "Findest du auch, dass das Brüllen des Löwen im Karneval der Tiere von Camille Saint-Saëns sehr gut dargestellt wird?"
+					"text": "Findest du auch, dass das Brüllen des Löwen im Karneval der Tiere von Camille Saint-Saëns sehr gut dargestellt wird?",
+					"questionNumber": "1a"
 				},
 				{
 					"options": [
@@ -122,7 +123,8 @@
 					"details": {
 						"questionType_text": "Findest du auch, dass der Satz «Der Schwan» im Karneval der Tiere von Camille Saint-Saëns ein wunderschönes Cello-Stück ist?"
 					},
-					"text": "Findest du auch, dass der Satz «Der Schwan» im Karneval der Tiere von Camille Saint-Saëns ein wunderschönes Cello-Stück ist?"
+					"text": "Findest du auch, dass der Satz «Der Schwan» im Karneval der Tiere von Camille Saint-Saëns ein wunderschönes Cello-Stück ist?",
+					"questionNumber": "1b"
 				}
 			],
 			"template": "options",
