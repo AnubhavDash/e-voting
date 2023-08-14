@@ -56,6 +56,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectoralBoardHashesPayloadFileRepository;
@@ -92,9 +93,9 @@ class ElectoralBoardConstitutionServiceTest {
 			ControlComponentPublicKeysConfigService.class);
 	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
 	private static final GenVerCardSetKeysAlgorithm GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM =
-			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock);
+			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(), new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock));
 	private static final SetupTallyEBAlgorithm SETUP_TALLY_EB_ALGORITHM = new SetupTallyEBAlgorithm(HashFactory.createHash(),
-			ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock);
+			ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock, new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProofServiceMock));
 
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);

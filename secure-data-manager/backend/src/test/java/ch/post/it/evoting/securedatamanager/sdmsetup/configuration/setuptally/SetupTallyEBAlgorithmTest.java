@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -47,6 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 
 /**
  * Tests of SetupTallyEBAlgorithm.
@@ -75,7 +75,8 @@ class SetupTallyEBAlgorithmTest {
 		gqGroup = GroupTestData.getLargeGqGroup();
 		zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
-		setupTallyEBAlgorithm = new SetupTallyEBAlgorithm(HashFactory.createHash(), elGamal, zeroKnowledgeProof);
+		setupTallyEBAlgorithm = new SetupTallyEBAlgorithm(HashFactory.createHash(), elGamal, zeroKnowledgeProof,
+				new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProof));
 		gqGroupGenerator = new GqGroupGenerator(gqGroup);
 
 		final ElGamalMultiRecipientKeyPair keypair1 = genKeyPair(gqGroup, MU, random);
@@ -135,9 +136,7 @@ class SetupTallyEBAlgorithmTest {
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
 
-		Assertions.assertEquals(illegalStateException.getMessage(), String.format(
-				"Schnorr proofs verification failed. [electionEventId: %s, verifSch_1: %s, verifSch_2: %s, verifSch_3: %s, verifSch_4: %s]",
-				ELECTION_EVENT_ID, true, true, true, false));
+		assertEquals("The CCMj Schnorr proofs are invalid.", illegalStateException.getMessage());
 	}
 
 	@Test
@@ -168,7 +167,7 @@ class SetupTallyEBAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException =
 				assertThrows(IllegalArgumentException.class, () -> setupTallyEBAlgorithm.setupTallyEB(context, input));
 
-		final String errorMessage = "The group of the CCM election public keys must be equal to the context group.";
+		final String errorMessage = "The context and input's public keys must have the same encryption group.";
 		assertEquals(errorMessage, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

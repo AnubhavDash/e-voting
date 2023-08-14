@@ -105,38 +105,35 @@ public class ElectoralBoardConstitutionService {
 
 		LOGGER.debug("Loaded control component public keys. [electionEventId: {}]", electionEventId);
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKeys = controlComponentPublicKeys.stream()
+		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
+
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKey = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
-
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrjSchnorrProofs = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysAlgorithm.genVerCardSetKeys(encryptionGroup,
+				electionEventId, ccrjChoiceReturnCodesEncryptionPublicKey, ccrjSchnorrProofs);
 
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey =
-				genVerCardSetKeysAlgorithm.genVerCardSetKeys(electionEventId, ccrjChoiceReturnCodesEncryptionPublicKeys, ccrjSchnorrProofs);
-
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKeys = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
-
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmjSchnorrProofs = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
-
 		final int maximumNumberOfWriteIns = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
 				.getMaxNumberOfWriteInFields();
 
-		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
 		final SetupTallyEBContext setupTallyEBContext = new SetupTallyEBContext(encryptionGroup, electionEventId);
-		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteIns,
+		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmjElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteIns,
 				passwords);
 
 		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
 
 		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBAlgorithm.setupTallyEB(setupTallyEBContext, setupTallyEBInput);
 
-		LOGGER.debug("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();
