@@ -52,7 +52,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthe
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonUtils;

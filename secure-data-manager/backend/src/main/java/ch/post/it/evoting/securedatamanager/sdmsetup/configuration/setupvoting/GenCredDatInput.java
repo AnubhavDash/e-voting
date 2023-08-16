@@ -14,7 +14,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 public record GenCredDatInput(List<String> verificationCardIds, GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys,
 							  List<String> startVotingKeys) {

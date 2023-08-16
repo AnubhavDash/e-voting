@@ -201,7 +201,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		@ParameterizedTest
 		@DisplayName("Convert a NodeContributionsChunk with incorrect input throws")
 		@ValueSource(strings = { "inconsistent-eeid", "inconsistent-vcsid", "inconsistent-chunkid" })
-		void convertNodeContributionsChunkWithInconsistentInput(String dataset) throws URISyntaxException, IOException {
+		void convertNodeContributionsChunkWithInconsistentInput(final String dataset) throws URISyntaxException, IOException {
 			prepare(dataset);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,

@@ -71,7 +71,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswe
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.BallotContestFactory.ContestWithPosition;
 

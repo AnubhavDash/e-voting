@@ -11,7 +11,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 /**
  * @param derivedVoterIdentifiers      credentialID, the vector of derived voter identifiers. Must be non-null and must contain N<sub>E</sub> valid

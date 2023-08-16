@@ -17,8 +17,6 @@ import java.util.SortedMap;
 
 import com.google.common.collect.ImmutableSortedMap;
 
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
-
 /**
  * Regroups the outputs produced by the GenCMTable algorithm.
  */
@@ -39,8 +37,8 @@ public class GenCMTableOutput {
 	 *                                      <li>The size of any {@code shortChoiceReturnCodes} element is zero.</li>
 	 *                                      <li>The size of {@code shortVoteCastReturnCodesCopy} is zero.</li>
 	 *                                      <li>The Return Codes Mapping table key length is not {@value GenCMTableOutput#l_HB64}.</li>
-	 *                                      <li>The short Choice Return Codes elements length is not {@value SHORT_CHOICE_RETURN_CODE_LENGTH}.</li>
-	 *                                      <li>The short Vote Cast Return elements length is not {@value SHORT_CHOICE_RETURN_CODE_LENGTH}.</li>
+	 *                                      <li>The short Choice Return Codes elements length is not {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#SHORT_CHOICE_RETURN_CODE_LENGTH}.</li>
+	 *                                      <li>The short Vote Cast Return elements length is not {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#SHORT_CHOICE_RETURN_CODE_LENGTH}.</li>
 	 *                                      <li>The number of elements of {@code shortChoiceReturnCodes} and {@code shortVoteCastReturnCodes} are not equal.</li>
 	 *                                      <li>The {@code returnCodesMappingTable} size is not equal to N_E * (n + 1).</li>
 	 *                                  </ul>
@@ -59,7 +57,7 @@ public class GenCMTableOutput {
 		final List<String> shortVoteCastReturnCodesCopy = List.copyOf(shortVoteCastReturnCodes);
 
 		// Not empty lists check
-		checkArgument(returnCodesMappingTable.size() > 0, "Return Codes Mapping table must not be empty.");
+		checkArgument(!returnCodesMappingTable.isEmpty(), "Return Codes Mapping table must not be empty.");
 		checkArgument(!shortChoiceReturnCodesCopy.isEmpty(), "Short Choice Return Codes must not be empty.");
 		checkArgument(shortChoiceReturnCodesCopy.stream().map(List::size).allMatch(size -> size > 0),
 				"Short Choice Return Codes must not contain empty lists.");

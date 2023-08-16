@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
-import java.util.List;
-
 public final class Constants {
 
 	// ////////////////////////////////////

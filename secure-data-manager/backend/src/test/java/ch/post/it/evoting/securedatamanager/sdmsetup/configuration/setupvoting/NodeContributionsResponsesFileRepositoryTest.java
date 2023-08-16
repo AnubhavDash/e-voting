@@ -72,7 +72,8 @@ class NodeContributionsResponsesFileRepositoryTest {
 		assertAll(
 				() -> assertEquals(Collections.emptyList(),
 						nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(WRONG_ID, VERIFICATION_CARD_SET_ID)),
-				() -> assertEquals(Collections.emptyList(), nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(ELECTION_EVENT_ID, WRONG_ID))
+				() -> assertEquals(Collections.emptyList(),
+						nodeContributionsResponsesRepository.findAllPathsOrderByChunkId(ELECTION_EVENT_ID, WRONG_ID))
 		);
 	}
 
@@ -86,9 +87,9 @@ class NodeContributionsResponsesFileRepositoryTest {
 		final NodeContributionsResponsesFileRepository repository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
 
 		final Path verificationCardSetPath = pathResolver.resolveVerificationCardSetPath(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
-
+		final Path controlComponentCodeSharesPayloadPath = verificationCardSetPath.resolve("controlComponentCodeSharesPayload.0.json");
 		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-				() -> repository.getControlComponentCodeSharesPayloads(verificationCardSetPath.resolve("controlComponentCodeSharesPayload.0.json")));
+				() -> repository.getControlComponentCodeSharesPayloads(controlComponentCodeSharesPayloadPath));
 
 		assertTrue(exception.getMessage().startsWith("Failed to deserialize the ControlComponentCodeSharesPayloads."));
 	}

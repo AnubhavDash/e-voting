@@ -13,8 +13,6 @@ import java.util.List;
 
 import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
-
 /**
  * @param startVotingKeys               SVK, the vector of start voting keys. Must be non-null and must contain N<sub>E</sub> valid Base32 strings of
  *                                      size l<sub>SVK</sub>.

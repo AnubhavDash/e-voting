@@ -38,14 +38,12 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
 
 /**
@@ -91,7 +89,7 @@ public class GenVerDatAlgorithm {
 	 * @throws FailedValidationException if
 	 *                                   <ul>
 	 *                                    	<li>{@code actualVotingOptions} is not a valid xs:token or a concatenation of two valid xs:token joined
-	 *                                    		with {@value ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}.</li>
+	 *                                    		with {@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}.</li>
 	 *                                    	<li>{@code semanticInformation} is not a valid non blank UTF8 string.</li>
 	 *                                   </ul>
 	 * @throws IllegalArgumentException  if
