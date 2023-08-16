@@ -35,7 +35,7 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 	Optional<VerificationCardEntity> findByCredentialId(final String credentialId);
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
-	@Query("select v from VerificationCardEntity v where v.votingCardId LIKE %?1%")
+	@Query("select v from VerificationCardEntity v where v.votingCardId LIKE ?1%")
 	List<VerificationCardEntity> findAllByContainingPartialId(final String partialVotingCardId);
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
