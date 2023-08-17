@@ -6,6 +6,7 @@ const getAuthenticationChallengeAlgorithm = require("../../../src/voting-phase/a
 const {NullPointerError} = require("crypto-primitives-ts/lib/cjs/error/null_pointer_error");
 const {IllegalArgumentError} = require("crypto-primitives-ts/lib/cjs/error/illegal_argument_error");
 const {FailedValidationError} = require("../../../src/services/failed_validation_error");
+const getAuthenticationChallenge = require("./get-authentication-challenge.json");
 
 describe('Get authentication challenge', function () {
 
@@ -146,5 +147,30 @@ describe('Get authentication challenge', function () {
 				startVotingKey,
 				nonCompliantExtendedAuthenticationFactor)).toBeRejectedWith(new FailedValidationError(expectedErrorMessage))
 		}, 30000);
+	});
+
+	describe('with specific values should give expected output', function () {
+		const parameters = JSON.parse(JSON.stringify(getAuthenticationChallenge));
+
+		parameters.forEach((x) => {
+			const electionEventId = x.context.ee;
+			const authenticationStep = x.context.authStep;
+			const startVotingKey = x.input.SVK_id;
+			const extendedAuthenticationFactor = x.input.EA_id;
+
+			const derivedVoterIdentifier = x.output.credentialID_id;
+
+			it(x.description, async function () {
+				getAuthenticationChallengeAlgorithm.getAuthenticationChallenge(
+					{
+						electionEventId: electionEventId,
+						authenticationStep: authenticationStep
+					},
+					startVotingKey,
+					extendedAuthenticationFactor).then(authenticationChallenge => {
+						expect(derivedVoterIdentifier).toEqual(authenticationChallenge.derivedVoterIdentifier);
+				});
+			});
+		})
 	});
 })
