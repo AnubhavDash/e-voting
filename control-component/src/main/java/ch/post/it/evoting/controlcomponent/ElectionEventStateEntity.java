@@ -26,18 +26,16 @@ public class ElectionEventStateEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
 	private ElectionEventEntity electionEventEntity;
 
-	private ElectionEventState state;
+	private ElectionEventState state = ElectionEventState.INITIAL;
 
 	@Version
 	private Integer changeControlId;
 
 	public ElectionEventStateEntity() {
-		this.state = ElectionEventState.INITIAL;
 	}
 
 	public ElectionEventStateEntity(final ElectionEventEntity electionEventEntity) {
 		this.electionEventEntity = checkNotNull(electionEventEntity);
-		this.state = ElectionEventState.INITIAL;
 	}
 
 	public ElectionEventState getState() {

@@ -28,24 +28,20 @@ public class VerificationCardStateEntity {
 	private VerificationCardEntity verificationCardEntity;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean partiallyDecrypted;
+	private boolean partiallyDecrypted = false;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean lccShareCreated;
+	private boolean lccShareCreated = false;
 
-	private int confirmationAttempts;
+	private int confirmationAttempts = 0;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean confirmed;
+	private boolean confirmed = false;
 
 	@Version
 	private Integer changeControlId;
 
 	public VerificationCardStateEntity() {
-		this.partiallyDecrypted = false;
-		this.lccShareCreated = false;
-		this.confirmed = false;
-		this.confirmationAttempts = 0;
 	}
 
 	public void setVerificationCardEntity(final VerificationCardEntity verificationCardEntity) {

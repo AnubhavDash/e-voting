@@ -40,7 +40,7 @@ public class LongVoteCastReturnCodesShareEntity {
 
 	private byte[] exponentiationProof;
 
-	private int confirmationAttempts;
+	private int confirmationAttempts = 1;
 
 	@Version
 	private Integer changeControlId;
@@ -60,7 +60,6 @@ public class LongVoteCastReturnCodesShareEntity {
 	}
 
 	public LongVoteCastReturnCodesShareEntity() {
-		this.confirmationAttempts = 1;
 	}
 
 	public VerificationCardEntity getVerificationCardEntity() {

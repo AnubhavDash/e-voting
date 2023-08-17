@@ -34,10 +34,10 @@ public class BallotBoxEntity {
 	private VerificationCardSetEntity verificationCardSetEntity;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean mixed;
+	private boolean mixed = false;
 
 	@Convert(converter = BooleanConverter.class)
-	private boolean testBallotBox;
+	private boolean testBallotBox = false;
 
 	private int numberOfWriteInsPlusOne;
 
@@ -52,15 +52,12 @@ public class BallotBoxEntity {
 	private Integer changeControlId;
 
 	public BallotBoxEntity() {
-		this.mixed = false;
-		this.testBallotBox = false;
 	}
 
 	public BallotBoxEntity(final String ballotBoxId, final VerificationCardSetEntity verificationCardSetEntity, final boolean testBallotBox,
 			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod, final byte[] primesMappingTable) {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
-		this.mixed = false;
 		this.testBallotBox = testBallotBox;
 		checkArgument(numberOfWriteInsPlusOne > 0);
 		this.numberOfWriteInsPlusOne = numberOfWriteInsPlusOne;
