@@ -42,6 +42,7 @@ public class VerificationCardStateEntity {
 	private Integer changeControlId;
 
 	public VerificationCardStateEntity() {
+		// Needed by the repository.
 	}
 
 	public void setVerificationCardEntity(final VerificationCardEntity verificationCardEntity) {

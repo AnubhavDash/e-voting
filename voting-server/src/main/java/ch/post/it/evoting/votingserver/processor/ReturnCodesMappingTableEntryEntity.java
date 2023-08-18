@@ -24,6 +24,7 @@ public class ReturnCodesMappingTableEntryEntity {
 	@Id
 	private String hashedLongReturnCode;
 
+	@SuppressWarnings("java:S1068") // Used in queries directly.
 	private String encryptedShortReturnCode;
 
 	@Version

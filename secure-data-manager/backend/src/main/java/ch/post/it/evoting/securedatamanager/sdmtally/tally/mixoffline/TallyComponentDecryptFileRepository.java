@@ -29,7 +29,6 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableResultsFactory;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @Repository
@@ -49,7 +48,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 	}
 
 	/**
-	 * Saves the given results in the {@value Constants#TALLY_COMPONENT_DECRYPT_XML} file while
+	 * Saves the given results in the {@value ch.post.it.evoting.securedatamanager.sdmcommon.Constants#TALLY_COMPONENT_DECRYPT_XML} file while
 	 * validating it against the related {@value XsdConstants#TALLY_COMPONENT_DECRYPT_XSD}.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
@@ -92,7 +91,7 @@ public class TallyComponentDecryptFileRepository extends XmlFileRepository<Resul
 
 	/**
 	 * Loads the tally component decrypt for the given election event id and validates it against the related XSD. The tally component decrypt is
-	 * located in the {@value Constants#TALLY_COMPONENT_DECRYPT_XML} file and the related XSD in
+	 * located in the {@value ch.post.it.evoting.securedatamanager.sdmcommon.Constants#TALLY_COMPONENT_DECRYPT_XML} file and the related XSD in
 	 * {@value XsdConstants#TALLY_COMPONENT_DECRYPT_XSD}.
 	 * <p>
 	 * If the contest configuration file or the related XSD does not exist this method returns an empty Optional.
