@@ -50,6 +50,13 @@ public class AggregatorService {
 		}
 	}
 
+	public void notifyExceptionOccurred(final String correlationId) {
+		final CompletableFuture<String> requestsIfPresent = inFlightRequests.getIfPresent(correlationId);
+		if (requestsIfPresent != null) {
+			requestsIfPresent.cancel(true);
+		}
+	}
+
 	@EventListener
 	public void processLocalAggregatorEvent(final LocalAggregatorApplicationEvent localAggregatorApplicationEvent) {
 		final String correlationId = localAggregatorApplicationEvent.getCorrelationId();

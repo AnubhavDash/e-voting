@@ -89,7 +89,8 @@ public class PartialDecryptProcessor {
 		responseQueue = String.format("%s%s", PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
+	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
@@ -112,19 +113,21 @@ public class PartialDecryptProcessor {
 		LOGGER.info("Received partial decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Perform the partial decryption and create response payload.
-		final ExactlyOnceCommand partiallyDecryptInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
 				.setTask(() -> generatePartiallyDecryptedEncryptedPayload(votingServerEncryptedVotePayload))
 				.setRequestContent(messageBytes)
 				.build();
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(partiallyDecryptInput);
+
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Partial decryption response sent. [contextId: {}]", contextId);
+
+		LOGGER.info("Partial decryption response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
 	/**

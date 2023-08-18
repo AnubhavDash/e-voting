@@ -85,7 +85,8 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		responseQueue = String.format("%s%s", LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
@@ -112,9 +113,6 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 				.setRequestContent(messageBytes).build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
-
-		LOGGER.debug("Long vote cast return codes allow list task successfully processed. [contextId: {}, nodeId: {}, correlationId: {}]", contextId,
-				nodeId, correlationId);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 

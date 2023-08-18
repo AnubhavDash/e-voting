@@ -93,7 +93,8 @@ public class LCCShareProcessor {
 		responseQueue = String.format("%s%s", CREATE_LCC_SHARE_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = CREATE_LCC_SHARE_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
+	@RabbitListener(queues = CREATE_LCC_SHARE_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
@@ -117,20 +118,21 @@ public class LCCShareProcessor {
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId);
 		LOGGER.info("Received LCC share request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
-		final ExactlyOnceCommand createLCCShareInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE.toString())
 				.setTask(() -> generateControlComponentLCCSharePayload(combinedControlComponentPartialDecryptPayload))
 				.setRequestContent(messageBytes)
 				.build();
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(createLCCShareInput);
-		LOGGER.debug("LCC share task successfully processed. [contextId: {}]", electionEventId);
+
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("LCC share response sent. [contextId: {}]", contextId);
+
+		LOGGER.info("LCC share response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
 	private void verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload)

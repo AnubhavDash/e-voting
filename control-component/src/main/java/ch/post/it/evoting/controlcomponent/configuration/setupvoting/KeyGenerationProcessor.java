@@ -78,7 +78,7 @@ public class KeyGenerationProcessor {
 		responseQueue = String.format("%s%s", GEN_KEYS_CCR_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = GEN_KEYS_CCR_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = GEN_KEYS_CCR_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId);
@@ -98,12 +98,14 @@ public class KeyGenerationProcessor {
 				.setTask(() -> generateKeysPayload(controlComponentKeyGenerationRequestPayload))
 				.setRequestContent(messageBytes)
 				.build();
+
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("CCR generation key response sent. [contextId: {}, nodeId: {}]", contextId, nodeId);
+
+		LOGGER.info("CCR generation key response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
 	private byte[] generateKeysPayload(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {

@@ -112,7 +112,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		responseQueue = String.format("%s%s", VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
+	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
@@ -153,15 +154,15 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 				.setTask(() -> generateControlComponentlVCCSharePayload(unsignedControlComponenthlVCCPayloads))
 				.setRequestContent(messageContent)
 				.build();
+
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
-		LOGGER.debug("Long Vote Cast Return Codes Share verify task successfully processed. [contextId: {}, correlationId: {}]", contextId,
-				correlationId);
-
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
+
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("Long Vote Cast Return Codes Share verify response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Long Vote Cast Return Codes Share verify response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId,
+				correlationId);
 	}
 
 	private void verifyPayloadsSignatures(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {

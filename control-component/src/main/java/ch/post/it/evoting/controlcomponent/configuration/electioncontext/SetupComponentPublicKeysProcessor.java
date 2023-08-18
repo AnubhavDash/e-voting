@@ -87,7 +87,7 @@ public class SetupComponentPublicKeysProcessor {
 		responseQueue = String.format("%s%s", SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId);
@@ -108,12 +108,14 @@ public class SetupComponentPublicKeysProcessor {
 				.setContext(Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS.toString())
 				.setTask(() -> createSetupComponentPublicKeysResponse(contextId, setupComponentPublicKeys)).setRequestContent(messageBytes)
 				.build();
+
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Setup component public keys response sent. [contextId: {}, nodeId: {}]", contextId, nodeId);
+
+		LOGGER.info("Setup component public keys response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
 	private void verifyPayloadSignature(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {

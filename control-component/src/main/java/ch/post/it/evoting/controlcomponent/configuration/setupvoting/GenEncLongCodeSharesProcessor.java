@@ -124,7 +124,8 @@ public class GenEncLongCodeSharesProcessor {
 	 * one will succeed and the other retry once. When retrying, the verification card set will be created, and they can fetch it.
 	 */
 	@Retryable(retryFor = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
-	@RabbitListener(queues = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
+	@RabbitListener(queues = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN
+			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
@@ -166,7 +167,8 @@ public class GenEncLongCodeSharesProcessor {
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("GenEncLongCodeShares response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
+		LOGGER.info("GenEncLongCodeShares response sent. [contextId: {}, nodeId: {}, correlationId: {}, chunkId: {}]", contextId, nodeId,
+				correlationId, chunkId);
 	}
 
 	private byte[] genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload payload, final String electionEventId,
@@ -256,8 +258,9 @@ public class GenEncLongCodeSharesProcessor {
 
 		final CryptoPrimitivesSignature controlComponentCodeSharesPayloadSignature = getPayloadSignature(controlComponentCodeSharesPayload);
 		controlComponentCodeSharesPayload.setSignature(controlComponentCodeSharesPayloadSignature);
-		LOGGER.info("Successfully signed control component code shares payload [nodeId: {}, electionEventId: {}, verificationCardSetId: {}]", nodeId,
-				electionEventId, verificationCardSetId);
+		LOGGER.info(
+				"Successfully signed control component code shares payload [electionEventId: {}, verificationCardSetId: {}, nodeId: {}, chunkId: {}]",
+				electionEventId, verificationCardSetId, nodeId, payload.getChunkId());
 
 		return controlComponentCodeSharesPayload;
 	}
@@ -294,15 +297,15 @@ public class GenEncLongCodeSharesProcessor {
 	private void validateSignature(final SetupComponentVerificationDataPayload payload) {
 		final String electionEventId = payload.getElectionEventId();
 		final String verificationCardSetId = payload.getVerificationCardSetId();
-		final String payloadId = String.format("[electionEventId: %s, verificationCardSetId: %s, chunkID: %s, nodeId: %s]", electionEventId,
-				verificationCardSetId, payload.getChunkId(), nodeId);
+		final String payloadId = String.format("[electionEventId: %s, verificationCardSetId: %s, nodeId: %s, chunkId: %s]", electionEventId,
+				verificationCardSetId, nodeId, payload.getChunkId());
 
 		final CryptoPrimitivesSignature signature = payload.getSignature();
 		checkState(signature != null, "The signature of the setup component verification data payload is null. %s", payloadId);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId);
 
-		LOGGER.info("Checking the signature of payload... {}", payloadId);
+		LOGGER.debug("Checking the signature of payload... {}", payloadId);
 
 		final boolean isSignatureValid;
 		try {
@@ -349,8 +352,8 @@ public class GenEncLongCodeSharesProcessor {
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException se) {
 			final String message = String.format(
-					"Failed to generate the control component code shares payload signature [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
-					nodeId, electionEventId, verificationCardSetId);
+					"Failed to generate the control component code shares payload signature [electionEventId: %s, verificationCardSetId: %s, nodeId: %s, chunkId: %s]",
+					electionEventId, verificationCardSetId, nodeId, payload.getChunkId());
 			throw new IllegalStateException(message, se);
 		}
 	}
