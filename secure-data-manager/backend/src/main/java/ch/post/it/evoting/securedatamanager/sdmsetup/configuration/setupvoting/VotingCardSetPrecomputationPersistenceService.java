@@ -4,6 +4,8 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_DATE;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTORS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -11,6 +13,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
 
 import javax.json.JsonArray;
@@ -18,7 +21,6 @@ import javax.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -37,6 +39,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthentication
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
@@ -70,8 +73,6 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 	public static final String VOTING_CARD_SUFFIX = "A13ECA37FA";
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationPersistenceService.class);
-	private static final String EA_BIRTH_YEAR = "birthYear";
-	private static final String EA_BIRTH_DATE = "birthDate";
 
 	private final ElectionEventService electionEventService;
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
@@ -85,7 +86,6 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	private final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
 	private final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm;
 
-	@Autowired
 	public VotingCardSetPrecomputationPersistenceService(
 			final ElectionEventService electionEventService,
 			final EncryptionParametersConfigService encryptionParametersConfigService,
@@ -131,7 +131,11 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		checkArgument(electionEventService.exists(electionEventId), "The election event id of the given context does not exist.");
 
 		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(precomputeContext.electionEventId());
-		final List<VoterType> voters = getVotersFromConfigurationAnonymized(electionEventId, verificationCardSetId, ballotId, ballotAlias);
+		// Load the configuration-anonymized
+		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
+
+		final List<VoterType> voters = getVotersFromConfigurationAnonymized(electionEventId, verificationCardSetId, ballotId, ballotAlias,
+				configuration);
 		final List<String> extendedAuthenticationFactors = voters.stream()
 				.parallel()
 				.map(VoterType::getExtendedAuthenticationKeys)
@@ -166,7 +170,8 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		persistSetupComponentTallyDataPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs,
 				ballotBoxesByElectionEvent);
 		persistPrimesMappingTable(precomputeContext, genVerDatOutputs);
-		persistVoterAuthenticationData(precomputeContext, verificationCardIds, startVotingKeys, extendedAuthenticationFactors, ballotId);
+		persistVoterAuthenticationData(precomputeContext, verificationCardIds, startVotingKeys, extendedAuthenticationFactors, ballotId,
+				configuration);
 
 		LOGGER.info("Successfully persisted all pre-computation payloads. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
@@ -271,9 +276,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private List<VoterType> getVotersFromConfigurationAnonymized(final String electionEventId, final String verificationCardSetId,
-			final String ballotId, final String ballotAlias) {
-		// Load the configuration-anonymized
-		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
+			final String ballotId, final String ballotAlias, final Configuration configuration) {
 
 		// Get the authorization identification for the corresponding ballot id
 		final String authorizationIdentification = configuration.getAuthorizations().getAuthorization().stream()
@@ -291,18 +294,23 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private String parseExtendedAuthenticationFactor(final ExtendedAuthenticationKeyType extendedAuthenticationKeyType) {
-		final String wrongFormatMessage = "The extended authentication factor does not have the correct format.";
-		if (extendedAuthenticationKeyType.getName().equals(EA_BIRTH_YEAR)) {
-			checkState(extendedAuthenticationKeyType.getValue().matches("^\\d{4}$"), wrongFormatMessage);
-			return extendedAuthenticationKeyType.getValue();
-		} else if (extendedAuthenticationKeyType.getName().equals(EA_BIRTH_DATE)) {
-			checkState(extendedAuthenticationKeyType.getValue().matches("^\\d{4}-\\d{2}-\\d{2}$"), wrongFormatMessage);
-			final String[] extendedAuthenticationFactor = extendedAuthenticationKeyType.getValue().split("-");
-			checkState(extendedAuthenticationFactor.length == 3, wrongFormatMessage);
-			return extendedAuthenticationFactor[2] + extendedAuthenticationFactor[1] + extendedAuthenticationFactor[0];
-		} else {
-			throw new IllegalStateException(wrongFormatMessage);
+		final String extendedAuthenticationKeyTypeName = extendedAuthenticationKeyType.getName();
+
+		final ExtendedAuthenticationFactor extendedAuthenticationFactor = EXTENDED_AUTHENTICATION_FACTORS.get(extendedAuthenticationKeyTypeName);
+		checkState(Objects.nonNull(extendedAuthenticationFactor), "Unsupported extended authentication factor. [name: %s]",
+				extendedAuthenticationKeyTypeName);
+
+		final String extendedAuthenticationKeyTypeValue = extendedAuthenticationKeyType.getValue();
+
+		checkState(extendedAuthenticationKeyTypeValue.matches(extendedAuthenticationFactor.regex()),
+				"The extended authentication factor does not have the correct format. [value: %s]", extendedAuthenticationKeyTypeValue);
+
+		if (extendedAuthenticationKeyTypeName.equals(BIRTH_DATE)) {
+			final String[] extendedAuthenticationFactorSplit = extendedAuthenticationKeyTypeValue.split("-");
+			return extendedAuthenticationFactorSplit[2] + extendedAuthenticationFactorSplit[1] + extendedAuthenticationFactorSplit[0];
 		}
+
+		return extendedAuthenticationKeyTypeValue;
 	}
 
 	private void persistSetupComponentTallyDataPayload(final VerificationCardSet precomputeContext, final GqGroup encryptionGroup,
@@ -351,7 +359,8 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	}
 
 	private void persistVoterAuthenticationData(final VerificationCardSet precomputeContext, final List<String> verificationCardIds,
-			final List<String> startVotingKeys, final List<String> extendedAuthenticationFactors, final String ballotId) {
+			final List<String> startVotingKeys, final List<String> extendedAuthenticationFactors, final String ballotId,
+			final Configuration configuration) {
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final String votingCardSetId = precomputeContext.votingCardSetId();
@@ -362,7 +371,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 				electionEventId, verificationCardSetId);
 
 		final GetVoterAuthenticationDataInput voterAuthenticationDataInput = new GetVoterAuthenticationDataInput(startVotingKeys,
-				extendedAuthenticationFactors);
+				extendedAuthenticationFactors, getExtendedAuthenticationFactorLength(configuration));
 		final GetVoterAuthenticationDataOutput getVoterAuthenticationDataOutput = getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(
 				electionEventId, voterAuthenticationDataInput);
 		final List<SetupComponentVoterAuthenticationData> setupComponentVoterAuthenticationData = IntStream.range(0, verificationCardIds.size())
@@ -399,6 +408,20 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		}
 
 		return new CryptoPrimitivesSignature(signature);
+	}
+
+	private int getExtendedAuthenticationFactorLength(final Configuration configuration) {
+
+		final List<String> keyNames = configuration.getContest().getExtendedAuthenticationKeys().getKeyName();
+		checkState(keyNames.size() == 1, "There must be a single extended authentication key name. [size: %s]", keyNames.size());
+
+		final String extendedAuthenticationFactorName = keyNames.get(0);
+		final ExtendedAuthenticationFactor extendedAuthenticationFactor = EXTENDED_AUTHENTICATION_FACTORS.get(extendedAuthenticationFactorName);
+
+		checkState(Objects.nonNull(extendedAuthenticationFactor), "Unsupported extended authentication factor. [name: %s]",
+				extendedAuthenticationFactorName);
+
+		return extendedAuthenticationFactor.length();
 	}
 
 }

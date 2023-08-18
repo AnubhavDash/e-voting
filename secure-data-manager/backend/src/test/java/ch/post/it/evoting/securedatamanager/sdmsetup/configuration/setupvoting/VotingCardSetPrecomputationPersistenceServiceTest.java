@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
@@ -10,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,7 +38,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -68,18 +69,17 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeyType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
-import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
-import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.sdmcommon.configuration.setupvoting.SetupComponentVoterAuthenticationPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.EncryptionParametersConfigService;
@@ -113,17 +113,12 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
 			argon2);
-	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
-			hash, argon2, BaseEncodingFactory.createBase64());
-	@Spy
-	private GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
-			deriveCredentialIdAlgorithm, deriveBaseAuthenticationChallengeAlgorithm);
+	private final CantonConfigConfigService cantonConfigConfigService = mock(CantonConfigConfigService.class);
+
 	@Mock
 	private ElectionEventService electionEventService;
 	@Mock
 	private EncryptionParametersConfigService encryptionParametersConfigService;
-	@Mock
-	private CantonConfigConfigService cantonConfigConfigService;
 	@Mock
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	@Mock
@@ -138,16 +133,31 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	@Mock
 	private SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
-	@Mock
-	private ElectionEventContextPayloadService electionEventContextPayloadServiceMock;
-	@Mock
-	private BallotBoxRepository ballotBoxRepositoryMock;
-	@Mock
-	private BallotConfigService ballotConfigServiceMock;
-	@Mock
-	private VotingCardSetRepository votingCardSetRepositoryMock;
-	@InjectMocks
+
+	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
+			hash, argon2, BaseEncodingFactory.createBase64());
+
+	@Spy
+	private GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
+			deriveCredentialIdAlgorithm, deriveBaseAuthenticationChallengeAlgorithm);
+
 	private VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService;
+
+	@BeforeEach
+	void setUp() {
+		votingCardSetPrecomputationPersistenceService = new VotingCardSetPrecomputationPersistenceService(
+				electionEventService,
+				encryptionParametersConfigService,
+				cantonConfigConfigService,
+				setupComponentVerificationDataPayloadFileRepository,
+				signatureKeystoreService,
+				primesMappingTableService,
+				verificationCardSecretKeyPayloadService,
+				setupComponentTallyDataPayloadService,
+				voterInitialCodesPayloadService,
+				setupComponentVoterAuthenticationPayloadService,
+				getVoterAuthenticationDataAlgorithm);
+	}
 
 	@RepeatedTest(100)
 	void getVotingCardTest() {
@@ -237,14 +247,14 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			authorizationsType.setAuthorization(List.of(authorizationType, authorizationTypeOtherIdentification));
 
 			final ExtendedAuthenticationKeyType extendedAuthenticationKeyTypeBirthDate = new ExtendedAuthenticationKeyType();
-			extendedAuthenticationKeyTypeBirthDate.setValue("1970-01-01");
-			extendedAuthenticationKeyTypeBirthDate.setName("birthDate");
+			extendedAuthenticationKeyTypeBirthDate.setValue("1970");
+			extendedAuthenticationKeyTypeBirthDate.setName(BIRTH_YEAR);
 			final ExtendedAuthenticationKeysType extendedAuthenticationKeysTypeBirthDate = new ExtendedAuthenticationKeysType();
 			extendedAuthenticationKeysTypeBirthDate.setExtendedAuthenticationKey(List.of(extendedAuthenticationKeyTypeBirthDate));
 
 			final ExtendedAuthenticationKeyType extendedAuthenticationKeyTypeBirthYear = new ExtendedAuthenticationKeyType();
 			extendedAuthenticationKeyTypeBirthYear.setValue("1970");
-			extendedAuthenticationKeyTypeBirthYear.setName("birthYear");
+			extendedAuthenticationKeyTypeBirthYear.setName(BIRTH_YEAR);
 			final ExtendedAuthenticationKeysType extendedAuthenticationKeysTypeBirthYear = new ExtendedAuthenticationKeysType();
 			extendedAuthenticationKeysTypeBirthYear.setExtendedAuthenticationKey(List.of(extendedAuthenticationKeyTypeBirthYear));
 
@@ -269,6 +279,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			final Configuration configuration = new Configuration();
 			configuration.setAuthorizations(authorizationsType);
 			configuration.setRegister(registerType);
+			configuration.setContest(new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(BIRTH_YEAR)));
 
 			return configuration;
 		}

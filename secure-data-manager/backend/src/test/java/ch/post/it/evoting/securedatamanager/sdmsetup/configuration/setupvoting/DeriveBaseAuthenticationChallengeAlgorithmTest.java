@@ -3,11 +3,15 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_DATE;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.Locale;
 
@@ -26,6 +30,9 @@ import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
 
 @DisplayName("Calling deriveExtendedAuthenticationChallenge")
 class DeriveBaseAuthenticationChallengeAlgorithmTest {
@@ -33,6 +40,11 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	private static final Random random = RandomFactory.createRandom();
 
 	private static DeriveBaseAuthenticationChallengeAlgorithm algorithm;
+	private static CantonConfigConfigService cantonConfigConfigService;
+	private static final Hash hash = HashFactory.createHash();
+	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
+	private static final Base64 base64 = BaseEncodingFactory.createBase64();
+	private static final int extendedAuthenticationFactorLength = 4;
 
 	private String electionEventId;
 	private String startVotingKey;
@@ -40,9 +52,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 
 	@BeforeAll
 	static void setupAll() {
-		final Hash hash = HashFactory.createHash();
-		final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
-		final Base64 base64 = BaseEncodingFactory.createBase64();
+		cantonConfigConfigService = mock(CantonConfigConfigService.class);
 		algorithm = new DeriveBaseAuthenticationChallengeAlgorithm(hash, argon2, base64);
 	}
 
@@ -57,10 +67,10 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@DisplayName("with null arguments throws a NullPointerException")
 	void deriveBaseAuthenticationChallengeWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(null, startVotingKey, extendedAuthenticationFactor));
+				() -> algorithm.deriveBaseAuthenticationChallenge(null, startVotingKey, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, null, extendedAuthenticationFactor));
-		assertThrows(NullPointerException.class, () -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, null));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, null, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
+		assertThrows(NullPointerException.class, () -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, null, extendedAuthenticationFactorLength));
 	}
 
 	@Test
@@ -68,7 +78,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithInvalidElectionEventIdThrows() {
 		final String invalidElectionEventId = electionEventId + "$";
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(invalidElectionEventId, startVotingKey, extendedAuthenticationFactor));
+				() -> algorithm.deriveBaseAuthenticationChallenge(invalidElectionEventId, startVotingKey, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 	}
 
 	@Test
@@ -76,7 +86,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithInvalidStartVotingKeyThrows() {
 		final String invalidStartVotingKey = startVotingKey.toUpperCase(Locale.ENGLISH);
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, invalidStartVotingKey, extendedAuthenticationFactor));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, invalidStartVotingKey, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 	}
 
 	@Test
@@ -84,37 +94,56 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithStartVotingKeyWrongSizeThrows() {
 		final String tooLongStartVotingKey = startVotingKey + "a";
 		assertThrows(IllegalArgumentException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooLongStartVotingKey, extendedAuthenticationFactor));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooLongStartVotingKey, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 
 		final String tooShortStartVotingKey = startVotingKey.substring(1);
 		assertThrows(IllegalArgumentException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooShortStartVotingKey, extendedAuthenticationFactor));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooShortStartVotingKey, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 	}
 
 	@Test
-	@DisplayName("with extended authentication factor not a digit throws an IllegalArgumentException")
+	@DisplayName("with extended authentication factor not a digit throws a FailedValidationException")
 	void deriveBaseAuthenticationChallengeWithInvalidExtendedAuthenticationFactorThrows() {
+		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_DATE));
+
 		final String invalidExtendedAuthenticationFactor = "a" + extendedAuthenticationFactor.substring(1);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, invalidExtendedAuthenticationFactor));
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, invalidExtendedAuthenticationFactor, extendedAuthenticationFactorLength));
 		assertEquals("The extended authentication factor must be a digit of correct size.", exception.getMessage());
 	}
 
 	@Test
-	@DisplayName("with extended authentication factor of bad size throws an IllegalArgumentException")
+	@DisplayName("with extended authentication factor of bad size throws a FailedValidationException")
 	void deriveBaseAuthenticationChallengeWithExtendedAuthenticationFactorBadSizeThrows() {
+		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_DATE));
+
 		final String invalidExtendedAuthenticationFactor = extendedAuthenticationFactor + "1";
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, invalidExtendedAuthenticationFactor));
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, invalidExtendedAuthenticationFactor, extendedAuthenticationFactorLength));
 		assertEquals("The extended authentication factor must be a digit of correct size.", exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("with valid arguments does not throw")
 	void deriveBaseAuthenticationChallengeWithValidArgumentsDoesNotThrow() {
-		assertDoesNotThrow(() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, extendedAuthenticationFactor));
+
+		when(cantonConfigConfigService.load(electionEventId))
+				.thenReturn(getConfiguration(BIRTH_DATE))
+				.thenReturn(getConfiguration(BIRTH_YEAR));
+
+		final int longExtendedAuthenticationFactorLength = 8;
+		assertDoesNotThrow(() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, extendedAuthenticationFactor, longExtendedAuthenticationFactorLength));
+
+		final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
+				hash, argon2, base64);
 
 		final String shortExtendedAuthenticationFactor = extendedAuthenticationFactor.substring(4);
-		assertDoesNotThrow(() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, shortExtendedAuthenticationFactor));
+		assertDoesNotThrow(() -> deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey,
+				shortExtendedAuthenticationFactor, extendedAuthenticationFactorLength));
+	}
+
+	private static Configuration getConfiguration(final String keyName) {
+		return new Configuration().withContest(
+				new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(keyName)));
 	}
 }

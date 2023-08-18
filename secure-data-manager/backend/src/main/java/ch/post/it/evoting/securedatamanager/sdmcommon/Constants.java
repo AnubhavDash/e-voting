@@ -119,21 +119,11 @@ public final class Constants {
 	//
 	// ////////////////////////////////////
 
-	public static final String BALLOT_BOX_ID = "ballotBoxId";
-
-	public static final String BALLOT_ID = "ballotId";
-
 	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
-
-	public static final String CHUNK_ID_PARAM = "chunkId";
-
-	public static final String CHUNK_COUNT_PARAM = "chunkCount";
 
 	public static final String ELECTION_EVENT_ID = "electionEventId";
 
 	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetID";
-
-	public static final String VERIFICATION_CARD_SET_ID_PARAM = "verificationCardSetId";
 
 	private Constants() {
 	}

@@ -9,15 +9,16 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 
 /**
  * Implements the GetVoterAuthenticationData algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class GetVoterAuthenticationDataAlgorithm {
 
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm;
@@ -36,7 +37,8 @@ public class GetVoterAuthenticationDataAlgorithm {
 	 * @param input           the {@link GetVoterAuthenticationDataInput}. Must be non-null.
 	 * @return the derived credentialID and hAuth.
 	 * @throws NullPointerException      if any parameter is null.
-	 * @throws IllegalArgumentException  if the Start Voting Key's size is not l<sub>SVK</sub>={@value Constants#SVK_LENGTH}.
+	 * @throws IllegalArgumentException  if the Start Voting Key's size is not
+	 *                                   l<sub>SVK</sub>={@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#SVK_LENGTH}.
 	 * @throws FailedValidationException if the election event id is not a valid UUID or the start voting key is not a valid Base32 string.
 	 */
 	@SuppressWarnings("java:S117")
@@ -49,6 +51,7 @@ public class GetVoterAuthenticationDataAlgorithm {
 		// Input.
 		final List<String> SVK = input.startVotingKeys();
 		final List<String> EA = input.extendedAuthenticationFactors();
+		final int l_EA = input.extendedAuthenticationFactorLength();
 		final int N_E = SVK.size();
 
 		// Operation.
@@ -59,7 +62,7 @@ public class GetVoterAuthenticationDataAlgorithm {
 					final String credentialID_id = deriveCredentialIdAlgorithm.deriveCredentialId(ee, SVK_id);
 
 					final String EA_id = EA.get(id);
-					final String hAuth_id = deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id);
+					final String hAuth_id = deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id, l_EA);
 
 					return new VoterAuthenticationData(credentialID_id, hAuth_id);
 				}).toList();
