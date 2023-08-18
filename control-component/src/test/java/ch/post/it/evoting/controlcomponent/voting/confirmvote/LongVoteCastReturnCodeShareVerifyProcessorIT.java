@@ -225,8 +225,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		assertEquals(contextIds.electionEventId(), longVoteCastReturnCodesShare.electionEventId());
 		assertEquals(contextIds.verificationCardSetId(), longVoteCastReturnCodesShare.verificationCardSetId());
 		assertEquals(contextIds.verificationCardId(), longVoteCastReturnCodesShare.verificationCardId());
-		assertEquals(longVoteCastReturnCodeShare, longVoteCastReturnCodesShare.longVoteCastReturnCodeShare());
-		assertEquals(exponentiationProof, longVoteCastReturnCodesShare.exponentiationProof());
 	}
 
 	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,

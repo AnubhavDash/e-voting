@@ -121,8 +121,8 @@ public class LongVoteCastReturnCodesShareService {
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = confirmationKey.contextIds().electionEventId();
-		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
 		final String verificationCardSetId = confirmationKey.contextIds().verificationCardSetId();
+		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
 
 		final List<LongVoteCastReturnCodesShareEntity> longVoteCastReturnCodesShares = longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(
 				verificationCardId, confirmationKey.element().getValue().toString());
@@ -146,8 +146,7 @@ public class LongVoteCastReturnCodesShareService {
 		final ExponentiationProof exponentiationProof = deserializeExponentiationProof(longVoteCastReturnCodesShareEntity.getExponentiationProof(),
 				contextIds, encryptionGroup);
 
-		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare,
-				exponentiationProof);
+		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare, exponentiationProof);
 	}
 
 	@Transactional

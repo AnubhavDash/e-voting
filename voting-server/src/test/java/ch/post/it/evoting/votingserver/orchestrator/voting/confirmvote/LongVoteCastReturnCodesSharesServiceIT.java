@@ -113,6 +113,45 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 		assertTrue(serviceCountDownLatch.await(30, SECONDS));
 	}
 
+	@Test
+	@DisplayName("Process create LVCC Share Contributions")
+	void verifylVCCShareWithControlComponentlVCCSharePayloadNotVerifiedReturnsBadRequest() throws InterruptedException {
+
+		final Context firstContext = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH;
+		final Context secondContext = Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH;
+
+		final CountDownLatch serviceCountDownLatch = new CountDownLatch(1);
+
+		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
+
+		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
+		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
+
+		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
+
+		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
+
+		//Send the HTTP request in a separate thread and wait for the results.
+		executorService.execute(() -> {
+			longVoteCastReturnCodesSharesService.getLongVoteCastReturnCodesContributions(contextIds,
+					votingServerConfirmPayload.getConfirmationKey().element());
+
+			serviceCountDownLatch.countDown();
+		});
+
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(firstContext, contextId, 30, SECONDS);
+
+		broadcastIntegrationTestService.respondWith(CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN, CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN,
+				this::getLongVoteCastReturnCodesShareHashResponsePayload);
+
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondContext, contextId, 30, SECONDS);
+
+		broadcastIntegrationTestService.respondWith(VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN, VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN,
+				this::generateControlComponentlVCCSharePayloadNotVerified);
+
+		assertTrue(serviceCountDownLatch.await(30, SECONDS));
+	}
+
 	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
 		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey, signature);
@@ -131,6 +170,14 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 				verificationCardId, nodeId, randomGqElement, exponentiationProof);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey, true);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
+		longReturnCodesSharePayload.setSignature(signature);
+		return longReturnCodesSharePayload;
+	}
+
+	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayloadNotVerified(final Integer nodeId) {
+		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
+				verificationCardSetId, verificationCardId, nodeId, confirmationKey, false);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;

@@ -56,8 +56,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
 		// Create payload.
-		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId,
-				NODE_ID, longVoteCastCode, exponentiationProof);
+		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, NODE_ID, longVoteCastCode, exponentiationProof);
 
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -166,8 +165,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		rootNodeLocal.set("signature", signatureNode);
 
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
-				electionEventId,
-				verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
+				electionEventId, verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
 		controlComponentlVCCSharePayload.setSignature(signature);
 		final String serializedPayload = mapper.writeValueAsString(controlComponentlVCCSharePayload);
 
@@ -207,8 +205,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		rootNodeLocal.set("signature", signatureNode);
 
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
-				electionEventId,
-				verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
+				electionEventId, verificationCardSetId, verificationCardId, NODE_ID, confirmationKey, false);
 		controlComponentlVCCSharePayload.setSignature(signature);
 
 		final ControlComponentlVCCSharePayload deserializedPayload = mapper

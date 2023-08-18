@@ -93,7 +93,7 @@ public class VerifyLVCCHashInput {
 
 			// Size checks.
 			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == NODE_IDS.size() - 1,
-					"There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
+					"The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
 
 			// Cross-size checks.
 			checkArgument(otherCCRsHashedLongVoteCastReturnCodes.stream().map(String::length).collect(Collectors.toSet()).size() == 1,

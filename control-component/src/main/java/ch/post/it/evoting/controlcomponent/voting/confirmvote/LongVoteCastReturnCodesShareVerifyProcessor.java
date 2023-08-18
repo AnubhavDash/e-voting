@@ -129,7 +129,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 						controlComponenthlVCCPayload.getNodeId(), controlComponenthlVCCPayload.getHashLongVoteCastCodeShare(),
 						controlComponenthlVCCPayload.getConfirmationKey()))
 				.toList();
-		final byte[] messageContent = Conversions.stringToByteArray(objectMapper.writeValueAsString(unsignedControlComponenthlVCCPayloads));
+		final byte[] messageContent = objectMapper.writeValueAsBytes(unsignedControlComponenthlVCCPayloads);
 
 		verifyPayloadsSignatures(controlComponenthlVCCPayloads);
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);

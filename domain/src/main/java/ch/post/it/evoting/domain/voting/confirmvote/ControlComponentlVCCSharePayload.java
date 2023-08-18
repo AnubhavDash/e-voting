@@ -78,6 +78,7 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 		this.verificationCardId = validateUUID(verificationCardId);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
+		checkArgument((longVoteCastReturnCodesShare != null) == isVerified);
 		this.longVoteCastReturnCodesShare = longVoteCastReturnCodesShare;
 		this.isVerified = isVerified;
 		this.confirmationKey = checkNotNull(confirmationKey);

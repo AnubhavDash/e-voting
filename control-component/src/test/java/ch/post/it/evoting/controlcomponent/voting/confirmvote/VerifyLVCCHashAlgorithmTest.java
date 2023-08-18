@@ -93,7 +93,7 @@ class VerifyLVCCHashAlgorithmTest {
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
-		assertEquals("There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
+		assertEquals("The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
 				exception.getMessage());
 	}
 
@@ -104,7 +104,7 @@ class VerifyLVCCHashAlgorithmTest {
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
-		assertEquals("There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
+		assertEquals("The number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.",
 				exception.getMessage());
 	}
 
