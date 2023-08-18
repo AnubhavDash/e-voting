@@ -38,14 +38,11 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
@@ -67,13 +64,10 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerification
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 
 @DisplayName("SetupComponentVerificationCardKeystoresPayloadGenerationService")
-class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
+class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private final int SIZE = 6;
-	private final GqGroup gqGroup = GroupTestData.getGqGroup();
-	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
@@ -147,12 +141,9 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 		void invalidArguments() {
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
 
-			final GqGroup gqGroupDifferent = GroupTestData.getDifferentGqGroup(gqGroup);
-			final ElGamalGenerator elGamalGeneratorDifferentGroup = new ElGamalGenerator(gqGroupDifferent);
-
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKeyDifferentGroup = elGamalGeneratorDifferentGroup.genRandomPublicKey(
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKeyDifferentGroup = otherGroupElGamalGenerator.genRandomPublicKey(
 					SIZE);
-			final ElGamalMultiRecipientPublicKey electionPublicKeyDifferentGroup = elGamalGeneratorDifferentGroup.genRandomPublicKey(SIZE);
+			final ElGamalMultiRecipientPublicKey electionPublicKeyDifferentGroup = otherGroupElGamalGenerator.genRandomPublicKey(SIZE);
 
 			assertAll(
 					() -> {
@@ -178,14 +169,13 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 	class GenerateExecutionTest {
 
 		private final List<String> votingCardSetIds = List.of(votingCardSetId);
-		private List<String> verificationCardIds;
 
 		@BeforeEach
 		void setup() throws SignatureException, IOException {
 			final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 
-			verificationCardIds =
-					Stream.generate(() -> random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(SIZE).toList();
+			List<String> verificationCardIds = Stream.generate(() -> random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(SIZE)
+					.toList();
 
 			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();

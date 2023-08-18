@@ -36,10 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
@@ -50,7 +47,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
  * Tests of GenCredDatAlgorithm.
  */
 @DisplayName("GenCredDatAlgorithm")
-class GenCredDatAlgorithmTest {
+class GenCredDatAlgorithmTest extends TestGroupSetup {
 
 	private final static int bound = 12;
 	private final static int maxSize = 4;
@@ -66,15 +63,10 @@ class GenCredDatAlgorithmTest {
 			.toList();
 	private final int delta = srand.nextInt(bound) + 1;
 	private final int psi = srand.nextInt(bound) + 1;
-	private final GqGroup gqGroup = GroupTestData.getGqGroup();
-	private final ZqGroup zqGroup = new ZqGroup(gqGroup.getQ());
-	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)
 			.collect(GroupVector.toGroupVector());
-	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
-	private final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
-	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
+	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(gqGroupGenerator::genSmallPrimeMember).limit(maxSize)
 			.distinct()
 			.collect(GroupVector.toGroupVector());
 	private final List<String> actualVotingOptions = Stream.generate(

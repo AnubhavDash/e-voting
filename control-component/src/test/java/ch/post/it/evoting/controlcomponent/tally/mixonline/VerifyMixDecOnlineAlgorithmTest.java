@@ -35,7 +35,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
@@ -56,7 +55,6 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	private static final int N = 2; //	N = m*n
 	private static final int l_ID = 32;
 	private static VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
-	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final Random random = RandomFactory.createRandom();
 	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 	private VerifyMixDecOnlineContext context;

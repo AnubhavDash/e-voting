@@ -30,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
@@ -138,15 +137,14 @@ class SendVoteControllerTest extends TestGroupSetup {
 		final String derivedAuthenticationChallenge = random.genRandomBase64String(44);
 		final BigInteger authenticationNonce = random.genRandomInteger(new BigInteger(TWO_POW_256));
 
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(elGamalGenerator, contextIds);
+		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(contextIds);
 		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge, authenticationNonce);
 
 		return new SendVotePayload(contextIds, gqGroup, encryptedVerifiableVote, authenticationChallenge);
 	}
 
-	private static EncryptedVerifiableVote genEncryptedVerifiableVote(final ElGamalGenerator elGamalGenerator, final ContextIds contextIds) {
+	private static EncryptedVerifiableVote genEncryptedVerifiableVote(final ContextIds contextIds) {
 		final int numberOfWriteInsPlusOne = 1;
 		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne);
 		final GqGroup encryptionGroup = encryptedVote.getGroup();

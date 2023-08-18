@@ -57,8 +57,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
@@ -68,7 +67,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Tests of GenCMTableAlgorithm.
  */
 @DisplayName("GenCMTableAlgorithm")
-class GenCMTableAlgorithmTest {
+class GenCMTableAlgorithmTest extends TestGroupSetup {
 
 	private static final String ELECTION_EVENT_ID = "200e63a610bf4574b289abf8854d4d34";
 	private static final String BALLOT_ID = "a3fad1c257634f07b284dc857629b070";
@@ -76,12 +75,8 @@ class GenCMTableAlgorithmTest {
 	private static final List<String> VERIFICATION_CARD_IDS = Arrays.asList("e3318008e47d439a92577fcb2c738192", "4f51188102c2421385d250bf48b8b8dd",
 			"9b5be5f5068a499d9998d48cb394aee1");
 	private static final Random random = RandomFactory.createRandom();
-	private static GqGroup group;
-	private static GqGroup otherGroup;
 	private static ZqElement zqElement;
 	private static ElGamalMultiRecipientPrivateKey setupSecretKey;
-	private static ElGamalGenerator elGamalGenerator;
-	private static ElGamalGenerator otherElGamalGenerator;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preChoiceReturnCodesVector;
 	private static GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector;
 	private static SortedMap<String, String> CMtable;
@@ -92,15 +87,10 @@ class GenCMTableAlgorithmTest {
 
 	@BeforeAll
 	static void setup() {
-		group = GroupTestData.getGqGroup();
-		otherGroup = GroupTestData.getDifferentGqGroup(group);
-		zqElement = ZqElement.create(BigInteger.ONE, ZqGroup.sameOrderAs(group));
+		zqElement = ZqElement.create(BigInteger.ONE, ZqGroup.sameOrderAs(gqGroup));
 		setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, OMEGA)
 				.mapToObj(i -> zqElement)
 				.collect(GroupVector.toGroupVector()));
-
-		elGamalGenerator = new ElGamalGenerator(group);
-		otherElGamalGenerator = new ElGamalGenerator(otherGroup);
 
 		preChoiceReturnCodesVector = elGamalGenerator.genRandomCiphertextVector(3, 1);
 		preVoteCastReturnCodesVector = GroupVector.from(elGamalGenerator.genRandomCiphertextVector(3, 1)
@@ -121,7 +111,7 @@ class GenCMTableAlgorithmTest {
 		shortVCC = Arrays.asList(random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
 				random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH));
 
-		genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID)
+		genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(gqGroup).setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID)
 				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(setupSecretKey).build();
 		genCMTableInput = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
 				.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodesVector).setPreVoteCastReturnCodes(preVoteCastReturnCodesVector)
@@ -135,10 +125,10 @@ class GenCMTableAlgorithmTest {
 		private Stream<Arguments> provideNullInputsForGenCMTableContext() {
 			return Stream.of(
 					Arguments.of(null, ELECTION_EVENT_ID, BALLOT_ID, VERIFICATION_CARD_SET_ID, setupSecretKey),
-					Arguments.of(group, null, BALLOT_ID, VERIFICATION_CARD_SET_ID, setupSecretKey),
-					Arguments.of(group, ELECTION_EVENT_ID, null, VERIFICATION_CARD_SET_ID, setupSecretKey),
-					Arguments.of(group, ELECTION_EVENT_ID, BALLOT_ID, null, setupSecretKey),
-					Arguments.of(group, ELECTION_EVENT_ID, BALLOT_ID, VERIFICATION_CARD_SET_ID, null)
+					Arguments.of(gqGroup, null, BALLOT_ID, VERIFICATION_CARD_SET_ID, setupSecretKey),
+					Arguments.of(gqGroup, ELECTION_EVENT_ID, null, VERIFICATION_CARD_SET_ID, setupSecretKey),
+					Arguments.of(gqGroup, ELECTION_EVENT_ID, BALLOT_ID, null, setupSecretKey),
+					Arguments.of(gqGroup, ELECTION_EVENT_ID, BALLOT_ID, VERIFICATION_CARD_SET_ID, null)
 			);
 		}
 
@@ -155,9 +145,9 @@ class GenCMTableAlgorithmTest {
 
 		private Stream<Arguments> provideInvalidUUIDInputsForGenCMTableContext() {
 			return Stream.of(
-					Arguments.of(group, "invalidUUID", BALLOT_ID, VERIFICATION_CARD_SET_ID, setupSecretKey),
-					Arguments.of(group, ELECTION_EVENT_ID, "invalidUUID", VERIFICATION_CARD_SET_ID, setupSecretKey),
-					Arguments.of(group, ELECTION_EVENT_ID, BALLOT_ID, "invalidUUID", setupSecretKey)
+					Arguments.of(gqGroup, "invalidUUID", BALLOT_ID, VERIFICATION_CARD_SET_ID, setupSecretKey),
+					Arguments.of(gqGroup, ELECTION_EVENT_ID, "invalidUUID", VERIFICATION_CARD_SET_ID, setupSecretKey),
+					Arguments.of(gqGroup, ELECTION_EVENT_ID, BALLOT_ID, "invalidUUID", setupSecretKey)
 			);
 		}
 
@@ -175,7 +165,7 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling GenCMTableContext constructor with incorrect group throws IllegalArgumentException")
 		void genCMTableContextWithIncorrectGroupThrows() {
-			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(otherGroup)
+			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(otherGqGroup)
 					.setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
 					.setSetupSecretKey(setupSecretKey);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
@@ -186,7 +176,7 @@ class GenCMTableAlgorithmTest {
 		@DisplayName("calling GenCMTableContext constructor with invalid setup secret key size throws IllegalArgumentException")
 		void genCMTableContextWithInvalidSetupSecretKeySizeThrows() {
 			final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(GroupVector.of(zqElement));
-			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID)
+			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(gqGroup).setElectionEventId(ELECTION_EVENT_ID)
 					.setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(invalidSetupSecretKey);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals("The setup secret key must have omega elements.", exception.getMessage());
@@ -195,7 +185,7 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling GenCMTableContext constructor with valid inputs does not throw")
 		void genCMTableContextWithValidValues() {
-			assertDoesNotThrow(() -> new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID)
+			assertDoesNotThrow(() -> new GenCMTableContext.Builder().setEncryptionGroup(gqGroup).setElectionEventId(ELECTION_EVENT_ID)
 					.setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(setupSecretKey)
 					.build());
 		}
@@ -203,10 +193,10 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling GenCMTableContext getters")
 		void genCMTableContextGetters() {
-			final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(group)
+			final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(gqGroup)
 					.setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
 					.setSetupSecretKey(setupSecretKey).build();
-			assertEquals(group, genCMTableContext.getEncryptionGroup());
+			assertEquals(gqGroup, genCMTableContext.getEncryptionGroup());
 			assertEquals(ELECTION_EVENT_ID, genCMTableContext.getElectionEventId());
 			assertEquals(BALLOT_ID, genCMTableContext.getBallotId());
 			assertEquals(VERIFICATION_CARD_SET_ID, genCMTableContext.getVerificationCardSetId());
@@ -298,7 +288,7 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling GenCMTableInput constructor with incorrect group throws IllegalArgumentException")
 		void genCMTableInputWithIncorrectGroupThrows() {
-			final GroupVector<GqElement, GqGroup> otherVector = GroupVector.from(otherElGamalGenerator.genRandomCiphertextVector(3, 1)
+			final GroupVector<GqElement, GqGroup> otherVector = GroupVector.from(otherGroupElGamalGenerator.genRandomCiphertextVector(3, 1)
 					.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
 			final GenCMTableInput.Builder builder = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodesVector).setPreVoteCastReturnCodes(otherVector);
@@ -502,10 +492,10 @@ class GenCMTableAlgorithmTest {
 		@Test
 		@DisplayName("calling genCMTable algorithm with inconsistent group throws IllegalArgumentException")
 		void genCMTableWithInconsistentGroupThrows() {
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherPreChoiceReturnCodesVector = otherElGamalGenerator.genRandomCiphertextVector(
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherPreChoiceReturnCodesVector = otherGroupElGamalGenerator.genRandomCiphertextVector(
 					3, 1);
 			final GroupVector<GqElement, GqGroup> otherPreVoteCastReturnCodesVector =
-					GroupVector.from(otherElGamalGenerator.genRandomCiphertextVector(3, 1)
+					GroupVector.from(otherGroupElGamalGenerator.genRandomCiphertextVector(3, 1)
 							.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
 			final GenCMTableInput otherGenCMTableInput = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setEncryptedPreChoiceReturnCodes(otherPreChoiceReturnCodesVector)

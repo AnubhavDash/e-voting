@@ -26,14 +26,13 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
-class GenCredDatContextTest {
+class GenCredDatContextTest extends TestGroupSetup {
 
 	private final static int bound = 12;
 	private final static int start = 21;
@@ -44,9 +43,6 @@ class GenCredDatContextTest {
 	private final SecureRandom srand = new SecureRandom();
 	private final int delta = srand.nextInt(bound) + 1;
 	private final int psi = srand.nextInt(bound) + 1;
-
-	private final GqGroup gqGroup = GroupTestData.getGqGroup();
-	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -210,14 +206,6 @@ class GenCredDatContextTest {
 	@DisplayName("Invalid arguments throws an Exception")
 	class InvalidArgumentThrowsException {
 
-		private ElGamalGenerator elGamalGeneratorGroup2;
-
-		@BeforeEach
-		void setUp() {
-			GqGroup differentGroup = GroupTestData.getDifferentGqGroup(gqGroup);
-			elGamalGeneratorGroup2 = new ElGamalGenerator(differentGroup);
-		}
-
 		@Test
 		@DisplayName("electionEventId argument invalid")
 		void invalidElectionEventIdTest() {
@@ -268,7 +256,7 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("electionPublicKey argument invalid")
 		void invalidElectionPublicKeyTest() {
-			final ElGamalMultiRecipientPublicKey electionPublicKey2 = elGamalGeneratorGroup2.genRandomPublicKey(srand.nextInt(bound) + start);
+			final ElGamalMultiRecipientPublicKey electionPublicKey2 = otherGroupElGamalGenerator.genRandomPublicKey(srand.nextInt(bound) + start);
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -291,7 +279,7 @@ class GenCredDatContextTest {
 		@DisplayName("choiceReturnCodesEncryptionPublicKey invalid")
 		void invalidChoiceReturnCodesEncryptionPublicKeyTest() {
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey2 =
-					elGamalGeneratorGroup2.genRandomPublicKey(srand.nextInt(bound) + differentStart);
+					otherGroupElGamalGenerator.genRandomPublicKey(srand.nextInt(bound) + differentStart);
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -313,15 +301,8 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("primesMappingTable and electionPublicKey have the same GqGroup.")
 		void encodedVotingOptionsGqGroupTest() {
-			GqGroup gqGroup2 = GroupTestData.getGqGroup();
-
-			while (gqGroup2.equals(gqGroup)) {
-				gqGroup2 = GroupTestData.getGqGroup();
-			}
-			final GqGroupGenerator gqGroupGenerator2 = new GqGroupGenerator(gqGroup2);
-
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsDifferentGqGroup =
-					Stream.generate(gqGroupGenerator2::genSmallPrimeMember).limit(actualVotingOptions.size()).distinct()
+					Stream.generate(otherGqGroupGenerator::genSmallPrimeMember).limit(actualVotingOptions.size()).distinct()
 							.collect(GroupVector.toGroupVector());
 			final PrimesMappingTable primesMappingTableDifferentGqGroup = PrimesMappingTable.from(
 					IntStream.range(0, encodedVotingOptionsDifferentGqGroup.size())

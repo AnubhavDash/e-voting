@@ -32,8 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -46,11 +44,6 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 	private static final int CONFIRMATION_KEYS_CIPHERTEXT_SIZE = 1;
 	private static final List<String> VERIFICATION_CARD_IDS = List.of("e3318008e47d439a92577fcb2c738192", "4f51188102c2421385d250bf48b8b8dd",
 			"9b5be5f5068a499d9998d48cb394aee1", "f51188102c2421385d250bf48b845b8a");
-
-	private final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-	private final GqGroup otherEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
-	private final ElGamalGenerator elGamalGeneratorGrp2 = new ElGamalGenerator(otherEncryptionGroup);
-	private final ElGamalGenerator elGamalGeneratorGrp1 = new ElGamalGenerator(encryptionGroup);
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 
 	@Nested
@@ -59,9 +52,9 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		private final int NUM_ROWS = 4;
 		private final int NUM_COLS = 4;
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix =
-				elGamalGeneratorGrp1.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, NUMBER_OF_VOTING_OPTIONS);
+				elGamalGenerator.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, NUMBER_OF_VOTING_OPTIONS);
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedConfirmationKeysMatrix =
-				elGamalGeneratorGrp1.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+				elGamalGenerator.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
 		private final CombineEncLongCodeSharesInput input =
 				new CombineEncLongCodeSharesInput.Builder()
 						.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix)
@@ -75,10 +68,10 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 				elGamal, base64);
 		private final String electionEventId = "0123456789abcdef0123456789abcdef";
 		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
-		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGeneratorGrp1.genRandomPrivateKey(1);
+		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGenerator.genRandomPrivateKey(1);
 		private final CombineEncLongCodeSharesContext context =
 				new CombineEncLongCodeSharesContext.Builder()
-						.setEncryptionGroup(encryptionGroup)
+						.setEncryptionGroup(gqGroup)
 						.setElectionEventId(electionEventId)
 						.setVerificationCardSetId(verificationCardSetId)
 						.setSetupSecretKey(setupSecretKey)
@@ -122,7 +115,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 		private final String electionEventId = "0123456789abcdef0123456789abcdef";
 		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
-		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGeneratorGrp1.genRandomPrivateKey(1);
+		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGenerator.genRandomPrivateKey(1);
 
 		@Test()
 		@DisplayName("The encryptionParameters null")
@@ -142,7 +135,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@DisplayName("The Election Event Id null")
 		void contextWithNullElectionEventId() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(null)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setSetupSecretKey(setupSecretKey)
@@ -156,7 +149,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@DisplayName("The Verification Card Set Id null")
 		void contextWithNullVerificationCardSetId() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(null)
 					.setSetupSecretKey(setupSecretKey)
@@ -170,7 +163,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@DisplayName("The Setup Secret Key null")
 		void contextWithNullSetupSecretKey() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setSetupSecretKey(null)
@@ -184,7 +177,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@DisplayName("The Setup Secret Key has different group")
 		void contextWithDifferentGroupForSetupSecretKey() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(otherEncryptionGroup)
+					.setEncryptionGroup(otherGqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setSetupSecretKey(setupSecretKey)
@@ -205,7 +198,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final String invalidElectionEventId = "zdiauzdi134";
 
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(invalidElectionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setSetupSecretKey(setupSecretKey)
@@ -228,7 +221,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final String invalidVerificationCardSetId = "zdiauzdi134";
 
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(invalidVerificationCardSetId)
 					.setSetupSecretKey(setupSecretKey)
@@ -249,7 +242,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@DisplayName("The number of voting options is negative")
 		void contextWithNegativeNumberOfVotingOptions() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setSetupSecretKey(setupSecretKey)
@@ -268,7 +261,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		@DisplayName("The number of eligible voters is negative")
 		void contextWithNegativeNumberOfEligibleVoters() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setSetupSecretKey(setupSecretKey)
@@ -288,7 +281,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		void contextWithCorrectValues() {
 			final CombineEncLongCodeSharesContext context =
 					new CombineEncLongCodeSharesContext.Builder()
-							.setEncryptionGroup(encryptionGroup)
+							.setEncryptionGroup(gqGroup)
 							.setElectionEventId(electionEventId)
 							.setVerificationCardSetId(verificationCardSetId)
 							.setSetupSecretKey(setupSecretKey)
@@ -296,7 +289,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 							.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE)
 							.build();
 
-			assertEquals(encryptionGroup, context.getEncryptionGroup(), "encryptionGroup expected");
+			assertEquals(gqGroup, context.getEncryptionGroup(), "encryptionGroup expected");
 			assertEquals(electionEventId, context.getElectionEventId(), "electionEventId expected");
 			assertEquals(verificationCardSetId, context.getVerificationCardSetId(), "verificationCardSetId expected");
 			assertEquals(setupSecretKey, context.getSetupSecretKey(), "setupSecretKey expected");
@@ -320,14 +313,14 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2 = elGamalGeneratorGrp1.genRandomCiphertextMatrix(2, 2, NUMBER_OF_VOTING_OPTIONS);
-			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_3x4 = elGamalGeneratorGrp1.genRandomCiphertextMatrix(3, 4, NUMBER_OF_VOTING_OPTIONS);
-			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4 = elGamalGeneratorGrp1.genRandomCiphertextMatrix(4, 4, NUMBER_OF_VOTING_OPTIONS);
-			exponentiatedEncryptedPartialConfirmationKeysMatrix_3x2 = elGamalGeneratorGrp1.genRandomCiphertextMatrix(3, 2,
+			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2 = elGamalGenerator.genRandomCiphertextMatrix(2, 2, NUMBER_OF_VOTING_OPTIONS);
+			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_3x4 = elGamalGenerator.genRandomCiphertextMatrix(3, 4, NUMBER_OF_VOTING_OPTIONS);
+			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4 = elGamalGenerator.genRandomCiphertextMatrix(4, 4, NUMBER_OF_VOTING_OPTIONS);
+			exponentiatedEncryptedPartialConfirmationKeysMatrix_3x2 = elGamalGenerator.genRandomCiphertextMatrix(3, 2,
 					CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
-			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1 = elGamalGeneratorGrp1.genRandomCiphertextMatrix(4, 4,
+			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1 = elGamalGenerator.genRandomCiphertextMatrix(4, 4,
 					CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
-			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2 = elGamalGeneratorGrp2.genRandomCiphertextMatrix(4, 4,
+			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2 = otherGroupElGamalGenerator.genRandomCiphertextMatrix(4, 4,
 					CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
 			verificationCardIds_4 = VERIFICATION_CARD_IDS;
 			verificationCardIds_3 = VERIFICATION_CARD_IDS.subList(0, 2);
@@ -517,20 +510,20 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			encryptedPreChoiceReturnCodesVector_4 = GroupVector.of(elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, encryptionGroup),
-					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, encryptionGroup),
-					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, encryptionGroup),
-					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, encryptionGroup));
+			encryptedPreChoiceReturnCodesVector_4 = GroupVector.of(elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup),
+					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup),
+					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup),
+					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup));
 
-			preVoteCastReturnCodes4G1 = GroupVector.of(encryptionGroup.getGenerator(), encryptionGroup.getGenerator(), encryptionGroup.getGenerator(),
-					encryptionGroup.getGenerator());
+			preVoteCastReturnCodes4G1 = GroupVector.of(gqGroup.getGenerator(), gqGroup.getGenerator(), gqGroup.getGenerator(),
+					gqGroup.getGenerator());
 
-			preVoteCastReturnCodes3G1 = GroupVector.of(encryptionGroup.getGenerator(), encryptionGroup.getGenerator(),
-					encryptionGroup.getGenerator());
+			preVoteCastReturnCodes3G1 = GroupVector.of(gqGroup.getGenerator(), gqGroup.getGenerator(),
+					gqGroup.getGenerator());
 
-			preVoteCastReturnCodes4G2 = GroupVector.of(otherEncryptionGroup.getGenerator(), otherEncryptionGroup.getGenerator(),
-					otherEncryptionGroup.getGenerator(),
-					otherEncryptionGroup.getGenerator());
+			preVoteCastReturnCodes4G2 = GroupVector.of(otherGqGroup.getGenerator(), otherGqGroup.getGenerator(),
+					otherGqGroup.getGenerator(),
+					otherGqGroup.getGenerator());
 
 			longVoteCastReturnCodesVector_4 = Arrays.asList("lVCC1", "lVCC2", "lVCC3", "longVCC4");
 

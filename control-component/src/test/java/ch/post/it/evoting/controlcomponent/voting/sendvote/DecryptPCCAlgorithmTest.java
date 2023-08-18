@@ -33,7 +33,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
@@ -50,7 +49,6 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProof.class);
 
 	private static DecryptPCCAlgorithm decryptPCCAlgorithm;
-	private static ElGamalGenerator elGamalGenerator;
 
 	private DecryptPCCContext decryptPCCContext;
 	private DecryptPCCInput decryptPCCInput;
@@ -58,7 +56,6 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 	@BeforeAll
 	static void init() {
 		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock);
-		elGamalGenerator = new ElGamalGenerator(gqGroup);
 	}
 
 	private GroupVector<ExponentiationProof, ZqGroup> genRandomExponentiationProofVector() {

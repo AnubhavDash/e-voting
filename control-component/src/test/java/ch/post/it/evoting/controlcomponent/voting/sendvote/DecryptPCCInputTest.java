@@ -12,10 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,18 +31,15 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@Nested
 @DisplayName("DecryptPPCInput with")
 class DecryptPCCInputTest extends TestGroupSetup {
 
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int PSI = 5;
 	private static final Random random = RandomFactory.createRandom();
-	private static ElGamalGenerator elGamalGenerator;
 	private final int NUM_OTHER_NODES = 3;
 	private String verificationCardId;
 	private GroupVector<GqElement, GqGroup> exponentiatedGammaElements;
@@ -54,11 +49,6 @@ class DecryptPCCInputTest extends TestGroupSetup {
 	private ElGamalMultiRecipientCiphertext encryptedVote;
 	private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 	private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-
-	@BeforeAll
-	static void init() {
-		elGamalGenerator = new ElGamalGenerator(gqGroup);
-	}
 
 	@BeforeEach
 	void setup() {

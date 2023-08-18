@@ -23,11 +23,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -96,10 +94,7 @@ class VerificationCardSecretKeyPayloadTest {
 
 	@Nested
 	@DisplayName("constructed with")
-	class CheckConstructor {
-
-		private final GqGroup gqGroup = GroupTestData.getGqGroup();
-		private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+	class CheckConstructor extends TestGroupSetup {
 		private final List<VerificationCardSecretKey> verificationCardSecretKeys = List.of(new VerificationCardSecretKey(VERIFICATION_CARD_ID,
 				elGamalGenerator.genRandomPrivateKey(SIZE)));
 
@@ -138,10 +133,8 @@ class VerificationCardSecretKeyPayloadTest {
 		@Test
 		@DisplayName("inputs with different groups throws an IllegalArgumentException.")
 		void checksDifferentGroup() {
-			final GqGroup gqGroupDifferent = GroupTestData.getDifferentGqGroup(gqGroup);
-			final ElGamalGenerator elGamalGeneratorDifferentGroup = new ElGamalGenerator(gqGroupDifferent);
 			final List<VerificationCardSecretKey> privateKeyDifferentGroup = List.of(
-					new VerificationCardSecretKey(VERIFICATION_CARD_ID, elGamalGeneratorDifferentGroup.genRandomPrivateKey(SIZE)));
+					new VerificationCardSecretKey(VERIFICATION_CARD_ID, otherGroupElGamalGenerator.genRandomPrivateKey(SIZE)));
 
 			assertAll(
 					() -> {
@@ -153,7 +146,7 @@ class VerificationCardSecretKeyPayloadTest {
 
 					() -> {
 						final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () ->
-								new VerificationCardSecretKeyPayload(gqGroupDifferent, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
+								new VerificationCardSecretKeyPayload(otherGqGroup, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 										verificationCardSecretKeys));
 						assertEquals("The verification card secret keys' group must be of same order as the encryption group.",
 								illegalArgumentException.getMessage());

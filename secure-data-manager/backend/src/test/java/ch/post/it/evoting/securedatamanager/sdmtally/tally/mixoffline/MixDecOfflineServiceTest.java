@@ -30,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
@@ -77,7 +76,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 	@Test
 	void mixFacadeThrowsIllegalStateExceptionWhenCannotSignePayload() throws SignatureException {
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();
@@ -113,7 +111,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	void mixDecryptWhenNonExistingElectionEventIdThrowsIllegalArgumentException() {
 		final String nonExistingElectionEventId = "0123456789abcdef0123456789abcdef";
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();
@@ -138,7 +135,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	void mixDecryptWhenNonExistingBallotBoxIdThrowsIllegalArgumentException() {
 		final String nonExistingBallotBoxId = "0123456789abcdef0123456789abcdef";
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();
@@ -167,7 +163,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	@Test
 	void mixDecryptWhenNonExistingBallotIdThrowsIllegalArgumentException() {
 		final String nonExistingBallotId = "0123456789abcdef0123456789abcdef";
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int N = 2;
 		final int l = 5;
 		final int nodeId = NODE_IDS.last();

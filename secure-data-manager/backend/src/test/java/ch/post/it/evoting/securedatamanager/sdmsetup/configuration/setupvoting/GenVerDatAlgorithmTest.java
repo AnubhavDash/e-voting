@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.math.BigInteger;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -32,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
@@ -67,10 +67,7 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 
 	@BeforeAll
 	static void setup() {
-		final BigInteger p = BigInteger.valueOf(59L);
-		final BigInteger q = BigInteger.valueOf(29L);
-		final BigInteger g = BigInteger.valueOf(3L);
-		final GqGroup gqGroup = new GqGroup(p, q, g);
+		final GqGroup gqGroup = GroupTestData.getGroupP59();
 
 		final PrimeGqElement five = PrimeGqElementFactory.fromValue(5, gqGroup);
 		final PrimeGqElement seven = PrimeGqElementFactory.fromValue(7, gqGroup);
