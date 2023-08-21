@@ -30,6 +30,7 @@ public class XmlSignatureCommandLine {
 		final boolean isExistingAction = args.length > 1 && Arrays.stream(Action.values()).anyMatch(a -> a.name().equals(args[1]));
 		if (!isExistingSigner || !isExistingAction || args.length != 3) {
 			LOGGER.error(USAGE_TEXT);
+			new Result(false, USAGE_TEXT).logAsJson();
 			return;
 		}
 
@@ -48,14 +49,18 @@ public class XmlSignatureCommandLine {
 					.newInstance(getSignatureKeystore());
 
 			// Apply action by signer.
-			final boolean success = action.apply(xmlSigner, filePath);
-			if (success) {
+			final Result result = action.apply(xmlSigner, filePath);
+
+			result.logAsJson();
+
+			if (result.signatureVerified()) {
 				LOGGER.info("The action has finished successfully. [signer: {}, action: {}, filePath: {}]", signer, action, filePath);
 			} else {
 				LOGGER.error("The action failed. [signer: {}, action: {}, filePath: {}]", signer, action, filePath);
 			}
 		} catch (final Exception e) {
 			LOGGER.error("Unable to process the requested action.", e);
+			new Result(false, e.getMessage()).logAsJson();
 		}
 	}
 
