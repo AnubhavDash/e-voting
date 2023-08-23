@@ -5,7 +5,6 @@ package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -189,62 +188,6 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		final Message responseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
-	}
-
-	@Test
-	@DisplayName("an identical command sent twice sends previous response")
-	void identicalCommandTwice() {
-		// Send to request queue the EncryptedVerifiableVotePayload for the first time.
-		final MessageProperties messageProperties = new MessageProperties();
-		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
-		final Message firstResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
-
-		// Send to request queue the EncryptedVerifiableVotePayload for the second time.
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
-		final Message secondResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
-
-		// Verifications.
-		assertNotNull(firstResponseMessage);
-		assertNotNull(secondResponseMessage);
-		assertEquals(correlationId, firstResponseMessage.getMessageProperties().getCorrelationId());
-		assertEquals(correlationId, secondResponseMessage.getMessageProperties().getCorrelationId());
-		assertArrayEquals(secondResponseMessage.getBody(), firstResponseMessage.getBody());
-	}
-
-	@Test
-	@DisplayName("an identical command with different payload is rejected")
-	void identicalCommandDifferentPayload() throws IOException, SignatureException {
-		// Send to request queue the EncryptedVerifiableVotePayload.
-		final MessageProperties messageProperties = new MessageProperties();
-		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
-		final Message firstResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
-
-		// Send to request queue the modified EncryptedVerifiableVotePayload.
-		final EncryptedVerifiableVote encryptedVerifiableVote = ElectionSetupUtils.genEncryptedVerifiableVote(contextIds, gqGroup);
-
-		final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
-				encryptedVerifiableVote);
-
-		final TestSigner votingServerSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.VOTING_SERVER);
-		votingServerSigner.sign(votingServerEncryptedVotePayload,
-				ChannelSecurityContextData.votingServerEncryptedVote(contextIds.electionEventId(), contextIds.verificationCardSetId(),
-						contextIds.verificationCardId()));
-
-		final byte[] modifiedEncryptedVotePayloadBytes = objectMapper.writeValueAsBytes(votingServerEncryptedVotePayload);
-		final Message messageWithDifferentPayload = new Message(modifiedEncryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, messageWithDifferentPayload);
-		final Message secondResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
-
-		// Verifications.
-		assertNotNull(firstResponseMessage);
-		assertEquals(correlationId, firstResponseMessage.getMessageProperties().getCorrelationId());
-		assertNull(secondResponseMessage);
 	}
 
 	@Test

@@ -61,6 +61,7 @@ public class PartialDecryptProcessor {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final PartiallyDecryptedPCCService partiallyDecryptedPCCService;
 
 	private String responseQueue;
 
@@ -74,7 +75,8 @@ public class PartialDecryptProcessor {
 			final PartialDecryptService partialDecryptService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final PartiallyDecryptedPCCService partiallyDecryptedPCCService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.electionEventService = electionEventService;
@@ -82,6 +84,7 @@ public class PartialDecryptProcessor {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.partiallyDecryptedPCCService = partiallyDecryptedPCCService;
 	}
 
 	@PostConstruct
@@ -195,6 +198,7 @@ public class PartialDecryptProcessor {
 
 		// Perform partial decryption.
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = partialDecryptService.performPartialDecrypt(encryptedVerifiableVote);
+		partiallyDecryptedPCCService.save(partiallyDecryptedEncryptedPCC);
 
 		// Create and sign response payload.
 		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();

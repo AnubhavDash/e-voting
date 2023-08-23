@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
@@ -27,9 +27,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
@@ -60,11 +57,11 @@ public class LCCShareProcessor {
 
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
-	private final CommandService commandService;
 	private final LCCShareService lccShareService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final PartiallyDecryptedPCCService partiallyDecryptedPCCService;
 
 	private String responseQueue;
 
@@ -74,18 +71,18 @@ public class LCCShareProcessor {
 	public LCCShareProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
-			final CommandService commandService,
 			final LCCShareService lccShareService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final PartiallyDecryptedPCCService partiallyDecryptedPCCService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.lccShareService = lccShareService;
-		this.commandService = commandService;
 		this.electionEventStateService = electionEventStateService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.partiallyDecryptedPCCService = partiallyDecryptedPCCService;
 	}
 
 	@PostConstruct
@@ -135,32 +132,16 @@ public class LCCShareProcessor {
 		LOGGER.info("LCC share response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
 	}
 
-	private void verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload)
-			throws IOException {
-
+	private void verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
 		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().get(0)
 				.getPartiallyDecryptedEncryptedPCC().contextIds();
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		// Verify signature of the received ControlComponentPartialDecryptPayloads.
 		combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().forEach(this::verifySignature);
 
 		// Retrieve the partially decrypted encrypted PCC previously computed.
-		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId);
-		final CommandId commandId = CommandId.builder()
-				.contextId(contextId)
-				.context(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
-				.nodeId(nodeId)
-				.build();
-		final List<Command> command = commandService.findSemanticallyIdenticalCommand(commandId);
-		checkState(command.size() == 1,
-				"There was a problem with exactly once processing, multiple semantically identical partial decrypt PCC were saved. "
-						+ "[contextId: {}, nodeId: {}]", contextId, nodeId);
-		final PartiallyDecryptedEncryptedPCC previouslyComputedPCCPayload = objectMapper.readValue(command.get(0).getResponsePayload(),
-						ControlComponentPartialDecryptPayload.class)
-				.getPartiallyDecryptedEncryptedPCC();
+		final PartiallyDecryptedEncryptedPCC previouslyComputedPCCPayload = partiallyDecryptedPCCService.get(verificationCardId);
 
 		// Get the partially decrypted encrypted PCC corresponding to this node id.
 		final ControlComponentPartialDecryptPayload receivedPCCPayload = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads()

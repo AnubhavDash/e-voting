@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponent.voting.confirmvote.LongVoteCastReturnCodesShareRepository;
+import ch.post.it.evoting.controlcomponent.voting.sendvote.PartiallyDecryptedPCCRepository;
 
 @Service
 public class TestDatabaseCleanUpService {
@@ -50,9 +51,13 @@ public class TestDatabaseCleanUpService {
 	@Autowired
 	private LVCCAllowListEntryRepository lvccAllowListEntryRepository;
 
+	@Autowired
+	private PartiallyDecryptedPCCRepository partiallyDecryptedPCCRepository;
+
 	public void cleanUp() {
 		longVoteCastReturnCodesShareRepository.deleteAll();
 		encryptedVerifiableVoteRepository.deleteAll();
+		partiallyDecryptedPCCRepository.deleteAll();
 		verificationCardRepository.deleteAll();
 		ballotBoxRepository.deleteAll();
 		pccAllowListEntryRepository.deleteAll();
