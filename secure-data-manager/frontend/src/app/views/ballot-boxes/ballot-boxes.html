@@ -168,7 +168,8 @@
 			<td class="grow-2">{{formatDate(ballotBox.dateTo)}}</td>
 			<td class="grow-2">{{ballotBox.gracePeriod}}</td>
 			<td class="grow-2">
-				<div class="no-wrap" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
+				<div data-ng-if="ballotBox.status!=='DOWNLOADED' && ballotBox.status!=='DECRYPTED'" class="no-wrap" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
+				<div data-ng-if="ballotBox.status==='DOWNLOADED' || ballotBox.status==='DECRYPTED'" class="no-wrap" title="{{reformatForTranslation(ballotBox.status) | translate}}">{{reformatForTranslation(ballotBox.status) | translate}}</div>
 				<div data-ng-if="ballotBox.status=='SIGNED' && getMixingStatus(ballotBox.id) === 'ERROR'">
 					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
 				</div>

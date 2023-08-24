@@ -497,6 +497,11 @@ export default angular
 			return $scope.ballotBoxMixStatuses[ballotBoxId];
 		};
 
+		$scope.reformatForTranslation = function (status) {
+			// First char is upper case, the rest is lower case.
+			return (status.charAt(0).toUpperCase() + status.slice(1).toLowerCase())
+		}
+
 		$scope.dialogController = function () {
 			$scope.hide = function () {
 				$mdDialog.hide();
