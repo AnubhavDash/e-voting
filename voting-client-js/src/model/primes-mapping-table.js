@@ -24,8 +24,10 @@ export class PrimesMappingTable {
 
 	constructor(pTable: GroupVector<PrimesMappingTableEntry, GqGroup>) {
 		this.pTable = checkNotNull(pTable);
-		checkArgument(!this.pTable.size == 0, "The primes mapping table cannot be empty.");
-		checkArgument(this.pTable.size() <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS, `The primes mapping table cannot have more than omega elements. [omega: ${MAXIMUM_NUMBER_OF_VOTING_OPTIONS}]`);
+		checkArgument(!this.pTable.size === 0, "The primes mapping table cannot be empty.");
+		checkArgument(this.pTable.size() <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
+			`The primes mapping table cannot have more than omega elements. [omega: ${MAXIMUM_NUMBER_OF_VOTING_OPTIONS}]`
+		);
 	}
 
 	/**
@@ -72,7 +74,9 @@ export class PrimesMappingTable {
 	public getPrimesMappingTableEntry(encodedVotingOption: PrimeGqElement): PrimesMappingTableEntry {
 		checkNotNull(encodedVotingOption);
 
-		const matchingEntry = this.pTable.find((primesMappingTableEntry) => primesMappingTableEntry.encodedVotingOption().equals(encodedVotingOption));
+		const matchingEntry = this.pTable.elements.find(
+			(primesMappingTableEntry) => primesMappingTableEntry.encodedVotingOption().equals(encodedVotingOption)
+		);
 
 		if (matchingEntry === undefined) {
 			throw new Error('No primes mapping table entry corresponds to the given encoded voting option.');

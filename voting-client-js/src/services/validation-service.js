@@ -123,13 +123,34 @@ module.exports = (function () {
     return toValidate;
   }
 
+  /**
+   * @returns {string}
+   */
+  function validateNonBlankUCS(toValidate) {
+    checkNotNull(toValidate);
+    checkArgument(!toValidate.trim().length === 0, "String to validate must not be blank.");
+
+    const encoder = new TextEncoder();
+
+    try {
+      // Check that s is a valid UTF-8 string
+      const buffer = encoder.encode(toValidate);
+      const result = new Uint8Array(buffer);
+
+      return toValidate;
+    } catch (e) {
+      throw new Error("The string does not correspond to a valid sequence of UTF-8 encoding.");
+    }
+  }
+
   return {
     validateUUID: validateUUID,
     validateBase64String: validateBase64String,
     validateActualVotingOptions: validateActualVotingOptions,
     validateBase32StringWithoutPadding: validateBase32StringWithoutPadding,
     validateExtendedAuthenticationFactor: validateExtendedAuthenticationFactor,
-    validateBallotCastingKey: validateBallotCastingKey
+    validateBallotCastingKey: validateBallotCastingKey,
+    validateNonBlankUCS: validateNonBlankUCS
   };
 
 })();
