@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Component
 public class NullableListConverter implements AttributeConverter<List<String>, byte[]> {
 
-	final ObjectMapper objectMapper;
+	private final ObjectMapper objectMapper;
 
 	public NullableListConverter(final ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;

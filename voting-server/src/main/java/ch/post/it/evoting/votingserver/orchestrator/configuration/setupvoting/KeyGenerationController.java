@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
-import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,9 +52,8 @@ public class KeyGenerationController {
 
 		validateUUID(electionEventId);
 		checkNotNull(controlComponentKeyGenerationRequestPayload);
-		final String correlationId = UUID.randomUUID().toString();
 
-		LOGGER.info("Processing Key Generation calculation. [contextId: {}, correlationId: {}]", electionEventId, correlationId);
+		LOGGER.info("Processing Key Generation calculation. [contextId: {}]", electionEventId);
 
 		final BroadcastCommand<ControlComponentPublicKeysPayload> broadcastCommand = new BroadcastCommand.Builder<ControlComponentPublicKeysPayload>()
 				.contextId(electionEventId)

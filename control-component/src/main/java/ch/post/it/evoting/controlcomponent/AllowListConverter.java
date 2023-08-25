@@ -20,7 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Component
 public class AllowListConverter implements AttributeConverter<List<String>, byte[]> {
 
-	final ObjectMapper objectMapper;
+	private final ObjectMapper objectMapper;
 
 	public AllowListConverter(final ObjectMapper objectMapper) {
 		this.objectMapper = objectMapper;

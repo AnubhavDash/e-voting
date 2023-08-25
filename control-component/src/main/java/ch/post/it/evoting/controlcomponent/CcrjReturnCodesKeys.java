@@ -21,7 +21,6 @@ public record CcrjReturnCodesKeys(String electionEventId, ZqElement ccrjReturnCo
 
 		checkArgument(ccrjReturnCodesGenerationSecretKey.getGroup().hasSameOrderAs(ccrjChoiceReturnCodesEncryptionKeyPair.getGroup()),
 				"The generation secret key must have the same order as the encryption key pair.");
-
 	}
 
 }

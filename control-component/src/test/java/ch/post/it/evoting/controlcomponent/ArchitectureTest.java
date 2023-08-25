@@ -3,7 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import javax.persistence.Entity;
+
+import org.springframework.stereotype.Repository;
 
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -42,4 +47,18 @@ class ArchitectureTest {
 			.should().dependOnClassesThat()
 			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.sendvote");
 
+	@ArchTest
+	static final ArchRule CLASSES_THAT_ARE_ANNOTATED_WITH_ENTITY_SHOULD_END_WITH_ENTITY = classes().that()
+			.areAnnotatedWith(Entity.class)
+			.should().haveSimpleNameEndingWith("Entity");
+
+	@ArchTest
+	static final ArchRule CLASSES_THAT_ARE_ANNOTATED_WITH_REPOSITORY_SHOULD_END_WITH_REPOSITORY = classes().that()
+			.areAnnotatedWith(Repository.class)
+			.should().haveSimpleNameEndingWith("Repository");
+
+	@ArchTest
+	static final ArchRule REPOSITORY_CLASSES_SHOULD_NOT_DEPEND_ON_OTHER_REPOSITORY_CLASSES = noClasses().that()
+			.areAnnotatedWith(Repository.class)
+			.should().dependOnClassesThat().areAnnotatedWith(Repository.class);
 }
