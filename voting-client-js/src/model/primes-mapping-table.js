@@ -24,8 +24,8 @@ export class PrimesMappingTable {
 
 	constructor(pTable: GroupVector<PrimesMappingTableEntry, GqGroup>) {
 		this.pTable = checkNotNull(pTable);
-		checkArgument(!this.pTable.size === 0, "The primes mapping table cannot be empty.");
-		checkArgument(this.pTable.size() <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
+		checkArgument(this.pTable.size !== 0, "The primes mapping table cannot be empty.");
+		checkArgument(this.pTable.size <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
 			`The primes mapping table cannot have more than omega elements. [omega: ${MAXIMUM_NUMBER_OF_VOTING_OPTIONS}]`
 		);
 	}

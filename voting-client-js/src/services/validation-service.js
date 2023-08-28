@@ -128,7 +128,7 @@ module.exports = (function () {
    */
   function validateNonBlankUCS(toValidate) {
     checkNotNull(toValidate);
-    checkArgument(!toValidate.trim().length === 0, "String to validate must not be blank.");
+    checkArgument(toValidate.trim().length !== 0, "String to validate must not be blank.");
 
     const encoder = new TextEncoder();
 
