@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -23,6 +24,7 @@ import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOp
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -349,34 +351,44 @@ public class VotingCardListMapper {
 			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot,
 			final ElectionInformationType configurationElectionInformationType) {
 
-		final String alias = ballot.contests().stream()
+		// find contest for the election
+		final Contest electionContest = ballot.contests().stream()
+				.parallel()
 				.filter(contest -> contest.alias().equals(electionIdentification))
-				.map(contest -> contest.questions().stream()
-						.filter(Question::isWriteIn)
-						.map(Question::writeInAttribute)
-						.findFirst()
-						.map(writeInAttribute -> contest.attributes().stream()
-								.filter(electionAttributes -> electionAttributes.getId().equals(writeInAttribute))
-								.map(ElectionAttributes::getAlias)
-								.collect(MoreCollectors.onlyElement()))
-						.orElse(null))
 				.collect(MoreCollectors.onlyElement());
 
-		if (alias != null) {
-			final List<String> choiceCodes = getChoiceCodeListFromActualVotingOption(alias, primesMappingTable, encodedVotingOptionToChoiceCodeMap);
-			final List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType> writeInCandidates = configurationElectionInformationType.getWriteInCandidate()
-					.stream()
-					.sorted(Comparator.comparing(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getPosition))
-					.toList();
-			return IntStream
-					.range(0, writeInCandidates.size()).parallel()
-					.mapToObj(i -> new WriteInCandidateType()
-							.withWriteInCandidateIdentification(writeInCandidates.get(i).getWriteInCandidateIdentification())
-							.withChoiceReturnCode(choiceCodes.get(i))
-					).toList();
-		} else {
-			return List.of();
-		}
+		// find all write-in aliases for all write-in attributes
+		final Set<String> allWriteInAliases = electionContest.questions().stream()
+				.parallel()
+				.filter(Question::writeIn)
+				.map(Question::writeInAttributes)
+				.flatMap(List::stream)
+				.map(writeInAttribute -> electionContest.attributes().stream()
+						.filter(electionAttributes -> electionAttributes.getId().equals(writeInAttribute))
+						.map(ElectionAttributes::getAlias)
+						.collect(MoreCollectors.onlyElement()))
+				.collect(Collectors.toSet());
+		checkState(allWriteInAliases.size() == configurationElectionInformationType.getWriteInCandidate().size(),
+				"The number of write-in aliases must be equal to the number of write-in candidates for the election. [electionIdentification: %s]",
+				electionIdentification);
+
+		return configurationElectionInformationType.getWriteInCandidate().stream()
+				.parallel()
+				.sorted(Comparator.comparing(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getPosition))
+				.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType::getWriteInCandidateIdentification)
+				.map(writeInCandidateIdentification -> {
+					final String writeInAlias = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, writeInCandidateIdentification);
+					checkState(allWriteInAliases.contains(writeInAlias),
+							"At least one write-in candidate does not have an alias. [writeInAliasNotFound: %s]", writeInAlias);
+
+					final String choiceCode = getChoiceCodeListFromActualVotingOption(writeInAlias, primesMappingTable,
+							encodedVotingOptionToChoiceCodeMap).stream()
+							.collect(MoreCollectors.onlyElement());
+					return new WriteInCandidateType()
+							.withWriteInCandidateIdentification(writeInCandidateIdentification)
+							.withChoiceReturnCode(choiceCode);
+				})
+				.toList();
 	}
 
 	private static List<CandidateListType> toCandidateLists(final List<CandidatePositionType> candidatePositionTypeList,

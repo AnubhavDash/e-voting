@@ -4,11 +4,13 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.BallotContestFactory.createContest;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.Translation;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.createTranslationsWithoutBallotId;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 import static java.util.function.Predicate.not;
 
 import java.io.IOException;
@@ -60,6 +62,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
@@ -71,6 +74,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswe
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.BallotContestFactory.ContestWithPosition;
 
@@ -240,21 +244,33 @@ public class ElectionsConfigFactory {
 				.collect(Collectors.toMap(CandidateType::getCandidateIdentification,
 						ignored -> random.genRandomBase16String(BASE16_ID_LENGTH)));
 
-		// generate an attribute id for all blank candidates, if write-ins allowed generate also for all write-in candidates
+		// generate an attribute id for all blank candidates
 		final String blankCandidateAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
-		final String writeInCandidateAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
 		candidateAttributeIdsMap.putAll(electionInformationType.getList().stream()
 				.filter(ListType::isListEmpty)
 				.map(ListType::getCandidatePosition)
 				.flatMap(List::stream)
 				.map(CandidatePositionType::getCandidateListIdentification)
 				.distinct()
-				.map(candidateListIdentification -> {
-					final Map<String, String> candidateAttributeIds = new HashMap<>(Map.of(candidateListIdentification, blankCandidateAttributeId));
-					if (electionInformationType.getElection().isWriteInsAllowed()) {
-						candidateAttributeIds.put(ALIAS_PREFIX_WRITE_IN + candidateListIdentification, writeInCandidateAttributeId);
-					}
-					return candidateAttributeIds;
+				.map(candidateListIdentification -> Map.of(candidateListIdentification, blankCandidateAttributeId))
+				.flatMap(map -> map.entrySet().stream())
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+
+		// generate an attribute id for all write-in candidates if write-ins allowed
+		final ElectionType election = electionInformationType.getElection();
+		final boolean atLeastOneWriteInCandidate = !electionInformationType.getWriteInCandidate().isEmpty();
+		checkState(election.isWriteInsAllowed() == atLeastOneWriteInCandidate,
+				"If write-ins are allowed then the election must contain at least one write-in candidate, otherwise it must contain none.");
+		checkState(hasNoDuplicates(electionInformationType.getWriteInCandidate().stream()
+						.map(WriteInCandidateType::getWriteInCandidateIdentification).toList()),
+				"The write-in candidate identifications must be unique.");
+		candidateAttributeIdsMap.putAll(electionInformationType.getWriteInCandidate().stream()
+				.map(WriteInCandidateType::getWriteInCandidateIdentification)
+				.map(writeInCandidateIdentification -> {
+					final String writeInAlias = String.join(ALIAS_JOIN_DELIMITER, election.getElectionIdentification(),
+							writeInCandidateIdentification);
+					final String writeInCandidateAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
+					return Map.of(writeInAlias, writeInCandidateAttributeId);
 				})
 				.flatMap(map -> map.entrySet().stream())
 				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));

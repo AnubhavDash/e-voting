@@ -206,8 +206,7 @@ describe('RepresentationBuilderService', () => {
 
       //assert
       ballotUserData.contests[0].candidates?.forEach((candidateUserData, i) => {
-        const prime = electionContest.writeInCandidates[i].prime;
-        const expectedWriteIn = `${prime}#${candidateUserData.writeIn}`;
+        const expectedWriteIn = `${candidateUserData.writeIn}`;
         expect(representations.writeIns[i]).toBe(expectedWriteIn);
       });
     });

@@ -24,10 +24,10 @@ module.exports = (function () {
 
       if (candidateQuestion) {
         // Find blank or writeins options for the candidate question
-        const candidateQuestionOptions = _.filter(rawContest.options, function (o) {
+        const candidateQuestionOptions = _.filter(rawContest.options, function (option) {
           return (
-            o.attribute === candidateQuestion.blankAttribute ||
-            o.attribute === candidateQuestion.writeInAttribute
+            option.attribute === candidateQuestion.blankAttribute ||
+              (candidateQuestion.writeInAttributes && candidateQuestion.writeInAttributes.includes(option.attribute))
           );
         });
 
@@ -38,7 +38,7 @@ module.exports = (function () {
               ? Candidate.IS_BLANK
               : 0;
           const isWriteIn =
-            option.attribute === candidateQuestion.writeInAttribute
+              candidateQuestion.writeInAttributes && candidateQuestion.writeInAttributes.includes(option.attribute)
               ? Candidate.IS_WRITEIN
               : 0;
 
@@ -116,7 +116,7 @@ module.exports = (function () {
       const isBlankList =
         option.attribute === listQuestion.blankAttribute ? List.IS_BLANK : 0;
       const isWriteInOption =
-        option.attribute === listQuestion.writeInAttribute
+        listQuestion.writeInAttributes && listQuestion.writeInAttributes.includes(option.attribute)
           ? List.IS_WRITEIN
           : 0;
 

@@ -93,7 +93,7 @@ module.exports = (function() {
   }
 
   /**
-   * Converts the selected voting options to a list of primes.
+   * Converts the voter writeIns to a list of integers.
    *
    * @param {string[]} voterWriteIns, the voter writeIns.
    * @param {GqGroup} encryptionGroup, the encryption group.
