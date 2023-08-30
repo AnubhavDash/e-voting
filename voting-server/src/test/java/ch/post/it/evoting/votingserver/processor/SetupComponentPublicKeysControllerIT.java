@@ -9,8 +9,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.security.SignatureException;
 import java.util.List;
@@ -21,13 +19,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
@@ -54,7 +52,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 
-@WebMvcTest(SetupComponentPublicKeysController.class)
+@WebFluxTest(SetupComponentPublicKeysController.class)
 class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
@@ -64,7 +62,7 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	private SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 
 	@Autowired
-	private MockMvc mockMvc;
+	private WebTestClient webTestClient;
 
 	@MockBean
 	private SetupComponentPublicKeysService setupComponentPublicKeysService;
@@ -97,10 +95,11 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 		// Request payload.
 		final byte[] setupComponentPublicKeysPayloadBytes = objectMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(setupComponentPublicKeysPayloadBytes))
-				.andExpect(status().isOk());
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(setupComponentPublicKeysPayloadBytes)
+				.exchange()
+				.expectStatus().isOk();
 	}
 
 	@Test
@@ -117,10 +116,11 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 		// Request payload.
 		final byte[] setupComponentPublicKeysPayloadBytes = objectMapper.writeValueAsBytes(setupComponentPublicKeysPayload);
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(setupComponentPublicKeysPayloadBytes))
-				.andExpect(status().isPreconditionFailed());
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(setupComponentPublicKeysPayloadBytes)
+				.exchange()
+				.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED.value());
 	}
 
 	@Test
@@ -134,10 +134,10 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 						.electionPublicKey(), setupComponentPublicKeysPayload.getSetupComponentPublicKeys().choiceReturnCodesEncryptionPublicKey());
 		when(setupComponentPublicKeysService.getVotingClientPublicKeys(any())).thenReturn(votingClientPublicKeys);
 
-		mockMvc.perform(MockMvcRequestBuilders.get(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON))
-				.andExpect(status().isOk())
-				.andExpect(content().bytes(objectMapper.writeValueAsBytes(votingClientPublicKeys)));
+		webTestClient.get().uri(targetUrl)
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody().json(objectMapper.writeValueAsString(votingClientPublicKeys));
 	}
 
 	private SetupComponentPublicKeysPayload createSetupComponentPublicKeysPayload() {

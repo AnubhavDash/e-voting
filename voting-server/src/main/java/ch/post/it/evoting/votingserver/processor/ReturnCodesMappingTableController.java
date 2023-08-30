@@ -9,10 +9,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,6 +31,10 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceContext;
 import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
+
 /**
  * Web service for saving and retrieving the return codes mapping table.
  */
@@ -42,8 +46,6 @@ public class ReturnCodesMappingTableController {
 	static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 	@VisibleForTesting
 	static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
-	@VisibleForTesting
-	static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesMappingTableController.class);
 
@@ -55,37 +57,41 @@ public class ReturnCodesMappingTableController {
 	public ReturnCodesMappingTableController(
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
-            final IdempotenceService<IdempotenceContext> idempotenceService) {
+			final IdempotenceService<IdempotenceContext> idempotenceService) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.idempotenceService = idempotenceService;
 	}
 
-	@PostMapping("electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}")
-	public void saveReturnCodesMappingTable(
+	@PostMapping(value = "electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}", consumes = MediaType.APPLICATION_NDJSON_VALUE)
+	public Mono<Void> saveReturnCodesMappingTable(
 			@PathVariable(PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@PathVariable(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
-			@PathVariable(PARAMETER_VALUE_CHUNK_ID)
-			final int chunkId,
 			@RequestBody
-			final SetupComponentCMTablePayload setupComponentCMTablePayload) {
+			final Flux<SetupComponentCMTablePayload> setupComponentCMTablePayloads) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkNotNull(setupComponentCMTablePayload);
-		checkArgument(electionEventId.equals(setupComponentCMTablePayload.getElectionEventId()));
-		checkArgument(verificationCardSetId.equals(setupComponentCMTablePayload.getVerificationCardSetId()));
-		checkArgument(Objects.equals(chunkId, setupComponentCMTablePayload.getChunkId()));
+		checkNotNull(setupComponentCMTablePayloads);
 
-		verifyPayloadSignature(setupComponentCMTablePayload);
+		return setupComponentCMTablePayloads
+				.publishOn(Schedulers.boundedElastic())
+				.doOnNext(setupComponentCMTablePayload -> {
+					checkNotNull(setupComponentCMTablePayload);
+					checkArgument(electionEventId.equals(setupComponentCMTablePayload.getElectionEventId()));
+					checkArgument(verificationCardSetId.equals(setupComponentCMTablePayload.getVerificationCardSetId()));
 
-		idempotenceService.execute(IdempotenceContext.SAVE_RETURN_CODES_MAPPING_TABLE,
-				String.format("%s-%s-%s", electionEventId, verificationCardSetId, chunkId),
-				() -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
-		LOGGER.info("Successfully saved the return codes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-				verificationCardSetId);
+					verifyPayloadSignature(setupComponentCMTablePayload);
+
+					idempotenceService.execute(IdempotenceContext.SAVE_RETURN_CODES_MAPPING_TABLE,
+							String.format("%s-%s-%s", electionEventId, verificationCardSetId, setupComponentCMTablePayload.getChunkId()),
+							() -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
+					LOGGER.info("Successfully saved the return codes mapping table. [electionEventId: {}, verificationCardSetId: {}]",
+							electionEventId, verificationCardSetId);
+				})
+				.then();
 	}
 
 	private void verifyPayloadSignature(final SetupComponentCMTablePayload setupComponentCMTablePayload) {

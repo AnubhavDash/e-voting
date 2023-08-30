@@ -8,7 +8,9 @@ import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -23,11 +25,13 @@ import java.util.Base64;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -47,7 +51,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
@@ -78,6 +81,11 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepositoryMock;
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreService;
+
+	@BeforeEach
+	void beforeEach() {
+		ReflectionTestUtils.setField(this.votingCardSetComputationService, "maxRequestBodySize", 60000L);
+	}
 
 	@Test
 	void compute() throws IOException, URISyntaxException {
@@ -118,8 +126,10 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 		when(votingCardSetRepository.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 		when(setupComponentVerificationDataPayloadFileRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
-		when(setupComponentVerificationDataPayloadFileRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(
-				payload);
+		when(setupComponentVerificationDataPayloadFileRepositoryMock.retrieve(eq(ELECTION_EVENT_ID), eq(VERIFICATION_CARD_SET_ID),
+				anyInt())).thenReturn(payload);
+
+		when(setupComponentVerificationDataPayloadFileRepositoryMock.getPayloadSize(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(40000L);
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 
 		final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)
@@ -129,7 +139,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 		assertDoesNotThrow(() -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
 
-		verify(encryptedLongReturnCodeSharesServiceMock, times(1)).computeGenEncLongCodeShares(payload);
+		verify(encryptedLongReturnCodeSharesServiceMock, times(1)).computeGenEncLongCodeShares(any(), any(), any());
 		verify(configurationEntityStatusServiceMock, times(1)).update(anyString(), anyString(), any());
 	}
 
@@ -141,11 +151,11 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void computeInvalidSignature() throws ResourceNotFoundException, IOException {
+	void computeInvalidSignature() {
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 
-		assertDoesNotThrow(() -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
+		assertThrows(IllegalStateException.class, () -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
 
-		verify(encryptedLongReturnCodeSharesServiceMock, times(0)).computeGenEncLongCodeShares(any());
+		verify(encryptedLongReturnCodeSharesServiceMock, times(0)).computeGenEncLongCodeShares(any(), any(), any());
 	}
 }

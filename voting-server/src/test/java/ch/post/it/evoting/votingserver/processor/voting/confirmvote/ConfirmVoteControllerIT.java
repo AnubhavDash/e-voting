@@ -7,8 +7,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigInteger;
 import java.time.Instant;
@@ -17,11 +15,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -41,7 +38,7 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
 import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChallengeService;
 
-@WebMvcTest(ConfirmVoteController.class)
+@WebFluxTest(ConfirmVoteController.class)
 class ConfirmVoteControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
@@ -56,7 +53,7 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 	private ConfirmVotePayload confirmVotePayload;
 
 	@Autowired
-	private MockMvc mockMvc;
+	private WebTestClient webTestClient;
 
 	@MockBean
 	private IdentifierValidationService identifierValidationService;
@@ -103,11 +100,12 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		// Expected response payload.
 		final ConfirmVoteResponsePayload confirmVoteResponsePayload = new ConfirmVoteResponsePayload(shortVoteCastReturnCode);
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(confirmVotePayloadBytes))
-				.andExpect(status().isOk())
-				.andExpect(content().bytes(objectMapper.writeValueAsBytes(confirmVoteResponsePayload)));
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(confirmVotePayloadBytes)
+				.exchange()
+				.expectStatus().isOk()
+				.expectBody().json(objectMapper.writeValueAsString(confirmVoteResponsePayload));
 	}
 
 	@Test
@@ -133,11 +131,12 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		errorMessageNode.put("numberOfRemainingAttempts", attemptsLeft);
 		errorMessageNode.put("timestamp", Instant.now().getEpochSecond());
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(confirmVotePayloadBytes))
-				.andExpect(status().isUnauthorized())
-				.andExpect(content().string(errorMessageNode.toString()));
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(confirmVotePayloadBytes)
+				.exchange()
+				.expectStatus().isUnauthorized()
+				.expectBody().json(errorMessageNode.toString());
 	}
 
 	@Test
@@ -160,11 +159,12 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		final ObjectNode errorMessageNode = objectMapper.createObjectNode();
 		errorMessageNode.put("errorStatus", "START_VOTING_KEY_INVALID");
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(confirmVotePayloadBytes))
-				.andExpect(status().isUnauthorized())
-				.andExpect(content().string(errorMessageNode.toString()));
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(confirmVotePayloadBytes)
+				.exchange()
+				.expectStatus().isUnauthorized()
+				.expectBody().json(errorMessageNode.toString());
 	}
 
 	@Test
@@ -188,11 +188,12 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 		errorMessageNode.put("errorStatus", "CONFIRMATION_KEY_INVALID");
 		errorMessageNode.put("numberOfRemainingAttempts", 4);
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(confirmVotePayloadBytes))
-				.andExpect(status().isUnauthorized())
-				.andExpect(content().string(errorMessageNode.toString()));
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(confirmVotePayloadBytes)
+				.exchange()
+				.expectStatus().isUnauthorized()
+				.expectBody().json(errorMessageNode.toString());
 	}
 
 	private ConfirmVotePayload confirmVotePayload() {

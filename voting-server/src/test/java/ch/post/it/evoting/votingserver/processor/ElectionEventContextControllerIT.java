@@ -8,7 +8,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.security.SignatureException;
 import java.time.LocalDateTime;
@@ -19,13 +18,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -43,7 +42,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-@WebMvcTest(ElectionEventContextController.class)
+@WebFluxTest(ElectionEventContextController.class)
 class ElectionEventContextControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
@@ -53,7 +52,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 	private ElectionEventContextPayload electionEventContextPayload;
 
 	@Autowired
-	private MockMvc mockMvc;
+	private WebTestClient webTestClient;
 
 	@MockBean
 	private ElectionEventService electionEventService;
@@ -86,10 +85,11 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 		// Request payload.
 		final byte[] electionEventContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(electionEventContextPayloadBytes))
-				.andExpect(status().isOk());
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(electionEventContextPayloadBytes)
+				.exchange()
+				.expectStatus().isOk();
 	}
 
 	@Test
@@ -106,10 +106,11 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 		// Request payload.
 		final byte[] electionEventContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
 
-		mockMvc.perform(MockMvcRequestBuilders.post(targetUrl)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(electionEventContextPayloadBytes))
-				.andExpect(status().isPreconditionFailed());
+		webTestClient.post().uri(targetUrl)
+				.contentType(MediaType.APPLICATION_JSON)
+				.bodyValue(electionEventContextPayloadBytes)
+				.exchange()
+				.expectStatus().isEqualTo(HttpStatus.PRECONDITION_FAILED.value());
 	}
 
 	private ElectionEventContextPayload createElectionEventContextPayload() {

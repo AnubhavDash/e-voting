@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import javax.json.Json;
 import javax.json.JsonArray;
@@ -24,6 +25,7 @@ import javax.json.JsonObjectBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.retry.RetryContext;
@@ -32,6 +34,7 @@ import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
+import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -41,7 +44,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerification
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 @Service
 public class EncryptedLongReturnCodeSharesService {
@@ -68,38 +71,43 @@ public class EncryptedLongReturnCodeSharesService {
 	}
 
 	/**
-	 * Send the Setup Component verification data to the control components to generate the encrypted long Return Code Shares (encrypted long Choice
-	 * Return Code shares and encrypted long Vote Cast Return Code shares).
+	 * Send a Setup Component verification data list to the control components to generate the encrypted long Return Code Shares (encrypted long
+	 * Choice Return Code shares and encrypted long Vote Cast Return Code shares).
 	 */
 	@Retryable(retryFor = { UncheckedIOException.class,
 			IllegalStateException.class }, maxAttemptsExpression = "${compute-gen-enc-long-code-shares.retryable-calls.max-attempts}")
-	public void computeGenEncLongCodeShares(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
-
-		checkNotNull(setupComponentVerificationDataPayload);
+	public void computeGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
+			final List<SetupComponentVerificationDataPayload> setupComponentVerificationDataPayloads) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkNotNull(setupComponentVerificationDataPayloads);
+		setupComponentVerificationDataPayloads.forEach(setupComponentVerificationDataPayload ->
+		{
+			checkNotNull(setupComponentVerificationDataPayload);
+			checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
+			checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
+		});
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
-
-		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
-		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
 		final RetryContext retryContext = RetrySynchronizationManager.getContext();
 		final int retryNumber = retryContext.getRetryCount();
 		if (retryNumber != 0) {
 			LOGGER.warn(
-					"Retrying of request for compute the encrypted long return code shares. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-					retryNumber, electionEventId, verificationCardSetId, chunkId);
+					"Retrying of request for compute the encrypted long return code shares. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}]",
+					retryNumber, electionEventId, verificationCardSetId);
 		}
 
 		final ResponseEntity<Void> response = webClientFactory.getWebClient(
-						String.format("Compute unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+						String.format("Compute unsuccessful. [electionEventId: %s, verificationCardSetId: %s]",
 								electionEventId,
-								verificationCardSetId, chunkId))
+								verificationCardSetId))
 				.put()
 				.uri(uriBuilder -> uriBuilder.path(
-								"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/computegenenclongcodeshares")
-						.build(electionEventId, verificationCardSetId, chunkId))
+								"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/computegenenclongcodeshares")
+						.build(electionEventId, verificationCardSetId))
+				.contentType(MediaType.APPLICATION_NDJSON)
 				.accept(MediaType.APPLICATION_JSON)
-				.body(Mono.just(setupComponentVerificationDataPayload), SetupComponentVerificationDataPayload.class)
+				.body(Flux.fromIterable(setupComponentVerificationDataPayloads), SetupComponentVerificationDataPayload.class)
 				.retrieve()
 				.toBodilessEntity()
 				.block();
@@ -156,39 +164,42 @@ public class EncryptedLongReturnCodeSharesService {
 	/**
 	 * Download the control components' encrypted long Choice Return codes and the encrypted long Vote Cast Return code shares.
 	 */
-	public List<ControlComponentCodeSharesPayload> downloadGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
-			final int chunkId) {
+	public List<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId,
+			final String verificationCardSetId, final int chunkCount) {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkArgument(chunkId >= 0);
+		checkArgument(chunkCount > 0);
 
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = retryableRemoteCall.downloadGenEncLongCodeShares(
-						electionEventId, verificationCardSetId, chunkId).stream()
-				.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
+		return retryableRemoteCall.downloadGenEncLongCodeShares(
+						electionEventId, verificationCardSetId, chunkCount).stream()
+				.map(chunkList -> {
+					final List<ControlComponentCodeSharesPayload> result = chunkList.stream()
+							.sorted(Comparator.comparingInt(ControlComponentCodeSharesPayload::getNodeId))
+							.toList();
+
+					checkState(chunkList.stream().map(ControlComponentCodeSharesPayload::getChunkId).distinct().count() == 1,
+							"All node contributions must have the same chunkId");
+
+					checkState(ControlComponentConstants.NODE_IDS.equals(result.stream()
+									.parallel()
+									.map(controlComponentCodeSharesPayload -> {
+
+										checkState(controlComponentCodeSharesPayload.getElectionEventId().equals(electionEventId),
+												"The controlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request");
+
+										checkState(controlComponentCodeSharesPayload.getVerificationCardSetId().equals(verificationCardSetId),
+												"The controlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request");
+
+										return controlComponentCodeSharesPayload.getNodeId();
+									})
+									.collect(Collectors.toSet())),
+							"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
+					return result;
+				})
 				.toList();
-
-		checkState(ControlComponentConstants.NODE_IDS.equals(controlComponentCodeSharesPayloads.stream()
-						.parallel()
-						.map(controlComponentCodeSharesPayload -> {
-
-							checkState(controlComponentCodeSharesPayload.getElectionEventId().equals(electionEventId),
-									"The controlComponentCodeSharesPayload's election event id does not correspond to the election event id of the request");
-
-							checkState(controlComponentCodeSharesPayload.getVerificationCardSetId().equals(verificationCardSetId),
-									"The controlComponentCodeSharesPayload's verification card set id does not correspond to the verification card set id of the request");
-
-							checkState(controlComponentCodeSharesPayload.getChunkId() == chunkId,
-									"The control component code shares payloads must have the expected chunk id");
-
-							return controlComponentCodeSharesPayload.getNodeId();
-						})
-						.collect(Collectors.toSet())),
-				"There must be exactly the expected number of control component code shares payloads with the expected node ids.");
-
-		return controlComponentCodeSharesPayloads;
 	}
 
 	@Service
@@ -202,30 +213,36 @@ public class EncryptedLongReturnCodeSharesService {
 
 		@Retryable(retryFor = { UncheckedIOException.class,
 				IOException.class }, maxAttemptsExpression = "${download-genenclongcodeshares.retryable-calls.max-attempts}")
-		List<ControlComponentCodeSharesPayload> downloadGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
-				final int chunkId) {
+		List<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
+				final int chunkCount) {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
-			checkArgument(chunkId >= 0);
+			checkArgument(chunkCount > 0);
 
 			final RetryContext retryContext = RetrySynchronizationManager.getContext();
 			final int retryNumber = retryContext.getRetryCount();
 			if (retryNumber != 0) {
 				LOGGER.warn(
-						"Retrying of request for downloading the GenEncLongCodeShares. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-						retryNumber, electionEventId, verificationCardSetId, chunkId);
+						"Retrying of request for downloading the GenEncLongCodeShares. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}]",
+						retryNumber, electionEventId, verificationCardSetId);
 			}
 
+			final List<Integer> chunkIds = IntStream.range(0, chunkCount).boxed().toList();
+
 			return webClientFactory.getWebClient(
-							String.format("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-									electionEventId, verificationCardSetId, chunkId))
-					.get()
+							String.format("Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s]",
+									electionEventId, verificationCardSetId))
+					.post()
 					.uri(uriBuilder -> uriBuilder.path(
-									"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/download")
-							.build(electionEventId, verificationCardSetId, chunkId))
-					.accept(MediaType.APPLICATION_JSON)
+									"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download")
+							.build(electionEventId, verificationCardSetId))
+					.contentType(MediaType.APPLICATION_NDJSON)
+					.accept(MediaType.APPLICATION_NDJSON)
+					.body(Flux.fromIterable(chunkIds), Integer.class)
 					.retrieve()
-					.bodyToFlux(ControlComponentCodeSharesPayload.class)
+					.bodyToFlux(new ParameterizedTypeReference<Box<List<ControlComponentCodeSharesPayload>>>() {
+					})
+					.map(Box::boxed)
 					.collectList()
 					.block();
 		}

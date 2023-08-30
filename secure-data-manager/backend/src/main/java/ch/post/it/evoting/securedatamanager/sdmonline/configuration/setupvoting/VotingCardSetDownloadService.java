@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 import static java.nio.file.Files.delete;
 import static java.nio.file.Files.newDirectoryStream;
 
@@ -14,7 +15,6 @@ import java.nio.file.DirectoryStream.Filter;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.stream.IntStream;
 
 import javax.json.JsonObject;
 
@@ -91,11 +91,14 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
 
-			IntStream.range(0, chunkCount)
+			checkState(chunkCount > 0, "No chunk found for download. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+					verificationCardSetId);
+
+			encryptedLongReturnCodeSharesService.downloadGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkCount)
+					.stream()
 					.parallel()
-					.forEach(chunkId -> {
-						final List<ControlComponentCodeSharesPayload> contributions = encryptedLongReturnCodeSharesService.downloadGenEncLongCodeShares(
-								electionEventId, verificationCardSetId, chunkId);
+					.forEach(contributions -> {
+						final int chunkId = contributions.get(0).getChunkId();
 						try {
 							writeNodeContributions(electionEventId, verificationCardSetId, chunkId, contributions);
 						} catch (final IOException e) {

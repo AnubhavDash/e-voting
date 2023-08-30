@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.sdmcommon;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 import static java.nio.file.Files.createDirectories;
 import static java.nio.file.Files.deleteIfExists;
 import static java.nio.file.Files.exists;
@@ -13,6 +14,7 @@ import static java.nio.file.Files.newDirectoryStream;
 import static java.nio.file.Files.newInputStream;
 import static java.nio.file.Files.newOutputStream;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -32,6 +34,7 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -227,5 +230,27 @@ public class SetupComponentVerificationDataPayloadFileRepository {
 		final Path folder = getVerificationCardSetFolder(electionEventId, verificationCardSetId);
 		final Filter<? super Path> filter = SetupComponentVerificationDataPayloadFileRepository::isPayloadFile;
 		return newDirectoryStream(folder, filter);
+	}
+
+	/**
+	 * Gets the payload chunk file size for a given verificationCardSetId.
+	 *
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
+	 * @return the size of the file in bytes.
+	 */
+	@Cacheable("SetupComponentVerificationDataPayloadSizes")
+	public long getPayloadSize(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
+		LOGGER.debug("Calculating the SetupComponentVerificationDataPayload size [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+				verificationCardSetId);
+
+		final Path path = getStoragePath(electionEventId, verificationCardSetId, 0);
+		final File file = path.toFile();
+		checkState(file.exists(), "The required SetupComponentVerificationDataPayload file does not exist. [path: {}]", path.toAbsolutePath());
+
+		return file.length();
 	}
 }

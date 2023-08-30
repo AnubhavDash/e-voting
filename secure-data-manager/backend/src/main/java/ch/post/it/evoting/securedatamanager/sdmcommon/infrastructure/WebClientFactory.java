@@ -14,6 +14,7 @@ import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.KeyManagerFactory;
 
@@ -34,6 +35,8 @@ import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 import io.netty.channel.ChannelOption;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
+import io.netty.handler.timeout.ReadTimeoutHandler;
+import io.netty.handler.timeout.WriteTimeoutHandler;
 import reactor.netty.http.client.HttpClient;
 
 @Component
@@ -91,8 +94,9 @@ public class WebClientFactory {
 				}).build();
 
 		HttpClient httpClient = HttpClient.create()
-				.option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectionTimeout)
+				.keepAlive(keepAlive)
 				.option(ChannelOption.SO_KEEPALIVE, keepAlive)
+				.option(ChannelOption.CONNECT_TIMEOUT_MILLIS, connectionTimeout)
 				.doOnError((request, error) -> {
 					if (error instanceof final IOException ioException) {
 						throw new UncheckedIOException(COMMUNICATION_ERROR_MESSAGE, ioException);
@@ -104,6 +108,10 @@ public class WebClientFactory {
 					}
 					throw new IllegalStateException(unsuccessfulResponseErrorMessage, error);
 				})
+				.doOnConnected(conn -> conn
+						.addHandlerFirst(new ReadTimeoutHandler(responseTimeout, TimeUnit.SECONDS))
+						.addHandlerFirst(new WriteTimeoutHandler(responseTimeout, TimeUnit.SECONDS))
+				)
 				.responseTimeout(Duration.ofSeconds(responseTimeout));
 
 		if (StringUtils.hasText(keystoreLocation)) {

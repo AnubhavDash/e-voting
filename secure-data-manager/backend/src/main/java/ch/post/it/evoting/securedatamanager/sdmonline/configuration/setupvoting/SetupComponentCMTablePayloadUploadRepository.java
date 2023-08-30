@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -26,7 +25,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayloadChunk
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
-import reactor.core.publisher.Mono;
+import reactor.core.publisher.Flux;
 
 @Repository
 public class SetupComponentCMTablePayloadUploadRepository {
@@ -59,14 +58,8 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		checkNotNull(setupComponentCMTablePayloadChunks);
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
-		setupComponentCMTablePayloadChunks.payloads().stream()
-				.parallel()
-				.forEach(setupComponentCMTablePayload -> {
-					final int chunkId = setupComponentCMTablePayload.getChunkId();
-					LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-							electionEventId, verificationCardSetId, chunkId);
-					retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, chunkId, setupComponentCMTablePayload);
-				});
+		LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
+		retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, Flux.fromIterable(setupComponentCMTablePayloadChunks.payloads()));
 
 		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
 				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
@@ -75,37 +68,37 @@ public class SetupComponentCMTablePayloadUploadRepository {
 	@Service
 	static class RetryableRemoteCall {
 		private static final Logger LOGGER = LoggerFactory.getLogger(RetryableRemoteCall.class);
-		private WebClientFactory webClientFactory;
+		private final WebClientFactory webClientFactory;
 
 		public RetryableRemoteCall(final WebClientFactory webClientFactory) {
 			this.webClientFactory = webClientFactory;
 		}
 
 		@Retryable(retryFor = UncheckedIOException.class, maxAttemptsExpression = "${cmtable-upload.retryable-calls.max-attempts}")
-		void remoteCall(final String electionEventId, final String verificationCardSetId, final int chunkId,
-				final SetupComponentCMTablePayload setupComponentCMTablePayload) {
+		void remoteCall(final String electionEventId, final String verificationCardSetId,
+				final Flux<SetupComponentCMTablePayload> setupComponentCMTablePayloads) {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
-			checkArgument(chunkId >= 0);
-			checkNotNull(setupComponentCMTablePayload);
+			checkNotNull(setupComponentCMTablePayloads);
 
 			final RetryContext retryContext = RetrySynchronizationManager.getContext();
 			final int retryNumber = retryContext.getRetryCount();
 			if (retryNumber != 0) {
 				LOGGER.warn(
-						"Retrying of request for uploading setup component CMTable payload. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
-						retryNumber, electionEventId, verificationCardSetId, chunkId);
+						"Retrying of request for uploading setup component CMTable payload. [retryNumber: {}, electionEventId: {}, verificationCardSetId: {}]",
+						retryNumber, electionEventId, verificationCardSetId);
 			}
 
 			final ResponseEntity<Void> response = webClientFactory.getWebClient(String.format(
-							"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-							electionEventId, verificationCardSetId, chunkId))
+							"Request for uploading setup component CMTable payloads failed. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId))
 					.post()
 					.uri(uriBuilder -> uriBuilder.path(
-									"api/v1/processor/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}")
-							.build(electionEventId, verificationCardSetId, chunkId))
+									"api/v1/processor/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+							.build(electionEventId, verificationCardSetId))
+					.contentType(MediaType.APPLICATION_NDJSON)
 					.accept(MediaType.APPLICATION_JSON)
-					.body(Mono.just(setupComponentCMTablePayload), SetupComponentCMTablePayload.class)
+					.body(setupComponentCMTablePayloads, SetupComponentCMTablePayload.class)
 					.retrieve()
 					.toBodilessEntity()
 					.block();

@@ -4,11 +4,14 @@
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
-import java.util.stream.IntStream;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
@@ -18,6 +21,8 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusS
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
+
+import reactor.core.publisher.Flux;
 
 /**
  * This is an application service that deals with the computation of voting card data.
@@ -31,6 +36,9 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
+
+	@Value("${compute.max-request-size}")
+	private long maxRequestBodySize;
 
 	public VotingCardSetComputationService(final IdleStatusService idleStatusService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
@@ -67,14 +75,21 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
 			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
-			IntStream.range(0, chunkCount).parallel().forEach(chunkId -> {
-				// Retrieve the payload.
-				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileRepository.retrieve(
-						electionEventId, verificationCardSetId, chunkId);
 
-				// Send chunk for processing.
-				encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(payload);
-			});
+			checkState(chunkCount > 0, "No chunk found for computation. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+					verificationCardSetId);
+
+			final AtomicLong consumedBytes = new AtomicLong(0);
+
+			// Send for processing.
+			Flux.range(0, chunkCount)
+					.parallel()
+					.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId, chunkId))
+					.sequential()
+					.transform(flux -> splitFluxBySize(flux, consumedBytes, maxRequestBodySize))
+					.doOnNext(list -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list))
+					.then()
+					.block();
 
 			// All chunks have been sent, update status.
 			configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
@@ -83,5 +98,21 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);
 		}
+	}
+
+	private Flux<List<SetupComponentVerificationDataPayload>> splitFluxBySize(final Flux<SetupComponentVerificationDataPayload> flux,
+			final AtomicLong consumedBytes, final long maxSize) {
+		return flux.bufferUntil(payload -> {
+			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(payload.getElectionEventId(),
+					payload.getVerificationCardSetId());
+			final long actualConsumption = consumedBytes.addAndGet(payloadSize);
+			if (actualConsumption > maxSize) {
+				LOGGER.debug("size limit reached, cutting the flux before this element [actualConsumption: {}, limit: {}]", actualConsumption,
+						maxSize);
+				consumedBytes.set(payloadSize);
+				return true;
+			}
+			return false;
+		}, true);
 	}
 }
