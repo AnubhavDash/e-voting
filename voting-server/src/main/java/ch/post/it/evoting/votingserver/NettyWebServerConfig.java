@@ -39,7 +39,7 @@ public class NettyWebServerConfig implements WebServerFactoryCustomizer<NettyRea
 			final int keepInterval,
 			@Value("${NettyWebServer.keepCount:6}")
 			final int keepCount,
-			@Value("${reactor.netty.http.server.accessLogEnabled}")
+			@Value("${reactor.netty.http.server.accessLogEnabled:false}")
 			final boolean accessLogEnabled) {
 		this.keepAlive = keepAlive;
 		this.keepIdle = keepIdle;
