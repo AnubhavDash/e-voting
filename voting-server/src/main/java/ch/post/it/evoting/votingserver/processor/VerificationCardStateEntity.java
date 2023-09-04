@@ -76,11 +76,6 @@ public class VerificationCardStateEntity {
 		return state;
 	}
 
-	public void setState(final VerificationCardState state) {
-		checkNotNull(state);
-		this.state = state;
-	}
-
 	public int getAuthenticationAttempts() {
 		return authenticationAttempts;
 	}
@@ -120,7 +115,25 @@ public class VerificationCardStateEntity {
 		return stateDate;
 	}
 
-	public void setStateDate(final LocalDateTime stateDate) {
+	/**
+	 * Updates the state to the provided state. Subsequently, this method also updates the state date to {@code LocalDateTime.now()}.
+	 *
+	 * @param state the state to be set. Must be non-null.
+	 * @throws NullPointerException if the provided state is null.
+	 */
+	public void updateState(final VerificationCardState state) {
+		checkNotNull(state);
+		setState(state);
+		setStateDate(LocalDateTime.now());
+	}
+
+	private void setState(final VerificationCardState state) {
+		checkNotNull(state);
+		this.state = state;
+	}
+
+	private void setStateDate(final LocalDateTime stateDate) {
+		checkNotNull(stateDate);
 		this.stateDate = stateDate;
 	}
 
