@@ -159,7 +159,7 @@ public class MixDecryptOnlineService {
 				.bodyToMono(MixDecryptOnlinePayload.class)
 				.block();
 
-		checkNotNull(mixDecryptOnlinePayload, "Downloaded content is null. [ballotBoxId: {}]", ballotBoxId);
+		checkNotNull(mixDecryptOnlinePayload, "Downloaded content is null. [ballotBoxId: %s]", ballotBoxId);
 
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
 		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = mixDecryptOnlinePayload.controlComponentBallotBoxPayloads();
