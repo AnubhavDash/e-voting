@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -75,7 +76,7 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + element.getValue().toString(16).toUpperCase(Locale.ENGLISH));
+		confirmationKeyNode.put("element", bigIntegerToBase64(confirmationKey.element().getValue()));
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);

@@ -70,7 +70,7 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 	static void setUpAll() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 	}
 
@@ -88,7 +88,8 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
+		final String contextId = String.join("-",
+				Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, confirmationKeyAsString));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("service-pool-"));
 
@@ -127,7 +128,8 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
+		final String contextId = String.join("-",
+				Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, confirmationKeyAsString));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
@@ -166,18 +168,19 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ZqElement randomZqElement = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup)).genRandomZqElementMember();
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(randomZqElement, randomZqElement);
-		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, nodeId, randomGqElement, exponentiationProof);
-		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
-				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey, true);
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID,
+				VERIFICATION_CARD_ID, nodeId, randomGqElement, exponentiationProof);
+		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey, true);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayloadNotVerified(final Integer nodeId) {
-		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
-				verificationCardSetId, verificationCardId, nodeId, confirmationKey, false);
+		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, confirmationKey, false);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;

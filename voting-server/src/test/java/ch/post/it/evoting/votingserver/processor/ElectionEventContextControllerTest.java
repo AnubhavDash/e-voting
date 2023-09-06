@@ -39,7 +39,7 @@ class ElectionEventContextControllerTest {
 	private static String electionEventId;
 
 	@InjectMocks
-	ElectionEventContextController electionEventContextController;
+	private ElectionEventContextController electionEventContextController;
 
 	@Mock
 	private ElectionEventContextService electionEventContextService;

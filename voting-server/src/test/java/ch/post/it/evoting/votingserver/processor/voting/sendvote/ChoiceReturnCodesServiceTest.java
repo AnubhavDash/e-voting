@@ -178,7 +178,7 @@ class ChoiceReturnCodesServiceTest {
 	}
 
 	@Test
-	@DisplayName("retrieveShortChoiceReturnCodes with different gqGroups")
+	@DisplayName("retrieveShortChoiceReturnCodes with different contextIds")
 	void allContextIdsAreNotTheSame() throws IOException {
 		// given
 		setupMockMessageBrokerOrchestratorClient("partiallyDecryptedEncryptedPCCPayloads/contextIdsDifferent.json");

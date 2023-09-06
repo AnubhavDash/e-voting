@@ -33,7 +33,6 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -61,9 +60,6 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 	@Test
 	@DisplayName("Simulate GenEncLongCodeShare Compute Request ")
 	void firstTimeCommand() throws IOException, InterruptedException, TimeoutException {
-
-		final Context context = Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES;
-
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
 		final Resource payloadsResource = new ClassPathResource(
 				"/orchestrator/configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.0.json");

@@ -1,8 +1,8 @@
 {
 	"encryptionGroup": {
-		"p": "0xB",
-		"q": "0x5",
-		"g": "0x3"
+		"p": "Cw==",
+		"q": "BQ==",
+		"g": "Aw=="
 	},
 	"electionEventContext": {
 		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",

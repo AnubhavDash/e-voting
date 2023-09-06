@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.security.SecureRandom;
@@ -46,7 +47,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 	private static GqGroup encryptionGroup;
 
 	@BeforeAll
-	static void setUpAll() {
+	static void setUpAll() throws JsonProcessingException {
 		encryptionGroup = SerializationUtils.getGqGroup();
 		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
 		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();
@@ -56,7 +57,8 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
 		// Create payload.
-		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, NODE_ID, longVoteCastCode, exponentiationProof);
+		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId,
+				NODE_ID, longVoteCastCode, exponentiationProof);
 
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -96,7 +98,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase(Locale.ENGLISH));
+		confirmationKeyNode.put("element", bigIntegerToBase64(confirmationKey.element().getValue()));
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
 		rootNode.put("isVerified", true);
@@ -151,7 +153,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final ObjectNode confirmationKeyNode = mapper.createObjectNode();
 		confirmationKeyNode.set("contextIds", contextIdsNode);
-		confirmationKeyNode.put("element", "0x" + confirmationKey.element().getValue().toString(16).toUpperCase(Locale.ENGLISH));
+		confirmationKeyNode.put("element", bigIntegerToBase64(confirmationKey.element().getValue()));
 		rootNodeLocal.set("confirmationKey", confirmationKeyNode);
 
 		rootNodeLocal.put("isVerified", false);

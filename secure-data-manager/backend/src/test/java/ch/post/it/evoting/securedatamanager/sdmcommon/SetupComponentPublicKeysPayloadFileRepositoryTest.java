@@ -51,8 +51,8 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ID = "b643acd93ccc453db5b1ed3ed910f4b2";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String EXISTING_ELECTION_EVENT_ID = "9AD0F60439FC76C1B4CED16E6707343A";
+	private static final String CORRUPTED_ELECTION_EVENT_ID = "514BD34DCF6E4DE4B771A92FA3849D3D";
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;

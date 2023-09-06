@@ -55,8 +55,8 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 	@DisplayName("Process VotingServerEncryptedVotePayload, happy path")
 	void firstTimeCommand() throws IOException, InterruptedException {
 
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
+		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
+		final String contextId = String.join("-", Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID));
 		final Context context = Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC;
 
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);

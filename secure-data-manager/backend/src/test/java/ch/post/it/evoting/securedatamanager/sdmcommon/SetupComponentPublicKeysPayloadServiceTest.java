@@ -38,8 +38,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
@@ -53,11 +51,10 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 @DisplayName("An SetupComponentPublicKeysPayloadService")
 class SetupComponentPublicKeysPayloadServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "b643acd93ccc453db5b1ed3ed910f4b2";
+	private static final String ELECTION_EVENT_ID = "9AD0F60439FC76C1B4CED16E6707343A";
 	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
-	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;

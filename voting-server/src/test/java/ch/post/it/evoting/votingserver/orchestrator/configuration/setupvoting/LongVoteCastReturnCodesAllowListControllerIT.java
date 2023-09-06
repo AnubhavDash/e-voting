@@ -57,7 +57,7 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 			webTestClient.post()
 					.uri(uriBuilder -> uriBuilder
 							.path("/api/v1/configuration/setupvoting/longvotecastreturncodesallowlist/electionevent/")
-							.pathSegment(electionEventId, "verificationcardset", verificationCardSetId)
+							.pathSegment(ELECTION_EVENT_ID, "verificationcardset", VERIFICATION_CARD_SET_ID)
 							.build(1L))
 					.accept(MediaType.APPLICATION_JSON, MediaType.APPLICATION_XML)
 					.bodyValue(payload)
@@ -66,13 +66,13 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 			webClientCountDownLatch.countDown();
 		});
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
+		final String contextId = String.join("-", Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(
 				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN,
 				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN,
-				nodeId -> new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, electionEventId, verificationCardSetId));
+				nodeId -> new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}
@@ -81,8 +81,8 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 35 });
 		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 45 });
 		return new SetupComponentLVCCAllowListPayload(
-				electionEventId,
-				verificationCardSetId,
+				ELECTION_EVENT_ID,
+				VERIFICATION_CARD_SET_ID,
 				Arrays.asList(lVCC1, lVCC2),
 				new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 	}

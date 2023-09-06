@@ -3,12 +3,13 @@
  */
 
 const {checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
+const {Base64Service} = require("crypto-primitives-ts/lib/cjs/math/base64_service");
+const {integerToByteArray} = require("crypto-primitives-ts/lib/cjs/conversions");
 
 module.exports = (function () {
 	'use strict';
 
-	const HEX_PREFIX = "0x";
-
+	const base64Service = new Base64Service();
 
 	/**
 	 * Serializes a {@link GroupElement} to a standalone string.
@@ -18,9 +19,10 @@ module.exports = (function () {
 	 */
 	function serializeGqGroup(group) {
 		checkNotNull(group);
+
 		const object = {
-			p: HEX_PREFIX + group.p.toString(16),
-			q: HEX_PREFIX + group.q.toString(16),
+			p: base64Service.base64Encode(integerToByteArray(group.p).value()),
+			q: base64Service.base64Encode(integerToByteArray(group.q).value()),
 			g: serializeGroupElement(group.generator)
 		}
 		return JSON.stringify(object);
@@ -35,7 +37,7 @@ module.exports = (function () {
 	 */
 	function serializeGroupElement(element) {
 		checkNotNull(element);
-		return HEX_PREFIX + element.value.toString(16);
+		return base64Service.base64Encode(integerToByteArray(element.value).value());
 	}
 
 	/**

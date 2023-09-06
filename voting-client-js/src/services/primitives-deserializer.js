@@ -5,13 +5,16 @@
 const {GqGroup} = require("crypto-primitives-ts/lib/cjs/math/gq_group");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
+const {Base64Service} = require("crypto-primitives-ts/lib/cjs/math/base64_service");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 const {ElGamalMultiRecipientPublicKey} = require("crypto-primitives-ts/lib/cjs/elgamal/elgamal_multi_recipient_public_key");
+const {byteArrayToInteger} = require("crypto-primitives-ts/lib/cjs/conversions");
+const {ImmutableUint8Array} = require("crypto-primitives-ts/lib/cjs/immutable_uint8Array");
 
 module.exports = (function () {
 	'use strict';
 
-	const HEX_PREFIX = "0x";
+	const base64Service = new Base64Service();
 
 	/**
 	 * Deserializes an {@link ImmutableBigInteger}.
@@ -21,10 +24,8 @@ module.exports = (function () {
 	 */
 	function deserializeImmutableBigInteger(element) {
 		checkNotNull(element);
-		if (element.startsWith(HEX_PREFIX)) {
-			return ImmutableBigInteger.fromString(element.replace(HEX_PREFIX, ""), 16);
-		}
-		return ImmutableBigInteger.fromString(element);
+
+		return byteArrayToInteger(ImmutableUint8Array.from(base64Service.base64Decode(element)));
 	}
 
 	/**

@@ -64,11 +64,11 @@ class ElectionEventContextServiceIT extends IntegrationTestSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			electionEventContextService.uploadElectionEventContextPayload(electionEventId, requestPayload);
+			electionEventContextService.uploadElectionEventContextPayload(ELECTION_EVENT_ID, requestPayload);
 			serviceCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, electionEventId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, ELECTION_EVENT_ID, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource(
 				"/orchestrator/configuration/electioncontext/election-context-response-payloads.json");

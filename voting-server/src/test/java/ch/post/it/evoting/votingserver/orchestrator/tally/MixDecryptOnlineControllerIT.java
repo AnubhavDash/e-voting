@@ -55,7 +55,8 @@ import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineControllerIT.class);
-	private static final String ballotBoxId = "e3e3c2fd8a16489291c5c2222222222e";
+	private static final String electionEventId = "9AD0F60439FC76C1B4CED16E6707343A";
+	private static final String ballotBoxId = "B6494D164CF23FA8CE468C175ADAAE01";
 	private static final String MIX_DEC_ONLINE_PATH = "tally/mixonline";
 	private static final String BASE_URL = "/api/v1/" + MIX_DEC_ONLINE_PATH + "/electionevent/{electionevent}/ballotbox/{ballotboxid}";
 	private static final String MIX_URL = BASE_URL + "/mix";
