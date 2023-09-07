@@ -85,8 +85,8 @@
 		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
 		<slf4j.version>1.7.36</slf4j.version>
 		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
-		<spring-boot.version>2.7.13</spring-boot.version>
-		<spring-integration.version>6.1.1</spring-integration.version>
+		<spring-boot.version>2.7.15</spring-boot.version> <!-- When updating, ensure correct max inbound message size configuration for amqp-client versions above 5.17.0 -->
+		<spring-integration.version>6.1.2</spring-integration.version>
 		<spring.version>5.3.29</spring.version>
 		<spring-retry.version>2.0.2</spring-retry.version>
 		<system-stubs-jupiter.version>2.0.2</system-stubs-jupiter.version>

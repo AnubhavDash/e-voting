@@ -17,7 +17,6 @@
 	<name>Voting Server</name>
 
 	<properties>
-		<amqp-client.version>5.18.0</amqp-client.version>
 		<caffeine.version>3.1.6</caffeine.version>
 	</properties>
 
@@ -32,11 +31,6 @@
 				<groupId>com.github.ben-manes.caffeine</groupId>
 				<artifactId>caffeine</artifactId>
 				<version>${caffeine.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.rabbitmq</groupId>
-				<artifactId>amqp-client</artifactId>
-				<version>${amqp-client.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -105,10 +99,6 @@
 		<dependency>
 			<groupId>com.github.ben-manes.caffeine</groupId>
 			<artifactId>caffeine</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.rabbitmq</groupId>
-			<artifactId>amqp-client</artifactId>
 		</dependency>
 		<!-- Needed by Hibernate from spring-boot-starter-data-jpa -->
 		<dependency>
