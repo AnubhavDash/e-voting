@@ -135,6 +135,9 @@ public class GenVerDatAlgorithm {
 
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(verificationCardSet));
+		final List<String> tau = IntStream.range(0, n)
+				.mapToObj(combinedCorrectnessInformation::getCorrectnessIdForVotingOptionIndex)
+				.toList();
 
 		// Output variables.
 		record VerificationData(String vc_id,
@@ -161,7 +164,7 @@ public class GenVerDatAlgorithm {
 						final PrimeGqElement p_k_tilde = p_tilde.get(k);
 						final GqElement pCC_id_k = p_k_tilde.exponentiate(k_id);
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
-						final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);
+						final String ci = tau.get(k);
 						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(ci));
 						L_pCC_id.add(base64.base64Encode(lpCC_id_k));
@@ -199,7 +202,7 @@ public class GenVerDatAlgorithm {
 		List<String> L_pCC = verificationData.stream().flatMap(v -> v.L_pCC_id.stream()).toList();
 		L_pCC = order(new ArrayList<>(L_pCC));
 		final List<PrimesMappingTableEntry> pTable_entries = IntStream.rangeClosed(0, n - 1)
-				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i), sigma.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i), sigma.get(i), tau.get(i)))
 				.toList();
 
 		// Outputs.

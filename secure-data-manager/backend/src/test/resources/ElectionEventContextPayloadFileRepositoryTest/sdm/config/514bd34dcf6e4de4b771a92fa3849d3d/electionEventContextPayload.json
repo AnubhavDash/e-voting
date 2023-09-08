@@ -22,7 +22,8 @@
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
 							"semanticInformation": "semantic information",
-							"encodedVotingOption": 7
+							"encodedVotingOption": 7,
+							"correctnessInformation": "336360BD84D47959582F7D8E44096B95"
 						}
 					]
 				}
@@ -43,7 +44,8 @@
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
 							"semanticInformation": "semantic information",
-							"encodedVotingOption": 7
+							"encodedVotingOption": 7,
+						  	"correctnessInformation": "336360BD84D47959582F7D8E44096B95"
 						}
 					]
 				}
@@ -64,7 +66,8 @@
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
 							"semanticInformation": "semantic information",
-							"encodedVotingOption": 7
+							"encodedVotingOption": 7,
+							"correctnessInformation": "336360BD84D47959582F7D8E44096B95"
 						}
 					]
 				}
@@ -85,7 +88,8 @@
 						{
 							"actualVotingOption": "b9c57a40-a555-35e1-972c-a1a6b7e03381",
 							"semanticInformation": "semantic information",
-							"encodedVotingOption": 7
+							"encodedVotingOption": 7,
+							"correctnessInformation": "336360BD84D47959582F7D8E44096B95"
 						}
 					]
 				}

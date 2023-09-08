@@ -77,7 +77,9 @@
 					"min": "0",
 					"accumulation": "1",
 					"writeIn": false,
-					"blankAttribute": "244fa9e4b35b4d4ead5156c87a5cb373",
+					"blankAttributes": [
+						"244fa9e4b35b4d4ead5156c87a5cb373"
+					],
 					"writeInAttributes": [],
 					"attribute": "4e29aa6ab98a48b5b3ecd4dd4d842954",
 					"questionNumber": "-",

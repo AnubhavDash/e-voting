@@ -215,7 +215,7 @@ class ConcurrentDatabaseAccessIT {
 		// Save ballot box.
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry("3",
-				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic");
+				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic", "correctnessInformation");
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(GroupVector.of(primesMappingTableEntry));
 		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
 	}

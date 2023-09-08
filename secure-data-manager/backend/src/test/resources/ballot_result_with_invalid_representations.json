@@ -212,7 +212,9 @@
 							"min": "1",
 							"accumulation": "1",
 							"writeIn": false,
-							"blankAttribute": "7d55f28beddd4236be1cec065181fc8e",
+							"blankAttributes": [
+								"7d55f28beddd4236be1cec065181fc8e"
+							],
 							"writeInAttributes": [],
 							"attribute": "84cc84f1c9be497e85c3ee7af0008bba",
 							"questionNumber": "-",
@@ -235,7 +237,9 @@
 							"min": "0",
 							"accumulation": "1",
 							"writeIn": false,
-							"blankAttribute": "c3dbefb06e334c7eaa5fce6aac2953e8",
+							"blankAttributes": [
+								"c3dbefb06e334c7eaa5fce6aac2953e8"
+							],
 							"writeInAttributes": [],
 							"attribute": "472852c1dbf2411c8b53c4b6f1cc37fd",
 							"questionNumber": "-",

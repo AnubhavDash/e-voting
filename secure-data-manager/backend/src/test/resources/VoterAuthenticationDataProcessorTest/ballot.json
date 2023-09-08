@@ -40,7 +40,9 @@
 					"min": "0",
 					"accumulation": "1",
 					"writeIn": false,
-					"blankAttribute": "5559d28970674b80864aafab5a175088",
+					"blankAttributes": [
+						"5559d28970674b80864aafab5a175088"
+					],
 					"writeInAttributes": [],
 					"attribute": "235c5ea9ff57489aa193608dcc802328",
 					"questionNumber": "-",

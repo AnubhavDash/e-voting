@@ -4,17 +4,19 @@
 
 import {GqGroup} from "crypto-primitives-ts/lib/cjs/math/gq_group";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/cjs/math/prime_gq_element";
-import type {PrimesMappingTableEntry} from "./primes-mapping-table-entry";
 import {GroupVector} from "crypto-primitives-ts/lib/cjs/group_vector";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/cjs/validation/preconditions";
 import {MAXIMUM_NUMBER_OF_VOTING_OPTIONS} from "../voter-authentication/constants";
+import type {PrimesMappingTableEntry} from "./primes-mapping-table-entry";
 
 /**
- * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>),...,(v<sub>n-1</sub>, p&#771;<sub>n-1</sub>)) - an ordered
- * table of {@link PrimesMappingTableEntry} elements with
+ * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
+ * p&#771;<sub>n-1</sub>, &#963;<sub>n-1</sub>, &#964;<sub>n-1</sub>)) - an ordered table of {@link PrimesMappingTableEntry} elements with
  * <ul>
  *     <li>Actual voting options v&#771; = (v<sub>0</sub>,...,v<sub>n-1</sub>)</li>
  *     <li>Encoded voting options p&#771; = (p&#771;<sub>0</sub>,...,p&#771;<sub>n-1</sub>)</li>
+ *     <li>Semantic information &#963; = (&#963;<sub>0</sub>,...,&#963;<sub>n-1</sub>)</li>
+ *     <li>Correctness information &#964; = (&#964;<sub>0</sub>,...,&#964;<sub>n-1</sub>)</li>
  * </ul>
  * This class is immutable.
  */
@@ -43,7 +45,7 @@ export class PrimesMappingTable {
 	public static from(primesMappingTableEntries: PrimesMappingTableEntry[]): PrimesMappingTable {
 		const primesMappingTableEntriesCopy = [...primesMappingTableEntries];
 
-		const encodedVotingOptions = new Set<PrimeGqElement>(
+		const encodedVotingOptions = new Set <PrimeGqElement> (
 			primesMappingTableEntriesCopy.map((entry) => entry.encodedVotingOption())
 		);
 
@@ -67,7 +69,7 @@ export class PrimesMappingTable {
 	 * Returns the i-th entry, of the primes mapping table - pTable - corresponding to the given encoded voting option.
 	 *
 	 * @param encodedVotingOption p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
-	 * @return the i-th entry of the primes mapping table, (v<sub>i</sub>, p&#771; <sub>i</sub>).
+	 * @return the i-th entry of the primes mapping table, (v<sub>i</sub>, p&#771;<sub>i</sub>, &#963;<sub>i</sub>, &#964;<sub>i</sub>).
 	 * @throws NullPointerException   if the encoded voting option is null.
 	 * @throws NoSuchElementException if no primes mapping table entry corresponds to the given encoded voting option.
 	 */

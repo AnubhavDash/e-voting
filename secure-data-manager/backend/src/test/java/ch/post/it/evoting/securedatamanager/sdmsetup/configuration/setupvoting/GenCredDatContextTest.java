@@ -68,7 +68,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH)).limit(encodedVotingOptions.size())
 				.toList();
 		primesMappingTable = PrimesMappingTable.from(IntStream.range(0, encodedVotingOptions.size())
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information"))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information", "correctnessInformation"))
 				.toList());
 
 		ciSelections = Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
@@ -307,7 +307,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 			final PrimesMappingTable primesMappingTableDifferentGqGroup = PrimesMappingTable.from(
 					IntStream.range(0, encodedVotingOptionsDifferentGqGroup.size())
 							.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptionsDifferentGqGroup.get(i),
-									"semantic information"))
+									"semantic information", "correctnessInformation"))
 							.toList());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext

@@ -63,7 +63,9 @@
 			"variantBallot": false,
 			"ballotIdentification": "-",
 			"fusions": [],
-			"blankAttribute": "000",
+			"blankAttributes": [
+				"000"
+			],
 			"writeInAttributes": [],
 			"attribute": "26d0d77f147c4620b9264977feb868f7"
 		}

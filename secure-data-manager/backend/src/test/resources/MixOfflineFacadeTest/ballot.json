@@ -1,865 +1,123 @@
 {
-	"id": "5E7361FEC5D4BE40C0D5CBAAFDFCB119",
-	"defaultTitle": "ballot_CH_Testurne1",
-	"defaultDescription": "ballot_516e2551-ee42-3401-9988-7dfebd0ac0c0",
-	"alias": "ballot_1",
-	"status": "UPDATED",
-	"electionEvent": {
-		"id": "9AD0F60439FC76C1B4CED16E6707343A"
-	},
-	"contests": [
+  "id": "0049D4AB85158F5F610889D8E3F9AD05",
+  "defaultTitle": "ballot_CH_Testurne3",
+  "defaultDescription": "ballot_7228df42-9812-3434-a123-7af149a88672",
+  "alias": "ballot_3",
+  "status": "UPDATED",
+  "electionEvent": {
+	"id": "8280530071CC89A9A2A478BC6DFAE3AC"
+  },
+  "contests": [
+	{
+	  "id": "0C5A80722BFC122444A61B1F45D5D466",
+	  "defaultTitle": "Beispielwahl mit Write-Ins",
+	  "defaultDescription": "Beispielwahl mit Write-Ins",
+	  "alias": "majorz_test",
+	  "template": "listsAndCandidates",
+	  "fullBlank": "true",
+	  "options": [
 		{
-			"id": "DE8E06CB4B365D52A5354BCD182A3DA1",
-			"defaultTitle": "Beispielabstimmung",
-			"defaultDescription": "Beispielabstimmung",
-			"alias": "ch_test",
-			"template": "options",
-			"fullBlank": "false",
-			"options": [
-				{
-					"id": "6D5E72BA75F91A7104A8DCB0714D1C8C",
-					"attribute": "D65BCD54A44EFEF3853BFEA0A214E913",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-YES",
-					"representation": "7"
-				},
-				{
-					"id": "2A6406883C3648C8B15ABAAF76031026",
-					"attribute": "88637300D65C5D6C523EEC7B642CB2DC",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-NO",
-					"representation": "13"
-				},
-				{
-					"id": "05BFFC5D98BD6013CF53289F105BB235",
-					"attribute": "DB30ACB1EA4FF99654EB2F560EF58309",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-EMPTY",
-					"representation": "19"
-				},
-				{
-					"id": "78324561522414695D0560AB801A5C97",
-					"attribute": "4F1EABA9F5CC028575B33BDE37FDCB21",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-YES",
-					"representation": "31"
-				},
-				{
-					"id": "9EEF04D3B9DB4DD1546A6CDE38667999",
-					"attribute": "B72ECD5E127794516EE83430E92E83B5",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-NO",
-					"representation": "37"
-				},
-				{
-					"id": "EE043A11E1B4F37DDE2478DDBE08958F",
-					"attribute": "2DC14DB35FBF97A7A1B0282111C93F28",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-EMPTY",
-					"representation": "41"
-				},
-				{
-					"id": "8E2BE5FE79E5E915008A57B76E7D3792",
-					"attribute": "0759C59FA0411BBDB19432EDFFEA918D",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-YES",
-					"representation": "59"
-				},
-				{
-					"id": "A037925D0C51C30196257464453E3B86",
-					"attribute": "C38253B7124A7A13F8E60B98EF68FBCF",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-NO",
-					"representation": "61"
-				},
-				{
-					"id": "DC53174DC3DF0B33C949FEBB9E0FBC91",
-					"attribute": "02E259A313D3312DF13DAE72A51476ED",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-EMPTY",
-					"representation": "71"
-				},
-				{
-					"id": "EB0D984DCA339DCB245A73C60B993B91",
-					"attribute": "808430DA2109C6BF95FB145D58B1BC5E",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Initiative",
-					"representation": "73"
-				},
-				{
-					"id": "607B869049C7C70FA19E67C3B67EF171",
-					"attribute": "8A31B28268E46342441868FE284A4681",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Gegenentwurf",
-					"representation": "79"
-				},
-				{
-					"id": "B451F954BA03321863C6F1B36D029FF3",
-					"attribute": "F5CFDE17C2650ABF9D08C680C1CF26DE",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Leer",
-					"representation": "89"
-				}
-			],
-			"attributes": [
-				{
-					"id": "044C41B9E6D66ECBC612E5D106DED4BC",
-					"alias": "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
-					"related": [],
-					"correctness": "true"
-				},
-				{
-					"id": "D65BCD54A44EFEF3853BFEA0A214E913",
-					"alias": "ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572",
-					"related": [
-						"044C41B9E6D66ECBC612E5D106DED4BC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "88637300D65C5D6C523EEC7B642CB2DC",
-					"alias": "ch_test|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
-					"related": [
-						"044C41B9E6D66ECBC612E5D106DED4BC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "DB30ACB1EA4FF99654EB2F560EF58309",
-					"alias": "ch_test|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
-					"related": [
-						"044C41B9E6D66ECBC612E5D106DED4BC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "830470C49F2C9433151ED7258BC16DC3",
-					"alias": "16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
-					"related": [],
-					"correctness": "true"
-				},
-				{
-					"id": "4F1EABA9F5CC028575B33BDE37FDCB21",
-					"alias": "ch_test|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
-					"related": [
-						"830470C49F2C9433151ED7258BC16DC3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "B72ECD5E127794516EE83430E92E83B5",
-					"alias": "ch_test|e9da718b-469e-35d4-8d7d-d6329621e755",
-					"related": [
-						"830470C49F2C9433151ED7258BC16DC3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "2DC14DB35FBF97A7A1B0282111C93F28",
-					"alias": "ch_test|ecdbcc43-396a-348f-a671-919abfff4e12",
-					"related": [
-						"830470C49F2C9433151ED7258BC16DC3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "4ABFD21765BD871CBECDB42558BAA5CC",
-					"alias": "b173aebb-7b2c-476a-97fa-c81d640e498a",
-					"related": [],
-					"correctness": "true"
-				},
-				{
-					"id": "0759C59FA0411BBDB19432EDFFEA918D",
-					"alias": "ch_test|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
-					"related": [
-						"4ABFD21765BD871CBECDB42558BAA5CC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "C38253B7124A7A13F8E60B98EF68FBCF",
-					"alias": "ch_test|562a2034-f9a8-3783-abf5-624ec5ac08be",
-					"related": [
-						"4ABFD21765BD871CBECDB42558BAA5CC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "02E259A313D3312DF13DAE72A51476ED",
-					"alias": "ch_test|004e5a94-c242-3ba4-837b-131b5698eaa7",
-					"related": [
-						"4ABFD21765BD871CBECDB42558BAA5CC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "695304F9DC3A209A32362C12D03D3ACC",
-					"alias": "1129f74b-1e49-4636-9731-84dba618bec6",
-					"related": [],
-					"correctness": "true"
-				},
-				{
-					"id": "808430DA2109C6BF95FB145D58B1BC5E",
-					"alias": "ch_test|65113930-4472-3aac-9cfd-162f501c78f5",
-					"related": [
-						"695304F9DC3A209A32362C12D03D3ACC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "8A31B28268E46342441868FE284A4681",
-					"alias": "ch_test|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
-					"related": [
-						"695304F9DC3A209A32362C12D03D3ACC"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "F5CFDE17C2650ABF9D08C680C1CF26DE",
-					"alias": "ch_test|e6467637-1921-3c4f-b669-88ba2f73a193",
-					"related": [
-						"695304F9DC3A209A32362C12D03D3ACC"
-					],
-					"correctness": "false"
-				}
-			],
-			"questions": [
-				{
-					"id": "777A30DFAE10C779FD0D694DC5C62C5B",
-					"max": "1",
-					"min": "0",
-					"accumulation": "1",
-					"writeIn": false,
-					"blankAttribute": "DB30ACB1EA4FF99654EB2F560EF58309",
-					"writeInAttributes": [],
-					"attribute": "044C41B9E6D66ECBC612E5D106DED4BC",
-					"fusions": [],
-					"questionNumber": "1",
-					"variantBallot": false,
-					"ballotIdentification": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51"
-				},
-				{
-					"id": "36482E677F1147FEC3DAA136CFCF55C2",
-					"max": "1",
-					"min": "0",
-					"accumulation": "1",
-					"writeIn": false,
-					"blankAttribute": "2DC14DB35FBF97A7A1B0282111C93F28",
-					"writeInAttributes": [],
-					"attribute": "830470C49F2C9433151ED7258BC16DC3",
-					"fusions": [],
-					"questionNumber": "2a",
-					"variantBallot": true,
-					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612"
-				},
-				{
-					"id": "EF0122A3CDEE9A4991AC336C0D596633",
-					"max": "1",
-					"min": "0",
-					"accumulation": "1",
-					"writeIn": false,
-					"blankAttribute": "02E259A313D3312DF13DAE72A51476ED",
-					"writeInAttributes": [],
-					"attribute": "4ABFD21765BD871CBECDB42558BAA5CC",
-					"fusions": [],
-					"questionNumber": "2b",
-					"variantBallot": true,
-					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612"
-				},
-				{
-					"id": "BA223B348713B0DDD0A21968F358462C",
-					"max": "1",
-					"min": "0",
-					"accumulation": "1",
-					"writeIn": false,
-					"blankAttribute": "F5CFDE17C2650ABF9D08C680C1CF26DE",
-					"writeInAttributes": [],
-					"attribute": "695304F9DC3A209A32362C12D03D3ACC",
-					"fusions": [],
-					"questionNumber": "2c",
-					"variantBallot": true,
-					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612"
-				}
-			]
+		  "id": "9F39252054D8B7F943D6B0B43CA71338",
+		  "attribute": "A6BC5C504981CBB9133D193B4D51E187",
+		  "semantics": "Beispielwahl mit Write-Ins-EMPTY_CANDIDATE_POSITION-1",
+		  "representation": "677"
 		},
 		{
-			"id": "099F846642FF7B06DA91AAED56A7907D",
-			"defaultTitle": "Beispielwahl mit Listen",
-			"defaultDescription": "Beispielwahl mit Listen",
-			"alias": "nrw_test",
-			"template": "listsAndCandidates",
-			"fullBlank": "true",
-			"options": [
-				{
-					"id": "EF2DECF22169B6A71028A989ED4066E6",
-					"attribute": "86D02E974FB7C160EF4A94F47ACE2191",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION",
-					"representation": "101"
-				},
-				{
-					"id": "34FEBC6A032320C3D49ABD747E875EF8",
-					"attribute": "86D02E974FB7C160EF4A94F47ACE2191",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION",
-					"representation": "103"
-				},
-				{
-					"id": "4AE75EE9D04F88CBE071F6888826F04D",
-					"attribute": "86D02E974FB7C160EF4A94F47ACE2191",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION",
-					"representation": "107"
-				},
-				{
-					"id": "1F28FDA356B7E7E6ED9C64DEAB9C9CFC",
-					"attribute": "86D02E974FB7C160EF4A94F47ACE2191",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION",
-					"representation": "113"
-				},
-				{
-					"id": "C5C518B04A6BDE1A25CFF2F3B4B2613F",
-					"attribute": "86D02E974FB7C160EF4A94F47ACE2191",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION",
-					"representation": "131"
-				},
-				{
-					"id": "FCCB52A11DE8100DE1A3E8CC2C83A068",
-					"attribute": "86D02E974FB7C160EF4A94F47ACE2191",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION",
-					"representation": "151"
-				},
-				{
-					"id": "003B2D5F85C4D3D5A5EDEAD792EBECF3",
-					"attribute": "F09671C648C9F9635C46BC3FEFB2A332",
-					"semantics": "Eins-Kandidat-Anton-1982-01-01",
-					"representation": "181"
-				},
-				{
-					"id": "39E8BDCADECD15776B4672DD3F73C0DD",
-					"attribute": "F09671C648C9F9635C46BC3FEFB2A332",
-					"semantics": "Eins-Kandidat-Anton-1982-01-01",
-					"representation": "211"
-				},
-				{
-					"id": "2F1EFD1C579EBCEDF4EF15E0B2691705",
-					"attribute": "00D09EB069FAB9A39A0AED893928A1B0",
-					"semantics": "Zwei-Kandidat-Beat-1952-01-01",
-					"representation": "223"
-				},
-				{
-					"id": "1C5A462E7179B67B1363C6F85B6618F9",
-					"attribute": "00D09EB069FAB9A39A0AED893928A1B0",
-					"semantics": "Zwei-Kandidat-Beat-1952-01-01",
-					"representation": "241"
-				},
-				{
-					"id": "A68F8ACE9BF352B822C394C2C0E11C92",
-					"attribute": "FE9946D06413AF4372C547B429EE1A0C",
-					"semantics": "Drei-Kandidat-Christine-1965-01-01",
-					"representation": "251"
-				},
-				{
-					"id": "8B623C2E547B1C18785870802AD5116B",
-					"attribute": "FE9946D06413AF4372C547B429EE1A0C",
-					"semantics": "Drei-Kandidat-Christine-1965-01-01",
-					"representation": "257"
-				},
-				{
-					"id": "258F00440B1CABCDE232566AF3AFFA82",
-					"attribute": "B48C8424E0825B8B501BA38FC62790C7",
-					"semantics": "Vier-Kandidat-Dagmar-1968-01-01",
-					"representation": "263"
-				},
-				{
-					"id": "9CBE787F65AFD582F4B893552B34CDE4",
-					"attribute": "B48C8424E0825B8B501BA38FC62790C7",
-					"semantics": "Vier-Kandidat-Dagmar-1968-01-01",
-					"representation": "271"
-				},
-				{
-					"id": "6D57D7849F02E4FB2E4D88439363AEA1",
-					"attribute": "C10A753FA98680587F2BEC594C4169C7",
-					"semantics": "F\u00fcnf-Kandidat-Eberhard-1992-01-01",
-					"representation": "281"
-				},
-				{
-					"id": "F679351B2401FD7C1DBF4E6966E6E3C1",
-					"attribute": "C10A753FA98680587F2BEC594C4169C7",
-					"semantics": "F\u00fcnf-Kandidat-Eberhard-1992-01-01",
-					"representation": "283"
-				},
-				{
-					"id": "FB663A435AB2B5306D22CD54F122F2E5",
-					"attribute": "3EA07FB83236CD7490401635DCA28E89",
-					"semantics": "Sechs-Kandidat-Franziska-1970-01-29",
-					"representation": "313"
-				},
-				{
-					"id": "6F6ABB45EB55E3FD04BCB88123504DA5",
-					"attribute": "3EA07FB83236CD7490401635DCA28E89",
-					"semantics": "Sechs-Kandidat-Franziska-1970-01-29",
-					"representation": "317"
-				},
-				{
-					"id": "905862B2DC16D0114CDD747EEADB1D86",
-					"attribute": "FB315E0107F914017538556D1561E246",
-					"semantics": "Dreizehn-Kandidat-Maximilian-1964-01-01",
-					"representation": "331"
-				},
-				{
-					"id": "87F90680BEDB19419B2E4158F76C1F20",
-					"attribute": "FB315E0107F914017538556D1561E246",
-					"semantics": "Dreizehn-Kandidat-Maximilian-1964-01-01",
-					"representation": "337"
-				},
-				{
-					"id": "5B4EBF7B8FEA976630F9B644B94F7EFA",
-					"attribute": "0974C24312EEB2E869032E62798CD970",
-					"semantics": "Vierzehn-Kandidat-Nina-1967-01-01",
-					"representation": "353"
-				},
-				{
-					"id": "6192AE96BB492CDA0C677CE2CBBCA5C3",
-					"attribute": "0974C24312EEB2E869032E62798CD970",
-					"semantics": "Vierzehn-Kandidat-Nina-1967-01-01",
-					"representation": "359"
-				},
-				{
-					"id": "54D6C756A1F2EF5CD072B3B5E2D1C286",
-					"attribute": "3485B7D7807C55FFEF400DCC896C5423",
-					"semantics": "F\u00fcnfzehn-Kandidat-Orhan-1963-01-01",
-					"representation": "379"
-				},
-				{
-					"id": "205A726CC293C1BC9611E700B6372363",
-					"attribute": "3485B7D7807C55FFEF400DCC896C5423",
-					"semantics": "F\u00fcnfzehn-Kandidat-Orhan-1963-01-01",
-					"representation": "383"
-				},
-				{
-					"id": "3863F51A146C29DBB3A71B892C8FB949",
-					"attribute": "3D18DA70505EB6B46144F228BB227991",
-					"semantics": "Sechszehn-Kandidat-Patrick-1977-01-01",
-					"representation": "409"
-				},
-				{
-					"id": "0E0ACCF2D892CDCD1CD1E0852A3A49FD",
-					"attribute": "3D18DA70505EB6B46144F228BB227991",
-					"semantics": "Sechszehn-Kandidat-Patrick-1977-01-01",
-					"representation": "419"
-				},
-				{
-					"id": "BA51A38C4EA0CA061E5DD36BFDBD9886",
-					"attribute": "E5C65BE265C2C8B69D5FACA6B7B05093",
-					"semantics": "Siebzehn-Kandidat-Qadira-1970-01-01",
-					"representation": "421"
-				},
-				{
-					"id": "A47B1F16ACA650DBA2333A4DF3BB133A",
-					"attribute": "E5C65BE265C2C8B69D5FACA6B7B05093",
-					"semantics": "Siebzehn-Kandidat-Qadira-1970-01-01",
-					"representation": "433"
-				},
-				{
-					"id": "30562A392F1139B7CC22F9BB58CCD75A",
-					"attribute": "5990857441EFB3B0F416254075A4F52C",
-					"semantics": "Achtzehn-Kandidat-Rolf-1968-01-01",
-					"representation": "443"
-				},
-				{
-					"id": "83678125D5C2D981193793EDF9094FAD",
-					"attribute": "5990857441EFB3B0F416254075A4F52C",
-					"semantics": "Achtzehn-Kandidat-Rolf-1968-01-01",
-					"representation": "467"
-				},
-				{
-					"id": "94375D7231DE8A445D79D6B49F64E9EF",
-					"attribute": "C1A68E30E05790F0A33763683D33793A",
-					"semantics": "Neunzehn-Kandidat-Elena-1975-01-01",
-					"representation": "479"
-				},
-				{
-					"id": "36F7238919E015FDDF11B29196BFF6AA",
-					"attribute": "C1A68E30E05790F0A33763683D33793A",
-					"semantics": "Neunzehn-Kandidat-Elena-1975-01-01",
-					"representation": "491"
-				},
-				{
-					"id": "24088BE4FEBB43D3F620BEAF5B7A1496",
-					"attribute": "E75EF31829ADE4659144FC6543D822F4",
-					"semantics": "Zwanzig-Kandidat-Friedrich-1964-01-01",
-					"representation": "499"
-				},
-				{
-					"id": "2F260E5A6B2C5037E6511A27368419A3",
-					"attribute": "E75EF31829ADE4659144FC6543D822F4",
-					"semantics": "Zwanzig-Kandidat-Friedrich-1964-01-01",
-					"representation": "503"
-				},
-				{
-					"id": "F35CE534DF6EF2DBD31E4DC1915B2E29",
-					"attribute": "D14384E9E790FD6CE6ABB4DD724727C1",
-					"semantics": "Einundzwanzig-Kandidat-Gerda-1960-01-01",
-					"representation": "521"
-				},
-				{
-					"id": "7EAE845695D891FB43A12C5BC0A3E430",
-					"attribute": "D14384E9E790FD6CE6ABB4DD724727C1",
-					"semantics": "Einundzwanzig-Kandidat-Gerda-1960-01-01",
-					"representation": "523"
-				},
-				{
-					"id": "0AC75D97A9F3199328D93DC1E1CEF01A",
-					"attribute": "117B75A3520C77536F9DE231DD72C6B1",
-					"semantics": "Zweiundzwanzig-Kandidat-Horst-1986-01-01",
-					"representation": "541"
-				},
-				{
-					"id": "29B93EE2AC3AF944A962ABC3E266471A",
-					"attribute": "117B75A3520C77536F9DE231DD72C6B1",
-					"semantics": "Zweiundzwanzig-Kandidat-Horst-1986-01-01",
-					"representation": "547"
-				},
-				{
-					"id": "DF40977019489E0CD8B96BBD726E91A6",
-					"attribute": "730C0D42065B96FE7926E8AC9B1AE73C",
-					"semantics": "Dreiundzwanzig-Kandidat-Ines-1957-01-01",
-					"representation": "557"
-				},
-				{
-					"id": "3962883EAA164188229DF1073389AC0A",
-					"attribute": "730C0D42065B96FE7926E8AC9B1AE73C",
-					"semantics": "Dreiundzwanzig-Kandidat-Ines-1957-01-01",
-					"representation": "563"
-				},
-				{
-					"id": "9676B284E1167E207853459A3E95CE15",
-					"attribute": "5422ECE75A87E477CAF0BFE12D3236DA",
-					"semantics": "Vierundzwanzig-Kandidat-Jack-1984-01-01",
-					"representation": "571"
-				},
-				{
-					"id": "963595AD10A2AA0352FEC7A44169DAA3",
-					"attribute": "5422ECE75A87E477CAF0BFE12D3236DA",
-					"semantics": "Vierundzwanzig-Kandidat-Jack-1984-01-01",
-					"representation": "577"
-				},
-				{
-					"id": "C903E980335BEC57EC6373A16D0C4882",
-					"attribute": "DB1245C22ED71FF3292E6A6BF59E4D55",
-					"semantics": "F\u00fcnfundzwanzig-Kandidat-Klara-1981-01-01",
-					"representation": "593"
-				},
-				{
-					"id": "05A9E6B01CCCB9AD919D0A3F8FAACFE9",
-					"attribute": "DB1245C22ED71FF3292E6A6BF59E4D55",
-					"semantics": "F\u00fcnfundzwanzig-Kandidat-Klara-1981-01-01",
-					"representation": "619"
-				},
-				{
-					"id": "1D731A2137D6B79BAC023B3B36A72255",
-					"attribute": "800814940E5968AB34AFF555C840B103",
-					"semantics": "Acht-Kandidat-Hilde-1984-01-01",
-					"representation": "641"
-				},
-				{
-					"id": "8CA61131E4438E033C30EF44B7A7A484",
-					"attribute": "800814940E5968AB34AFF555C840B103",
-					"semantics": "Acht-Kandidat-Hilde-1984-01-01",
-					"representation": "643"
-				},
-				{
-					"id": "D933429AF194F1F6F81DC7C3A6858762",
-					"attribute": "DCCE7BF2FB833F125D2CA1D0C7B7C58F",
-					"semantics": "Partei 01",
-					"representation": "647"
-				},
-				{
-					"id": "DDABC0DB37C8CFA8F5844DE443934ED0",
-					"attribute": "BC8F982F7EA205CA4F46FBDA76296630",
-					"semantics": "Partei 02",
-					"representation": "653"
-				},
-				{
-					"id": "EBC6CB4C5A4035BD33A5BA26174A450C",
-					"attribute": "76931066B9CCB5D6B24BB73CB58E67A3",
-					"semantics": "Partei 03",
-					"representation": "659"
-				},
-				{
-					"id": "2D6839AF088EA5FB97D50F16C52E387F",
-					"attribute": "8CEE8E019B43E429F8E7698C419D64B0",
-					"semantics": "Partei 10",
-					"representation": "661"
-				},
-				{
-					"id": "107A4E1665AA505D3BC075ABC8CFA45F",
-					"attribute": "DBC6CB6CDC11C8364BB92C92D62705CE",
-					"semantics": "Wahlzettel ohne Parteibezeichnung",
-					"representation": "673"
-				}
-			],
-			"attributes": [
-				{
-					"id": "411C01FA95ECD4F954B116017373EC80",
-					"alias": "candidates",
-					"related": [],
-					"correctness": "true"
-				},
-				{
-					"id": "F09671C648C9F9635C46BC3FEFB2A332",
-					"alias": "nrw_test|8cc68a36-df81-4381-aaff-83544ffe6e6c",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"DCCE7BF2FB833F125D2CA1D0C7B7C58F"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "00D09EB069FAB9A39A0AED893928A1B0",
-					"alias": "nrw_test|d396ab8f-3c5f-4a88-81bc-494dba014287",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"DCCE7BF2FB833F125D2CA1D0C7B7C58F"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "FE9946D06413AF4372C547B429EE1A0C",
-					"alias": "nrw_test|d113bd2d-10aa-4519-89e9-ad7b49eafa76",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"DCCE7BF2FB833F125D2CA1D0C7B7C58F"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "B48C8424E0825B8B501BA38FC62790C7",
-					"alias": "nrw_test|1da9fbd3-07a5-4d9e-b3c1-2342a07684f2",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"DCCE7BF2FB833F125D2CA1D0C7B7C58F"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "C10A753FA98680587F2BEC594C4169C7",
-					"alias": "nrw_test|f74aacda-e4f1-493e-95b8-0984f0f18d89",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"DCCE7BF2FB833F125D2CA1D0C7B7C58F"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "3EA07FB83236CD7490401635DCA28E89",
-					"alias": "nrw_test|ed9f8446-fb14-4927-b5ec-b4db51cb77b1",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"DCCE7BF2FB833F125D2CA1D0C7B7C58F"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "FB315E0107F914017538556D1561E246",
-					"alias": "nrw_test|6eb5e01e-755a-4794-9781-b76a32e7175c",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"BC8F982F7EA205CA4F46FBDA76296630"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "0974C24312EEB2E869032E62798CD970",
-					"alias": "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"BC8F982F7EA205CA4F46FBDA76296630"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "3485B7D7807C55FFEF400DCC896C5423",
-					"alias": "nrw_test|93d09b22-5b53-46cd-97c3-ae9cb122eab0",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"BC8F982F7EA205CA4F46FBDA76296630"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "3D18DA70505EB6B46144F228BB227991",
-					"alias": "nrw_test|8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"BC8F982F7EA205CA4F46FBDA76296630"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "E5C65BE265C2C8B69D5FACA6B7B05093",
-					"alias": "nrw_test|8c12fee2-619f-47e1-82dd-cd4314c95807",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"BC8F982F7EA205CA4F46FBDA76296630"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "5990857441EFB3B0F416254075A4F52C",
-					"alias": "nrw_test|f5074d62-71f3-4a0e-9fb5-82cb03d4751e",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"BC8F982F7EA205CA4F46FBDA76296630"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "C1A68E30E05790F0A33763683D33793A",
-					"alias": "nrw_test|e5b16bd6-815b-4e02-8e9e-04064a19b6d0",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"8CEE8E019B43E429F8E7698C419D64B0"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "E75EF31829ADE4659144FC6543D822F4",
-					"alias": "nrw_test|3a89019a-87ba-45b6-ac92-501ace75d05f",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"76931066B9CCB5D6B24BB73CB58E67A3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "D14384E9E790FD6CE6ABB4DD724727C1",
-					"alias": "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"76931066B9CCB5D6B24BB73CB58E67A3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "117B75A3520C77536F9DE231DD72C6B1",
-					"alias": "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"76931066B9CCB5D6B24BB73CB58E67A3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "730C0D42065B96FE7926E8AC9B1AE73C",
-					"alias": "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"76931066B9CCB5D6B24BB73CB58E67A3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "5422ECE75A87E477CAF0BFE12D3236DA",
-					"alias": "nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"76931066B9CCB5D6B24BB73CB58E67A3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "DB1245C22ED71FF3292E6A6BF59E4D55",
-					"alias": "nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"76931066B9CCB5D6B24BB73CB58E67A3"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "800814940E5968AB34AFF555C840B103",
-					"alias": "nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80",
-						"8CEE8E019B43E429F8E7698C419D64B0"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "86D02E974FB7C160EF4A94F47ACE2191",
-					"alias": "4ea3eb45-4872-3418-81d9-1e928937fc1b",
-					"related": [
-						"411C01FA95ECD4F954B116017373EC80"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "DA98383A5F8AE429B8030681ED5376C0",
-					"alias": "lists",
-					"related": [],
-					"correctness": "true"
-				},
-				{
-					"id": "DCCE7BF2FB833F125D2CA1D0C7B7C58F",
-					"alias": "nrw_test|244ab111-a5d4-4090-bed3-79f850a27fa1",
-					"related": [
-						"DA98383A5F8AE429B8030681ED5376C0"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "BC8F982F7EA205CA4F46FBDA76296630",
-					"alias": "nrw_test|50504845-5222-4e70-8d34-f812fce04009",
-					"related": [
-						"DA98383A5F8AE429B8030681ED5376C0"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "76931066B9CCB5D6B24BB73CB58E67A3",
-					"alias": "nrw_test|9ef97382-006e-4e3d-b079-1b7e53da339b",
-					"related": [
-						"DA98383A5F8AE429B8030681ED5376C0"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "8CEE8E019B43E429F8E7698C419D64B0",
-					"alias": "nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c",
-					"related": [
-						"DA98383A5F8AE429B8030681ED5376C0"
-					],
-					"correctness": "false"
-				},
-				{
-					"id": "DBC6CB6CDC11C8364BB92C92D62705CE",
-					"alias": "nrw_test|99",
-					"related": [
-						"DA98383A5F8AE429B8030681ED5376C0"
-					],
-					"correctness": "false"
-				}
-			],
-			"questions": [
-				{
-					"id": "EBE4CA3F0AF23B8D953B4FFDC9A5153B",
-					"max": "6",
-					"min": "1",
-					"accumulation": "2",
-					"writeIn": false,
-					"blankAttribute": "86D02E974FB7C160EF4A94F47ACE2191",
-					"writeInAttributes": [],
-					"attribute": "411C01FA95ECD4F954B116017373EC80",
-					"fusions": [],
-					"questionNumber": "-",
-					"variantBallot": false,
-					"ballotIdentification": "-"
-				},
-				{
-					"id": "A375358AF072047C74FBE2D7398A153F",
-					"max": "1",
-					"min": "0",
-					"accumulation": "1",
-					"writeIn": false,
-					"blankAttribute": "DBC6CB6CDC11C8364BB92C92D62705CE",
-					"writeInAttributes": [],
-					"attribute": "DA98383A5F8AE429B8030681ED5376C0",
-					"fusions": [],
-					"questionNumber": "-",
-					"variantBallot": false,
-					"ballotIdentification": "-"
-				}
-			]
+		  "id": "39F9B7D5F544AFECC60E53B62F83CA88",
+		  "attribute": "847435F3B613A31B1D8C83D74E1560FF",
+		  "semantics": "Beispielwahl mit Write-Ins-WRITE_IN_POSITION-1",
+		  "representation": "683"
+		},
+		{
+		  "id": "BEBAECE3D435EF93E5E75105797C6DE0",
+		  "attribute": "9549F74B7EEFC0F2DF859F051F74C6D0",
+		  "semantics": "Rot-Doris-Doris-1961-11-29",
+		  "representation": "691"
+		},
+		{
+		  "id": "2E18A81B6897B7AE1693CCAC1A84231B",
+		  "attribute": "8B7C5C2C04C4D75CA11C71DE0102C708",
+		  "semantics": "Gelb-Henry-Henry-1954-11-29",
+		  "representation": "709"
 		}
-	],
-	"details": "Pending to synchronize",
-	"synchronized": "false",
-	"ballotBoxes": "516e2551-ee42-3401-9988-7dfebd0ac0c0"
+	  ],
+	  "attributes": [
+		{
+		  "id": "588A8E9AA75628FD6542517021C0956E",
+		  "alias": "candidates",
+		  "related": [],
+		  "correctness": "true"
+		},
+		{
+		  "id": "9549F74B7EEFC0F2DF859F051F74C6D0",
+		  "alias": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
+		  "related": [
+			"588A8E9AA75628FD6542517021C0956E",
+			"22766ABD5199C4394FDF1C1309B2B662"
+		  ],
+		  "correctness": "false"
+		},
+		{
+		  "id": "8B7C5C2C04C4D75CA11C71DE0102C708",
+		  "alias": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
+		  "related": [
+			"588A8E9AA75628FD6542517021C0956E",
+			"2D0388404A12AAA4E425694D3B6988CC"
+		  ],
+		  "correctness": "false"
+		},
+		{
+		  "id": "A6BC5C504981CBB9133D193B4D51E187",
+		  "alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+		  "related": [
+			"588A8E9AA75628FD6542517021C0956E"
+		  ],
+		  "correctness": "false"
+		},
+		{
+		  "id": "847435F3B613A31B1D8C83D74E1560FF",
+		  "alias": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
+		  "related": [
+			"588A8E9AA75628FD6542517021C0956E"
+		  ],
+		  "correctness": "false"
+		},
+		{
+		  "id": "22766ABD5199C4394FDF1C1309B2B662",
+		  "alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+		  "related": [],
+		  "correctness": "false"
+		},
+		{
+		  "id": "2D0388404A12AAA4E425694D3B6988CC",
+		  "alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+		  "related": [],
+		  "correctness": "false"
+		}
+	  ],
+	  "questions": [
+		{
+		  "id": "53C5E1BC00200492929BF65608BBD650",
+		  "max": "1",
+		  "min": "1",
+		  "accumulation": "1",
+		  "writeIn": true,
+		  "blankAttributes": [
+			"A6BC5C504981CBB9133D193B4D51E187"
+		  ],
+		  "writeInAttributes": [
+			"847435F3B613A31B1D8C83D74E1560FF"
+		  ],
+		  "attribute": "588A8E9AA75628FD6542517021C0956E",
+		  "fusions": [],
+		  "questionNumber": "-",
+		  "variantBallot": false,
+		  "ballotIdentification": "-"
+		}
+	  ]
+	}
+  ],
+  "details": "Pending to synchronize",
+  "synchronized": "false",
+  "ballotBoxes": "7228df42-9812-3434-a123-7af149a88672"
 }

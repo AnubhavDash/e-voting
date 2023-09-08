@@ -93,7 +93,9 @@
 						"max": 1,
 						"min": 0,
 						"accumulation": 1,
-						"blankAttribute": "e070a0c1c9fc467d99c3d6b12a9dce41",
+						"blankAttributes": [
+							"e070a0c1c9fc467d99c3d6b12a9dce41"
+						],
 						"writeInAttributes": [],
 						"attribute": "b0f09fe293c3422e80ced973d1534b76",
 						"questionNumber": "-",
@@ -248,7 +250,9 @@
 						"max": 1,
 						"min": 1,
 						"accumulation": 1,
-						"blankAttribute": "cb74bcb2e4014a658a7144bd60f9d383",
+						"blankAttributes": [
+							"cb74bcb2e4014a658a7144bd60f9d383"
+						],
 						"writeInAttributes": [],
 						"attribute": "67edf81481ba4f5fa601d080f790314a",
 						"questionNumber": "-",

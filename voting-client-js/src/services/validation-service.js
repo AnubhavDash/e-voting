@@ -4,7 +4,7 @@
 
 const {FailedValidationError} = require("./failed_validation_error");
 const {checkNotNull, checkArgument} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
-const {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY} = require("../voter-authentication/constants");
+const {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY, MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH} = require("../voter-authentication/constants");
 
 module.exports = (function () {
   'use strict';
@@ -84,8 +84,8 @@ module.exports = (function () {
       checkNotNull(actualVotingOption);
 
       const identifications = actualVotingOption.split("\|");
-      checkArgument(identifications.length === 1 || identifications.length === 2,
-        "The actual voting option should be either one identification or two identifications concatenated using |.");
+      checkArgument(identifications.length === 1 || identifications.length === 2 || identifications.length === 3,
+        "The actual voting option should be either one, two or three identifications concatenated using |.");
 
       const validXmlToken = new RegExp(VALID_XML_TOKEN_PATTERN, 'gm');
 
@@ -143,6 +143,15 @@ module.exports = (function () {
     }
   }
 
+  /**
+   * @returns {string}
+   */
+  const validateXsToken = function (toValidate) {
+    checkNotNull(toValidate);
+
+    return validateInAlphabet(toValidate, `^[\w\-]{1,${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}$`);
+  }
+
   return {
     validateUUID: validateUUID,
     validateBase64String: validateBase64String,
@@ -150,7 +159,8 @@ module.exports = (function () {
     validateBase32StringWithoutPadding: validateBase32StringWithoutPadding,
     validateExtendedAuthenticationFactor: validateExtendedAuthenticationFactor,
     validateBallotCastingKey: validateBallotCastingKey,
-    validateNonBlankUCS: validateNonBlankUCS
+    validateNonBlankUCS: validateNonBlankUCS,
+    validateXsToken: validateXsToken
   };
 
 })();

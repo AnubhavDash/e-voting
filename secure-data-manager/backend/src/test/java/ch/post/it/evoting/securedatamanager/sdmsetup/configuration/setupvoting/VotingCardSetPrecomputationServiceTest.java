@@ -224,7 +224,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
 		final GroupVector<PrimeGqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
 		final PrimesMappingTable pTable = IntStream.range(0, 3)
-				.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i), "semantics"))
+				.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i), "semantics", "correctnessInformation"))
 				.collect(Collectors.collectingAndThen(Collectors.toList(), PrimesMappingTable::from));
 
 		return new GenVerDatOutput.Builder()

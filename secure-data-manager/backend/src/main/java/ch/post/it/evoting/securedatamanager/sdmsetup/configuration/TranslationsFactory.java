@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.function.Predicate.not;
 
@@ -160,10 +161,15 @@ public class TranslationsFactory {
 						texts.setAll(electionInformationType.getCandidate().stream()
 								.map(candidateType -> {
 									// create a candidate text
+									final ObjectNode textLists = objectMapper.createObjectNode();
 									final String candidateIdentification = candidateType.getCandidateIdentification();
-									final String candidateAttributeId = candidateAttributeIdsMap.get(candidateIdentification);
 									final ArrayNode textCandidate = createGenericElectionTranslationTextCandidate(candidateType, languageType);
-									final ObjectNode textLists = objectMapper.createObjectNode().set(candidateAttributeId, textCandidate);
+									IntStream.range(0, electionType.getCandidateAccumulation().intValue())
+											.mapToObj(String::valueOf)
+											.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionType.getElectionIdentification(),
+													candidateIdentification, acc))
+											.map(candidateAttributeIdsMap::get)
+											.forEach(candidateAttributeId -> textLists.set(candidateAttributeId, textCandidate));
 
 									// create a candidate's dummy list text
 									return (ObjectNode) textLists
@@ -213,8 +219,14 @@ public class TranslationsFactory {
 					textCandidate.addObject().put(JsonConstants.CANDIDATE_TYPE_INITIAL_ACCUMULATION, candidateTypeInitialAccumulation);
 					textCandidate.addObject().put(JsonConstants.CANDIDATE_TYPE_POSITION_ON_LIST, candidateTypePositionOnList);
 
-					final String candidateAttributeId = candidateAttributeIdsMap.get(candidateIdentification);
-					return (ObjectNode) objectMapper.createObjectNode().set(candidateAttributeId, textCandidate);
+					final ObjectNode textListCandidate = objectMapper.createObjectNode();
+					IntStream.range(0, electionInformationType.getElection().getCandidateAccumulation().intValue())
+							.mapToObj(String::valueOf)
+							.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionInformationType.getElection().getElectionIdentification(),
+									candidateIdentification, acc))
+							.map(candidateAttributeIdsMap::get)
+							.forEach(candidateAttributeId -> textListCandidate.set(candidateAttributeId, textCandidate));
+					return textListCandidate;
 				}).reduce(objectMapper.createObjectNode(), ObjectNode::setAll);
 	}
 
@@ -325,13 +337,16 @@ public class TranslationsFactory {
 				.filter(ListType::isListEmpty)
 				.map(emptyList -> {
 					// blank candidate
-					final CandidatePositionType emptyListCandidate = emptyList.getCandidatePosition().get(0);
-					final String blankCandidateId = electionTypeAttributeIds.candidateAttributeIdsMap()
-							.get(emptyListCandidate.getCandidateListIdentification());
-					final String textCandidate = getInLanguage(languageType, emptyListCandidate.getCandidateTextOnPosition().getCandidateTextInfo(),
-							CandidateTextInfo::getLanguage, CandidateTextInfo::getCandidateText);
 					final ObjectNode textBlank = objectMapper.createObjectNode();
-					textBlank.putArray(blankCandidateId).addObject().put(JsonConstants.TEXT, textCandidate);
+					emptyList.getCandidatePosition()
+							.forEach(emptyListCandidate -> {
+								final String blankCandidateId = electionTypeAttributeIds.candidateAttributeIdsMap()
+										.get(emptyListCandidate.getCandidateListIdentification());
+								final String textCandidate = getInLanguage(languageType,
+										emptyListCandidate.getCandidateTextOnPosition().getCandidateTextInfo(),
+										CandidateTextInfo::getLanguage, CandidateTextInfo::getCandidateText);
+								textBlank.putArray(blankCandidateId).addObject().put(JsonConstants.TEXT, textCandidate);
+							});
 
 					// blank list
 					if (electionWithLists) {

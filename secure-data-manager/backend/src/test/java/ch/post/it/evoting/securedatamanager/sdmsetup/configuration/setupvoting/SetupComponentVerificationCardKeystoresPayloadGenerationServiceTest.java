@@ -182,8 +182,9 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 
 			final String actualVotingOption = "actualVotingOption";
 			final String semanticInformation = "semantics";
+			final String correctnessInformation = "correctnessInformation";
 			final PrimesMappingTable primesMappingTable = new PrimesMappingTable(
-					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation)));
+					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation)));
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));

@@ -110,7 +110,9 @@
 			"variantBallot": false,
 			"ballotIdentification": "-",
 			"fusions": [],
-			"blankAttribute": "7defa20679bc4582a1efcc7b33aed45a",
+			"blankAttributes": [
+				"7defa20679bc4582a1efcc7b33aed45a"
+			],
 			"writeInAttributes": [],
 			"attribute": "3e4cd5337e204f5591808887fa2cea02"
 		}

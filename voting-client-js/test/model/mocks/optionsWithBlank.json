@@ -56,7 +56,9 @@
 			"variantBallot": false,
 			"ballotIdentification": "-",
 			"fusions": [],
-			"blankAttribute": "b4f8afb4d56b449cbcd1ae28b94300ee",
+			"blankAttributes": [
+				"b4f8afb4d56b449cbcd1ae28b94300ee"
+			],
 			"writeInAttributes": [],
 			"attribute": "f9f3b581f27a43789f42f4841002d319"
 		}

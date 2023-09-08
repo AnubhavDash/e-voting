@@ -163,13 +163,15 @@ public class BallotContestFactory {
 		final ElectionType electionType = electionInformationType.getElection();
 		final String electionDescription = getInLanguage(LanguageType.DE, electionType.getElectionDescription().getElectionDescriptionInfo(),
 				ElectionDescriptionInfo::getLanguage, ElectionDescriptionInfo::getElectionDescription);
-		final String emptySemantics = String.join(SEMANTICS_DELIMITER, electionDescription, SEMANTICS_SUFFIX_EMPTY_CANDIDATE);
 
 		// create an option for all blank candidate positions
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
 		final List<ElectionOption> options = new ArrayList<>(emptyListType.getCandidatePosition().stream()
-				.map(CandidatePositionType::getCandidateListIdentification)
-				.map(candidateListIdentification -> createGenericOption(candidateAttributeIdsMap.get(candidateListIdentification), emptySemantics))
+				.map(candidatePosition -> {
+					final String emptySemantics = String.join(SEMANTICS_DELIMITER, electionDescription, SEMANTICS_SUFFIX_EMPTY_CANDIDATE,
+							String.valueOf(candidatePosition.getPositionOnList()));
+					return createGenericOption(candidateAttributeIdsMap.get(candidatePosition.getCandidateListIdentification()), emptySemantics);
+				})
 				.toList());
 
 		// create an option for all write-in candidate positions if write-ins allowed
@@ -182,11 +184,12 @@ public class BallotContestFactory {
 					return createGenericOption(candidateAttributeIdsMap.get(writeInAlias), writeInSemantics);
 				}).toList());
 
-		// create a candidate option as many times as there are accumulations
-		final int accumulations = electionType.getCandidateAccumulation().intValue();
+		// create a candidate option as many times as there are accumulation
+		final int candidateAccumulation = electionType.getCandidateAccumulation().intValue();
 		final List<CandidateType> candidates = electionInformationType.getCandidate();
 		if (candidates != null) {
-			options.addAll(createGenericElectionContestOptionCandidate(candidates, accumulations, candidateAttributeIdsMap));
+			options.addAll(createGenericElectionContestOptionCandidate(candidates, candidateAccumulation, candidateAttributeIdsMap,
+					electionType.getElectionIdentification()));
 		}
 
 		// create an option for all lists if there is at least one non-empty list
@@ -203,16 +206,17 @@ public class BallotContestFactory {
 		return options;
 	}
 
-	private static List<ElectionOption> createGenericElectionContestOptionCandidate(final List<CandidateType> candidates, final int accumulations,
-			final Map<String, String> candidateAttributeIdsMap) {
-		return IntStream.range(0, candidates.size() * accumulations)
-				.mapToObj(i -> candidates.get(i / accumulations))
-				.map(candidate -> {
-					final String semantics = String.join(SEMANTICS_DELIMITER, candidate.getFamilyName(), candidate.getFirstName(),
-							candidate.getCallName(), candidate.getDateOfBirth().toXMLFormat());
-					return createGenericOption(candidateAttributeIdsMap.get(candidate.getCandidateIdentification()), semantics);
-				})
-				.toList();
+	private static List<ElectionOption> createGenericElectionContestOptionCandidate(final List<CandidateType> candidates,
+			final int candidateAccumulation, final Map<String, String> candidateAttributeIdsMap, final String electionIdentification) {
+		return candidates.stream()
+				.flatMap(candidateType -> {
+					final String semantics = String.join(SEMANTICS_DELIMITER, candidateType.getFamilyName(), candidateType.getFirstName(),
+							candidateType.getCallName(), candidateType.getDateOfBirth().toXMLFormat());
+					return IntStream.range(0, candidateAccumulation)
+							.mapToObj(String::valueOf)
+							.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionIdentification, candidateType.getCandidateIdentification(), acc))
+							.map(candidateAlias -> createGenericOption(candidateAttributeIdsMap.get(candidateAlias), semantics));
+				}).toList();
 	}
 
 	private static List<ElectionAttributes> createElectionContestAttributes(final ElectionInformationType electionInformationType,
@@ -223,17 +227,19 @@ public class BallotContestFactory {
 		final String candidatesAttributeId = electionTypeAttributeIds.candidatesAttributeId();
 		attributes.add(new ElectionAttributes(candidatesAttributeId, ALIAS_CANDIDATES, List.of(), true));
 
-		// create an attribute for all candidate identifications
+		// create an attribute for all candidate identification considering accumulation
 		attributes.addAll(electionInformationType.getCandidate().stream()
-				.map(candidateType -> createElectionContestAttributeCandidate(electionInformationType, candidateType, electionTypeAttributeIds,
+				.flatMap(candidateType -> createElectionContestAttributeCandidate(electionInformationType, candidateType, electionTypeAttributeIds,
 						electionWithLists))
 				.toList());
 
-		// create an attribute for one blank candidate position
+		// create an attribute for all blank candidate positions
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
-		final String blankCandidateListIdentification = emptyListType.getCandidatePosition().get(0).getCandidateListIdentification();
-		attributes.add(new ElectionAttributes(candidateAttributeIdsMap.get(blankCandidateListIdentification), blankCandidateListIdentification,
-				List.of(candidatesAttributeId), false));
+		attributes.addAll(emptyListType.getCandidatePosition().stream()
+				.map(CandidatePositionType::getCandidateListIdentification)
+				.map(blankCandidateListIdentification -> new ElectionAttributes(candidateAttributeIdsMap.get(blankCandidateListIdentification),
+						blankCandidateListIdentification, List.of(candidatesAttributeId), false))
+				.toList());
 
 		// create an attribute for all write-in candidate positions if write-ins allowed
 		final ElectionType electionType = electionInformationType.getElection();
@@ -283,14 +289,11 @@ public class BallotContestFactory {
 		return attributes;
 	}
 
-	private static ElectionAttributes createElectionContestAttributeCandidate(final ElectionInformationType electionInformationType,
+	private static Stream<ElectionAttributes> createElectionContestAttributeCandidate(final ElectionInformationType electionInformationType,
 			final CandidateType candidateType, final ElectionTypeAttributeIds electionTypeAttributeIds, final boolean electionWithLists) {
 		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
 		final String candidateIdentification = candidateType.getCandidateIdentification();
-		final String candidateAttributeId = electionTypeAttributeIds.candidateAttributeIdsMap().get(candidateIdentification);
 		final Map<String, String> listAttributeIdsMap = electionTypeAttributeIds.listAttributeIdsMap();
-
-		final String alias = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, candidateIdentification);
 
 		final List<String> related = new ArrayList<>(List.of(electionTypeAttributeIds.candidatesAttributeId()));
 		// search all lists where the candidate identification appears at least once
@@ -306,7 +309,13 @@ public class BallotContestFactory {
 			related.add(listAttributeIdsMap.get(candidateIdentification));
 		}
 
-		return new ElectionAttributes(candidateAttributeId, alias, related, false);
+		return IntStream.range(0, electionInformationType.getElection().getCandidateAccumulation().intValue())
+				.mapToObj(String::valueOf)
+				.map(acc -> {
+					final String candidateAlias = String.join(ALIAS_JOIN_DELIMITER, electionIdentification, candidateIdentification, acc);
+					final String candidateAttributeId = electionTypeAttributeIds.candidateAttributeIdsMap().get(candidateAlias);
+					return new ElectionAttributes(candidateAttributeId, candidateAlias, related, false);
+				});
 	}
 
 	private static List<Question> createElectionContestQuestions(final ElectionInformationType electionInformationType,
@@ -314,7 +323,10 @@ public class BallotContestFactory {
 		final List<Question> questions = new ArrayList<>();
 
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
-		final String candidateListIdentification = emptyListType.getCandidatePosition().get(0).getCandidateListIdentification();
+		final List<String> blankAttributeIds = emptyListType.getCandidatePosition().stream()
+				.map(CandidatePositionType::getCandidateListIdentification)
+				.map(candidateAttributeIdsMap::get)
+				.toList();
 
 		final ElectionType electionType = electionInformationType.getElection();
 		final List<String> writeInAttributeIds = electionInformationType.getWriteInCandidate().stream()
@@ -326,23 +338,23 @@ public class BallotContestFactory {
 		// create a candidate question
 		questions.add(createElectionQuestion(random.genRandomBase16String(BASE16_ID_LENGTH),
 				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
-				electionType.getCandidateAccumulation().intValue(), candidateAttributeIdsMap.get(candidateListIdentification), writeInAttributeIds,
+				electionType.getCandidateAccumulation().intValue(), blankAttributeIds, writeInAttributeIds,
 				electionTypeAttributeIds.candidatesAttributeId()));
 
 		// create a list question if at least one list is not empty
 		if (electionWithLists) {
 			checkState(!electionType.isWriteInsAllowed(), "There cannot be write-ins with multiple lists.");
 			questions.add(createElectionQuestion(random.genRandomBase16String(BASE16_ID_LENGTH), 1, 0, 1,
-					electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification()), List.of(),
+					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification())), List.of(),
 					electionTypeAttributeIds.listsAttributeId()));
 		}
 
 		return questions;
 	}
 
-	private static Question createElectionQuestion(final String id, final int max, final int min, final int accumulation, final String blankAttribute,
-			final List<String> writeInAttributes, final String attribute) {
-		return createGenericQuestion(id, max, min, accumulation, blankAttribute, writeInAttributes, attribute, ELECTION_DUMMY_VALUE, false,
+	private static Question createElectionQuestion(final String id, final int max, final int min, final int accumulation,
+			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute) {
+		return createGenericQuestion(id, max, min, accumulation, blankAttributes, writeInAttributes, attribute, ELECTION_DUMMY_VALUE, false,
 				ELECTION_DUMMY_VALUE);
 	}
 
@@ -543,7 +555,7 @@ public class BallotContestFactory {
 							.collect(MoreCollectors.onlyElement());
 					final String attributeAnswerIdBlank = attributeIds.attributeAnswerId().get(getAnswerIdentification.apply(blankAnswer));
 					final String questionNumber = getQuestionNumber.apply(question);
-					return createGenericQuestion(random.genRandomBase16String(BASE16_ID_LENGTH), 1, 0, 1, attributeAnswerIdBlank,
+					return createGenericQuestion(random.genRandomBase16String(BASE16_ID_LENGTH), 1, 0, 1, List.of(attributeAnswerIdBlank),
 							List.of(), attributeQuestionId, questionNumber, variantBallot, ballotIdentification);
 				})
 				.toList();
@@ -554,11 +566,11 @@ public class BallotContestFactory {
 		return new ElectionOption(optionId, attribute, semantics, "1");
 	}
 
-	private static Question createGenericQuestion(final String id, final int max, final int min, final int accumulation, final String blankAttribute,
-			final List<String> writeInAttributes, final String attribute, final String questionNumber, final boolean variantBallot,
-			final String ballotIdentification) {
+	private static Question createGenericQuestion(final String id, final int max, final int min, final int accumulation,
+			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final String questionNumber,
+			final boolean variantBallot, final String ballotIdentification) {
 		final List<List<String>> fusions = List.of();
-		return new Question(id, max, min, accumulation, !writeInAttributes.isEmpty(), blankAttribute, writeInAttributes, attribute, fusions,
+		return new Question(id, max, min, accumulation, !writeInAttributes.isEmpty(), blankAttributes, writeInAttributes, attribute, fusions,
 				questionNumber, variantBallot, ballotIdentification);
 	}
 

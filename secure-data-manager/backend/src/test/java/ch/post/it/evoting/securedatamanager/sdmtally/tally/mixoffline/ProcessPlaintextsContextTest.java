@@ -37,7 +37,7 @@ class ProcessPlaintextsContextTest {
 		final PrimesMappingTable primesMappingTableFromOtherGroup = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
 						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(otherGqGroup, 1)
-								.get(0), "semantics")));
+								.get(0), "semantics", "correctnessInformation")));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ProcessPlaintextsContext(encryptionGroup, primesMappingTableFromOtherGroup));

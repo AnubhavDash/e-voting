@@ -119,7 +119,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 
 		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(IntStream.range(0, 9)
 				.mapToObj(i -> new PrimesMappingTableEntry(i + "151943c-0b78-4c96-b46e-3f209e65dc2c|3aa38c9e-6e93-3159-91e1-c3da90681572",
-						gqGroupGenerator.genSmallPrimeMember(), "Partei 0" + i))
+						gqGroupGenerator.genSmallPrimeMember(), "Partei 0" + i, "correctnessInformation" + i))
 				.collect(GroupVector.toGroupVector()));
 		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(random.genRandomBase16String(32),
 				"vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", random.genRandomBase16String(32),

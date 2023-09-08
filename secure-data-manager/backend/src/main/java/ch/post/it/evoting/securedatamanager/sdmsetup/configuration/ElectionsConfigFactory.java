@@ -239,24 +239,51 @@ public class ElectionsConfigFactory {
 	}
 
 	private static Map<String, String> generateCandidateAttributeIdsMap(final ElectionInformationType electionInformationType) {
-		// generate an attribute id for all candidate identifications
+		// generate an attribute id for all candidate identifications considering accumulation
+		final ElectionType electionType = electionInformationType.getElection();
+		final int candidateAccumulation = electionType.getCandidateAccumulation().intValue();
 		final Map<String, String> candidateAttributeIdsMap = electionInformationType.getCandidate().stream()
-				.collect(Collectors.toMap(CandidateType::getCandidateIdentification,
-						ignored -> random.genRandomBase16String(BASE16_ID_LENGTH)));
+				.flatMap(candidateType ->
+						IntStream.range(0, candidateAccumulation)
+								.mapToObj(String::valueOf)
+								.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionType.getElectionIdentification(),
+										candidateType.getCandidateIdentification(), acc))
+				).collect(Collectors.toMap(candidateAlias -> candidateAlias, ignored -> random.genRandomBase16String(BASE16_ID_LENGTH)));
 
 		// generate an attribute id for all blank candidates
-		final String blankCandidateAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
-		candidateAttributeIdsMap.putAll(electionInformationType.getList().stream()
-				.filter(ListType::isListEmpty)
-				.map(ListType::getCandidatePosition)
-				.flatMap(List::stream)
-				.map(CandidatePositionType::getCandidateListIdentification)
-				.distinct()
-				.map(candidateListIdentification -> Map.of(candidateListIdentification, blankCandidateAttributeId))
-				.flatMap(map -> map.entrySet().stream())
-				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
+		candidateAttributeIdsMap.putAll(generateBlankCandidateAttributeIdsMap(electionInformationType));
 
 		// generate an attribute id for all write-in candidates if write-ins allowed
+		candidateAttributeIdsMap.putAll(generateWriteInCandidateAttributeIdsMap(electionInformationType));
+
+		return candidateAttributeIdsMap;
+	}
+
+	private static Map<String, String> generateBlankCandidateAttributeIdsMap(final ElectionInformationType electionInformationType) {
+		final List<CandidatePositionType> emptyListCandidatePositions = electionInformationType.getList().stream()
+				.filter(ListType::isListEmpty)
+				.collect(MoreCollectors.onlyElement())
+				.getCandidatePosition();
+
+		final Map<String, String> candidateAttributeIdsMap = emptyListCandidatePositions.stream()
+				.map(CandidatePositionType::getCandidateListIdentification)
+				.distinct()
+				.map(candidateListIdentification -> {
+					final String blankCandidateAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
+					return Map.of(candidateListIdentification, blankCandidateAttributeId);
+				})
+				.flatMap(map -> map.entrySet().stream())
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
+		checkState(candidateAttributeIdsMap.size() == emptyListCandidatePositions.size(),
+				"The empty list candidate position identifications must be unique. [electionIdentification: %s]",
+				electionIdentification);
+
+		return candidateAttributeIdsMap;
+	}
+
+	private static Map<String, String> generateWriteInCandidateAttributeIdsMap(final ElectionInformationType electionInformationType) {
 		final ElectionType election = electionInformationType.getElection();
 		final boolean atLeastOneWriteInCandidate = !electionInformationType.getWriteInCandidate().isEmpty();
 		checkState(election.isWriteInsAllowed() == atLeastOneWriteInCandidate,
@@ -264,8 +291,13 @@ public class ElectionsConfigFactory {
 		checkState(hasNoDuplicates(electionInformationType.getWriteInCandidate().stream()
 						.map(WriteInCandidateType::getWriteInCandidateIdentification).toList()),
 				"The write-in candidate identifications must be unique.");
-		candidateAttributeIdsMap.putAll(electionInformationType.getWriteInCandidate().stream()
+		checkState(!election.isWriteInsAllowed() || (electionInformationType.getWriteInCandidate().size() == election.getNumberOfMandates()),
+				"There must be as many write-in candidates as number of mandates in the election. [electionIdentification: %s]",
+				election.getElectionIdentification());
+
+		return electionInformationType.getWriteInCandidate().stream()
 				.map(WriteInCandidateType::getWriteInCandidateIdentification)
+				.distinct()
 				.map(writeInCandidateIdentification -> {
 					final String writeInAlias = String.join(ALIAS_JOIN_DELIMITER, election.getElectionIdentification(),
 							writeInCandidateIdentification);
@@ -273,9 +305,7 @@ public class ElectionsConfigFactory {
 					return Map.of(writeInAlias, writeInCandidateAttributeId);
 				})
 				.flatMap(map -> map.entrySet().stream())
-				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue)));
-
-		return candidateAttributeIdsMap;
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 	}
 
 	private static ArrayNode createElectionEvents(final Configuration configuration, final ObjectNode electionEventId,

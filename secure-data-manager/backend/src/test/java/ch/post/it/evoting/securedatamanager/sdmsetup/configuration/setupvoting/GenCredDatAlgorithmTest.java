@@ -73,7 +73,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(encodedVotingOptions.size()).toList();
 	private final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(IntStream.range(0, actualVotingOptions.size())
-			.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information"))
+			.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information", "correctnessInformation"))
 			.toList());
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	private final String electionEventId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);

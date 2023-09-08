@@ -336,7 +336,7 @@ class MixOfflineFacadeTest {
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 					encryptionGroup, 1);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
 			return new VerificationCardSetContext(ANY_ID, verificationCardSetAlias, verificationCardSetDescription, uuid, startTime, finishTime,
 					false, 0, 1, 0, primesMappingTable);
 		}
