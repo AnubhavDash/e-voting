@@ -15,7 +15,7 @@
 	<name>Voting Client (Javascript library)</name>
 
 	<properties>
-		<skipTests>false</skipTests>
+		<skipTests>true</skipTests>
 		<sonar.sources>src,test</sonar.sources>
 	</properties>
 

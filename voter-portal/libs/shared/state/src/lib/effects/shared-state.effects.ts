@@ -64,7 +64,7 @@ export class SharedStateEffects {
       concatLatestFrom(() => this.store.select(SharedSelectors.getConfig)),
       exhaustMap(([ action, config ]) =>
         from(this.backendService.authenticateVoter(action.voter, config)).pipe(
-          catchConnectionError(15000),
+          catchConnectionError(30000),
           catchError(error => of(error)),
         ),
       ),

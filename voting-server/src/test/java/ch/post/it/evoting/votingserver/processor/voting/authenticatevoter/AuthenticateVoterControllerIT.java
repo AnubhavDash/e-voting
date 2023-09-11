@@ -26,15 +26,21 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
@@ -252,8 +258,13 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup, elGamalGenerator.genRandomPublicKey(1),
 				elGamalGenerator.genRandomPublicKey(1));
 
+		final GqGroup gqGroup = GroupTestData.getGroupP59();
+		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry("3",
+				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic", "correctness");
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(GroupVector.of(primesMappingTableEntry));
+
 		return new AuthenticateVoterResponsePayload(VerificationCardState.INITIAL, voterMaterial, voterAuthenticationData, "verification card",
-				votingClientPublicKeys);
+				votingClientPublicKeys, primesMappingTable);
 	}
 
 	@TestConfiguration

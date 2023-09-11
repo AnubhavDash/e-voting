@@ -27,7 +27,9 @@
     "karma-jasmine": "5.1.0",
     "karma-spec-reporter": "0.0.36",
     "shx": "0.3.4",
-    "webpack": "5.88.1",
+    "ts-loader": "9.4.4",
+    "typescript": "5.2.2",
+    "webpack": "5.88.2",
     "webpack-cli": "5.1.4"
   },
   "browser": {

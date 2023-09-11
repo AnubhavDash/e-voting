@@ -104,4 +104,7 @@ public class VerificationCardSetEntity {
 		return ballotBoxFinishTime;
 	}
 
+	public byte[] getPrimesMappingTable() {
+		return primesMappingTable;
+	}
 }
