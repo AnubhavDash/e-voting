@@ -152,7 +152,7 @@ export function validateNonBlankUCS(toValidate: string): string {
 export function validateXsToken(toValidate: string): string {
   checkNotNull(toValidate);
 
-  return validateInAlphabet(toValidate, `^[\w\-]{1,${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}$`);
+  return validateInAlphabet(toValidate, `^[\\w\-]{1,${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}}$`);
 }
 
 /**
