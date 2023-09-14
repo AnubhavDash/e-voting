@@ -35,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -49,7 +50,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final int DESIRED_NUMBER_OF_PRIMES = 3;
+	private static final int DESIRED_NUMBER_OF_PRIMES = 9;
 
 	private String electionEventId;
 	private ElectionEventContextPayload electionEventContextPayload;
@@ -120,10 +121,12 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime endTime = startTime.plusWeeks(4);
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
+
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(largeGqGroup,
 				DESIRED_NUMBER_OF_PRIMES);
 
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(gqGroup, IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(largeGqGroup, IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
 				.mapToObj(i -> new PrimesMappingTableEntry(i + "151943c-0b78-4c96-b46e-3f209e65dc2c|3aa38c9e-6e93-3159-91e1-c3da90681572",
 						smallPrimeGroupMembers.get(i), "Partei 0" + i, "correctnessInformation" + i))
 				.collect(GroupVector.toGroupVector()));
