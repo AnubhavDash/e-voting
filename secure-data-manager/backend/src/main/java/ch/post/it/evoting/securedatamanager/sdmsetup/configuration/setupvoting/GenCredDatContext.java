@@ -137,7 +137,7 @@ public final class GenCredDatContext {
 
 			checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(gqGroup),
 					"The choiceReturnCodesEncryptionPublicKey and electionPublicKey must have the same group.");
-			checkArgument(primesMappingTable.getPTable().getGroup().equals(gqGroup),
+			checkArgument(primesMappingTable.getEncryptionGroup().equals(gqGroup),
 					"The primesMappingTable and electionPublicKey must have the same group.");
 
 			// The constructor of the PrimesMappingTable ensures the pTable is not empty, and the list of actualVotingOptions, encodedVotingOptions

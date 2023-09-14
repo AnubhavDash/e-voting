@@ -16,7 +16,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
@@ -181,13 +180,9 @@ public class AuthenticateVoterService {
 	private PrimesMappingTable getPrimesMappingTable(final String verificationCardSetId) {
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId);
 
-		final GqGroup encryptionGroup = verificationCardSetEntity.getElectionEventEntity().getEncryptionGroup();
-
 		final byte[] primesMappingTableBytes = verificationCardSetEntity.getPrimesMappingTable();
 		try {
-			return objectMapper.reader()
-					.withAttribute("group", encryptionGroup)
-					.readValue(primesMappingTableBytes, PrimesMappingTable.class);
+			return objectMapper.readValue(primesMappingTableBytes, PrimesMappingTable.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(String.format("Failed to deserialize primes mapping table. [verificationCardSetId: %s]", verificationCardSetId), e);
 		}

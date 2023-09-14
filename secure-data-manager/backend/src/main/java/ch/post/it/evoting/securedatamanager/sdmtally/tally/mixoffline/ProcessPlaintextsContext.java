@@ -20,7 +20,7 @@ public record ProcessPlaintextsContext(GqGroup encryptionGroup, PrimesMappingTab
 	public ProcessPlaintextsContext {
 		checkNotNull(encryptionGroup);
 		checkNotNull(primesMappingTable);
-		checkArgument(primesMappingTable.getPTable().getGroup().equals(encryptionGroup),
+		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
 				"The primes mapping table's entries must belong to the encryption group.");
 	}
 }

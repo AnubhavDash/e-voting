@@ -28,7 +28,9 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -47,6 +49,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final int DESIRED_NUMBER_OF_PRIMES = 3;
 
 	private String electionEventId;
 	private ElectionEventContextPayload electionEventContextPayload;
@@ -117,9 +120,12 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime endTime = startTime.plusWeeks(4);
 
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(IntStream.range(0, 9)
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+				DESIRED_NUMBER_OF_PRIMES);
+
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(gqGroup, IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
 				.mapToObj(i -> new PrimesMappingTableEntry(i + "151943c-0b78-4c96-b46e-3f209e65dc2c|3aa38c9e-6e93-3159-91e1-c3da90681572",
-						gqGroupGenerator.genSmallPrimeMember(), "Partei 0" + i, "correctnessInformation" + i))
+						smallPrimeGroupMembers.get(i), "Partei 0" + i, "correctnessInformation" + i))
 				.collect(GroupVector.toGroupVector()));
 		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(random.genRandomBase16String(32),
 				"vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", random.genRandomBase16String(32),

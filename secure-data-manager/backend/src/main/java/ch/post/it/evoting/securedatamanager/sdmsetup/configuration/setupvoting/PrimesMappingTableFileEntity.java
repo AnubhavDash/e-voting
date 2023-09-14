@@ -47,7 +47,7 @@ record PrimesMappingTableFileEntity(GqGroup encryptionGroup, String electionEven
 		validateUUID(verificationCardSetId);
 		checkNotNull(primesMappingTable);
 
-		checkArgument(encryptionGroup.equals(primesMappingTable.getPTable().getGroup()),
+		checkArgument(encryptionGroup.equals(primesMappingTable.getEncryptionGroup()),
 				"The encryption group does not correspond to the one of the primes mapping table.");
 	}
 

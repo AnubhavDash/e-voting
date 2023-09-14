@@ -49,7 +49,7 @@ public class PrimesMappingTableService {
 		validateUUID(verificationCardSetId);
 		checkNotNull(primesMappingTable);
 
-		final GqGroup encryptionGroup = primesMappingTable.getPTable().getGroup();
+		final GqGroup encryptionGroup = primesMappingTable.getEncryptionGroup();
 
 		final PrimesMappingTableFileEntity primesMappingTableFileEntity = new PrimesMappingTableFileEntity(encryptionGroup, electionEventId,
 				verificationCardSetId, primesMappingTable);

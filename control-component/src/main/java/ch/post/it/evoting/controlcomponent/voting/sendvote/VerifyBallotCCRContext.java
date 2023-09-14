@@ -38,7 +38,7 @@ public record VerifyBallotCCRContext(GqGroup encryptionGroup, int nodeId, String
 		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly positive.");
 		checkNotNull(primesMappingTable);
 
-		checkArgument(encryptionGroup.equals(primesMappingTable.getPTable().getGroup()), "All context must have the same encryption group.");
+		checkArgument(encryptionGroup.equals(primesMappingTable.getEncryptionGroup()), "All context must have the same encryption group.");
 	}
 
 }

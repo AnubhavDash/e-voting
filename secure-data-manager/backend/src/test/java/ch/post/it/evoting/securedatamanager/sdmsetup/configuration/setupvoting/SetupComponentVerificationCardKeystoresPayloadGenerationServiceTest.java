@@ -174,7 +174,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		void setup() throws SignatureException, IOException {
 			final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 
-			List<String> verificationCardIds = Stream.generate(() -> random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(SIZE)
+			final List<String> verificationCardIds = Stream.generate(() -> random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
+					.limit(SIZE)
 					.toList();
 
 			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
@@ -183,8 +184,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final String actualVotingOption = "actualVotingOption";
 			final String semanticInformation = "semantics";
 			final String correctnessInformation = "correctnessInformation";
-			final PrimesMappingTable primesMappingTable = new PrimesMappingTable(
-					GroupVector.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation)));
+			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+					List.of(new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation)));
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));

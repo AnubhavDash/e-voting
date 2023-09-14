@@ -86,7 +86,7 @@ public class ElectionEventContextPersistenceService {
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
 				verificationCardSetContexts, startTime, finishTime);
-		final GqGroup encryptionGroup = verificationCardSetContexts.get(0).primesMappingTable().getPTable().getGroup();
+		final GqGroup encryptionGroup = verificationCardSetContexts.get(0).primesMappingTable().getEncryptionGroup();
 		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(encryptionGroup, electionEventContext);
 		electionEventContextPayloadService.save(electionEventContextPayload);
 

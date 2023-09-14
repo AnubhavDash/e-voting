@@ -93,7 +93,7 @@ public class ProcessPlaintextsService {
 				"The final payload's election event ID must be the same as the given election event ID.");
 		checkArgument(ballotBoxId.equals(finalPayload.getBallotBoxId()),
 				"The final payload's ballot box ID must be the same as the given election event ID.");
-		checkArgument(finalPayload.getEncryptionGroup().equals(primesMappingTable.getPTable().getGroup()),
+		checkArgument(finalPayload.getEncryptionGroup().equals(primesMappingTable.getEncryptionGroup()),
 				"The final payload and primes mapping table must have the same group.");
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();

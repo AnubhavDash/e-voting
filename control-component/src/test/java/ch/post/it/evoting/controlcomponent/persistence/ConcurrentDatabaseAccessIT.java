@@ -216,7 +216,7 @@ class ConcurrentDatabaseAccessIT {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry("3",
 				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic", "correctnessInformation");
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(GroupVector.of(primesMappingTableEntry));
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(gqGroup, GroupVector.of(primesMappingTableEntry));
 		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable);
 	}
 
@@ -234,7 +234,7 @@ class ConcurrentDatabaseAccessIT {
 		awaitWithRuntimeException(countDownLatch, 1);
 	}
 
-	private void awaitWithRuntimeException(final CountDownLatch countDownLatch, int timeout) {
+	private void awaitWithRuntimeException(final CountDownLatch countDownLatch, final int timeout) {
 		final boolean awaited;
 		try {
 			awaited = countDownLatch.await(timeout, TimeUnit.SECONDS);

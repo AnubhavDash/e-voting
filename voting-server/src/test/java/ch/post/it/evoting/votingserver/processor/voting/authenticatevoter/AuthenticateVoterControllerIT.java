@@ -261,7 +261,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry("3",
 				PrimeGqElement.PrimeGqElementFactory.fromValue(7, gqGroup), "semantic", "correctness");
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(GroupVector.of(primesMappingTableEntry));
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(gqGroup, GroupVector.of(primesMappingTableEntry));
 
 		return new AuthenticateVoterResponsePayload(VerificationCardState.INITIAL, voterMaterial, voterAuthenticationData, "verification card",
 				votingClientPublicKeys, primesMappingTable);

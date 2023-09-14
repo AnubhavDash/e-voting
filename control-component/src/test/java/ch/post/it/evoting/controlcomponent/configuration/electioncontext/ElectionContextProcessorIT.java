@@ -66,6 +66,7 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	@Autowired
 	private ObjectMapper objectMapper;
+
 	@Autowired
 	private ElectionEventService electionEventService;
 
