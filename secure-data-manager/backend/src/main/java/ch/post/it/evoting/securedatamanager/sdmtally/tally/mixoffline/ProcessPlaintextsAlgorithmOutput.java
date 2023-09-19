@@ -15,7 +15,7 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 
 /**
  * Regroups the outputs of the ProcessPlaintexts algorithm.
@@ -82,6 +82,6 @@ public record ProcessPlaintextsAlgorithmOutput(GroupVector<GroupVector<PrimeGqEl
 		// The selected decoded voting options must be valid actual voting options.
 		this.L_decodedVotes.stream().parallel()
 				.flatMap(Collection::stream)
-				.forEach(Validations::validateActualVotingOption);
+				.forEach(ActualVotingOptionsValidation::validate);
 	}
 }

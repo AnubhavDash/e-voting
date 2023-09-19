@@ -4,8 +4,8 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateExtendedAuthenticationFactor;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -35,8 +35,8 @@ public record GetVoterAuthenticationDataInput(List<String> startVotingKeys, List
 		final List<String> extendedAuthenticationFactorsCopy = List.copyOf(extendedAuthenticationFactors);
 		checkArgument(!extendedAuthenticationFactorsCopy.isEmpty(), "The extended authentication factors must not be empty.");
 
-		extendedAuthenticationFactorsCopy.forEach(extendedAuthenticationFactor -> validateExtendedAuthenticationFactor(extendedAuthenticationFactor,
-				extendedAuthenticationFactorLength));
+		extendedAuthenticationFactorsCopy.forEach(
+				extendedAuthenticationFactor -> validate(extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 
 		checkArgument(startVotingKeysCopy.size() == extendedAuthenticationFactorsCopy.size(),
 				"There must be as many extended authentication factors as start voting keys.");

@@ -40,6 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
@@ -108,7 +109,7 @@ public class GenVerDatAlgorithm {
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(actualVotingOptions);
 		checkNotNull(semanticInformation);
-		actualVotingOptions.stream().parallel().forEach(Validations::validateActualVotingOption);
+		actualVotingOptions.stream().parallel().forEach(ActualVotingOptionsValidation::validate);
 		semanticInformation.stream().parallel().forEach(Validations::validateNonBlankUCS);
 
 		final List<PrimeGqElement> p_tilde = List.copyOf(encodedVotingOptions);
