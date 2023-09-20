@@ -2,9 +2,9 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { SendVoteResponse } from "./voting-phase/send-vote/send-vote.types";
-import { ConfirmVoteResponse } from "./voting-phase/confirm-vote/confirm-vote.types";
-import { AuthenticateVoterResponse } from "./voting-phase/authenticate-voter/authenticate-voter.types";
+import { SendVoteResponse } from "./protocol/voting-phase/send-vote/send-vote.types";
+import { ConfirmVoteResponse } from "./protocol/voting-phase/confirm-vote/confirm-vote.types";
+import { AuthenticateVoterResponse } from "./protocol/voting-phase/authenticate-voter/authenticate-voter.types";
 
 /**
  * Wraps the worker calls and responses with a promise.
@@ -24,14 +24,14 @@ export class WorkerWrapper {
    * Provides a fresh new instance of WorkerWrapper.
    * @returns {WorkerWrapper}
    */
-  static getInstance() {
+  static getInstance(): WorkerWrapper {
     if (!WorkerWrapper.instance) {
       WorkerWrapper.instance = new WorkerWrapper();
     }
     return WorkerWrapper.instance;
   }
 
-  invoke(operation:string): Promise<WorkerWrapperResponse> {
+  invoke(operation: string): Promise<WorkerWrapperResponse> {
     return sendRequestToWorker(this.worker, {
       operation: operation,
       args: [].slice.call(arguments, 1)
@@ -52,7 +52,6 @@ const callbacks = {
 };
 
 
-
 /**
  * Sends a request to the worker api.
  * @param {Worker} worker - the worker object who expect request.
@@ -71,23 +70,11 @@ function sendRequestToWorker(worker: Worker, payload: WorkerRequestPayload): Pro
 }
 
 /**
- * @typedef {object} WorkerResponsePayload.
- * @property {string} operation, the responding worker operation.
- * @property {unknown} [result], the operation result.
- * @property {unknown} [error], the operation error.
- */
-
-/**
- * @typedef {object} MessageEvent.
- * @property {WorkerResponsePayload} data, the response of the worker.
- */
-
-/**
  * Handles a worker response.
- * @param {MessageEvent} workerMessage, the message received from the worker.
+ * @param {CustomMessageEvent} workerMessage - the message received from the worker.
  * @returns {Promise<unknown>|unknown}
  */
-function handleResponseFromWorker(workerMessage) {
+function handleResponseFromWorker(workerMessage: CustomMessageEvent): void {
   const { operation, result, error } = workerMessage.data;
   if (result) {
     const resolve = callbacks.resolves[operation];
@@ -98,7 +85,7 @@ function handleResponseFromWorker(workerMessage) {
     }
   } else {
     const reject = callbacks.rejects[operation];
-    if (reject && error) {
+    if (reject) {
       reject(error);
     } else {
       throw new Error(`Unhandled worker error [operation: ${operation}]`);
@@ -108,4 +95,14 @@ function handleResponseFromWorker(workerMessage) {
   // Delete callbacks
   delete callbacks.resolves[operation];
   delete callbacks.rejects[operation];
+}
+
+interface WorkerResponsePayload {
+  operation: string;
+  result?: any;
+  error?: any;
+}
+
+interface CustomMessageEvent extends MessageEvent {
+  data: WorkerResponsePayload;
 }

@@ -27,8 +27,8 @@ module.exports = {
     extensions: ['.ts', '.js']
   },
   performance: {
-    maxAssetSize: 500000,
-    maxEntrypointSize: 500000,
+    maxAssetSize: 1500000,
+    maxEntrypointSize: 1500000,
   },
   optimization: {
     minimize: false,

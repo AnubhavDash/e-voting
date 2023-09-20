@@ -64,7 +64,7 @@ export function serializeElGamalMultiRecipientMessage(message: ElGamalMultiRecip
  *
  * @returns {string} the serialized string.
  */
-export function serializeElGamalCiphertext(ciphertext: ElGamalMultiRecipientCiphertext) {
+export function serializeElGamalCiphertext(ciphertext: ElGamalMultiRecipientCiphertext): string {
   const serializedPhis = ciphertext.phis.elements
     .map(phi => serializeGroupElement(phi));
 

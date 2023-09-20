@@ -9,7 +9,7 @@ import { Base64Service } from "crypto-primitives-ts/lib/esm/math/base64_service"
 import { byteArrayToInteger } from "crypto-primitives-ts/lib/esm/conversions";
 import { ImmutableBigInteger } from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import { ImmutableUint8Array } from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import { EncryptionParameters } from "../voting-phase/authenticate-voter/authenticate-voter.types";
+import { EncryptionParameters } from "../protocol/voting-phase/authenticate-voter/authenticate-voter.types";
 import { ElGamalMultiRecipientPublicKey } from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 const base64Service = new Base64Service();
@@ -59,7 +59,7 @@ export function deserializeGqElement(element: string, gqGroup: GqGroup): GqEleme
 /**
  * Deserializes an {@link ElGamalMultiRecipientPublicKey}.
  *
- * @param string[]} element - the element to deserialize. Must be not null.
+ * @param {string[]} element - the element to deserialize. Must be not null.
  * @param {GqGroup} gqGroup - the GqGroup. Must be not null.
  *
  * @returns {ElGamalMultiRecipientPublicKey} the deserialized {ElGamalMultiRecipientPublicKey}.

@@ -2,10 +2,10 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { SendVoteResponse } from "./voting-phase/send-vote/send-vote.types";
-import { ConfirmVoteResponse } from "./voting-phase/confirm-vote/confirm-vote.types";
-import { AuthenticateVoterResponse } from "./voting-phase/authenticate-voter/authenticate-voter.types";
 import { WorkerWrapper } from "./worker-wrapper";
+import { SendVoteResponse } from "./protocol/voting-phase/send-vote/send-vote.types";
+import { ConfirmVoteResponse } from "./protocol/voting-phase/confirm-vote/confirm-vote.types";
+import { AuthenticateVoterResponse } from "./protocol/voting-phase/authenticate-voter/authenticate-voter.types";
 
 /**
  * Provides an API to the Voter-Portal to communicate with the Voting-Server for all the voting phases described in the protocol.
@@ -13,7 +13,7 @@ import { WorkerWrapper } from "./worker-wrapper";
 
 // Expose the OvApi object on the global window object
 export class OnlineVotingApi {
-  private static workerWrapper = WorkerWrapper.getInstance();
+  private static workerWrapper: WorkerWrapper = WorkerWrapper.getInstance();
 
   /**
    * Authenticates the voter to the Voting-Server.
@@ -32,13 +32,13 @@ export class OnlineVotingApi {
   /**
    * Sends the vote to the Voting-Server.
    *
-   * @param {string[]} selectedVotingOptions - the voter selected voting options.
-   * @param {string[]} voterWriteIns - the voter write ins.
+   * @param {string[]} selectedEncodedVotingOptions - the voter's selected encoded voting options.
+   * @param {string[]} selectedWriteIns - the voter's selected write-ins.
    * @returns {Promise<SendVoteResponse>} - the sendVote response.
    */
-  static sendVote(selectedVotingOptions: string[], voterWriteIns: string []): Promise<SendVoteResponse> {
+  static sendVote(selectedEncodedVotingOptions: string[], selectedWriteIns: string []): Promise<SendVoteResponse> {
     // @ts-ignore
-    return this.workerWrapper.invoke("sendVote", selectedVotingOptions, voterWriteIns);
+    return this.workerWrapper.invoke("sendVote", selectedEncodedVotingOptions, selectedWriteIns);
   }
 
   /**

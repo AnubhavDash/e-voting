@@ -8,7 +8,7 @@ import { checkNotNull } from "crypto-primitives-ts/lib/esm/validation/preconditi
 import { ImmutableArray } from "crypto-primitives-ts/lib/esm/immutable_array";
 import { PrimeGqElement } from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import { GroupVectorElement } from "crypto-primitives-ts/lib/esm/group_vector_element";
-import { validateActualVotingOption, validateNonBlankUCS, validateXsToken } from "../services/validation-service";
+import { validateActualVotingOption, validateNonBlankUCS, validateXsToken } from "../services/format-validator";
 
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
