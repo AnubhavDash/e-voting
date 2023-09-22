@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.orchestrator.voting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
 import java.util.List;
@@ -41,9 +42,14 @@ public class CommandFacade {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void saveRequestInNewTransaction(final byte[] payload, final String correlationId, final String contextId, final Context context,
+			final int nodeId) {
+		saveRequest(payload, correlationId, contextId, context, nodeId);
+	}
+
+	@Transactional
 	public void saveRequest(final byte[] payload, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
-
 		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
 				.context(context.toString())
@@ -51,7 +57,7 @@ public class CommandFacade {
 				.nodeId(nodeId)
 				.build();
 		commandService.saveRequest(commandId, payload);
-		LOGGER.info("Saved request [commandId: {}]", commandId);
+		LOGGER.info("Saved request. [commandId: {}]", commandId);
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -109,7 +115,7 @@ public class CommandFacade {
 	 * @throws IllegalStateException if the number of commands found is not the expected.
 	 */
 	@Transactional(isolation = Isolation.SERIALIZABLE)
-	public List<Command> getAllNodesResponses(String correlationId) {
+	public List<Command> getAllNodesResponses(final String correlationId) {
 		final List<Command> allMessagesWithCorrelationId = commandService.findAllCommandsWithResponsePayload(correlationId);
 		if (allMessagesWithCorrelationId.size() != NODE_IDS.size()) {
 			throw new IllegalStateException(String.format("The number of node response is invalid. [expected: %s, actual: %s]",
@@ -125,4 +131,11 @@ public class CommandFacade {
 
 	}
 
+	@Transactional
+	public List<String> getAllDistinctContextIdsByContextAndContextIdLike(final Context context, final String contextId) {
+		checkNotNull(context);
+		checkNotNull(contextId);
+
+		return commandService.findAllDistinctContextIdsByContextAndContextIdLike(context, contextId);
+	}
 }

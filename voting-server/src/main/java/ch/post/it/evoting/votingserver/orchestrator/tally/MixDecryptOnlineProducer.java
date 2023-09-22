@@ -109,7 +109,7 @@ public class MixDecryptOnlineProducer {
 		// When resuming the mixing, we used the correlation id of the command where it stopped. In this case, we already saved the request.
 		if (!resuming) {
 			final String contextId = String.join("-", electionEventId, ballotBoxId);
-			commandFacade.saveRequest(payload, correlationId, contextId, Context.MIXING_TALLY_MIX_DEC_ONLINE, nodeId);
+			commandFacade.saveRequestInNewTransaction(payload, correlationId, contextId, Context.MIXING_TALLY_MIX_DEC_ONLINE, nodeId);
 		}
 
 		final MessageProperties messageProperties = new MessageProperties();

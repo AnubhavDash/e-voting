@@ -11,6 +11,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +34,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -54,6 +57,10 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
+
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
@@ -64,23 +71,32 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private static final String VERIFICATION_CARD_ID_2 = "a675549d1e8c82c557bef2cd801c4bbd";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 
-	private static Ballot ballot;
 	@Mock
 	VotingCardSetRepository votingCardSetRepository;
+
 	@InjectMocks
 	private VotingCardSetComputationService votingCardSetComputationService;
+
 	@Mock
 	private IdleStatusService idleStatusServiceMock;
+
 	@Mock
 	private VotingCardSetRepository votingCardSetRepositoryMock;
+
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
+
 	@Mock
 	private EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesServiceMock;
+
 	@Mock
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepositoryMock;
+
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreService;
+
+	@Mock
+	private WebClientFactory webClientFactoryMock;
 
 	@BeforeEach
 	void beforeEach() {
@@ -89,7 +105,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	@Test
 	void compute() throws IOException, URISyntaxException {
-		ballot = DomainObjectMapper.getNewInstance()
+		final Ballot ballot = DomainObjectMapper.getNewInstance()
 				.readValue(VotingCardSetComputationServiceTest.class.getClassLoader().getResource("ballot.json"), Ballot.class);
 
 		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
@@ -132,6 +148,8 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 		when(setupComponentVerificationDataPayloadFileRepositoryMock.getPayloadSize(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(40000L);
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 
+		configureWebClientFactoryMock();
+
 		final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)
 				.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(VERIFICATION_CARD_SET_ID)
 				.resolve(Constants.CONFIG_FILE_NAME_ELECTION_OPTION_REPRESENTATIONS);
@@ -157,5 +175,24 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 		assertThrows(IllegalStateException.class, () -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
 
 		verify(encryptedLongReturnCodeSharesServiceMock, times(0)).computeGenEncLongCodeShares(any(), any(), any());
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private void configureWebClientFactoryMock() {
+		final WebClient webClient = mock(WebClient.class);
+		final WebClient.RequestHeadersUriSpec requestHeadersUriSpec = mock(WebClient.RequestHeadersUriSpec.class);
+		final WebClient.ResponseSpec responseSpec = mock(WebClient.ResponseSpec.class);
+		final Flux<Integer> flux = mock(Flux.class);
+		final Mono<List<Integer>> mono = mock(Mono.class);
+		final List<Integer> broadcastChunkIds = List.of();
+
+		when(webClientFactoryMock.getWebClient(anyString())).thenReturn(webClient);
+		when(webClient.get()).thenReturn(requestHeadersUriSpec);
+		when(requestHeadersUriSpec.uri(any(Function.class))).thenReturn(requestHeadersUriSpec);
+		when(requestHeadersUriSpec.accept(any())).thenReturn(requestHeadersUriSpec);
+		when(requestHeadersUriSpec.retrieve()).thenReturn(responseSpec);
+		when(responseSpec.bodyToFlux(Integer.class)).thenReturn(flux);
+		when(flux.collectList()).thenReturn(mono);
+		when(mono.block()).thenReturn(broadcastChunkIds);
 	}
 }

@@ -61,7 +61,7 @@ public class VotingCardSetOnlineController {
 	 * @param votingCardSetId the voting card set id.
 	 * @return a list of ids of the created voting card sets.
 	 */
-	@PutMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}" + "/compute", produces = "application/json")
+	@PutMapping(value = "electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute", produces = "application/json")
 	@ApiOperation(value = "Change the status of a voting card set to computing",
 			notes = "Change the status of a voting card set to computing, performing the compute operation")
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
@@ -93,7 +93,7 @@ public class VotingCardSetOnlineController {
 	 *
 	 * @throws IOException if something fails checking if the control components finished the generation of the encrypted long Return Code Shares.
 	 */
-	@PostMapping(value = "/electionevent/{electionEventId}/status", produces = "application/json")
+	@PostMapping(value = "electionevent/{electionEventId}/status", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
 	@ApiOperation(value = "Check if computed choice codes are ready and update its status", notes = "Service to check the status of computed choice codes.")
 	public void updateChoiceCodesComputationStatus(
@@ -119,7 +119,7 @@ public class VotingCardSetOnlineController {
 	 * @param votingCardSetId the voting card set id.
 	 * @return a list of ids of the created voting card sets.
 	 */
-	@PutMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}" + "/download", produces = "application/json")
+	@PutMapping(value = "electionevent/{electionEventId}/votingcardset/{votingCardSetId}" + "/download", produces = "application/json")
 	@ApiOperation(value = "Change the status of a voting card set to downloaded",
 			notes = "Change the status of a voting card set to downloaded, performing the download operation")
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })

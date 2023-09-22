@@ -42,14 +42,6 @@ public class CommandService {
 		return commandRepository.existsByContextIdAndContext(contextId, context);
 	}
 
-	public boolean isRequestForContextIdAndContextAndNodeIdPresent(final String contextId, final String context, final Integer nodeId) {
-		checkNotNull(contextId);
-		checkNotNull(context);
-		checkNotNull(nodeId);
-
-		return commandRepository.existsByContextIdAndContextAndNodeId(contextId, context, nodeId);
-	}
-
 	public Command saveResponse(final CommandId commandId, final byte[] responsePayload) {
 		checkNotNull(commandId);
 		checkNotNull(responsePayload);
@@ -123,5 +115,12 @@ public class CommandService {
 		final Integer nodeId = commandId.getNodeId();
 
 		return commandRepository.findAllByContextIdAndContextAndNodeId(contextId, context, nodeId);
+	}
+
+	public List<String> findAllDistinctContextIdsByContextAndContextIdLike(final Context context, final String contextId) {
+		checkNotNull(context);
+		checkNotNull(contextId);
+
+		return commandRepository.findAllDistinctContextIdsByContextAndContextIdLike(context.toString(), contextId);
 	}
 }

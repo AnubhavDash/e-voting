@@ -7,11 +7,14 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
@@ -20,6 +23,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
 
 import reactor.core.publisher.Flux;
@@ -36,6 +40,7 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
+	private final WebClientFactory webClientFactory;
 
 	@Value("${compute.max-request-size}")
 	private long maxRequestBodySize;
@@ -43,11 +48,13 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	public VotingCardSetComputationService(final IdleStatusService idleStatusService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
-			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
+			final WebClientFactory webClientFactory) {
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
+		this.webClientFactory = webClientFactory;
 	}
 
 	/**
@@ -79,10 +86,20 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 			checkState(chunkCount > 0, "No chunk found for computation. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 					verificationCardSetId);
 
+			final List<Integer> queuedChunkIds = getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
+
+			if (!queuedChunkIds.isEmpty()) {
+				final String queuedChunkIdsString = queuedChunkIds.stream().map(Object::toString).collect(Collectors.joining(","));
+				LOGGER.warn(
+						"Ignoring some chunks as they were already queued for computation. [electionEventId: {}, verificationCardSetId: {}, chunkIds: {}]",
+						electionEventId, verificationCardSetId, queuedChunkIdsString);
+			}
+
 			final AtomicLong consumedBytes = new AtomicLong(0);
 
 			// Send for processing.
 			Flux.range(0, chunkCount)
+					.filter(chunkId -> !queuedChunkIds.contains(chunkId))
 					.parallel()
 					.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId, chunkId))
 					.sequential()
@@ -114,5 +131,25 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 			}
 			return false;
 		}, true);
+	}
+
+	private List<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
+		final List<Integer> queuedComputeChunkIds = webClientFactory.getWebClient(
+						String.format("Request for queued compute chunk ids unsuccessful. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+								verificationCardSetId))
+				.get()
+				.uri(uriBuilder -> uriBuilder.path(
+								"/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/queuedcomputechunkids")
+						.build(electionEventId, verificationCardSetId))
+				.accept(MediaType.APPLICATION_JSON)
+				.retrieve()
+				.bodyToFlux(Integer.class)
+				.collectList()
+				.block();
+
+		checkState(Objects.nonNull(queuedComputeChunkIds),
+				"Queued compute chunk ids cannot be null. [electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId);
+
+		return queuedComputeChunkIds;
 	}
 }

@@ -19,8 +19,6 @@ public interface CommandRepository extends CrudRepository<Command, CommandId> {
 
 	boolean existsByContextIdAndContext(String contextId, String context);
 
-	boolean existsByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
-
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	List<Command> findAllByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
 
@@ -36,4 +34,8 @@ public interface CommandRepository extends CrudRepository<Command, CommandId> {
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	Integer countByCorrelationIdAndResponsePayloadIsNotNull(String correlationId);
+
+	@Transactional(isolation = Isolation.SERIALIZABLE)
+	@Query("select distinct c.contextId from Command c where c.context = ?1 and c.contextId like ?2%")
+	List<String> findAllDistinctContextIdsByContextAndContextIdLike(String context, String contextId);
 }

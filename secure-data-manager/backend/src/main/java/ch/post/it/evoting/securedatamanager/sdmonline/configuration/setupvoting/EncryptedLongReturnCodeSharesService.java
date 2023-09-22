@@ -61,13 +61,14 @@ public class EncryptedLongReturnCodeSharesService {
 			final VotingCardSetRepository votingCardSetRepository,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			final RetryableRemoteCall retryableRemoteCall,
+			final WebClientFactory webClientFactory,
 			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled, final WebClientFactory webClientFactory) {
+			final boolean isVotingPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.retryableRemoteCall = retryableRemoteCall;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
 		this.webClientFactory = webClientFactory;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -99,8 +100,7 @@ public class EncryptedLongReturnCodeSharesService {
 
 		final ResponseEntity<Void> response = webClientFactory.getWebClient(
 						String.format("Compute unsuccessful. [electionEventId: %s, verificationCardSetId: %s]",
-								electionEventId,
-								verificationCardSetId))
+								electionEventId, verificationCardSetId))
 				.put()
 				.uri(uriBuilder -> uriBuilder.path(
 								"api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/computegenenclongcodeshares")
@@ -203,7 +203,7 @@ public class EncryptedLongReturnCodeSharesService {
 	}
 
 	@Service
-	static class RetryableRemoteCall {
+	public static class RetryableRemoteCall {
 		private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.RetryableRemoteCall.class);
 		private final WebClientFactory webClientFactory;
 
