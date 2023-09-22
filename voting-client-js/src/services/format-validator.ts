@@ -119,7 +119,7 @@ export function validateBallotCastingKey(ballotCastingKey: string): void {
   checkNotNull(ballotCastingKey);
   checkArgument(ballotCastingKey.length === CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY, "The ballot casting key must have the correct size");
   checkArgument(ballotCastingKey.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
-  checkArgument(ballotCastingKey.match("^0+$") == null, "The ballot casting key must contain one non-zero element");
+  checkArgument(ballotCastingKey.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
 }
 
 /**

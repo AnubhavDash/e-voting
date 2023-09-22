@@ -74,7 +74,7 @@ describe("Create confirm message algorithm", function() {
           electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
           characterLengthOfTheBallotCastingKey: 9
         },
-        error: new Error("The ballot casting key must contain one non-zero element")
+        error: new Error("The ballot casting key must contain at least one non-zero element")
       },
       {
         description: "a non-numeric ballot casting key",

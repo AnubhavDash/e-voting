@@ -31,7 +31,7 @@ export function createConfirmMessage(
   const BCK_id: string = checkNotNull(ballotCastingKey);
   checkArgument(BCK_id.length === l_BCK, `The ballot casting key length must be ${l_BCK}`);
   checkArgument(BCK_id.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
-  checkArgument(BCK_id.match("^0+$") == null, "The ballot casting key must contain one non-zero element");
+  checkArgument(BCK_id.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
   const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
   const hashService: HashService = new HashService();
