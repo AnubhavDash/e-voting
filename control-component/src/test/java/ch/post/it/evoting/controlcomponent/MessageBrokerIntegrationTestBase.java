@@ -327,6 +327,9 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1,
 					DESTINATION_TYPE)
 
+			.withBinding(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, new HashMap<>(), CREATE_LCC_REQUEST_QUEUE_1, DESTINATION_TYPE)
+			.withBinding(RABBITMQ_EXCHANGE, CREATE_LCC_RESPONSE_QUEUE_1, new HashMap<>(), CREATE_LCC_RESPONSE_QUEUE_1, DESTINATION_TYPE)
+
 			.withUser("user", "password")
 			.waitingFor(Wait.forListeningPort());
 

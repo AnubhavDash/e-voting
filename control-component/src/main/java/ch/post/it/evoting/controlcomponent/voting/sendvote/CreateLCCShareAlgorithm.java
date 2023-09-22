@@ -103,7 +103,7 @@ public class CreateLCCShareAlgorithm {
 
 		// Cross-checks.
 		checkArgument(encryptionGroup.equals(pCC_id.getGroup()), "The context and input must have the same group.");
-		checkArgument(pCC_id.size() == psi, String.format("The number of partial choice return codes must be equal to psi. [psi: %s]", psi));
+		checkArgument(pCC_id.size() == psi, "The number of partial choice return codes must be equal to psi. [psi: %s]", psi);
 
 		// Require.
 		// all pCC distinct ensured by CreateLCCShareInput.

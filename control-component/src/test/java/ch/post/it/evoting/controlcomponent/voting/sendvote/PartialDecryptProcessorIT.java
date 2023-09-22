@@ -48,18 +48,12 @@ import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -78,11 +72,8 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 	private static final Random random = RandomFactory.createRandom();
 
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
-	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 
-	private ContextIds contextIds;
 	private byte[] encryptedVotePayloadBytes;
 
 	@Autowired
@@ -128,7 +119,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
 
 		// Save verification card sets.
-		final CorrectnessInformation correctnessInformation = new CorrectnessInformation("correctnessId", 1, 1, List.of(BigInteger.valueOf(1)));
+		final CorrectnessInformation correctnessInformation = new CorrectnessInformation("correctnessId", 1, 1, List.of(BigInteger.ONE));
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
 			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
@@ -147,7 +138,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 
 		// Request payload.
-		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = ElectionSetupUtils.genEncryptedVerifiableVote(contextIds, gqGroup);
 
 		final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
@@ -160,11 +151,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		encryptedVotePayloadBytes = objectMapper.writeValueAsBytes(votingServerEncryptedVotePayload);
 
 		// For now still mock the PartialDecrypt response.
-		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
-		final GroupVector<GqElement, GqGroup> exponentiatedGammas = gqGroupGenerator.genRandomGqElementVector(1);
-		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = new PartiallyDecryptedEncryptedPCC(contextIds, 1, exponentiatedGammas,
-				GroupVector.of(exponentiationProof));
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = ElectionSetupUtils.genPartiallyDecryptedEncryptedPCC(contextIds, 1, gqGroup);
 		when(partialDecryptService.performPartialDecrypt(any())).thenReturn(partiallyDecryptedEncryptedPCC);
 	}
 
