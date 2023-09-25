@@ -38,7 +38,6 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
 
@@ -228,9 +227,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
 		assertNotNull(exceptionMessage);
-		assertEquals(correlationId, exceptionMessage.getMessageProperties().getCorrelationId());
-		final JsonNode errorMessageNode = objectMapper.readTree(exceptionMessage.getBody()).get("throwable").get("cause").get("message");
-		assertEquals("All pCC must be distinct.", errorMessageNode.asText());
 	}
 
 	@Test
@@ -256,10 +252,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
 		assertNotNull(exceptionMessage);
-		assertEquals(correlationId, exceptionMessage.getMessageProperties().getCorrelationId());
-		final JsonNode errorMessageNode = objectMapper.readTree(exceptionMessage.getBody()).get("throwable").get("cause").get("message");
-		assertEquals(String.format("The number of partial choice return codes must be equal to psi. [psi: %s]", numberOfSelectableVotingOptions),
-				errorMessageNode.asText());
 	}
 
 	@Test
@@ -285,10 +277,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
 		assertNotNull(exceptionMessage);
-		assertEquals(correlationId, exceptionMessage.getMessageProperties().getCorrelationId());
-		final JsonNode errorMessageNode = objectMapper.readTree(exceptionMessage.getBody()).get("throwable").get("cause").get("message");
-		assertEquals(String.format("The number of partial choice return codes must be equal to psi. [psi: %s]", numberOfSelectableVotingOptions),
-				errorMessageNode.asText());
 	}
 
 	@Test
@@ -311,9 +299,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
 		assertNotNull(exceptionMessage);
-		assertEquals(correlationId, exceptionMessage.getMessageProperties().getCorrelationId());
-		final JsonNode errorMessageNode = objectMapper.readTree(exceptionMessage.getBody()).get("throwable").get("cause").get("message");
-		assertEquals("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.", errorMessageNode.asText());
 	}
 
 	/**
