@@ -21,18 +21,18 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.securedatamanager.sdmcommon.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.ElectionEventConfigService;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The election event end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/electionevents")
-@Api(value = "Election event REST API")
+@Tag(name = "Election event REST API")
 @ConditionalOnProperty("role.isSetup")
 public class ElectionEventSetupController {
 
@@ -53,10 +53,10 @@ public class ElectionEventSetupController {
 	 * @return a list of ids of the created election events.
 	 */
 	@PostMapping(value = "/{electionEventId}", produces = "application/json")
-	@ApiOperation(value = "Secure election event", notes = "Service to secure an election event.")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Secure election event", description = "Service to secure an election event.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> secureElectionEvent(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final
 			String electionEventId) throws IOException {

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
@@ -44,11 +45,11 @@ class VotingCardSetOnlineControllerTest {
 	@Test
 	void testCorrectStatusTransition() throws ResourceNotFoundException, IOException {
 
-		final HttpStatus statusCodeComputing = votingCardSetOnlineController.setVotingCardSetStatusComputing(VALID_ELECTION_EVENT_ID,
+		final HttpStatusCode statusCodeComputing = votingCardSetOnlineController.setVotingCardSetStatusComputing(VALID_ELECTION_EVENT_ID,
 				VALID_VOTING_CARD_SET_ID).getStatusCode();
 		assertEquals(HttpStatus.NO_CONTENT, statusCodeComputing);
 
-		final HttpStatus statusCodeDownloaded = votingCardSetOnlineController.setVotingCardSetStatusDownloaded(VALID_ELECTION_EVENT_ID,
+		final HttpStatusCode statusCodeDownloaded = votingCardSetOnlineController.setVotingCardSetStatusDownloaded(VALID_ELECTION_EVENT_ID,
 				VALID_VOTING_CARD_SET_ID).getStatusCode();
 		assertEquals(HttpStatus.NO_CONTENT, statusCodeDownloaded);
 	}

@@ -17,7 +17,6 @@ import java.security.SignatureException;
 import java.util.List;
 import java.util.Optional;
 
-import javax.xml.bind.JAXBElement;
 import javax.xml.namespace.QName;
 
 import org.slf4j.Logger;
@@ -42,6 +41,8 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
 import ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0110Factory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
+
+import jakarta.xml.bind.JAXBElement;
 
 @Repository
 @ConditionalOnProperty("role.isTally")

@@ -3,9 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
-import javax.json.Json;
-import javax.json.JsonObjectBuilder;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,15 +15,17 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.OrientManager;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.json.Json;
+import jakarta.json.JsonObjectBuilder;
 
 /**
  * The server status end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend")
-@Api(value = "Server status REST API")
+@Tag(name = "Server status REST API")
 public class ServerStatusController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ServerStatusController.class);
 
@@ -73,7 +72,7 @@ public class ServerStatusController {
 	 */
 	@GetMapping(value = "/status", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
-	@ApiOperation(value = "Health Check Service", response = String.class, notes = "Service to validate application is up & running.")
+	@Operation(summary = "Health Check Service", description = "Service to validate application is up & running.")
 	public String getStatus() {
 		final JsonObjectBuilder builder = Json.createObjectBuilder();
 		final String status = manager.isActive() ? OPEN_STATUS : CLOSED_STATUS;
@@ -87,7 +86,7 @@ public class ServerStatusController {
 	 */
 	@PostMapping(value = "/close", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
-	@ApiOperation(value = "Close Database", response = String.class, notes = "Service to close the database.")
+	@Operation(summary = "Close Database", description = "Service to close the database.")
 	public String closeDatabase() {
 		manager.shutdown();
 		final JsonObjectBuilder builder = Json.createObjectBuilder();

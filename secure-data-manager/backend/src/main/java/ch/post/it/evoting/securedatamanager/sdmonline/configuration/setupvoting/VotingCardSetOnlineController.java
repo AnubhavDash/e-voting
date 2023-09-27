@@ -22,18 +22,18 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The voting card set end-point for the online SDM.
  */
 @RestController
 @RequestMapping("/sdm-backend/online/votingcardsets")
-@Api(value = "Voting card set REST API")
+@Tag(name = "Voting card set REST API")
 public class VotingCardSetOnlineController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetOnlineController.class);
@@ -62,14 +62,14 @@ public class VotingCardSetOnlineController {
 	 * @return a list of ids of the created voting card sets.
 	 */
 	@PutMapping(value = "electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute", produces = "application/json")
-	@ApiOperation(value = "Change the status of a voting card set to computing",
-			notes = "Change the status of a voting card set to computing, performing the compute operation")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Change the status of a voting card set to computing",
+			description = "Change the status of a voting card set to computing, performing the compute operation")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<Object> setVotingCardSetStatusComputing(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String votingCardSetId) {
 
@@ -95,9 +95,9 @@ public class VotingCardSetOnlineController {
 	 */
 	@PostMapping(value = "electionevent/{electionEventId}/status", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
-	@ApiOperation(value = "Check if computed choice codes are ready and update its status", notes = "Service to check the status of computed choice codes.")
+	@Operation(summary = "Check if computed choice codes are ready and update its status", description = "Service to check the status of computed choice codes.")
 	public void updateChoiceCodesComputationStatus(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) throws IOException {
 
@@ -120,14 +120,14 @@ public class VotingCardSetOnlineController {
 	 * @return a list of ids of the created voting card sets.
 	 */
 	@PutMapping(value = "electionevent/{electionEventId}/votingcardset/{votingCardSetId}" + "/download", produces = "application/json")
-	@ApiOperation(value = "Change the status of a voting card set to downloaded",
-			notes = "Change the status of a voting card set to downloaded, performing the download operation")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Change the status of a voting card set to downloaded",
+			description = "Change the status of a voting card set to downloaded, performing the download operation")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<Object> setVotingCardSetStatusDownloaded(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String votingCardSetId) throws IOException, ResourceNotFoundException {
 

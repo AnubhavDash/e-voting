@@ -19,8 +19,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import javax.annotation.PostConstruct;
-import javax.persistence.PersistenceException;
+import jakarta.annotation.PostConstruct;
+import jakarta.persistence.PersistenceException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

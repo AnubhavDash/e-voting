@@ -16,8 +16,6 @@ import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.core.Message;
@@ -48,6 +46,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+
+import jakarta.annotation.PostConstruct;
 
 /**
  * Consumes the messages asking for the Election Event Context.

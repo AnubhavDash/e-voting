@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
-import javax.json.Json;
-import javax.json.JsonObjectBuilder;
+import jakarta.json.Json;
+import jakarta.json.JsonObjectBuilder;
 
 import org.springframework.stereotype.Service;
 

@@ -5,9 +5,6 @@ package ch.post.it.evoting.securedatamanager.sdmcommon;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import javax.json.JsonObject;
-import javax.servlet.http.HttpServletRequest;
-
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,18 +23,20 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.json.JsonObject;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * The election event end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/electionevents")
-@Api(value = "Election event REST API")
+@Tag(name = "Election event REST API")
 public class ElectionEventController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventController.class);
@@ -61,10 +60,10 @@ public class ElectionEventController {
 	 */
 	@GetMapping(value = "/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "Get election event", notes = "Service to retrieve a given election event.", response = String.class)
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Get election event", description = "Service to retrieve a given election event.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> getElectionEvent(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 
@@ -104,7 +103,7 @@ public class ElectionEventController {
 	 */
 	@GetMapping(produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "Get election events", notes = "Service to retrieve the list of events.", response = String.class)
+	@Operation(summary = "Get election events", description = "Service to retrieve the list of events.")
 	public ResponseEntity<String> getElectionEvents() {
 		return ResponseEntity.ok(electionEventRepository.list());
 	}

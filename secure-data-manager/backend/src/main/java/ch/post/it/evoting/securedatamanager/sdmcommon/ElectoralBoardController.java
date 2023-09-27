@@ -11,15 +11,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The REST endpoint for accessing electoral board data.
  */
 @RestController
 @RequestMapping("/sdm-backend/electoralboard-management")
-@Api(value = "Electoral board REST API")
+@Tag(name = "Electoral board REST API")
 public class ElectoralBoardController {
 	private final ElectoralBoardRepository electoralBoardRepository;
 
@@ -35,7 +35,7 @@ public class ElectoralBoardController {
 	 */
 	@GetMapping(value = "electionevents/{electionEventId}/electoralboards", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "List electoral boards", response = String.class, notes = "Service to retrieve the list of electoral boards for a given election event.")
+	@Operation(summary = "List electoral boards", description = "Service to retrieve the list of electoral boards for a given election event.")
 	public String getElectoralBoards(
 			@PathVariable
 			final String electionEventId) {

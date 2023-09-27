@@ -18,15 +18,15 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/sdm-backend/ballots")
-@Api(value = "Ballot REST API")
+@Tag(name = "Ballot REST API")
 @ConditionalOnProperty("role.isSetup")
 public class BallotConfigController {
 
@@ -49,14 +49,14 @@ public class BallotConfigController {
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/ballot/{ballotId}")
-	@ApiOperation(value = "Update ballot", notes = "Service to change the state of the ballot from locked to updated "
-			+ "for a given election event and ballot id..", response = Void.class)
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 412, message = "Precondition Failed") })
+	@Operation(summary = "Update ballot", description = "Service to change the state of the ballot from locked to updated "
+			+ "for a given election event and ballot id..")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "412", description = "Precondition Failed") })
 	public ResponseEntity<Void> updateBallot(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String ballotId
 	) {

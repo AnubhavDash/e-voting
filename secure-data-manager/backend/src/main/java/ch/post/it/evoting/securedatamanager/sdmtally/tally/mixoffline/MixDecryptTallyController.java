@@ -26,15 +26,15 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.sdmcommon.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/sdm-backend/mixing")
-@Api(value = "Mixing REST API")
+@Tag(name = "Mixing REST API")
 @ConditionalOnProperty("role.isTally")
 public class MixDecryptTallyController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptTallyController.class);
@@ -57,27 +57,27 @@ public class MixDecryptTallyController {
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixoffline", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "Mix a ballot box offline", notes = "Service to mix a given ballot box offline.", response = String.class)
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 403, message = "Forbidden"),
-			@ApiResponse(code = 500, message = "Internal Server Error") })
+	@Operation(summary = "Mix a ballot box offline", description = "Service to mix a given ballot box offline.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<IdleState> mixOffline(
-			@ApiParam(
+			@Parameter(
 					name = "electionEventId",
-					type = "String",
-					value = "Unique identifier for election event",
+					ref = "String",
+					description = "Unique identifier for election event",
 					example = "bf731ed5b4f24cf8a926d744015118ae",
 					required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(
+			@Parameter(
 					name = "ballotBoxId",
-					type = "String",
-					value = "Unique identifier for ballot box",
+					ref = "String",
+					description = "Unique identifier for ballot box",
 					example = "51a21bbc884749fca630b8037cd29424",
 					required = true)
 			@PathVariable
 			final String ballotBoxId,
-			@ApiParam(value = "electoralBoardPasswords", required = true)
+			@Parameter(ref = "electoralBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> electoralBoardPasswords) {
 

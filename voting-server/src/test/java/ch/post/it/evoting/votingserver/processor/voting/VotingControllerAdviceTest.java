@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -38,7 +39,7 @@ class VotingControllerAdviceTest {
 		final VerifyAuthenticationChallengeException exception = new VerifyAuthenticationChallengeException(AUTHENTICATION_CHALLENGE_ERROR, 5);
 		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleAuthenticationException(exception));
 
-		final HttpStatus statusCode = response.getStatusCode();
+		final HttpStatusCode statusCode = response.getStatusCode();
 		final String responseBody = response.getBody();
 		final JsonNode jsonNode = mapper.readTree(responseBody);
 
@@ -53,7 +54,7 @@ class VotingControllerAdviceTest {
 		final VerifyAuthenticationChallengeException exception = new VerifyAuthenticationChallengeException(AUTHENTICATION_CHALLENGE_ERROR, 0);
 		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleAuthenticationException(exception));
 
-		final HttpStatus statusCode = response.getStatusCode();
+		final HttpStatusCode statusCode = response.getStatusCode();
 		final String responseBody = response.getBody();
 		final JsonNode jsonNode = mapper.readTree(responseBody);
 
@@ -67,7 +68,7 @@ class VotingControllerAdviceTest {
 	void handleCredentialIdNotFoundExceptionReturnsStartVotingKeyInvalid() throws JsonProcessingException {
 		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleCredentialIdNotFoundException());
 
-		final HttpStatus statusCode = response.getStatusCode();
+		final HttpStatusCode statusCode = response.getStatusCode();
 		final String responseBody = response.getBody();
 		final JsonNode jsonNode = mapper.readTree(responseBody);
 
@@ -81,7 +82,7 @@ class VotingControllerAdviceTest {
 		final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException("Invalid confirmation key", 5);
 		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleConfirmationKeyInvalidException(exception));
 
-		final HttpStatus statusCode = response.getStatusCode();
+		final HttpStatusCode statusCode = response.getStatusCode();
 		final String responseBody = response.getBody();
 		final JsonNode jsonNode = mapper.readTree(responseBody);
 
@@ -96,7 +97,7 @@ class VotingControllerAdviceTest {
 		final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException("Invalid confirmation key", 0);
 		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleConfirmationKeyInvalidException(exception));
 
-		final HttpStatus statusCode = response.getStatusCode();
+		final HttpStatusCode statusCode = response.getStatusCode();
 		final String responseBody = response.getBody();
 		final JsonNode jsonNode = mapper.readTree(responseBody);
 

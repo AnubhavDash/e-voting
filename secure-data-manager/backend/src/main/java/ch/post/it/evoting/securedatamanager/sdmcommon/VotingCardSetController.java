@@ -8,8 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.json.JsonObject;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -20,18 +18,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.json.JsonObject;
 
 /**
  * The voting card set end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/votingcardsets")
-@Api(value = "Voting card set REST API")
+@Tag(name = "Voting card set REST API")
 public class VotingCardSetController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetController.class);
@@ -51,13 +50,13 @@ public class VotingCardSetController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "Get voting card set", notes = "Service to retrieve a given voting card set.", response = String.class)
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Get voting card set", description = "Service to retrieve a given voting card set.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> getVotingCardSet(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String votingCardSetId) {
 
@@ -84,7 +83,7 @@ public class VotingCardSetController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "List voting card sets", notes = "Service to retrieve the list of voting card sets.", response = String.class)
+	@Operation(summary = "List voting card sets", description = "Service to retrieve the list of voting card sets.")
 	public String getVotingCardSets(
 			@PathVariable
 			final String electionEventId) {

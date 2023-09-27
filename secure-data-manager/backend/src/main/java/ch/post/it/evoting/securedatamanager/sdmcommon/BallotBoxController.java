@@ -18,18 +18,18 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The ballot box end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/ballotboxes")
-@Api(value = "Ballot Box REST API")
+@Tag(name = "Ballot Box REST API")
 public class BallotBoxController {
 
 	private final BallotBoxService ballotBoxService;
@@ -47,12 +47,12 @@ public class BallotBoxController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "Get Ballot box", notes = "Service to retrieve a given ballot box.", response = String.class)
+	@Operation(summary = "Get Ballot box", description = "Service to retrieve a given ballot box.")
 	public ResponseEntity<String> getBallotBox(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String ballotBoxId) {
 
@@ -76,9 +76,9 @@ public class BallotBoxController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "List of ballot boxes", notes = "Service to retrieve the list of ballot boxes.", response = String.class)
+	@Operation(summary = "List of ballot boxes", description = "Service to retrieve the list of ballot boxes.")
 	public String getBallotBoxes(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 
@@ -96,13 +96,13 @@ public class BallotBoxController {
 	 * 412 - If the ballot box is already signed.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}")
-	@ApiOperation(value = "Sign ballot box", notes = "Service to change the state of the ballot box from ready to signed for a given election event and ballot box id.")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 412, message = "Precondition Failed") })
+	@Operation(summary = "Sign ballot box", description = "Service to change the state of the ballot box from ready to signed for a given election event and ballot box id.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "412", description = "Precondition Failed") })
 	public ResponseEntity<Void> signBallotBox(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String ballotBoxId) {
 
@@ -117,18 +117,18 @@ public class BallotBoxController {
 	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status", produces = "application/json")
 	@ResponseBody
 	public ResponseEntity<BallotBoxStatus> getBallotBoxStatus(
-			@ApiParam(
+			@Parameter(
 					name = "electionEventId",
-					type = "String",
-					value = "Unique identifier for election event",
+					ref = "String",
+					description = "Unique identifier for election event",
 					example = "bf731ed5b4f24cf8a926d744015118ae",
 					required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(
+			@Parameter(
 					name = "ballotBoxId",
-					type = "String",
-					value = "Unique identifier for ballot box",
+					ref = "String",
+					description = "Unique identifier for ballot box",
 					example = "51a21bbc884749fca630b8037cd29424",
 					required = true)
 			@PathVariable

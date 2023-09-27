@@ -19,18 +19,18 @@ import org.springframework.web.util.UriComponentsBuilder;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The voting card set end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/votingcardsets")
-@Api(value = "Voting card set REST API")
+@Tag(name = "Voting card set REST API")
 @ConditionalOnProperty("role.isSetup")
 public class VotingCardSetGenerationController {
 
@@ -50,13 +50,13 @@ public class VotingCardSetGenerationController {
 	 * @throws InvalidStatusTransitionException
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}", produces = "application/json")
-	@ApiOperation(value = "Create voting card set", notes = "Service to create a voting card set.")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Create voting card set", description = "Service to create a voting card set.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<Object> generateVotingCardSet(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String votingCardSetId,
 			final UriComponentsBuilder uriBuilder)

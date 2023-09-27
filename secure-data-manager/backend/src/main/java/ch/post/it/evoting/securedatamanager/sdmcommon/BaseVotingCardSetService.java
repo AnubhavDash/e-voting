@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager.sdmcommon;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import javax.json.JsonObject;
+import jakarta.json.JsonObject;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

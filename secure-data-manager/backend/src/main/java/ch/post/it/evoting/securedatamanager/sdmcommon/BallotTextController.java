@@ -8,8 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.json.JsonObject;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,18 +17,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.json.JsonObject;
 
 /**
  * Endpoint for managing ballot texts
  */
 @RestController
 @RequestMapping("/sdm-backend/ballottexts")
-@Api(value = "Ballot text REST API")
+@Tag(name = "Ballot text REST API")
 public class BallotTextController {
 
 	@Autowired
@@ -45,14 +44,14 @@ public class BallotTextController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}/ballottext/{ballotId}", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "List of ballots texts", notes = "Service to retrieve the list of ballots texts.", response = String.class)
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "List of ballots texts", description = "Service to retrieve the list of ballots texts.")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> getBallotTexts(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final
 			String electionEventId,
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final
 			String ballotId) {

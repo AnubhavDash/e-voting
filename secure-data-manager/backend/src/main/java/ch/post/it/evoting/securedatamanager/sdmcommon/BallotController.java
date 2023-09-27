@@ -13,16 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * Endpoint for managing ballot information.
  */
 @RestController
 @RequestMapping("/sdm-backend/ballots")
-@Api(value = "Ballot REST API")
+@Tag(name = "Ballot REST API")
 public class BallotController {
 
 	private final BallotRepository ballotRepository;
@@ -41,9 +41,9 @@ public class BallotController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@ApiOperation(value = "List of ballots", notes = "Service to retrieve the list of ballots.", response = String.class)
+	@Operation(summary = "List of ballots", description = "Service to retrieve the list of ballots.")
 	public String getBallots(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final
 			String electionEventId) {

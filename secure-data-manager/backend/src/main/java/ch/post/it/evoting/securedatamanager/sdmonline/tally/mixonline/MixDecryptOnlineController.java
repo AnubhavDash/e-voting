@@ -19,12 +19,12 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/sdm-backend/mixing")
-@Api(value = "Mixing REST API")
+@Tag(name = "Mixing REST API")
 public class MixDecryptOnlineController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineController.class);
@@ -42,18 +42,18 @@ public class MixDecryptOnlineController {
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixonline", produces = "application/json")
 	@ResponseBody
 	public ResponseEntity<Void> mixOnline(
-			@ApiParam(
+			@Parameter(
 					name = "electionEventId",
-					type = "String",
-					value = "Unique identifier for election event",
+					ref = "String",
+					description = "Unique identifier for election event",
 					example = "bf731ed5b4f24cf8a926d744015118ae",
 					required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(
+			@Parameter(
 					name = "ballotBoxId",
-					type = "String",
-					value = "Unique identifier for ballot box",
+					ref = "String",
+					description = "Unique identifier for ballot box",
 					example = "51a21bbc884749fca630b8037cd29424",
 					required = true)
 			@PathVariable
@@ -76,18 +76,18 @@ public class MixDecryptOnlineController {
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/updateStatus", produces = "application/json")
 	@ResponseBody
 	public ResponseEntity<BallotBoxStatus> onlineMixingStatus(
-			@ApiParam(
+			@Parameter(
 					name = "electionEventId",
-					type = "String",
-					value = "Unique identifier for election event",
+					ref = "String",
+					description = "Unique identifier for election event",
 					example = "bf731ed5b4f24cf8a926d744015118ae",
 					required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(
+			@Parameter(
 					name = "ballotBoxId",
-					type = "String",
-					value = "Unique identifier for ballot box",
+					ref = "String",
+					description = "Unique identifier for ballot box",
 					example = "51a21bbc884749fca630b8037cd29424",
 					required = true)
 			@PathVariable
@@ -120,18 +120,18 @@ public class MixDecryptOnlineController {
 	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download", produces = "application/json")
 	@ResponseBody
 	public ResponseEntity<Void> downloadMixedOnlineBallots(
-			@ApiParam(
+			@Parameter(
 					name = "electionEventId",
-					type = "String",
-					value = "Unique identifier for election event",
+					ref = "String",
+					description = "Unique identifier for election event",
 					example = "bf731ed5b4f24cf8a926d744015118ae",
 					required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(
+			@Parameter(
 					name = "ballotBoxId",
-					type = "String",
-					value = "Unique identifier for ballot box",
+					ref = "String",
+					description = "Unique identifier for ballot box",
 					example = "51a21bbc884749fca630b8037cd29424",
 					required = true)
 			@PathVariable

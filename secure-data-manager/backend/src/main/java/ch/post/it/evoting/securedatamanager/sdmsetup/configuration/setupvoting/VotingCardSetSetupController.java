@@ -17,18 +17,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The voting card set end-point for the offline SDM.
  */
 @RestController
 @RequestMapping("/sdm-backend/setup/votingcardsets")
-@Api(value = "Voting card set REST API")
+@Tag(name = "Voting card set REST API")
 @ConditionalOnProperty("role.isSetup")
 public class VotingCardSetSetupController {
 
@@ -53,14 +53,14 @@ public class VotingCardSetSetupController {
 	 * @param electionEventId the election event id.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/precompute", consumes = "application/json")
-	@ApiOperation(value = "Change the status of voting card sets to precomputed",
-			notes = "Change the status of voting card sets to precomputed, performing the prepare and precompute operations")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Change the status of voting card sets to precomputed",
+			description = "Change the status of voting card sets to precomputed, performing the prepare and precompute operations")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public void setVotingCardSetStatusPrecomputed(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@ApiParam(required = true)
+			@Parameter(required = true)
 			@RequestBody
 			final VotingCardSetsData votingCardSetsData) {
 
@@ -92,11 +92,11 @@ public class VotingCardSetSetupController {
 	 * @return a list of ids of the created voting card sets.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/sign", produces = "application/json")
-	@ApiOperation(value = "Change the status of voting card sets to signed",
-			notes = "Change the status of a voting card sets to signed, performing the sign operation")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
+	@Operation(summary = "Change the status of voting card sets to signed",
+			description = "Change the status of a voting card sets to signed, performing the sign operation")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public void setVotingCardSetsStatusSigned(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 		validateUUID(electionEventId);

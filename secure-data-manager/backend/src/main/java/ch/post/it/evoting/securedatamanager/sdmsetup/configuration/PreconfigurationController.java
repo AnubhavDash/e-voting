@@ -16,15 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The election event end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/preconfiguration")
-@Api(value = "Pre-configuration REST API")
+@Tag(name = "Pre-configuration REST API")
 @ConditionalOnProperty("role.isSetup")
 public class PreconfigurationController {
 
@@ -42,7 +42,7 @@ public class PreconfigurationController {
 
 	@PostMapping(produces = "application/json")
 	@ResponseStatus(value = HttpStatus.CREATED)
-	@ApiOperation(value = "Get configuration", notes = "Service to create and save the elections_config.", response = String.class)
+	@Operation(summary = "Get configuration", description = "Service to create and save the elections_config.")
 	public String createElectionEvent() throws IOException {
 
 		final String lockId = "preconfiguration";

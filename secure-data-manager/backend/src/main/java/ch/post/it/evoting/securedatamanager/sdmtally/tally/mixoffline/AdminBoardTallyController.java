@@ -19,15 +19,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The admin board end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/tally/adminboard-management")
-@Api(value = "Administration Board REST API")
+@Tag(name = "Administration Board REST API")
 @ConditionalOnProperty("role.isTally")
 public class AdminBoardTallyController {
 
@@ -45,10 +45,10 @@ public class AdminBoardTallyController {
 	@PutMapping(value = "adminboards/{adminBoardId}")
 	@ResponseStatus(HttpStatus.OK)
 	public void activate(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@ApiParam(value = "adminBoardPasswords", required = true)
+			@Parameter(ref = "adminBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> adminBoardPasswords) {
 

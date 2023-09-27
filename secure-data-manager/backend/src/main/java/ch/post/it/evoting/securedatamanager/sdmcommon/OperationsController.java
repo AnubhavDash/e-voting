@@ -27,15 +27,15 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.importexport.ImportExportService;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
-import io.swagger.annotations.ApiResponse;
-import io.swagger.annotations.ApiResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/sdm-backend/operation")
-@Api(value = "SDM Operations REST API")
+@Tag(name = "SDM Operations REST API")
 public class OperationsController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(OperationsController.class);
@@ -52,7 +52,7 @@ public class OperationsController {
 
 	@GetMapping(value = "/export/{electionEventId}")
 	public ResponseEntity<StreamingResponseBody> exportOperation(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 
@@ -75,11 +75,11 @@ public class OperationsController {
 	}
 
 	@PostMapping(value = "/import")
-	@ApiOperation(value = "Import operation service")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 403, message = "Forbidden"),
-			@ApiResponse(code = 500, message = "Internal Server Error") })
+	@Operation(summary = "Import operation service")
+	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "403", description = "Forbidden"),
+			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<OperationResult> importOperation(
-			@ApiParam(value = "file", required = true)
+			@Parameter(ref = "file", required = true)
 			@RequestParam("file")
 			final MultipartFile zip) {
 

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Parameter;
 
 @RestController
 @RequestMapping("/sdm-backend/verifier")
@@ -27,7 +27,7 @@ public class VerifierController {
 
 	@GetMapping(value = "/collect/{electionEventId}")
 	public ResponseEntity<StreamingResponseBody> collect(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 

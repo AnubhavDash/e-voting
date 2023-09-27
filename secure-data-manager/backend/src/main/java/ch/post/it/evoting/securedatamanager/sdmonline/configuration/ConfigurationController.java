@@ -23,16 +23,16 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloa
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The configuration upload end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/configurations")
-@Api(value = "Configurations REST API")
+@Tag(name = "Configurations REST API")
 public class ConfigurationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurationController.class);
@@ -68,9 +68,9 @@ public class ConfigurationController {
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
-	@ApiOperation(value = "Election event upload configuration", notes = "Service to upload the configuration for a given election event.")
+	@Operation(summary = "Election event upload configuration", description = "Service to upload the configuration for a given election event.")
 	public void uploadElectionEventConfigurationConfiguration(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final
 			String electionEventId) {

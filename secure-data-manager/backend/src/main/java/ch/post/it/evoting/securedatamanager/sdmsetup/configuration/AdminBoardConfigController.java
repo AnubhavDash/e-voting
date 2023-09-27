@@ -23,15 +23,15 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The admin board end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/setup/adminboard-management")
-@Api(value = "Administration Board REST API")
+@Tag(name = "Administration Board REST API")
 @ConditionalOnProperty("role.isSetup")
 public class AdminBoardConfigController {
 
@@ -52,10 +52,10 @@ public class AdminBoardConfigController {
 	@PostMapping(value = "adminboards/{adminBoardId}")
 	@ResponseStatus(HttpStatus.CREATED)
 	public void constitute(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@ApiParam(value = "adminBoardPasswords", required = true)
+			@Parameter(ref = "adminBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> adminBoardPasswords) throws ResourceNotFoundException {
 
@@ -74,10 +74,10 @@ public class AdminBoardConfigController {
 	@PutMapping(value = "adminboards/{adminBoardId}")
 	@ResponseStatus(HttpStatus.OK)
 	public void activate(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@ApiParam(value = "adminBoardPasswords", required = true)
+			@Parameter(ref = "adminBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> adminBoardPasswords) {
 

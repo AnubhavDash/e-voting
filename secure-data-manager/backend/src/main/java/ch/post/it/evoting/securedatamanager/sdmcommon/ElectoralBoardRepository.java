@@ -9,8 +9,8 @@ import static java.util.Collections.singletonMap;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.PostConstruct;
-import javax.json.JsonArray;
+import jakarta.annotation.PostConstruct;
+import jakarta.json.JsonArray;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;

@@ -13,13 +13,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.ApiParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/sdm-backend/operation")
-@Api(value = "SDM Operations REST API for Config phase")
+@Tag(name = "SDM Operations REST API for Config phase")
 @ConditionalOnProperty("role.isSetup")
 public class OperationsConfigController {
 
@@ -35,9 +35,9 @@ public class OperationsConfigController {
 	 * @param electionEventId the election event id.
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}/print-files/generate")
-	@ApiOperation(value = "Generate print files", notes = "Service to generate the print files.")
+	@Operation(summary = "Generate print files", description = "Service to generate the print files.")
 	public ResponseEntity<Void> generatePrintFiles(
-			@ApiParam(value = "String", required = true)
+			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 
