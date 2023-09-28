@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
-import java.time.Instant;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,6 +21,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -135,17 +136,21 @@ class SendVoteControllerIT extends TestGroupSetup {
 
 		// Expected response payload.
 		final int attemptsLeft = 3;
-		final ObjectNode errorMessageNode = objectMapper.createObjectNode();
-		errorMessageNode.put("errorStatus", VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name());
-		errorMessageNode.put("numberOfRemainingAttempts", attemptsLeft);
-		errorMessageNode.put("timestamp", Instant.now().getEpochSecond());
 
-		webTestClient.post().uri(targetUrl)
+		String responseBody = webTestClient.post().uri(targetUrl)
 				.contentType(MediaType.APPLICATION_JSON)
 				.bodyValue(sendVotePayloadBytes)
 				.exchange()
 				.expectStatus().isUnauthorized()
-				.expectBody().json(errorMessageNode.toString());
+				.expectBody(String.class)
+				.returnResult()
+				.getResponseBody();
+
+		// Assert the response
+		JsonNode jsonNode = objectMapper.readTree(responseBody);
+		assertThat(jsonNode.get("errorStatus").asText()).matches(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name());
+		assertThat(jsonNode.get("numberOfRemainingAttempts").asInt()).isEqualTo(attemptsLeft);
+		assertThat(jsonNode.get("timestamp").asText()).matches("^\\d{10}$");
 	}
 
 	@Test
