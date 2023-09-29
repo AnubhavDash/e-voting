@@ -11,14 +11,13 @@ import { NgbDatepickerModule } from '@ng-bootstrap/ng-bootstrap';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ConfigurationService } from '@swiss-post/shared/configuration';
 import { SharedIconsModule } from '@swiss-post/shared/icons';
-import { ParagraphsTestingDirective, RandomInt, RandomStartVotingKey } from '@swiss-post/shared/testing';
+import { TranslationListTestingDirective, RandomInt, RandomStartVotingKey } from '@swiss-post/shared/testing';
 import {
   BackendErrorComponent,
   CancelState,
   ClearableInputComponent,
   FAQService,
   ProcessCancellationService,
-  ReplacePlaceholdersPipe,
 } from '@swiss-post/shared/ui';
 import { ExtendedFactor } from '@swiss-post/types';
 import { MockComponent, MockModule, MockPipe, MockProvider } from 'ng-mocks';
@@ -55,11 +54,10 @@ describe('StartVotingComponent', () => {
       ],
       declarations: [
         StartVotingComponent,
-        ParagraphsTestingDirective,
+        TranslationListTestingDirective,
         MockComponent(ClearableInputComponent),
         MockComponent(ExtendedFactorComponent),
         MockComponent(BackendErrorComponent),
-        MockPipe(ReplacePlaceholdersPipe),
       ],
     }).compileComponents();
   });
@@ -178,9 +176,9 @@ describe('StartVotingComponent', () => {
 
       fixture.detectChanges();
 
-      const leaveMessage = getInfoMessage('quitMessage');
-      expect(leaveMessage).toBeTruthy();
-      expect(leaveMessage.nativeElement.textContent).toContain(`startvoting.quittedsuccessfully`);
+      const quitMessage = getInfoMessage('quitMessage');
+      expect(quitMessage).toBeTruthy();
+      expect(quitMessage.nativeElement.textContent).toContain(`startvoting.quittedsuccessfully`);
     });
   });
 });

@@ -4,19 +4,19 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { QuestionsTestingComponent } from './components/questions-testing.component';
-import { ParagraphsTestingDirective } from './directives/paragraphs-testing.directive';
+import { TranslationListTestingDirective } from './directives/translation-list-testing.directive';
 
 @NgModule({
   declarations: [
     QuestionsTestingComponent,
-    ParagraphsTestingDirective,
+    TranslationListTestingDirective,
   ],
   imports: [
     CommonModule,
   ],
   exports: [
     QuestionsTestingComponent,
-    ParagraphsTestingDirective,
+    TranslationListTestingDirective,
   ],
 })
 export class SharedTestingModule {
