@@ -22,11 +22,13 @@ public record VoterInitialCodesPayload(String electionEventId,
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.voterInitialCodes = List.copyOf(checkNotNull(voterInitialCodes));
 
-		checkArgument(!this.voterInitialCodes.isEmpty(), "The voter initial codes list must not be empty.");
-		checkArgument(this.voterInitialCodes.stream().allMatch(Objects::nonNull),
+		checkNotNull(voterInitialCodes);
+		checkArgument(!voterInitialCodes.isEmpty(), "The voter initial codes list must not be empty.");
+		checkArgument(voterInitialCodes.stream().allMatch(Objects::nonNull),
 				"The voter initial codes list must not contain null elements.");
+		this.voterInitialCodes = List.copyOf(voterInitialCodes);
+
 
 		checkArgument(hasNoDuplicates(this.voterInitialCodes.stream().map(VoterInitialCodes::voterIdentification).toList()),
 				"The list of voter initial codes must not contain any duplicate voter identifications.");

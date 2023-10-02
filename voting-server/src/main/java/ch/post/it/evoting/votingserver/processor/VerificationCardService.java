@@ -265,8 +265,7 @@ public class VerificationCardService {
 	@Transactional
 	public List<VotingCardDto> searchVotingCards(final String partialVotingCardId) {
 
-		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(
-				partialVotingCardId);
+		final long matchingVerificationCards = verificationCardRepository.countAllByPartialVotingCardId(partialVotingCardId);
 
 		if (matchingVerificationCards > votingCardLimitNumber) {
 			throw new TooManyVerificationCardsException(

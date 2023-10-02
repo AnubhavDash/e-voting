@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
@@ -33,7 +32,7 @@ public class SdmConfigController {
 
 	@GetMapping(produces = "application/json")
 	@Operation(summary = "Get SDM configuration service")
-	@ApiResponses({ @ApiResponse(responseCode = "500", description = "Internal Server Error") })
+	@ApiResponse(responseCode = "500", description = "Internal Server Error")
 	public ResponseEntity<Object> getSdmConfig() {
 		final SdmConfigData config = new SdmConfigData();
 		try {
@@ -47,7 +46,7 @@ public class SdmConfigController {
 
 	@GetMapping(produces = "application/json", value = "/langs/{langCode}")
 	@Operation(summary = "Get SDM language")
-	@ApiResponses({ @ApiResponse(responseCode = "500", description = "Internal Server Error") })
+	@ApiResponse(responseCode = "500", description = "Internal Server Error")
 	public ResponseEntity<Object> loadLanguage(
 			@PathVariable(value = "langCode")
 			final

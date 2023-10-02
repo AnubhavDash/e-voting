@@ -50,7 +50,7 @@ class ReturnCodesMappingTableServiceTest {
 	}
 
 	@Test
-	@DisplayName("Saving with null parameters throws NullPointerException")
+	@DisplayName("Saving with null parameter throws NullPointerException")
 	void savingNullThrows() {
 		assertThrows(NullPointerException.class, () -> returnCodesMappingTableService.saveReturnCodesMappingTable(null));
 	}

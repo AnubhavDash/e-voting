@@ -23,7 +23,7 @@ public class VotingCardManagerControllerAdvice {
 	}
 
 	@ExceptionHandler(value = { TooManyVerificationCardsException.class })
-	public ResponseEntity<VotingCardDto> handleToManyVotingCardsException(final ServerHttpRequest serverRequest,
+	public ResponseEntity<VotingCardDto> handleTooManyVotingCardsException(final ServerHttpRequest serverRequest,
 			final TooManyVerificationCardsException ex) {
 		LOG.debug("Failed to process request due too many voting cards found. [request: {}]", serverRequest.getURI(), ex);
 		return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

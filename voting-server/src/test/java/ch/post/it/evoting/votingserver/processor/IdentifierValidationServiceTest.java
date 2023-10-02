@@ -3,11 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
@@ -18,7 +21,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -56,7 +60,7 @@ class IdentifierValidationServiceTest {
 
 	@BeforeEach
 	void setup() {
-		Mockito.reset(verificationCardRepository);
+		reset(verificationCardRepository);
 		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
 		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
@@ -106,7 +110,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateCredentialId when election event ID and credential ID are consistent then does not throw")
 	void validateCredentialIdWhenElectionEventIdAndCredentialIdConsistentDoesNotThrow() {
-		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, credentialId);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, verificationCardSetId, credentialId);
 		when(verificationCardRepository.findByCredentialId(credentialId)).thenReturn(Optional.of(verificationCardEntity));
 
 		assertDoesNotThrow(() -> identifierValidationService.validateCredentialId(electionEventId, credentialId));
@@ -128,9 +132,92 @@ class IdentifierValidationServiceTest {
 		assertThrows(FailedValidationException.class, () -> identifierValidationService.validateContextIdsAndCredentialId(contextIds, nonUuid));
 	}
 
-	private VerificationCardEntity genVerificationCardEntity(final String electionEventId, final String credentialId) {
+	@Test
+	@DisplayName("validateContextIdsAndCredentialId with inconsistent election event id and verification card set id throws an IllegalArgumentException")
+	void validateContextIdsAndCredentialIdWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
+		final String differentElectionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId, credentialId);
+		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> identifierValidationService.validateContextIdsAndCredentialId(contextIds, credentialId));
+		final String expectedErrorMessage = String.format(
+				"Verification card set and election event are not consistent. [verificationCardSetId: %s, electionEventId: %s]",
+				verificationCardSetId, electionEventId);
+		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("validateContextIdsAndCredentialId with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
+	void validateContextIdsAndCredentialIdWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
+		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, differentVerificationCardSetId,
+				credentialId);
+		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> identifierValidationService.validateContextIdsAndCredentialId(contextIds, credentialId));
+		final String expectedErrorMessage = String.format(
+				"Verification card and verification card set are not consistent. [verificationCardId: %s, verificationCardSetId: %s]",
+				verificationCardId, verificationCardSetId);
+		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("validateContextIdsAndCredentialId with inconsistent credential id throws an IllegalArgumentException")
+	void validateContextIdsAndCredentialIdWithInconsistentCredentialIdThrows() {
+		final String differentCredentialId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, verificationCardSetId,
+				differentCredentialId);
+		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> identifierValidationService.validateContextIdsAndCredentialId(contextIds, credentialId));
+		final String expectedErrorMessage = String.format(
+				"Verification card id and credential id are not consistent. [verificationCardId: %s, credentialId: %s]", verificationCardId,
+				credentialId);
+		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("validateContextIds with null argument throws a NullPointerException")
+	void validateContextIdsWithNullArgumentThrows() {
+		assertThrows(NullPointerException.class, () -> identifierValidationService.validateContextIds(null));
+	}
+
+	@Test
+	@DisplayName("validateContextIds with inconsistent election event id and verification card set id throws an IllegalArgumentException")
+	void validateContextIdsWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
+		final String differentElectionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId, credentialId);
+		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> identifierValidationService.validateContextIds(contextIds));
+		final String expectedErrorMessage = String.format(
+				"Verification card set and election event are not consistent. [verificationCardSetId: %s, electionEventId: %s]",
+				verificationCardSetId, electionEventId);
+		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("validateContextIds with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
+	void validateContextIdsWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
+		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, differentVerificationCardSetId,
+				credentialId);
+		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> identifierValidationService.validateContextIds(contextIds));
+		final String expectedErrorMessage = String.format(
+				"Verification card and verification card set are not consistent. [verificationCardId: %s, verificationCardSetId: %s]",
+				verificationCardId, verificationCardSetId);
+		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+	}
+
+	private VerificationCardEntity genVerificationCardEntity(final String electionEventId, final String verificationCardSetId, final String credentialId) {
 		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
@@ -172,6 +259,7 @@ class IdentifierValidationServiceTest {
 
 	private VerificationCardEntity genVerificationCardEntity(final String credentialId) {
 		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		return genVerificationCardEntity(electionEventId, credentialId);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		return genVerificationCardEntity(electionEventId, verificationCardSetId, credentialId);
 	}
 }

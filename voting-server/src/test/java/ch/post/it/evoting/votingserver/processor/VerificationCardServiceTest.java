@@ -19,6 +19,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.google.common.base.Throwables;
+
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
@@ -70,6 +72,7 @@ class VerificationCardServiceTest {
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findByVotingCardId(votingCardId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findByCredentialId(credentialId);
+		doReturn(List.of(verificationCardEntity)).when(verificationCardRepository).findAllByContainingPartialId(votingCardId.substring(0, 3));
 	}
 
 	@Nested
@@ -322,6 +325,33 @@ class VerificationCardServiceTest {
 
 			final VotingCardDto votingCardDto = assertDoesNotThrow(() -> verificationCardService.blockVotingCard(votingCardId));
 			assertEquals(VerificationCardState.BLOCKED, votingCardDto.votingCardState());
+		}
+	}
+
+	@Nested
+	@DisplayName("searchVotingCards")
+	class SearchVotingCardsTest {
+
+		@Test
+		@DisplayName("when more matching verification cards than voting card limit throws a TooManyVerificationCardsException")
+		void searchVotingCardsWhenMoreMatchingThanLimitThrows() {
+			final String partialVotingCardId = votingCardId.substring(0, 3);
+			doReturn(VOTING_CARD_LIMIT + 1L).when(verificationCardRepository).countAllByPartialVotingCardId(partialVotingCardId);
+			final TooManyVerificationCardsException exception = assertThrows(TooManyVerificationCardsException.class,
+					() -> verificationCardService.searchVotingCards(partialVotingCardId));
+			final String expectedErrorMessage = String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]", VOTING_CARD_LIMIT,
+					VOTING_CARD_LIMIT + 1, partialVotingCardId);
+			assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("with valid argument returns list of matching voting cards")
+		void searchVotingCardsWithValidArgumentReturns() {
+			final String partialVotingCardId = votingCardId.substring(0, 3);
+			doReturn(1L).when(verificationCardRepository).countAllByPartialVotingCardId(partialVotingCardId);
+			final List<VotingCardDto> votingCardDtos = assertDoesNotThrow(() -> verificationCardService.searchVotingCards(partialVotingCardId));
+			assertEquals(1, votingCardDtos.size());
+			assertEquals(votingCardId, votingCardDtos.get(0).votingCardId());
 		}
 	}
 }
