@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmcommon.importexport;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -22,20 +23,20 @@ public final class VerifierWhiteList {
 	 * @return the list of entries needed to be exported for the Verifier.
 	 */
 	@SuppressWarnings("java:S1192") // Suppress duplication warning for patterns.
-	public static List<VerifierEntry> getList(final String electionEventId) {
-
+	public static List<VerifierEntry> getList(final VerifierExportType verifierExportType, final String electionEventId) {
+		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
 
 		final String folderRegex = "[a-zA-Z0-9]{32}";
 
-		final String electionEventFolder = String.format("config/%s", electionEventId);
-		final String customerFolder = String.format("%s/%s", electionEventFolder, Constants.CONFIG_DIR_NAME_CUSTOMER);
-		final String onlineFolder = String.format("%s/%s", electionEventFolder, Constants.CONFIG_DIR_NAME_ONLINE);
-		final String inputFolder = String.format("%s/%s", customerFolder, Constants.CONFIG_DIR_NAME_INPUT);
-		final String outputFolder = String.format("%s/%s", customerFolder, Constants.CONFIG_DIR_NAME_OUTPUT);
-		final String voteVerificationFolder = String.format("%s/%s/%s", onlineFolder, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION, folderRegex);
-		final String ballotBoxesFolder = String.format("%s/%s/%s/%s/%s", onlineFolder, Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION,
-				Constants.CONFIG_DIR_NAME_BALLOTS, folderRegex, Constants.CONFIG_DIR_NAME_BALLOTBOXES);
+		final String electionEventFolder = join("config", electionEventId);
+		final String customerFolder = join(electionEventFolder, Constants.CONFIG_DIR_NAME_CUSTOMER);
+		final String onlineFolder = join(electionEventFolder, Constants.CONFIG_DIR_NAME_ONLINE);
+		final String inputFolder = join(customerFolder, Constants.CONFIG_DIR_NAME_INPUT);
+		final String outputFolder = join(customerFolder, Constants.CONFIG_DIR_NAME_OUTPUT);
+		final String voteVerificationFolder = join(onlineFolder, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION, folderRegex);
+		final String ballotBoxesFolder = join(onlineFolder, Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS,
+				folderRegex, Constants.CONFIG_DIR_NAME_BALLOTBOXES);
 
 		final Path setupPath = Path.of(Constants.SETUP);
 		final Path verificationCardSetsPath = setupPath.resolve(Constants.VERIFICATION_CARD_SETS);
@@ -43,37 +44,47 @@ public final class VerifierWhiteList {
 		final Path tallyPath = Path.of(Constants.TALLY);
 		final Path ballotBoxesPath = tallyPath.resolve(Constants.BALLOT_BOXES);
 
-		return List.of(
-				/* Setup files */
-				createEntry(String.format("%s/%s", electionEventFolder, "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"), setupPath, false),
-				createEntry(String.format("%s/%s", electionEventFolder, "electionEventContextPayload\\.json"), setupPath, false),
-				createEntry(String.format("%s/%s", electionEventFolder, "setupComponentPublicKeysPayload\\.json"), setupPath, false),
+		switch (verifierExportType) {
+		case CONTEXT -> {
+			return List.of(
+					createEntry(join(electionEventFolder, "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"), setupPath, false),
+					createEntry(join(electionEventFolder, "electionEventContextPayload\\.json"), setupPath, false),
+					createEntry(join(electionEventFolder, "setupComponentPublicKeysPayload\\.json"), setupPath, false),
 
-				createEntry(String.format("%s/%s", inputFolder, "configuration-anonymized\\.xml"), setupPath, false),
-				createEntry(String.format("%s/%s", inputFolder, "encryptionParametersPayload\\.json"), setupPath, false),
+					createEntry(join(inputFolder, "configuration-anonymized\\.xml"), setupPath, false),
+					createEntry(join(inputFolder, "encryptionParametersPayload\\.json"), setupPath, false),
 
-				createEntry(String.format("%s/%s", voteVerificationFolder, "controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
-						verificationCardSetsPath, true),
-				createEntry(String.format("%s/%s", voteVerificationFolder, "setupComponentTallyDataPayload\\.json"), verificationCardSetsPath, true),
-				createEntry(String.format("%s/%s", voteVerificationFolder, "setupComponentVerificationDataPayload\\.[0-9]+\\.json"),
-						verificationCardSetsPath, true),
+					createEntry(join(voteVerificationFolder, "setupComponentTallyDataPayload\\.json"), verificationCardSetsPath, true)
+			);
+		}
+		case SETUP -> {
+			return List.of(
+					createEntry(join(voteVerificationFolder, "controlComponentCodeSharesPayload\\.[0-9]+\\.json"), verificationCardSetsPath, true),
+					createEntry(join(voteVerificationFolder, "setupComponentVerificationDataPayload\\.[0-9]+\\.json"), verificationCardSetsPath, true)
+			);
+		}
+		case TALLY -> {
+			return List.of(
+					createEntry(join(outputFolder, "evoting-decrypt_.+\\.xml"), tallyPath, false),
+					createEntry(join(outputFolder, "eCH-0110_.+\\.xml"), tallyPath, false),
+					createEntry(join(outputFolder, "eCH-0222_.+\\.xml"), tallyPath, false),
 
-				/* Tally files */
-				createEntry(String.format("%s/%s", outputFolder, "evoting-decrypt_.+\\.xml"), tallyPath, false),
-				createEntry(String.format("%s/%s", outputFolder, "eCH-0110_.+\\.xml"), tallyPath, false),
-				createEntry(String.format("%s/%s", outputFolder, "eCH-0222_.+\\.xml"), tallyPath, false),
-
-				createEntry(String.format("%s/%s/%s", ballotBoxesFolder, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"),
-						ballotBoxesPath, true),
-				createEntry(String.format("%s/%s/%s", ballotBoxesFolder, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"),
-						ballotBoxesPath, true),
-				createEntry(String.format("%s/%s/%s", ballotBoxesFolder, folderRegex, "tallyComponent(Shuffle|Votes)Payload\\.json"), ballotBoxesPath,
-						true)
-		);
+					createEntry(join(ballotBoxesFolder, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
+					createEntry(join(ballotBoxesFolder, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
+					createEntry(join(ballotBoxesFolder, folderRegex, "tallyComponent(Shuffle|Votes)Payload\\.json"), ballotBoxesPath, true)
+			);
+		}
+		default -> throw new IllegalArgumentException("The verifier export type does not exist.");
+		}
 	}
 
 	private static VerifierEntry createEntry(final String regex, final Path destinationPath, final boolean extendWithLastFolder) {
 		return new VerifierEntry(Pattern.compile(regex), destinationPath, extendWithLastFolder);
+	}
+
+	private static String join(String... params) {
+		final String folderDelimiter = "/";
+		return String.join(folderDelimiter, params);
 	}
 
 	/**

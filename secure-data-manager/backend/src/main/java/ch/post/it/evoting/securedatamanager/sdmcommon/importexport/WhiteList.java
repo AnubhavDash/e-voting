@@ -84,10 +84,9 @@ public class WhiteList {
 						SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
 				/*election root*/
-				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json",
-						SyncExportPhase.AFTER_CC_KEYS, SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json", SyncExportPhase.AFTER_CC_KEYS),
 				createEntry(electionEventDirectory + "electionEventContextPayload\\.json", SyncExportPhase.AFTER_GENERATE_SIGN,
-						SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
@@ -103,7 +102,6 @@ public class WhiteList {
 
 				/*online directory*/
 				createEntry(online + "electionInformation/ballots/[a-zA-Z0-9]{32}/ballot\\.json", SyncExportPhase.AFTER_GENERATE_SIGN,
-						SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(
 						online
@@ -116,15 +114,15 @@ public class WhiteList {
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
 						SyncExportPhase.AFTER_COMPUTE_DOWNLOAD),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json",
-						SyncExportPhase.AFTER_GENERATE_SIGN, SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN),
+						SyncExportPhase.AFTER_GENERATE_SIGN),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json",
-						SyncExportPhase.AFTER_GENERATE_SIGN, SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN),
+						SyncExportPhase.AFTER_GENERATE_SIGN),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json", SyncExportPhase.AFTER_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json",
 						SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json",
-						SyncExportPhase.AFTER_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						SyncExportPhase.AFTER_PRE_COMPUTE),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVoterAuthenticationDataPayload.json",
 						SyncExportPhase.AFTER_PRE_COMPUTE)
 		);

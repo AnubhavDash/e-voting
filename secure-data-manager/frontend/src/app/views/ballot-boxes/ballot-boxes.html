@@ -33,7 +33,7 @@
 					aria-label="{{'Collect Setup Data' || translate}}"
 					class="md-primary md-raised"
 					id="collectSetupData"
-					ng-click="collectData()"
+					ng-click="collectDataSetup()"
 					ng-disabled="!areSomeBallotBoxesSigned() || uploadInProgress"
 					ng-if="tableFilter === 'SIGNED' && isSetupMode()">
 				<md-icon aria-label="{{'Collect Setup Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
@@ -103,7 +103,7 @@
 					aria-label="{{'Collect Tally Data' || translate}}"
 					class="md-primary md-raised"
 					id="collectTallyData"
-					ng-click="collectData()"
+					ng-click="collectDataTally()"
 					ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration() || isGenerateTallyFilesInProgress"
 					ng-if="tableFilter === 'DECRYPTED' && isTallyMode()">
 				<md-icon aria-label="{{'Collect Tally Data' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
@@ -168,8 +168,8 @@
 			<td class="grow-2">{{formatDate(ballotBox.dateTo)}}</td>
 			<td class="grow-2">{{ballotBox.gracePeriod}}</td>
 			<td class="grow-2">
-				<div data-ng-if="ballotBox.status!=='DOWNLOADED' && ballotBox.status!=='DECRYPTED'" class="no-wrap" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
-				<div data-ng-if="ballotBox.status==='DOWNLOADED' || ballotBox.status==='DECRYPTED'" class="no-wrap" title="{{reformatForTranslation(ballotBox.status) | translate}}">{{reformatForTranslation(ballotBox.status) | translate}}</div>
+				<div class="no-wrap" data-ng-if="ballotBox.status!=='DOWNLOADED' && ballotBox.status!=='DECRYPTED'" title="{{ballotBox.details | translate}}">{{ballotBox.details | translate}}</div>
+				<div class="no-wrap" data-ng-if="ballotBox.status==='DOWNLOADED' || ballotBox.status==='DECRYPTED'" title="{{reformatForTranslation(ballotBox.status) | translate}}">{{reformatForTranslation(ballotBox.status) | translate}}</div>
 				<div data-ng-if="ballotBox.status=='SIGNED' && getMixingStatus(ballotBox.id) === 'ERROR'">
 					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
 				</div>

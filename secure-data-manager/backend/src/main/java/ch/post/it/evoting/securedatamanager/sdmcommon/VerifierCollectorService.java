@@ -25,6 +25,7 @@ import ch.post.it.evoting.evotinglibraries.domain.encryption.StreamedEncryptionD
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 import ch.post.it.evoting.securedatamanager.sdmcommon.importexport.CompressionService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.importexport.ImportExportFileSystemService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.importexport.VerifierExportType;
 
 @Service
 public class VerifierCollectorService {
@@ -50,14 +51,15 @@ public class VerifierCollectorService {
 		PasswordValidation.validate(this.verifierExportZipPassword, "verifier export zip");
 	}
 
-	public void collect(final OutputStream outputStream, final String electionEventId) {
+	public void collect(final OutputStream outputStream, final VerifierExportType verifierExportType, final String electionEventId) {
 		checkNotNull(outputStream);
+		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
 
 		final Path zipDirectory = createTemporaryDirectory();
 
 		try {
-			importExportFileSystemService.collectForVerifier(electionEventId, zipDirectory);
+			importExportFileSystemService.collectForVerifier(verifierExportType, electionEventId, zipDirectory);
 
 			try (final PipedOutputStream zipPipedOutputStream = new PipedOutputStream();
 					final PipedInputStream zipPipedInputStream = new PipedInputStream(zipPipedOutputStream)) {

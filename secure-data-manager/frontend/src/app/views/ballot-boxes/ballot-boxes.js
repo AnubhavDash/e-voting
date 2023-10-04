@@ -36,6 +36,7 @@ export default angular
 		const electionEventIdPattern = '{electionEventId}';
 		const ballotBoxIdPattern = '{ballotBoxId}';
 		const electoralBoardIdPattern = '{electoralBoardId}';
+		const verifierExportTypeNamePattern = '{verifierExportTypeName}';
 
 		const BALLOT_BOX_SELECT_MSG_ID = 'Please select first a Ballot box';
 		const BALLOT_BOX_TEST_MSG_ID = 'Test';
@@ -323,11 +324,22 @@ export default angular
 			});
 		}
 
-		$scope.collectData = function () {
+		$scope.collectDataSetup = function () {
+			$scope.collectData('context');
+			$scope.collectData('setup');
+		}
+
+		$scope.collectDataTally = function () {
+			$scope.collectData('tally');
+		}
+
+		$scope.collectData = function (verifierExportTypeName) {
 
 			const url =
 				endpoints.host() +
-				endpoints.verifierCollect.replace(electionEventIdPattern, $scope.selectedElectionEventId);
+				endpoints.verifierCollect
+					.replace(verifierExportTypeNamePattern, verifierExportTypeName)
+					.replace(electionEventIdPattern, $scope.selectedElectionEventId);
 
 			$scope.title = gettextCatalog.getString(EXPORTING_MSG_ID);
 

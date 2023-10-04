@@ -106,7 +106,8 @@ public class ImportExportFileSystemService {
 				.forEach(file -> copyFile().accept(localSdmDirectory.resolve(file), usbDirectory.resolve(file)));
 	}
 
-	public void collectForVerifier(final String electionEventId, final Path zipDirectory) {
+	public void collectForVerifier(final VerifierExportType verifierExportType, final String electionEventId, final Path zipDirectory) {
+		checkNotNull(verifierExportType);
 		validateUUID(electionEventId);
 		checkNotNull(zipDirectory);
 
@@ -116,7 +117,7 @@ public class ImportExportFileSystemService {
 		record FileEntry(Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
 		}
 
-		VerifierWhiteList.getList(electionEventId).stream()
+		VerifierWhiteList.getList(verifierExportType, electionEventId).stream()
 				.flatMap(verifierEntry -> getEligibleFiles(sdmDirectory, verifierEntry.pattern())
 						.stream()
 						.map(file -> new FileEntry(file, verifierEntry)))
