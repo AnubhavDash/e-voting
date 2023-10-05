@@ -4,13 +4,14 @@
 
 import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
 import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
+import { checkArgument } from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import { PrimeGqElement } from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import { PrimitivesParams } from "./primitives-params.types";
+import { PrimesMappingTable } from "../model/primes-mapping-table";
 import { PrimesMappingTableEntry } from "../model/primes-mapping-table-entry";
 import { validateActualVotingOptions } from "./format-validator";
 import { deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup } from "./primitives-deserializer";
 import { ParsedVerificationCard, PrimesMappingTableRaw, VotingClientPublicKeys } from "../protocol/voting-phase/authenticate-voter/authenticate-voter.types";
-import { PrimesMappingTable } from "../model/primes-mapping-table";
 
 /**
  * Computes and deserializes the primitives parameters from an {@link AuthenticateVoterResponsePayload}.
@@ -57,6 +58,9 @@ export function parsePrimitivesParams(votingClientPublicKeys: VotingClientPublic
 
   // Actual voting options
   validateActualVotingOptions(parsedVerificationCard.actualVotingOptions);
+
+  // Total number of writeIns type check.
+  checkArgument(typeof parsedVerificationCard.totalNumberOfWriteIns == "number", "The total number of writeIns must be a number.");
 
   return {
     electionPublicKey: electionPublicKey,

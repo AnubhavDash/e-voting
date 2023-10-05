@@ -172,7 +172,7 @@ public class AuthenticateVoterService {
 		verificationCardNode.set(SEMANTIC_INFORMATION, semanticInformationJson);
 		verificationCardNode.set(CI_SELECTIONS, ciSelectionsJson);
 		verificationCardNode.set(CI_VOTING_OPTIONS, ciVotingOptionsJson);
-		verificationCardNode.put(TOTAL_NUMBER_OF_WRITE_INS, String.valueOf(getTotalNumberOfWriteIns(verificationCardSetEntity)));
+		verificationCardNode.put(TOTAL_NUMBER_OF_WRITE_INS, getTotalNumberOfWriteIns(verificationCardSetEntity));
 
 		return verificationCardNode.toString();
 	}
