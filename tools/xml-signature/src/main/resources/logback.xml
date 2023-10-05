@@ -3,7 +3,7 @@
 		<file>xml-signature.log</file>
 		<append>true</append>
 		<encoder>
-			<pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{1.}:%line - %msg%n</pattern>
+			<pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{1}:%line - %msg%n</pattern>
 		</encoder>
 	</appender>
 
