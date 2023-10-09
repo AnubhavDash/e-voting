@@ -7,15 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -47,13 +48,11 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.EncryptionParametersPayload;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadFileRepository;
@@ -76,7 +75,6 @@ class BallotUpdateServiceTest {
 	private static String JSON_BALLOT_3;
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
-	private static PathResolver pathResolver;
 	private static Path payloadPath;
 	private static ObjectMapper objectMapper;
 	private JsonObject ballotObject1;
@@ -88,8 +86,6 @@ class BallotUpdateServiceTest {
 	static void setAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-
-		pathResolver = new PathResolver(tempDir.toString());
 
 		final Path basePath = tempDir.resolve(Constants.CONFIG_FILES_BASE_DIR)
 				.resolve(electionEventId)
@@ -116,7 +112,7 @@ class BallotUpdateServiceTest {
 	}
 
 	@BeforeEach
-	void setup() throws IOException {
+	void setup() throws IOException, URISyntaxException {
 		try (final JsonReader jsonReader = Json.createReader(new StringReader(JSON_BALLOT_1))) {
 
 			ballotObject1 = jsonReader.readObject();
@@ -133,12 +129,13 @@ class BallotUpdateServiceTest {
 		Files.deleteIfExists(payloadPath);
 		Files.writeString(payloadPath, encryptionParametersPayload_JSON);
 
-		final EncryptionParametersPayloadFileRepository encryptionParametersPayloadFileRepository = new EncryptionParametersPayloadFileRepository(
-				pathResolver, objectMapper);
+		final Path path = Paths.get(Objects.requireNonNull(BallotUpdateServiceTest.class.getResource("/BallotUpdateServiceTest/")).toURI());
+		final PathResolver pathResolver = new PathResolver(path.toString());
+		final EncryptionParametersPayloadFileRepository encryptionParametersPayloadFileRepository =
+				new EncryptionParametersPayloadFileRepository(pathResolver, objectMapper);
+
 		final EncryptionParametersPayloadService encryptionParametersPayloadService = new EncryptionParametersPayloadService(
 				encryptionParametersPayloadFileRepository);
-
-		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
 
 		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper);
 	}
@@ -261,7 +258,9 @@ class BallotUpdateServiceTest {
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 				() -> ballotUpdateService.updateOptionsRepresentation(electionEventId, ballotObject3));
 
-		final String message = "The number of ballot options must be smaller than or equal to the available primes. [#options:3456, #primes:3000]";
+		final String message = String.format(
+				"The number of ballot options must be smaller than or equal to the available primes. [#options:5184, #primes:%s]",
+				VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 		assertEquals(message, ex.getMessage());
 	}
