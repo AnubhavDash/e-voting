@@ -37,7 +37,6 @@ import {
   SwpTranslateCompiler
 } from '@swiss-post/shared/ui';
 import { StartVotingModule } from '@swiss-post/start-voting';
-import { TranslatePlaceholders } from '@swiss-post/types';
 import { VerifyModule } from '@swiss-post/verify';
 import { AppRoutingModule } from './app-routing.module';
 

@@ -91,6 +91,7 @@ public class EncryptedLongReturnCodeSharesService {
 		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final RetryContext retryContext = RetrySynchronizationManager.getContext();
+		checkState(retryContext != null, "Unavailable retry context.");
 		final int retryNumber = retryContext.getRetryCount();
 		if (retryNumber != 0) {
 			LOGGER.warn(
@@ -220,6 +221,7 @@ public class EncryptedLongReturnCodeSharesService {
 			checkArgument(chunkCount > 0);
 
 			final RetryContext retryContext = RetrySynchronizationManager.getContext();
+			checkState(retryContext != null, "Unavailable retry context.");
 			final int retryNumber = retryContext.getRetryCount();
 			if (retryNumber != 0) {
 				LOGGER.warn(

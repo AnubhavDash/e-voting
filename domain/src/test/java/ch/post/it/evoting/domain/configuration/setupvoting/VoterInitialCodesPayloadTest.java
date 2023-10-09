@@ -6,7 +6,8 @@ package ch.post.it.evoting.domain.configuration.setupvoting;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,8 +46,9 @@ class VoterInitialCodesPayloadTest {
 
 	@Test
 	void constructWithEmptyVoterInitialCodesListThrows() {
+		final List<VoterInitialCodes> emptyList = List.of();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VoterInitialCodesPayload(electionEventId, verificationCardSetId, List.of()));
+				() -> new VoterInitialCodesPayload(electionEventId, verificationCardSetId, emptyList));
 		assertEquals("The voter initial codes list must not be empty.", Throwables.getRootCause(exception).getMessage());
 	}
 

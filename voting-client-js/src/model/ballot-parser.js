@@ -126,7 +126,7 @@ module.exports = (function() {
    * @param locale
    * @returns {Ballot} translatedBallot
    */
-  const translateLegacyBallot = async function(ballotToTranslate, locale) {
+  const translateLegacyBallot = function(ballotToTranslate, locale) {
     const ballot = deepClone(ballotToTranslate);
     const txt = getLocaleText(locale);
 
@@ -153,7 +153,7 @@ module.exports = (function() {
    * @param lang
    * @returns {Ballot} parsedBallot
    */
-  const parseLegacyBallot = async function(ballotJson, ballotTextsJson, lang) {
+  const parseLegacyBallot = function(ballotJson, ballotTextsJson, lang) {
     const parsedBallot = parseBallotJson(ballotJson);
 
     i18nTexts = ballotTextsJson;

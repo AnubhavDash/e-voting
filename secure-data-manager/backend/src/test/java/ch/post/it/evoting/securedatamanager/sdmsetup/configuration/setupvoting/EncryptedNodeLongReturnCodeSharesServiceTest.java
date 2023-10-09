@@ -18,12 +18,15 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -239,12 +242,13 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 	@Nested
 	class SetupComponentVerificationDataPayloadContentConsistencyCheck {
-		@Test
-		@DisplayName("get a SetupComponentVerificationDataPayloadContent with inconsistent chunk id throws")
-		void getSetupComponentWithDifferentChunkId() throws IOException {
+		@ParameterizedTest
+		@DisplayName("get a SetupComponentVerificationDataPayloadContent with inconsistent values throws")
+		@MethodSource("inconsistentSetupComponentVerificationDataPayloadContent")
+		void getSetupComponentWithInconsistentValues(final String jsonPath, final String exceptionMessage) throws IOException {
 
 			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadWrongChunk = objectMapper.readValue(
-					testPath.resolve("setupComponentVerificationDataPayload.wrong-chunk.0.json").toFile(),
+					testPath.resolve(jsonPath).toFile(),
 					SetupComponentVerificationDataPayload.class);
 			when(setupComponentVerificationDataPayloadFileRepository.retrieve(anyString(), anyString(), anyInt()))
 					.thenReturn(setupComponentVerificationDataPayloadWrongChunk);
@@ -252,40 +256,16 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 							nodeContributionsChunk));
-			assertTrue(illegalStateException.getMessage().startsWith("The chunkId in SetupComponentVerificationDataPayload is not correct."));
+			assertTrue(illegalStateException.getMessage().startsWith(exceptionMessage));
 		}
 
-		@Test
-		@DisplayName("get a SetupComponentVerificationDataPayloadContent with inconsistent election event id throws")
-		void getSetupComponentWithDifferentElectionEventId() throws IOException {
-
-			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadWrongChunk = objectMapper.readValue(
-					testPath.resolve("setupComponentVerificationDataPayload.wrong-eeid.0.json").toFile(),
-					SetupComponentVerificationDataPayload.class);
-			when(setupComponentVerificationDataPayloadFileRepository.retrieve(anyString(), anyString(), anyInt()))
-					.thenReturn(setupComponentVerificationDataPayloadWrongChunk);
-
-			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunk));
-			assertTrue(illegalStateException.getMessage().startsWith("The electionEventId in SetupComponentVerificationDataPayload is not correct."));
+		static Stream<Arguments> inconsistentSetupComponentVerificationDataPayloadContent() {
+			return Stream.of(
+					Arguments.of("setupComponentVerificationDataPayload.wrong-chunk.0.json", "The chunkId in SetupComponentVerificationDataPayload is not correct."),
+					Arguments.of("setupComponentVerificationDataPayload.wrong-eeid.0.json", "The electionEventId in SetupComponentVerificationDataPayload is not correct."),
+					Arguments.of("setupComponentVerificationDataPayload.wrong-vcsid.0.json", "The verificationCardSetId in SetupComponentVerificationDataPayload is not correct.")
+			);
 		}
 
-		@Test
-		@DisplayName("get a SetupComponentVerificationDataPayloadContent with inconsistent verification card set id throws")
-		void getSetupComponentWithDifferentVerificationCardSetId() throws IOException {
-
-			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayloadWrongChunk = objectMapper.readValue(
-					testPath.resolve("setupComponentVerificationDataPayload.wrong-vcsid.0.json").toFile(),
-					SetupComponentVerificationDataPayload.class);
-			when(setupComponentVerificationDataPayloadFileRepository.retrieve(anyString(), anyString(), anyInt()))
-					.thenReturn(setupComponentVerificationDataPayloadWrongChunk);
-
-			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-					() -> encryptedNodeLongReturnCodeSharesService.convertNodeContributionsChunk(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							nodeContributionsChunk));
-			assertTrue(illegalStateException.getMessage()
-					.startsWith("The verificationCardSetId in SetupComponentVerificationDataPayload is not correct."));
-		}
 	}
 }

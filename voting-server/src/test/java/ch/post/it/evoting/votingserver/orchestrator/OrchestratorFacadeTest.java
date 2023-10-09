@@ -104,7 +104,8 @@ class OrchestratorFacadeTest {
 	void uploadElectionEventContextWithNullArgumentsThrows() {
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(GQ_GROUP, mock(ElectionEventContext.class));
 		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadElectionEventContext(null, electionEventContextPayload));
-		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadElectionEventContext(contextIds.electionEventId(), null));
+		final String electionEventId = contextIds.electionEventId();
+		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadElectionEventContext(electionEventId, null));
 	}
 
 	@DisplayName("uploadSetupComponentPublicKeys with null arguments throws a NullPointerException")
@@ -113,6 +114,7 @@ class OrchestratorFacadeTest {
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(GQ_GROUP,
 				contextIds.electionEventId(), mock(SetupComponentPublicKeys.class));
 		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadSetupComponentPublicKeys(null, setupComponentPublicKeysPayload));
-		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadSetupComponentPublicKeys(contextIds.electionEventId(), null));
+		final String electionEventId = contextIds.electionEventId();
+		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadSetupComponentPublicKeys(electionEventId, null));
 	}
 }

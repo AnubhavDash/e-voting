@@ -36,7 +36,7 @@ export class MaskDirective implements OnInit {
   public ngOnInit(): void {
     // generate a default placeholder from the mask
     if (!this.placeholder) {
-      this.placeholder = this.mask.replace(/[\w\d]/g, '_');
+      this.placeholder = this.mask.replace(/\w/g, '_');
     }
   }
 

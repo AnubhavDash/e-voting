@@ -82,6 +82,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 			checkNotNull(setupComponentCMTablePayloads);
 
 			final RetryContext retryContext = RetrySynchronizationManager.getContext();
+			checkState(retryContext != null, "Unavailable retry context.");
 			final int retryNumber = retryContext.getRetryCount();
 			if (retryNumber != 0) {
 				LOGGER.warn(

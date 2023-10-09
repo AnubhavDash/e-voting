@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -72,8 +73,6 @@ public class GenEncLongCodeSharesProcessor {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenEncLongCodeSharesProcessor.class);
 
-	@SuppressWarnings("java:S117")
-	private static final int l_HB64 = 44;
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final ElectionEventService electionEventService;
@@ -332,9 +331,10 @@ public class GenEncLongCodeSharesProcessor {
 
 	private List<String> validateAllowList(final SetupComponentVerificationDataPayload payload) {
 		final List<String> payloadAllowList = payload.getPartialChoiceReturnCodesAllowList();
-		payloadAllowList.stream().parallel().forEach(element -> checkArgument(validateBase64Encoded(element).length() == l_HB64, String.format(
-				"At least one element in the partial Choice Return Codes allow list has incorrect length. [element: %s, allowed length: %s]", element,
-				l_HB64)));
+		payloadAllowList.stream().parallel()
+				.forEach(element -> checkArgument(validateBase64Encoded(element).length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH, String.format(
+						"At least one element in the partial Choice Return Codes allow list has incorrect length. [element: %s, allowed length: %s]",
+						element, BASE64_ENCODED_HASH_OUTPUT_LENGTH)));
 		final ArrayList<String> payloadAllowListCopy = new ArrayList<>(payloadAllowList);
 		Collections.sort(payloadAllowListCopy);
 		checkArgument(payloadAllowList.equals(payloadAllowListCopy), "The allow list is not lexicographically sorted.");
