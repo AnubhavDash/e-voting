@@ -385,8 +385,6 @@
 				<configuration>
 					<compilerArgs>
 						<arg>-Xlint:all,-processing</arg>
-						<!-- avoid warnings related to springboot migration -->
-						<arg>-parameters</arg>
 					</compilerArgs>
 					<showDeprecation>true</showDeprecation>
 					<showWarnings>true</showWarnings>

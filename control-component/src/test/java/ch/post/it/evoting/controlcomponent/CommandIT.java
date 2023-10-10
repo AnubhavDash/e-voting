@@ -11,6 +11,7 @@ import static org.springframework.transaction.TransactionDefinition.PROPAGATION_
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,6 +38,14 @@ class CommandIT {
 
 	@Autowired
 	private PlatformTransactionManager transactionManager;
+
+	@AfterAll
+	static void cleanUp(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+
+		testDatabaseCleanUpService.cleanUp();
+	}
 
 	@Test
 	void saveConcurrentlySameContextId() {
@@ -75,7 +84,7 @@ class CommandIT {
 							commandService.save(commandId2, requestPayload, requestDateTime, responsePayload, responseDateTime));
 				}));
 
-		assertTrue(Throwables.getRootCause(exception).getMessage().contains("Unique index or primary key violation"));
+		assertTrue(Throwables.getRootCause(exception).getMessage().contains("ERROR: duplicate key value violates unique constraint \"command_uk\""));
 	}
 
 }

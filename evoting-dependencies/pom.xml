@@ -48,7 +48,6 @@
 		<exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
 		<flyway-core.version>9.19.4</flyway-core.version>
 		<guava.version>32.1.1-jre</guava.version>
-		<h2.version>2.1.214</h2.version>
 		<hamcrest.version>2.2</hamcrest.version>
 		<httpclient.version>4.5.14</httpclient.version>
 		<jackson.version>2.15.2</jackson.version>
@@ -438,17 +437,17 @@
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-testcontainers</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
 				<groupId>io.projectreactor.netty</groupId>
 				<artifactId>reactor-netty-http</artifactId>
 				<version>${reactor-netty-http.version}</version>
 			</dependency>
 
 			<!-- Other com.* -->
-			<dependency>
-				<groupId>com.h2database</groupId>
-				<artifactId>h2</artifactId>
-				<version>${h2.version}</version>
-			</dependency>
 			<dependency>
 				<groupId>com.jayway.jsonpath</groupId>
 				<artifactId>json-path</artifactId>
@@ -486,6 +485,11 @@
 			<dependency>
 				<groupId>org.testcontainers</groupId>
 				<artifactId>rabbitmq</artifactId>
+				<version>${testcontainers.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.testcontainers</groupId>
+				<artifactId>postgresql</artifactId>
 				<version>${testcontainers.version}</version>
 			</dependency>
 
@@ -529,6 +533,7 @@
 					<artifactId>maven-compiler-plugin</artifactId>
 					<version>${maven-compiler-plugin.version}</version>
 					<configuration>
+						<parameters>true</parameters>
 						<compilerArgs>
 							<arg>-Xlint:all,-processing</arg>
 						</compilerArgs>

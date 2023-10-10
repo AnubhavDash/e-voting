@@ -19,6 +19,6 @@ COPY ./postgres/resources/oracle_to_postgres.sh /flyway/oracle_to_postgres.sh
 COPY ./target/sql/schema /flyway/flyway-commandline/sql
 
 # Migrate sql to postgres.
-RUN chmod 755 /flyway/oracle_to_postgres.sh && /flyway/oracle_to_postgres.sh /flyway/flyway-commandline/sql/
+RUN chmod 755 /flyway/oracle_to_postgres.sh && /flyway/oracle_to_postgres.sh -i -d /flyway/flyway-commandline/sql/
 
 COPY ./postgres/resources/create.sh /docker-entrypoint-initdb.d/

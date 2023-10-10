@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 import java.util.Locale;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,14 @@ class CcrjReturnCodesKeysServiceIT {
 		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		encryptionGroup = GroupTestData.getGqGroup();
 		electionEventService.save(electionEventId, encryptionGroup);
+	}
+
+	@AfterAll
+	static void cleanUp(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+
+		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test
