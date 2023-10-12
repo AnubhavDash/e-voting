@@ -132,7 +132,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 
 		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, 1);
+				largeGqGroup, 1);
 
 		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(random.genRandomBase16String(32),
 				"vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", random.genRandomBase16String(32),
@@ -140,7 +140,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, "Post_E2E_DEV", "Urnengang Template",
 				List.of(verificationCardSetContext), startTime, endTime);
 
-		return new ElectionEventContextPayload(gqGroup, electionEventContext, new CryptoPrimitivesSignature(new byte[] { 0, 1, 2 }));
+		return new ElectionEventContextPayload(largeGqGroup, electionEventContext, new CryptoPrimitivesSignature(new byte[] { 0, 1, 2 }));
 	}
 
 	@TestConfiguration

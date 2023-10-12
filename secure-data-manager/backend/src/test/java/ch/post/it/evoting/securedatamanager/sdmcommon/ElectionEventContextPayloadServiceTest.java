@@ -39,7 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -86,9 +85,9 @@ class ElectionEventContextPayloadServiceTest {
 		final String electionEventDescription = ELECTION_EVENT_ID + "_description";
 		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
 
-		IntStream.rangeClosed(1, 2).forEach((i) -> verificationCardSetContexts.add(generatedVerificationCardSetContext()));
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+		IntStream.rangeClosed(1, 2).forEach((i) -> verificationCardSetContexts.add(generatedVerificationCardSetContext(gqGroup)));
 
-		final GqGroup gqGroup = SerializationUtils.getGqGroup();
 
 		final LocalDateTime startTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
@@ -99,7 +98,7 @@ class ElectionEventContextPayloadServiceTest {
 		return new ElectionEventContextPayload(gqGroup, electionEventContext);
 	}
 
-	private VerificationCardSetContext generatedVerificationCardSetContext() {
+	private VerificationCardSetContext generatedVerificationCardSetContext(final GqGroup encryptionGroup) {
 		final String verificationCardSetId = RANDOM.genRandomBase16String(32);
 		final String verificationCardSetAlias = verificationCardSetId + "_alias";
 		final String verificationCardSetDescription = verificationCardSetId + "_description";
@@ -110,9 +109,8 @@ class ElectionEventContextPayloadServiceTest {
 		final int numberVotingCards = 10;
 		final int gracePeriod = 900;
 		final int primesMappingTableSize = 2;
-		gqGroup = GroupTestData.getLargeGqGroup();
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, primesMappingTableSize);
+				encryptionGroup, primesMappingTableSize);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				IntStream.range(0, primesMappingTableSize)
 						.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i), "semanticInformation" + i,
@@ -120,7 +118,7 @@ class ElectionEventContextPayloadServiceTest {
 						.toList());
 		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, 1);
+				encryptionGroup, 1);
 
 		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
 				finishTime, testBallotBox, numberVotingCards,
