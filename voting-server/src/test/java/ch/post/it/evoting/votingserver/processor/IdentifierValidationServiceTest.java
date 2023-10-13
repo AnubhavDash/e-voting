@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -25,15 +26,12 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundException;
 
@@ -136,7 +134,8 @@ class IdentifierValidationServiceTest {
 	@DisplayName("validateContextIdsAndCredentialId with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsAndCredentialIdWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
 		final String differentElectionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId, credentialId);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId,
+				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -189,7 +188,8 @@ class IdentifierValidationServiceTest {
 	@DisplayName("validateContextIds with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
 		final String differentElectionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId, credentialId);
+		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId,
+				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -216,7 +216,8 @@ class IdentifierValidationServiceTest {
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
 	}
 
-	private VerificationCardEntity genVerificationCardEntity(final String electionEventId, final String verificationCardSetId, final String credentialId) {
+	private VerificationCardEntity genVerificationCardEntity(final String electionEventId, final String verificationCardSetId,
+			final String credentialId) {
 		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
@@ -226,14 +227,7 @@ class IdentifierValidationServiceTest {
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup, 2);
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-								"correctnessInformation"),
-						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
-								"correctnessInformation2")
-				));
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2);
 
 		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 

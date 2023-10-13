@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.voting.sendvote;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -329,11 +330,8 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
 				numberOfVotingOptions);
 		final List<String> actualVotingOptions = List.of("Q1_YES", "Q1_NO", "Q1_EMPTY", "Q2_YES", "Q2_NO", "Q2_EMPTY", "A", "B", "C", "D");
-		final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTableEntries = IntStream.range(0, numberOfVotingOptions)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i),
-						actualVotingOptions.get(i).concat(" answer"), pTableCorrectnessInformationList.get(i)))
-				.collect(GroupVector.toGroupVector());
-		final PrimesMappingTable primesMappingTable = new PrimesMappingTable(gqGroup, primesMappingTableEntries);
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(actualVotingOptions, encodedVotingOptions,
+				pTableCorrectnessInformationList);
 
 		final List<String> ciSelections = List.of(question1, question2, election1);
 

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -11,7 +12,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
 import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -24,9 +24,6 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -35,7 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
@@ -73,10 +69,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		electionEventId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
 		verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
-				1);
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 1);
 		context = new VerifyBallotCCRContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, PSI, DELTA, primesMappingTable);
 
 		builder = new VerifyBallotCCRInput.Builder();
@@ -142,10 +135,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("context and input with different groups throws IllegalArgumentException")
 	void differentGroupContextInput() {
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				otherGqGroup, 1);
-		final PrimesMappingTable otherPrimesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic", "correctnessInformation")));
+		final PrimesMappingTable otherPrimesMappingTable = genPrimesMappingTable(otherGqGroup, 1);
 		final VerifyBallotCCRContext otherContext = new VerifyBallotCCRContext(otherGqGroup, NODE_ID, electionEventId,
 				verificationCardSetId, PSI, DELTA, otherPrimesMappingTable);
 

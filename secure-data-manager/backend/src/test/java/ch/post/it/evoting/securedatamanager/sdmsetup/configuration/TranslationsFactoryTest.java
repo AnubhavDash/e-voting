@@ -63,7 +63,7 @@ class TranslationsFactoryTest {
 							.collect(Collectors.toMap(i -> ANSWER_IDENTIFICATION + i, ignored -> RANDOM.genRandomBase16String(32)))));
 	private static final String attributeId = RANDOM.genRandomBase16String(32);
 	private static final ElectionOption option = new ElectionOption(RANDOM.genRandomBase16String(32), attributeId,
-			"Fünf-Kandidat-Eberhard-1992-01-01", "1");
+			"NON_BLANK|Fünf|Kandidat|Eberhard|1992-01-01", "1");
 	private static final ElectionAttributes attribute = new ElectionAttributes(attributeId, "3a89019a-87ba-45b6-ac92-501ace75d05f", List.of(), true);
 	private static final Question question = new Question(RANDOM.genRandomBase16String(32), 1, 0, 1, false, List.of(RANDOM.genRandomBase16String(32)),
 			List.of(), attributeId, List.of(), "2", false, "7a89719a-87ba-45b6-ac72-771ace77d05f");

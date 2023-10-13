@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -27,7 +28,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.IOUtils;
@@ -54,7 +54,6 @@ import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayl
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -187,14 +186,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
 
 			final int primesMappingTableSize = 2;
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					gqGroup, primesMappingTableSize);
-			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					IntStream.range(0, primesMappingTableSize)
-							.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i),
-									"semanticInformation" + i,
-									"correctnessInformation" + i))
-							.toList());
+			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, primesMappingTableSize);
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.OMEGA;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_CHOICE_RETURN_CODE_LENGTH;
@@ -15,9 +16,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.math.BigInteger;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -37,8 +36,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -60,7 +57,6 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -176,7 +172,8 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 		@DisplayName("calling GenCMTableContext constructor with invalid setup secret key size throws IllegalArgumentException")
 		void genCMTableContextWithInvalidSetupSecretKeySizeThrows() {
 			final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(GroupVector.of(zqElement));
-			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(gqGroup).setElectionEventId(ELECTION_EVENT_ID)
+			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(gqGroup)
+					.setElectionEventId(ELECTION_EVENT_ID)
 					.setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(invalidSetupSecretKey);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals("The setup secret key must have omega elements.", exception.getMessage());
@@ -522,24 +519,19 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 
 		@Test
 		@DisplayName("calling genCMTable algorithm with valid input does not throw")
-		void genCMTableWithValidValues() throws IOException {
-			when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(getBallot());
+		void genCMTableWithValidValues() {
+			when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(genBallot(ELECTION_EVENT_ID, BALLOT_ID));
 			assertDoesNotThrow(() -> genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput));
 		}
 
 		@Test
 		@DisplayName("calling genCMTable algorithm orders the CMTable by keys")
-		void genCMTableOrdersCMTable() throws IOException {
-			when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(getBallot());
+		void genCMTableOrdersCMTable() {
+			when(ballotConfigService.getBallot(anyString(), anyString())).thenReturn(genBallot(ELECTION_EVENT_ID, BALLOT_ID));
 			final Set<String> keySetCMTable = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput).getReturnCodesMappingTable()
 					.keySet();
 			final List<String> sortedKeyListCMTable = keySetCMTable.stream().sorted().collect(Collectors.toList());
 			assertEquals(sortedKeyListCMTable, new ArrayList<>(keySetCMTable));
-		}
-
-		private Ballot getBallot() throws IOException {
-			final URL resource = GenCMTableTest.class.getClassLoader().getResource("GenCMTableServiceTest/ballot.json");
-			return new ObjectMapper().readValue(resource, Ballot.class);
 		}
 	}
 }

@@ -9,6 +9,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.BallotContestFactory.createContest;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.Translation;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.createTranslationsWithoutBallotId;
+import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.getInLanguage;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static java.util.function.Predicate.not;
@@ -24,7 +25,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -66,11 +66,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
@@ -164,22 +161,23 @@ public class ElectionsConfigFactory {
 
 					final StandardBallotType standardBallot = ballotType.getStandardBallot();
 					if (standardBallot != null) {
-						voteTypeAttributeIdsMap.putAll(generateVoteTypeAttributeIds(Stream.of(standardBallot),
-								StandardBallotType::getQuestionIdentification, StandardBallotType::getAnswer,
-								StandardAnswerType::getAnswerIdentification));
+						final StandardBallotTypeAdapter standardBallotTypeAdapter = new StandardBallotTypeAdapter(standardBallot);
+						voteTypeAttributeIdsMap.putAll(generateVoteTypeAttributeIds(Stream.of(standardBallotTypeAdapter)));
 					}
 
 					final VariantBallotType variantBallot = ballotType.getVariantBallot();
 					if (variantBallot != null) {
-						voteTypeAttributeIdsMap.putAll(generateVoteTypeAttributeIds(variantBallot.getStandardQuestion().stream(),
-								StandardQuestionType::getQuestionIdentification, StandardQuestionType::getAnswer,
-								StandardAnswerType::getAnswerIdentification));
+						final Stream<QuestionType> standardQuestionTypeAdapterStream = variantBallot.getStandardQuestion().stream()
+								.parallel()
+								.map(StandardQuestionTypeAdapter::new);
+						voteTypeAttributeIdsMap.putAll(generateVoteTypeAttributeIds(standardQuestionTypeAdapterStream));
 
 						final List<TieBreakQuestionType> tieBreakQuestion = variantBallot.getTieBreakQuestion();
 						if (tieBreakQuestion != null) {
-							voteTypeAttributeIdsMap.putAll(generateVoteTypeAttributeIds(variantBallot.getTieBreakQuestion().stream(),
-									TieBreakQuestionType::getQuestionIdentification, TieBreakQuestionType::getAnswer,
-									TiebreakAnswerType::getAnswerIdentification));
+							final Stream<QuestionType> tieBreakQuestionAdapter = tieBreakQuestion.stream()
+									.parallel()
+									.map(TieBreakQuestionTypeAdapter::new);
+							voteTypeAttributeIdsMap.putAll(generateVoteTypeAttributeIds(tieBreakQuestionAdapter));
 						}
 					}
 
@@ -188,17 +186,15 @@ public class ElectionsConfigFactory {
 				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 	}
 
-	private static <S, T> Map<String, VoteTypeAttributeIds> generateVoteTypeAttributeIds(final Stream<S> questions,
-			final Function<S, String> getQuestionIdentification, final Function<S, List<T>> getAnswer,
-			final Function<T, String> getAnswerIdentification) {
+	private static Map<String, VoteTypeAttributeIds> generateVoteTypeAttributeIds(final Stream<QuestionType> questions) {
 		return questions
 				.collect(Collectors.toMap(
-						getQuestionIdentification,
+						QuestionType::getQuestionIdentification,
 						question -> {
 							final String attributeQuestionId = random.genRandomBase16String(BASE16_ID_LENGTH);
-							final Map<String, String> answerTypeAttributeId = getAnswer.apply(question).stream()
+							final Map<String, String> answerTypeAttributeId = question.getAnswer().stream()
 									.collect(Collectors.toMap(
-											getAnswerIdentification,
+											AnswerType::getAnswerIdentification,
 											ignored -> random.genRandomBase16String(BASE16_ID_LENGTH)));
 							return new VoteTypeAttributeIds(attributeQuestionId, answerTypeAttributeId);
 						}));
@@ -313,10 +309,9 @@ public class ElectionsConfigFactory {
 		final Identifier administrationBoard = new Identifier(
 				administrationBoardId.get(JsonConstants.ADMINISTRATION_BOARD).get(JsonConstants.ID).asText());
 		final ContestType contestType = configuration.getContest();
-		final String contestDescription = contestType.getContestDescription().getContestDescriptionInfo().stream()
-				.filter(contestDescriptionInfo -> contestDescriptionInfo.getLanguage().equals(LanguageType.DE))
-				.map(ContestDescriptionInformationType.ContestDescriptionInfo::getContestDescription)
-				.collect(MoreCollectors.onlyElement());
+		final String contestDescription = getInLanguage(LanguageType.DE, contestType.getContestDescription().getContestDescriptionInfo(),
+				ContestDescriptionInformationType.ContestDescriptionInfo::getLanguage,
+				ContestDescriptionInformationType.ContestDescriptionInfo::getContestDescription);
 		final int gracePeriod = configuration.getAuthorizations().getAuthorization().get(0).getAuthorizationGracePeriod();
 
 		final ElectionEvent electionEvent = new ElectionEvent.ElectionEventBuilder()
@@ -594,20 +589,17 @@ public class ElectionsConfigFactory {
 		return electionsConfig;
 	}
 
-	public record AuthorizationTypeIds(ObjectNode ballotId, ObjectNode ballotBoxId, String votingCardSetId) {
-
+	record AuthorizationTypeIds(ObjectNode ballotId, ObjectNode ballotBoxId, String votingCardSetId) {
 	}
 
-	public record VoteTypeAttributeIds(String attributeQuestionId, Map<String, String> attributeAnswerId) {
-
+	record VoteTypeAttributeIds(String attributeQuestionId, Map<String, String> attributeAnswerId) {
 	}
 
 	/**
 	 * @param listsAttributeId    null if there are no non-empty lists in the election.
 	 * @param listAttributeIdsMap null if there are no non-empty lists in the election.
 	 */
-	public record ElectionTypeAttributeIds(String candidatesAttributeId, Map<String, String> candidateAttributeIdsMap, String listsAttributeId,
-										   Map<String, String> listAttributeIdsMap) {
-
+	record ElectionTypeAttributeIds(String candidatesAttributeId, Map<String, String> candidateAttributeIdsMap, String listsAttributeId,
+									Map<String, String> listAttributeIdsMap) {
 	}
 }

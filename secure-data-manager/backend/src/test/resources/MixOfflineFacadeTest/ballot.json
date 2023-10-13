@@ -1,123 +1,123 @@
 {
-  "id": "0049D4AB85158F5F610889D8E3F9AD05",
-  "defaultTitle": "ballot_CH_Testurne3",
-  "defaultDescription": "ballot_7228df42-9812-3434-a123-7af149a88672",
-  "alias": "ballot_3",
-  "status": "UPDATED",
-  "electionEvent": {
-	"id": "8280530071CC89A9A2A478BC6DFAE3AC"
-  },
-  "contests": [
-	{
-	  "id": "0C5A80722BFC122444A61B1F45D5D466",
-	  "defaultTitle": "Beispielwahl mit Write-Ins",
-	  "defaultDescription": "Beispielwahl mit Write-Ins",
-	  "alias": "majorz_test",
-	  "template": "listsAndCandidates",
-	  "fullBlank": "true",
-	  "options": [
+	"id": "7BC08999ACF9E8E5D5493F1B0240C1AE",
+	"defaultTitle": "ballot_CH_Testurne3",
+	"defaultDescription": "ballot_7228df42-9812-3434-a123-7af149a88672",
+	"alias": "ballot_3",
+	"status": "UPDATED",
+	"electionEvent": {
+		"id": "2BD01D81BD1905D31CB56541905E8519"
+	},
+	"contests": [
 		{
-		  "id": "9F39252054D8B7F943D6B0B43CA71338",
-		  "attribute": "A6BC5C504981CBB9133D193B4D51E187",
-		  "semantics": "Beispielwahl mit Write-Ins-EMPTY_CANDIDATE_POSITION-1",
-		  "representation": "677"
-		},
-		{
-		  "id": "39F9B7D5F544AFECC60E53B62F83CA88",
-		  "attribute": "847435F3B613A31B1D8C83D74E1560FF",
-		  "semantics": "Beispielwahl mit Write-Ins-WRITE_IN_POSITION-1",
-		  "representation": "683"
-		},
-		{
-		  "id": "BEBAECE3D435EF93E5E75105797C6DE0",
-		  "attribute": "9549F74B7EEFC0F2DF859F051F74C6D0",
-		  "semantics": "Rot-Doris-Doris-1961-11-29",
-		  "representation": "691"
-		},
-		{
-		  "id": "2E18A81B6897B7AE1693CCAC1A84231B",
-		  "attribute": "8B7C5C2C04C4D75CA11C71DE0102C708",
-		  "semantics": "Gelb-Henry-Henry-1954-11-29",
-		  "representation": "709"
+			"id": "35BDC864BFB9C0452AD3383A32B854D7",
+			"defaultTitle": "Beispielwahl mit Write-Ins",
+			"defaultDescription": "Beispielwahl mit Write-Ins",
+			"alias": "majorz_test",
+			"template": "listsAndCandidates",
+			"fullBlank": "true",
+			"options": [
+				{
+					"id": "8531929261FA06613269DACF45FEA66D",
+					"attribute": "8F85A21289A89EDEA4C78D63424CA44A",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-1",
+					"representation": "491"
+				},
+				{
+					"id": "C38B26F529DA69E4582F898E90E744D1",
+					"attribute": "0CF707EA24355D1F7CB80BEE93102DA8",
+					"semantics": "WRITE_IN|WRITE_IN_POSITION-1",
+					"representation": "499"
+				},
+				{
+					"id": "9186E86980A552E7714E293186BD5CC6",
+					"attribute": "3CD48AADDE130FF7A420D2C3A683A3DD",
+					"semantics": "NON_BLANK|Rot|Doris|Doris|1961-11-29",
+					"representation": "503"
+				},
+				{
+					"id": "AE7DAD1035BA374AF850D84753733E0B",
+					"attribute": "5A49A4E1F53491B21631C4D6D1A895D9",
+					"semantics": "NON_BLANK|Gelb|Henry|Henry|1954-11-29",
+					"representation": "521"
+				}
+			],
+			"attributes": [
+				{
+					"id": "D082233D23774E10268AF2A735204C7A",
+					"alias": "candidates",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "3CD48AADDE130FF7A420D2C3A683A3DD",
+					"alias": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
+					"related": [
+						"D082233D23774E10268AF2A735204C7A",
+						"FABA6E4C389FF028E86CD47C54AD86A1"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "5A49A4E1F53491B21631C4D6D1A895D9",
+					"alias": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
+					"related": [
+						"D082233D23774E10268AF2A735204C7A",
+						"4DC3F9F2829349F18992958EAB140D74"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "8F85A21289A89EDEA4C78D63424CA44A",
+					"alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+					"related": [
+						"D082233D23774E10268AF2A735204C7A"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "0CF707EA24355D1F7CB80BEE93102DA8",
+					"alias": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
+					"related": [
+						"D082233D23774E10268AF2A735204C7A"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "FABA6E4C389FF028E86CD47C54AD86A1",
+					"alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+					"related": [],
+					"correctness": "false"
+				},
+				{
+					"id": "4DC3F9F2829349F18992958EAB140D74",
+					"alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+					"related": [],
+					"correctness": "false"
+				}
+			],
+			"questions": [
+				{
+					"id": "13495A569F8EF5E5F9AAC3574CFE51E3",
+					"max": "1",
+					"min": "1",
+					"accumulation": "1",
+					"writeIn": true,
+					"blankAttributes": [
+						"8F85A21289A89EDEA4C78D63424CA44A"
+					],
+					"writeInAttributes": [
+						"0CF707EA24355D1F7CB80BEE93102DA8"
+					],
+					"attribute": "D082233D23774E10268AF2A735204C7A",
+					"fusions": [],
+					"questionNumber": "-",
+					"variantBallot": false,
+					"ballotIdentification": "-"
+				}
+			]
 		}
-	  ],
-	  "attributes": [
-		{
-		  "id": "588A8E9AA75628FD6542517021C0956E",
-		  "alias": "candidates",
-		  "related": [],
-		  "correctness": "true"
-		},
-		{
-		  "id": "9549F74B7EEFC0F2DF859F051F74C6D0",
-		  "alias": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
-		  "related": [
-			"588A8E9AA75628FD6542517021C0956E",
-			"22766ABD5199C4394FDF1C1309B2B662"
-		  ],
-		  "correctness": "false"
-		},
-		{
-		  "id": "8B7C5C2C04C4D75CA11C71DE0102C708",
-		  "alias": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
-		  "related": [
-			"588A8E9AA75628FD6542517021C0956E",
-			"2D0388404A12AAA4E425694D3B6988CC"
-		  ],
-		  "correctness": "false"
-		},
-		{
-		  "id": "A6BC5C504981CBB9133D193B4D51E187",
-		  "alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
-		  "related": [
-			"588A8E9AA75628FD6542517021C0956E"
-		  ],
-		  "correctness": "false"
-		},
-		{
-		  "id": "847435F3B613A31B1D8C83D74E1560FF",
-		  "alias": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
-		  "related": [
-			"588A8E9AA75628FD6542517021C0956E"
-		  ],
-		  "correctness": "false"
-		},
-		{
-		  "id": "22766ABD5199C4394FDF1C1309B2B662",
-		  "alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
-		  "related": [],
-		  "correctness": "false"
-		},
-		{
-		  "id": "2D0388404A12AAA4E425694D3B6988CC",
-		  "alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
-		  "related": [],
-		  "correctness": "false"
-		}
-	  ],
-	  "questions": [
-		{
-		  "id": "53C5E1BC00200492929BF65608BBD650",
-		  "max": "1",
-		  "min": "1",
-		  "accumulation": "1",
-		  "writeIn": true,
-		  "blankAttributes": [
-			"A6BC5C504981CBB9133D193B4D51E187"
-		  ],
-		  "writeInAttributes": [
-			"847435F3B613A31B1D8C83D74E1560FF"
-		  ],
-		  "attribute": "588A8E9AA75628FD6542517021C0956E",
-		  "fusions": [],
-		  "questionNumber": "-",
-		  "variantBallot": false,
-		  "ballotIdentification": "-"
-		}
-	  ]
-	}
-  ],
-  "details": "Pending to synchronize",
-  "synchronized": "false",
-  "ballotBoxes": "7228df42-9812-3434-a123-7af149a88672"
+	],
+	"details": "Pending to synchronize",
+	"synchronized": "false",
+	"ballotBoxes": "7228df42-9812-3434-a123-7af149a88672"
 }

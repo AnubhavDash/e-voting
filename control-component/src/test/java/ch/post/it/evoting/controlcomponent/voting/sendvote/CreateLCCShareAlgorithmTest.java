@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -34,7 +35,6 @@ import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -47,7 +47,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 
 /**
  * Tests of CreateLCCShareAlgorithm.
@@ -63,12 +62,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
-	private static final int DESIRED_NUMBER_OF_PRIMES = 9;
 	private static CreateLCCShareAlgorithm createLCCShareAlgorithm;
-	final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
-
-	final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(largeGqGroup,
-			DESIRED_NUMBER_OF_PRIMES);
 
 	@BeforeAll
 	static void setUpAll() {
@@ -105,28 +99,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 			final ZqElement ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					gqGroup, 6);
-
-			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-									"correctnessInformation"),
-
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
-									"correctnessInformation2"),
-
-							new PrimesMappingTableEntry("actualVotingOption3", smallPrimeGroupMembers.get(2), "semantic3",
-									"correctnessInformation3"),
-
-							new PrimesMappingTableEntry("actualVotingOption4", smallPrimeGroupMembers.get(3), "semantic4",
-									"correctnessInformation4"),
-
-							new PrimesMappingTableEntry("actualVotingOption5", smallPrimeGroupMembers.get(4), "semantic5",
-									"correctnessInformation5"),
-
-							new PrimesMappingTableEntry("actualVotingOption6", smallPrimeGroupMembers.get(5), "semantic6",
-									"correctnessInformation6")
-					));
+			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 6);
 
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),
 					primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),
@@ -245,26 +218,8 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		void pccNotInAllowList() {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
-
-			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-									"correctnessInformation"),
-
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
-									"correctnessInformation2"),
-
-							new PrimesMappingTableEntry("actualVotingOption3", smallPrimeGroupMembers.get(2), "semantic3",
-									"correctnessInformation3"),
-
-							new PrimesMappingTableEntry("actualVotingOption4", smallPrimeGroupMembers.get(3), "semantic4",
-									"correctnessInformation4"),
-
-							new PrimesMappingTableEntry("actualVotingOption5", smallPrimeGroupMembers.get(4), "semantic5",
-									"correctnessInformation5"),
-
-							new PrimesMappingTableEntry("actualVotingOption6", smallPrimeGroupMembers.get(5), "semantic6",
-									"correctnessInformation6")
-					));
+			final int desiredNumberOfPrimes = 9;
+			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(GroupTestData.getLargeGqGroup(), desiredNumberOfPrimes);
 
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),
 					primesMappingTable.getCiVotingOptions().get(0), primesMappingTable.getCiVotingOptions().get(0),

@@ -30,7 +30,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)
 class VotingCardSetGenerateBallotConfigServiceTest extends VotingCardSetServiceTestBase {
 
-	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
+	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
 
 	@Autowired
 	private BallotBoxRepository ballotBoxRepository;

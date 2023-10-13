@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +38,6 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
@@ -61,21 +60,19 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(size)
 			.toList();
-	private final int delta = srand.nextInt(bound) + 1;
-	private final int psi = srand.nextInt(bound) + 1;
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)
 			.collect(GroupVector.toGroupVector());
+	private final int delta = srand.nextInt(bound) + 1;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
+	private final int psi = srand.nextInt(bound) + 1;
+	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(gqGroupGenerator::genSmallPrimeMember).limit(maxSize)
 			.distinct()
 			.collect(GroupVector.toGroupVector());
 	private final List<String> actualVotingOptions = Stream.generate(
 					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(encodedVotingOptions.size()).toList();
-	private final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(IntStream.range(0, actualVotingOptions.size())
-			.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), "semantic information", "correctnessInformation"))
-			.toList());
-	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
+	private final PrimesMappingTable primesMappingTable = genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
 	private final String electionEventId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardSetId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final List<String> ciSelections = Stream.generate(

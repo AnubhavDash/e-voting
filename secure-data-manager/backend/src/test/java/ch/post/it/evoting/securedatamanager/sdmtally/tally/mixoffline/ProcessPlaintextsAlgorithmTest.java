@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -10,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigInteger;
 import java.security.SecureRandom;
 import java.util.List;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -30,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
@@ -51,7 +50,6 @@ class ProcessPlaintextsAlgorithmTest {
 
 	private static ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 
-	private PrimesMappingTable primesMappingTable;
 	private GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes;
 
 	private GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions;
@@ -72,30 +70,6 @@ class ProcessPlaintextsAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, 3);
-
-		final List<String> actualVotingOptions = List.of(
-				"57a30570-1722-3a7e-a8f9-7dd643d7f33",
-				"b9c57a40-a555-35e1-972c-a1a6b7e03381",
-				"1-3");
-
-		final List<String> semantics = List.of(
-				"Semantics 1",
-				"Semantics 2",
-				"Semantics 3");
-
-		final List<String> correctnessInformation = List.of(
-				"correctnessInformation1",
-				"correctnessInformation2",
-				"correctnessInformation3");
-
-		final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTableEntries = IntStream.range(0, actualVotingOptions.size())
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i),
-						correctnessInformation.get(i)))
-				.collect(GroupVector.toGroupVector());
-
-		primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
-
 		numberOfSelectableVotes = RANDOM.nextInt(120) + 1; // range [1, 120]
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		final int n = RANDOM.nextInt(4) + 2;
@@ -104,6 +78,7 @@ class ProcessPlaintextsAlgorithmTest {
 				GroupVector.of() :
 				PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, numberOfAllowedWriteInsPlusOne - 1);
 
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(GQ_GROUP, 3);
 		processPlaintextsContext = new ProcessPlaintextsContext(GQ_GROUP, primesMappingTable);
 	}
 
@@ -121,25 +96,7 @@ class ProcessPlaintextsAlgorithmTest {
 				"8814c2b6-8c73-38e8-99e6-830bffdf32c6",
 				"1-3");
 
-		final List<String> semantics = List.of(
-				"Semantics 1",
-				"Semantics 2",
-				"Semantics 3",
-				"Semantics 4");
-
-
-		final List<String> correctnessInformation = List.of(
-				"correctnessInformation1",
-				"correctnessInformation2",
-				"correctnessInformation3",
-				"correctnessInformation4");
-
-		final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTableEntries = IntStream.range(0, actualVotingOptions.size())
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i),
-						correctnessInformation.get(i)))
-				.collect(GroupVector.toGroupVector());
-
-		final PrimesMappingTable pTable = PrimesMappingTable.from(primesMappingTableEntries);
+		final PrimesMappingTable pTable = genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
 
 		final GqElement gqElement = GqElement.GqElementFactory.fromValue(BigInteger.valueOf(21), gqGroup);
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(

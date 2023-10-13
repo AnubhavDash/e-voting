@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -131,16 +132,9 @@ class VerificationCardSetServiceTest {
 				numberOfWriteInFields);
 		final int numberOfVotingCards = SECURE_RANDOM.nextInt(1, 20);
 		final int gracePeriod = SECURE_RANDOM.nextInt(0, 901);
-		final List<PrimesMappingTableEntry> primesMappingTableEntries = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-						GQ_GROUP, 3).stream()
-				.map(prime -> new PrimesMappingTableEntry(RANDOM.genRandomBase32String(25),
-						prime,
-						"semanticInformation",
-						"correctnessInformation"))
-				.toList();
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
-		final int numberOfCiSelections = SECURE_RANDOM.nextInt(1, primesMappingTableEntries.size());
-		final List<String> ciSelections = primesMappingTableEntries.stream()
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(GQ_GROUP, 3);
+		final int numberOfCiSelections = SECURE_RANDOM.nextInt(1, primesMappingTable.getPTable().size());
+		final List<String> ciSelections = primesMappingTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::correctnessInformation)
 				.limit(numberOfCiSelections)
 				.toList();

@@ -3,10 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,10 +14,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 
 @DisplayName("Construct ProcessPlaintextsContext with")
 class ProcessPlaintextsContextTest {
@@ -34,10 +31,7 @@ class ProcessPlaintextsContextTest {
 	@DisplayName("inputs from different groups throws an IllegalArgumentException")
 	void processPlaintextsWithInputsOfDifferentGroupsThrows() {
 		final GqGroup otherGqGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
-		final PrimesMappingTable primesMappingTableFromOtherGroup = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
-						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(otherGqGroup, 1)
-								.get(0), "semantics", "correctnessInformation")));
+		final PrimesMappingTable primesMappingTableFromOtherGroup = genPrimesMappingTable(otherGqGroup, 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ProcessPlaintextsContext(encryptionGroup, primesMappingTableFromOtherGroup));

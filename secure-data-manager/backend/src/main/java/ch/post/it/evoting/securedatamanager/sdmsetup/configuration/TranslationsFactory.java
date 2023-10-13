@@ -4,7 +4,12 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType.DE;
+import static ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType.FR;
+import static ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType.IT;
+import static ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType.RM;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 import static java.util.function.Predicate.not;
 
 import java.math.BigInteger;
@@ -12,7 +17,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -29,7 +33,6 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateTextInformationType.CandidateTextInfo;
@@ -45,11 +48,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescripti
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListUnionDescriptionType.ListUnionDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListUnionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescriptionInformationType.VoteDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
@@ -67,7 +67,25 @@ public class TranslationsFactory {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TranslationsFactory.class);
 	private static final String TYPE_TEXT = "text";
 	private static final String SUFFIX_LANGUAGE_CH = "-CH";
-	private static final Set<String> ANSWER_INFO_BLANK = Set.of("Leer", "Blanc", "Bianco", "Vid");
+	private static final String LIST_TYPE_ATTRIBUTE_1_ATTRIBUTE_KEYS = "Party Name";
+	private static final ArrayList<String> CANDIDATE_TYPE_ATTRIBUTE_VALUES = new ArrayList<>(List.of(
+			"Candidate text",
+			"Candidate Text",
+			"Incumbent"
+	));
+	private static final Map<LanguageType, String> CANDIDATE_TYPE_INITIAL_ACCUMULATION_VALUES = Map.of(
+			DE, "Initiales Kumulieren",
+			FR, "Cumul initial",
+			IT, "Cumulo iniziale",
+			RM, "Cumular inizial"
+	);
+	private static final Map<LanguageType, String> CANDIDATE_TYPE_POSITION_ON_LIST_VALUES = Map.of(
+			DE, "Initiale Position",
+			FR, "Position initiale",
+			IT, "Posizione initiale",
+			RM, "Posiziun inizial"
+	);
+
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	private TranslationsFactory() {
@@ -115,20 +133,34 @@ public class TranslationsFactory {
 								Collectors.toList())
 				));
 
-		final Map<String, List<Translation>> domainOfInfluenceToTranslations = Stream.of(electionTranslations, voteTranslations)
-				.flatMap(map -> map.entrySet().stream())
-				.collect(Collectors.toMap(
-						Map.Entry::getKey,
-						entry -> new ArrayList<>(entry.getValue()),
-						(contestsLeft, contestsRight) -> {
-							contestsLeft.addAll(contestsRight);
-							return contestsLeft;
-						})
-				);
+		final Map<String, List<Translation>> domainOfInfluenceToTranslations = mergeTranslations(electionTranslations, voteTranslations);
 
 		LOGGER.info("Successfully created the translations.");
 
 		return domainOfInfluenceToTranslations;
+	}
+
+	/**
+	 * Gets the description of the given description info class in the desired language.
+	 *
+	 * @param languageType    a {@link LanguageType}. Must not be null.
+	 * @param descriptionInfo the list of description info. Must not be null.
+	 * @param getLanguage     the method to get the language from the description info. Must not be null.
+	 * @param getDescription  the method to get the description from the description info. Must not be null.
+	 * @param <T>             the description info class.
+	 * @return the description in the desired language.
+	 */
+	public static <T> String getInLanguage(final LanguageType languageType, final List<T> descriptionInfo,
+			final Function<T, LanguageType> getLanguage, final Function<T, String> getDescription) {
+		checkNotNull(languageType);
+		checkNotNull(descriptionInfo);
+		checkNotNull(getLanguage);
+		checkNotNull(getDescription);
+
+		return descriptionInfo.stream()
+				.filter(info -> getLanguage.apply(info).equals(languageType))
+				.map(getDescription)
+				.collect(MoreCollectors.onlyElement());
 	}
 
 	private static Stream<Translation> createElectionTranslations(final ElectionInformationType electionInformationType,
@@ -231,7 +263,7 @@ public class TranslationsFactory {
 	}
 
 	private static ArrayNode createGenericElectionTranslationTextCandidate(final CandidateType candidateType, final LanguageType languageType) {
-		final String candidateTypeAttribute1 = String.format("%s %s %s", candidateType.getReferenceOnPosition(), candidateType.getFamilyName(),
+		final String candidateTypeAttribute1 = String.join(" ", candidateType.getReferenceOnPosition(), candidateType.getFamilyName(),
 				candidateType.getCallName());
 
 		final String candidateTypeAttribute2 = getInLanguage(languageType, candidateType.getCandidateText().getCandidateTextInfo(),
@@ -254,7 +286,7 @@ public class TranslationsFactory {
 			final LanguageType languageType) {
 		final String listDescription = getInLanguage(languageType, listType.getListDescription().getListDescriptionInfo(),
 				ListDescriptionInfo::getLanguage, ListDescriptionInfo::getListDescription);
-		final String listTypeAttribute1 = String.format("%s %s", listType.getListIndentureNumber(), listDescription);
+		final String listTypeAttribute1 = String.join(" ", listType.getListIndentureNumber(), listDescription);
 		final ArrayNode textList = objectMapper.createArrayNode()
 				.add(objectMapper.createObjectNode().put(JsonConstants.LIST_TYPE_ATTRIBUTE_1, listTypeAttribute1));
 
@@ -296,35 +328,19 @@ public class TranslationsFactory {
 		final ObjectNode attributeKeys = objectMapper.createObjectNode();
 		attributeKeys.setAll(IntStream.range(1, 4)
 				.mapToObj(i -> {
-					final String candidateTypeAttribute = switch (i) {
-						case 1 -> "Candidate text";
-						case 2 -> "Candidate Text";
-						case 3 -> "Incumbent";
-						default -> throw new IllegalStateException(String.format("Unknown index. [index: %s]", i));
-					};
+					checkState(i <= CANDIDATE_TYPE_ATTRIBUTE_VALUES.size(), "Unknown index. [index: %s]", i);
+					final String candidateTypeAttribute = CANDIDATE_TYPE_ATTRIBUTE_VALUES.get(i - 1);
 					return objectMapper.createObjectNode().put(JsonConstants.CANDIDATE_TYPE_ATTRIBUTE + i, candidateTypeAttribute);
 				})
 				.reduce(objectMapper.createObjectNode(), ObjectNode::setAll));
 
 		if (electionWithLists) {
 			attributeKeys
-					.put(JsonConstants.CANDIDATE_TYPE_INITIAL_ACCUMULATION,
-							switch (languageType) {
-								case DE -> "Initiales Kumulieren";
-								case FR -> "Cumul initial";
-								case IT -> "Cumulo iniziale";
-								case RM -> "Cumular inizial";
-							})
-					.put(JsonConstants.CANDIDATE_TYPE_POSITION_ON_LIST,
-							switch (languageType) {
-								case DE -> "Initiale Position";
-								case FR -> "Position initiale";
-								case IT -> "Posizione initiale";
-								case RM -> "Posiziun inizial";
-							});
+					.put(JsonConstants.CANDIDATE_TYPE_INITIAL_ACCUMULATION, CANDIDATE_TYPE_INITIAL_ACCUMULATION_VALUES.get(languageType))
+					.put(JsonConstants.CANDIDATE_TYPE_POSITION_ON_LIST, CANDIDATE_TYPE_POSITION_ON_LIST_VALUES.get(languageType));
 		}
 
-		attributeKeys.put(JsonConstants.LIST_TYPE_ATTRIBUTE_1, "Party Name");
+		attributeKeys.put(JsonConstants.LIST_TYPE_ATTRIBUTE_1, LIST_TYPE_ATTRIBUTE_1_ATTRIBUTE_KEYS);
 
 		textContest.set(JsonConstants.ATTRIBUTE_KEYS, attributeKeys);
 
@@ -374,25 +390,26 @@ public class TranslationsFactory {
 
 								final StandardBallotType standardBallotType = ballotType.getStandardBallot();
 								if (standardBallotType != null) {
-									textQuestionAnswer.setAll(createGenericVoteTranslationText(Stream.of(standardBallotType),
-											StandardBallotType::getQuestionIdentification, StandardBallotType::getBallotQuestion,
-											StandardBallotType::getAnswer, StandardAnswerType::getAnswerIdentification,
-											StandardAnswerType::getAnswerInfo, voteTypeAttributeIdsMap, languageType));
+									final StandardBallotTypeAdapter standardBallotTypeAdapter = new StandardBallotTypeAdapter(standardBallotType);
+									textQuestionAnswer.setAll(
+											createVoteTranslationText(Stream.of(standardBallotTypeAdapter), voteTypeAttributeIdsMap, languageType));
 								}
 
 								final VariantBallotType variantBallot = ballotType.getVariantBallot();
 								if (variantBallot != null) {
-									textQuestionAnswer.setAll(createGenericVoteTranslationText(variantBallot.getStandardQuestion().stream(),
-											StandardQuestionType::getQuestionIdentification, StandardQuestionType::getBallotQuestion,
-											StandardQuestionType::getAnswer, StandardAnswerType::getAnswerIdentification,
-											StandardAnswerType::getAnswerInfo, voteTypeAttributeIdsMap, languageType));
+									final Stream<QuestionType> standardQuestionTypeAdapterStream = variantBallot.getStandardQuestion().stream()
+											.parallel()
+											.map(StandardQuestionTypeAdapter::new);
+									textQuestionAnswer.setAll(
+											createVoteTranslationText(standardQuestionTypeAdapterStream, voteTypeAttributeIdsMap, languageType));
 
 									final List<TieBreakQuestionType> tieBreakQuestion = variantBallot.getTieBreakQuestion();
 									if (tieBreakQuestion != null) {
-										textQuestionAnswer.setAll(createGenericVoteTranslationText(variantBallot.getTieBreakQuestion().stream(),
-												TieBreakQuestionType::getQuestionIdentification, TieBreakQuestionType::getBallotQuestion,
-												TieBreakQuestionType::getAnswer, TiebreakAnswerType::getAnswerIdentification,
-												TiebreakAnswerType::getAnswerInfo, voteTypeAttributeIdsMap, languageType));
+										final Stream<QuestionType> tieBreakQuestionAdapter = tieBreakQuestion.stream()
+												.parallel()
+												.map(TieBreakQuestionTypeAdapter::new);
+										textQuestionAnswer.setAll(
+												createVoteTranslationText(tieBreakQuestionAdapter, voteTypeAttributeIdsMap, languageType));
 									}
 								}
 
@@ -408,20 +425,18 @@ public class TranslationsFactory {
 				});
 	}
 
-	private static <S, T> ObjectNode createGenericVoteTranslationText(final Stream<S> questions, final Function<S, String> getQuestionIdentification,
-			final Function<S, BallotQuestionType> getBallotQuestion, final Function<S, List<T>> getAnswer,
-			final Function<T, String> getAnswerIdentification, final Function<T, List<AnswerInformationType>> getAnswerInfo,
+	private static ObjectNode createVoteTranslationText(final Stream<QuestionType> questions,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap, final LanguageType languageType) {
 		return questions
 				.map(question -> {
-					final String questionIdentification = getQuestionIdentification.apply(question);
+					final String questionIdentification = question.getQuestionIdentification();
 					final VoteTypeAttributeIds attributeIds = voteTypeAttributeIdsMap.get(questionIdentification);
 
-					final ObjectNode texts = createGenericVoteTranslationTextAnswer(getAnswer.apply(question).stream(), getAnswerIdentification,
-							getAnswerInfo, attributeIds, languageType);
+					final ObjectNode texts = createVoteTranslationTextAnswer(question.getAnswer().stream(), attributeIds, languageType);
 
 					final String attributeQuestionId = attributeIds.attributeQuestionId();
-					final String ballotQuestion = getInLanguage(languageType, getBallotQuestion.apply(question).getBallotQuestionInfo(),
+					final String ballotQuestion = getInLanguage(languageType,
+							question.getBallotQuestion().getBallotQuestionInfo(),
 							BallotQuestionInfo::getLanguage, BallotQuestionInfo::getBallotQuestion);
 
 					final ArrayNode textQuestion = objectMapper.createArrayNode()
@@ -432,19 +447,17 @@ public class TranslationsFactory {
 				}).reduce(objectMapper.createObjectNode(), ObjectNode::setAll);
 	}
 
-	private static <T> ObjectNode createGenericVoteTranslationTextAnswer(final Stream<T> answers, final Function<T, String> getAnswerIdentification,
-			final Function<T, List<AnswerInformationType>> getAnswerInfo, final VoteTypeAttributeIds voteTypeAttributeIds,
-			final LanguageType languageType) {
+	private static ObjectNode createVoteTranslationTextAnswer(final Stream<AnswerType> answers,
+			final VoteTypeAttributeIds voteTypeAttributeIds, final LanguageType languageType) {
 		return answers
 				.map(answer -> {
-					final String attributeAnswerId = voteTypeAttributeIds.attributeAnswerId().get(getAnswerIdentification.apply(answer));
-					final String answerInfo = getInLanguage(languageType, getAnswerInfo.apply(answer), AnswerInformationType::getLanguage,
+					final String attributeAnswerId = voteTypeAttributeIds.attributeAnswerId().get(answer.getAnswerIdentification());
+					final String answerInfo = getInLanguage(languageType, answer.getAnswerInfo(), AnswerInformationType::getLanguage,
 							AnswerInformationType::getAnswer);
 
 					final ArrayNode textAnswer = objectMapper.createArrayNode();
-					final boolean isBlank = ANSWER_INFO_BLANK.contains(answerInfo);
 					textAnswer.add(objectMapper.createObjectNode()
-							.put(isBlank ? JsonConstants.TEXT : JsonConstants.ANSWER_TYPE_TEXT, answerInfo));
+							.put(answer.isBlankAnswer() ? JsonConstants.TEXT : JsonConstants.ANSWER_TYPE_TEXT, answerInfo));
 
 					return (ObjectNode) objectMapper.createObjectNode()
 							.set(attributeAnswerId, textAnswer);
@@ -476,12 +489,18 @@ public class TranslationsFactory {
 				.collect(MoreCollectors.onlyElement());
 	}
 
-	public static <T> String getInLanguage(final LanguageType languageType, final List<T> descriptionInfo,
-			final Function<T, LanguageType> getLanguage, final Function<T, String> getDescription) {
-		return descriptionInfo.stream()
-				.filter(info -> getLanguage.apply(info).equals(languageType))
-				.map(getDescription)
-				.collect(MoreCollectors.onlyElement());
+	private static Map<String, List<Translation>> mergeTranslations(Map<String, List<Translation>> electionTranslations,
+			Map<String, List<Translation>> voteTranslations) {
+		return Stream.of(electionTranslations, voteTranslations)
+				.flatMap(map -> map.entrySet().stream())
+				.collect(Collectors.toMap(
+						Map.Entry::getKey,
+						entry -> new ArrayList<>(entry.getValue()),
+						(translationsLeft, translationsRight) -> {
+							translationsLeft.addAll(translationsRight);
+							return translationsLeft;
+						})
+				);
 	}
 
 	private static Translation createGenericTranslationWithoutBallotId(final ObjectNode texts, final LanguageType languageType) {

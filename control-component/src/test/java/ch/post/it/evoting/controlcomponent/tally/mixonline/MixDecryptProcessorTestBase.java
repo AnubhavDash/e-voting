@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
+
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -54,7 +56,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -184,11 +185,7 @@ public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBas
 		final int size = 2;
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				gqGroup, size);
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				IntStream.range(0, size)
-						.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i), "semantic" + i,
-								"correctnessInformation" + i))
-						.toList());
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(smallPrimeGroupMembers);
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(smallPrimeGroupMembers.get(0));
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, NUMBER_OF_VERIFICATION_CARD_SETS)

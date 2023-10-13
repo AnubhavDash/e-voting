@@ -239,15 +239,15 @@ class MixOfflineTest {
 
 	void setUpVerifyMixOffline() {
 		NODE_IDS.forEach(nodeId -> when(
-				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId)).thenReturn(
-				controlComponentBallotBoxPayloads.get(nodeId - 1)));
+				controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
+				.thenReturn(controlComponentBallotBoxPayloads.get(nodeId - 1)));
 
 		final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository = mock(
 				ControlComponentShufflePayloadFileRepository.class);
 		NODE_IDS.forEach(
 				nodeId -> when(
-						controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId)).thenReturn(
-						controlComponentShufflePayloads.get(nodeId - 1)));
+						controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
+						.thenReturn(controlComponentShufflePayloads.get(nodeId - 1)));
 
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
@@ -341,8 +341,7 @@ class MixOfflineTest {
 
 		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
 				setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,
-				signatureKeystore, verifyMixOfflineService,
-				encryptionParametersTallyService);
+				signatureKeystore, verifyMixOfflineService, encryptionParametersTallyService);
 	}
 
 }

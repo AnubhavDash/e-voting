@@ -52,8 +52,8 @@ import ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting.
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)
 class EncryptedLongReturnCodeSharesServiceTest extends VotingCardSetServiceTestBase {
 
-	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
-	private static final String VERIFICATION_CARD_SET_ID = "e8c82c55701c4bbdbef2cd8a675549d1";
+	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
+	private static final String VERIFICATION_CARD_SET_ID = "E8C82C55701C4BBDBEF2CD8A675549D1";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 	private static final String ONLINE_PATH = "ONLINE";
 	private static final String VOTE_VERIFICATION_FOLDER = "voteVerification";

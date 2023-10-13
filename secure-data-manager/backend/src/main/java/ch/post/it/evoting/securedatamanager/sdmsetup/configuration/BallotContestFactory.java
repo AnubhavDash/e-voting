@@ -7,6 +7,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_CANDIDATES;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_LISTS;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getAnswerInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getBlankCandidatePositionInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getCandidateInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getListInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getWriteInPositionInformation;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.getInLanguage;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -16,8 +21,6 @@ import static java.util.function.Predicate.not;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -45,11 +48,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescriptionInformationType.VoteDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
@@ -64,13 +64,8 @@ import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.ElectionsConf
 public class BallotContestFactory {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotContestFactory.class);
-	private static final String LEER = "Leer";
-	private static final String EMPTY = "EMPTY";
 	private static final String ALIAS_PREFIX_DUMMY_LIST = "list_for_";
-	private static final String SEMANTICS_DELIMITER = "-";
 	private static final String ELECTION_DUMMY_VALUE = "-";
-	private static final String SEMANTICS_SUFFIX_WRITE_IN = "WRITE_IN_POSITION";
-	private static final String SEMANTICS_SUFFIX_EMPTY_CANDIDATE = "EMPTY_CANDIDATE_POSITION";
 	private static final Random random = RandomFactory.createRandom();
 
 	private BallotContestFactory() {
@@ -117,16 +112,7 @@ public class BallotContestFactory {
 								Collectors.toList())
 				));
 
-		final Map<String, List<ContestWithPosition>> domainOfInfluenceToContest = Stream.of(electionContest, voteContest)
-				.flatMap(map -> map.entrySet().stream())
-				.collect(Collectors.toMap(
-						Map.Entry::getKey,
-						entry -> new ArrayList<>(entry.getValue()),
-						(contestsLeft, contestsRight) -> {
-							contestsLeft.addAll(contestsRight);
-							return contestsLeft;
-						})
-				);
+		final Map<String, List<ContestWithPosition>> domainOfInfluenceToContest = mergeContests(electionContest, voteContest);
 
 		LOGGER.info("Successfully created the ballot contest.");
 
@@ -146,6 +132,7 @@ public class BallotContestFactory {
 		final String contestId = random.genRandomBase16String(BASE16_ID_LENGTH);
 		final String defaultTitle = getInLanguage(LanguageType.DE, electionType.getElectionDescription().getElectionDescriptionInfo(),
 				ElectionDescriptionInfo::getLanguage, ElectionDescriptionInfo::getElectionDescription);
+		final boolean fullBlank = true;
 
 		final List<ElectionOption> options = createElectionContestOptions(electionInformationType, electionTypeAttributeIds, emptyListType,
 				electionWithLists);
@@ -154,23 +141,20 @@ public class BallotContestFactory {
 		final List<Question> questions = createElectionContestQuestions(electionInformationType, electionTypeAttributeIds, emptyListType,
 				electionWithLists);
 
-		return new Contest(contestId, defaultTitle, defaultTitle, electionType.getElectionIdentification(), Contest.ELECTIONS_TEMPLATE, true, options,
-				attributes, questions);
+		return new Contest(contestId, defaultTitle, defaultTitle, electionType.getElectionIdentification(), Contest.ELECTIONS_TEMPLATE, fullBlank,
+				options, attributes, questions);
 	}
 
 	private static List<ElectionOption> createElectionContestOptions(final ElectionInformationType electionInformationType,
 			final ElectionTypeAttributeIds electionTypeAttributeIds, final ListType emptyListType, final boolean electionWithLists) {
 		final ElectionType electionType = electionInformationType.getElection();
-		final String electionDescription = getInLanguage(LanguageType.DE, electionType.getElectionDescription().getElectionDescriptionInfo(),
-				ElectionDescriptionInfo::getLanguage, ElectionDescriptionInfo::getElectionDescription);
 
 		// create an option for all blank candidate positions
 		final Map<String, String> candidateAttributeIdsMap = electionTypeAttributeIds.candidateAttributeIdsMap();
 		final List<ElectionOption> options = new ArrayList<>(emptyListType.getCandidatePosition().stream()
 				.map(candidatePosition -> {
-					final String emptySemantics = String.join(SEMANTICS_DELIMITER, electionDescription, SEMANTICS_SUFFIX_EMPTY_CANDIDATE,
-							String.valueOf(candidatePosition.getPositionOnList()));
-					return createGenericOption(candidateAttributeIdsMap.get(candidatePosition.getCandidateListIdentification()), emptySemantics);
+					final String semantics = getBlankCandidatePositionInformation(candidatePosition.getPositionOnList());
+					return createGenericOption(candidateAttributeIdsMap.get(candidatePosition.getCandidateListIdentification()), semantics);
 				})
 				.toList());
 
@@ -179,9 +163,8 @@ public class BallotContestFactory {
 				.map(writeInCandidate -> {
 					final String writeInAlias = String.join(ALIAS_JOIN_DELIMITER, electionType.getElectionIdentification(),
 							writeInCandidate.getWriteInCandidateIdentification());
-					final String writeInSemantics = String.join(SEMANTICS_DELIMITER, electionDescription, SEMANTICS_SUFFIX_WRITE_IN,
-							String.valueOf(writeInCandidate.getPosition()));
-					return createGenericOption(candidateAttributeIdsMap.get(writeInAlias), writeInSemantics);
+					final String semantics = getWriteInPositionInformation(writeInCandidate.getPosition());
+					return createGenericOption(candidateAttributeIdsMap.get(writeInAlias), semantics);
 				}).toList());
 
 		// create a candidate option as many times as there are accumulation
@@ -196,8 +179,8 @@ public class BallotContestFactory {
 		if (electionWithLists) {
 			options.addAll(electionInformationType.getList().stream()
 					.map(listType -> {
-						final String semantics = getInLanguage(LanguageType.DE, listType.getListDescription().getListDescriptionInfo(),
-								ListDescriptionInfo::getLanguage, ListDescriptionInfo::getListDescription);
+						final String semantics = getListInformation(listType.isListEmpty(), listType.getListDescription().getListDescriptionInfo(),
+								ListDescriptionInfo::getListDescription);
 						return createGenericOption(electionTypeAttributeIds.listAttributeIdsMap().get(listType.getListIdentification()), semantics);
 					})
 					.toList());
@@ -210,7 +193,7 @@ public class BallotContestFactory {
 			final int candidateAccumulation, final Map<String, String> candidateAttributeIdsMap, final String electionIdentification) {
 		return candidates.stream()
 				.flatMap(candidateType -> {
-					final String semantics = String.join(SEMANTICS_DELIMITER, candidateType.getFamilyName(), candidateType.getFirstName(),
+					final String semantics = getCandidateInformation(candidateType.getFamilyName(), candidateType.getFirstName(),
 							candidateType.getCallName(), candidateType.getDateOfBirth().toXMLFormat());
 					return IntStream.range(0, candidateAccumulation)
 							.mapToObj(String::valueOf)
@@ -380,29 +363,25 @@ public class BallotContestFactory {
 					// create an option for all standard ballot answers
 					final StandardBallotType standardBallotType = ballotType.getStandardBallot();
 					if (standardBallotType != null) {
-						options.addAll(createGenericVoteContestOptions(Stream.of(standardBallotType),
-								StandardBallotType::getQuestionIdentification, StandardBallotType::getBallotQuestion,
-								StandardBallotType::getAnswer, StandardAnswerType::getAnswerIdentification, StandardAnswerType::getStandardAnswerType,
-								voteTypeAttributeIdsMap));
+						final StandardBallotTypeAdapter standardBallotTypeAdapter = new StandardBallotTypeAdapter(standardBallotType);
+						options.addAll(createVoteContestOptions(Stream.of(standardBallotTypeAdapter), voteTypeAttributeIdsMap));
 					}
 
 					// create an option for all variant ballot standard answers
 					final VariantBallotType variantBallot = ballotType.getVariantBallot();
 					if (variantBallot != null) {
-						options.addAll(createGenericVoteContestOptions(variantBallot.getStandardQuestion().stream(),
-								StandardQuestionType::getQuestionIdentification, StandardQuestionType::getBallotQuestion,
-								StandardQuestionType::getAnswer, StandardAnswerType::getAnswerIdentification,
-								StandardAnswerType::getStandardAnswerType, voteTypeAttributeIdsMap));
+						final Stream<QuestionType> standardQuestionTypeAdapterStream = variantBallot.getStandardQuestion().stream()
+								.parallel()
+								.map(StandardQuestionTypeAdapter::new);
+						options.addAll(createVoteContestOptions(standardQuestionTypeAdapterStream, voteTypeAttributeIdsMap));
 
 						// create an option for all variant ballot tie break answers
-						final Function<TiebreakAnswerType, String> getTieBreakAnswerSemantics = tiebreakAnswerType -> getInLanguage(LanguageType.DE,
-								tiebreakAnswerType.getAnswerInfo(), AnswerInformationType::getLanguage, AnswerInformationType::getAnswer);
 						final List<TieBreakQuestionType> tieBreakQuestion = variantBallot.getTieBreakQuestion();
 						if (tieBreakQuestion != null) {
-							options.addAll(createGenericVoteContestOptions(variantBallot.getTieBreakQuestion().stream(),
-									TieBreakQuestionType::getQuestionIdentification, TieBreakQuestionType::getBallotQuestion,
-									TieBreakQuestionType::getAnswer, TiebreakAnswerType::getAnswerIdentification, getTieBreakAnswerSemantics,
-									voteTypeAttributeIdsMap));
+							final Stream<QuestionType> tieBreakQuestionAdapterStream = tieBreakQuestion.stream()
+									.parallel()
+									.map(TieBreakQuestionTypeAdapter::new);
+							options.addAll(createVoteContestOptions(tieBreakQuestionAdapterStream, voteTypeAttributeIdsMap));
 						}
 					}
 
@@ -411,20 +390,19 @@ public class BallotContestFactory {
 				.toList();
 	}
 
-	private static <S, T> List<ElectionOption> createGenericVoteContestOptions(final Stream<S> questions,
-			final Function<S, String> getQuestionIdentification, final Function<S, BallotQuestionType> getBallotQuestion,
-			final Function<S, List<T>> getAnswer, final Function<T, String> getAnswerIdentification, final Function<T, String> getAnswerSemantics,
+	private static List<ElectionOption> createVoteContestOptions(final Stream<QuestionType> questions,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
 		return questions
 				.flatMap(question -> {
-					final VoteTypeAttributeIds attributeIds = voteTypeAttributeIdsMap.get(getQuestionIdentification.apply(question));
-					final BallotQuestionType ballotQuestionType = getBallotQuestion.apply(question);
-					final String questionSemantics = getInLanguage(LanguageType.DE, ballotQuestionType.getBallotQuestionInfo(),
-							BallotQuestionType.BallotQuestionInfo::getLanguage, BallotQuestionType.BallotQuestionInfo::getBallotQuestion);
-					return getAnswer.apply(question).stream()
+					final VoteTypeAttributeIds attributeIds = voteTypeAttributeIdsMap.get(question.getQuestionIdentification());
+					final BallotQuestionType ballotQuestionType = question.getBallotQuestion();
+					return question.getAnswer().stream()
 							.map(answer -> {
-								final String attributeAnswerId = attributeIds.attributeAnswerId().get(getAnswerIdentification.apply(answer));
-								final String semantics = String.join(SEMANTICS_DELIMITER, questionSemantics, getAnswerSemantics.apply(answer));
+								final String attributeAnswerId = attributeIds.attributeAnswerId()
+										.get(answer.getAnswerIdentification());
+								final String semantics = getAnswerInformation(answer.isBlankAnswer(), ballotQuestionType.getBallotQuestionInfo(),
+										BallotQuestionType.BallotQuestionInfo::getBallotQuestion, answer.getAnswerInfo(),
+										AnswerInformationType::getAnswer);
 								return createGenericOption(attributeAnswerId, semantics);
 							});
 				})
@@ -441,24 +419,27 @@ public class BallotContestFactory {
 					// create an attribute for all standard ballot questions and answers
 					final StandardBallotType standardBallotType = ballotType.getStandardBallot();
 					if (standardBallotType != null) {
-						attributes.addAll(createGenericVoteContestAttributes(Stream.of(standardBallotType),
-								StandardBallotType::getQuestionIdentification, StandardBallotType::getAnswer,
-								StandardAnswerType::getAnswerIdentification, voteIdentification, voteTypeAttributeIdsMap));
+						final StandardBallotTypeAdapter standardBallotTypeAdapter = new StandardBallotTypeAdapter(standardBallotType);
+						attributes.addAll(
+								createVoteContestAttributes(Stream.of(standardBallotTypeAdapter), voteIdentification, voteTypeAttributeIdsMap));
 					}
 
 					// create an attribute for all variant ballot standard questions and answers
 					final VariantBallotType variantBallot = ballotType.getVariantBallot();
 					if (variantBallot != null) {
-						attributes.addAll(createGenericVoteContestAttributes(variantBallot.getStandardQuestion().stream(),
-								StandardQuestionType::getQuestionIdentification, StandardQuestionType::getAnswer,
-								StandardAnswerType::getAnswerIdentification, voteIdentification, voteTypeAttributeIdsMap));
+						final Stream<QuestionType> standardQuestionTypeAdapterStream = variantBallot.getStandardQuestion().stream()
+								.parallel()
+								.map(StandardQuestionTypeAdapter::new);
+						attributes.addAll(
+								createVoteContestAttributes(standardQuestionTypeAdapterStream, voteIdentification, voteTypeAttributeIdsMap));
 
 						// create an attribute for all variant ballot tie break questions and answers
 						final List<TieBreakQuestionType> tieBreakQuestion = variantBallot.getTieBreakQuestion();
 						if (tieBreakQuestion != null) {
-							attributes.addAll(createGenericVoteContestAttributes(variantBallot.getTieBreakQuestion().stream(),
-									TieBreakQuestionType::getQuestionIdentification, TieBreakQuestionType::getAnswer,
-									TiebreakAnswerType::getAnswerIdentification, voteIdentification, voteTypeAttributeIdsMap));
+							final Stream<QuestionType> tieBreakQuestionAdapter = tieBreakQuestion.stream()
+									.parallel()
+									.map(TieBreakQuestionTypeAdapter::new);
+							attributes.addAll(createVoteContestAttributes(tieBreakQuestionAdapter, voteIdentification, voteTypeAttributeIdsMap));
 						}
 					}
 
@@ -466,13 +447,11 @@ public class BallotContestFactory {
 				}).toList();
 	}
 
-	private static <S, T> List<ElectionAttributes> createGenericVoteContestAttributes(final Stream<S> questions,
-			final Function<S, String> getQuestionIdentification, final Function<S, List<T>> getAnswer,
-			final Function<T, String> getAnswerIdentification, final String voteIdentification,
+	private static List<ElectionAttributes> createVoteContestAttributes(final Stream<QuestionType> questions, final String voteIdentification,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
 		return questions
 				.flatMap(question -> {
-					final String questionIdentification = getQuestionIdentification.apply(question);
+					final String questionIdentification = question.getQuestionIdentification();
 					final VoteTypeAttributeIds attributeIds = voteTypeAttributeIdsMap.get(questionIdentification);
 					final String attributeQuestionId = attributeIds.attributeQuestionId();
 					final List<ElectionAttributes> attributes = new ArrayList<>();
@@ -482,9 +461,9 @@ public class BallotContestFactory {
 					attributes.add(attributeQuestion);
 
 					// create an attribute for all answers
-					attributes.addAll(getAnswer.apply(question).stream()
+					attributes.addAll(question.getAnswer().stream()
 							.map(answer -> {
-								final String answerIdentification = getAnswerIdentification.apply(answer);
+								final String answerIdentification = answer.getAnswerIdentification();
 								final String alias = String.join(ALIAS_JOIN_DELIMITER, voteIdentification, answerIdentification);
 								final String attributeAnswerId = attributeIds.attributeAnswerId().get(answerIdentification);
 								return new ElectionAttributes(attributeAnswerId, alias, List.of(attributeQuestionId), false);
@@ -498,12 +477,6 @@ public class BallotContestFactory {
 
 	private static List<Question> createVoteContestQuestions(final VoteType voteType,
 			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
-		final Predicate<StandardAnswerType> isBlankStandardAnswer = standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(EMPTY);
-		final Predicate<TiebreakAnswerType> isBlankTieBreakAnswer = tiebreakAnswerType -> tiebreakAnswerType.getAnswerInfo().stream()
-				.filter(answerInformationType -> answerInformationType.getLanguage().equals(LanguageType.DE))
-				.map(AnswerInformationType::getAnswer)
-				.allMatch(answer -> answer.equals(LEER));
-
 		return voteType.getBallot().stream()
 				.flatMap(ballotType -> {
 					final String ballotIdentification = ballotType.getBallotIdentification();
@@ -512,27 +485,27 @@ public class BallotContestFactory {
 					// create a question for all standard ballot questions
 					final StandardBallotType standardBallot = ballotType.getStandardBallot();
 					if (standardBallot != null) {
-						questions.addAll(createGenericVoteContestQuestion(Stream.of(standardBallot),
-								StandardBallotType::getQuestionIdentification, StandardBallotType::getAnswer, isBlankStandardAnswer,
-								StandardAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap, StandardBallotType::getQuestionNumber, false,
+						final StandardBallotTypeAdapter standardBallotTypeAdapter = new StandardBallotTypeAdapter(standardBallot);
+						questions.addAll(createVoteContestQuestion(Stream.of(standardBallotTypeAdapter), voteTypeAttributeIdsMap, false,
 								ballotIdentification));
 					}
 
 					// create a question for all variant ballot standard questions
 					final VariantBallotType variantBallot = ballotType.getVariantBallot();
 					if (variantBallot != null) {
-						questions.addAll(createGenericVoteContestQuestion(variantBallot.getStandardQuestion().stream(),
-								StandardQuestionType::getQuestionIdentification, StandardQuestionType::getAnswer, isBlankStandardAnswer,
-								StandardAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap, StandardQuestionType::getQuestionNumber, true,
-								ballotIdentification));
+						final Stream<QuestionType> standardQuestionTypeAdapterStream = variantBallot.getStandardQuestion().stream()
+								.parallel()
+								.map(StandardQuestionTypeAdapter::new);
+						questions.addAll(
+								createVoteContestQuestion(standardQuestionTypeAdapterStream, voteTypeAttributeIdsMap, true, ballotIdentification));
 
 						// create a question for all variant ballot tie break questions
 						final List<TieBreakQuestionType> tieBreakQuestion = variantBallot.getTieBreakQuestion();
 						if (tieBreakQuestion != null) {
-							questions.addAll(createGenericVoteContestQuestion(variantBallot.getTieBreakQuestion().stream(),
-									TieBreakQuestionType::getQuestionIdentification, TieBreakQuestionType::getAnswer, isBlankTieBreakAnswer,
-									TiebreakAnswerType::getAnswerIdentification, voteTypeAttributeIdsMap, TieBreakQuestionType::getQuestionNumber,
-									true, ballotIdentification));
+							final Stream<QuestionType> tieBreakQuestionAdapter = tieBreakQuestion.stream()
+									.parallel()
+									.map(TieBreakQuestionTypeAdapter::new);
+							questions.addAll(createVoteContestQuestion(tieBreakQuestionAdapter, voteTypeAttributeIdsMap, true, ballotIdentification));
 						}
 					}
 
@@ -540,30 +513,31 @@ public class BallotContestFactory {
 				}).toList();
 	}
 
-	private static <S, T> List<Question> createGenericVoteContestQuestion(final Stream<S> questions,
-			final Function<S, String> getQuestionIdentification, final Function<S, List<T>> getAnswer, final Predicate<T> isBlankAnswer,
-			final Function<T, String> getAnswerIdentification, final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap,
-			final Function<S, String> getQuestionNumber, final boolean variantBallot, final String ballotIdentification) {
+	private static List<Question> createVoteContestQuestion(final Stream<QuestionType> questions,
+			final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap, final boolean variantBallot, final String ballotIdentification) {
 		return questions
 				.map(question -> {
-					final String questionIdentification = getQuestionIdentification.apply(question);
+					final String questionIdentification = question.getQuestionIdentification();
 					final VoteTypeAttributeIds attributeIds = voteTypeAttributeIdsMap.get(questionIdentification);
 					final String attributeQuestionId = attributeIds.attributeQuestionId();
 
-					final T blankAnswer = getAnswer.apply(question).stream()
-							.filter(isBlankAnswer)
+					final AnswerType blankAnswer = question.getAnswer().stream()
+							.filter(AnswerType::isBlankAnswer)
 							.collect(MoreCollectors.onlyElement());
-					final String attributeAnswerIdBlank = attributeIds.attributeAnswerId().get(getAnswerIdentification.apply(blankAnswer));
-					final String questionNumber = getQuestionNumber.apply(question);
-					return createGenericQuestion(random.genRandomBase16String(BASE16_ID_LENGTH), 1, 0, 1, List.of(attributeAnswerIdBlank),
-							List.of(), attributeQuestionId, questionNumber, variantBallot, ballotIdentification);
+					final String attributeAnswerIdBlank = attributeIds.attributeAnswerId()
+							.get(blankAnswer.getAnswerIdentification());
+					final String questionNumber = question.getQuestionNumber();
+
+					return createGenericQuestion(random.genRandomBase16String(BASE16_ID_LENGTH), 1, 0, 1, List.of(attributeAnswerIdBlank), List.of(),
+							attributeQuestionId, questionNumber, variantBallot, ballotIdentification);
 				})
 				.toList();
 	}
 
 	private static ElectionOption createGenericOption(final String attribute, final String semantics) {
 		final String optionId = random.genRandomBase16String(BASE16_ID_LENGTH);
-		return new ElectionOption(optionId, attribute, semantics, "1");
+		final String representation = "1";
+		return new ElectionOption(optionId, attribute, semantics, representation);
 	}
 
 	private static Question createGenericQuestion(final String id, final int max, final int min, final int accumulation,
@@ -572,6 +546,20 @@ public class BallotContestFactory {
 		final List<List<String>> fusions = List.of();
 		return new Question(id, max, min, accumulation, !writeInAttributes.isEmpty(), blankAttributes, writeInAttributes, attribute, fusions,
 				questionNumber, variantBallot, ballotIdentification);
+	}
+
+	private static Map<String, List<ContestWithPosition>> mergeContests(final Map<String, List<ContestWithPosition>> electionContest,
+			final Map<String, List<ContestWithPosition>> voteContest) {
+		return Stream.of(electionContest, voteContest)
+				.flatMap(map -> map.entrySet().stream())
+				.collect(Collectors.toMap(
+						Map.Entry::getKey,
+						entry -> new ArrayList<>(entry.getValue()),
+						(contestsLeft, contestsRight) -> {
+							contestsLeft.addAll(contestsRight);
+							return contestsLeft;
+						})
+				);
 	}
 
 	record ContestWithPosition(Contest contest, int position) {

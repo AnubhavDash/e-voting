@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatCode;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -17,7 +18,6 @@ import java.net.URL;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,7 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -335,14 +334,7 @@ class MixOfflineFacadeTest {
 			final LocalDateTime finishTime = startTime.plusDays(5);
 			final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 			final int primesMappingTableSize = 2;
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					encryptionGroup, primesMappingTableSize);
-			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					IntStream.range(0, primesMappingTableSize)
-							.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, smallPrimeGroupMembers.get(i),
-									"semanticInformation" + i,
-									"correctnessInformation" + i))
-							.toList());
+			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, primesMappingTableSize);
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 					encryptionGroup, 1);

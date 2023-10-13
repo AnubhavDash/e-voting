@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
+
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,11 +25,11 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
+import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
 public class ElectionSetupUtils {
@@ -38,24 +40,16 @@ public class ElectionSetupUtils {
 	public static ElectionEventContext genElectionEventContext(final String electionEventId, final GqGroup gqGroup,
 			final int numberOfVerificationCardSets, final int numberOfVerificationCards) {
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, 2);
-
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> {
-					final String verificationCardSetId = random.genRandomBase16String(32);
+					final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
 					final String verificationCardSetAlias = verificationCardSetId + "_alias";
 					final String verificationCardSetDescription = verificationCardSetId + "_description";
-					final String ballotBoxId = random.genRandomBase16String(32);
+					final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
-					final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-							List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-											"correctnessInformation"),
-									new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
-											"correctnessInformation2")
-							));
+					final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2);
 
 					final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 

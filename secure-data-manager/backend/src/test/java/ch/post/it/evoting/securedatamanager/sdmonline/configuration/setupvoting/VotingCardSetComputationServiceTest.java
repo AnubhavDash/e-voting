@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static java.nio.file.Files.write;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -41,11 +43,12 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -65,10 +68,11 @@ import reactor.core.publisher.Mono;
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
-	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
-	private static final String VERIFICATION_CARD_SET_ID = "e8c82c55701c4bbdbef2cd8a675549d1";
-	private static final String VERIFICATION_CARD_ID_1 = "bef2cd8a675549d1e8c82c55701c4bbd";
-	private static final String VERIFICATION_CARD_ID_2 = "a675549d1e8c82c557bef2cd801c4bbd";
+	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
+	private static final String VERIFICATION_CARD_SET_ID = "E8C82C55701C4BBDBEF2CD8A675549D1";
+	private static final String VERIFICATION_CARD_ID_1 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+	private static final String VERIFICATION_CARD_ID_2 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 
 	@Mock
@@ -105,8 +109,8 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	@Test
 	void compute() throws IOException, URISyntaxException {
-		final Ballot ballot = DomainObjectMapper.getNewInstance()
-				.readValue(VotingCardSetComputationServiceTest.class.getClassLoader().getResource("ballot.json"), Ballot.class);
+		final String ballotId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final Ballot ballot = genBallot(ELECTION_EVENT_ID, ballotId);
 
 		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 

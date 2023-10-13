@@ -82,7 +82,7 @@ public final class VerifierWhiteList {
 		return new VerifierEntry(Pattern.compile(regex), destinationPath, extendWithLastFolder);
 	}
 
-	private static String join(String... params) {
+	private static String join(final String... params) {
 		final String folderDelimiter = "/";
 		return String.join(folderDelimiter, params);
 	}

@@ -3,6 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
+import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
@@ -16,7 +19,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +31,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -41,8 +42,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -63,8 +62,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
@@ -88,15 +85,13 @@ import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.EncryptionPar
 class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetServiceTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final String RESOURCES_FOLDER_NAME = "GenerateVerificationDataTest";
 	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
 	private static final String BALLOT_ALIAS = "9997c020-cc5c-33b4-b7ff-0696c2d36092";
 	private static final List<String> BALLOT_ALIAS_LIST = List.of(BALLOT_ALIAS);
-	private static final String BALLOT_JSON = "ballot.json";
-	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
-	private static final String VERIFICATION_CARD_SET_ID = "741d2ef91537496abc56dc0096adb8b2";
-	private static final String VERIFICATION_CARD_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
-	private static final String VOTING_CARD_SET_ID = "28b5c934a7be4ea9abf0171470f6844a";
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
+	private static final String VERIFICATION_CARD_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
+	private static final String VOTING_CARD_SET_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
 
 	private static final BigInteger P = new BigInteger(
 			"4688924687101842747043789622943639451238379583421515083490992727662966887592566806385937818968022125389969548661587837554751555551125316712096348517237427873704786293289327916804886782297937842786976257115026543950184245775805780806466220397371589271121288423507399259602000829340247207828163695625078614543895796426520749021726851028889703185286047412971103954221566262244551464311742715148749253272752397456639673970809661134301137187709504653404337846916552289737947354931132013578668381751783880929044628310827581093820299384525520498865891279620245835238216578248104372858793870818677470303875907983918128169426975079981824932085456362035949171853839641915630629131160070262536188292899390408699336228786000874475423989873636678599713537438189405718684830889918695758274995475275472436678812224043372657209577592652124268309300980776740510688847875393810499063675510899395946989871928027318991345508642195522561212328039");
@@ -106,15 +101,17 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 
 	private static GqGroup gqGroup;
 
-	@Spy
-	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private final Hash hash = HashFactory.createHash();
 	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash, BaseEncodingFactory.createBase16(),
 			argon2);
 	private final CantonConfigConfigService cantonConfigConfigService = mock(CantonConfigConfigService.class);
-
+	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
+			hash, argon2, BaseEncodingFactory.createBase64());
+	@Spy
+	private GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
+			deriveCredentialIdAlgorithm, deriveBaseAuthenticationChallengeAlgorithm);
 	@Mock
 	private ElectionEventService electionEventService;
 	@Mock
@@ -133,14 +130,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	private VoterInitialCodesPayloadService voterInitialCodesPayloadService;
 	@Mock
 	private SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
-
-	private final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
-			hash, argon2, BaseEncodingFactory.createBase64());
-
-	@Spy
-	private GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm = new GetVoterAuthenticationDataAlgorithm(
-			deriveCredentialIdAlgorithm, deriveBaseAuthenticationChallengeAlgorithm);
-
 	private VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService;
 
 	@BeforeEach
@@ -197,21 +186,21 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, BALLOT_BOX_ID, VOTING_CARD_SET_ID,
 					VERIFICATION_CARD_SET_ID, ADMIN_BOARD_ID);
 			final List<GenVerDatOutput> genVerDatOutputs = List.of(getGenVerDatOutput(
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)),
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH)),
 					getGenVerDatOutput(
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)),
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH)),
 					getGenVerDatOutput(
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)),
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH)),
 					getGenVerDatOutput(
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-							random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH)));
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH),
+							random.genRandomBase16String(BASE16_ID_LENGTH)));
 			final String ballotBoxesByElectionEvent = "{\"" + JsonConstants.RESULT + "\":["
 					+ "{ \"id\": \"" + BALLOT_BOX_ID
 					+ "\", \"defaultTitle\": \"Ballot Box Title\", \"defaultDescription\": \"Ballot Box Description\", \"alias\": \""
@@ -222,9 +211,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
 					+ "}"
 					+ "]}";
-			final Ballot ballot = objectMapper.readValue(
-					VotingCardSetPrecomputationServiceTest.class.getClassLoader().getResource(RESOURCES_FOLDER_NAME + File.separator + BALLOT_JSON),
-					Ballot.class);
+			final Ballot ballot = genBallot(ELECTION_EVENT_ID, BALLOT_ID);
 
 			assertDoesNotThrow(
 					() -> votingCardSetPrecomputationPersistenceService.persistPrecomputationPayloads(precomputeContext, genVerDatOutputs,
@@ -279,7 +266,8 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			final Configuration configuration = new Configuration();
 			configuration.setAuthorizations(authorizationsType);
 			configuration.setRegister(registerType);
-			configuration.setContest(new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(BIRTH_YEAR)));
+			configuration.setContest(
+					new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(BIRTH_YEAR)));
 
 			return configuration;
 		}
@@ -311,9 +299,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			} while (smallPrimeGroupMembers.contains(gqGroup.getGenerator()) || // avoid generator g
 					new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
 			final GroupVector<PrimeGqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
-			final PrimesMappingTable pTable = IntStream.range(0, 3)
-					.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i), "semantics", "correctnessInformation"))
-					.collect(Collectors.collectingAndThen(Collectors.toList(), PrimesMappingTable::from));
+			final PrimesMappingTable pTable = genPrimesMappingTable(finalSmallPrimeGroupMembers);
 
 			return new GenVerDatOutput.Builder()
 					.setVerificationCardIds(verificationCardIds)
