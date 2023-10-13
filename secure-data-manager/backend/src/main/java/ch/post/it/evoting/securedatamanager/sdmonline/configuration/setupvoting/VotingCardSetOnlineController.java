@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
@@ -9,130 +9,130 @@ import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
-
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 
 /**
  * The voting card set end-point for the online SDM.
  */
 @RestController
-@RequestMapping("/sdm-backend/online/votingcardsets")
-@Tag(name = "Voting card set REST API")
+@RequestMapping("sdm-backend/online/votingcardsets/electionevent/{electionEventId}")
 public class VotingCardSetOnlineController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetOnlineController.class);
+
+	private static final String KEYS_NOT_EXIST = "KEYS_NOT_EXIST";
+	private static final String KEYS_NOT_EXIST_DESCRIPTION = "The Control Components keys do not exist for this election event.";
+
+	private final IdleStatusService idleStatusService;
 	private final VotingCardSetDownloadService votingCardSetDownloadService;
 	private final VotingCardSetComputationService votingCardSetComputationService;
+	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
-	private final boolean isVotingPortalEnabled;
 
-	public VotingCardSetOnlineController(final VotingCardSetDownloadService votingCardSetDownloadService,
+	public VotingCardSetOnlineController(
+			final IdleStatusService idleStatusService,
+			final VotingCardSetDownloadService votingCardSetDownloadService,
 			final VotingCardSetComputationService votingCardSetComputationService,
-			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			final ControlComponentPublicKeysService controlComponentPublicKeysService,
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
+		this.idleStatusService = idleStatusService;
 		this.votingCardSetDownloadService = votingCardSetDownloadService;
 		this.votingCardSetComputationService = votingCardSetComputationService;
+		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
-	 * Changes the status of a list of voting card sets by performing the compute operation. The HTTP call uses a PUT request to the voting card set
-	 * endpoint. If the requested status cannot be transitioned to computing from the current one, the call will fail.
+	 * Sends the voting card set to the voting-server for computation and updates their status to {@link Status#COMPUTING}.
+	 * <p>
+	 * The requestCCKeys operation must have been done before being able to call the compute endpoint.
 	 *
 	 * @param electionEventId the election event id.
-	 * @param votingCardSetId the voting card set id.
-	 * @return a list of ids of the created voting card sets.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@PutMapping(value = "electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute", produces = "application/json")
-	@Operation(summary = "Change the status of a voting card set to computing",
-			description = "Change the status of a voting card set to computing, performing the compute operation")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
-	public ResponseEntity<Object> setVotingCardSetStatusComputing(
-			@Parameter(ref = "String", required = true)
+	@PutMapping("compute")
+	public ResponseEntity<String> computeVotingCardSets(
 			@PathVariable
-			final String electionEventId,
-			@Parameter(ref = "String", required = true)
-			@PathVariable
-			final String votingCardSetId) {
+			final String electionEventId) {
 
 		validateUUID(electionEventId);
-		validateUUID(votingCardSetId);
 
-		ResponseEntity<Object> response;
-		try {
-			votingCardSetComputationService.compute(votingCardSetId, electionEventId);
-			response = new ResponseEntity<>(HttpStatus.NO_CONTENT);
-		} catch (final InvalidStatusTransitionException e) {
-			LOGGER.info("Error trying to set voting card set status to computing. [electionEventId: {}, votingCardSetId: {}]", electionEventId,
-					votingCardSetId, e);
-			response = ResponseEntity.badRequest().build();
+		LOGGER.info("Received request to compute the voting card sets. [electionEventId: {}]", electionEventId);
+
+		// Check if Control Components keys exists.
+		if (!controlComponentPublicKeysService.exist(electionEventId)) {
+			final ObjectNode errorJson = prepareJsonError(electionEventId, KEYS_NOT_EXIST, KEYS_NOT_EXIST_DESCRIPTION);
+			return new ResponseEntity<>(errorJson.toString(), HttpStatus.BAD_REQUEST);
 		}
-		return response;
+
+		final String lockId = electionEventId + "-compute";
+		if (!idleStatusService.getIdLock(lockId)) {
+			LOGGER.info("The voting card sets computation is already processing, doing nothing. [electionEventId: {}]", electionEventId);
+			return new ResponseEntity<>(HttpStatus.ACCEPTED);
+		}
+
+		try {
+			votingCardSetComputationService.computeVotingCardSets(electionEventId);
+		} finally {
+			idleStatusService.freeIdLock(lockId);
+		}
+
+		LOGGER.info("Successfully started computation of voting card sets. [electionEventId: {}]", electionEventId);
+		return new ResponseEntity<>(HttpStatus.ACCEPTED);
 	}
 
 	/**
-	 * Check if computed choice codes are ready.
+	 * Checks if the voting card sets are computed.
 	 *
-	 * @throws IOException if something fails checking if the control components finished the generation of the encrypted long Return Code Shares.
+	 * @param electionEventId the election event id.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 */
-	@PostMapping(value = "electionevent/{electionEventId}/status", produces = "application/json")
-	@ResponseStatus(value = HttpStatus.OK)
-	@Operation(summary = "Check if computed choice codes are ready and update its status", description = "Service to check the status of computed choice codes.")
-	public void updateChoiceCodesComputationStatus(
-			@Parameter(ref = "String", required = true)
+	@PostMapping("status")
+	public void checkVotingCardSetsComputeStatus(
 			@PathVariable
-			final String electionEventId) throws IOException {
-
-		if (!isVotingPortalEnabled) {
-			LOGGER.warn("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");
-			return;
-		}
+			final String electionEventId) {
 
 		validateUUID(electionEventId);
+
+		LOGGER.info("Received request to check the voting card sets computing status. [electionEventId: {}]", electionEventId);
 
 		encryptedLongReturnCodeSharesService.updateVotingCardSetsComputationStatus(electionEventId);
 	}
 
 	/**
-	 * Changes the status of a list of voting card sets by performing the download operation. The HTTP call uses a PUT request to the voting card set
-	 * endpoint. If the requested status cannot be transitioned to computing from the current one, the call will fail.
+	 * Downloads the computed voting card set and updates its status to {@link Status#VCS_DOWNLOADED}.
 	 *
 	 * @param electionEventId the election event id.
 	 * @param votingCardSetId the voting card set id.
-	 * @return a list of ids of the created voting card sets.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code votingCardSetId} is not a valid UUID.
 	 */
-	@PutMapping(value = "electionevent/{electionEventId}/votingcardset/{votingCardSetId}" + "/download", produces = "application/json")
-	@Operation(summary = "Change the status of a voting card set to downloaded",
-			description = "Change the status of a voting card set to downloaded, performing the download operation")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
-	public ResponseEntity<Object> setVotingCardSetStatusDownloaded(
-			@Parameter(ref = "String", required = true)
+	@PutMapping("votingcardset/{votingCardSetId}/download")
+	public ResponseEntity<Object> downloadVotingCardSets(
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String votingCardSetId) throws IOException, ResourceNotFoundException {
 
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);
+
+		LOGGER.info("Received request to download the voting card set. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId);
 
 		ResponseEntity<Object> response;
 		try {
@@ -145,4 +145,16 @@ public class VotingCardSetOnlineController {
 		}
 		return response;
 	}
+
+	private ObjectNode prepareJsonError(final String electionEventId, final String code, final String description) {
+		final ObjectNode rootNode = JsonNodeFactory.instance.objectNode();
+		final ObjectNode errorNode = rootNode.putObject("error");
+		errorNode.put("code", code);
+		errorNode.put("description", description);
+		final ObjectNode context = errorNode.putObject("context");
+		context.put("electionEventId", electionEventId);
+
+		return rootNode;
+	}
+
 }

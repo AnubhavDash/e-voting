@@ -8,6 +8,9 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -17,14 +20,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 
 import reactor.core.publisher.Flux;
 
@@ -36,101 +40,132 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetComputationService.class);
 
+	private final ExecutorService executorService;
+	private final WebClientFactory webClientFactory;
 	private final IdleStatusService idleStatusService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
-	private final WebClientFactory webClientFactory;
 
 	@Value("${compute.max-request-size}")
 	private long maxRequestBodySize;
 
-	public VotingCardSetComputationService(final IdleStatusService idleStatusService,
+	public VotingCardSetComputationService(
+			final ExecutorService executorService,
+			final WebClientFactory webClientFactory,
+			final IdleStatusService idleStatusService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
-			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
-			final WebClientFactory webClientFactory) {
+			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+		this.executorService = executorService;
+		this.webClientFactory = webClientFactory;
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
-		this.webClientFactory = webClientFactory;
 	}
 
 	/**
-	 * Compute a voting card set.
+	 * Computes the voting card sets.
 	 *
-	 * @param votingCardSetId the identifier of the voting card set
-	 * @param electionEventId the identifier of the election event
-	 * @throws InvalidStatusTransitionException if the original status does not allow computing
+	 * @param electionEventId the identifier of the election event.
 	 */
-	public void compute(final String votingCardSetId, final String electionEventId)
-			throws InvalidStatusTransitionException {
+	public void computeVotingCardSets(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED);
+
+		// If there are no voting card sets to compute, do nothing.
+		if (votingCardSetIds.isEmpty()) {
+			LOGGER.info("No voting card sets found to compute. [electionEventId: {}}", electionEventId);
+			return;
+		}
+		LOGGER.info("Found voting card sets to compute. [electionEventId: {}, amount: {}]", electionEventId, votingCardSetIds.size());
+
+		// Run the computations asynchronously.
+		final List<CompletableFuture<Void>> computeFutures = votingCardSetIds.stream()
+				// Prepare the computation tasks.
+				.map(votingCardSetId -> (Runnable) () -> {
+					try {
+						computeVotingCardSet(electionEventId, votingCardSetId);
+					} catch (final InvalidStatusTransitionException e) {
+						throw new IllegalStateException(
+								String.format(
+										"Error trying to set voting card set status to computing. [electionEventId: %s, votingCardSetId: %s]",
+										electionEventId, votingCardSetId), e);
+					} catch (final ResourceNotFoundException e) {
+						throw new IllegalStateException(
+								String.format("Failed to start computation of voting card set. [electionEventId: %s, votingCardSetId: %s]",
+										electionEventId, votingCardSetId), e);
+					}
+				})
+				// Run the computation tasks.
+				.map(computationTask -> CompletableFuture.runAsync(computationTask, executorService))
+				.toList();
+
+		// Create new CompletableFuture with all computation futures and wait for all computation tasks to complete, normally or exceptionally.
+		try {
+			CompletableFuture.allOf(computeFutures.toArray(new CompletableFuture[] {})).join();
+		} catch (final CompletionException e) {
+			// The CompletableFuture.allOf completes exceptionally if at least one computeFuture completes exceptionally.
+			throw new IllegalStateException(String.format("Some of the computations failed. [electionEventId: %s]", electionEventId), e);
+		}
+	}
+
+	private void computeVotingCardSet(final String electionEventId, final String votingCardSetId)
+			throws ResourceNotFoundException, InvalidStatusTransitionException {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return;
 		}
 
 		try {
-			LOGGER.info("Starting computation of voting card set {}...", votingCardSetId);
-
-			validateUUID(votingCardSetId);
-			validateUUID(electionEventId);
-
-			final ComputingStatus toStatus = ComputingStatus.COMPUTING;
-
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
-			final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
-
-			checkState(chunkCount > 0, "No chunk found for computation. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
-					verificationCardSetId);
-
-			final List<Integer> queuedChunkIds = getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
-
-			if (!queuedChunkIds.isEmpty()) {
-				final String queuedChunkIdsString = queuedChunkIds.stream().map(Object::toString).collect(Collectors.joining(","));
-				LOGGER.warn(
-						"Ignoring some chunks as they were already queued for computation. [electionEventId: {}, verificationCardSetId: {}, chunkIds: {}]",
-						electionEventId, verificationCardSetId, queuedChunkIdsString);
-			}
-
-			final AtomicLong consumedBytes = new AtomicLong(0);
-
-			// Send for processing.
-			Flux.range(0, chunkCount)
-					.filter(chunkId -> !queuedChunkIds.contains(chunkId))
-					.parallel()
-					.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId, chunkId))
-					.sequential()
-					.transform(flux -> splitFluxBySize(flux, consumedBytes, maxRequestBodySize))
-					.doOnNext(list -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list))
-					.then()
-					.block();
-
-			// All chunks have been sent, update status.
-			configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
-			LOGGER.info("Computation of voting card set {} started", votingCardSetId);
-
+			computeVerificationCardSet(electionEventId, verificationCardSetId, votingCardSetId);
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);
 		}
 	}
 
-	private Flux<List<SetupComponentVerificationDataPayload>> splitFluxBySize(final Flux<SetupComponentVerificationDataPayload> flux,
-			final AtomicLong consumedBytes, final long maxSize) {
-		return flux.bufferUntil(payload -> {
-			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(payload.getElectionEventId(),
-					payload.getVerificationCardSetId());
-			final long actualConsumption = consumedBytes.addAndGet(payloadSize);
-			if (actualConsumption > maxSize) {
-				LOGGER.debug("size limit reached, cutting the flux before this element [actualConsumption: {}, limit: {}]", actualConsumption,
-						maxSize);
-				consumedBytes.set(payloadSize);
-				return true;
-			}
-			return false;
-		}, true);
+	private void computeVerificationCardSet(final String electionEventId, final String verificationCardSetId, final String votingCardSetId)
+			throws ResourceNotFoundException, InvalidStatusTransitionException {
+
+		LOGGER.debug("Starting computation of voting card set... [electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
+				electionEventId, verificationCardSetId, votingCardSetId);
+
+		final Status fromStatus = Status.PRECOMPUTED;
+		final Status toStatus = Status.COMPUTING;
+		checkVotingCardSetStatusTransition(electionEventId, votingCardSetId, fromStatus, toStatus);
+
+		final int chunkCount = setupComponentVerificationDataPayloadFileRepository.getCount(electionEventId, verificationCardSetId);
+		checkState(chunkCount > 0, "No chunk found for computation. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+				verificationCardSetId);
+
+		final List<Integer> queuedChunkIds = getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
+		if (!queuedChunkIds.isEmpty()) {
+			final String queuedChunkIdsString = queuedChunkIds.stream().map(Object::toString).collect(Collectors.joining(","));
+			LOGGER.warn(
+					"Ignoring some chunks as they were already queued for computation. [electionEventId: {}, verificationCardSetId: {}, chunkIds: {}]",
+					electionEventId, verificationCardSetId, queuedChunkIdsString);
+		}
+
+		final AtomicLong consumedBytes = new AtomicLong(0);
+
+		// Send for processing.
+		Flux.range(0, chunkCount)
+				.filter(chunkId -> !queuedChunkIds.contains(chunkId))
+				.parallel()
+				.map(chunkId -> setupComponentVerificationDataPayloadFileRepository.retrieve(electionEventId, verificationCardSetId, chunkId))
+				.sequential()
+				.transform(flux -> splitFluxBySize(flux, consumedBytes, maxRequestBodySize))
+				.doOnNext(list -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, list))
+				.then()
+				.block();
+
+		// All chunks have been sent, update status.
+		configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
+		LOGGER.info("Computation of voting card set {} started", votingCardSetId);
 	}
 
 	private List<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
@@ -152,4 +187,21 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 		return queuedComputeChunkIds;
 	}
+
+	private Flux<List<SetupComponentVerificationDataPayload>> splitFluxBySize(final Flux<SetupComponentVerificationDataPayload> flux,
+			final AtomicLong consumedBytes, final long maxSize) {
+		return flux.bufferUntil(payload -> {
+			final long payloadSize = setupComponentVerificationDataPayloadFileRepository.getPayloadSize(payload.getElectionEventId(),
+					payload.getVerificationCardSetId());
+			final long actualConsumption = consumedBytes.addAndGet(payloadSize);
+			if (actualConsumption > maxSize) {
+				LOGGER.debug("size limit reached, cutting the flux before this element [actualConsumption: {}, limit: {}]", actualConsumption,
+						maxSize);
+				consumedBytes.set(payloadSize);
+				return true;
+			}
+			return false;
+		}, true);
+	}
+
 }

@@ -15,10 +15,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.securedatamanager.sdmcommon.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
@@ -36,7 +34,6 @@ public class ElectionEventConfigService {
 	private final ElectionEventRepository electionEventRepository;
 	private final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 
@@ -47,7 +44,6 @@ public class ElectionEventConfigService {
 			final ElectionEventRepository electionEventRepository,
 			final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
 			final EncryptionParametersPayloadService encryptionParametersPayloadService) {
 		this.mapper = mapper;
@@ -56,7 +52,6 @@ public class ElectionEventConfigService {
 		this.electionEventRepository = electionEventRepository;
 		this.genSetupEncryptionKeysAlgorithm = genSetupEncryptionKeysAlgorithm;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 	}
@@ -67,14 +62,8 @@ public class ElectionEventConfigService {
 	 * @param electionEventId identifies the election event to be created.
 	 * @return a boolean.
 	 */
-	public boolean create(final String electionEventId) throws IOException, CCKeysNotExistException {
+	public boolean create(final String electionEventId) throws IOException {
 		validateUUID(electionEventId);
-
-		// Check if Control Components keys exists
-		if (!controlComponentPublicKeysService.exist(electionEventId)) {
-			throw new CCKeysNotExistException(
-					String.format("The Control Components keys do not exist for this election event. [electionEventId: %s]", electionEventId));
-		}
 
 		// Load the election encryption parameters.
 		final GqGroup group = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);

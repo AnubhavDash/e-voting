@@ -104,58 +104,30 @@ class ImportExportFileSystemServiceTest {
 	}
 
 	@Test
-	void exportFileSystemPhaseAfterPreConfiguration() {
+	void exportFileSystemPhaseAfterPreConfigurationPreCompute() {
 		// given
 		when(pathResolver.resolveElectionEventPath(electionEventId)).thenReturn(sdmDirectory.resolve("config").resolve(electionEventId));
-		initializeSourceDirectory(sdmDirectory, List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION));
+		initializeSourceDirectory(sdmDirectory, List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE));
 
 		// when
 		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
 
 		// then
-		validateTargetDirectory(usbDirectory, SyncExportPhase.AFTER_PRE_CONFIGURATION);
+		validateTargetDirectory(usbDirectory, SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE);
 	}
 
 	@Test
-	void exportFileSystemPhaseAfterCCKeys() {
-		// given
-		when(pathResolver.resolveElectionEventPath(electionEventId)).thenReturn(sdmDirectory.resolve("config").resolve(electionEventId));
-		initializeSourceDirectory(sdmDirectory, List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_CC_KEYS));
-
-		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
-
-		// then
-		validateTargetDirectory(usbDirectory, SyncExportPhase.AFTER_CC_KEYS);
-	}
-
-	@Test
-	void exportFileSystemPhaseAfterPreCompute() {
+	void exportFileSystemPhaseAfterCCKeysComputeDownload() {
 		// given
 		when(pathResolver.resolveElectionEventPath(electionEventId)).thenReturn(sdmDirectory.resolve("config").resolve(electionEventId));
 		initializeSourceDirectory(sdmDirectory,
-				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_CC_KEYS, SyncExportPhase.AFTER_PRE_COMPUTE));
+				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD));
 
 		// when
 		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
 
 		// then
-		validateTargetDirectory(usbDirectory, SyncExportPhase.AFTER_PRE_COMPUTE);
-	}
-
-	@Test
-	void exportFileSystemPhaseAfterComputeDownload() {
-		// given
-		when(pathResolver.resolveElectionEventPath(electionEventId)).thenReturn(sdmDirectory.resolve("config").resolve(electionEventId));
-		initializeSourceDirectory(sdmDirectory,
-				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_CC_KEYS, SyncExportPhase.AFTER_PRE_COMPUTE,
-						SyncExportPhase.AFTER_COMPUTE_DOWNLOAD));
-
-		// when
-		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
-
-		// then
-		validateTargetDirectory(usbDirectory, SyncExportPhase.AFTER_COMPUTE_DOWNLOAD);
+		validateTargetDirectory(usbDirectory, SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD);
 	}
 
 	@Test
@@ -163,8 +135,8 @@ class ImportExportFileSystemServiceTest {
 		// given
 		when(pathResolver.resolveElectionEventPath(electionEventId)).thenReturn(sdmDirectory.resolve("config").resolve(electionEventId));
 		initializeSourceDirectory(sdmDirectory,
-				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_CC_KEYS, SyncExportPhase.AFTER_PRE_COMPUTE,
-						SyncExportPhase.AFTER_COMPUTE_DOWNLOAD, SyncExportPhase.AFTER_GENERATE_SIGN));
+				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD,
+						SyncExportPhase.AFTER_GENERATE_SIGN));
 
 		// when
 		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
@@ -178,8 +150,8 @@ class ImportExportFileSystemServiceTest {
 		// given
 		when(pathResolver.resolveElectionEventPath(electionEventId)).thenReturn(sdmDirectory.resolve("config").resolve(electionEventId));
 		initializeSourceDirectory(sdmDirectory,
-				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_CC_KEYS, SyncExportPhase.AFTER_PRE_COMPUTE,
-						SyncExportPhase.AFTER_COMPUTE_DOWNLOAD, SyncExportPhase.AFTER_GENERATE_SIGN, SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN));
+				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD,
+						SyncExportPhase.AFTER_GENERATE_SIGN, SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN));
 
 		// when
 		importExportFilesystemServicePhaseExport.exportFileSystem(electionEventId, usbDirectory);
@@ -303,10 +275,10 @@ class ImportExportFileSystemServiceTest {
 		final String offline = electionEventDirectory + "OFFLINE/";
 
 		files.add(new FileExportInformation(sdmConfigDirectory, SDM_CONFIG_FILE_NAME_ELECTIONS_CONFIG,
-				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_MIX_DOWNLOAD)));
+				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD)));
 
 		files.add(new FileExportInformation(adminBoardsDirectory + adminBoardId + "/", CONFIG_SETUP_COMPONENT_ADMIN_BOARD_HASHES_PAYLOAD,
-				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD)));
+				List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD)));
 
 		files.addAll(getCustomerFiles(electionEventDirectory));
 		files.addAll(getElectionDirectoryFiles(electionEventDirectory));
@@ -331,11 +303,11 @@ class ImportExportFileSystemServiceTest {
 		return List.of(
 				new FileExportInformation(input, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED,
 						setup,
-						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(input, CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON,
 						setup,
-						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(output, "eCH-0110_ELECTION_DEV.xml",
 						tally,
@@ -356,19 +328,19 @@ class ImportExportFileSystemServiceTest {
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.0.json"), // unwanted file
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.1.json",
 						setup,
-						List.of(SyncExportPhase.AFTER_CC_KEYS),
+						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.2.json",
 						setup,
-						List.of(SyncExportPhase.AFTER_CC_KEYS),
+						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.3.json",
 						setup,
-						List.of(SyncExportPhase.AFTER_CC_KEYS),
+						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.4.json",
 						setup,
-						List.of(SyncExportPhase.AFTER_CC_KEYS),
+						List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 						VerifierExportType.CONTEXT),
 				new FileExportInformation(electionEventDirectory, "controlComponentPublicKeysPayload.5.json"), // unwanted file
 
@@ -390,11 +362,11 @@ class ImportExportFileSystemServiceTest {
 					return Stream.of(
 							new FileExportInformation(voteVerificationDirectory, "controlComponentCodeSharesPayload.0.json",
 									verificationCardSetsDirectory,
-									List.of(SyncExportPhase.AFTER_COMPUTE_DOWNLOAD),
+									List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "controlComponentCodeSharesPayload.1.json",
 									verificationCardSetsDirectory,
-									List.of(SyncExportPhase.AFTER_COMPUTE_DOWNLOAD),
+									List.of(SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentCMTablePayload.0.json",
 									List.of(SyncExportPhase.AFTER_GENERATE_SIGN)
@@ -407,21 +379,21 @@ class ImportExportFileSystemServiceTest {
 							),
 							new FileExportInformation(voteVerificationDirectory, CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD,
 									verificationCardSetsDirectory,
-									List.of(SyncExportPhase.AFTER_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+									List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 									VerifierExportType.CONTEXT),
 							new FileExportInformation(voteVerificationDirectory, CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD,
 									List.of(SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN)
 							),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentVerificationDataPayload.0.json",
 									verificationCardSetsDirectory,
-									List.of(SyncExportPhase.AFTER_PRE_COMPUTE),
+									List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentVerificationDataPayload.1.json",
 									verificationCardSetsDirectory,
-									List.of(SyncExportPhase.AFTER_PRE_COMPUTE),
+									List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE),
 									VerifierExportType.SETUP),
 							new FileExportInformation(voteVerificationDirectory, "setupComponentVoterAuthenticationDataPayload.json",
-									List.of(SyncExportPhase.AFTER_PRE_COMPUTE)
+									List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE)
 							)
 					);
 				}).toList();
@@ -487,10 +459,8 @@ class ImportExportFileSystemServiceTest {
 	}
 
 	private enum SyncExportPhase {
-		AFTER_PRE_CONFIGURATION,
-		AFTER_CC_KEYS,
-		AFTER_PRE_COMPUTE,
-		AFTER_COMPUTE_DOWNLOAD,
+		AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
+		AFTER_CC_KEYS_COMPUTE_DOWNLOAD,
 		AFTER_GENERATE_SIGN,
 		AFTER_ELECTORAL_BOARD_SIGN,
 		AFTER_MIX_DOWNLOAD

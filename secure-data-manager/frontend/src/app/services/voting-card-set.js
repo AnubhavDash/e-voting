@@ -51,6 +51,20 @@ angular
 			},
 
 			/**
+			 * Start computation of the voting card sets.
+			 *
+			 * @param {string} electionEventId the election event id.
+			 * @returns a promise.
+			 */
+			compute: function (electionEventId) {
+				const url =
+					endpoints.host() +
+					endpoints.votingCardSetCompute.replace('{electionEventId}', electionEventId);
+
+				return $http.put(url);
+			},
+
+			/**
 			 * Sign the voting card sets.
 			 *
 			 * @param {string} electionEventId the election event id.

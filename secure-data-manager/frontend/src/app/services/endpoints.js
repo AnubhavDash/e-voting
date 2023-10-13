@@ -46,7 +46,7 @@ angular
 			votingCardSetsPrecompute:
 				'setup/votingcardsets/electionevent/{electionEventId}/precompute',
 			votingCardSetCompute:
-				'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute',
+				'online/votingcardsets/electionevent/{electionEventId}/compute',
 			votingCardSetComputationStatus:
 				'online/votingcardsets/electionevent/{electionEventId}/status',
 			votingCardSetDownload:

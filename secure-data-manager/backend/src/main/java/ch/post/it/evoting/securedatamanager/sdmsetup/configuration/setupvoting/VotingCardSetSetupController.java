@@ -67,7 +67,7 @@ public class VotingCardSetSetupController {
 		validateUUID(electionEventId);
 		checkNotNull(votingCardSetsData);
 
-		LOGGER.debug("Received request to pre-compute the voting card sets. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Received request to pre-compute the voting card sets. [electionEventId: {}]", electionEventId);
 
 		final String lockId = electionEventId + "-precompute";
 		if (!idleStatusService.getIdLock(lockId)) {

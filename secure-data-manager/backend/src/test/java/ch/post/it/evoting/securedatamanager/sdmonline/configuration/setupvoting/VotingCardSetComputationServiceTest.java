@@ -5,10 +5,10 @@ package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting
 
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
-import static java.nio.file.Files.write;
-import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -18,25 +18,28 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.math.BigInteger;
-import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.mockito.stubbing.Answer;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -55,12 +58,14 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
+import ch.post.it.evoting.securedatamanager.sdmcommon.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.InvalidStatusTransitionException;
+import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
 
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -68,24 +73,22 @@ import reactor.core.publisher.Mono;
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final String ELECTION_EVENT_ID = "A3D790FD1AC543F9B0A05CA79A20C9E2";
-	private static final String VERIFICATION_CARD_SET_ID = "E8C82C55701C4BBDBEF2CD8A675549D1";
-	private static final String VERIFICATION_CARD_ID_1 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-	private static final String VERIFICATION_CARD_ID_2 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
-
-	@Mock
-	VotingCardSetRepository votingCardSetRepository;
+	private static final Random random = RandomFactory.createRandom();
+	private static final SecureRandom secureRandom = new SecureRandom();
 
 	@InjectMocks
 	private VotingCardSetComputationService votingCardSetComputationService;
 
-	@Mock
-	private IdleStatusService idleStatusServiceMock;
+	@Spy
+	// Injected in the service.
+	private ExecutorService executorService = Executors.newFixedThreadPool(10);
 
 	@Mock
 	private VotingCardSetRepository votingCardSetRepositoryMock;
+
+	@Spy
+	// Injected in the service.
+	private IdleStatusService idleStatusServiceMock = new IdleStatusService();
 
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
@@ -102,34 +105,103 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	@Mock
 	private WebClientFactory webClientFactoryMock;
 
+	private String electionEventId;
+	private int numberOfVotingCardSets;
+	private List<String> votingCardSetIds;
+
 	@BeforeEach
 	void beforeEach() {
-		ReflectionTestUtils.setField(this.votingCardSetComputationService, "maxRequestBodySize", 60000L);
+		electionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
+
+		numberOfVotingCardSets = secureRandom.nextInt(1, 10);
+		votingCardSetIds = IntStream.range(0, numberOfVotingCardSets)
+				.mapToObj(i -> random.genRandomBase16String(BASE16_ID_LENGTH))
+				.toList();
 	}
 
 	@Test
-	void compute() throws IOException, URISyntaxException {
-		final String ballotId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		final Ballot ballot = genBallot(ELECTION_EVENT_ID, ballotId);
+	@DisplayName("compute voting card sets with invalid election event id throws FailedValidationException")
+	void computeInvalidParamsThrows() {
+		assertThrows(FailedValidationException.class, () -> votingCardSetComputationService.computeVotingCardSets(""));
+	}
+
+	@Test
+	@DisplayName("compute voting card sets with invalid status transition throws")
+	void computeVotingCardSetsInvalidTransitionThrows() throws ResourceNotFoundException {
+		when(votingCardSetRepositoryMock.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED)).thenReturn(votingCardSetIds);
+
+		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(BASE16_ID_LENGTH);
+		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).then(verificationCardSetIdSupplier);
+
+		// Mock voting card set json with wrong fromStatus.
+		setStatusForVotingCardSetFromRepository(Status.LOCKED.name(), votingCardSetRepositoryMock);
+
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> votingCardSetComputationService.computeVotingCardSets(electionEventId));
+		final Throwable rootCause = Throwables.getRootCause(exception);
+		assertTrue(rootCause instanceof InvalidStatusTransitionException);
+		assertEquals("Status LOCKED could not be transitioned to status COMPUTING", rootCause.getMessage());
+	}
+
+	@Test
+	@DisplayName("compute voting card sets with no card found does nothing")
+	void computeVotingCardSetsNoCard() {
+		when(votingCardSetRepositoryMock.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED)).thenReturn(List.of());
+
+		assertDoesNotThrow(() -> votingCardSetComputationService.computeVotingCardSets(electionEventId));
+		verify(encryptedLongReturnCodeSharesServiceMock, times(0)).computeGenEncLongCodeShares(eq(electionEventId), anyString(),
+				any());
+	}
+
+	@Test
+	@DisplayName("compute voting card sets with valid input does not throw")
+	void computeVotingCardSetsHappyPath() throws ResourceNotFoundException {
+		when(votingCardSetRepositoryMock.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED)).thenReturn(votingCardSetIds);
+
+		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(BASE16_ID_LENGTH);
+		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).then(verificationCardSetIdSupplier);
+
+		// Mock voting card set json.
+		setStatusForVotingCardSetFromRepository(Status.PRECOMPUTED.name(), votingCardSetRepositoryMock);
+
+		when(setupComponentVerificationDataPayloadFileRepositoryMock.getCount(eq(electionEventId), anyString())).thenReturn(1);
+		configureWebClientFactoryMock();
+
+		when(setupComponentVerificationDataPayloadFileRepositoryMock.retrieve(eq(electionEventId), anyString(), anyInt()))
+				.then(p -> getSetupComponentVerificationDataPayload(p.getArgument(1)));
+
+		assertDoesNotThrow(() -> votingCardSetComputationService.computeVotingCardSets(electionEventId));
+		verify(encryptedLongReturnCodeSharesServiceMock, times(numberOfVotingCardSets)).computeGenEncLongCodeShares(eq(electionEventId), anyString(),
+				any());
+		verify(configurationEntityStatusServiceMock, times(numberOfVotingCardSets)).update(eq(Status.COMPUTING.name()), anyString(), any());
+	}
+
+	private SetupComponentVerificationDataPayload getSetupComponentVerificationDataPayload(final String verificationCardSetId) {
+		final String ballotId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		final Ballot ballot = genBallot(electionEventId, ballotId);
 
 		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertextsConfirmationKey = elGamalGenerator.genRandomCiphertextVector(2, 1);
+		final int numberOfVotingCards = 2;
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertextsConfirmationKey = elGamalGenerator.genRandomCiphertextVector(
+				numberOfVotingCards, 1);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(
-				2, combinedCorrectnessInformation.getTotalNumberOfVotingOptions());
+				numberOfVotingCards, combinedCorrectnessInformation.getTotalNumberOfVotingOptions());
 
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = new ElGamalMultiRecipientPublicKey(
 				GroupVector.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup)));
 
-		final List<SetupComponentVerificationData> setupComponentVerificationData = List.of(
-				new SetupComponentVerificationData(VERIFICATION_CARD_ID_1, ciphertextsConfirmationKey.get(0), ciphertexts.get(1),
-						verificationCardPublicKey),
-				new SetupComponentVerificationData(VERIFICATION_CARD_ID_2, ciphertextsConfirmationKey.get(0), ciphertexts.get(1),
-						verificationCardPublicKey));
+		final List<SetupComponentVerificationData> setupComponentVerificationData = IntStream.range(0, numberOfVotingCards)
+				.mapToObj(i -> {
+					final String verificationCardId = random.genRandomBase16String(BASE16_ID_LENGTH);
+					return new SetupComponentVerificationData(verificationCardId, ciphertextsConfirmationKey.get(i), ciphertexts.get(i),
+							verificationCardPublicKey);
+				})
+				.toList();
 
 		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
 						combinedCorrectnessInformation.getTotalNumberOfVotingOptions() * setupComponentVerificationData.size())
@@ -138,46 +210,11 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 				.map(Base64.getEncoder()::encodeToString)
 				.toList();
 
-		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData);
+		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
+				verificationCardSetId, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData);
 		payload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
 
-		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
-		when(votingCardSetRepository.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
-		when(setupComponentVerificationDataPayloadFileRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
-		when(setupComponentVerificationDataPayloadFileRepositoryMock.retrieve(eq(ELECTION_EVENT_ID), eq(VERIFICATION_CARD_SET_ID),
-				anyInt())).thenReturn(payload);
-
-		when(setupComponentVerificationDataPayloadFileRepositoryMock.getPayloadSize(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(40000L);
-		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
-
-		configureWebClientFactoryMock();
-
-		final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)
-				.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(VERIFICATION_CARD_SET_ID)
-				.resolve(Constants.CONFIG_FILE_NAME_ELECTION_OPTION_REPRESENTATIONS);
-		write(representationsFile, singletonList("2"));
-
-		assertDoesNotThrow(() -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
-
-		verify(encryptedLongReturnCodeSharesServiceMock, times(1)).computeGenEncLongCodeShares(any(), any(), any());
-		verify(configurationEntityStatusServiceMock, times(1)).update(anyString(), anyString(), any());
-	}
-
-	@Test
-	void computeInvalidParams() {
-		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
-
-		assertThrows(FailedValidationException.class, () -> votingCardSetComputationService.compute("", ELECTION_EVENT_ID));
-	}
-
-	@Test
-	void computeInvalidSignature() {
-		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
-
-		assertThrows(IllegalStateException.class, () -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
-
-		verify(encryptedLongReturnCodeSharesServiceMock, times(0)).computeGenEncLongCodeShares(any(), any(), any());
+		return payload;
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })

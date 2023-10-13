@@ -2,21 +2,6 @@
 	<h2 class="sr-only" translate>Election Events</h2>
 	<div class="datatable-actions">
 		<div class="datatable-actions-main">
-			<span ng-if="isRequestCCKeysEnabled()">
-				<md-button aria-label="{{'Request CC keys' || translate}}"
-						   class="md-primary md-raised"
-						   id="request-cc-keys"
-						   ng-click="requestCCKeys()"
-						   ng-disabled="checkSelected() || isRequestCCKeysInProgress || isSecureInProgress">
-					<span ng-if="!isRequestCCKeysInProgress">
-						<md-icon aria-label="{{'Request CC keys' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
-					</span>
-					<span ng-if="isRequestCCKeysInProgress">
-						<md-icon aria-label="{{'Request CC keys' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
-					</span>
-					<span class="hide-xs" translate>Request CC keys</span>
-				</md-button>
-			</span>
 			<span ng-if="isSecureEnabled()">
 				<md-button aria-label="{{'Secure' || translate}}"
 						   class="md-primary md-raised"

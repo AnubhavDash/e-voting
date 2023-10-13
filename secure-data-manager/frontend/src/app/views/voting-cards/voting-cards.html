@@ -18,10 +18,24 @@
 				</span>
 				<span class="hide-xs" translate>Precompute</span>
 			</md-button>
+			<md-button aria-label="{{'Request CC keys' || translate}}"
+					   class="md-primary md-raised"
+					   id="request-cc-keys"
+					   ng-click="requestCCKeys()"
+					   ng-disabled="isRequestCCKeysInProgress"
+					   ng-if="tableFilter === 'PRECOMPUTED' && isOnlineMode()">
+				<span ng-if="!isRequestCCKeysInProgress">
+					<md-icon aria-label="{{'Request CC keys' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
+				</span>
+				<span ng-if="isRequestCCKeysInProgress">
+					<md-icon aria-label="{{'Request CC keys' | translate}}" class="spin" md-svg-src="assets/icons/ic_spinner_24px.svg"></md-icon>
+				</span>
+				<span class="hide-xs" translate>Request CC keys</span>
+			</md-button>
 			<md-button aria-label="{{'Compute' | translate}}"
 					   class="md-primary md-raised"
 					   id="compute"
-					   ng-click="computeVotingCardSet()"
+					   ng-click="computeVotingCardSets()"
 					   ng-disabled="!someVotingCardSetsPrecomputed()"
 					   ng-if=" tableFilter === 'PRECOMPUTED' && isOnlineMode()">
 				<md-icon aria-label="{{'Compute' | translate}}" md-svg-src="assets/icons/ic_list_24px.svg"></md-icon>

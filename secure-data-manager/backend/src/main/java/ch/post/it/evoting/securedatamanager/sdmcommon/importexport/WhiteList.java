@@ -77,23 +77,25 @@ public class WhiteList {
 
 		return List.of(
 				/*sdmConfig root*/
-				createEntry("sdmConfig/elections_config\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+				createEntry("sdmConfig/elections_config\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
+						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
 				/* admin-boards directory*/
 				createEntry(adminBoardsDirectory + "[a-zA-Z0-9]{32}/setupComponentAdminBoardHashesPayload\\.json",
-						SyncExportPhase.AFTER_PRE_CONFIGURATION, SyncExportPhase.AFTER_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
 				/*election root*/
-				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json", SyncExportPhase.AFTER_CC_KEYS),
+				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json",
+						SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 				createEntry(electionEventDirectory + "electionEventContextPayload\\.json", SyncExportPhase.AFTER_GENERATE_SIGN,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
 				/*customer directory*/
-				createEntry(customer + "input/configuration-anonymized\\.xml", SyncExportPhase.AFTER_PRE_CONFIGURATION,
+				createEntry(customer + "input/configuration-anonymized\\.xml", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(customer + "input/encryptionParametersPayload\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION,
+				createEntry(customer + "input/encryptionParametersPayload\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
 				/*offline directory*/
@@ -112,19 +114,20 @@ public class WhiteList {
 								+ "electionInformation/ballots/[a-zA-Z0-9]{32}/ballotBoxes/[a-zA-Z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json",
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/controlComponentCodeSharesPayload\\.[0-9]+\\.json",
-						SyncExportPhase.AFTER_COMPUTE_DOWNLOAD),
+						SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentCMTablePayload\\.[0-9]+\\.json",
 						SyncExportPhase.AFTER_GENERATE_SIGN),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentLVCCAllowListPayload\\.json",
 						SyncExportPhase.AFTER_GENERATE_SIGN),
-				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json", SyncExportPhase.AFTER_PRE_COMPUTE,
+				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentTallyDataPayload\\.json",
+						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationCardKeystoresPayload\\.json",
 						SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVerificationDataPayload\\.[0-9]+\\.json",
-						SyncExportPhase.AFTER_PRE_COMPUTE),
+						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE),
 				createEntry(online + "voteVerification/[a-zA-Z0-9]{32}/setupComponentVoterAuthenticationDataPayload.json",
-						SyncExportPhase.AFTER_PRE_COMPUTE)
+						SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE)
 		);
 	}
 
@@ -156,10 +159,8 @@ public class WhiteList {
 	}
 
 	private enum SyncExportPhase {
-		AFTER_PRE_CONFIGURATION("configuration-anonymized\\.xml"),
-		AFTER_CC_KEYS("controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"),
-		AFTER_PRE_COMPUTE("setupComponentVoterAuthenticationDataPayload\\.json"),
-		AFTER_COMPUTE_DOWNLOAD("controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
+		AFTER_PRE_CONFIGURATION_PRE_COMPUTE("setupComponentVoterAuthenticationDataPayload\\.json"),
+		AFTER_CC_KEYS_COMPUTE_DOWNLOAD("controlComponentCodeSharesPayload\\.[0-9]+\\.json"),
 		AFTER_GENERATE_SIGN("setupComponentCMTablePayload\\.[0-9]+\\.json"),
 		AFTER_ELECTORAL_BOARD_SIGN("setupComponentElectoralBoardHashesPayload\\.json"),
 		AFTER_MIX_DOWNLOAD("controlComponentBallotBoxPayload_[1-4]{1}\\.json");

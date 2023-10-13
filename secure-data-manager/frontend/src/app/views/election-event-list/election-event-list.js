@@ -26,12 +26,6 @@ export default angular
     ErrorsDict
   ) {
     const ELECTION_EVENT_MSG_ID = 'Election Event';
-    const REQUEST_CC_KEYS_MSG_ID = 'Control Components keys';
-    const REQUEST_CC_KEYS_REQUESTED_MSG_ID = 'Control Components keys requested...';
-    const REQUEST_CC_KEYS_NOT_EXIST_MSG_ID = 'Control Components keys do not exist. Please request them first';
-    const REQUEST_CC_KEYS_EXIST_MSG_ID = 'Control Components keys already exist. Please secure the election event';
-    const REQUEST_CC_KEYS_PROGRESS_MSG_ID = 'Control Components keys request for this election event in progress';
-    const REQUEST_CC_KEYS_SUCCESS_MSG_ID = 'Control Components keys successfully requested';
     const ELECTION_EVENT_SECURE_MSG_ID = 'Secure election event';
     const ELECTION_EVENT_SECURE_STARTED_MSG_ID = 'Election Event securization started...';
     const ELECTION_EVENT_SECURE_PROGRESS_MSG_ID = 'Securization of this election event is in progress';
@@ -52,7 +46,6 @@ export default angular
     const progressValue = {};
 
     $scope.data = {};
-    $scope.isRequestCCKeysInProgress = false;
     $scope.isSecureInProgress = false;
 
     $scope.selectEEText = function () {
@@ -88,82 +81,8 @@ export default angular
       return result;
     };
 
-    $scope.isRequestCCKeysEnabled = function () {
-      return sessionService.isOnlineMode();
-    };
-
     $scope.isSecureEnabled = function () {
       return sessionService.isSetupMode();
-    };
-
-    /**
-     * Requests the Control Components keys for the selected election event.
-     */
-    $scope.requestCCKeys = function () {
-      // Only available if election event status is LOCKED
-      if ($scope.selectedElectionEvent.status !== 'LOCKED') {
-        new CustomDialog()
-          .title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
-          .cannotPerform(gettextCatalog.getString(ELECTION_EVENT_MSG_ID))
-          .show();
-        return;
-      }
-
-      $scope.errors = {};
-
-      // Must have an election event selected
-      if ($scope.selectedElectionEvent) {
-        if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
-          $scope.progressInit($scope.selectedElectionEvent.id);
-          $mdToast.show(
-            toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_REQUESTED_MSG_ID), 'success')
-          );
-
-          $scope.isRequestCCKeysInProgress = true;
-
-          // Prepare request keys url
-          const requestKeysUrl = endpoints.host() + endpoints.requestKeys.replace('{electionEventId}', $scope.selectedElectionEvent.id);
-          // Post call
-          $http.post(requestKeysUrl).then(
-            // Success handler
-            () => {
-              $scope.progressFinish($scope.selectedElectionEvent.id);
-              $mdToast.show(
-                toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_SUCCESS_MSG_ID), 'success')
-              );
-              $scope.isRequestCCKeysInProgress = false;
-            },
-            // Error handler
-            (response) => requestCCKeysErrorHandler(response)
-          );
-        } else {
-          // Already in progress
-          $mdDialog.show($mdDialog.customAlert({
-            locals: {
-              title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
-              content: gettextCatalog.getString(REQUEST_CC_KEYS_PROGRESS_MSG_ID)
-            }
-          }));
-        }
-      }
-    };
-
-    const requestCCKeysErrorHandler = function (response) {
-      $scope.progressFinish($scope.selectedElectionEvent.id);
-      if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_ALREADY_EXIST') {
-        $mdDialog.show($mdDialog.customAlert({
-          locals: {
-            title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
-            content: gettextCatalog.getString(REQUEST_CC_KEYS_EXIST_MSG_ID)
-          }
-        }));
-      } else {
-        new CustomDialog()
-          .title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
-          .error()
-          .show();
-      }
-      $scope.isRequestCCKeysInProgress = false;
     };
 
     /**
@@ -229,19 +148,10 @@ export default angular
               },
               function (response) {
                 $scope.progressFinish($scope.selectedElectionEvent.id);
-                if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_NOT_EXIST') {
-                  $mdDialog.show($mdDialog.customAlert({
-                    locals: {
-                      title: gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID),
-                      content: gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID)
-                    }
-                  }));
-                } else {
                   new CustomDialog()
                     .title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
                     .error()
                     .show();
-                }
                 $scope.isSecureInProgress = false;
               }
             );

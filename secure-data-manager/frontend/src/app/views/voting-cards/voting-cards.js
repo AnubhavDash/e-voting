@@ -33,6 +33,12 @@ export default angular
 		const electionEventIdPattern = '{electionEventId}';
 		const votingCardSetIdPattern = '{votingCardSetId}';
 
+		const REQUEST_CC_KEYS_MSG_ID = 'Control Components keys';
+		const REQUEST_CC_KEYS_REQUESTED_MSG_ID = 'Control Components keys requested...';
+		const REQUEST_CC_KEYS_NOT_EXIST_MSG_ID = 'Control Components keys do not exist. Please request them first';
+		const REQUEST_CC_KEYS_EXIST_MSG_ID = 'Control Components keys already exist. Please secure the election event';
+		const REQUEST_CC_KEYS_SUCCESS_MSG_ID = 'Control Components keys successfully requested';
+
 		const VOTING_CARDS_SELECTION_MSG_ID = 'Voting cards selection';
 
 		const PRINT_FILES_MSG_ID = 'Print file generation';
@@ -50,6 +56,7 @@ export default angular
 		$scope.signInProgress = false;
 		$scope.uploadInProgress = false;
 		$scope.isPrecomputeInProgress = false;
+		$scope.isRequestCCKeysInProgress = false;
 		$scope.isDownloadInProgress = false;
 		$scope.isBallotsFetchingInProgress = false;
 
@@ -289,9 +296,61 @@ export default angular
 			}
 		};
 
+		/**
+		 * Requests the Control Components keys for the selected election event.
+		 */
+		$scope.requestCCKeys = function () {
+			const electionEventId = sessionService.getSelectedElectionEvent().id;
+
+			$mdToast.show(
+				toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_REQUESTED_MSG_ID), 'success')
+			);
+			$scope.isRequestCCKeysInProgress = true;
+
+			// Prepare request keys url
+			const requestKeysUrl = endpoints.host() + endpoints.requestKeys.replace('{electionEventId}', electionEventId);
+			// Post call
+			$http.post(requestKeysUrl).then(
+				// Success handler
+				() => {
+					$mdToast.show(
+						toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_SUCCESS_MSG_ID), 'success')
+					);
+					$scope.isRequestCCKeysInProgress = false;
+				},
+				// Error handler
+				(response) => requestCCKeysErrorHandler(response)
+			);
+		};
+
+		const requestCCKeysErrorHandler = function (response) {
+			if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_ALREADY_EXIST') {
+				$mdDialog.show($mdDialog.customAlert({
+					locals: {
+						title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
+						content: gettextCatalog.getString(REQUEST_CC_KEYS_EXIST_MSG_ID)
+					}
+				}));
+			} else {
+				new CustomDialog()
+					.title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
+					.error()
+					.show();
+			}
+			$scope.isRequestCCKeysInProgress = false;
+		};
+
 		$scope.getLockedVotingCardSets = function () {
 			if ($scope.data && $scope.data.votingCardSets) {
 				return $scope.data.votingCardSets.result.filter(vcs => vcs.status === 'LOCKED');
+			} else {
+				return [];
+			}
+		};
+
+		$scope.getPreComputedVotingCardSets = function () {
+			if ($scope.data && $scope.data.votingCardSets) {
+				return $scope.data.votingCardSets.result.filter(vcs => vcs.status === 'PRECOMPUTED');
 			} else {
 				return [];
 			}
@@ -302,7 +361,7 @@ export default angular
 				return false;
 			}
 
-			if(Object.keys($scope.ballots).length !== 0) {
+			if (Object.keys($scope.ballots).length !== 0) {
 				return $scope.isEveryBallotUpdated($scope.ballots);
 			}
 
@@ -360,13 +419,47 @@ export default angular
 			return $scope.data.votingCardSets.result.every(vcs => vcs.status === 'VCS_DOWNLOADED');
 		};
 
-		$scope.computeVotingCardSet = function (ev) {
-			findVotingCardSetsWithStatus('PRECOMPUTED').then(function (
-				votingCardSets,
-			) {
-				// Launch computation.
-				transitionVotingCardSets(endpoints.votingCardSetCompute, votingCardSets, 'COMPUTING');
+		$scope.computeVotingCardSets = function (ev) {
+			// Get all relevant voting card sets.
+			const votingCardSets = $scope.getPreComputedVotingCardSets();
+			const electionEventId = sessionService.getSelectedElectionEvent().id;
+
+			votingCardSets.forEach(function (votingCardSet) {
+				votingCardSet.processing = true;
 			});
+
+			// Start compute for the voting card sets.
+			votingCardSetService.compute(electionEventId).then(
+				function () {
+					votingCardSets.forEach(function (votingCardSet) {
+						// Remove the processing flag.
+						delete votingCardSet.processing;
+					});
+					// Refresh VCs list after status change to update tab counters.
+					$scope.listVotingCardSets();
+				},
+				function (response) {
+					if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_NOT_EXIST') {
+						$mdDialog.show($mdDialog.customAlert({
+							locals: {
+								title: gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID),
+								content: gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID)
+							}
+						}));
+					} else {
+						new CustomDialog()
+							.title(gettextCatalog.getString(REQUEST_CC_KEYS_MSG_ID))
+							.error()
+							.show();
+					}
+					// Remove the processing flag.
+					votingCardSets.forEach(function (votingCardSet) {
+						delete votingCardSet.processing;
+					});
+					// Refresh VCs list after status change to update tab counters
+					$scope.listVotingCardSets();
+				}
+			)
 		};
 
 		$scope.downloadVotingCardSet = function (ev) {

@@ -3,9 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -30,7 +28,6 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -38,10 +35,8 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.securedatamanager.sdmcommon.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
-import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
@@ -70,8 +65,6 @@ class ElectionEventConfigServiceTest {
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
-	private ControlComponentPublicKeysService controlComponentPublicKeysService;
-	@Mock
 	private ElectionEventDataGeneratorService electionEventDataGeneratorServiceMock;
 
 	private ElectionEventConfigService electionEventConfigService;
@@ -79,8 +72,8 @@ class ElectionEventConfigServiceTest {
 	@BeforeEach
 	void setUp() {
 		electionEventConfigService = new ElectionEventConfigService(mapper, pathResolver, setupKeyPairService, mock(ElectionEventRepository.class),
-				genSetupEncryptionKeysAlgorithm, configurationEntityStatusService, controlComponentPublicKeysService,
-				electionEventDataGeneratorServiceMock, encryptionParametersPayloadServiceMock);
+				genSetupEncryptionKeysAlgorithm, configurationEntityStatusService, electionEventDataGeneratorServiceMock,
+				encryptionParametersPayloadServiceMock);
 	}
 
 	@BeforeAll
@@ -91,8 +84,7 @@ class ElectionEventConfigServiceTest {
 
 	@DisplayName("executing create(), with an unsuccessful election event generation, returns an unsuccessful response.")
 	@Test
-	void createElectionEventGenerateFails() throws IOException, CCKeysNotExistException {
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
+	void createElectionEventGenerateFails() throws IOException {
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(Paths.get("test"));
 		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
@@ -109,9 +101,7 @@ class ElectionEventConfigServiceTest {
 	@Test
 	void create(
 			@TempDir
-			final Path tempDir) throws IOException, CCKeysNotExistException {
-
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
+			final Path tempDir) throws IOException {
 
 		final Path offlinePath = tempDir.resolve(Constants.CONFIG_DIR_NAME_OFFLINE);
 		Files.createDirectories(offlinePath);
@@ -127,21 +117,6 @@ class ElectionEventConfigServiceTest {
 
 		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID));
 		assertTrue(Files.exists(offlinePath.resolve(Constants.SETUP_SECRET_KEY_FILE_NAME)));
-	}
-
-	@DisplayName("executing create(), with non-existing keys, throws an CCKeysNotExistException.")
-	@Test
-	void createNotExist() {
-
-		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-
-		final CCKeysNotExistException ccKeysNotExistException =
-				assertThrows(CCKeysNotExistException.class, () -> electionEventConfigService.create(ELECTION_EVENT_ID));
-
-		final String expectedMessage = String.format("The Control Components keys do not exist for this election event. [electionEventId: %s]",
-				ELECTION_EVENT_ID);
-
-		assertEquals(expectedMessage, Throwables.getRootCause(ccKeysNotExistException).getMessage());
 	}
 
 }
