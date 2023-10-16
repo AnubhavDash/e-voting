@@ -398,7 +398,6 @@ public class TranslationsFactory {
 								final VariantBallotType variantBallot = ballotType.getVariantBallot();
 								if (variantBallot != null) {
 									final Stream<QuestionType> standardQuestionTypeAdapterStream = variantBallot.getStandardQuestion().stream()
-											.parallel()
 											.map(StandardQuestionTypeAdapter::new);
 									textQuestionAnswer.setAll(
 											createVoteTranslationText(standardQuestionTypeAdapterStream, voteTypeAttributeIdsMap, languageType));
@@ -406,7 +405,6 @@ public class TranslationsFactory {
 									final List<TieBreakQuestionType> tieBreakQuestion = variantBallot.getTieBreakQuestion();
 									if (tieBreakQuestion != null) {
 										final Stream<QuestionType> tieBreakQuestionAdapter = tieBreakQuestion.stream()
-												.parallel()
 												.map(TieBreakQuestionTypeAdapter::new);
 										textQuestionAnswer.setAll(
 												createVoteTranslationText(tieBreakQuestionAdapter, voteTypeAttributeIdsMap, languageType));
