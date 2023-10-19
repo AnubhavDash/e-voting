@@ -51,7 +51,7 @@ export async function getAuthenticationChallenge(
   const hAuth_id: string = await deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id);
   const nonce: ImmutableBigInteger = new RandomService().genRandomInteger(TWO_POW_256);
   const TS: number = getTimestamp();
-  const T: number = Math.floor(TS / 30);
+  const T: number = Math.floor(TS / 300);
   const salt_id: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, credentialID_id, "dAuth", authStep, nonce), 128);
   // @ts-ignore
   const bhhAuth_id: ImmutableUint8Array = await argon2Service.getArgon2id(ImmutableUint8Array.from([...stringToByteArray(hAuth_id).value(), ...integerToByteArray(ImmutableBigInteger.fromNumber(T)).value()]), salt_id);

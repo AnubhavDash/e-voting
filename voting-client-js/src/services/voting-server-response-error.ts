@@ -17,7 +17,7 @@ export class VotingServerResponseError extends Error {
       const clientTimestamp = Math.floor(Date.now() / 1000);
 
       const timestampDifference = clientTimestamp - serverTimestamp;
-      if (Math.abs(timestampDifference) > 30) {
+      if (Math.abs(timestampDifference) > 300) {
         errorJson.errorStatus = "TIMESTAMP_MISALIGNMENT";
       }
     }

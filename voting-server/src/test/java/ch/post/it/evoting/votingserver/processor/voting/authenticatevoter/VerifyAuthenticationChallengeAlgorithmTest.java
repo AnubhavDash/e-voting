@@ -150,7 +150,7 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 	}
 
 	private long getTimeStep() {
-		return Instant.now().getEpochSecond() / 30;
+		return Instant.now().getEpochSecond() / 300;
 	}
 
 	private VerifyAuthenticationChallengeInput getAuthenticationChallenge(final String electionEventId, final String credentialId,
