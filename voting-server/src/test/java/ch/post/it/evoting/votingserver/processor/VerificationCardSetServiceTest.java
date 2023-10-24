@@ -97,11 +97,19 @@ class VerificationCardSetServiceTest {
 	void getVerificationCardSetEntityWhenEntityPresentReturns() throws JsonProcessingException {
 		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
 		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetContext.verificationCardSetId(),
-				new ElectionEventEntity(electionEventId, GQ_GROUP), verificationCardSetContext.ballotBoxId(),
-				verificationCardSetContext.gracePeriod(), verificationCardSetContext.primesMappingTable(), verificationCardSetContext.ciSelections(),
-				objectMapper.writeValueAsBytes(verificationCardSetContext.listOfWriteInOptions()), verificationCardSetContext.ballotBoxStartTime(),
-				verificationCardSetContext.ballotBoxFinishTime(), verificationCardSetContext.testBallotBox());
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setElectionEventEntity(new ElectionEventEntity(electionEventId, GQ_GROUP))
+				.setBallotBoxId(verificationCardSetContext.ballotBoxId())
+				.setGracePeriod(verificationCardSetContext.gracePeriod())
+				.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
+				.setCiSelections(verificationCardSetContext.ciSelections())
+				.setListOfWriteInOptions(objectMapper.writeValueAsBytes(verificationCardSetContext.listOfWriteInOptions()))
+				.setBallotBoxStartTime(verificationCardSetContext.ballotBoxStartTime())
+				.setBallotBoxFinishTime(verificationCardSetContext.ballotBoxFinishTime())
+				.setTestBallotBox(verificationCardSetContext.testBallotBox())
+				.build();
+
 		doReturn(Optional.of(verificationCardSetEntity)).when(verificationCardSetRepository).findById(verificationCardSetId);
 		final VerificationCardSetEntity returnedVerificationCardSetEntity = assertDoesNotThrow(
 				() -> verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId));

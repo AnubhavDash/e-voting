@@ -183,9 +183,19 @@ class VerifyAuthenticationChallengeServiceTest {
 
 		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
-				ballotBoxId, 900, primesMappingTable, ciSelections, listOfWriteInOptionsBytes, ballotBoxStartTime,
-				ballotBoxFinishTime, true);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setElectionEventEntity(electionEventEntity)
+				.setBallotBoxId(ballotBoxId)
+				.setGracePeriod(900)
+				.setPrimesMappingTable(primesMappingTable)
+				.setCiSelections(ciSelections)
+				.setListOfWriteInOptions(listOfWriteInOptionsBytes)
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxFinishTime)
+				.setTestBallotBox(true)
+				.build();
+
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
 				baseAuthenticationChallenge);

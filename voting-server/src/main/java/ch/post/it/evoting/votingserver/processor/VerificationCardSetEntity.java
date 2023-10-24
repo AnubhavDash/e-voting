@@ -20,8 +20,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-import com.google.common.annotations.VisibleForTesting;
-
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 @Entity
@@ -62,8 +60,7 @@ public class VerificationCardSetEntity {
 	public VerificationCardSetEntity() {
 	}
 
-	@VisibleForTesting
-	public VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity,
+	private VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity,
 			final String ballotBoxId, final int gracePeriod, final PrimesMappingTable primesMappingTable, final List<String> ciSelections,
 			final byte[] listOfWriteInOptions, final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime,
 			final boolean testBallotBox) {
