@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.controlcomponent;
+package ch.post.it.evoting.domain.converters;
 
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;

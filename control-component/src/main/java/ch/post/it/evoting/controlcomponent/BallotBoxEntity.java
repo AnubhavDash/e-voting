@@ -20,6 +20,9 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import ch.post.it.evoting.domain.converters.BooleanConverter;
+import ch.post.it.evoting.domain.converters.ListConverter;
+import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 @Entity

@@ -16,6 +16,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.domain.converters.EncryptionGroupConverter;
 
 @Entity
 @Table(name = "ELECTION_EVENT")

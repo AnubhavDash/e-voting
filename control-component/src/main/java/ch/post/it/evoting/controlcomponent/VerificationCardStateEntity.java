@@ -5,6 +5,8 @@ package ch.post.it.evoting.controlcomponent;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import ch.post.it.evoting.domain.converters.BooleanConverter;
+
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

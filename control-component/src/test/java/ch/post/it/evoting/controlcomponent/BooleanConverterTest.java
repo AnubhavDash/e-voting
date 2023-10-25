@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.domain.converters.BooleanConverter;
+
 class BooleanConverterTest {
 
 	private final BooleanConverter booleanConverter = new BooleanConverter();

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.domain.converters.ListConverter;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 class ListConverterTest {
