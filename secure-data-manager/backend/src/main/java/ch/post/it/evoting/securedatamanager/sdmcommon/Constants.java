@@ -51,8 +51,6 @@ public final class Constants {
 
 	public static final String DBDUMP_FILE_NAME = "db_dump.json";
 
-	public static final String SETUP_SECRET_KEY_FILE_NAME = "setupSecretKey.json";
-
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair.json";
 
 	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s.xml";

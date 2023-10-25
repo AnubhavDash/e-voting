@@ -11,7 +11,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,17 +23,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
-import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
@@ -50,9 +45,6 @@ class ElectionEventConfigServiceTest {
 
 	private static GqGroup gqGroup;
 	private static ElGamalMultiRecipientKeyPair keyPair;
-
-	@Spy
-	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	@Mock
 	private PathResolver pathResolver;
@@ -71,7 +63,7 @@ class ElectionEventConfigServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		electionEventConfigService = new ElectionEventConfigService(mapper, pathResolver, setupKeyPairService, mock(ElectionEventRepository.class),
+		electionEventConfigService = new ElectionEventConfigService(pathResolver, setupKeyPairService, mock(ElectionEventRepository.class),
 				genSetupEncryptionKeysAlgorithm, configurationEntityStatusService, electionEventDataGeneratorServiceMock,
 				encryptionParametersPayloadServiceMock);
 	}
@@ -90,7 +82,6 @@ class ElectionEventConfigServiceTest {
 		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
-		doNothing().when(mapper).writeValue((File) any(), any());
 
 		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(false);
 
@@ -116,7 +107,6 @@ class ElectionEventConfigServiceTest {
 		when(electionEventDataGeneratorServiceMock.generate(anyString())).thenReturn(true);
 
 		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID));
-		assertTrue(Files.exists(offlinePath.resolve(Constants.SETUP_SECRET_KEY_FILE_NAME)));
 	}
 
 }

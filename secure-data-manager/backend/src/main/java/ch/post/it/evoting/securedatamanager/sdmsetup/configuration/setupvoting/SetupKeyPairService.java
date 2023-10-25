@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.slf4j.LoggerFactory.getLogger;
 
 import org.slf4j.Logger;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Allows saving and retrieving setup key pairs.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class SetupKeyPairService {
 
 	private static final Logger LOGGER = getLogger(SetupKeyPairService.class);

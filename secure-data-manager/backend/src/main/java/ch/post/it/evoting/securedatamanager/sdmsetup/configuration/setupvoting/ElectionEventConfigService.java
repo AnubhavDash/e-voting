@@ -9,14 +9,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.sdmcommon.Constants;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
@@ -26,9 +24,9 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.status.Status;
  * This is a service for handling election event entities.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class ElectionEventConfigService {
 
-	private final ObjectMapper mapper;
 	private final PathResolver pathResolver;
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
@@ -38,7 +36,6 @@ public class ElectionEventConfigService {
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 
 	public ElectionEventConfigService(
-			final ObjectMapper mapper,
 			final PathResolver pathResolver,
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventRepository electionEventRepository,
@@ -46,7 +43,6 @@ public class ElectionEventConfigService {
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
 			final EncryptionParametersPayloadService encryptionParametersPayloadService) {
-		this.mapper = mapper;
 		this.pathResolver = pathResolver;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
@@ -76,9 +72,6 @@ public class ElectionEventConfigService {
 
 		// Persist the setup key pair.
 		setupKeyPairService.save(electionEventId, setupKeyPair);
-
-		// Persist the setup secret key.
-		mapper.writeValue(offlinePath.resolve(Constants.SETUP_SECRET_KEY_FILE_NAME).toFile(), setupKeyPair.getPrivateKey());
 
 		// Create election event data.
 		if (electionEventDataGeneratorService.generate(electionEventId)) {

@@ -6,21 +6,28 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
+import static java.lang.Integer.min;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BaseVotingCardSetService;
@@ -48,9 +55,13 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final IdleStatusService idleStatusService;
 	private final ElectionEventService electionEventService;
 	private final BallotBoxService ballotBoxService;
+	private final SetupKeyPairService setupKeyPairService;
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService;
+
+	@Value("${genVerDatCacheSize}")
+	private int maxCacheSize;
 
 	@Autowired
 	public VotingCardSetPrecomputationService(
@@ -60,6 +71,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final IdleStatusService idleStatusService,
 			final ElectionEventService electionEventService,
 			final BallotBoxService ballotBoxService,
+			final SetupKeyPairService setupKeyPairService,
 			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService) {
@@ -69,6 +81,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.idleStatusService = idleStatusService;
 		this.electionEventService = electionEventService;
 		this.ballotBoxService = ballotBoxService;
+		this.setupKeyPairService = setupKeyPairService;
 		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetPrecomputationPersistenceService = votingCardSetPrecomputationPersistenceService;
@@ -87,6 +100,17 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			return;
 		}
 		LOGGER.info("Found voting card sets to pre-compute. [electionEventId: {}, amount: {}]", electionEventId, votingCardSetIds.size());
+
+		// Get the encryption parameters' encryption group and small primes.
+		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = encryptionParametersConfigService.loadSmallPrimes(electionEventId);
+
+		// Get the setup public key
+		final ElGamalMultiRecipientPublicKey setupPublicKey = setupKeyPairService.load(electionEventId).getPublicKey();
+		checkState(encryptionGroup.equals(setupPublicKey.getGroup()), "The setup public key's group must be equal to the encryption group.");
+
+		// Add to the GMP cache the fixed-base exponentiation.
+		prepareFixedBaseOptimizations(encryptionGroup, setupPublicKey, smallPrimes);
 
 		// Run the pre-computations asynchronously.
 		final List<CompletableFuture<Void>> precomputeFutures = votingCardSetIds.stream()
@@ -190,6 +214,36 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
 		LOGGER.info("Updated voting card set status to pre-computed. [electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
 				electionEventId, verificationCardSetId, votingCardSetId);
+	}
+
+	/**
+	 * We limit the number of elements saved in the cache.
+	 * <p>
+	 * Let k=min(numberOfSmallPrimes, cacheSize / 2). We save the first k small primes and the first k setup public key's elements. The cache will
+	 * have a total of 2*k elements.
+	 * </p>
+	 */
+	private void prepareFixedBaseOptimizations(final GqGroup encryptionGroup, final ElGamalMultiRecipientPublicKey setupPublicKey,
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimes) {
+		final int numberOfSmallPrimesSaved = min(smallPrimes.size(), maxCacheSize / 2);
+		final int numberOfSetupPublicKeyElementsSaved = numberOfSmallPrimesSaved;
+		checkState(numberOfSetupPublicKeyElementsSaved <= setupPublicKey.size(),
+				"The number of small primes must be smaller than or equal to the setup public key length.");
+
+		LOGGER.debug(
+				"Preparing for fixed-base optimizations if supported. [cacheSize: {}, numberOfSmallPrimesSaved: {}, numberOfSetupPublicKeyElementsSaved: {}]",
+				maxCacheSize, numberOfSmallPrimesSaved, numberOfSetupPublicKeyElementsSaved);
+
+		IntStream.range(0, numberOfSmallPrimesSaved)
+				.parallel()
+				.forEach(i -> BigIntegersOptimizations.prepareFixedBaseOptimizations(smallPrimes.get(i).getValue(), encryptionGroup.getP()));
+		IntStream.range(0, numberOfSetupPublicKeyElementsSaved)
+				.parallel()
+				.forEach(i -> BigIntegersOptimizations.prepareFixedBaseOptimizations(setupPublicKey.get(i).getValue(), encryptionGroup.getP()));
+
+		LOGGER.info(
+				"Prepared fixed-base optimizations if supported. [cacheSize: {}, numberOfSmallPrimesSaved: {}, numberOfSetupPublicKeyElementsSaved: {}]",
+				maxCacheSize, numberOfSmallPrimesSaved, numberOfSetupPublicKeyElementsSaved);
 	}
 }
 

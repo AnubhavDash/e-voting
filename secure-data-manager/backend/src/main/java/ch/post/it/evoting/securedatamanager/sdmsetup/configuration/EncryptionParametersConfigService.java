@@ -14,6 +14,8 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -43,22 +45,40 @@ public class EncryptionParametersConfigService {
 	/**
 	 * Loads the encryption parameters for the given {@code electionEventId}. The result of this method is cached.
 	 *
-	 * @param electionEventId the election event id for which to get the encryption parameters.
-	 * @return the encryption parameters.
-	 * @throws FailedValidationException if {@code electionEventId} is invalid.
+	 * @param electionEventId the election event id for which to get the encryption parameters. Must be non-null and a valid UUID.
+	 * @return the encryption parameters' group.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
 	 * @throws IllegalStateException     if the encryption parameters are not found for this {@code electionEventId}.
 	 */
 	@Cacheable("gqGroups")
 	public GqGroup loadEncryptionGroup(final String electionEventId) {
 		validateUUID(electionEventId);
 
+		return getEncryptionParametersPayload(electionEventId).getEncryptionGroup();
+	}
+
+	/**
+	 * Loads the small primes for the given {@code electionEventId}.
+	 *
+	 * @param electionEventId the election event id for which to get the encryption parameters. Must be non-null and a valid UUID.
+	 * @return the encryption parameters' small primes.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 * @throws IllegalStateException     if the encryption parameters are not found for this {@code electionEventId}.
+	 */
+	public GroupVector<PrimeGqElement, GqGroup> loadSmallPrimes(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return getEncryptionParametersPayload(electionEventId).getSmallPrimes();
+	}
+
+	private EncryptionParametersPayload getEncryptionParametersPayload(final String electionEventId) {
 		final EncryptionParametersPayload encryptionParametersPayload = encryptionParametersPayloadFileRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Requested encryption parameters payload is not present. [electionEventId: %s]", electionEventId)));
 
 		validateSignature(encryptionParametersPayload);
 
-		return encryptionParametersPayload.getEncryptionGroup();
+		return encryptionParametersPayload;
 	}
 
 	private void validateSignature(final EncryptionParametersPayload encryptionParametersPayload) {
