@@ -4,8 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -18,6 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays;
 import ch.post.it.evoting.cryptoprimitives.math.Base16;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation;
 
 /**
  * Implements the DeriveCredentialId algorithm.
@@ -51,8 +51,7 @@ public class DeriveCredentialIdAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	public String deriveCredentialId(final String electionEventId, final String startVotingKey) {
-		final int l_SVK = SVK_LENGTH;
-		final String SVK_id = validateBase32NoPadAlphabet(startVotingKey, l_SVK);
+		final String SVK_id = validate(startVotingKey);
 		final String ee = validateUUID(electionEventId);
 
 		final int securityLevel = 128;

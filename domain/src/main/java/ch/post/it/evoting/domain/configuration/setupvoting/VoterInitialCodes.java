@@ -4,8 +4,7 @@
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -39,8 +38,7 @@ public record VoterInitialCodes(String voterIdentification,
 						extendedAuthenticationFactor.matches(String.format(DIGIT_OF_LENGTH, EA_LENGTH_BIRTH_DATE)),
 				"The extended authentication factor does not have the correct format.");
 
-		final int l_SVK = SVK_LENGTH;
-		validateBase32NoPadAlphabet(startVotingKey, l_SVK);
+		validate(startVotingKey);
 
 		final int l_BCK = BCK_LENGTH;
 		checkArgument(ballotCastingKey.matches(String.format(DIGIT_OF_LENGTH, l_BCK)),

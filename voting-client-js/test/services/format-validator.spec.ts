@@ -11,7 +11,7 @@ import { ParsedVerificationCard } from "../../src/protocol/voting-phase/authenti
 import {
 	validateActualVotingOptions,
 	validateBallotCastingKey,
-	validateBase32StringWithoutPadding,
+	validateSVK,
 	validateBase64String,
 	validateExtendedAuthenticationFactor,
 	validateNonBlankUCS,
@@ -33,22 +33,23 @@ describe('Validations methods', function (): void {
 	})
 
 
-	describe('validateBase32StringWithoutPadding', function (): void {
+	describe('validateSVK', function (): void {
 		test('with null argument should throw a NullPointerError', async function (): Promise<void> {
-			expect(() => validateBase32StringWithoutPadding(null, 24)).toThrow(new NullPointerError());
-		});
-
-		test('with length smaller than 1 should throw an IllegalArgumentError', async function (): Promise<void> {
-			expect(() => validateBase32StringWithoutPadding('jwwjecjkixjo7r6mdfxcim7x', 0)).toThrow(new IllegalArgumentError());
+			expect(() => validateSVK(null)).toThrow(new NullPointerError());
 		});
 
 		test('with string to validate not of expected length should throw a FailedValidationError', async function (): Promise<void> {
-			expect(() => validateBase32StringWithoutPadding('jwwjecjkixjo7r6mdfxcim7', 24))
-				.toThrow(new FailedValidationError("The given string does not comply with the required format. [string: jwwjecjkixjo7r6mdfxcim7, format: ^[a-z2-7]{24}$]."));
+			expect(() => validateSVK('jwwjecjkixjo7r6mdfxcim'))
+				.toThrow(new FailedValidationError("The given string does not comply with the required format. [string: jwwjecjkixjo7r6mdfxcim, format: ^[a-km-np-z2-9]{24}$]."));
+		});
+
+		test('with string to validate not in alphabet should throw a FailedValidationError', async function (): Promise<void> {
+			expect(() => validateSVK('jwwjecjkixjo7r6mdfxcim7'))
+				.toThrow(new FailedValidationError("The given string does not comply with the required format. [string: jwwjecjkixjo7r6mdfxcim7, format: ^[a-km-np-z2-9]{24}$]."));
 		});
 
 		test('with valid arguments should validate and return base32 string', async function (): Promise<void> {
-			expect(() => validateBase32StringWithoutPadding('jwwjecjkixjo7r6mdfxcim7x', 24)).not.toThrow();
+			expect(() => validateSVK('jwwjecjkixjk7r6mdfxcim7x')).not.toThrow();
 		});
 	})
 

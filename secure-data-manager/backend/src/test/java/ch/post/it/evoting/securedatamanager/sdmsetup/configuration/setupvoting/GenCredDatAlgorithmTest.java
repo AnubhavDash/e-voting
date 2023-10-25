@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -57,7 +56,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final List<String> verificationCardIds = Stream.generate(
 					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
 			.limit(size).toList();
-	private final List<String> startVotingKeys = Stream.generate(() -> rand.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH))
+	private final List<String> startVotingKeys = Stream.generate(StartVotingKeyTestUtil::genRandomSVK)
 			.limit(size)
 			.toList();
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)

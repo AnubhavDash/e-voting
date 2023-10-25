@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.CONFIG_FILE_NAME_VOTER_INITIAL_CODES_PAYLOAD;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -76,9 +75,9 @@ class VoterInitialCodesPayloadServiceTest {
 				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
 				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
 		final List<String> SVKs = List.of(
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH));
+				StartVotingKeyTestUtil.genRandomSVK(),
+				StartVotingKeyTestUtil.genRandomSVK(),
+				StartVotingKeyTestUtil.genRandomSVK());
 		final List<String> extendedAuthenticationFactor = random.genUniqueDecimalStrings(8, NUMBER_OF_VOTER_INITIAL_CODES);
 		final List<String> BCKs = random.genUniqueDecimalStrings(9, NUMBER_OF_VOTER_INITIAL_CODES);
 

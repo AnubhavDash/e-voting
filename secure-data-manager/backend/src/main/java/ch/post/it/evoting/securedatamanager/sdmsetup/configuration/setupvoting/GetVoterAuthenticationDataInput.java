@@ -3,15 +3,15 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
 import com.google.common.base.Preconditions;
+
+import ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation;
 
 /**
  * @param startVotingKeys                    SVK, the vector of start voting keys. Must be non-null and must contain N<sub>E</sub> valid Base32
@@ -26,10 +26,9 @@ public record GetVoterAuthenticationDataInput(List<String> startVotingKeys, List
 
 	public GetVoterAuthenticationDataInput(final List<String> startVotingKeys, final List<String> extendedAuthenticationFactors,
 			final int extendedAuthenticationFactorLength) {
-		checkNotNull(startVotingKeys).forEach(Preconditions::checkNotNull);
-		final List<String> startVotingKeysCopy = List.copyOf(startVotingKeys);
+		checkNotNull(startVotingKeys);
+		final List<String> startVotingKeysCopy = startVotingKeys.stream().map(StartVotingKeyValidation::validate).toList();
 		checkArgument(!startVotingKeysCopy.isEmpty(), "The start voting keys must not be empty.");
-		startVotingKeysCopy.forEach(startVotingKey -> validateBase32NoPadAlphabet(startVotingKey, SVK_LENGTH));
 
 		checkNotNull(extendedAuthenticationFactors).forEach(Preconditions::checkNotNull);
 		final List<String> extendedAuthenticationFactorsCopy = List.copyOf(extendedAuthenticationFactors);

@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -215,7 +214,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 
 			final VoterInitialCodesPayload voterInitialCodesPayload = mock(VoterInitialCodesPayload.class);
 			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
-			when(voterInitialCodes.startVotingKey()).thenReturn(random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH));
+			when(voterInitialCodes.startVotingKey()).thenReturn(StartVotingKeyTestUtil.genRandomSVK());
 			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream().map(id -> voterInitialCodes).toList());
 			when(voterInitialCodesPayloadService.load(electionEventId, votingCardSetId)).thenReturn(voterInitialCodesPayload);
 

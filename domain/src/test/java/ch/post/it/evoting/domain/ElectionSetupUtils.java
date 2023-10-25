@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.domain;
 
+import java.math.BigInteger;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -12,6 +14,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
+import ch.post.it.evoting.evotinglibraries.domain.common.StartVotingKeyAlphabet;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
@@ -101,5 +104,15 @@ public class ElectionSetupUtils {
 
 		return new Ballot(ballotId, "ballot_CH_Testurne", "ballot_7228df42-9812-3434-a123-7af149a88672", "ballot_1", "UPDATED",
 				new Identifier(electionEventId), List.of(contest));
+	}
+
+	public static String genStartVotingKey() {
+		final StartVotingKeyAlphabet startVotingKeyAlphabet = StartVotingKeyAlphabet.getInstance();
+		final int alphabetSize = startVotingKeyAlphabet.size();
+		return IntStream.range(0, Constants.SVK_LENGTH)
+				.mapToObj(i -> random.genRandomInteger(BigInteger.valueOf(alphabetSize)))
+				.map(BigInteger::intValueExact)
+				.map(startVotingKeyAlphabet::get)
+				.collect(Collectors.joining());
 	}
 }

@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -43,7 +42,7 @@ class GenCredDatInputTest {
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
 	private final List<String> startVotingKeys = List.copyOf(
-			Stream.generate(() -> rand.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+			Stream.generate(StartVotingKeyTestUtil::genRandomSVK).limit(size).toList());
 
 	@Test
 	@DisplayName("happyPath")
@@ -53,7 +52,7 @@ class GenCredDatInputTest {
 
 		assertTrue(input.verificationCardIds().containsAll(verificationCardIds), "Input verificationCardIds does not contains all elements");
 		assertTrue(input.verificationCardSecretKeys().stream()
-						.allMatch(vl -> verificationCardSecretKeys.stream().allMatch(vr -> vl.getGroup().getQ().equals(vl.getGroup().getQ()))),
+						.allMatch(vl -> verificationCardSecretKeys.stream().allMatch(vr -> vr.getGroup().getQ().equals(vl.getGroup().getQ()))),
 				"Input verificationCardSecretKeys has different GqGroup");
 		assertTrue(input.verificationCardSecretKeys().stream()
 						.allMatch(elt1 -> verificationCardSecretKeys.stream().anyMatch(elt2 -> elt2.equals(elt1))),
@@ -207,14 +206,14 @@ class GenCredDatInputTest {
 
 		@Test
 		@DisplayName("startVotingKeys has element with item =/ length")
-		void elementsDifferenLengthStartVotingKeysTest() {
+		void elementsDifferentLengthStartVotingKeysTest() {
 			final List<String> startVotingKeysElementDifferentLength = List.copyOf(
 					Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH - 1).toLowerCase(Locale.ENGLISH)).limit(size).toList());
 
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeysElementDifferentLength));
 
-			final String expectedMessage = "The given string is not of expected length.";
+			final String expectedMessage = "The given string has not the expected Start Voting Key length.";
 
 			assertTrue(ex.getMessage().startsWith(expectedMessage));
 		}

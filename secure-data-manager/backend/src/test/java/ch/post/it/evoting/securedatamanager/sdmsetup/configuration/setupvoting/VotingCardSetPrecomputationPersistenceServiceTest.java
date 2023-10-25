@@ -9,7 +9,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -30,7 +29,6 @@ import java.security.SignatureException;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -276,9 +274,9 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 				final String verificationCardId3) {
 			final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
 			final List<String> startVotingKeys = List.of(
-					random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
-					random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
-					random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH));
+					StartVotingKeyTestUtil.genRandomSVK(),
+					StartVotingKeyTestUtil.genRandomSVK(),
+					StartVotingKeyTestUtil.genRandomSVK());
 			final List<String> ballotCastingKeys = random.genUniqueDecimalStrings(9, 3);
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
 			final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);

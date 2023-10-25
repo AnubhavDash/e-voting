@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -14,7 +13,6 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -42,7 +40,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final int numberOfEligibleVoters = random.genRandomInteger(BigInteger.valueOf(2L)).intValue() + 1;
 	private static final List<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
-			.mapToObj(ignored -> random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH))
+			.mapToObj(ignored -> StartVotingKeyTestUtil.genRandomSVK())
 			.toList();
 	private static final List<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(i -> "1944")
@@ -129,11 +127,11 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		}
 
 		@Test
-		@DisplayName("invalid start voting keys throws an IllegalArgumentException.")
-		void invalidStartVotingKeysThrowsIllegalArgument() {
+		@DisplayName("invalid start voting keys throws a FailedValidationException.")
+		void invalidStartVotingKeysThrowsFailedValidation() {
 			final List<String> invalidStartVotingKeys = startVotingKeys.stream().map(ignored -> "not base 32").toList();
 
-			assertThrows(IllegalArgumentException.class,
+			assertThrows(FailedValidationException.class,
 					() -> new GetVoterAuthenticationDataInput(invalidStartVotingKeys, extendedAuthenticationFactors,
 							extendedAuthenticationFactorLength));
 		}

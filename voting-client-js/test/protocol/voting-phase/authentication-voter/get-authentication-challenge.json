@@ -6,7 +6,7 @@
       "authStep": "authenticateVoter"
     },
     "input": {
-      "SVK_id": "b2mhosk7aycvce6gnzjmedqw",
+      "SVK_id": "b2mhksk7aycvce6gnzjmedqw",
       "EA_id": "01012001"
     },
     "mocked": {
@@ -26,7 +26,7 @@
       "authStep": "sendVote"
     },
     "input": {
-      "SVK_id": "cvmzvpczhbqffewcocsr6wgm",
+      "SVK_id": "cvmzvpczhbqffewckcsr6wgm",
       "EA_id": "01012001"
     },
     "mocked": {

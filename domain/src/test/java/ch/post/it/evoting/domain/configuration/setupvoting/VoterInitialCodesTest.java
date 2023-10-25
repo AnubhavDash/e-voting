@@ -19,6 +19,7 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VoterInitialCodesTest {
@@ -37,7 +38,7 @@ class VoterInitialCodesTest {
 		voterIdentification = RANDOM.genRandomBase64String(50);
 		votingCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
 		verificationCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		startVotingKey = RANDOM.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH);
+		startVotingKey = ElectionSetupUtils.genStartVotingKey();
 		extendedAuthenticationFactor = String.join("", RANDOM.genUniqueDecimalStrings(4, 2));
 		ballotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH, 1).get(0);
 	}
@@ -87,10 +88,10 @@ class VoterInitialCodesTest {
 	@Test
 	void constructWithStartVotingKeyNotInAlphabetThrows() {
 		final String tooShortStartVotingKey = RANDOM.genRandomBase32String(SVK_LENGTH - 1).toLowerCase(Locale.ENGLISH);
-		assertThrows(IllegalArgumentException.class, () -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, tooShortStartVotingKey, extendedAuthenticationFactor, ballotCastingKey));
+		assertThrows(FailedValidationException.class, () -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, tooShortStartVotingKey, extendedAuthenticationFactor, ballotCastingKey));
 
 		final String tooLongStartVotingKey = RANDOM.genRandomBase32String(SVK_LENGTH + 1).toLowerCase(Locale.ENGLISH);
-		assertThrows(IllegalArgumentException.class, () -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, tooLongStartVotingKey, extendedAuthenticationFactor, ballotCastingKey));
+		assertThrows(FailedValidationException.class, () -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, tooLongStartVotingKey, extendedAuthenticationFactor, ballotCastingKey));
 
 		final String base64StartVotingKey = RANDOM.genRandomBase64String(SVK_LENGTH);
 		assertThrows(FailedValidationException.class, () -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, base64StartVotingKey, extendedAuthenticationFactor, ballotCastingKey));

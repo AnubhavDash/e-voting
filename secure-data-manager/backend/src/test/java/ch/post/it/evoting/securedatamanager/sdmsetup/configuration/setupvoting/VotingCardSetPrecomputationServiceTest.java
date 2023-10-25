@@ -188,9 +188,9 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {
 		final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
 		final List<String> startVotingKeys = List.of(
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH),
-				random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH));
+				StartVotingKeyTestUtil.genRandomSVK(),
+				StartVotingKeyTestUtil.genRandomSVK(),
+				StartVotingKeyTestUtil.genRandomSVK());
 		final List<String> ballotCastingKeys = random.genUniqueDecimalStrings(9, 3);
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
 		final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);

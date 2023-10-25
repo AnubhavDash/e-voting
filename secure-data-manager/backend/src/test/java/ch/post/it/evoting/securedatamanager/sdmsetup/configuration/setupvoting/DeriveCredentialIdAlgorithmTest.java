@@ -4,12 +4,9 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +27,7 @@ class DeriveCredentialIdAlgorithmTest {
 
 	private final Random random = RandomFactory.createRandom();
 	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-	private final String startVotingKey = random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String startVotingKey = StartVotingKeyTestUtil.genRandomSVK();
 
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
 			BaseEncodingFactory.createBase16(), Argon2Factory.createArgon2(Argon2Profile.TEST));
@@ -54,10 +51,10 @@ class DeriveCredentialIdAlgorithmTest {
 	}
 
 	@Test
-	@DisplayName("calling deriveCredentialId with invalid SVK_id length throws a IllegalArgumentException.")
+	@DisplayName("calling deriveCredentialId with invalid SVK_id length throws a FailedValidationException.")
 	void deriveCredentialIdWithInvalidSVKLengthThrows() {
 		final String tooSmallSVK = startVotingKey.substring(1);
-		assertThrows(IllegalArgumentException.class, () -> deriveCredentialIdAlgorithm.deriveCredentialId(electionEventId, tooSmallSVK));
+		assertThrows(FailedValidationException.class, () -> deriveCredentialIdAlgorithm.deriveCredentialId(electionEventId, tooSmallSVK));
 	}
 
 	@Test
@@ -69,9 +66,9 @@ class DeriveCredentialIdAlgorithmTest {
 	@Test
 	@DisplayName("calling deriveCredentialId gives expected output.")
 	void deriveCredentialIdExpectedOutput() {
-		final String expectedCredentialId = "FE6B585A1EB23C1AFF76B3C7535587D3";
+		final String expectedCredentialId = "D82843687647805B09E514C46C776FAD";
 		final String electionEventId = "0ad226bdfbe84a32bc8808234d83e7b4";
-		final String startVotingKey = "fsfoon4x7js5xbzeyfyd3qpu";
+		final String startVotingKey = "fsfkkn4x7js5xbzeyfyd3qpu";
 
 		assertEquals(expectedCredentialId, deriveCredentialIdAlgorithm.deriveCredentialId(electionEventId, startVotingKey));
 	}

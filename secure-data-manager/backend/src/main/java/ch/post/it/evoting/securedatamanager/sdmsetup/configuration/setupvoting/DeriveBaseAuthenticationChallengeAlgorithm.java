@@ -5,9 +5,8 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -67,7 +66,7 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 	public String deriveBaseAuthenticationChallenge(final String electionEventId, final String startVotingKey,
 			final String extendedAuthenticationFactor, final int extendedAuthenticationFactorLength) {
 		final String ee = validateUUID(electionEventId);
-		final String SVK_id = validateBase32NoPadAlphabet(startVotingKey, SVK_LENGTH);
+		final String SVK_id = validate(startVotingKey);
 		final String EA_id = validate(extendedAuthenticationFactor, extendedAuthenticationFactorLength);
 
 		final byte[] salt_auth = cutToBitLength(hash.recursiveHash(HashableString.from(ee), HashableString.from("hAuth")), 128);

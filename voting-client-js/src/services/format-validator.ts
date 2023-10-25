@@ -2,17 +2,18 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { FailedValidationError } from "./failed-validation-error";
-import { checkArgument, checkNotNull } from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {FailedValidationError} from "./failed-validation-error";
+import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {
   CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY,
+  CHARACTER_LENGTH_OF_START_VOTING_KEY,
   CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER,
   MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH
 } from "../protocol/voter-authentication/constants";
 
 const BASE64_REGEX: string = "^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{3}=|[A-Za-z0-9+\/]{2}={2})$";
 const BASE16_ALPHABET: string = "a-fA-F0-9";
-const BASE32_LOWERCASE_ALPHABET_WITHOUT_PADDING: string = "a-z2-7";
+const SVK_ALPHABET: string = "a-km-np-z2-9";
 
 /**
  * Validates that the input string is in Base16 alphabet with lowercase and has length of 32.
@@ -31,22 +32,20 @@ export function validateUUID(toValidate: string): string {
 }
 
 /**
- * Validates that the input string is in Base32 lowercase alphabet excluding padding "=" with the specified length.
- * The alphabet corresponds to the lowercase version excluding padding "=" of "Table 3: The Base 32 Alphabet" from RFC3548.
+ * Validates that the input string is in SVK alphabet and has length of 24.
+ * The alphabet corresponds to the Base32 lowercase version excluding padding "=" of "Table 3: The Base 32 Alphabet" from RFC3548.
+ * Moreover, the letters "l" and "o" are replaced by "8" and "9".
  *
  * @param {string} toValidate - the string to validate. Must be non-null.
- * @param {number} length - the length of the string to validate. Must be greater than 0.
  *
  * @throws NullPointerError if the input string is null.
- * @throws IllegalArgumentError if the length is smaller than or equal to zero.
  * @throws FailedValidationError if the input string validation fails.
  *
  * @returns {string} - the validated input string.
  */
-export function validateBase32StringWithoutPadding(toValidate: string, length: number): string {
+export function validateSVK(toValidate: string): string {
   checkNotNull(toValidate);
-  checkArgument(length > 0);
-  return validateInAlphabet(toValidate, `^[${BASE32_LOWERCASE_ALPHABET_WITHOUT_PADDING}]{${length.toString()}}$`);
+  return validateInAlphabet(toValidate, `^[${SVK_ALPHABET}]{${CHARACTER_LENGTH_OF_START_VOTING_KEY}}$`);
 }
 
 /**

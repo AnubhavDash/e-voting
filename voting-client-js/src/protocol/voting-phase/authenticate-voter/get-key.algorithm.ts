@@ -2,30 +2,25 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { ZqGroup } from "crypto-primitives-ts/lib/esm/math/zq_group";
-import { ZqElement } from "crypto-primitives-ts/lib/esm/math/zq_element";
-import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
-import { HashService } from "crypto-primitives-ts/lib/esm/hashing/hash_service";
-import { Argon2Profile } from "crypto-primitives-ts/lib/esm/hashing/argon2_profile";
-import { Argon2Service } from "crypto-primitives-ts/lib/esm/hashing/argon2_service";
-import { Base64Service } from "crypto-primitives-ts/lib/esm/math/base64_service";
-import { GetKeyContext } from "./get-key.types";
-import { ImmutableArray } from "crypto-primitives-ts/lib/esm/immutable_array";
-import { PrimeGqElement } from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import { SymmetricService } from "crypto-primitives-ts/lib/esm/symmetric/symmetric_service";
-import { ImmutableBigInteger } from "crypto-primitives-ts/lib/esm/immutable_big_integer";
-import { ImmutableUint8Array } from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import { checkArgument, checkNotNull } from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import { SymmetricEncryptionAlgorithm } from "crypto-primitives-ts/lib/esm/symmetric/symmetric_encryption_algorithm";
-import { ElGamalMultiRecipientPublicKey } from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
-import { byteArrayToInteger, stringToByteArray } from "crypto-primitives-ts/lib/esm/conversions";
-import {
-  validateActualVotingOptions,
-  validateBase32StringWithoutPadding,
-  validateBase64String,
-  validateUUID
-} from "../../../services/format-validator";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
+import {Argon2Profile} from "crypto-primitives-ts/lib/esm/hashing/argon2_profile";
+import {Argon2Service} from "crypto-primitives-ts/lib/esm/hashing/argon2_service";
+import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
+import {GetKeyContext} from "./get-key.types";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {SymmetricService} from "crypto-primitives-ts/lib/esm/symmetric/symmetric_service";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
+import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {SymmetricEncryptionAlgorithm} from "crypto-primitives-ts/lib/esm/symmetric/symmetric_encryption_algorithm";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
+import {byteArrayToInteger, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
+import {validateActualVotingOptions, validateBase64String, validateSVK, validateUUID} from "../../../services/format-validator";
 
 const VERIFICATION_CARD_KEYSTORE_MAX_LENGTH: number = 600;
 const VERIFICATION_CARD_KEYSTORE_MIN_LENGTH: number = 56;
@@ -60,9 +55,8 @@ export async function getKey(
   const sigma: string[] = checkNotNull(context.semanticInformation);
   const ciSelections: string[] = checkNotNull(context.ciSelections);
   const ciVotingOptions: string[] = checkNotNull(context.ciVotingOptions);
-  const l_SVK: number = checkNotNull(context.characterLengthOfTheStartVotingKey);
 
-  const SVK_id: string = validateBase32StringWithoutPadding(startVotingKey, l_SVK);
+  const SVK_id: string = validateSVK(startVotingKey);
   const VCks_id: string = validateBase64String(verificationCardKeystore);
   checkArgument(VERIFICATION_CARD_KEYSTORE_MIN_LENGTH <= VCks_id.length && VCks_id.length <= VERIFICATION_CARD_KEYSTORE_MAX_LENGTH,
     `The verification card keystore length must be between ${VERIFICATION_CARD_KEYSTORE_MIN_LENGTH} and ${VERIFICATION_CARD_KEYSTORE_MAX_LENGTH}.`);

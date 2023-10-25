@@ -13,7 +13,6 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -36,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.common.StartVotingKeyAlphabet;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -59,6 +59,7 @@ public class GenVerDatAlgorithm {
 	private final Random random;
 	private final BallotBoxService ballotBoxService;
 	private final Base64 base64;
+	private final GenRandomSVKAlgorithm genRandomSVKAlgorithm;
 
 	public GenVerDatAlgorithm(
 			final ElGamal elGamal,
@@ -66,13 +67,15 @@ public class GenVerDatAlgorithm {
 			final BallotConfigService ballotConfigService,
 			final Random random,
 			final BallotBoxService ballotBoxService,
-			final Base64 base64) {
+			final Base64 base64,
+			final GenRandomSVKAlgorithm genRandomSVKAlgorithm) {
 		this.elGamal = elGamal;
 		this.hash = hash;
 		this.ballotConfigService = ballotConfigService;
 		this.random = random;
 		this.ballotBoxService = ballotBoxService;
 		this.base64 = base64;
+		this.genRandomSVKAlgorithm = genRandomSVKAlgorithm;
 	}
 
 	/**
@@ -105,26 +108,25 @@ public class GenVerDatAlgorithm {
 			final List<String> actualVotingOptions, final List<String> semanticInformation, final VerificationCardSet verificationCardSet,
 			final ElGamalMultiRecipientPublicKey setupPublicKey) {
 
+		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
 		final int N_E = eligibleVoters;
+
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(actualVotingOptions);
 		checkNotNull(semanticInformation);
-		actualVotingOptions.stream().parallel().forEach(ActualVotingOptionsValidation::validate);
-		semanticInformation.stream().parallel().forEach(Validations::validateNonBlankUCS);
 
-		final List<PrimeGqElement> p_tilde = List.copyOf(encodedVotingOptions);
-		final List<String> v_tilde = List.copyOf(actualVotingOptions);
-		final List<String> sigma = List.copyOf(semanticInformation);
+		final List<PrimeGqElement> p_tilde = encodedVotingOptions;
+		final List<String> v_tilde = actualVotingOptions.stream().parallel().map(ActualVotingOptionsValidation::validate).toList();
+		final List<String> sigma = semanticInformation.stream().parallel().map(Validations::validateNonBlankUCS).toList();
 
 		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
 		final GqGroup gqGroup = setupPublicKey.getGroup();
 		final String ee = checkNotNull(verificationCardSet).electionEventId();
 		final int l_ID = BASE16_ID_LENGTH;
 		final int l_SVK = SVK_LENGTH;
+		final StartVotingKeyAlphabet A_SVK = StartVotingKeyAlphabet.getInstance();
 		final int n = p_tilde.size();
 		final int omega = pk_setup.size();
-
-		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
 
 		checkArgument(n == v_tilde.size() && n == sigma.size(),
 				"The encoded voting options, the actual voting options and the semantic information must have the same size [p_tilde_size: %s, v_tilde_size: %s, sigma_size: %s]",
@@ -153,7 +155,7 @@ public class GenVerDatAlgorithm {
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
 					final String vc_id = random.genRandomBase16String(l_ID);
-					final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase(Locale.ENGLISH);
+					final String SVK_id = genRandomSVKAlgorithm.genRandomSVK(l_SVK, A_SVK);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 
 					// Compute hpCC_id.

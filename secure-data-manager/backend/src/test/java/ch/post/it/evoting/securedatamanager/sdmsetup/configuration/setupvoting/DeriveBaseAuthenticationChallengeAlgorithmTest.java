@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_DATE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -59,7 +58,7 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@BeforeEach
 	void setup() {
 		electionEventId = random.genRandomBase16String(ID_LENGTH);
-		startVotingKey = random.genRandomBase32String(SVK_LENGTH).toLowerCase(Locale.ENGLISH);
+		startVotingKey = StartVotingKeyTestUtil.genRandomSVK();
 		extendedAuthenticationFactor = random.genUniqueDecimalStrings(8, 1).get(0);
 	}
 
@@ -93,11 +92,11 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@DisplayName("with invalid start voting key throws a FailedValidationException")
 	void deriveBaseAuthenticationChallengeWithStartVotingKeyWrongSizeThrows() {
 		final String tooLongStartVotingKey = startVotingKey + "a";
-		assertThrows(IllegalArgumentException.class,
+		assertThrows(FailedValidationException.class,
 				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooLongStartVotingKey, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 
 		final String tooShortStartVotingKey = startVotingKey.substring(1);
-		assertThrows(IllegalArgumentException.class,
+		assertThrows(FailedValidationException.class,
 				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooShortStartVotingKey, extendedAuthenticationFactor, extendedAuthenticationFactorLength));
 	}
 

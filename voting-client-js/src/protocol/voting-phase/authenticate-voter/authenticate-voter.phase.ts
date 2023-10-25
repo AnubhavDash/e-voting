@@ -13,7 +13,7 @@ import { VoterPortalInputError } from "../../../services/voter-portal-input-erro
 import { AuthenticationChallenge } from "./get-authentication-challenge.types";
 import { VotingServerResponseError } from "../../../services/voting-server-response-error";
 import { getAuthenticationChallenge } from "./get-authentication-challenge.algorithm";
-import { validateBase32StringWithoutPadding, validateUUID } from "../../../services/format-validator";
+import { validateSVK, validateUUID } from "../../../services/format-validator";
 import { CHARACTER_LENGTH_OF_START_VOTING_KEY, START_VOTING_KEY_INVALID_ERROR_CODE } from "../../voter-authentication/constants";
 import {
   AuthenticateVoterRequestPayload,
@@ -134,7 +134,7 @@ export class AuthenticateVoterPhase {
    */
   private validateStartVotingKeyInput(startVotingKey: string): void {
     try {
-      validateBase32StringWithoutPadding(startVotingKey, CHARACTER_LENGTH_OF_START_VOTING_KEY);
+      validateSVK(startVotingKey);
     } catch (_error) {
       throw new VoterPortalInputError(START_VOTING_KEY_INVALID_ERROR_CODE, _error.message);
     }

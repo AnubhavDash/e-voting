@@ -55,13 +55,13 @@ describe("Derive base authentication challenge", function(): void {
       extendedAuthenticationFactor)).rejects.toThrow(new FailedValidationError(expectedErrorMessage));
   }, 30000);
 
-  test("should throw an Error when given non Base32 start voting key", async function(): Promise<void> {
-    const nonBase32StartVotingKey: string = "111111111111111111111111";
-    const expectedErrorMessage: string = `The given string does not comply with the required format. [string: ${nonBase32StartVotingKey}, format: ^[a-z2-7]{24}$].`;
+  test("should throw an Error when given non valid start voting key", async function(): Promise<void> {
+    const nonValidStartVotingKey: string = "111111111111111111111111";
+    const expectedErrorMessage: string = `The given string does not comply with the required format. [string: ${nonValidStartVotingKey}, format: ^[a-km-np-z2-9]{24}$].`;
 
     await expect(deriveBaseAuthenticationChallenge(
       electionEventId,
-      nonBase32StartVotingKey,
+      nonValidStartVotingKey,
       extendedAuthenticationFactor)).rejects.toThrow(new FailedValidationError(expectedErrorMessage));
   }, 30000);
 

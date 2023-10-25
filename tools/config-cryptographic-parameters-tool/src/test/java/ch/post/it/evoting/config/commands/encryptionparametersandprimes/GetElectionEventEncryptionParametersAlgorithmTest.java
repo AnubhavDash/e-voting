@@ -14,12 +14,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
-import ch.post.it.evoting.cryptoprimitives.internal.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @DisplayName("Calling getElectionEventEncryptionParameters with")
 class GetElectionEventEncryptionParametersAlgorithmTest {
 
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	private static GetElectionEventEncryptionParametersAlgorithm encryptionParametersAlgorithm;
@@ -34,7 +35,7 @@ class GetElectionEventEncryptionParametersAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		seed = RANDOM_SERVICE.genRandomBase16String(10);
+		seed = RANDOM.genRandomBase16String(10);
 		omega = SECURE_RANDOM.nextInt(1, 3000);
 	}
 

@@ -2,15 +2,14 @@
  * (c) Copyright 2023 Swiss Post Ltd
  */
 
-import { HashService } from "crypto-primitives-ts/lib/esm/hashing/hash_service";
-import { Argon2Profile } from "crypto-primitives-ts/lib/esm/hashing/argon2_profile";
-import { Argon2Service } from "crypto-primitives-ts/lib/esm/hashing/argon2_service";
-import { Base64Service } from "crypto-primitives-ts/lib/esm/math/base64_service";
-import { cutToBitLength } from "crypto-primitives-ts/lib/esm/arrays";
-import { stringToByteArray } from "crypto-primitives-ts/lib/esm/conversions";
-import { ImmutableUint8Array } from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import { CHARACTER_LENGTH_OF_START_VOTING_KEY } from "./constants";
-import { validateBase32StringWithoutPadding, validateExtendedAuthenticationFactor, validateUUID } from "../../services/format-validator";
+import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
+import {Argon2Profile} from "crypto-primitives-ts/lib/esm/hashing/argon2_profile";
+import {Argon2Service} from "crypto-primitives-ts/lib/esm/hashing/argon2_service";
+import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
+import {cutToBitLength} from "crypto-primitives-ts/lib/esm/arrays";
+import {stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
+import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
+import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from "../../services/format-validator";
 
 /**
  * Derives the base authentication challenge for the given election event from the given start voting key and extended authentication factor
@@ -39,8 +38,7 @@ export async function deriveBaseAuthenticationChallenge(
   extendedAuthenticationFactor: string
 ): Promise<string> {
   const ee: string = validateUUID(electionEventId);
-  const l_SVK: number = CHARACTER_LENGTH_OF_START_VOTING_KEY;
-  const SVK_id: string = validateBase32StringWithoutPadding(startVotingKey, l_SVK);
+  const SVK_id: string = validateSVK(startVotingKey);
   const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
 
   const hashService: HashService = new HashService();
