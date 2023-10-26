@@ -23,7 +23,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
@@ -32,14 +31,15 @@ import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardState;
-import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 
@@ -51,29 +51,29 @@ public class ChoiceReturnCodesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesService.class);
 
-	private final ExtractCRCAlgorithm extractCRCAlgorithm;
-	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final OrchestratorFacade orchestratorFacade;
+	private final ExtractCRCAlgorithm extractCRCAlgorithm;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
-	private final VoterAuthenticationDataService voterAuthenticationDataService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
+	private final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm;
 
 	ChoiceReturnCodesService(
-			final ExtractCRCAlgorithm extractCRCAlgorithm,
-			final SignatureKeystore<Alias> signatureKeystoreService,
 			final OrchestratorFacade orchestratorFacade,
+			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
-			final VoterAuthenticationDataService voterAuthenticationDataService,
-			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier) {
-		this.extractCRCAlgorithm = extractCRCAlgorithm;
-		this.signatureKeystoreService = signatureKeystoreService;
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
+			final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm) {
 		this.orchestratorFacade = orchestratorFacade;
+		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
-		this.voterAuthenticationDataService = voterAuthenticationDataService;
+		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
+		this.getBlankCorrectnessInformationAlgorithm = getBlankCorrectnessInformationAlgorithm;
 	}
 
 	/**
@@ -117,17 +117,10 @@ public class ChoiceReturnCodesService {
 		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads = retrieveLongChoiceReturnCodesShares(contextIds,
 				combinedPCCPayloads);
 
-		// Retrieve corresponding ballot id.
-		final SetupComponentVoterAuthenticationData voterAuthenticationData = voterAuthenticationDataService.getVoterAuthenticationData(
-				electionEventId, credentialId);
-		final String ballotId = voterAuthenticationData.ballotId();
-
 		// Retrieve short Choice Return Codes by combining CCR shares and looking up the Return Codes Mapping Table.
-		final ExtractCRCContext extractCRCContext = new ExtractCRCContext.Builder()
-				.setEncryptionGroup(encryptionGroup)
-				.setElectionEventId(electionEventId)
-				.setBallotId(ballotId)
-				.build();
+		final PrimesMappingTable primesMappingTable = verificationCardService.getPrimesMappingTable(verificationCardId);
+		final List<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
+		final ExtractCRCContext extractCRCContext = new ExtractCRCContext(encryptionGroup, electionEventId, blankCorrectnessInformation);
 
 		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloads);
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);

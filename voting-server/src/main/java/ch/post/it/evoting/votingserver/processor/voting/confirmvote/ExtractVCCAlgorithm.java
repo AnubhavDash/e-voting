@@ -82,7 +82,6 @@ public class ExtractVCCAlgorithm {
 			throw new IllegalStateException(
 					String.format("Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]", ee,
 							vc_id));
-
 		} else {
 			final String ctVCC_id_i_encoded = encryptedVoteCastReturnCode.get();
 

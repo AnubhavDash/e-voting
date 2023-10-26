@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
@@ -26,7 +26,8 @@ public record ExtractVCCInput(GroupVector<GqElement, GqGroup> longVoteCastReturn
 	 * @param verificationCardId           vc<sub>id</sub>, the verification card id.
 	 * @param returnCodesMappingTable      CMtable, the Return Codes Mapping Table.
 	 * @throws NullPointerException      if any of the fields is null.
-	 * @throws IllegalArgumentException  if the {@code longVoteCastReturnCodeShares} size is not {@value NUMBER_OF_CONTROL_COMPONENTS}.
+	 * @throws IllegalArgumentException  if the {@code longVoteCastReturnCodeShares} size is not
+	 *                                   {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#NUMBER_OF_CONTROL_COMPONENTS}.
 	 * @throws FailedValidationException if the {@code verificationCardId} do not comply the UUID format.
 	 */
 	public ExtractVCCInput {

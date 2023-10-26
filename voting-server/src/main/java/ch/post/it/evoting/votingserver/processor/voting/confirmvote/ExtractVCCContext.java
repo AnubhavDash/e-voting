@@ -13,6 +13,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Regroups the context values needed by the ExtractVCC algorithm.
  */
 public record ExtractVCCContext(GqGroup encryptionGroup, String electionEventId) {
+
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
 	 * @throws FailedValidationException if {@code electionEventId} is an invalid UUID.

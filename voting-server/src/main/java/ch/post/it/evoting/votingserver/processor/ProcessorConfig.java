@@ -28,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 
 @Configuration
 @ComponentScan(value = "ch.post.it.evoting.votingserver.processor", nameGenerator = FullyQualifiedAnnotationBeanNameGenerator.class)
@@ -69,4 +70,10 @@ public class ProcessorConfig {
 	public Argon2 argon2() {
 		return Argon2Factory.createArgon2(Argon2Profile.LESS_MEMORY);
 	}
+
+	@Bean
+	public GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm() {
+		return new GetBlankCorrectnessInformationAlgorithm();
+	}
+
 }

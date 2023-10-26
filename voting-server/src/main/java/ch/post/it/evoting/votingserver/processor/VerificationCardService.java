@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.voting.AuthenticationStep;
 
@@ -320,6 +321,13 @@ public class VerificationCardService {
 		validateUUID(credentialId);
 
 		return getVerificationCardEntityByCredentialId(credentialId).getVerificationCardSetEntity();
+	}
+
+	@Transactional
+	public PrimesMappingTable getPrimesMappingTable(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		return getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity().getPrimesMappingTable();
 	}
 
 	private String getVerificationCardIdByCredentialId(final String credentialId) {

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,17 +40,16 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
-import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 
 @DisplayName("ChoiceReturnCodesService")
@@ -68,13 +68,11 @@ class ChoiceReturnCodesServiceTest {
 	private ChoiceReturnCodesService choiceReturnCodesService;
 	private SignatureKeystore<Alias> mockSignatureKeystoreService;
 	private OrchestratorFacade mockOrchestratorFacade;
-	private VoterAuthenticationDataService mockVoterAuthenticationDataService;
 	private VerificationCardService mockVerificationCardService;
 	private ReturnCodesMappingTableSupplier mockReturnCodesMappingTableSupplier;
 	private EncryptedVerifiableVote encryptedVerifiableVote;
-	private String ballotId;
 	private String credentialId;
-	private String derivedAuthenticationChallenge;
+	private GetBlankCorrectnessInformationAlgorithm mockGetBlankCorrectnessInformationAlgorithm;
 
 	private static InputStream getResourceAsStream(final String name) {
 		return ChoiceReturnCodesServiceTest.class.getResourceAsStream("/processor/choiceReturnCodesServiceTest/" + name);
@@ -95,26 +93,24 @@ class ChoiceReturnCodesServiceTest {
 		mockExtractCRCAlgorithm = mock(ExtractCRCAlgorithm.class);
 		mockSignatureKeystoreService = mock(SignatureKeystore.class);
 		mockOrchestratorFacade = mock(OrchestratorFacade.class);
-		mockVoterAuthenticationDataService = mock(VoterAuthenticationDataService.class);
 		mockVerificationCardService = mock(VerificationCardService.class);
 		final ElectionEventService mockElectionEventService = mock(ElectionEventService.class);
 		mockReturnCodesMappingTableSupplier = mock(ReturnCodesMappingTableSupplier.class);
+		mockGetBlankCorrectnessInformationAlgorithm = mock(GetBlankCorrectnessInformationAlgorithm.class);
 
 		choiceReturnCodesService = new ChoiceReturnCodesService(
-				mockExtractCRCAlgorithm,
-				mockSignatureKeystoreService,
 				mockOrchestratorFacade,
+				mockExtractCRCAlgorithm,
 				mockElectionEventService,
 				mockVerificationCardService,
-				mockVoterAuthenticationDataService,
-				mockReturnCodesMappingTableSupplier
+				mockSignatureKeystoreService,
+				mockReturnCodesMappingTableSupplier,
+				mockGetBlankCorrectnessInformationAlgorithm
 		);
 
 		when(mockElectionEventService.getEncryptionGroup(electionEventId)).thenReturn(gqGroup);
 
-		ballotId = random.genRandomBase16String(32);
 		credentialId = random.genRandomBase16String(32);
-		derivedAuthenticationChallenge = random.genRandomBase64String(44);
 
 		final JsonNode voteWithBallotIdNode = objectMapper.readTree(getResourceAsStream("voteWithBallotIdNode.json"));
 		final String encryptedVerifiableVoteJson = voteWithBallotIdNode.get("encryptedVerifiableVote").toString();
@@ -136,20 +132,10 @@ class ChoiceReturnCodesServiceTest {
 
 		when(mockSignatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		final SetupComponentVoterAuthenticationData setupComponentVoterAuthenticationData = new SetupComponentVoterAuthenticationData(
-				electionEventId,
-				verificationCardSetId,
-				verificationCardSetId,
-				verificationCardSetId,
-				ballotId,
-				verificationCardId,
-				verificationCardId,
-				credentialId,
-				derivedAuthenticationChallenge
-		);
-		when(mockVoterAuthenticationDataService.getVoterAuthenticationData(anyString(), anyString())).thenReturn(
-				setupComponentVoterAuthenticationData);
 		when(mockReturnCodesMappingTableSupplier.get(verificationCardSetId)).thenReturn(hashedLongReturnCode -> Optional.empty());
+
+		final List<String> blankCorrectnessInformation = List.of(random.genRandomBase16String(ID_LENGTH));
+		when(mockGetBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(any())).thenReturn(blankCorrectnessInformation);
 		doNothing().when(mockVerificationCardService).saveSentState(anyString(), any());
 
 		// when

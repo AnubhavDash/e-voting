@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.domain;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+
 import java.math.BigInteger;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -39,6 +41,12 @@ public class ElectionSetupUtils {
 			"NON_BLANK|Rot|Doris|Doris|1961-11-29",
 			"NON_BLANK|Gelb|Henry|Henry|1954-11-29"
 	);
+
+	public static List<String> genBlankCorrectnessInformation(final int psi) {
+		return IntStream.range(0, psi)
+				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.toList();
+	}
 
 	public static PrimesMappingTable genPrimesMappingTable(final GqGroup encryptionGroup, final int desiredNumberOfPrimes) {
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
