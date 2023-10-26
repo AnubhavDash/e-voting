@@ -77,13 +77,6 @@ git clone -b crypto-primitives-$crypto_primitives_version ${repository_base_url}
 # crypto-primitives-ts
 git clone -b crypto-primitives-ts-$crypto_primitives_ts_version ${repository_base_url}crypto-primitives/crypto-primitives-ts.git
 
-# check no mismatch between crypto-primitives version in evoting vs in crypto-primitives-domain. Stops otherwise.
-crypto_primitives_version_from_domain=$(grep -oP "(?<=<crypto-primitives.version\>).*(?=</crypto-primitives.version>)" crypto-primitives-domain/pom.xml)
-if [ "$crypto_primitives_version_from_domain" != "$crypto_primitives_version" ]; then
-	echo "Mismatch of crypto-primitives versions!"
-	exit 1
-fi
-
 # Clone e-voting-libraries
 git clone -b e-voting-libraries-$e_voting_libraries_version ${repository_base_url}e-voting/e-voting-libraries.git
 
@@ -148,7 +141,7 @@ else
 fi
 
 if [ $fullexport == "true" ]; then
-  tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ crypto-primitives-domain/
+  tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ e-voting-libraries/
 else
   tar czfh build.tar.gz $export_default_folders
 fi
