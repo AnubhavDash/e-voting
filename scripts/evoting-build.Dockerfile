@@ -22,7 +22,7 @@ ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.9.4/"
 
 #NODE
 RUN mkdir -p /opt/customtools/node && curl -ksSL -o node.tar.xz $NODE_URL && tar -xf node.tar.xz -C /opt/customtools/node && rm node.tar.xz
-ENV NODE_HOME="/opt/customtools/node/node-v16.20.1-linux-x64/"
+ENV NODE_HOME="/opt/customtools/node/node-v16.20.2-linux-x64/"
 
 #CHROMIUM
 RUN curl -ksSL -o google-chrome.rpm $CHROMIUM_URL && yum install google-chrome.rpm -y && rm google-chrome.rpm
