@@ -1,10 +1,10 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.orchestrator.aggregator;
+package ch.post.it.evoting.votingserver.orchestrator.messaging;
 
-import static ch.post.it.evoting.votingserver.orchestrator.aggregator.AggregatorService.AGGREGATOR_TOPIC_EXCHANGE;
-import static ch.post.it.evoting.votingserver.orchestrator.aggregator.AggregatorService.ROUTING_KEY;
+import static ch.post.it.evoting.votingserver.orchestrator.messaging.AggregatorService.AGGREGATOR_TOPIC_EXCHANGE;
+import static ch.post.it.evoting.votingserver.orchestrator.messaging.AggregatorService.ROUTING_KEY;
 
 import java.io.UncheckedIOException;
 

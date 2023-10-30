@@ -17,7 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
-import ch.post.it.evoting.votingserver.orchestrator.aggregator.AggregatorService;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.AggregatorService;
 import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @Component
@@ -46,6 +46,7 @@ public class ElectionEventContextConsumer {
 		final ElectionContextResponsePayload electionContextResponsePayload = objectMapper.readValue(encodedResponse,
 				ElectionContextResponsePayload.class);
 		final int nodeId = electionContextResponsePayload.nodeId();
+
 		final String electionEventId = electionContextResponsePayload.electionEventId();
 
 		LOGGER.info("Received election context response [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,

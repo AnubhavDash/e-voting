@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.exceptions.ExceptionPayload;
-import ch.post.it.evoting.votingserver.orchestrator.aggregator.AggregatorService;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.AggregatorService;
 
 @Component
 public class ExceptionsConsumer {

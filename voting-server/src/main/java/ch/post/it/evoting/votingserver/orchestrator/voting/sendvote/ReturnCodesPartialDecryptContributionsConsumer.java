@@ -17,7 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.votingserver.orchestrator.aggregator.AggregatorService;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.AggregatorService;
 import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @Component

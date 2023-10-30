@@ -3,12 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -19,28 +16,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
-import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
 
 @RestController
 @RequestMapping("/api/v1/configuration/setupvoting")
 public class KeyGenerationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationController.class);
+	private final KeyGenerationService keyGenerationService;
 
-	private final ObjectMapper objectMapper;
-	private final BroadcastCommandProducer broadcastCommandProducer;
-
-	public KeyGenerationController(
-			final ObjectMapper objectMapper,
-			final BroadcastCommandProducer broadcastCommandProducer) {
-		this.broadcastCommandProducer = broadcastCommandProducer;
-		this.objectMapper = objectMapper;
+	public KeyGenerationController(final KeyGenerationService keyGenerationService) {
+		this.keyGenerationService = keyGenerationService;
 	}
 
 	@PostMapping("/keygeneration/electionevent/{electionEventId}")
@@ -55,22 +42,7 @@ public class KeyGenerationController {
 
 		LOGGER.info("Processing Key Generation calculation. [contextId: {}]", electionEventId);
 
-		final BroadcastCommand<ControlComponentPublicKeysPayload> broadcastCommand = new BroadcastCommand.Builder<ControlComponentPublicKeysPayload>()
-				.contextId(electionEventId)
-				.context(Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR)
-				.payload(controlComponentKeyGenerationRequestPayload)
-				.pattern(GEN_KEYS_CCR_REQUEST_PATTERN)
-				.deserialization(this::deserializePayload)
-				.build();
-
-		return broadcastCommandProducer.sendMessagesAwaitingNotification(broadcastCommand);
-	}
-
-	private ControlComponentPublicKeysPayload deserializePayload(final byte[] payload) {
-		try {
-			return objectMapper.readValue(payload, ControlComponentPublicKeysPayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+		final String correlationId = keyGenerationService.onRequest(controlComponentKeyGenerationRequestPayload);
+		return keyGenerationService.waitForResponse(correlationId);
 	}
 }

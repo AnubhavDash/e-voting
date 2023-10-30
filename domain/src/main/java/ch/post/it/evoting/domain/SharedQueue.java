@@ -36,6 +36,9 @@ public class SharedQueue {
 
 	public static final String EXCEPTIONS_PATTERN = "exceptions.";
 
+	public static final String VOTING_SERVER = "voting-server";
+	public static final String CONTROL_COMPONENT = "control-component.";
+
 	private SharedQueue() {
 		// static usage only.
 	}

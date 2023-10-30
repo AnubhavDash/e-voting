@@ -5,7 +5,7 @@ package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
 import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -58,12 +58,8 @@ public class KeyGenerationProcessor {
 
 	private String responseQueue;
 
-	KeyGenerationProcessor(
-			final ObjectMapper objectMapper,
-			final RabbitTemplate rabbitTemplate,
-			final KeyGenerationService keyGenerationService,
-			final ElectionEventService electionEventService,
-			final SignatureKeystore<Alias> signatureKeystoreService,
+	KeyGenerationProcessor(final ObjectMapper objectMapper, final RabbitTemplate rabbitTemplate, final KeyGenerationService keyGenerationService,
+			final ElectionEventService electionEventService, final SignatureKeystore<Alias> signatureKeystoreService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
@@ -75,7 +71,7 @@ public class KeyGenerationProcessor {
 
 	@PostConstruct
 	public void initQueue() {
-		responseQueue = String.format("%s%s", GEN_KEYS_CCR_RESPONSE_PATTERN, nodeId);
+		responseQueue = VOTING_SERVER;
 	}
 
 	@RabbitListener(queues = GEN_KEYS_CCR_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", errorHandler = "exceptionsHandler")
@@ -91,17 +87,14 @@ public class KeyGenerationProcessor {
 		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
 
 		// Process key generation payload.
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
-				.setCorrelationId(correlationId)
-				.setContextId(contextId)
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder().setCorrelationId(correlationId).setContextId(contextId)
 				.setContext(Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR.toString())
-				.setTask(() -> generateKeysPayload(controlComponentKeyGenerationRequestPayload))
-				.setRequestContent(messageBytes)
-				.build();
+				.setTask(() -> generateKeysPayload(controlComponentKeyGenerationRequestPayload)).setRequestContent(messageBytes).build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
+		responseMessage.getMessageProperties().setHeader("message.type", ControlComponentPublicKeys.class.getName());
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 

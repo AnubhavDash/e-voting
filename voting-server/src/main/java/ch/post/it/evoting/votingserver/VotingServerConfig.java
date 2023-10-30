@@ -27,5 +27,4 @@ public class VotingServerConfig {
 	public Hash hash() {
 		return HashFactory.createHash();
 	}
-
 }

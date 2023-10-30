@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.orchestrator.aggregator;
+package ch.post.it.evoting.votingserver.orchestrator.messaging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

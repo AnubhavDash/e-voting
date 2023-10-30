@@ -1,11 +1,13 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.orchestrator.aggregator;
+package ch.post.it.evoting.votingserver.orchestrator.messaging;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,6 +44,26 @@ public class AggregatorService {
 		this.applicationEventPublisher = applicationEventPublisher;
 	}
 
+	/**
+	 * Notifies that a partial response has been received. In the case the expected number of responses are received, this will trigger the consumer
+	 * to handle the response.
+	 *
+	 * @param correlationId   the correlation id. Must be non-null.
+	 * @param contextId       the context id. Must be non-null.
+	 * @param responseHandler the response handler. A consumer handling the business to be executed once all messages are received. Must be non-null.
+	 */
+	@Transactional
+	public void notifyResponseReceived(final String correlationId, final String contextId, final Consumer<String> responseHandler) {
+		checkNotNull(correlationId);
+		checkNotNull(contextId);
+		checkNotNull(responseHandler);
+		if (commandService.countAllCommandsWithResponsePayload(correlationId) == NODE_IDS.size()) {
+			LOGGER.info("All nodes have returned their contributions. [contextId: {}, correlationId: {}]", contextId, correlationId);
+			responseHandler.accept(correlationId);
+		}
+	}
+
+	@Deprecated
 	@Transactional
 	public void notifyPartialResponseReceived(final String correlationId, final String contextId) {
 		if (commandService.countAllCommandsWithResponsePayload(correlationId) == NODE_IDS.size()) {
@@ -50,6 +72,7 @@ public class AggregatorService {
 		}
 	}
 
+	@Deprecated
 	public void notifyExceptionOccurred(final String correlationId) {
 		final CompletableFuture<String> requestsIfPresent = inFlightRequests.getIfPresent(correlationId);
 		if (requestsIfPresent != null) {
@@ -57,6 +80,7 @@ public class AggregatorService {
 		}
 	}
 
+	@Deprecated
 	@EventListener
 	public void processLocalAggregatorEvent(final LocalAggregatorApplicationEvent localAggregatorApplicationEvent) {
 		final String correlationId = localAggregatorApplicationEvent.getCorrelationId();
@@ -70,6 +94,7 @@ public class AggregatorService {
 		}
 	}
 
+	@Deprecated
 	void processBroadcastAggregatorMessage(final BroadcastAggregatorMessage broadcastAggregatorMessage) {
 		final String correlationId = broadcastAggregatorMessage.correlationId();
 
@@ -83,6 +108,7 @@ public class AggregatorService {
 		}
 	}
 
+	@Deprecated
 	private void notifyController(String correlationId, CompletableFuture<String> completableFuture) {
 		completableFuture.complete(correlationId);
 		LOGGER.info("Found entry for correlationId locally. CompletableFuture completed, controller can now return the response. [correlationId: {}]",
