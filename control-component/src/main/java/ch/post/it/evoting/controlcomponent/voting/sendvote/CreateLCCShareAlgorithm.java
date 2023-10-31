@@ -85,8 +85,8 @@ public class CreateLCCShareAlgorithm {
 		final int j = context.nodeId();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
-		final List<String> ciSelections = context.ciSelections();
-		final int psi = ciSelections.size();
+		final List<String> tau_hat = context.blankCorrectnessInformation();
+		final int psi = tau_hat.size();
 		final PartialChoiceReturnCodeAllowList L_pCC = context.pCCAllowList();
 
 		// Input.
@@ -122,9 +122,8 @@ public class CreateLCCShareAlgorithm {
 			final GqElement pCC_id_i = pCC_id.get(i);
 			final GqElement hpCC_id_i = hash.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
 
-			final String ci = ciSelections.get(i);
-
-			final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee), HashableString.from(ci));
+			final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
+					HashableString.from(tau_hat.get(i)));
 
 			if (!L_pCC.exists(base64.base64Encode(lpCC_id_i))) {
 				throw new IllegalStateException("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");

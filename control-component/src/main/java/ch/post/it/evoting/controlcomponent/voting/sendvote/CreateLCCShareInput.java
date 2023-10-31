@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -31,6 +32,10 @@ public record CreateLCCShareInput(GroupVector<GqElement, GqGroup> partialChoiceR
 		checkNotNull(ccrjReturnCodesGenerationSecretKey);
 		validateUUID(verificationCardId);
 
+		// Cross-checks
+		final int psi = partialChoiceReturnCodes.size();
+		checkArgument(1 <= psi && psi <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
+				"The the vector of partial Choice Return Codes size must be in range [1, %s].", MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
 		checkArgument(partialChoiceReturnCodes.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
 				"The partial choice return codes and return codes generation secret key must have the same group order.");
 

@@ -131,8 +131,8 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 					.setCiSelections(ciSelections)
 					.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 }).build();
 
-			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, allowList::contains,
-					ballotBoxEntity.getCiSelections());
+			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, ballotBoxEntity.getCiSelections(), allowList::contains
+			);
 			input = new CreateLCCShareInput(otherPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId);
 
 			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
@@ -236,7 +236,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 					.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 }).build();
 
 			final CreateLCCShareContext otherContext = new CreateLCCShareContext(context.encryptionGroup(), context.nodeId(),
-					context.electionEventId(), context.verificationCardSetId(), partialChoiceCode -> false, ballotBoxEntity.getCiSelections());
+					context.electionEventId(), context.verificationCardSetId(), ballotBoxEntity.getCiSelections(), partialChoiceCode -> false);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> createLCCShareAlgorithm.createLCCShare(otherContext, input));
 			assertEquals("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.", exception.getMessage());

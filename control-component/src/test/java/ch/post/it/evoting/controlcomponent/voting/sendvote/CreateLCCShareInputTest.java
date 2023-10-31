@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -39,7 +40,7 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 	}
 
 	@Test
-	@DisplayName("null parameters throws NullPointerException")
+	@DisplayName("any null parameters throws NullPointerException")
 	void constructWithNullParametersThrows() {
 		assertThrows(NullPointerException.class, () -> new CreateLCCShareInput(null, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 		assertThrows(NullPointerException.class, () -> new CreateLCCShareInput(partialChoiceReturnCodes, null, verificationCardId));
@@ -72,4 +73,20 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 				() -> new CreateLCCShareInput(partialChoiceReturnCodesWithDuplicate, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 		assertEquals("All pCC must be distinct.", Throwables.getRootCause(exception).getMessage());
 	}
+
+	@Test
+	@DisplayName("wrong number of partial choice return codes throws IllegalArgumentException")
+	void wrongNumberOfLongVoteCastReturnCodeSharesThrows() {
+		// Too few.
+		final GroupVector<GqElement, GqGroup> emptyPartialChoiceReturnCodes = GroupVector.of();
+		assertThrows(IllegalArgumentException.class,
+				() -> new CreateLCCShareInput(emptyPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
+
+		// Too many.
+		final GroupVector<GqElement, GqGroup> tooManyPartialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
+				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
+		assertThrows(IllegalArgumentException.class,
+				() -> new CreateLCCShareInput(tooManyPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
+	}
+
 }
