@@ -8,6 +8,8 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.util.concurrent.TimeUnit;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -18,18 +20,25 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 @Service
 public class ResponseCompletionService {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(ResponseCompletionService.class);
 	private final Serializer serializer;
+	private final Cache<String, CachedElement<?>> cache;
 
-	@Value("${responseCompletionService.cache-timeout:10}")
-	private long cacheTimeout;
-	private final Cache<String, CachedElement<?>> cache = Caffeine.newBuilder()
-			.expireAfterWrite(cacheTimeout, TimeUnit.MINUTES)
-			.build();
 	@Value("${responseCompletion.defaultTimeout:120}")
 	private long defaultCompletionTimout;
 
-	public ResponseCompletionService(final Serializer serializer) {
+	public ResponseCompletionService(final Serializer serializer,
+			@Value("${responseCompletionService.cache-timeout:10}")
+			final long cacheTimeout) {
 		this.serializer = serializer;
+		this.cache = Caffeine.newBuilder()
+				.expireAfterWrite(cacheTimeout, TimeUnit.MINUTES)
+				.removalListener((key, value, cause) -> {
+					if (cause.wasEvicted()) {
+						LOGGER.debug("response completion evicted from cache. [correlationId : {}]", key);
+					}
+				})
+				.build();
 	}
 
 	@SuppressWarnings("unchecked")
