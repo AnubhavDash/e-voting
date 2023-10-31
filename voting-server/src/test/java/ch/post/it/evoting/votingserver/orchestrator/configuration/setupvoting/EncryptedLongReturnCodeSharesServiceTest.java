@@ -92,7 +92,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		final ElGamalMultiRecipientCiphertext encryptedHashedSquaredPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(5);
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = elGamalGenerator.genRandomPublicKey(1);
 		final SetupComponentVerificationData setupComponentVerificationData = new SetupComponentVerificationData(verificationCardId,
-				encryptedHashedSquaredConfirmationKey, encryptedHashedSquaredPartialChoiceReturnCodes, verificationCardPublicKey);
+				verificationCardPublicKey, encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey);
 		final List<CorrectnessInformation> correctnessInformationList = List.of(new CorrectnessInformation("question1", 1, 5, List.of()));
 		setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId, verificationCardSetId,
 				partialChoiceReturnCodes, chunkId, gqGroup, List.of(setupComponentVerificationData));
@@ -201,7 +201,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 					final List<ControlComponentCodeShare> controlComponentCodeShares = Stream.generate(() -> createControlComponentCodeShare(gqGroup))
 							.limit(5)
 							.toList();
-					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(new byte[] { 0b0101010});
+					final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(new byte[] { 0b0101010 });
 					final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,
 							verificationCardSetId, chunkId, gqGroup, controlComponentCodeShares, nodeId, payloadSignature);
 					try {
@@ -230,7 +230,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	void getEncLongCodeSharesComputingStatusWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
 				() -> encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(null, verificationCardSetId, chunkCount));
-		assertThrows(NullPointerException.class, () -> encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(electionEventId, null, chunkCount));
+		assertThrows(NullPointerException.class,
+				() -> encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(electionEventId, null, chunkCount));
 	}
 
 	@DisplayName("getEncLongCodeSharesComputingStatus with non UUID arguments throws a FailedValidationException")
@@ -291,7 +292,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		final ExponentiationProof encryptedConfirmationKeyExponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember());
 		return new ControlComponentCodeShare(verificationCardId, voterChoiceReturnCodeGenerationPublicKey, voterVoteCastReturnCodeGenerationPublicKey,
-				exponentiatedEncryptedPartialChoiceReturnCodes, encryptedPartialChoiceReturnCodeExponentiationProof,
-				exponentiatedEncryptedConfirmationKey, encryptedConfirmationKeyExponentiationProof);
+				exponentiatedEncryptedPartialChoiceReturnCodes, exponentiatedEncryptedConfirmationKey,
+				encryptedPartialChoiceReturnCodeExponentiationProof, encryptedConfirmationKeyExponentiationProof);
 	}
 }

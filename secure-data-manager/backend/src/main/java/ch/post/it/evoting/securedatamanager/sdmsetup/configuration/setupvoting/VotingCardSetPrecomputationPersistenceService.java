@@ -192,9 +192,9 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 							.parallel()
 							.mapToObj(i -> new SetupComponentVerificationData(
 									genVerDatOutput.getVerificationCardIds().get(i),
-									genVerDatOutput.getEncryptedHashedConfirmationKeys().get(i),
+									genVerDatOutput.getVerificationCardKeyPairs().get(i).getPublicKey(),
 									genVerDatOutput.getEncryptedHashedPartialChoiceReturnCodes().get(i),
-									genVerDatOutput.getVerificationCardKeyPairs().get(i).getPublicKey()))
+									genVerDatOutput.getEncryptedHashedConfirmationKeys().get(i)))
 							.toList();
 					final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
 							verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, encryptionGroup,

@@ -253,8 +253,8 @@ public class GenEncLongCodeSharesProcessor {
 
 			return new ControlComponentCodeShare(vc_id, new ElGamalMultiRecipientPublicKey(GroupVector.of(voterChoiceReturnCodeGenerationPublicKeys)),
 					new ElGamalMultiRecipientPublicKey(GroupVector.of(voterVoteCastReturnCodeGenerationPublicKeys)),
-					exponentiatedEncryptedHashedPartialChoiceReturnCodes, proofsCorrectExponentiationPartialChoiceReturnCodes,
-					exponentiatedEncryptedHashedConfirmationKeys, proofsCorrectExponentiationConfirmationKeys);
+					exponentiatedEncryptedHashedPartialChoiceReturnCodes, exponentiatedEncryptedHashedConfirmationKeys,
+					proofsCorrectExponentiationPartialChoiceReturnCodes, proofsCorrectExponentiationConfirmationKeys);
 		}).toList();
 
 		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = new ControlComponentCodeSharesPayload(electionEventId,

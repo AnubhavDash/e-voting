@@ -91,7 +91,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = GroupVector.of(decryptionProof, decryptionProof);
 
 		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId,
-				verifiableDecryptions, verifiableShuffle);
+				verifiableShuffle, verifiableDecryptions);
 
 		final MixDecOfflineOutput mixDecOfflineOutput = new MixDecOfflineOutput(verifiableShuffle, decryptedVotes, decryptionProofs);
 		when(mixDecOfflineAlgorithm.mixDecOffline(any(), any())).thenReturn(mixDecOfflineOutput);
@@ -123,7 +123,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
 
 		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId,
-				verifiableDecryptions, verifiableShuffle);
+				verifiableShuffle, verifiableDecryptions);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOfflineService.mixDecrypt(nonExistingElectionEventId, ballotId, ballotBoxId, 1, lastPayload,
 						ELECTORAL_BOARD_PASSWORDS));
@@ -147,7 +147,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
 
 		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId,
-				verifiableDecryptions, verifiableShuffle);
+				verifiableShuffle, verifiableDecryptions);
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -175,7 +175,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
 
 		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId,
-				verifiableDecryptions, verifiableShuffle);
+				verifiableShuffle, verifiableDecryptions);
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(List.of(ballotBoxId));
 		when(ballotBoxService.getBallotId(ballotBoxId)).thenReturn(ballotId);

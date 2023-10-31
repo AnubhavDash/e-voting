@@ -198,8 +198,8 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 		final List<SetupComponentVerificationData> setupComponentVerificationData = IntStream.range(0, numberOfVotingCards)
 				.mapToObj(i -> {
 					final String verificationCardId = random.genRandomBase16String(BASE16_ID_LENGTH);
-					return new SetupComponentVerificationData(verificationCardId, ciphertextsConfirmationKey.get(i), ciphertexts.get(i),
-							verificationCardPublicKey);
+					return new SetupComponentVerificationData(verificationCardId, verificationCardPublicKey, ciphertexts.get(i),
+							ciphertextsConfirmationKey.get(i));
 				})
 				.toList();
 

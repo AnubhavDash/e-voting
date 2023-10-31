@@ -283,7 +283,7 @@ class MixDecryptServiceTest {
 				final int nodeId) {
 			final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptionGenerator(gqGroup).genVerifiableDecryption(5, 5);
 			final VerifiableShuffle verifiableShuffle = new VerifiableShuffleGenerator(gqGroup).genVerifiableShuffle(5, 5);
-			return new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle);
+			return new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions);
 		}
 	}
 }

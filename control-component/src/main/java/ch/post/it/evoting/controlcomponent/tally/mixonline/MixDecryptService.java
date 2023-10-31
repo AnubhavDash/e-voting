@@ -168,7 +168,7 @@ class MixDecryptService {
 		final VerifiableShuffle verifiableShuffle = mixDecOnlineOutput.verifiableShuffle();
 		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(
 				encryptionGroup, electionEventId,
-				ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle);
+				ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions);
 		LOGGER.info("Control component shuffle payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(encryptionGroup,

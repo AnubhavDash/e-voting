@@ -222,7 +222,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			controlComponentShufflePayloads = new ArrayList<>();
 			for (int nodeId = 1; nodeId <= N_NODE_IDS; nodeId++) {
 				final ControlComponentShufflePayload mixnetShufflePayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId,
-						nodeId, verifiableDecryptions, verifiableShuffle);
+						nodeId, verifiableShuffle, verifiableDecryptions);
 				mixnetShufflePayload.setSignature(
 						new CryptoPrimitivesSignature("controlComponentShufflePayload".getBytes(StandardCharsets.UTF_8)));
 				controlComponentShufflePayloads.add(mixnetShufflePayload);
