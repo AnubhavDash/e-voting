@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

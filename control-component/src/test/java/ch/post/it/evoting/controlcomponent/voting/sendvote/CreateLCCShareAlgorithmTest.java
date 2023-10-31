@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

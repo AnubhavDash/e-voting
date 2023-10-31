@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;

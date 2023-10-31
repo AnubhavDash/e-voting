@@ -10,9 +10,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
@@ -22,25 +19,11 @@ import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 
 public class ElectionSetupUtils {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final List<String> actualVotingOptions = List.of(
-			"7a31df2c-f3fe-3187-8e3f-a88e31582a64",
-			"WRITE_IN_7a31df2c-f3fe-3187-8e3f-a88e31582a64",
-			"b1d85030-9104-48e6-9108-94cf16b8aad8|9bfe1f69-6d35-4966-b281-a5dc39655e3a",
-			"b1d85030-9104-48e6-9108-94cf16b8aad8|b5c605ec-9398-41d9-b934-006c548381c3"
-	);
-	private static final List<String> semanticInformation = List.of(
-			"BLANK|EMPTY_CANDIDATE_POSITION-1",
-			"WRITE_IN|WRITE_IN_POSITION-1",
-			"NON_BLANK|Rot|Doris|Doris|1961-11-29",
-			"NON_BLANK|Gelb|Henry|Henry|1954-11-29"
-	);
 
 	public static List<String> genBlankCorrectnessInformation(final int psi) {
 		return IntStream.range(0, psi)
@@ -48,55 +31,31 @@ public class ElectionSetupUtils {
 				.toList();
 	}
 
-	public static PrimesMappingTable genPrimesMappingTable(final GqGroup encryptionGroup, final int desiredNumberOfPrimes) {
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup, desiredNumberOfPrimes);
-		return genPrimesMappingTable(actualVotingOptions, smallPrimeGroupMembers);
-	}
-
-	public static PrimesMappingTable genPrimesMappingTable(final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		return genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
-	}
-
-	public static PrimesMappingTable genPrimesMappingTable(final List<String> actualVotingOptions,
-			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		final List<String> actualVotingOptionsExtended = actualVotingOptions.size() < encodedVotingOptions.size() ?
-				IntStream.range(0, encodedVotingOptions.size()).mapToObj(i -> actualVotingOptions.get(i % actualVotingOptions.size()) + i).toList() :
-				actualVotingOptions;
-		final List<String> correctnessInformation = IntStream.range(0, encodedVotingOptions.size())
-				.mapToObj(i -> "correctnessInformation" + i)
-				.toList();
-		return genPrimesMappingTable(actualVotingOptionsExtended, encodedVotingOptions, correctnessInformation);
-	}
-
-	public static PrimesMappingTable genPrimesMappingTable(final List<String> actualVotingOptions,
-			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, final List<String> correctnessInformation) {
-		return PrimesMappingTable.from(IntStream.range(0, encodedVotingOptions.size())
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i),
-						semanticInformation.get(i % semanticInformation.size()), correctnessInformation.get(i)))
-				.toList());
-	}
-
+	/**
+	 * @return a {@link Ballot} representing a simple election with write-ins. There are 4 options where 1 is blank and 1 is write-in.
+	 */
 	public static Ballot genBallot(final String electionEventId, final String ballotId) {
 		final List<ElectionOption> options = List.of(
 				new ElectionOption("B50AE2ACFA2573B9C0A24E7FB483A19C", "E6D91886D8F57596EE31D28949CE477C",
-						semanticInformation.get(0), "677"),
+						"BLANK|EMPTY_CANDIDATE_POSITION-1", "677"),
 				new ElectionOption("063D85D1B62912592F75FEF637472DBD", "A08FFAFBC80EE0AABC3D0F12512B518D",
-						semanticInformation.get(1), "683"),
+						"WRITE_IN|WRITE_IN_POSITION-1", "683"),
 				new ElectionOption("E7F2F9C36F0A68B35FED994D9520B5A0", "363A386062069E54E97426C7E3D42935",
-						semanticInformation.get(2), "691"),
+						"NON_BLANK|Rot|Doris|Doris|1961-11-29", "691"),
 				new ElectionOption("37A26D34507470892FD0D87928FACD8C", "B4CE5EFC36556EC0AA98702760E493E1",
-						semanticInformation.get(3), "709"));
+						"NON_BLANK|Gelb|Henry|Henry|1954-11-29", "709"));
 
 		final List<ElectionAttributes> attributes = List.of(
 				new ElectionAttributes("CF641EC39D9A1E36C0152831E339FF47", "candidates", List.of(), true),
-				new ElectionAttributes("363A386062069E54E97426C7E3D42935", actualVotingOptions.get(2),
+				new ElectionAttributes("363A386062069E54E97426C7E3D42935",
+						"b1d85030-9104-48e6-9108-94cf16b8aad8|9bfe1f69-6d35-4966-b281-a5dc39655e3a",
 						List.of("CF641EC39D9A1E36C0152831E339FF47", "DCF1074F28742AC2D4100BB23C386C39"), false),
-				new ElectionAttributes("B4CE5EFC36556EC0AA98702760E493E1", actualVotingOptions.get(3),
+				new ElectionAttributes("B4CE5EFC36556EC0AA98702760E493E1",
+						"b1d85030-9104-48e6-9108-94cf16b8aad8|b5c605ec-9398-41d9-b934-006c548381c3",
 						List.of("CF641EC39D9A1E36C0152831E339FF47", "8596688335D97699895E93F72A233AC9"), false),
-				new ElectionAttributes("E6D91886D8F57596EE31D28949CE477C", actualVotingOptions.get(0),
+				new ElectionAttributes("E6D91886D8F57596EE31D28949CE477C", "7a31df2c-f3fe-3187-8e3f-a88e31582a64",
 						List.of("CF641EC39D9A1E36C0152831E339FF47"), false),
-				new ElectionAttributes("A08FFAFBC80EE0AABC3D0F12512B518D", actualVotingOptions.get(1),
+				new ElectionAttributes("A08FFAFBC80EE0AABC3D0F12512B518D", "WRITE_IN_7a31df2c-f3fe-3187-8e3f-a88e31582a64",
 						List.of("CF641EC39D9A1E36C0152831E339FF47"), false),
 				new ElectionAttributes("DCF1074F28742AC2D4100BB23C386C39", "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a", List.of(), false),
 				new ElectionAttributes("8596688335D97699895E93F72A233AC9", "list_for_b5c605ec-9398-41d9-b934-006c548381c3", List.of(), false)
