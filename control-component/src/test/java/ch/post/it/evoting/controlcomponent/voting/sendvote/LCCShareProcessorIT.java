@@ -5,9 +5,10 @@ package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.createPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -325,13 +326,14 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final String question1 = "question1";
 		final String question2 = "question2";
 		final String election1 = "election1";
-		final List<String> pTableCorrectnessInformationList = List.of(question1, question1, question1, question2, question2, question2,
+		final List<String> correctnessInformation = List.of(question1, question1, question1, question2, question2, question2,
 				election1, election1, election1, election1);
 		final List<String> actualVotingOptions = List.of("Q1_YES", "Q1_NO", "Q1_EMPTY", "Q2_YES", "Q2_NO", "Q2_EMPTY", "A", "B", "C", "D");
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, actualVotingOptions, pTableCorrectnessInformationList);
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.getPTable().stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(GroupVector.toGroupVector());
+		final List<String> semanticInformation = List.of("NON_BLANK|Q1|YES", "NON_BLANK|Q1|NO", "BLANK|Q1|EMPTY", "NON_BLANK|Q2|YES",
+				"NON_BLANK|Q2|NO", "BLANK|Q2|EMPTY", "NON_BLANK|A", "NON_BLANK|B", "NON_BLANK|C", "BLANK|D");
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(gqGroup, correctnessInformation.size());
+		final PrimesMappingTable primesMappingTable = createPrimesMappingTable(actualVotingOptions, encodedVotingOptions, semanticInformation,
+				correctnessInformation);
 
 		final List<String> ciSelections = List.of(question1, question2, election1);
 
