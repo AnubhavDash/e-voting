@@ -32,7 +32,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
@@ -54,10 +56,12 @@ public class VotingCardSetDataGenerationService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
+	private final PrimesMappingTableService primesMappingTableService;
 
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
+	private final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -69,9 +73,11 @@ public class VotingCardSetDataGenerationService {
 			final BallotBoxRepository ballotBoxRepository,
 			final SetupKeyPairService setupKeyPairService,
 			final VotingCardSetRepository votingCardSetRepository,
+			final PrimesMappingTableService primesMappingTableService,
 			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final NodeContributionsResponsesService nodeContributionsResponsesService,
+			final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.genCMTableAlgorithm = genCMTableAlgorithm;
@@ -80,9 +86,11 @@ public class VotingCardSetDataGenerationService {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.setupKeyPairService = setupKeyPairService;
 		this.votingCardSetRepository = votingCardSetRepository;
+		this.primesMappingTableService = primesMappingTableService;
 		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
+		this.getCorrectnessInformationAlgorithm = getCorrectnessInformationAlgorithm;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
@@ -150,18 +158,21 @@ public class VotingCardSetDataGenerationService {
 							electionEventId, votingCardSetId, verificationCardSetId, chunkId);
 
 					// Prepare and call genCMTable algorithm
+					final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+					final List<String> correctnessInformation = getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable,
+							List.of());
+
 					final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder()
 							.setEncryptionGroup(encryptionGroup)
 							.setElectionEventId(electionEventId)
-							.setBallotId(ballotId)
 							.setVerificationCardSetId(verificationCardSetId)
 							.setSetupSecretKey(setupSecretKey)
+							.setCorrectnessInformation(correctnessInformation)
 							.build();
-					final GenCMTableInput genCMTableInput = new GenCMTableInput.Builder()
-							.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
-							.setEncryptedPreChoiceReturnCodes(combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector())
-							.setPreVoteCastReturnCodes(GroupVector.from(combineEncLongCodeSharesOutput.getPreVoteCastReturnCodesVector()))
-							.build();
+					final GenCMTableInput genCMTableInput = new GenCMTableInput(
+							encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds(),
+							combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector(),
+							GroupVector.from(combineEncLongCodeSharesOutput.getPreVoteCastReturnCodesVector()));
 					final GenCMTableOutput genCMTableOutput = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput);
 					LOGGER.info(
 							"Return codes mapping table successfully generated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}, chunkId: {}]",
@@ -189,9 +200,9 @@ public class VotingCardSetDataGenerationService {
 		returnCodesGenerationOutputChunks.forEach(returnCodesGenerationOutputChunk -> {
 			verificationCardIds.addAll(returnCodesGenerationOutputChunk.verificationCardIds());
 			longVoteCastReturnCodesAllowList.addAll(returnCodesGenerationOutputChunk.longVoteCastReturnCodesAllowList());
-			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().getShortChoiceReturnCodes());
-			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().getShortVoteCastReturnCodes());
-			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().getReturnCodesMappingTable());
+			shortChoiceReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortChoiceReturnCodes());
+			shortVoteCastReturnCodes.addAll(returnCodesGenerationOutputChunk.genCMTableOutput().shortVoteCastReturnCodes());
+			returnCodesMappingTable.putAll(returnCodesGenerationOutputChunk.genCMTableOutput().returnCodesMappingTable());
 		});
 
 		return new ReturnCodesGenerationOutput.Builder()

@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -122,6 +123,7 @@ public class GenVerDatAlgorithm {
 		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
 		final GqGroup gqGroup = setupPublicKey.getGroup();
 		final String ee = checkNotNull(verificationCardSet).electionEventId();
+		final int l_BCK = BCK_LENGTH;
 		final int l_ID = BASE16_ID_LENGTH;
 		final int l_SVK = SVK_LENGTH;
 		final StartVotingKeyAlphabet A_SVK = StartVotingKeyAlphabet.getInstance();
@@ -180,7 +182,6 @@ public class GenVerDatAlgorithm {
 					final ElGamalMultiRecipientCiphertext c_pCC_id = elGamal.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
 
 					// Generate BCK_id.
-					final int l_BCK = 9;
 					String BCK_id;
 
 					do {

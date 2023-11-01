@@ -11,7 +11,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SHORT_
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
@@ -40,8 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 
 /**
  * Implements the GenCMTable algorithm.
@@ -53,28 +50,26 @@ public class GenCMTableAlgorithm {
 	static final int ENCODED_CHOICE_RETURN_CODE_LENGTH = BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 	static final int ENCODED_CAST_RETURN_CODE_LENGTH = BASE64_ENCODED_CAST_RETURN_CODE_LENGTH;
 
-	private final KeyDerivation keyDerivation;
 	private final Hash hash;
-	private final BallotConfigService ballotConfigService;
+	private final Base64 base64;
 	private final Random random;
 	private final ElGamal elGamal;
 	private final Symmetric symmetric;
-	private final Base64 base64;
+	private final KeyDerivation keyDerivation;
 
-	public GenCMTableAlgorithm(final KeyDerivation keyDerivation,
+	public GenCMTableAlgorithm(
 			final Hash hash,
-			final BallotConfigService ballotConfigService,
+			final Base64 base64,
 			final Random random,
 			final ElGamal elGamal,
 			final Symmetric symmetric,
-			final Base64 base64) {
-		this.keyDerivation = keyDerivation;
+			final KeyDerivation keyDerivation) {
 		this.hash = hash;
-		this.ballotConfigService = ballotConfigService;
+		this.base64 = base64;
 		this.random = random;
 		this.elGamal = elGamal;
 		this.symmetric = symmetric;
-		this.base64 = base64;
+		this.keyDerivation = keyDerivation;
 	}
 
 	/**
@@ -90,36 +85,33 @@ public class GenCMTableAlgorithm {
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
 	 *                                      <li>There are less secret key elements than pre-Choice Return codes elements.</li>
+	 *                                      <li>The correctness information and encrypted pre-Choice Return Code do not have the same size n.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public GenCMTableOutput genCMTable(final GenCMTableContext context, final GenCMTableInput input) {
-
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross group check.
+		// Cross-checks.
 		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+
+		final int n = context.getCorrectnessInformation().size();
+		checkArgument(n == input.encryptedPreChoiceReturnCodes().get(0).size(),
+				"The correctness information and encrypted pre-Choice Return Code must have the same size n.");
 
 		// Variables.
 		final String ee = context.getElectionEventId();
 		final ElGamalMultiRecipientPrivateKey sk_setup = context.getSetupSecretKey();
+		final List<String> tau = context.getCorrectnessInformation();
 		final int L_CC = SHORT_CHOICE_RETURN_CODE_LENGTH;
 		final int L_VCC = SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 
-		final List<String> vc = input.getVerificationCardIds();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pC = input.getEncryptedPreChoiceReturnCodes();
-		final GroupVector<GqElement, GqGroup> pVCC = input.getPreVoteCastReturnCodes();
+		final List<String> vc = input.verificationCardIds();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pC = input.encryptedPreChoiceReturnCodes();
+		final GroupVector<GqElement, GqGroup> pVCC = input.preVoteCastReturnCodes();
 
-		final int N_E = input.getEncryptedPreChoiceReturnCodes().size();
-		final int n = input.getEncryptedPreChoiceReturnCodes().get(0).size();
-		final int omega = sk_setup.size();
-
-		// Require n ≤ ω.
-		checkArgument(n <= omega, "There cannot be more encrypted pre-Choice Return codes elements than secret key elements.");
-
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = getCombinedCorrectnessInformation(context.getElectionEventId(),
-				context.getBallotId());
+		final int N_E = input.encryptedPreChoiceReturnCodes().size();
 
 		// Operation.
 		final Map<String, String> CMtable = new ConcurrentHashMap<>();
@@ -135,14 +127,13 @@ public class GenCMTableAlgorithm {
 					final String vc_id = vc.get(id);
 
 					for (int k = 0; k < n; k++) {
-						final GqElement pC_id_k = pC_id.get(k);
-						final byte[] lCC_id_k = hash.recursiveHash(pC_id_k, HashableString.from(vc_id), HashableString.from(ee),
-								HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k)));
+						final byte[] lCC_id_k = hash.recursiveHash(pC_id.get(k), HashableString.from(vc_id), HashableString.from(ee),
+								HashableString.from(tau.get(k)));
 
 						final byte[] skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
 						final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
-								Collections.emptyList());
+								List.of());
 
 						final String lCC_id_k_HB64 = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_k)));
 						final String ctCC_id_k_B64 = base64.base64Encode(Bytes.concat(ctCC_id_k.getCiphertext(), ctCC_id_k.getNonce()));
@@ -157,8 +148,7 @@ public class GenCMTableAlgorithm {
 
 					final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
-					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id),
-							Collections.emptyList());
+					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id), List.of());
 
 					final String lVCC_id_HB64 = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
 					final String ctVCC_id_B64 = base64.base64Encode(Bytes.concat(ctVCC_id.getCiphertext(), ctVCC_id.getNonce()));
@@ -174,16 +164,7 @@ public class GenCMTableAlgorithm {
 		// Order(CMtable, 1). The TreeMap reorders the entries by their key to ensure that the original order of insertion is completely lost.
 		final SortedMap<String, String> ordered_CMtable = new TreeMap<>(CMtable);
 
-		return new GenCMTableOutput.Builder()
-				.setReturnCodesMappingTable(ordered_CMtable)
-				.setShortChoiceReturnCodes(CC)
-				.setShortVoteCastReturnCodes(VCC)
-				.build();
-	}
-
-	private CombinedCorrectnessInformation getCombinedCorrectnessInformation(final String electionEventId, final String ballotId) {
-		final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
-		return new CombinedCorrectnessInformation(ballot);
+		return new GenCMTableOutput(ordered_CMtable, CC, VCC);
 	}
 
 }

@@ -54,6 +54,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
@@ -284,4 +285,10 @@ public class SecureDataManagerConfig {
 			final Argon2 argon2) {
 		return new StreamedEncryptionDecryptionService(random, argon2);
 	}
+
+	@Bean
+	public GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm() {
+		return new GetCorrectnessInformationAlgorithm();
+	}
+
 }

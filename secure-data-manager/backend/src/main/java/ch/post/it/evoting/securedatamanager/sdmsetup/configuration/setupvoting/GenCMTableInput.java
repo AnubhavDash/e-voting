@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
@@ -22,10 +22,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 /**
  * Regroups the inputs of the GenCMTable algorithm.
  */
-public class GenCMTableInput {
-	private final List<String> verificationCardIds;
-	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes;
-	private final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes;
+public record GenCMTableInput(List<String> verificationCardIds, GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes,
+							  GroupVector<GqElement, GqGroup> preVoteCastReturnCodes) {
 
 	/**
 	 * @throws NullPointerException      if any of the fields is null or {@code verificationCardIds} contains any null value.
@@ -37,19 +35,15 @@ public class GenCMTableInput {
 	 *                                   </ul>
 	 * @throws FailedValidationException if the {@code verificationCardIds} values do not comply with the UUID format.
 	 */
-	private GenCMTableInput(final List<String> verificationCardIds,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes,
-			final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes) {
-
-		checkNotNull(verificationCardIds);
-		checkNotNull(encryptedPreChoiceReturnCodes);
-		checkNotNull(preVoteCastReturnCodes);
-
-		final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
-		verificationCardIdsCopy.forEach(Validations::validateUUID);
+	public GenCMTableInput {
+		verificationCardIds = checkNotNull(verificationCardIds).stream()
+				.map(Validations::validateUUID)
+				.toList();
+		encryptedPreChoiceReturnCodes = GroupVector.from(checkNotNull(encryptedPreChoiceReturnCodes));
+		preVoteCastReturnCodes = GroupVector.from(checkNotNull(preVoteCastReturnCodes));
 
 		// Input size checks.
-		final List<Integer> inputsSize = Arrays.asList(verificationCardIdsCopy.size(), encryptedPreChoiceReturnCodes.size(),
+		final List<Integer> inputsSize = Arrays.asList(verificationCardIds.size(), encryptedPreChoiceReturnCodes.size(),
 				preVoteCastReturnCodes.size());
 		checkArgument(inputsSize.stream().allMatch(size -> size > 0), "All inputs must not be empty.");
 		checkArgument(allEqual(inputsSize.stream(), Function.identity()), "All inputs sizes must be the same.");
@@ -58,54 +52,27 @@ public class GenCMTableInput {
 		checkArgument(encryptedPreChoiceReturnCodes.getGroup().equals(preVoteCastReturnCodes.getGroup()),
 				"All inputs must have the same Gq group.");
 
-		// Ensure that all verificationCardIds are unique
+		// Ensure that all verificationCardIds are unique.
 		checkArgument(hasNoDuplicates(verificationCardIds), "All verificationCardIds must be unique.");
-
-		this.verificationCardIds = verificationCardIdsCopy;
-		this.encryptedPreChoiceReturnCodes = encryptedPreChoiceReturnCodes;
-		this.preVoteCastReturnCodes = preVoteCastReturnCodes;
 	}
 
-	public List<String> getVerificationCardIds() {
-		return verificationCardIds;
+	@Override
+	public List<String> verificationCardIds() {
+		return List.copyOf(verificationCardIds);
 	}
 
-	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedPreChoiceReturnCodes() {
-		return encryptedPreChoiceReturnCodes;
+	@Override
+	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes() {
+		return GroupVector.from(encryptedPreChoiceReturnCodes);
 	}
 
-	public GroupVector<GqElement, GqGroup> getPreVoteCastReturnCodes() {
-		return preVoteCastReturnCodes;
+	@Override
+	public GroupVector<GqElement, GqGroup> preVoteCastReturnCodes() {
+		return GroupVector.from(preVoteCastReturnCodes);
 	}
 
 	public GqGroup getGroup() {
 		return this.encryptedPreChoiceReturnCodes.getGroup();
 	}
 
-	public static class Builder {
-		private List<String> verificationCardIds;
-		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes;
-		private GroupVector<GqElement, GqGroup> preVoteCastReturnCodes;
-
-		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
-			this.verificationCardIds = verificationCardIds;
-			return this;
-		}
-
-		public Builder setEncryptedPreChoiceReturnCodes(
-				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes) {
-			this.encryptedPreChoiceReturnCodes = encryptedPreChoiceReturnCodes;
-			return this;
-		}
-
-		public Builder setPreVoteCastReturnCodes(
-				final GroupVector<GqElement, GqGroup> encryptedPreVoteCastReturnCodes) {
-			this.preVoteCastReturnCodes = encryptedPreVoteCastReturnCodes;
-			return this;
-		}
-
-		public GenCMTableInput build() {
-			return new GenCMTableInput(verificationCardIds, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes);
-		}
-	}
 }
