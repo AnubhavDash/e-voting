@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_CANDIDATES;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_LISTS;
@@ -129,7 +129,7 @@ public class BallotContestFactory {
 		final boolean electionWithLists = electionInformationType.getList().stream().anyMatch(not(ListType::isListEmpty));
 
 		final ElectionType electionType = electionInformationType.getElection();
-		final String contestId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		final String contestId = random.genRandomBase16String(ID_LENGTH);
 		final String defaultTitle = getInLanguage(LanguageType.DE, electionType.getElectionDescription().getElectionDescriptionInfo(),
 				ElectionDescriptionInfo::getLanguage, ElectionDescriptionInfo::getElectionDescription);
 		final boolean fullBlank = true;
@@ -319,7 +319,7 @@ public class BallotContestFactory {
 				.toList();
 
 		// create a candidate question
-		questions.add(createElectionQuestion(random.genRandomBase16String(BASE16_ID_LENGTH),
+		questions.add(createElectionQuestion(random.genRandomBase16String(ID_LENGTH),
 				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
 				electionType.getCandidateAccumulation().intValue(), blankAttributeIds, writeInAttributeIds,
 				electionTypeAttributeIds.candidatesAttributeId()));
@@ -327,7 +327,7 @@ public class BallotContestFactory {
 		// create a list question if at least one list is not empty
 		if (electionWithLists) {
 			checkState(!electionType.isWriteInsAllowed(), "There cannot be write-ins with multiple lists.");
-			questions.add(createElectionQuestion(random.genRandomBase16String(BASE16_ID_LENGTH), 1, 0, 1,
+			questions.add(createElectionQuestion(random.genRandomBase16String(ID_LENGTH), 1, 0, 1,
 					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification())), List.of(),
 					electionTypeAttributeIds.listsAttributeId()));
 		}
@@ -342,7 +342,7 @@ public class BallotContestFactory {
 	}
 
 	private static Contest createVoteContest(final VoteType voteType, final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
-		final String contestId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		final String contestId = random.genRandomBase16String(ID_LENGTH);
 		final String defaultTitle = getInLanguage(LanguageType.DE, voteType.getVoteDescription().getVoteDescriptionInfo(),
 				VoteDescriptionInfo::getLanguage, VoteDescriptionInfo::getVoteDescription);
 
@@ -528,14 +528,14 @@ public class BallotContestFactory {
 							.get(blankAnswer.getAnswerIdentification());
 					final String questionNumber = question.getQuestionNumber();
 
-					return createGenericQuestion(random.genRandomBase16String(BASE16_ID_LENGTH), 1, 0, 1, List.of(attributeAnswerIdBlank), List.of(),
+					return createGenericQuestion(random.genRandomBase16String(ID_LENGTH), 1, 0, 1, List.of(attributeAnswerIdBlank), List.of(),
 							attributeQuestionId, questionNumber, variantBallot, ballotIdentification);
 				})
 				.toList();
 	}
 
 	private static ElectionOption createGenericOption(final String attribute, final String semantics) {
-		final String optionId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		final String optionId = random.genRandomBase16String(ID_LENGTH);
 		final String representation = "1";
 		return new ElectionOption(optionId, attribute, semantics, representation);
 	}

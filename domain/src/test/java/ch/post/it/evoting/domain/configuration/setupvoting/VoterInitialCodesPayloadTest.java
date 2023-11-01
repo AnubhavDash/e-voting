@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,8 +31,8 @@ class VoterInitialCodesPayloadTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		voterInitialCodesList = Stream.generate(this::generateVoterInitialCodes).limit(5).toList();
 	}
 
@@ -101,8 +101,8 @@ class VoterInitialCodesPayloadTest {
 
 	private VoterInitialCodes generateVoterInitialCodes() {
 		final String voterIdentification = RANDOM.genRandomBase64String(50);
-		final String votingCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		final String verificationCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String startVotingKey = ElectionSetupUtils.genStartVotingKey();
 		final String extendedAuthenticationFactor = String.join("", RANDOM.genUniqueDecimalStrings(4, 2));
 		final String ballotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH, 1).get(0);

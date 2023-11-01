@@ -27,14 +27,10 @@ describe("Get key algorithm", function() {
         verificationCardSetId: authenticateVoterResponseJson.voterAuthenticationData.verificationCardSetId,
         electionPublicKey: primitivesParams.electionPublicKey,
         choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
-        encodedVotingOptions: primitivesParams.encodedVotingOptions,
-        actualVotingOptions: primitivesParams.actualVotingOptions,
-        semanticInformation: primitivesParams.semanticInformation,
-        ciSelections: primitivesParams.correctnessInformationSelections,
-        ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
+        primesMappingTable: primitivesParams.primesMappingTable,
         characterLengthOfTheStartVotingKey: 24
       },
-      "qbzhghrf88ncz65jjp7qg6bk",
+      "ptbni9gqn4kz2yk5s429rrmt",
       parsedVerificationCard.verificationCardKeystore,
       parsedVerificationCard.id
     );

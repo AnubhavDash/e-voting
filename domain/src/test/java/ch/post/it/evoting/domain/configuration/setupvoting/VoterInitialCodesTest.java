@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -36,8 +36,8 @@ class VoterInitialCodesTest {
 	@BeforeEach
 	void setup() {
 		voterIdentification = RANDOM.genRandomBase64String(50);
-		votingCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		verificationCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		startVotingKey = ElectionSetupUtils.genStartVotingKey();
 		extendedAuthenticationFactor = String.join("", RANDOM.genUniqueDecimalStrings(4, 2));
 		ballotCastingKey = RANDOM.genUniqueDecimalStrings(BCK_LENGTH, 1).get(0);

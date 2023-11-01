@@ -96,7 +96,6 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService sut =
 			new SetupComponentVerificationCardKeystoresPayloadGenerationService(
-					entityHelper,
 					genCredDatAlgorithm,
 					electionEventService,
 					votingCardSetRepository,

@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -72,8 +72,8 @@ class ElectoralBoardConstitutionServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(ID_LENGTH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(ID_LENGTH);
 
 	private static final String CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_1 =
 			ElectoralBoardConstitutionServiceTest.class.getSimpleName() + "/controlComponentPublicKeysPayload.1.json";

@@ -55,8 +55,8 @@ class CreateLCCShareContextTest {
 
 		encryptionGroup = GroupTestData.getLargeGqGroup();
 
-		electionEventId = RANDOM.genRandomBase16String(Constants.BASE16_ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(Constants.ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(Constants.ID_LENGTH);
 
 		blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
 
@@ -72,7 +72,7 @@ class CreateLCCShareContextTest {
 		while (!allDistinct);
 		final List<String> allowList = partialChoiceReturnCodes.stream()
 				.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), encryptionGroup))
-				.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(RANDOM.genRandomBase16String(Constants.BASE16_ID_LENGTH)),
+				.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(RANDOM.genRandomBase16String(Constants.ID_LENGTH)),
 						HashableString.from(electionEventId)))
 				.map(base64::base64Encode)
 				.toList();

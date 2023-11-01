@@ -7,40 +7,28 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 public final class GenCredDatContext {
+	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private final PrimesMappingTable primesMappingTable;
-	private final List<String> correctnessInformationSelections;
-	private final List<String> correctnessInformationVotingOptions;
-	private final GqGroup encryptionGroup;
 
-	private GenCredDatContext(
-			final String electionEventId,
-			final String verificationCardSetId,
-			final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
-			final PrimesMappingTable primesMappingTable,
-			final List<String> correctnessInformationSelections,
-			final List<String> correctnessInformationVotingOptions,
-			final GqGroup encryptionGroup) {
+	private GenCredDatContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
+			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
+			final PrimesMappingTable primesMappingTable) {
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
 		this.electionPublicKey = electionPublicKey;
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 		this.primesMappingTable = primesMappingTable;
-		this.correctnessInformationSelections = correctnessInformationSelections;
-		this.correctnessInformationVotingOptions = correctnessInformationVotingOptions;
 		this.encryptionGroup = encryptionGroup;
 	}
 
@@ -64,14 +52,6 @@ public final class GenCredDatContext {
 		return primesMappingTable;
 	}
 
-	public List<String> correctnessInformationSelections() {
-		return correctnessInformationSelections;
-	}
-
-	public List<String> correctnessInformationVotingOptions() {
-		return correctnessInformationVotingOptions;
-	}
-
 	public GqGroup encryptionGroup() {
 		return encryptionGroup;
 	}
@@ -85,32 +65,23 @@ public final class GenCredDatContext {
 			return false;
 		}
 		final GenCredDatContext that = (GenCredDatContext) o;
-		return Objects.equals(electionEventId, that.electionEventId) && Objects.equals(verificationCardSetId,
-				that.verificationCardSetId) && Objects.equals(electionPublicKey, that.electionPublicKey) && Objects.equals(
+		return Objects.equals(encryptionGroup, that.encryptionGroup) && Objects.equals(electionEventId, that.electionEventId) && Objects.equals(
+				verificationCardSetId, that.verificationCardSetId) && Objects.equals(electionPublicKey, that.electionPublicKey) && Objects.equals(
 				choiceReturnCodesEncryptionPublicKey, that.choiceReturnCodesEncryptionPublicKey) && Objects.equals(primesMappingTable,
-				that.primesMappingTable) && Objects.equals(correctnessInformationSelections, that.correctnessInformationSelections)
-				&& Objects.equals(correctnessInformationVotingOptions, that.correctnessInformationVotingOptions)
-				&& Objects.equals(encryptionGroup, that.encryptionGroup);
+				that.primesMappingTable);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey, primesMappingTable,
-				correctnessInformationSelections, correctnessInformationVotingOptions, encryptionGroup);
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
+				primesMappingTable);
 	}
 
 	@Override
 	public String toString() {
-		return "GenCredDatContext{" +
-				"electionEventId='" + electionEventId + '\'' +
-				", verificationCardSetId='" + verificationCardSetId + '\'' +
-				", electionPublicKey=" + electionPublicKey +
-				", choiceReturnCodesEncryptionPublicKey=" + choiceReturnCodesEncryptionPublicKey +
-				", primesMappingTable=" + primesMappingTable +
-				", correctnessInformationSelections=" + correctnessInformationSelections +
-				", correctnessInformationVotingOptions=" + correctnessInformationVotingOptions +
-				", encryptionGroup=" + encryptionGroup +
-				'}';
+		return "GenCredDatContext{" + "encryptionGroup=" + encryptionGroup + ", electionEventId='" + electionEventId + ", verificationCardSetId='"
+				+ verificationCardSetId + ", electionPublicKey=" + electionPublicKey + ", choiceReturnCodesEncryptionPublicKey="
+				+ choiceReturnCodesEncryptionPublicKey + ", primesMappingTable=" + primesMappingTable + '}';
 	}
 
 	public static class Builder {
@@ -120,8 +91,6 @@ public final class GenCredDatContext {
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
 		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 		private PrimesMappingTable primesMappingTable;
-		private List<String> correctnessInformationSelections;
-		private List<String> correctnessInformationVotingOptions;
 
 		public GenCredDatContext build() {
 
@@ -130,8 +99,6 @@ public final class GenCredDatContext {
 			checkNotNull(electionPublicKey);
 			checkNotNull(choiceReturnCodesEncryptionPublicKey);
 			checkNotNull(primesMappingTable);
-			checkNotNull(correctnessInformationSelections);
-			checkNotNull(correctnessInformationVotingOptions);
 
 			final GqGroup gqGroup = electionPublicKey.getGroup();
 
@@ -146,16 +113,8 @@ public final class GenCredDatContext {
 			// The constructor of the PrimesMappingTableEntries ensures the actualVotingOptions, encodedVotingOptions and semanticInformation does
 			// not contain null elements.
 
-			checkArgument(correctnessInformationSelections.stream().allMatch(Objects::nonNull),
-					"The correctness information selections must contains only non-null elements.");
-			checkArgument(correctnessInformationVotingOptions.stream().allMatch(Objects::nonNull),
-					"The correctness information voting options must contains only non-null elements.");
-
-			correctnessInformationSelections.forEach(Validations::validateUUID);
-			correctnessInformationVotingOptions.forEach(Validations::validateUUID);
-
-			return new GenCredDatContext(electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-					primesMappingTable, correctnessInformationSelections, correctnessInformationVotingOptions, gqGroup);
+			return new GenCredDatContext(gqGroup, electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
+					primesMappingTable);
 		}
 
 		public Builder setElectionEventId(final String electionEventId) {
@@ -180,16 +139,6 @@ public final class GenCredDatContext {
 
 		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
 			this.primesMappingTable = primesMappingTable;
-			return this;
-		}
-
-		public Builder setCorrectnessInformationSelections(final List<String> correctnessInformationSelections) {
-			this.correctnessInformationSelections = List.copyOf(correctnessInformationSelections);
-			return this;
-		}
-
-		public Builder setCorrectnessInformationVotingOptions(final List<String> correctnessInformationVotingOptions) {
-			this.correctnessInformationVotingOptions = List.copyOf(correctnessInformationVotingOptions);
 			return this;
 		}
 

@@ -56,6 +56,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
@@ -149,6 +150,11 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
+	GetHashContextAlgorithm getHashContextAlgorithm() {
+		return new GetHashContextAlgorithm();
+	}
+
+	@Bean
 	GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm() {
 		return new GetEncodedVotingOptionsAlgorithm();
 	}
@@ -203,11 +209,8 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof,
-			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
-			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm,
-			final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm) {
-		return new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof, getEncodedVotingOptionsAlgorithm, getActualVotingOptionsAlgorithm,
-				getSemanticInformationAlgorithm);
+			final GetHashContextAlgorithm getHashContextAlgorithm) {
+		return new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof, getHashContextAlgorithm);
 	}
 
 	@Bean

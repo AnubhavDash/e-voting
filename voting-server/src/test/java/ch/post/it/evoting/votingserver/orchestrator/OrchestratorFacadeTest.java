@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -63,9 +63,9 @@ class OrchestratorFacadeTest {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		final String verificationCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	}
 
@@ -135,7 +135,7 @@ class OrchestratorFacadeTest {
 		final Random random = RandomFactory.createRandom();
 		final String verificationCardSetAlias = random.genRandomBase64String(100);
 		final String verificationCardSetDescription = random.genRandomBase64String(100);
-		final String ballotBoxId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		final String ballotBoxId = random.genRandomBase16String(ID_LENGTH);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 		final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(5);
 		final boolean testBallotBox = Math.random() < 0.5;

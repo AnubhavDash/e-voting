@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -80,14 +80,14 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	void setup() {
 		reset(encLongCodeShareRepository);
 
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		chunkId = 0;
 		chunkCount = 5;
 		final List<String> partialChoiceReturnCodes = Stream.generate(() -> RANDOM.genRandomBase64String(4)).limit(5).toList();
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final String verificationCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final ElGamalMultiRecipientCiphertext encryptedHashedSquaredConfirmationKey = elGamalGenerator.genRandomCiphertext(1);
 		final ElGamalMultiRecipientCiphertext encryptedHashedSquaredPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(5);
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = elGamalGenerator.genRandomPublicKey(1);
@@ -133,7 +133,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@DisplayName("computeGenEncLongCodeShares with election event id different from setup component verification data throws an IllegalArgumentException")
 	@Test
 	void computeGenEncLongCodeSharesWithInconsistentElectionEventIdThrows() {
-		final String otherElectionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String otherElectionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		assertThrows(IllegalArgumentException.class,
 				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(otherElectionEventId, verificationCardSetId, -1,
 						setupComponentVerificationDataPayload));
@@ -142,7 +142,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@DisplayName("computeGenEncLongCodeShares with verification card set id different from setup component verification data throws an IllegalArgumentException")
 	@Test
 	void computeGenEncLongCodeSharesWithInconsistentVerificationCardSetIdThrows() {
-		final String otherVerificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String otherVerificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		assertThrows(IllegalArgumentException.class,
 				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, otherVerificationCardSetId, -1,
 						setupComponentVerificationDataPayload));
@@ -278,7 +278,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	}
 
 	private ControlComponentCodeShare createControlComponentCodeShare(final GqGroup gqGroup) {
-		final String verificationCardId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);

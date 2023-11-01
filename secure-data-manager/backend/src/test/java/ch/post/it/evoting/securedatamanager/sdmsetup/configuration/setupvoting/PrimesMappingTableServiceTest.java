@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -64,8 +64,8 @@ class PrimesMappingTableServiceTest {
 			reset(primesMappingTableFileRepository);
 
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			electionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
-			verificationCardSetId = random.genRandomBase16String(BASE16_ID_LENGTH);
+			electionEventId = random.genRandomBase16String(ID_LENGTH);
+			verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
 
 			primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
 		}
@@ -108,8 +108,8 @@ class PrimesMappingTableServiceTest {
 			void setUp() {
 				reset(primesMappingTableFileRepository);
 
-				electionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
-				verificationCardSetId = random.genRandomBase16String(BASE16_ID_LENGTH);
+				electionEventId = random.genRandomBase16String(ID_LENGTH);
+				verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
 
 				final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 				final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
@@ -143,7 +143,7 @@ class PrimesMappingTableServiceTest {
 			@Test
 			@DisplayName("non existing primes mapping table throws IllegalStateException")
 			void nonExistingPrimesMappingTable() {
-				final String otherElectionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
+				final String otherElectionEventId = random.genRandomBase16String(ID_LENGTH);
 
 				final IllegalStateException exception = assertThrows(IllegalStateException.class,
 						() -> primesMappingTableService.load(otherElectionEventId, verificationCardSetId));

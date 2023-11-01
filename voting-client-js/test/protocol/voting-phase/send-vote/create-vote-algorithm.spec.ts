@@ -58,9 +58,9 @@ describe("Create vote algorithm", function(): void {
       {
         encryptionGroup: primitivesParams.encryptionGroup,
         electionEventId: testParameters.electionEventId || authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-        numberOfSelectableVotingOptions: 2,
-        numberOfAllowedWriteInsPlusOne: primitivesParams.totalNumberOfWriteIns + 1,
-        primesMappingTable: primitivesParams.primesMappingTable
+        verificationCardSetId: testParameters.verificationCardSetId || authenticateVoterResponseJson.voterAuthenticationData.verificationCardSetId,
+        primesMappingTable: primitivesParams.primesMappingTable,
+        numberOfAllowedWriteInsPlusOne: primitivesParams.totalNumberOfWriteIns + 1
       },
       testParameters.verificationCardId || parsedVerificationCard.id,
       testParameters.selectedVotingOptions || getSelectedVotingOptions(actualVotingOptions, 2),
@@ -84,7 +84,6 @@ describe("Create vote algorithm", function(): void {
     const context_group_pk_CCR_group_error: string =
       "The encryption group of the context must equal the encryption group of the choice return codes encryption public key.";
     const EL_pk_k_id_group_error: string = "The encryption group of the context must equal the order of the verification card secret key.";
-    const s_id_length_error: string = "The size of the vector of selected actual voting options must be equal to the number of selectable voting options";
 
     test("a different group between context and election public key", function() {
       const differentGroupGqElements: GqElement[] = otherGqGroupGenerator.genRandomGqElements(2);
@@ -113,12 +112,7 @@ describe("Create vote algorithm", function(): void {
 
     test("no selections", function() {
       expect(() => runCreateVote({ selectedVotingOptions: getSelectedVotingOptions(actualVotingOptions, 0) }))
-        .toThrow(new Error(s_id_length_error));
-    });
-
-    test("more than phi selections", function() {
-      expect(() => runCreateVote({ selectedVotingOptions: getSelectedVotingOptions(actualVotingOptions, 3) }))
-        .toThrow(new Error(s_id_length_error));
+        .toThrow(new Error("The number of selectable voting options must be greater than zero and less than or equal to the maximum value of voting options."));
     });
 
     test("duplicate selections", function() {

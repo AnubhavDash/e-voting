@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
@@ -42,8 +42,8 @@ class QueuedComputeChunkIdsServiceTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 	}
 
 	@DisplayName("getQueuedComputeChunksIds with null arguments throws a NullPointerException")

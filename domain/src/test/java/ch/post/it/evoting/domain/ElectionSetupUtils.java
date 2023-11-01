@@ -61,11 +61,11 @@ public class ElectionSetupUtils {
 				new ElectionAttributes("8596688335D97699895E93F72A233AC9", "list_for_b5c605ec-9398-41d9-b934-006c548381c3", List.of(), false)
 		);
 
-		final Question question = new Question(random.genRandomBase16String(Constants.BASE16_ID_LENGTH), 1, 1, 1, true,
+		final Question question = new Question(random.genRandomBase16String(Constants.ID_LENGTH), 1, 1, 1, true,
 				List.of("E6D91886D8F57596EE31D28949CE477C"), List.of("A08FFAFBC80EE0AABC3D0F12512B518D"), "CF641EC39D9A1E36C0152831E339FF47",
 				List.of(), "-", false, "-");
 
-		final Contest contest = new Contest(random.genRandomBase16String(Constants.BASE16_ID_LENGTH), "Beispielwahl mit Write-Ins",
+		final Contest contest = new Contest(random.genRandomBase16String(Constants.ID_LENGTH), "Beispielwahl mit Write-Ins",
 				"Beispielwahl mit Write-Ins", "b1d85030-9104-48e6-9108-94cf16b8aad8", "listsAndCandidates", true, options, attributes,
 				List.of(question));
 

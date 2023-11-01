@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -133,7 +133,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIdsAndCredentialId with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsAndCredentialIdWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
-		final String differentElectionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String differentElectionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -149,7 +149,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIdsAndCredentialId with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
 	void validateContextIdsAndCredentialIdWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
-		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, differentVerificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -165,7 +165,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIdsAndCredentialId with inconsistent credential id throws an IllegalArgumentException")
 	void validateContextIdsAndCredentialIdWithInconsistentCredentialIdThrows() {
-		final String differentCredentialId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String differentCredentialId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, verificationCardSetId,
 				differentCredentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -187,7 +187,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIds with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
-		final String differentElectionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String differentElectionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -203,7 +203,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIds with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
-		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, differentVerificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);

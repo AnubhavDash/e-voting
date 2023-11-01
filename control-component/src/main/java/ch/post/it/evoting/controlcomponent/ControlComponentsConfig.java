@@ -38,6 +38,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
@@ -114,6 +115,11 @@ public class ControlComponentsConfig {
 	@Bean
 	GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm() {
 		return new GetBlankCorrectnessInformationAlgorithm();
+	}
+
+	@Bean
+	GetHashContextAlgorithm getHashContextAlgorithm() {
+		return new GetHashContextAlgorithm();
 	}
 
 	@Bean

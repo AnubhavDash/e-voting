@@ -42,10 +42,10 @@ public class ElectionSetupUtils {
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> {
-					final String verificationCardSetId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+					final String verificationCardSetId = random.genRandomBase16String(Constants.ID_LENGTH);
 					final String verificationCardSetAlias = verificationCardSetId + "_alias";
 					final String verificationCardSetDescription = verificationCardSetId + "_description";
-					final String ballotBoxId = random.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+					final String ballotBoxId = random.genRandomBase16String(Constants.ID_LENGTH);
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 

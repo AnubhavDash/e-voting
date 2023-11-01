@@ -37,9 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
 /**
  * Tests of GenCredDatAlgorithm.
@@ -74,19 +72,11 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private final PrimesMappingTable primesMappingTable = genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
 	private final String electionEventId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
 	private final String verificationCardSetId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final List<String> ciSelections = Stream.generate(
-					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
-			.limit(maxSize).toList();
-	private final List<String> ciVotingOptions = Stream.generate(
-					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
-			.limit(maxSize).toList();
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 	private final Base64 base64 = BaseEncodingFactory.createBase64();
 	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
-	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
-	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
-	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
+	private final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 
 	private GenCredDatContext context;
 	private GenCredDatInput input;
@@ -100,8 +90,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 		assertNotNull(hash, "hashService");
 		assertNotNull(symmetric, "symmetricService");
 
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2, getEncodedVotingOptionsAlgorithm,
-				getActualVotingOptionsAlgorithm, getSemanticInformationAlgorithm);
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64, argon2, getHashContextAlgorithm);
 	}
 
 	@Test
@@ -131,8 +120,6 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.setPrimesMappingTable(primesMappingTable)
-				.setCorrectnessInformationSelections(ciSelections)
-				.setCorrectnessInformationVotingOptions(ciVotingOptions)
 				.build();
 	}
 

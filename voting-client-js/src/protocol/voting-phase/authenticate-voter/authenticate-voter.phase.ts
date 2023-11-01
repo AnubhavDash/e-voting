@@ -93,11 +93,7 @@ export class AuthenticateVoterPhase {
           verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
           electionPublicKey: primitivesParams.electionPublicKey,
           choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
-          encodedVotingOptions: primitivesParams.encodedVotingOptions,
-          actualVotingOptions: primitivesParams.actualVotingOptions,
-          semanticInformation: primitivesParams.semanticInformation,
-          ciSelections: primitivesParams.correctnessInformationSelections,
-          ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
+          primesMappingTable: primitivesParams.primesMappingTable,
           characterLengthOfTheStartVotingKey: CHARACTER_LENGTH_OF_START_VOTING_KEY
         },
         startVotingKey,

@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -63,9 +63,9 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private static final Random random = RandomFactory.createRandom();
 	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
 	private static final List<String> BALLOT_ALIAS_LIST = List.of("BE-CH-1|BE-MU-10001 + BE-CT-1|BE-MU-10001");
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
-	private static final String VOTING_CARD_SET_ID = random.genRandomBase16String(BASE16_ID_LENGTH);
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(ID_LENGTH);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(ID_LENGTH);
+	private static final String VOTING_CARD_SET_ID = random.genRandomBase16String(ID_LENGTH);
 
 	private static final BigInteger P = new BigInteger(
 			"4688924687101842747043789622943639451238379583421515083490992727662966887592566806385937818968022125389969548661587837554751555551125316712096348517237427873704786293289327916804886782297937842786976257115026543950184245775805780806466220397371589271121288423507399259602000829340247207828163695625078614543895796426520749021726851028889703185286047412971103954221566262244551464311742715148749253272752397456639673970809661134301137187709504653404337846916552289737947354931132013578668381751783880929044628310827581093820299384525520498865891279620245835238216578248104372858793870818677470303875907983918128169426975079981824932085456362035949171853839641915630629131160070262536188292899390408699336228786000874475423989873636678599713537438189405718684830889918695758274995475275472436678812224043372657209577592652124268309300980776740510688847875393810499063675510899395946989871928027318991345508642195522561212328039");
@@ -121,21 +121,21 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		when(genVerDatService.genVerDat(any(), anyInt())).thenReturn(
 				List.of(getGenVerDatOutput(
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH)),
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH)),
 						getGenVerDatOutput(
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH)),
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH)),
 						getGenVerDatOutput(
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH)),
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH)),
 						getGenVerDatOutput(
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH),
-								random.genRandomBase16String(BASE16_ID_LENGTH))));
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH),
+								random.genRandomBase16String(ID_LENGTH))));
 
 		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPrecomputationPayloads(any(), any(), any(), any(), any(), any());
 

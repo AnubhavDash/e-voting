@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -59,8 +59,8 @@ class PrimesMappingTableFileRepositoryTest {
 		@BeforeEach
 		void setUp() {
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			final String electionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
-			final String verificationCardSetId = random.genRandomBase16String(BASE16_ID_LENGTH);
+			final String electionEventId = random.genRandomBase16String(ID_LENGTH);
+			final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
 
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
 
@@ -95,8 +95,8 @@ class PrimesMappingTableFileRepositoryTest {
 		@BeforeAll
 		void setUpAll() {
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			electionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
-			verificationCardSetId = random.genRandomBase16String(BASE16_ID_LENGTH);
+			electionEventId = random.genRandomBase16String(ID_LENGTH);
+			verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
 
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
 			final PrimesMappingTableFileEntity primesMappingTableFileEntity = new PrimesMappingTableFileEntity(encryptionGroup, electionEventId,
@@ -123,7 +123,7 @@ class PrimesMappingTableFileRepositoryTest {
 		@Test
 		@DisplayName("non existing entity returns empty")
 		void nonExistingEntity() {
-			final String otherElectionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
+			final String otherElectionEventId = random.genRandomBase16String(ID_LENGTH);
 
 			assertTrue(primesMappingTableFileRepository.findByVerificationCardSetId(otherElectionEventId, verificationCardSetId).isEmpty());
 		}

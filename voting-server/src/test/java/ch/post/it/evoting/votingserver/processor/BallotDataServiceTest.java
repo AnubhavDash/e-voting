@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 
@@ -36,8 +36,8 @@ class BallotDataServiceTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		ballotId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
 		ballot = mock(Ballot.class);
 		ballotTextJson = RANDOM.genRandomBase64String(100);
 	}

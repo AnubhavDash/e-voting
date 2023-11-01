@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.configuration.electioncontext;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
@@ -51,7 +51,7 @@ class VerifySetupComponentPublicKeysServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		setupComponentPublicKeys = createSetupComponentPublicKeys(5);
 	}
 

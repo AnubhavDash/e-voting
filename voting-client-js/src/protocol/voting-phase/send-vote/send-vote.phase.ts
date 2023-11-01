@@ -51,7 +51,7 @@ export class SendVotePhase {
       {
         encryptionGroup: primitivesParams.encryptionGroup,
         electionEventId: validateUUID(voterAuthenticationData.electionEventId),
-        numberOfSelectableVotingOptions: primitivesParams.correctnessInformationSelections.length,
+        verificationCardSetId: validateUUID(voterAuthenticationData.verificationCardSetId),
         primesMappingTable: primitivesParams.primesMappingTable,
         numberOfAllowedWriteInsPlusOne: primitivesParams.totalNumberOfWriteIns + 1
       },

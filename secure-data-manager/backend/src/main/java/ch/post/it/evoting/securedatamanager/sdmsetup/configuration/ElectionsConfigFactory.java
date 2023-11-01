@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.BallotContestFactory.createContest;
@@ -139,7 +139,7 @@ public class ElectionsConfigFactory {
 						authorizationType -> {
 							final ObjectNode ballotId = generateIdObjectFor(JsonConstants.BALLOT);
 							final ObjectNode ballotBoxId = generateIdObjectFor(JsonConstants.BALLOT_BOX);
-							final String votingCardSetId = random.genRandomBase16String(BASE16_ID_LENGTH);
+							final String votingCardSetId = random.genRandomBase16String(ID_LENGTH);
 
 							return new AuthorizationTypeIds(ballotId, ballotBoxId, votingCardSetId);
 						}));
@@ -148,7 +148,7 @@ public class ElectionsConfigFactory {
 	private static ObjectNode generateIdObjectFor(final String object) {
 		return objectMapper.createObjectNode()
 				.set(object, objectMapper.createObjectNode()
-						.put(JsonConstants.ID, random.genRandomBase16String(BASE16_ID_LENGTH)));
+						.put(JsonConstants.ID, random.genRandomBase16String(ID_LENGTH)));
 	}
 
 	private static Map<String, VoteTypeAttributeIds> generateVoteTypeAttributeIdsMap(final Configuration configuration) {
@@ -191,11 +191,11 @@ public class ElectionsConfigFactory {
 				.collect(Collectors.toMap(
 						QuestionType::getQuestionIdentification,
 						question -> {
-							final String attributeQuestionId = random.genRandomBase16String(BASE16_ID_LENGTH);
+							final String attributeQuestionId = random.genRandomBase16String(ID_LENGTH);
 							final Map<String, String> answerTypeAttributeId = question.getAnswer().stream()
 									.collect(Collectors.toMap(
 											AnswerType::getAnswerIdentification,
-											ignored -> random.genRandomBase16String(BASE16_ID_LENGTH)));
+											ignored -> random.genRandomBase16String(ID_LENGTH)));
 							return new VoteTypeAttributeIds(attributeQuestionId, answerTypeAttributeId);
 						}));
 	}
@@ -208,7 +208,7 @@ public class ElectionsConfigFactory {
 						electionInformationType -> electionInformationType.getElection().getElectionIdentification(),
 						electionInformationType -> {
 							// generate an attribute id for the attribute candidates
-							final String candidatesAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
+							final String candidatesAttributeId = random.genRandomBase16String(ID_LENGTH);
 
 							// generate an attribute id for all candidates
 							final Map<String, String> candidateAttributeIdsMap = generateCandidateAttributeIdsMap(electionInformationType);
@@ -216,17 +216,17 @@ public class ElectionsConfigFactory {
 							// generate an attribute id for the attribute lists if there is at least one non-empty list
 							final boolean electionWithLists = electionInformationType.getList().stream().parallel()
 									.anyMatch(not(ListType::isListEmpty));
-							final String listsAttributeId = electionWithLists ? random.genRandomBase16String(BASE16_ID_LENGTH) : null;
+							final String listsAttributeId = electionWithLists ? random.genRandomBase16String(ID_LENGTH) : null;
 
 							final Map<String, String> listAttributeIdsMap = electionWithLists
 									// generate an attribute id for all lists if there is at least one non-empty list
 									? electionInformationType.getList().stream().parallel().collect(Collectors.toMap(
 									ListType::getListIdentification,
-									ignored -> random.genRandomBase16String(BASE16_ID_LENGTH)))
+									ignored -> random.genRandomBase16String(ID_LENGTH)))
 									// generate an attribute for all candidate's dummy lists otherwise
 									: electionInformationType.getCandidate().stream().parallel().collect(Collectors.toMap(
 									CandidateType::getCandidateIdentification,
-									ignored -> random.genRandomBase16String(BASE16_ID_LENGTH))
+									ignored -> random.genRandomBase16String(ID_LENGTH))
 							);
 
 							return new ElectionTypeAttributeIds(candidatesAttributeId, candidateAttributeIdsMap, listsAttributeId,
@@ -244,7 +244,7 @@ public class ElectionsConfigFactory {
 								.mapToObj(String::valueOf)
 								.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionType.getElectionIdentification(),
 										candidateType.getCandidateIdentification(), acc))
-				).collect(Collectors.toMap(candidateAlias -> candidateAlias, ignored -> random.genRandomBase16String(BASE16_ID_LENGTH)));
+				).collect(Collectors.toMap(candidateAlias -> candidateAlias, ignored -> random.genRandomBase16String(ID_LENGTH)));
 
 		// generate an attribute id for all blank candidates
 		candidateAttributeIdsMap.putAll(generateBlankCandidateAttributeIdsMap(electionInformationType));
@@ -265,7 +265,7 @@ public class ElectionsConfigFactory {
 				.map(CandidatePositionType::getCandidateListIdentification)
 				.distinct()
 				.map(candidateListIdentification -> {
-					final String blankCandidateAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
+					final String blankCandidateAttributeId = random.genRandomBase16String(ID_LENGTH);
 					return Map.of(candidateListIdentification, blankCandidateAttributeId);
 				})
 				.flatMap(map -> map.entrySet().stream())
@@ -297,7 +297,7 @@ public class ElectionsConfigFactory {
 				.map(writeInCandidateIdentification -> {
 					final String writeInAlias = String.join(ALIAS_JOIN_DELIMITER, election.getElectionIdentification(),
 							writeInCandidateIdentification);
-					final String writeInCandidateAttributeId = random.genRandomBase16String(BASE16_ID_LENGTH);
+					final String writeInCandidateAttributeId = random.genRandomBase16String(ID_LENGTH);
 					return Map.of(writeInAlias, writeInCandidateAttributeId);
 				})
 				.flatMap(map -> map.entrySet().stream())
@@ -463,7 +463,7 @@ public class ElectionsConfigFactory {
 				.setDefaultDescription(VotingCardSet.PREFIX + authorizationType.getAuthorizationAlias())
 				.setAlias(VotingCardSet.PREFIX + authorizationType.getAuthorizationIdentification())
 				.setNumberOfVotingCardsToGenerate(numberOfVotingCardsToGenerate)
-				.setVerificationCardSetId(random.genRandomBase16String(BASE16_ID_LENGTH))
+				.setVerificationCardSetId(random.genRandomBase16String(ID_LENGTH))
 				.setStatus(STATUS_LOCKED)
 				.setElectionEvent(electionEvent)
 				.setBallotBox(ballotBox)

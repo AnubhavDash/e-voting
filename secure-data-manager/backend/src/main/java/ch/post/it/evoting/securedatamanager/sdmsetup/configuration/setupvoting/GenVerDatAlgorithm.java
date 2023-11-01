@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -124,7 +124,7 @@ public class GenVerDatAlgorithm {
 		final GqGroup gqGroup = setupPublicKey.getGroup();
 		final String ee = checkNotNull(verificationCardSet).electionEventId();
 		final int l_BCK = BCK_LENGTH;
-		final int l_ID = BASE16_ID_LENGTH;
+		final int l_ID = ID_LENGTH;
 		final int l_SVK = SVK_LENGTH;
 		final StartVotingKeyAlphabet A_SVK = StartVotingKeyAlphabet.getInstance();
 		final int n = p_tilde.size();

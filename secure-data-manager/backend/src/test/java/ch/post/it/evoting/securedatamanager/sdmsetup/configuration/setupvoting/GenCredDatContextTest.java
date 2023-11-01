@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
@@ -48,8 +47,6 @@ class GenCredDatContextTest extends TestGroupSetup {
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private PrimesMappingTable primesMappingTable;
-	private List<String> ciSelections;
-	private List<String> ciVotingOptions;
 
 	@BeforeEach
 	void setup() {
@@ -64,11 +61,6 @@ class GenCredDatContextTest extends TestGroupSetup {
 				.distinct()
 				.collect(GroupVector.toGroupVector());
 		primesMappingTable = genPrimesMappingTable(encodedVotingOptions);
-
-		ciSelections = Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
-				.toList();
-		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(maxSize)
-				.toList();
 	}
 
 	@Test
@@ -80,8 +72,6 @@ class GenCredDatContextTest extends TestGroupSetup {
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.setPrimesMappingTable(primesMappingTable)
-				.setCorrectnessInformationSelections(ciSelections)
-				.setCorrectnessInformationVotingOptions(ciVotingOptions)
 				.build());
 
 		assertEquals(context.electionEventId(), electionEventId, "Context electionEventId no equal");
@@ -234,9 +224,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 					.setVerificationCardSetId(invalidVerificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setPrimesMappingTable(primesMappingTable)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
@@ -258,9 +246,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey2)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setPrimesMappingTable(primesMappingTable)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -281,9 +267,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey2)
-					.setPrimesMappingTable(primesMappingTable)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
+					.setPrimesMappingTable(primesMappingTable);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -307,9 +291,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setPrimesMappingTable(primesMappingTableDifferentGqGroup)
-					.setCorrectnessInformationSelections(ciSelections)
-					.setCorrectnessInformationVotingOptions(ciVotingOptions);
+					.setPrimesMappingTable(primesMappingTableDifferentGqGroup);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 

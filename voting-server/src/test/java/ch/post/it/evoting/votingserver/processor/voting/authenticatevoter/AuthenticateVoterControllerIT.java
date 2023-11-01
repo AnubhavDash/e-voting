@@ -4,7 +4,7 @@
 package ch.post.it.evoting.votingserver.processor.voting.authenticatevoter;
 
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.mockito.Mockito.doNothing;
@@ -79,8 +79,8 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	void setup() {
 		reset(identifierValidationService, verifyAuthenticationChallengeService, authenticateVoterService);
 
-		electionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
-		credentialId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = random.genRandomBase16String(ID_LENGTH);
+		credentialId = random.genRandomBase16String(ID_LENGTH);
 
 		authenticateVoterPayload = authenticateVoterPayload();
 	}
@@ -214,14 +214,14 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	}
 
 	private AuthenticateVoterResponsePayload authenticateVoterResponsePayload() {
-		final Ballot ballot = genBallot(electionEventId, random.genRandomBase16String(BASE16_ID_LENGTH));
+		final Ballot ballot = genBallot(electionEventId, random.genRandomBase16String(ID_LENGTH));
 		final VoterMaterial voterMaterial = new VoterMaterial(ballot, "ballot tests", List.of("1111", "2222", "3333", "4444"), "55555555");
 
 		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
-				random.genRandomBase16String(BASE16_ID_LENGTH),
-				random.genRandomBase16String(BASE16_ID_LENGTH), random.genRandomBase16String(BASE16_ID_LENGTH), ballot.id(),
-				random.genRandomBase16String(BASE16_ID_LENGTH),
-				random.genRandomBase16String(BASE16_ID_LENGTH), credentialId);
+				random.genRandomBase16String(ID_LENGTH),
+				random.genRandomBase16String(ID_LENGTH), random.genRandomBase16String(ID_LENGTH), ballot.id(),
+				random.genRandomBase16String(ID_LENGTH),
+				random.genRandomBase16String(ID_LENGTH), credentialId);
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup, elGamalGenerator.genRandomPublicKey(1),

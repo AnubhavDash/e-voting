@@ -34,7 +34,7 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		verificationCardId = RANDOM.genRandomBase16String(Constants.BASE16_ID_LENGTH);
+		verificationCardId = RANDOM.genRandomBase16String(Constants.ID_LENGTH);
 		partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(10);
 		ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 	}

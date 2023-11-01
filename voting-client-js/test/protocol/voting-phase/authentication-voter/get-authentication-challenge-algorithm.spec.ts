@@ -177,7 +177,7 @@ describe("Get authentication challenge", function(): void {
           },
           startVotingKey,
           extendedAuthenticationFactor).then(authenticationChallenge => {
-          expect(derivedVoterIdentifier).toEqual(authenticationChallenge.derivedVoterIdentifier);
+          expect(authenticationChallenge.derivedVoterIdentifier).toEqual(derivedVoterIdentifier);
         });
       });
     });

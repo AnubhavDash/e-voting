@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -111,11 +111,11 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	@BeforeEach
 	void beforeEach() {
-		electionEventId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = random.genRandomBase16String(ID_LENGTH);
 
 		numberOfVotingCardSets = secureRandom.nextInt(1, 10);
 		votingCardSetIds = IntStream.range(0, numberOfVotingCardSets)
-				.mapToObj(i -> random.genRandomBase16String(BASE16_ID_LENGTH))
+				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
 				.toList();
 	}
 
@@ -130,7 +130,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	void computeVotingCardSetsInvalidTransitionThrows() throws ResourceNotFoundException {
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED)).thenReturn(votingCardSetIds);
 
-		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(BASE16_ID_LENGTH);
+		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(ID_LENGTH);
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).then(verificationCardSetIdSupplier);
 
 		// Mock voting card set json with wrong fromStatus.
@@ -158,7 +158,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	void computeVotingCardSetsHappyPath() throws ResourceNotFoundException {
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED)).thenReturn(votingCardSetIds);
 
-		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(BASE16_ID_LENGTH);
+		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(ID_LENGTH);
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).then(verificationCardSetIdSupplier);
 
 		// Mock voting card set json.
@@ -177,7 +177,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	private SetupComponentVerificationDataPayload getSetupComponentVerificationDataPayload(final String verificationCardSetId) {
-		final String ballotId = random.genRandomBase16String(BASE16_ID_LENGTH);
+		final String ballotId = random.genRandomBase16String(ID_LENGTH);
 		final Ballot ballot = genBallot(electionEventId, ballotId);
 
 		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
@@ -197,7 +197,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 		final List<SetupComponentVerificationData> setupComponentVerificationData = IntStream.range(0, numberOfVotingCards)
 				.mapToObj(i -> {
-					final String verificationCardId = random.genRandomBase16String(BASE16_ID_LENGTH);
+					final String verificationCardId = random.genRandomBase16String(ID_LENGTH);
 					return new SetupComponentVerificationData(verificationCardId, verificationCardPublicKey, ciphertexts.get(i),
 							ciphertextsConfirmationKey.get(i));
 				})

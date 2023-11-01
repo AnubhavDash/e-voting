@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -39,16 +39,16 @@ class SetupComponentCMTablePayloadTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		chunkId = SECURE_RANDOM.nextInt(100);
 		returnCodesMappingTable = new TreeMap<>();
 		signature = new CryptoPrimitivesSignature(RANDOM.genRandomBase64String(100).getBytes(StandardCharsets.UTF_8));
 	}
 
 	private static Stream<Arguments> nullArgumentProvider() {
-		final String electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final int chunkId = SECURE_RANDOM.nextInt(100);
 		final SortedMap<String, String> returnCodesMappingTable = new TreeMap<>();
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(RANDOM.genRandomBase64String(100).getBytes(StandardCharsets.UTF_8));

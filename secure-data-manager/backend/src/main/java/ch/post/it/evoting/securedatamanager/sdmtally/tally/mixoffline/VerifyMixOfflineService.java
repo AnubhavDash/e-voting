@@ -43,6 +43,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -230,18 +231,21 @@ public class VerifyMixOfflineService {
 			final int numberOfAllowedWriteInsPlusOne) {
 
 		final String electionEventId = electionEventContext.electionEventId();
+		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
+				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
+				.collect(MoreCollectors.onlyElement());
+		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
 				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
-		final PrimesMappingTable primesMappingTable = electionEventContext.verificationCardSetContexts().stream()
-				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
-				.collect(MoreCollectors.onlyElement())
+		final PrimesMappingTable primesMappingTable = verificationCardSetContext
 				.primesMappingTable();
 
 		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(encryptionParametersTallyService.loadEncryptionGroup(electionEventId))
 				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
 				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 				.setPrimesMappingTable(primesMappingTable)

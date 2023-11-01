@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_DATE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTORS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -269,7 +269,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	 */
 	@VisibleForTesting
 	String getVotingCardId(final String verificationCardId) {
-		final String votingCardId = verificationCardId.substring(0, BASE16_ID_LENGTH - VOTING_CARD_SUFFIX.length()) + VOTING_CARD_SUFFIX;
+		final String votingCardId = verificationCardId.substring(0, ID_LENGTH - VOTING_CARD_SUFFIX.length()) + VOTING_CARD_SUFFIX;
 		return validateUUID(votingCardId);
 	}
 

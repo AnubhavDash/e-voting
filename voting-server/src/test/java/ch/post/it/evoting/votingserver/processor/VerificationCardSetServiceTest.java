@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -60,7 +60,7 @@ class VerificationCardSetServiceTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final VerificationCardSetContext verificationCardSetContext = generateVerificationCardSetContext();
 		verificationCardSetContexts = List.of(verificationCardSetContext);
 	}
@@ -128,10 +128,10 @@ class VerificationCardSetServiceTest {
 	}
 
 	private static VerificationCardSetContext generateVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String verificationCardSetAlias = String.join("_", verificationCardSetId, "alias");
 		final String verificationCardSetDescription = String.join("_", verificationCardSetId, "description");
-		final String ballotBoxId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final LocalDateTime now = LocalDateTime.now();
 		final LocalDateTime ballotBoxStartTime = now.minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = now.plusWeeks(2);

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,15 +33,15 @@ class BallotDataPayloadTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		ballotId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String defaultTitle = String.join("_", "ballot", RANDOM.genRandomBase64String(5));
 		final String defaultDescription = String.join("_", "ballot", RANDOM.genRandomBase64String(5));
 		final String alias = RANDOM.genRandomBase16String(5);
 		final String status = RANDOM.genRandomBase16String(5);
-		final Identifier electionEvent = new Identifier(RANDOM.genRandomBase16String(BASE16_ID_LENGTH));
+		final Identifier electionEvent = new Identifier(RANDOM.genRandomBase16String(ID_LENGTH));
 		final Contest contest = mock(Contest.class);
-		doReturn(RANDOM.genRandomBase16String(BASE16_ID_LENGTH)).when(contest).id();
+		doReturn(RANDOM.genRandomBase16String(ID_LENGTH)).when(contest).id();
 		doReturn(RANDOM.genRandomBase64String(5)).when(contest).alias();
 		final List<Contest> contests = List.of(contest);
 		ballot = new Ballot(ballotId, defaultTitle, defaultDescription, alias, status, electionEvent, contests);

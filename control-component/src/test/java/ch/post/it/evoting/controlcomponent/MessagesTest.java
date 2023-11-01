@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -30,7 +30,7 @@ class MessagesTest {
 
 	@BeforeEach
 	void setup() {
-		correlationId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		correlationId = RANDOM.genRandomBase16String(ID_LENGTH);
 		messageContent = RANDOM.genRandomBase16String(100).getBytes(StandardCharsets.UTF_8);
 	}
 
