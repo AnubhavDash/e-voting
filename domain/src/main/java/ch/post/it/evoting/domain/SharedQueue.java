@@ -16,9 +16,6 @@ public class SharedQueue {
 	public static final String GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN = "configuration.return-codes.GenEncLongCodeSharesRequest.";
 	public static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN = "configuration.return-codes.GenEncLongCodeSharesResponse.";
 
-	public static final String GEN_KEYS_CCR_REQUEST_PATTERN = "configuration.return-codes.GenKeysCCRRequest.";
-	public static final String GEN_KEYS_CCR_RESPONSE_PATTERN = "configuration.return-codes.GenKeysCCRResponse.";
-
 	public static final String MIX_DEC_ONLINE_REQUEST_PATTERN = "tally.mixing.MixDecOnlineRequest.";
 	public static final String MIX_DEC_ONLINE_RESPONSE_PATTERN = "tally.mixing.MixDecOnlineResponse.";
 
@@ -46,7 +43,6 @@ public class SharedQueue {
 	public static String fromName(final String name) {
 		return switch (name) {
 			case "CREATE_LCC_SHARE_RESPONSE_PATTERN" -> CREATE_LCC_SHARE_RESPONSE_PATTERN;
-			case "GEN_KEYS_CCR_RESPONSE_PATTERN" -> GEN_KEYS_CCR_RESPONSE_PATTERN;
 			case "PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN" -> PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN;
 			case "ELECTION_CONTEXT_RESPONSE_PATTERN" -> ELECTION_CONTEXT_RESPONSE_PATTERN;
 			case "SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN" -> SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN;

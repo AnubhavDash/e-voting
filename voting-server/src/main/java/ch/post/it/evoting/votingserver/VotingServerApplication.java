@@ -13,6 +13,8 @@ import org.springframework.context.annotation.FullyQualifiedAnnotationBeanNameGe
 @SpringBootApplication(nameGenerator = FullyQualifiedAnnotationBeanNameGenerator.class)
 public class VotingServerApplication {
 
+	public static final String RABBITMQ_EXCHANGE = "evoting-exchange";
+
 	public static void main(String[] args) {
 		Security.addProvider(new BouncyCastleProvider());
 		SpringApplication.run(VotingServerApplication.class);

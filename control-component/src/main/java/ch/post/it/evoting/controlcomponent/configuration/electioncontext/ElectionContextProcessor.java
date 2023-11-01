@@ -117,7 +117,7 @@ public class ElectionContextProcessor {
 				.setTask(() -> createElectionContextResponse(electionEventContext)).setRequestContent(messageBytes)
 				.build();
 
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 

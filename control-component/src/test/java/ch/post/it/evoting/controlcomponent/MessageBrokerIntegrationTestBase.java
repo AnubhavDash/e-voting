@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
@@ -12,8 +13,6 @@ import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PA
 import static ch.post.it.evoting.domain.SharedQueue.EXCEPTIONS_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
@@ -24,6 +23,7 @@ import static ch.post.it.evoting.domain.SharedQueue.SETUP_COMPONENT_PUBLIC_KEYS_
 import static ch.post.it.evoting.domain.SharedQueue.SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
 import java.time.Duration;
@@ -101,14 +101,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 	protected static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_3 = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "3";
 	protected static final String GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_4 = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "4";
 	protected static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4 = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "4";
-	protected static final String GEN_KEYS_REQUEST_QUEUE_1 = GEN_KEYS_CCR_REQUEST_PATTERN + "1";
-	protected static final String GEN_KEYS_RESPONSE_QUEUE_1 = GEN_KEYS_CCR_RESPONSE_PATTERN + "1";
-	protected static final String GEN_KEYS_REQUEST_QUEUE_2 = GEN_KEYS_CCR_REQUEST_PATTERN + "2";
-	protected static final String GEN_KEYS_RESPONSE_QUEUE_2 = GEN_KEYS_CCR_RESPONSE_PATTERN + "2";
-	protected static final String GEN_KEYS_REQUEST_QUEUE_3 = GEN_KEYS_CCR_REQUEST_PATTERN + "3";
-	protected static final String GEN_KEYS_RESPONSE_QUEUE_3 = GEN_KEYS_CCR_RESPONSE_PATTERN + "3";
-	protected static final String GEN_KEYS_REQUEST_QUEUE_4 = GEN_KEYS_CCR_REQUEST_PATTERN + "4";
-	protected static final String GEN_KEYS_RESPONSE_QUEUE_4 = GEN_KEYS_CCR_RESPONSE_PATTERN + "4";
 	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE_1 = ELECTION_CONTEXT_REQUEST_PATTERN + "1";
 	protected static final String ELECTION_CONTEXT_RESPONSE_QUEUE_1 = ELECTION_CONTEXT_RESPONSE_PATTERN + "1";
 	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE_2 = ELECTION_CONTEXT_REQUEST_PATTERN + "2";
@@ -145,6 +137,12 @@ public abstract class MessageBrokerIntegrationTestBase {
 	protected static final String EXCEPTIONS_QUEUE_2 = EXCEPTIONS_PATTERN + "2";
 	protected static final String EXCEPTIONS_QUEUE_3 = EXCEPTIONS_PATTERN + "3";
 	protected static final String EXCEPTIONS_QUEUE_4 = EXCEPTIONS_PATTERN + "4";
+	protected static final String VOTING_SERVER_QUEUE = VOTING_SERVER;
+	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT + "1";
+	protected static final String CONTROL_COMPONENT_QUEUE_2 = CONTROL_COMPONENT + "2";
+	protected static final String CONTROL_COMPONENT_QUEUE_3 = CONTROL_COMPONENT + "3";
+	protected static final String CONTROL_COMPONENT_QUEUE_4 = CONTROL_COMPONENT + "4";
+
 	// These must match the ids in the test jsons.
 	protected static final String ELECTION_EVENT_ID = "e3e3c2fd8a16489291c5c24e7b74b26e";
 
@@ -176,14 +174,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withQueue(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(GEN_KEYS_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(ELECTION_CONTEXT_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(ELECTION_CONTEXT_RESPONSE_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(ELECTION_CONTEXT_REQUEST_QUEUE_2, false, true, new HashMap<>())
@@ -237,6 +227,13 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_2, false, true, new HashMap<>())
 			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, false, true, new HashMap<>())
+
+			.withQueue(VOTING_SERVER_QUEUE, false, true, new HashMap<>())
+
+			.withQueue(CONTROL_COMPONENT_QUEUE_1, false, true, new HashMap<>())
+			.withQueue(CONTROL_COMPONENT_QUEUE_2, false, true, new HashMap<>())
+			.withQueue(CONTROL_COMPONENT_QUEUE_3, false, true, new HashMap<>())
+			.withQueue(CONTROL_COMPONENT_QUEUE_4, false, true, new HashMap<>())
 
 			.withExchange(RABBITMQ_EXCHANGE, "direct", false, false, true, new HashMap<>())
 
@@ -327,6 +324,13 @@ public abstract class MessageBrokerIntegrationTestBase {
 
 			.withBinding(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, new HashMap<>(), CREATE_LCC_REQUEST_QUEUE_1, DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, CREATE_LCC_RESPONSE_QUEUE_1, new HashMap<>(), CREATE_LCC_RESPONSE_QUEUE_1, DESTINATION_TYPE)
+
+			.withBinding(RABBITMQ_EXCHANGE, VOTING_SERVER_QUEUE, new HashMap<>(), VOTING_SERVER_QUEUE, DESTINATION_TYPE)
+
+			.withBinding(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, new HashMap<>(), CONTROL_COMPONENT_QUEUE_1, DESTINATION_TYPE)
+			.withBinding(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_2, new HashMap<>(), CONTROL_COMPONENT_QUEUE_2, DESTINATION_TYPE)
+			.withBinding(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_3, new HashMap<>(), CONTROL_COMPONENT_QUEUE_3, DESTINATION_TYPE)
+			.withBinding(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_4, new HashMap<>(), CONTROL_COMPONENT_QUEUE_4, DESTINATION_TYPE)
 
 			.withUser("user", "password")
 			.waitingFor(Wait.forListeningPort());

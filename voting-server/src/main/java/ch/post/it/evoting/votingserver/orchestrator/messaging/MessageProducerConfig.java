@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.messaging;
 
-import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
 
 import java.util.List;
 
@@ -15,6 +15,7 @@ import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequ
 
 @Configuration
 public class MessageProducerConfig {
+
 	@Bean
 	public List<MessageProducer.Configuration<?>> producerConfigs() {
 		return List.of(
@@ -24,7 +25,9 @@ public class MessageProducerConfig {
 
 	private MessageProducer.Configuration<ControlComponentKeyGenerationRequestPayload> controlComponentKeyGenerationRequestPayloadConfiguration() {
 		return new MessageProducer.Configuration<>(ControlComponentKeyGenerationRequestPayload.class,
-				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR, ControlComponentKeyGenerationRequestPayload::electionEventId,
-				GEN_KEYS_CCR_REQUEST_PATTERN, true);
+				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
+				ControlComponentKeyGenerationRequestPayload::electionEventId,
+				CONTROL_COMPONENT,
+				true);
 	}
 }

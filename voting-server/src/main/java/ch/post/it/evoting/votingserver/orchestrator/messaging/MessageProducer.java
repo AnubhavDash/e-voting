@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.orchestrator.messaging;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.votingserver.VotingServerApplication.RABBITMQ_EXCHANGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -26,7 +27,6 @@ import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 @Service
 public class MessageProducer {
 
-	private static final String RABBITMQ_EXCHANGE = "evoting-exchange";
 	private final CommandFacade commandFacade;
 	private final RabbitTemplate rabbitTemplate;
 	private final Serializer serializer;

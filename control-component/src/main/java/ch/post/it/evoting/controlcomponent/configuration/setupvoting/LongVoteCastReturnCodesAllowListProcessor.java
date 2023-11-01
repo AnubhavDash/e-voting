@@ -112,7 +112,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 				.setTask(() -> createLongVoteCastReturnCodesAllowListResponse(setupComponentLVCCAllowListPayload))
 				.setRequestContent(messageBytes).build();
 
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 

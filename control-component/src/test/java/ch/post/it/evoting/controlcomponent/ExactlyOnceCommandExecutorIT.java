@@ -89,7 +89,7 @@ class ExactlyOnceCommandExecutorIT {
 	@Test
 	@DisplayName("processExactlyOnce with null argument does not save")
 	void testProcessExactlyOnceWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class, () -> processor.process(null));
+		assertThrows(NullPointerException.class, () -> processor.processInNewTransaction(null));
 	}
 
 	@Test
@@ -117,7 +117,7 @@ class ExactlyOnceCommandExecutorIT {
 				.build();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> processor.process(processingInput));
+				() -> processor.processInNewTransaction(processingInput));
 		assertEquals("Failed to execute exactly once command", exception.getMessage());
 		assertEquals(BAD_INPUT_ID, Throwables.getRootCause(exception).getMessage());
 
@@ -147,7 +147,7 @@ class ExactlyOnceCommandExecutorIT {
 
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
 
-		final byte[] payloadBytes = assertDoesNotThrow(() -> processor.process(processingInput));
+		final byte[] payloadBytes = assertDoesNotThrow(() -> processor.processInNewTransaction(processingInput));
 
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
 		assertEquals(objectMapper.writeValueAsString(testPayload), new String(payloadBytes));
@@ -177,7 +177,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setTask(callable)
 				.setRequestContent(testPayloadBytes)
 				.build();
-		final byte[] responseBytes1 = assertDoesNotThrow(() -> processor.process(task));
+		final byte[] responseBytes1 = assertDoesNotThrow(() -> processor.processInNewTransaction(task));
 
 		verify(commandService, times(1)).save(any(), any(), any(), any(), any());
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
@@ -194,7 +194,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setRequestContent(testPayloadBytes)
 				.build();
 
-		final byte[] responseBytes2 = assertDoesNotThrow(() -> processor.process(throwingTask));
+		final byte[] responseBytes2 = assertDoesNotThrow(() -> processor.processInNewTransaction(throwingTask));
 
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
 		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes2));
@@ -241,7 +241,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setTask(firstTask)
 				.setRequestContent(testPayloadBytes)
 				.build();
-		final Runnable firstProcess = () -> processor.process(firstExactlyOnceCommand);
+		final Runnable firstProcess = () -> processor.processInNewTransaction(firstExactlyOnceCommand);
 
 		// 2. Call
 		final Callable<byte[]> secondTask = () -> {
@@ -256,7 +256,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setTask(secondTask)
 				.setRequestContent(testPayloadBytes)
 				.build();
-		final Runnable secondProcess = () -> processor.process(secondExactlyOnceCommand);
+		final Runnable secondProcess = () -> processor.processInNewTransaction(secondExactlyOnceCommand);
 
 		// Execute the two process asynchronously.
 		final ExecutorService executorService = Executors.newFixedThreadPool(2);
@@ -308,7 +308,7 @@ class ExactlyOnceCommandExecutorIT {
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
 
 		// 1. Call
-		assertDoesNotThrow(() -> processor.process(processingInput));
+		assertDoesNotThrow(() -> processor.processInNewTransaction(processingInput));
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
 
 		// 2.call
@@ -322,7 +322,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setRequestContent(differentMessageBytes)
 				.build();
 
-		final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> processor.process(differentProcessingInput));
+		final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> processor.processInNewTransaction(differentProcessingInput));
 		final String expectedErrorMessage = String.format(
 				"Similar request previously treated but for different request payload. [correlationId: %s, contextId: %s, context: %s, nodeId: %s]",
 				correlationId, contextId, context, nodeId);
