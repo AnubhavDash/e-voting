@@ -50,7 +50,7 @@ public class ReturnCodesLCCShareContributionsConsumer {
 				longChoiceReturnCodesShare.verificationCardId()));
 		final int nodeId = longChoiceReturnCodesShare.nodeId();
 
-		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE, nodeId);
+		commandFacade.saveResponseInNewTransaction(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE, nodeId);
 
 		aggregatorService.notifyPartialResponseReceived(correlationId, contextId);
 	}

@@ -10,7 +10,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
+
+import jakarta.persistence.PersistenceException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,17 +22,25 @@ import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.retry.RetryContext;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.commandmessaging.Context;
 
 @Component
 public class MessageConsumer {
+
+	@VisibleForTesting
+	public static final String MESSAGE_TYPE = "message.type";
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(MessageConsumer.class);
-	private static final String MESSAGE_TYPE = "message.type";
 
 	private final List<Configuration<?>> configurations;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
@@ -47,7 +58,8 @@ public class MessageConsumer {
 		this.rabbitTemplate = rabbitTemplate;
 	}
 
-	@RabbitListener(queues = CONTROL_COMPONENT + "${nodeID}", autoStartup = "false", errorHandler = "exceptionsHandler")
+	@Retryable(retryFor = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
+	@RabbitListener(queues = CONTROL_COMPONENT + "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	@Transactional
 	public <T> void onMessage(final Message message) {
 		checkNotNull(message);
@@ -62,16 +74,18 @@ public class MessageConsumer {
 		@SuppressWarnings("unchecked")
 		final Configuration<T> configuration = (Configuration<T>) getConfiguration(requestMessageType);
 
-		final T payload = configuration.deserializer.apply(messageBody);
+		final T payload = configuration.deserializer().apply(messageBody);
 
-		checkState(configuration.signatureValidator.apply(payload),
+		checkState(configuration.signatureValidator().apply(payload),
 				"The signature is not valid. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
 
-		final String contextId = configuration.contextIdExtractor.apply(payload);
-		final Context context = configuration.context;
+		final String contextId = configuration.contextIdExtractor().apply(payload);
+		final Context context = configuration.context();
 		final Function<T, byte[]> exactlyOnceTask = configuration.exactlyOnceTask();
 
-		// Process key generation payload.
+		retryLogging(contextId, correlationId, payload);
+
+		// Exactly once process the payload.
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
@@ -92,6 +106,20 @@ public class MessageConsumer {
 				responseMessageTypeName, correlationId, nodeId);
 	}
 
+	private <T> void retryLogging(final String contextId, final String correlationId, final T payload) {
+		final RetryContext retryContext = RetrySynchronizationManager.getContext();
+		final String payloadName = payload.getClass().getName();
+		checkState(Objects.nonNull(retryContext), "The retry context cannot be null. [contextId: {}, nodeId: {}, correlationId: {}, payloadName: {}]",
+				contextId, nodeId, correlationId, payloadName);
+
+		final int retryNumber = retryContext.getRetryCount();
+		if (retryNumber != 0) {
+			LOGGER.warn(
+					"Above SQL Error 23505 is expected. Retrying operation. [retryNumber: {}, contextId: {}, nodeId: {}, correlationId: {}, payloadName: {}]",
+					retryNumber, contextId, nodeId, correlationId, payloadName);
+		}
+	}
+
 	private Configuration<?> getConfiguration(final String requestMessageType) {
 		final Class<?> messageClass;
 		try {
@@ -102,7 +130,7 @@ public class MessageConsumer {
 		}
 
 		return configurations.stream()
-				.filter(c -> messageClass.equals(c.requestType))
+				.filter(c -> messageClass.equals(c.requestType()))
 				.collect(MoreCollectors.onlyElement());
 	}
 

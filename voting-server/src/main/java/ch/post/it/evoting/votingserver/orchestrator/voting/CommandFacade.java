@@ -41,6 +41,7 @@ public class CommandFacade {
 		this.commandRepository = commandRepository;
 	}
 
+	@Deprecated(forRemoval = true)
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveRequestInNewTransaction(final byte[] payload, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
@@ -60,7 +61,14 @@ public class CommandFacade {
 		LOGGER.info("Saved request. [commandId: {}]", commandId);
 	}
 
+	@Deprecated(forRemoval = true)
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public boolean saveResponseInNewTransaction(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
+			final int nodeId) {
+		return saveResponse(encodedResponse, correlationId, contextId, context, nodeId);
+	}
+
+	@Transactional
 	public boolean saveResponse(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
 

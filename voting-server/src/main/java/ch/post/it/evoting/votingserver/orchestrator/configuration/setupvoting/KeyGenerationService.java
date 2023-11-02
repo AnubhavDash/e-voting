@@ -42,17 +42,6 @@ public class KeyGenerationService {
 		this.serializer = serializer;
 	}
 
-	public MessageConsumer.MessageData extractMessageData(final byte[] bytes) {
-		checkNotNull(bytes);
-		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
-
-		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = serializer.deserialize(bytesCopy,
-				ControlComponentPublicKeysPayload.class);
-		final String contextId = controlComponentPublicKeysPayload.getElectionEventId();
-		return new MessageConsumer.MessageData(controlComponentPublicKeysPayload.getElectionEventId(),
-				controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId(), contextId);
-	}
-
 	@Transactional
 	public String onRequest(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
 		checkNotNull(controlComponentKeyGenerationRequestPayload);
@@ -63,16 +52,16 @@ public class KeyGenerationService {
 		checkNotNull(correlationId);
 
 		final ResponseCompletionCompletableFuture<List<ControlComponentPublicKeysPayload>> completableFuture = responseCompletionService.registerForResponseCompletion(
-				correlationId,
-				new TypeReference<>() {
+				correlationId, new TypeReference<>() {
 				});
 
 		return completableFuture.get();
 	}
 
 	@Transactional
-	public void onResponse(final String correlationId) {
+	public void onResponse(final String correlationId, final ControlComponentPublicKeysPayload lastReceivedControlComponentPublicKeysPayload) {
 		checkNotNull(correlationId);
+		checkNotNull(lastReceivedControlComponentPublicKeysPayload);
 
 		final List<Command> allMessagesWithCorrelationId = commandFacade.getAllNodesResponses(correlationId);
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = allMessagesWithCorrelationId.stream()
@@ -81,5 +70,20 @@ public class KeyGenerationService {
 				.toList();
 
 		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
+	}
+
+	public MessageConsumer.MessageData extractMessageData(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
+		checkNotNull(controlComponentPublicKeysPayload);
+
+		final String contextId = controlComponentPublicKeysPayload.getElectionEventId();
+		return new MessageConsumer.MessageData(controlComponentPublicKeysPayload.getElectionEventId(),
+				controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId(), contextId);
+	}
+
+	public ControlComponentPublicKeysPayload deserialize(final byte[] messageBytes) {
+		checkNotNull(messageBytes);
+		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
+
+		return serializer.deserialize(messageBytesCopy, ControlComponentPublicKeysPayload.class);
 	}
 }

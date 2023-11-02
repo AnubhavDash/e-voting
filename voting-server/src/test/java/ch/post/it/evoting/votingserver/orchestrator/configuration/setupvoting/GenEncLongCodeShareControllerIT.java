@@ -3,11 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -71,7 +72,6 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 
 		final String electionEventId = requestPayload.getElectionEventId();
 		final String verificationCardSetId = requestPayload.getVerificationCardSetId();
-		final String chunkId = String.valueOf(requestPayload.getChunkId());
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
@@ -105,9 +105,11 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 					}
 				}).toList();
 
-		controlComponentCodeSharesPayloads.forEach(payload ->
-				broadcastIntegrationTestService.respondWithForGivenNodeId(GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN,
-						GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN, nodeId -> payload, payload.getNodeId()));
+		controlComponentCodeSharesPayloads.forEach(payload -> {
+			final int targetNodeId = payload.getNodeId();
+			broadcastIntegrationTestService.respondWithForGivenNodeId(CONTROL_COMPONENT + targetNodeId, VOTING_SERVER, nodeId -> payload,
+					targetNodeId);
+		});
 
 		final String chunkCount = "1";
 		await()
@@ -141,7 +143,7 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 				.map(Box::boxed)
 				.block();
 
-		Assertions.assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);
+		assertEquals(controlComponentCodeSharesPayloads, downloadedControlComponentCodeSharesPayloads);
 
 	}
 }

@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.orchestrator;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport.RABBITMQ_EXCHANGE;
+import static ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer.MESSAGE_TYPE;
 import static com.google.common.base.Preconditions.checkState;
 import static org.awaitility.Awaitility.await;
 
@@ -59,27 +60,28 @@ public class BroadcastIntegrationTestService {
 	 */
 	public void respondWith(final String requestQueuePattern, final String responseQueuePattern, final Function<Integer, Object> responsePayload) {
 		NODE_IDS.forEach((nodeId) -> {
-			respondWithForGivenNodeId(requestQueuePattern, responseQueuePattern, responsePayload, nodeId);
+			respondWithForGivenNodeId(requestQueuePattern + nodeId, responseQueuePattern + nodeId, responsePayload, nodeId);
 		});
 	}
 
-	public void respondWithForGivenNodeId(String requestQueuePattern, String responseQueuePattern, Function<Integer, Object> responsePayload,
-			Integer nodeId) {
-		final String requestQueue = requestQueuePattern + nodeId;
+	public void respondWithForGivenNodeId(final String requestQueue, final String responseQueue, final Function<Integer, Object> responsePayload,
+			final Integer nodeId) {
 		final Message requestMessage = rabbitTemplate.receive(requestQueue, 5000);
 		assert requestMessage != null;
 		LOGGER.info("Received request [queue: {}, nodeId: {}]", requestQueue, nodeId);
 
+		final Object payload = responsePayload.apply(nodeId);
+
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId());
+		messageProperties.setHeader(MESSAGE_TYPE, payload.getClass().getName());
 		try {
-			final byte[] payloadBytes = objectMapper.writeValueAsBytes(responsePayload.apply(nodeId));
+			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
 			final Message message = new Message(payloadBytes, messageProperties);
-			final String responseQueue = responseQueuePattern + nodeId;
 			rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, message);
 			LOGGER.info("Sent response [queue: {}, nodeId: {}, message : {}, messageProperties : {}]", responseQueue, nodeId, message,
 					messageProperties);
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
@@ -87,12 +89,12 @@ public class BroadcastIntegrationTestService {
 	/**
 	 * Wait with timeout for broadcast request to have been saved
 	 */
-	public void awaitBroadcastRequestsSaved(Context context, String contextId, long timeout, TimeUnit unit) {
+	public void awaitBroadcastRequestsSaved(final Context context, final String contextId, final long timeout, final TimeUnit unit) {
 		await().atMost(timeout, unit)
 				.until(() -> NODE_IDS.stream().allMatch(nodeId -> requestSaved(context, contextId, nodeId)));
 	}
 
-	private boolean requestSaved(Context context, String contextId, int nodeId) {
+	private boolean requestSaved(final Context context, final String contextId, final int nodeId) {
 		final CommandId command = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
 		final List<Command> requests = commandService.findSemanticallyIdenticalCommand(command);
 		checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "

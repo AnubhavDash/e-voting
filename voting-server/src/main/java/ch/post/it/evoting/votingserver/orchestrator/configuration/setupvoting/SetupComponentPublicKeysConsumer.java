@@ -51,7 +51,7 @@ public class SetupComponentPublicKeysConsumer {
 		LOGGER.info("Received setup component public keys response. [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId,
 				correlationId, nodeId);
 
-		commandFacade.saveResponse(encodedResponse, correlationId, electionEventId, Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS, nodeId);
+		commandFacade.saveResponseInNewTransaction(encodedResponse, correlationId, electionEventId, Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS, nodeId);
 
 		aggregatorService.notifyPartialResponseReceived(correlationId, electionEventId);
 	}

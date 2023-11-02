@@ -11,8 +11,6 @@ import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPO
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.EXCEPTIONS_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
@@ -79,14 +77,6 @@ public abstract class IntegrationTestSupport {
 	protected static final String LCC_RESPONSE_QUEUE_3 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "3";
 	protected static final String LCC_REQUEST_QUEUE_4 = CREATE_LCC_SHARE_REQUEST_PATTERN + "4";
 	protected static final String LCC_RESPONSE_QUEUE_4 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "4";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1 = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "1";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1 = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "1";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_2 = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "2";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_2 = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "2";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_3 = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "3";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_3 = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "3";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_4 = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "4";
-	protected static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4 = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "4";
 	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_1 = MIX_DEC_ONLINE_REQUEST_PATTERN + "1";
 	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_1 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "1";
 	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_2 = MIX_DEC_ONLINE_REQUEST_PATTERN + "2";
@@ -156,15 +146,6 @@ public abstract class IntegrationTestSupport {
 			.withQueue(LCC_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(LCC_REQUEST_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(LCC_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 
 			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_1, false, true, new HashMap<>())
@@ -336,23 +317,6 @@ public abstract class IntegrationTestSupport {
 			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3,
 					DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4,
-					DESTINATION_TYPE)
-
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_2, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_2,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_3, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_3,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_4, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_4,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_2, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_2,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_3, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_3,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4,
 					DESTINATION_TYPE)
 
 			.withUser("user", "password");

@@ -68,7 +68,7 @@ public class LongVoteCastReturnCodesShareHashConsumer {
 				Arrays.asList(contextIds.electionEventId(), contextIds.verificationCardSetId(), contextIds.verificationCardId(),
 						confirmationKeyAsString));
 
-		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH, nodeId);
+		commandFacade.saveResponseInNewTransaction(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH, nodeId);
 
 		aggregatorService.notifyPartialResponseReceived(correlationId, contextId);
 	}

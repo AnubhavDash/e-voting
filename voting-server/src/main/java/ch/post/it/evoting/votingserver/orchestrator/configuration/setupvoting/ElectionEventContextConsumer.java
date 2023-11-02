@@ -52,7 +52,7 @@ public class ElectionEventContextConsumer {
 		LOGGER.info("Received election context response [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,
 				nodeId);
 
-		commandFacade.saveResponse(encodedResponse, correlationId, electionEventId, Context.CONFIGURATION_ELECTION_CONTEXT, nodeId);
+		commandFacade.saveResponseInNewTransaction(encodedResponse, correlationId, electionEventId, Context.CONFIGURATION_ELECTION_CONTEXT, nodeId);
 
 		aggregatorService.notifyPartialResponseReceived(correlationId, electionEventId);
 	}

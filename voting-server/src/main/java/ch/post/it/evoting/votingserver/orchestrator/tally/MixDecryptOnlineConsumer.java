@@ -101,7 +101,7 @@ public class MixDecryptOnlineConsumer {
 		public void save(final String correlationId, final String contextId, final Context context, final int nodeId,
 				final MixDecryptOnlineResponsePayload payload, final byte[] byteContent) {
 
-			final boolean responseSaved = commandFacade.saveResponse(byteContent, correlationId, contextId, context, nodeId);
+			final boolean responseSaved = commandFacade.saveResponseInNewTransaction(byteContent, correlationId, contextId, context, nodeId);
 
 			// If the response has been saved, do nothing since we already saved the payloads previously (guaranteed by this transaction).
 			if (!responseSaved) {

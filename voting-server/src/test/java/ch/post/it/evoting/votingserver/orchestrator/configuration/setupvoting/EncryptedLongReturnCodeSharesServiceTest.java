@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
@@ -40,7 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -48,14 +46,16 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
+import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @DisplayName("EncryptedLongReturnCodeSharesService calling")
 class EncryptedLongReturnCodeSharesServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
 
-	private static BroadcastCommandProducer broadcastCommandProducer;
+	private static MessageProducer messageProducer;
 	private static ObjectMapper objectMapper;
 	private static EncLongCodeShareRepository encLongCodeShareRepository;
 	private static EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
@@ -68,12 +68,11 @@ class EncryptedLongReturnCodeSharesServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		broadcastCommandProducer = mock(BroadcastCommandProducer.class);
-		doNothing().when(broadcastCommandProducer).sendMessagesAndForget(any());
+		messageProducer = mock(MessageProducer.class);
 		objectMapper = DomainObjectMapper.getNewInstance();
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
-		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(broadcastCommandProducer, objectMapper,
-				encLongCodeShareRepository);
+		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageProducer, encLongCodeShareRepository,
+				new Serializer(objectMapper), mock(CommandFacade.class));
 	}
 
 	@BeforeEach
@@ -93,67 +92,21 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = elGamalGenerator.genRandomPublicKey(1);
 		final SetupComponentVerificationData setupComponentVerificationData = new SetupComponentVerificationData(verificationCardId,
 				verificationCardPublicKey, encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey);
-		final List<CorrectnessInformation> correctnessInformationList = List.of(new CorrectnessInformation("question1", 1, 5, List.of()));
 		setupComponentVerificationDataPayload = new SetupComponentVerificationDataPayload(electionEventId, verificationCardSetId,
 				partialChoiceReturnCodes, chunkId, gqGroup, List.of(setupComponentVerificationData));
 	}
 
-	@DisplayName("computeGenEncLongCodeShares with null arguments throws a NullPointerException")
+	@DisplayName("onRequest with null arguments throws a NullPointerException")
 	@Test
-	void computeGenEncLongCodeSharesWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(null, verificationCardSetId, chunkId,
-						setupComponentVerificationDataPayload));
-		assertThrows(NullPointerException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, null, chunkId,
-						setupComponentVerificationDataPayload));
-		assertThrows(NullPointerException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId, null));
+	void onRequestWithNullArgumentsThrows() {
+		assertThrows(NullPointerException.class, () -> encryptedLongReturnCodeSharesService.onRequest(null));
 	}
 
-	@DisplayName("computeGenEncLongCodeShares with non UUID arguments throws a FailedValidationException")
-	@Test
-	void computeGenEncLongCodeSharesWithNonUuidArgumentsThrows() {
-		assertThrows(FailedValidationException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares("nonUUID", verificationCardSetId, chunkId,
-						setupComponentVerificationDataPayload));
-		assertThrows(FailedValidationException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, "nonUUID", chunkId,
-						setupComponentVerificationDataPayload));
-	}
-
-	@DisplayName("computeGenEncLongCodeShares with chunk id smaller than zero throws an IllegalArgumentException")
-	@Test
-	void computeGenEncLongCodeSharesWithChunkIdSmallerZeroThrows() {
-		assertThrows(IllegalArgumentException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, -1,
-						setupComponentVerificationDataPayload));
-	}
-
-	@DisplayName("computeGenEncLongCodeShares with election event id different from setup component verification data throws an IllegalArgumentException")
-	@Test
-	void computeGenEncLongCodeSharesWithInconsistentElectionEventIdThrows() {
-		final String otherElectionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		assertThrows(IllegalArgumentException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(otherElectionEventId, verificationCardSetId, -1,
-						setupComponentVerificationDataPayload));
-	}
-
-	@DisplayName("computeGenEncLongCodeShares with verification card set id different from setup component verification data throws an IllegalArgumentException")
-	@Test
-	void computeGenEncLongCodeSharesWithInconsistentVerificationCardSetIdThrows() {
-		final String otherVerificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		assertThrows(IllegalArgumentException.class,
-				() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, otherVerificationCardSetId, -1,
-						setupComponentVerificationDataPayload));
-	}
-
-	@DisplayName("computeGenEncLongCodeShares with valid arguments does not throw")
+	@DisplayName("onRequest with valid arguments does not throw")
 	@Test
 	void computeGenEncLongCodeSharesWithValidArgumentsDoesNotThrow() {
-		assertDoesNotThrow(() -> encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
-				setupComponentVerificationDataPayload));
-		verify(broadcastCommandProducer, times(1)).sendMessagesAndForget(any());
+		assertDoesNotThrow(() -> encryptedLongReturnCodeSharesService.onRequest(setupComponentVerificationDataPayload));
+		verify(messageProducer, times(1)).sendMessage(any());
 	}
 
 	@DisplayName("getEncLongCodeShares with null arguments throws a NullPointerException")
@@ -207,7 +160,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 					try {
 						return new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId,
 								objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload));
-					} catch (JsonProcessingException e) {
+					} catch (final JsonProcessingException e) {
 						throw new RuntimeException(e);
 					}
 				})

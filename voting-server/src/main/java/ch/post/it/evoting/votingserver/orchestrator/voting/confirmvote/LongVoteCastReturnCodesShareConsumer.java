@@ -66,7 +66,7 @@ public class LongVoteCastReturnCodesShareConsumer {
 		LOGGER.info("Received LVCC share response for [electionEventId : {}, verificationCardSetId : {}, verificationCardId : {}, nodeId : {}].",
 				electionEventId, verificationCardSetId, verificationCardId, nodeId);
 
-		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH, nodeId);
+		commandFacade.saveResponseInNewTransaction(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH, nodeId);
 
 		aggregatorService.notifyPartialResponseReceived(correlationId, contextId);
 	}

@@ -55,7 +55,7 @@ public class LongVoteCastReturnCodesAllowListConsumer {
 		LOGGER.info("Received long vote cast return codes allow list response. [contextId: {}, correlationId: {}, nodeId: {}]", contextId,
 				correlationId, nodeId);
 
-		commandFacade.saveResponse(encodedResponse, correlationId, contextId,
+		commandFacade.saveResponseInNewTransaction(encodedResponse, correlationId, contextId,
 				Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST, nodeId);
 
 		aggregatorService.notifyPartialResponseReceived(correlationId, contextId);

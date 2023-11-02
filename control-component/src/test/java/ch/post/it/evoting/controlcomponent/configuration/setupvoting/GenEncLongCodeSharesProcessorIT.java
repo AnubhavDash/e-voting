@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
+import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
@@ -137,11 +139,12 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
 
 		final Message message = new Message(requestPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
-		final Message responseMessage = rabbitTemplate.receive(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, 30000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 30000);
 
 		assertNotNull(responseMessage);
 
@@ -167,16 +170,13 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		final Resource payloadsResource0 = new ClassPathResource(
 				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.0.json");
+		final SetupComponentVerificationDataPayload payload0 = objectMapper.readValue(payloadsResource0.getFile(),
+				SetupComponentVerificationDataPayload.class);
+		final byte[] requestPayloadBytes0 = objectMapper.writeValueAsBytes(payload0);
 
 		final Resource payloadsResource1 = new ClassPathResource(
 				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.1.json");
-
-		final SetupComponentVerificationDataPayload payload0 = objectMapper.readValue(payloadsResource0.getFile(),
-				SetupComponentVerificationDataPayload.class);
-
-		final byte[] requestPayloadBytes0 = objectMapper.writeValueAsBytes(payload0);
 		final SetupComponentVerificationDataPayload payload1 = objectMapper.readValue(payloadsResource1.getFile(),
-
 				SetupComponentVerificationDataPayload.class);
 		final byte[] requestPayloadBytes1 = objectMapper.writeValueAsBytes(payload1);
 
@@ -185,30 +185,40 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties0 = new MessageProperties();
 		final String correlationId0 = UUID.randomUUID().toString();
 		messageProperties0.setCorrelationId(correlationId0);
+		messageProperties0.setHeader(MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
 		final Message message0 = new Message(requestPayloadBytes0, messageProperties0);
 
 		final MessageProperties messageProperties1 = new MessageProperties();
 		final String correlationId1 = UUID.randomUUID().toString();
 		messageProperties1.setCorrelationId(correlationId1);
+		messageProperties1.setHeader(MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
 		final Message message1 = new Message(requestPayloadBytes1, messageProperties1);
 
 		// Send two messages roughly at the same time to test that when two chunks are processed at the same time, one will success and one fail
 		// to create the verification card set. The failing one will retry once and will be able to process the message. Depending on the thread
 		// execution order, it may or may not generate a concurrent creation of the verification card set.
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, message0);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, message1);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message0);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message1);
 
-		final Message responseMessage0 = rabbitTemplate.receive(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, 30000);
-		final Message responseMessage1 = rabbitTemplate.receive(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, 30000);
+		final Message responseMessage0 = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 30000);
+		final Message responseMessage1 = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 30000);
 
 		assertNotNull(responseMessage0);
 		assertNotNull(responseMessage1);
+
+		final ControlComponentCodeSharesPayload responsePayload0 = objectMapper.readValue(responseMessage0.getBody(),
+				ControlComponentCodeSharesPayload.class);
+		final ControlComponentCodeSharesPayload responsePayload1 = objectMapper.readValue(responseMessage1.getBody(),
+				ControlComponentCodeSharesPayload.class);
+
+		assertNotEquals(responsePayload0, responsePayload1);
 
 		// In the end, two chunks must have been successfully saved, regardless of concurrency.
 		final List<PCCAllowListEntryEntity> pccAllowList = PCCAllowListEntryService.getPCCAllowList(payload0.getVerificationCardSetId());
 		final List<Integer> chunkIds = pccAllowList.stream()
 				.map(PCCAllowListEntryEntity::getChunkId)
-				.distinct().toList();
+				.distinct()
+				.toList();
 		assertEquals(2, chunkIds.size());
 	}
 

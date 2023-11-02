@@ -3,14 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -18,53 +16,33 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommand;
-import ch.post.it.evoting.votingserver.orchestrator.voting.BroadcastCommandProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
+import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @Service
 public class EncryptedLongReturnCodeSharesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.class);
 
-	private final BroadcastCommandProducer broadcastCommandProducer;
-	private final ObjectMapper objectMapper;
+	private final MessageProducer messageProducer;
 	private final EncLongCodeShareRepository encLongCodeShareRepository;
+	private final Serializer serializer;
+	private final CommandFacade commandFacade;
 
 	public EncryptedLongReturnCodeSharesService(
-			final BroadcastCommandProducer broadcastCommandProducer,
-			final ObjectMapper objectMapper,
-			final EncLongCodeShareRepository encLongCodeShareRepository) {
-		this.broadcastCommandProducer = broadcastCommandProducer;
-		this.objectMapper = objectMapper;
+			final MessageProducer messageProducer,
+			final EncLongCodeShareRepository encLongCodeShareRepository,
+			final Serializer serializer,
+			final CommandFacade commandFacade) {
+		this.messageProducer = messageProducer;
 		this.encLongCodeShareRepository = encLongCodeShareRepository;
-	}
-
-	void computeGenEncLongCodeShares(final String electionEventId, final String verificationCardSetId, final int chunkId,
-			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		checkArgument(chunkId >= 0);
-		checkNotNull(setupComponentVerificationDataPayload);
-		checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
-		checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
-
-		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
-
-		final BroadcastCommand<SetupComponentVerificationDataPayload> broadcastCommand = new BroadcastCommand.Builder<SetupComponentVerificationDataPayload>()
-				.contextId(contextId)
-				.context(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES)
-				.payload(setupComponentVerificationDataPayload)
-				.pattern(GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN)
-				.build();
-
-		broadcastCommandProducer.sendMessagesAndForget(broadcastCommand);
+		this.serializer = serializer;
+		this.commandFacade = commandFacade;
 	}
 
 	@Transactional
@@ -89,13 +67,7 @@ public class EncryptedLongReturnCodeSharesService {
 		return encLongCodeShareEntities.stream()
 				.map(encLongCodeShareEntity -> {
 					final byte[] bytes = encLongCodeShareEntity.getEncLongCodeShare();
-					try {
-						return objectMapper.readValue(bytes, ControlComponentCodeSharesPayload.class);
-					} catch (final IOException e) {
-						throw new UncheckedIOException(String.format(
-								"Failed to deserialize the enc long code shares. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
-								electionEventId, verificationCardSetId, chunkId), e);
-					}
+					return serializer.deserialize(bytes, ControlComponentCodeSharesPayload.class);
 				})
 				.toList();
 	}
@@ -131,14 +103,7 @@ public class EncryptedLongReturnCodeSharesService {
 		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
 		final int nodeId = controlComponentCodeSharesPayload.getNodeId();
 
-		final byte[] encLongCodeShare;
-		try {
-			encLongCodeShare = objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format(
-					"Failed to serialize control component code shares payload. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s, nodeId: %s]",
-					electionEventId, verificationCardSetId, chunkId, nodeId), e);
-		}
+		final byte[] encLongCodeShare = serializer.serialize(controlComponentCodeSharesPayload);
 
 		final EncLongCodeShareEntity encLongCodeShareEntity = new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId,
 				encLongCodeShare);
@@ -146,5 +111,50 @@ public class EncryptedLongReturnCodeSharesService {
 
 		LOGGER.debug("Saved enc long code share entity. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, nodeId: {}]",
 				electionEventId, verificationCardSetId, chunkId, nodeId);
+	}
+
+	@Transactional
+	public void onRequest(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+		checkNotNull(setupComponentVerificationDataPayload);
+
+		messageProducer.sendMessage(setupComponentVerificationDataPayload);
+	}
+
+	@Transactional
+	public void onResponse(final String correlationId, final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+		checkNotNull(correlationId);
+		checkNotNull(controlComponentCodeSharesPayload);
+
+		saveControlComponentCodeSharesPayload(controlComponentCodeSharesPayload);
+
+		final String contextId = getContextId(controlComponentCodeSharesPayload);
+
+		LOGGER.info("Received and saved EncLongCodeShares calculation response. [contextId: {}, correlationId: {}]", contextId, correlationId);
+	}
+
+	public MessageConsumer.MessageData extractMessageData(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+		checkNotNull(controlComponentCodeSharesPayload);
+
+		final int nodeId = controlComponentCodeSharesPayload.getNodeId();
+		final String contextId = getContextId(controlComponentCodeSharesPayload);
+
+		return new MessageConsumer.MessageData(controlComponentCodeSharesPayload.getElectionEventId(), nodeId, contextId);
+	}
+
+	public ControlComponentCodeSharesPayload deserialize(final byte[] messageBytes) {
+		checkNotNull(messageBytes);
+		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
+
+		return serializer.deserialize(messageBytesCopy, ControlComponentCodeSharesPayload.class);
+	}
+
+	private String getContextId(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+		checkNotNull(controlComponentCodeSharesPayload);
+
+		final String electionEventId = controlComponentCodeSharesPayload.getElectionEventId();
+		final String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
+		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
+
+		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId, String.valueOf(chunkId)));
 	}
 }

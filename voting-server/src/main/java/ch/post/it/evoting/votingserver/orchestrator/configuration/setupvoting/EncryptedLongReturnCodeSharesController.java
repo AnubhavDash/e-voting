@@ -63,12 +63,12 @@ public class EncryptedLongReturnCodeSharesController {
 					checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
 					checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
 					final int chunkId = setupComponentVerificationDataPayload.getChunkId();
+					checkArgument(chunkId >= 0);
 
 					LOGGER.debug("Received request to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);
 
-					encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(electionEventId, verificationCardSetId,
-							chunkId, setupComponentVerificationDataPayload);
+					encryptedLongReturnCodeSharesService.onRequest(setupComponentVerificationDataPayload);
 
 					LOGGER.info("Broadcasted requests to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
 							electionEventId, verificationCardSetId, chunkId);

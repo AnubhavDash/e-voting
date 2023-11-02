@@ -50,7 +50,7 @@ public class ReturnCodesPartialDecryptContributionsConsumer {
 						contextIds.verificationCardId()));
 		final int nodeId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
 
-		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC, nodeId);
+		commandFacade.saveResponseInNewTransaction(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC, nodeId);
 		aggregatorService.notifyPartialResponseReceived(correlationId, contextId);
 	}
 

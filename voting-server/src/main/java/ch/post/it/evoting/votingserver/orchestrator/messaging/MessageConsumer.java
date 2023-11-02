@@ -9,16 +9,18 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.commandmessaging.Context;
@@ -28,62 +30,74 @@ import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 @Component
 public class MessageConsumer {
 
-	private static final String QUEUE_NAME = SharedQueue.VOTING_SERVER;
+	@VisibleForTesting
+	public static final String MESSAGE_TYPE = "message.type";
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(MessageConsumer.class);
-	private final List<Configuration> configurations;
+	private static final String QUEUE_NAME = SharedQueue.VOTING_SERVER;
+
+	private final List<Configuration<?>> configurations;
 	private final AggregatorService aggregatorService;
 	private final CommandFacade commandFacade;
 
-	public MessageConsumer(final AggregatorService aggregatorService, final List<Configuration> configurations,
+	public MessageConsumer(
+			final AggregatorService aggregatorService,
+			final List<Configuration<?>> configurations,
 			final CommandFacade commandFacade) {
 		this.aggregatorService = aggregatorService;
 		this.configurations = configurations;
 		this.commandFacade = commandFacade;
 	}
 
-	@RabbitListener(queues = QUEUE_NAME)
+	@RabbitListener(queues = QUEUE_NAME, concurrency = "4")
 	@Transactional
-	public void onMessage(final Message message) {
+	public <T> void onMessage(final Message message) {
 		checkNotNull(message);
-		final String messageType = checkNotNull(message.getMessageProperties().getHeader("message.type"));
-		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
+		final MessageProperties messageProperties = checkNotNull(message.getMessageProperties());
+		final String messageType = checkNotNull(messageProperties.getHeader(MESSAGE_TYPE));
+		final String correlationId = checkNotNull(messageProperties.getCorrelationId());
 
-		final Context context;
-		final MessageData messageData;
-		final Consumer<String> responseHandler;
-		final boolean aggregateResults;
+		final byte[] messageBody = message.getBody();
 
+		@SuppressWarnings("unchecked")
+		final Configuration<T> configuration = (Configuration<T>) getConfiguration(messageType);
+
+		final Context context = configuration.context();
+		final T payload = configuration.deserializer().apply(messageBody);
+		final MessageData messageData = configuration.messageDataExtractor().apply(payload);
+		final BiConsumer<String, T> responseHandler = configuration.responseHandler();
+		final boolean aggregateResults = configuration.aggregateResults();
+		final String contextId = messageData.contextId();
+
+		commandFacade.saveResponse(messageBody, correlationId, contextId, context, messageData.nodeId());
+
+		if (aggregateResults) {
+			aggregatorService.notifyResponseReceived(correlationId, contextId, payload, responseHandler);
+		} else {
+			LOGGER.info("response received. [contextId: {}, correlationId: {}]", contextId, correlationId);
+			responseHandler.accept(correlationId, payload);
+		}
+	}
+
+	private Configuration<?> getConfiguration(final String messageType) {
 		final Class<?> messageClass;
 		try {
 			messageClass = Class.forName(messageType);
 		} catch (final ClassNotFoundException e) {
-			throw new IllegalArgumentException("The given message type is unknown.", e);
+			throw new IllegalArgumentException(String.format("The given request message type is unknown. [messageType: %s]", messageType), e);
 		}
 
-		final Configuration config = configurations.stream()
-				.filter(c -> messageClass.equals(c.messageType))
+		return configurations.stream()
+				.filter(c -> messageClass.equals(c.messageType()))
 				.collect(MoreCollectors.onlyElement());
-
-		context = config.context();
-		messageData = config.messageDataExtractor.apply(message.getBody());
-		responseHandler = config.responseHandler();
-		aggregateResults = config.aggregateResults();
-
-		commandFacade.saveResponse(message.getBody(), correlationId, messageData.electionEventId(), context, messageData.nodeId());
-
-		if (aggregateResults) {
-			aggregatorService.notifyResponseReceived(correlationId, messageData.contextId(), responseHandler);
-		} else {
-			LOGGER.info("response received. [contextId: {}, correlationId: {}]", messageData.contextId, correlationId);
-			responseHandler.accept(correlationId);
-		}
 	}
 
-	public record Configuration(
-			Class<?> messageType,
+	public record Configuration<T>(
+			Class<T> messageType,
 			Context context,
-			Function<byte[], MessageData> messageDataExtractor,
-			Consumer<String> responseHandler,
+			Function<T, MessageData> messageDataExtractor,
+			BiConsumer<String, T> responseHandler,
+			Function<byte[], T> deserializer,
 			boolean aggregateResults) {
 	}
 

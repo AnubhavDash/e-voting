@@ -7,7 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,20 +50,23 @@ public class AggregatorService {
 	 *
 	 * @param correlationId   the correlation id. Must be non-null.
 	 * @param contextId       the context id. Must be non-null.
+	 * @param payload         the payload. Must be non-null.
 	 * @param responseHandler the response handler. A consumer handling the business to be executed once all messages are received. Must be non-null.
 	 */
 	@Transactional
-	public void notifyResponseReceived(final String correlationId, final String contextId, final Consumer<String> responseHandler) {
+	public <T> void notifyResponseReceived(final String correlationId, final String contextId, final T payload,
+			final BiConsumer<String, T> responseHandler) {
 		checkNotNull(correlationId);
 		checkNotNull(contextId);
+		checkNotNull(payload);
 		checkNotNull(responseHandler);
 		if (commandService.countAllCommandsWithResponsePayload(correlationId) == NODE_IDS.size()) {
 			LOGGER.info("All nodes have returned their contributions. [contextId: {}, correlationId: {}]", contextId, correlationId);
-			responseHandler.accept(correlationId);
+			responseHandler.accept(correlationId, payload);
 		}
 	}
 
-	@Deprecated
+	@Deprecated(forRemoval = true)
 	@Transactional
 	public void notifyPartialResponseReceived(final String correlationId, final String contextId) {
 		if (commandService.countAllCommandsWithResponsePayload(correlationId) == NODE_IDS.size()) {
@@ -72,7 +75,7 @@ public class AggregatorService {
 		}
 	}
 
-	@Deprecated
+	@Deprecated(forRemoval = true)
 	public void notifyExceptionOccurred(final String correlationId) {
 		final CompletableFuture<String> requestsIfPresent = inFlightRequests.getIfPresent(correlationId);
 		if (requestsIfPresent != null) {
@@ -80,7 +83,7 @@ public class AggregatorService {
 		}
 	}
 
-	@Deprecated
+	@Deprecated(forRemoval = true)
 	@EventListener
 	public void processLocalAggregatorEvent(final LocalAggregatorApplicationEvent localAggregatorApplicationEvent) {
 		final String correlationId = localAggregatorApplicationEvent.getCorrelationId();
@@ -94,7 +97,7 @@ public class AggregatorService {
 		}
 	}
 
-	@Deprecated
+	@Deprecated(forRemoval = true)
 	void processBroadcastAggregatorMessage(final BroadcastAggregatorMessage broadcastAggregatorMessage) {
 		final String correlationId = broadcastAggregatorMessage.correlationId();
 
@@ -108,7 +111,7 @@ public class AggregatorService {
 		}
 	}
 
-	@Deprecated
+	@Deprecated(forRemoval = true)
 	private void notifyController(String correlationId, CompletableFuture<String> completableFuture) {
 		completableFuture.complete(correlationId);
 		LOGGER.info("Found entry for correlationId locally. CompletableFuture completed, controller can now return the response. [correlationId: {}]",
