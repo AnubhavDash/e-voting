@@ -20,6 +20,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 import jakarta.annotation.PostConstruct;
 
@@ -146,12 +147,13 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId, String.valueOf(confirmationAttempts));
 		LOGGER.info("Received Long Vote Cast Return Codes Share verify request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH.toString())
 				.setTask(() -> generateControlComponentlVCCSharePayload(unsignedControlComponenthlVCCPayloads))
 				.setRequestContent(messageContent)
+				.setSerializer(Function.identity())
 				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);

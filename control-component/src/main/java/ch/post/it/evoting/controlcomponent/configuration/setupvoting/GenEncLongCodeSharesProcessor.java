@@ -23,7 +23,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeys;
@@ -87,7 +86,7 @@ public class GenEncLongCodeSharesProcessor {
 		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 	}
 
-	public byte[] genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+	public ControlComponentCodeSharesPayload genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 		checkNotNull(setupComponentVerificationDataPayload);
 
 		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
@@ -144,16 +143,8 @@ public class GenEncLongCodeSharesProcessor {
 		final GenEncLongCodeSharesOutput genEncLongCodeSharesOutput = genEncLongCodeSharesAlgorithm.genEncLongCodeShares(genEncLongCodeSharesContext,
 				genEncLongCodeSharesInput);
 
-		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = toControlComponentCodeSharesPayload(electionEventId,
+		return toControlComponentCodeSharesPayload(electionEventId,
 				verificationCardSetId, gqGroup, setupComponentVerificationDataPayload, genEncLongCodeSharesOutput);
-
-		try {
-			return objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format(
-					"Could not serialize EncLongCodeShares response payload. [electionEventId: %s, verificationCardSetId: %s, nodeId: %s,  chunkId: %s]",
-					electionEventId, verificationCardSetId, nodeId, chunkId), e);
-		}
 	}
 
 	public boolean validateSignature(final SetupComponentVerificationDataPayload payload) {
@@ -199,7 +190,7 @@ public class GenEncLongCodeSharesProcessor {
 		return String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
 	}
 
-	public SetupComponentVerificationDataPayload deserialize(final byte[] messageBytes) {
+	public SetupComponentVerificationDataPayload deserializeRequest(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
 		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
 
@@ -207,6 +198,16 @@ public class GenEncLongCodeSharesProcessor {
 			return objectMapper.readValue(messageBytesCopy, SetupComponentVerificationDataPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to deserialize Setup Component Verification Data Payload", e);
+		}
+	}
+
+	public byte[] serializeResponse(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+		checkNotNull(controlComponentCodeSharesPayload);
+
+		try {
+			return objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to serialize Control Component Code Shares Payload", e);
 		}
 	}
 

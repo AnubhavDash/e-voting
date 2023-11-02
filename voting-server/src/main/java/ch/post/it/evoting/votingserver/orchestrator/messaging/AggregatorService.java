@@ -60,9 +60,13 @@ public class AggregatorService {
 		checkNotNull(contextId);
 		checkNotNull(payload);
 		checkNotNull(responseHandler);
-		if (commandService.countAllCommandsWithResponsePayload(correlationId) == NODE_IDS.size()) {
+		final int count = commandService.countAllCommandsWithResponsePayload(correlationId);
+		if (count == NODE_IDS.size()) {
 			LOGGER.info("All nodes have returned their contributions. [contextId: {}, correlationId: {}]", contextId, correlationId);
 			responseHandler.accept(correlationId, payload);
+		} else {
+			LOGGER.info("Not all nodes have returned their contributions. [contextId: {}, correlationId: {}, count: {}]", contextId, correlationId,
+					count);
 		}
 	}
 

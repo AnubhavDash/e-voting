@@ -13,7 +13,6 @@ import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenEncLongC
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.KeyGenerationProcessor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
@@ -31,33 +30,35 @@ public class MessageConsumerConfiguration {
 	}
 
 	@Bean
-	public List<MessageConsumer.Configuration<?>> messageConsumerConfigurations() {
+	public List<MessageConsumer.Configuration<?, ?>> messageConsumerConfigurations() {
 		return List.of(
 				keyGenerationConfiguration(),
 				genEncLongCodeSharesConfiguration()
 		);
 	}
 
-	private MessageConsumer.Configuration<ControlComponentKeyGenerationRequestPayload> keyGenerationConfiguration() {
+	private MessageConsumer.Configuration<ControlComponentKeyGenerationRequestPayload, ControlComponentPublicKeysPayload> keyGenerationConfiguration() {
 		return new MessageConsumer.Configuration<>(
 				ControlComponentKeyGenerationRequestPayload.class,
 				keyGenerationProcessor::validateSignature,
 				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
 				keyGenerationProcessor::generateKeysPayload,
 				keyGenerationProcessor::getContextId,
-				keyGenerationProcessor::deserialize,
-				ControlComponentPublicKeysPayload.class);
+				keyGenerationProcessor::deserializeRequest,
+				ControlComponentPublicKeysPayload.class,
+				keyGenerationProcessor::serializeResponse);
 	}
 
-	private MessageConsumer.Configuration<SetupComponentVerificationDataPayload> genEncLongCodeSharesConfiguration() {
+	private MessageConsumer.Configuration<SetupComponentVerificationDataPayload, ControlComponentCodeSharesPayload> genEncLongCodeSharesConfiguration() {
 		return new MessageConsumer.Configuration<>(
 				SetupComponentVerificationDataPayload.class,
 				genEncLongCodeSharesProcessor::validateSignature,
 				Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES,
 				genEncLongCodeSharesProcessor::genEncLongCodeSharesPayload,
 				genEncLongCodeSharesProcessor::getContextId,
-				genEncLongCodeSharesProcessor::deserialize,
-				ControlComponentCodeSharesPayload.class);
+				genEncLongCodeSharesProcessor::deserializeRequest,
+				ControlComponentCodeSharesPayload.class,
+				genEncLongCodeSharesProcessor::serializeResponse);
 	}
 
 }

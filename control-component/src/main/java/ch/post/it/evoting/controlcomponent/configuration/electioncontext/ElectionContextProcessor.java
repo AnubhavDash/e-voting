@@ -15,6 +15,7 @@ import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -110,11 +111,13 @@ public class ElectionContextProcessor {
 		final String contextId = electionEventContext.electionEventId();
 		LOGGER.info("Received election event context request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_ELECTION_CONTEXT.toString())
-				.setTask(() -> createElectionContextResponse(electionEventContext)).setRequestContent(messageBytes)
+				.setTask(() -> createElectionContextResponse(electionEventContext))
+				.setRequestContent(messageBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);

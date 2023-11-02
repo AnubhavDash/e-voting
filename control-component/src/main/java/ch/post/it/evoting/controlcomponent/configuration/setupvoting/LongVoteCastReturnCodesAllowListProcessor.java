@@ -14,6 +14,7 @@ import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Function;
 
 import jakarta.annotation.PostConstruct;
 
@@ -105,12 +106,14 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		LOGGER.info("Received long vote cast return codes allow list request. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId,
 				correlationId);
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST.toString())
 				.setTask(() -> createLongVoteCastReturnCodesAllowListResponse(setupComponentLVCCAllowListPayload))
-				.setRequestContent(messageBytes).build();
+				.setRequestContent(messageBytes)
+				.setSerializer(Function.identity())
+				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);
 

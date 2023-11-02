@@ -20,6 +20,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -108,12 +109,13 @@ class ExactlyOnceCommandExecutorIT {
 		final TestPayload payload = new TestPayload(BAD_INPUT_ID);
 		final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
 		final Callable<byte[]> callable = () -> getTestPayloadBytes(payload);
-		final ExactlyOnceCommand processingInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> processingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
 				.setRequestContent(payloadBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -130,12 +132,13 @@ class ExactlyOnceCommandExecutorIT {
 		final TestPayload testPayload = new TestPayload("PayloadToBeSaved1");
 		final byte[] testPayloadBytes = objectMapper.writeValueAsBytes(testPayload);
 		final Callable<byte[]> callable = () -> getTestPayloadBytes(testPayload);
-		final ExactlyOnceCommand processingInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> processingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
 				.setRequestContent(testPayloadBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final CommandId commandId = CommandId.builder()
@@ -170,12 +173,13 @@ class ExactlyOnceCommandExecutorIT {
 		assertFalse(commandService.findIdenticalCommand(commandId).isPresent());
 
 		// 1. Call
-		final ExactlyOnceCommand task = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> task = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
 				.setRequestContent(testPayloadBytes)
+				.setSerializer(Function.identity())
 				.build();
 		final byte[] responseBytes1 = assertDoesNotThrow(() -> processor.processInNewTransaction(task));
 
@@ -184,7 +188,7 @@ class ExactlyOnceCommandExecutorIT {
 		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes1));
 
 		// 2.call
-		final ExactlyOnceCommand throwingTask = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> throwingTask = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
@@ -192,6 +196,7 @@ class ExactlyOnceCommandExecutorIT {
 					throw new NullPointerException("This should not be thrown.");
 				})
 				.setRequestContent(testPayloadBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final byte[] responseBytes2 = assertDoesNotThrow(() -> processor.processInNewTransaction(throwingTask));
@@ -234,7 +239,7 @@ class ExactlyOnceCommandExecutorIT {
 			countDownLatch.await();
 			return getTestPayloadBytes(testPayload);
 		};
-		final ExactlyOnceCommand firstExactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> firstExactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
@@ -249,12 +254,13 @@ class ExactlyOnceCommandExecutorIT {
 			countDownLatch.await();
 			return getTestPayloadBytes(testPayload);
 		};
-		final ExactlyOnceCommand secondExactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> secondExactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(differentCorrelationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(secondTask)
 				.setRequestContent(testPayloadBytes)
+				.setSerializer(Function.identity())
 				.build();
 		final Runnable secondProcess = () -> processor.processInNewTransaction(secondExactlyOnceCommand);
 
@@ -290,12 +296,13 @@ class ExactlyOnceCommandExecutorIT {
 		final TestPayload payload = new TestPayload("PayloadToBeSaved3");
 		final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
 		final Callable<byte[]> callable = () -> getTestPayloadBytes(payload);
-		final ExactlyOnceCommand processingInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> processingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
 				.setRequestContent(payloadBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final CommandId commandId = CommandId.builder()
@@ -314,12 +321,13 @@ class ExactlyOnceCommandExecutorIT {
 		// 2.call
 		final byte[] differentMessageBytes = new byte[] { 0b0000101 };
 		final Callable<byte[]> differentCallable = () -> differentMessageBytes;
-		final ExactlyOnceCommand differentProcessingInput = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> differentProcessingInput = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(differentCallable)
 				.setRequestContent(differentMessageBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> processor.processInNewTransaction(differentProcessingInput));

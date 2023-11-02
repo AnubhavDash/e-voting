@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.concurrent.Callable;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ class ExactlyOnceCommandTest {
 	@MethodSource("nullArgumentProvider")
 	void testBuildWithNullParametersThrowsNullPointerException(final String correlationId, final String contextId, final String context,
 			final Callable<byte[]> callable, final byte[] requestContent) {
-		final ExactlyOnceCommand.Builder builder = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand.Builder<byte[]> builder = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
@@ -62,13 +63,14 @@ class ExactlyOnceCommandTest {
 		final Callable<byte[]> callable = () -> new byte[] { 0b0000001 };
 		final byte[] requestContent = new byte[] { 0b0110111 };
 
-		final ExactlyOnceCommand.Builder builder = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand.Builder<byte[]> builder = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context)
 				.setTask(callable)
-				.setRequestContent(requestContent);
-		final ExactlyOnceCommand exactlyOnceCommand = assertDoesNotThrow(builder::build);
+				.setRequestContent(requestContent)
+				.setSerializer(Function.identity());
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = assertDoesNotThrow(builder::build);
 		assertEquals(correlationId, exactlyOnceCommand.getCorrelationId());
 		assertEquals(contextId, exactlyOnceCommand.getContextId());
 		assertEquals(context, exactlyOnceCommand.getContext());

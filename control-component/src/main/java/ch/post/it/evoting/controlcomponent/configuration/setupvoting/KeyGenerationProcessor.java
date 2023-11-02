@@ -16,7 +16,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
@@ -53,7 +52,8 @@ public class KeyGenerationProcessor {
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
-	public byte[] generateKeysPayload(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
+	public ControlComponentPublicKeysPayload generateKeysPayload(
+			final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
 		checkNotNull(controlComponentKeyGenerationRequestPayload);
 
 		final String electionEventId = controlComponentKeyGenerationRequestPayload.electionEventId();
@@ -76,13 +76,7 @@ public class KeyGenerationProcessor {
 
 		LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
-		try {
-			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Could not serialize control component public keys payload. [electionEventId: %s, nodeId: %s]", electionEventId,
-							nodeId), e);
-		}
+		return controlComponentPublicKeysPayload;
 	}
 
 	public String getContextId(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
@@ -91,7 +85,7 @@ public class KeyGenerationProcessor {
 		return controlComponentKeyGenerationRequestPayload.electionEventId();
 	}
 
-	public ControlComponentKeyGenerationRequestPayload deserialize(final byte[] messageBytes) {
+	public ControlComponentKeyGenerationRequestPayload deserializeRequest(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
 		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
 
@@ -99,6 +93,16 @@ public class KeyGenerationProcessor {
 			return objectMapper.readValue(messageBytesCopy, ControlComponentKeyGenerationRequestPayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Unable to deserialize Control Component Key Generation Request Payload", e);
+		}
+
+	}
+
+	public byte[] serializeResponse(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
+		checkNotNull(controlComponentPublicKeysPayload);
+		try {
+			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to deserialize Control Component Public Keys Payload", e);
 		}
 
 	}

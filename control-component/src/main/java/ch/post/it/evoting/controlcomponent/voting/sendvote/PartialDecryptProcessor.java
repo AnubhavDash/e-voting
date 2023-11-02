@@ -12,6 +12,7 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.util.function.Function;
 
 import jakarta.annotation.PostConstruct;
 
@@ -116,12 +117,13 @@ public class PartialDecryptProcessor {
 		LOGGER.info("Received partial decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Perform the partial decryption and create response payload.
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
 				.setTask(() -> generatePartiallyDecryptedEncryptedPayload(votingServerEncryptedVotePayload))
 				.setRequestContent(messageBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);

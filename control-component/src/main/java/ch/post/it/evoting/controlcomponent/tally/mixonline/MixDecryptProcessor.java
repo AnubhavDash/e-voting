@@ -16,6 +16,7 @@ import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 
 import jakarta.annotation.PostConstruct;
 
@@ -103,12 +104,13 @@ class MixDecryptProcessor {
 		final String contextId = String.join("-", electionEventId, ballotBoxId);
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.MIXING_TALLY_MIX_DEC_ONLINE.toString())
 				.setTask(() -> generateMixDecryptOnlineResponsePayload(mixDecryptOnlineRequestPayload))
 				.setRequestContent(messageBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);

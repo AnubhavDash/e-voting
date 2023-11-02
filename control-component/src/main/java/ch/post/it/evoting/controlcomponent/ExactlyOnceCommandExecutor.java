@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +40,6 @@ public class ExactlyOnceCommandExecutor {
 		this.commandService = commandService;
 	}
 
-
 	/**
 	 * Processes a given task exactly once in a new transaction.
 	 * <ul>
@@ -52,12 +52,11 @@ public class ExactlyOnceCommandExecutor {
 	 * @return the result of the processing as a byte array.
 	 * @throws NullPointerException  if the exactlyOnceCommand is null.
 	 * @throws IllegalStateException if the request could not be processed correctly.
-	 *
 	 * @deprecated Please use ExactlyOnceCommandExecutor.process()
 	 */
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	@Deprecated(forRemoval = true)
-	public byte[] processInNewTransaction(final ExactlyOnceCommand exactlyOnceCommand) {
+	public byte[] processInNewTransaction(final ExactlyOnceCommand<byte[]> exactlyOnceCommand) {
 		return process(exactlyOnceCommand);
 	}
 
@@ -75,13 +74,14 @@ public class ExactlyOnceCommandExecutor {
 	 * @throws IllegalStateException if the request could not be processed correctly.
 	 */
 	@Transactional
-	public byte[] process(final ExactlyOnceCommand exactlyOnceCommand) {
+	public <T> byte[] process(final ExactlyOnceCommand<T> exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
 		final LocalDateTime requestDateTime = LocalDateTime.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
-		final Callable<byte[]> task = exactlyOnceCommand.getTask();
+		final Callable<T> task = exactlyOnceCommand.getTask();
+		final Function<T, byte[]> serializer = exactlyOnceCommand.getSerializer();
 		final byte[] requestContent = exactlyOnceCommand.getRequestContent();
 
 		final CommandId commandId = CommandId.builder()
@@ -109,7 +109,7 @@ public class ExactlyOnceCommandExecutor {
 			}
 		} else {
 			try {
-				result = task.call();
+				result = serializer.apply(task.call());
 			} catch (final Exception e) {
 				throw new IllegalStateException("Failed to execute exactly once command", e);
 			}

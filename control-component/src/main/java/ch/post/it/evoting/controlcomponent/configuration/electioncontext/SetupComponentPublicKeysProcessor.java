@@ -12,6 +12,7 @@ import static com.google.common.base.Preconditions.checkState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -102,11 +103,13 @@ public class SetupComponentPublicKeysProcessor {
 		final String contextId = setupComponentPublicKeysPayload.getElectionEventId();
 		LOGGER.info("Received setup component public keys request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
 
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS.toString())
-				.setTask(() -> createSetupComponentPublicKeysResponse(contextId, setupComponentPublicKeys)).setRequestContent(messageBytes)
+				.setTask(() -> createSetupComponentPublicKeysResponse(contextId, setupComponentPublicKeys))
+				.setRequestContent(messageBytes)
+				.setSerializer(Function.identity())
 				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);

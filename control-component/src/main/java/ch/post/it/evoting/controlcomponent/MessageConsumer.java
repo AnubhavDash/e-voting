@@ -42,7 +42,7 @@ public class MessageConsumer {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MessageConsumer.class);
 
-	private final List<Configuration<?>> configurations;
+	private final List<Configuration<?, ?>> configurations;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final RabbitTemplate rabbitTemplate;
 
@@ -50,7 +50,7 @@ public class MessageConsumer {
 	private int nodeId;
 
 	MessageConsumer(
-			final List<Configuration<?>> configurations,
+			final List<Configuration<?, ?>> configurations,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final RabbitTemplate rabbitTemplate) {
 		this.configurations = configurations;
@@ -61,7 +61,7 @@ public class MessageConsumer {
 	@Retryable(retryFor = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
 	@RabbitListener(queues = CONTROL_COMPONENT + "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
 	@Transactional
-	public <T> void onMessage(final Message message) {
+	public <T, U> void onMessage(final Message message) {
 		checkNotNull(message);
 		final MessageProperties messageProperties = checkNotNull(message.getMessageProperties());
 		final String requestMessageType = checkNotNull(messageProperties.getHeader(MESSAGE_TYPE));
@@ -72,31 +72,33 @@ public class MessageConsumer {
 		final byte[] messageBody = message.getBody();
 
 		@SuppressWarnings("unchecked")
-		final Configuration<T> configuration = (Configuration<T>) getConfiguration(requestMessageType);
+		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
 
-		final T payload = configuration.deserializer().apply(messageBody);
+		final T payload = configuration.requestDeserializer().apply(messageBody);
 
 		checkState(configuration.signatureValidator().apply(payload),
 				"The signature is not valid. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
 
 		final String contextId = configuration.contextIdExtractor().apply(payload);
 		final Context context = configuration.context();
-		final Function<T, byte[]> exactlyOnceTask = configuration.exactlyOnceTask();
+		final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
+		final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
 
 		retryLogging(contextId, correlationId, payload);
 
 		// Exactly once process the payload.
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(context.toString())
 				.setTask(() -> exactlyOnceTask.apply(payload))
+				.setSerializer(responseSerializer)
 				.setRequestContent(messageBody)
 				.build();
 
-		final byte[] responsePayloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+		final byte[] responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
-		final Message responseMessage = Messages.createMessage(correlationId, responsePayloadBytes);
+		final Message responseMessage = Messages.createMessage(correlationId, responseAsBytes);
 		final String responseMessageTypeName = configuration.responseType.getName();
 		responseMessage.getMessageProperties().setHeader(MESSAGE_TYPE, responseMessageTypeName);
 
@@ -120,7 +122,7 @@ public class MessageConsumer {
 		}
 	}
 
-	private Configuration<?> getConfiguration(final String requestMessageType) {
+	private Configuration<?, ?> getConfiguration(final String requestMessageType) {
 		final Class<?> messageClass;
 		try {
 			messageClass = Class.forName(requestMessageType);
@@ -134,14 +136,15 @@ public class MessageConsumer {
 				.collect(MoreCollectors.onlyElement());
 	}
 
-	public record Configuration<T>(
+	public record Configuration<T, U>(
 			Class<T> requestType,
 			Function<T, Boolean> signatureValidator,
 			Context context,
-			Function<T, byte[]> exactlyOnceTask,
+			Function<T, U> exactlyOnceTask,
 			Function<T, String> contextIdExtractor,
-			Function<byte[], T> deserializer,
-			Class<?> responseType) {
+			Function<byte[], T> requestDeserializer,
+			Class<U> responseType,
+			Function<U, byte[]> responseSerializer) {
 	}
 
 }

@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
+import java.util.function.Function;
 
 import jakarta.annotation.PostConstruct;
 
@@ -135,12 +136,13 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		LOGGER.info("Received create LVCC share hash request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Compute the Long Vote Cast Return Code shares.
-		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH.toString())
 				.setTask(() -> generateControlComponenthlVCCPayload(unsignedVotingServerConfirmPayload))
 				.setRequestContent(messageContent)
+				.setSerializer(Function.identity())
 				.build();
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);

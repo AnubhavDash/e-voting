@@ -49,7 +49,7 @@ public class MessageConsumer {
 		this.commandFacade = commandFacade;
 	}
 
-	@RabbitListener(queues = QUEUE_NAME, concurrency = "4")
+	@RabbitListener(queues = QUEUE_NAME)
 	@Transactional
 	public <T> void onMessage(final Message message) {
 		checkNotNull(message);
