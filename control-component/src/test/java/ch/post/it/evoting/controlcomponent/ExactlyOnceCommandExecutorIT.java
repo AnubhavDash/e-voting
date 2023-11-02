@@ -245,6 +245,7 @@ class ExactlyOnceCommandExecutorIT {
 				.setContext(context)
 				.setTask(firstTask)
 				.setRequestContent(testPayloadBytes)
+				.setSerializer(Function.identity())
 				.build();
 		final Runnable firstProcess = () -> processor.processInNewTransaction(firstExactlyOnceCommand);
 
