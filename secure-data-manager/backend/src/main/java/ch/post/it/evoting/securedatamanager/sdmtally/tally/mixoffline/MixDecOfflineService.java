@@ -68,21 +68,21 @@ public class MixDecOfflineService {
 	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
 	 * @param numberOfAllowedWriteInsPlusOne the number of write-ins + 1. Must be greater or equal to 1.
-	 * @param lastNodePayload                the control component shuffle payload of the last node. Must be non-null.
+	 * @param controlComponentShufflePayload the control component shuffle payload of the last node. Must be non-null.
 	 * @return the tally component shuffle payload containing the output of the algorithm MixDecOffline.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
 	public TallyComponentShufflePayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload lastNodePayload,
+			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload controlComponentShufflePayload,
 			final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
-		checkNotNull(lastNodePayload);
+		checkNotNull(controlComponentShufflePayload);
 		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 
 		checkNotNull(electoralBoardMembersPasswords);
@@ -94,7 +94,8 @@ public class MixDecOfflineService {
 
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = lastNodePayload.getVerifiableDecryptions().getCiphertexts();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = controlComponentShufflePayload.getVerifiableDecryptions()
+				.getCiphertexts();
 
 		final MixDecOfflineContext mixDecOfflineContext = new MixDecOfflineContext.Builder()
 				.setEncryptionGroup(encryptionGroup)

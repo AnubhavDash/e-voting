@@ -127,8 +127,7 @@ class MixOfflineFacadeTest {
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
 					setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,
-					signatureKeystoreSdmTallyService, verifyMixOfflineService,
-					encryptionParametersTallyService);
+					signatureKeystoreSdmTallyService, verifyMixOfflineService);
 
 			electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).ballotBoxId();

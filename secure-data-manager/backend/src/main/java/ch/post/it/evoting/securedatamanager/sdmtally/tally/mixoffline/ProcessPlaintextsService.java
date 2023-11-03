@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -31,6 +30,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsOutput;
 
 /**
  * Handles the processing plaintexts step of the offline mixing.
@@ -60,58 +61,38 @@ public class ProcessPlaintextsService {
 	/**
 	 * Factorizes each plaintext vote and saves the list of selected encoded voting options.
 	 *
-	 * @param electionEventId                 the identifier of the election. Must be non-null and a valid UUID.
-	 * @param ballotId                        the identifier of the ballot. Must be non-null and a valid UUID.
-	 * @param ballotBoxId                     the identifier of the ballot box. Must be non-null and a valid UUID.
-	 * @param numberOfSelectableVotingOptions the number of selectable voting options. Must be between 1 and 120 included.
-	 * @param numberOfAllowedWriteInsPlusOne  the number of write-ins + 1. Must be greater or equal to 1.
-	 * @param finalPayload                    the tally component shuffle payload. Must be non-null.
+	 * @param electionEventId              the identifier of the election. Must be non-null and a valid UUID.
+	 * @param ballotId                     the identifier of the ballot. Must be non-null and a valid UUID.
+	 * @param ballotBoxId                  the identifier of the ballot box. Must be non-null and a valid UUID.
+	 * @param tallyComponentShufflePayload the tally component shuffle payload. Must be non-null.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
-	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1 or the number of selectable voting options is not in
-	 *                                   range [1, 120].
 	 */
 	public void processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final TallyComponentShufflePayload finalPayload,
-			final PrimesMappingTable primesMappingTable, final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions) {
-
+			final TallyComponentShufflePayload tallyComponentShufflePayload, final PrimesMappingTable primesMappingTable) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
-		checkNotNull(finalPayload);
+		checkNotNull(tallyComponentShufflePayload);
 		checkNotNull(primesMappingTable);
 
-		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
-		checkArgument(numberOfSelectableVotingOptions >= 1,
-				"The number of selectable voting options must be greater or equal to 1. [numberOfSelectableVotingOptions: %s]",
-				numberOfSelectableVotingOptions);
-		checkArgument(numberOfSelectableVotingOptions <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The number of selectable voting options must be smaller or equal to %s. [numberOfSelectableVotingOptions: %s]",
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS, numberOfSelectableVotingOptions);
+		checkArgument(electionEventId.equals(tallyComponentShufflePayload.getElectionEventId()),
+				"The tally component shuffle payload's election event ID must be the same as the given election event ID.");
+		checkArgument(ballotBoxId.equals(tallyComponentShufflePayload.getBallotBoxId()),
+				"The tally component shuffle payload's ballot box ID must be the same as the given election event ID.");
+		checkArgument(tallyComponentShufflePayload.getEncryptionGroup().equals(primesMappingTable.getEncryptionGroup()),
+				"The tally component shuffle payload and primes mapping table must have the same group.");
 
-		checkArgument(electionEventId.equals(finalPayload.getElectionEventId()),
-				"The final payload's election event ID must be the same as the given election event ID.");
-		checkArgument(ballotBoxId.equals(finalPayload.getBallotBoxId()),
-				"The final payload's ballot box ID must be the same as the given election event ID.");
-		checkArgument(finalPayload.getEncryptionGroup().equals(primesMappingTable.getEncryptionGroup()),
-				"The final payload and primes mapping table must have the same group.");
-
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();
 		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
-		final ProcessPlaintextsInput processPlaintextsInput = new ProcessPlaintextsInput.Builder()
-				.setPlaintextVotes(decryptedVotes)
-				.setWriteInVotingOptions(writeInVotingOptions)
-				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
-				.build();
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = tallyComponentShufflePayload.getVerifiablePlaintextDecryption()
+				.getDecryptedVotes();
 
-		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(
-				processPlaintextsContext, processPlaintextsInput);
+		final ProcessPlaintextsOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(encryptionGroup,
+				primesMappingTable, decryptedVotes);
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_votes();
-		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_decodedVotes();
-		final List<List<String>> decodedWriteInVotes = processPlaintextsAlgorithmOutput.L_writeIns();
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.getSelectedEncodedVotingOptions();
+		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.getSelectedDecodedVotingOptions();
+		final List<List<String>> decodedWriteInVotes = processPlaintextsAlgorithmOutput.getSelectedDecodedWriteInVotes();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
 				decryptedVotes.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);

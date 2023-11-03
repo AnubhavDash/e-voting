@@ -39,7 +39,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
 @Configuration
@@ -105,11 +104,6 @@ public class ControlComponentsConfig {
 	@Bean
 	GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm() {
 		return new GetActualVotingOptionsAlgorithm();
-	}
-
-	@Bean
-	GetSemanticInformationAlgorithm getSemanticInformationAlgorithm() {
-		return new GetSemanticInformationAlgorithm();
 	}
 
 	@Bean
