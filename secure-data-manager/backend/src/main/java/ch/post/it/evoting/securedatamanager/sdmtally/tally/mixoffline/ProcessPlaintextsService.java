@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -104,22 +103,8 @@ public class ProcessPlaintextsService {
 			final GqGroup encryptionGroup, final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions,
 			final List<List<String>> actualSelectedVotingOptions, final List<List<String>> decodedWriteInVotes) {
 
-		final List<List<String>> sanitizedDecodedWriteInVotes = decodedWriteInVotes.stream()
-				.map(decodedWriteInVote -> decodedWriteInVote.stream()
-						.map(decodedWriteIn -> {
-							if (decodedWriteIn.length() > MAXIMUM_WRITE_IN_OPTION_LENGTH) {
-								LOGGER.warn("Write-in voting option with length exceeding maximum. "
-												+ "It has been truncated to maximum supported size. [maximum: {}, write-in's length: {}]",
-										MAXIMUM_WRITE_IN_OPTION_LENGTH, decodedWriteIn.length());
-								return decodedWriteIn.substring(0, MAXIMUM_WRITE_IN_OPTION_LENGTH);
-							}
-							return decodedWriteIn;
-						})
-						.toList())
-				.toList();
-
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
-				encryptionGroup, encodedSelectedVotingOptions, actualSelectedVotingOptions, sanitizedDecodedWriteInVotes);
+				encryptionGroup, encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);
 
 		final CryptoPrimitivesSignature signature = getPayloadSignature(tallyComponentVotesPayload);
 		tallyComponentVotesPayload.setSignature(signature);
