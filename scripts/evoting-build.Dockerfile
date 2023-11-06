@@ -6,7 +6,7 @@ RUN yum install glibc.i686 git bzip2 unzip -y
 
 ARG JAVA_URL=https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.9%2B9/OpenJDK17U-jdk_x64_linux_hotspot_17.0.9_9.tar.gz
 ARG MAVEN_URL=https://archive.apache.org/dist/maven/maven-3/3.9.4/binaries/apache-maven-3.9.4-bin.tar.gz
-ARG NODE_URL=https://nodejs.org/dist/v16.20.2/node-v16.20.2-linux-x64.tar.xz
+ARG NODE_URL=https://nodejs.org/dist/v18.18.2/node-v18.18.2-linux-x64.tar.xz
 ARG CHROMIUM_URL=https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
 ARG YUM_DOCKER_URL=https://download.docker.com/linux/centos/docker-ce.repo
 ARG WINE_BINARIES_CENTOS7_URL=https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/package_files/35844850/download
@@ -22,7 +22,7 @@ ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.9.4/"
 
 #NODE
 RUN mkdir -p /opt/customtools/node && curl -ksSL -o node.tar.xz $NODE_URL && tar -xf node.tar.xz -C /opt/customtools/node && rm node.tar.xz
-ENV NODE_HOME="/opt/customtools/node/node-v16.20.2-linux-x64/"
+ENV NODE_HOME="/opt/customtools/node/node-v18.18.2-linux-x64/"
 
 #CHROMIUM
 RUN curl -ksSL -o google-chrome.rpm $CHROMIUM_URL && yum install google-chrome.rpm -y && rm google-chrome.rpm

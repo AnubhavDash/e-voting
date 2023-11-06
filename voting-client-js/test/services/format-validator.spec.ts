@@ -4,9 +4,9 @@
 
 /* jshint maxlen: 6666 */
 
-import { FailedValidationError } from "../../src/services/failed-validation-error";
-import { IllegalArgumentError } from "crypto-primitives-ts/lib/cjs/error/illegal_argument_error";
 import { NullPointerError } from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
+import { IllegalArgumentError } from "crypto-primitives-ts/lib/cjs/error/illegal_argument_error";
+import { FailedValidationError } from "../../src/services/failed-validation-error";
 import { ParsedVerificationCard } from "../../src/protocol/voting-phase/authenticate-voter/authenticate-voter.types";
 import {
 	validateActualVotingOptions,
@@ -23,52 +23,52 @@ import authenticateVoterResponseJson from "../tools/data/authenticate-voter-resp
 
 describe('Validations methods', function (): void {
 	describe('validateUUID', function (): void {
-		test('with valid argument should validate and return a UUID', async function (): Promise<void> {
+		test('with valid argument should validate and return a UUID', function (): void {
 			expect(() => validateUUID(authenticateVoterResponseJson.voterAuthenticationData.electionEventId)).not.toThrow();
 		});
 
-		test('with null argument should throw a NullPointerError', async function (): Promise<void> {
+		test('with null argument should throw a NullPointerError', function (): void {
 			expect(() => validateUUID(null)).toThrow(new NullPointerError());
 		});
 	})
 
 
 	describe('validateSVK', function (): void {
-		test('with null argument should throw a NullPointerError', async function (): Promise<void> {
+		test('with null argument should throw a NullPointerError', function (): void {
 			expect(() => validateSVK(null)).toThrow(new NullPointerError());
 		});
 
-		test('with string to validate not of expected length should throw a FailedValidationError', async function (): Promise<void> {
+		test('with string to validate not of expected length should throw a FailedValidationError', function (): void {
 			expect(() => validateSVK('jwwjecjkixjo7r6mdfxcim'))
 				.toThrow(new FailedValidationError("The given string does not comply with the required format. [string: jwwjecjkixjo7r6mdfxcim, format: ^[a-km-np-z2-9]{24}$]."));
 		});
 
-		test('with string to validate not in alphabet should throw a FailedValidationError', async function (): Promise<void> {
+		test('with string to validate not in alphabet should throw a FailedValidationError', function (): void {
 			expect(() => validateSVK('jwwjecjkixjo7r6mdfxcim7'))
 				.toThrow(new FailedValidationError("The given string does not comply with the required format. [string: jwwjecjkixjo7r6mdfxcim7, format: ^[a-km-np-z2-9]{24}$]."));
 		});
 
-		test('with valid arguments should validate and return base32 string', async function (): Promise<void> {
+		test('with valid arguments should validate and return base32 string', function (): void {
 			expect(() => validateSVK('jwwjecjkixjk7r6mdfxcim7x')).not.toThrow();
 		});
 	})
 
 
 	describe('validateBase64String', function (): void {
-		test('with null argument should throw NullPointerError', async function (): Promise<void> {
+		test('with null argument should throw NullPointerError', function (): void {
 			expect(() => validateBase64String(null)).toThrow(new NullPointerError());
 		});
 
-		test('with argument of invalid size should throw an IllegalArgumentError', async function (): Promise<void> {
+		test('with argument of invalid size should throw an IllegalArgumentError', function (): void {
 			expect(() => validateBase64String("Aw=")).toThrow(new IllegalArgumentError());
 		});
 
-		test('with argument not in alphabet should throw a FailedValidationError', async function (): Promise<void> {
+		test('with argument not in alphabet should throw a FailedValidationError', function (): void {
 			expect(() => validateBase64String("Awç="))
 				.toThrow(FailedValidationError);
 		});
 
-		test('with valid argument should validate and return a base64 string', async function (): Promise<void> {
+		test('with valid argument should validate and return a base64 string', function (): void {
 			const parsedVerificationCard: ParsedVerificationCard = JSON.parse(authenticateVoterResponseJson.verificationCard);
 			expect(() => validateBase64String(parsedVerificationCard.verificationCardKeystore)).not.toThrow();
 		});
