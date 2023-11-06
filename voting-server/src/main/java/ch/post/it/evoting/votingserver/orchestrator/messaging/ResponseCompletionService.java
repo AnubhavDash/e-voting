@@ -10,6 +10,13 @@ import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.core.ExchangeTypes;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.annotation.Exchange;
+import org.springframework.amqp.rabbit.annotation.Queue;
+import org.springframework.amqp.rabbit.annotation.QueueBinding;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -21,16 +28,20 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 public class ResponseCompletionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ResponseCompletionService.class);
+	private static final String BROADCAST_TOPIC_EXCHANGE = "broadcast-topic-exchange";
+	private static final String ROUTING_KEY = "ResponseCompletionService";
 	private final Serializer serializer;
 	private final Cache<String, CachedElement<?>> cache;
-
+	private final RabbitTemplate rabbitTemplate;
 	@Value("${responseCompletion.defaultTimeout:120}")
 	private long defaultCompletionTimout;
 
 	public ResponseCompletionService(final Serializer serializer,
+			final RabbitTemplate rabbitTemplate,
 			@Value("${responseCompletionService.cache-timeout:10}")
 			final long cacheTimeout) {
 		this.serializer = serializer;
+		this.rabbitTemplate = rabbitTemplate;
 		this.cache = Caffeine.newBuilder()
 				.expireAfterWrite(cacheTimeout, TimeUnit.MINUTES)
 				.removalListener((key, value, cause) -> {
@@ -41,11 +52,11 @@ public class ResponseCompletionService {
 				.build();
 	}
 
-	@SuppressWarnings("unchecked")
 	public <T> void notifyResponseCompleted(final String correlationId, final T response) {
 		checkNotNull(correlationId);
 		checkNotNull(response);
 
+		@SuppressWarnings("unchecked")
 		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
 
 		if (cachedElement != null) {
@@ -57,7 +68,6 @@ public class ResponseCompletionService {
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	public <T> ResponseCompletionCompletableFuture<T> registerForResponseCompletion(final String correlationId, final Class<T> clazz) {
 		checkNotNull(correlationId);
 		checkNotNull(clazz);
@@ -67,11 +77,14 @@ public class ResponseCompletionService {
 					String.format("a registration for given correlationId already exist. [correlationId: %s]", correlationId));
 		}
 
-		return (ResponseCompletionCompletableFuture<T>) cache.get(correlationId,
+		@SuppressWarnings("unchecked")
+		final ResponseCompletionCompletableFuture<T> responseCompletionCompletableFuture = (ResponseCompletionCompletableFuture<T>) cache.get(
+				correlationId,
 				string -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), clazz, null)).completableFuture();
+
+		return responseCompletionCompletableFuture;
 	}
 
-	@SuppressWarnings("unchecked")
 	public <T> ResponseCompletionCompletableFuture<T> registerForResponseCompletion(final String correlationId,
 			final TypeReference<T> typeReference) {
 		checkNotNull(correlationId);
@@ -82,9 +95,13 @@ public class ResponseCompletionService {
 					String.format("a registration for given correlationId already exist. [correlationId: %s]", correlationId));
 		}
 
-		return (ResponseCompletionCompletableFuture<T>) cache.get(correlationId,
+		@SuppressWarnings("unchecked")
+		final ResponseCompletionCompletableFuture<T> responseCompletionCompletableFuture = (ResponseCompletionCompletableFuture<T>) cache.get(
+						correlationId,
 						string -> new CachedElement<>(new ResponseCompletionCompletableFuture<>(defaultCompletionTimout), null, typeReference))
 				.completableFuture();
+
+		return responseCompletionCompletableFuture;
 	}
 
 	public void unregisterResponseCompletion(final String correlationId) {
@@ -98,27 +115,35 @@ public class ResponseCompletionService {
 
 		final byte[] payload = serializer.serialize(message);
 
-		throw new UnsupportedOperationException("not yet implemented");
+		final Message rabbitMessage = new Message(payload);
+		rabbitMessage.getMessageProperties().setCorrelationId(correlationId);
+
+		rabbitTemplate.send(BROADCAST_TOPIC_EXCHANGE, ROUTING_KEY, rabbitMessage);
+		LOGGER.info("response has been broadcast for other instances. [correlationId: {}]", correlationId);
 	}
 
-	@SuppressWarnings("unchecked")
-	private <T> void consumeMessageFromBroadcastQueue(final String correlationId, final byte[] message) {
-		checkNotNull(correlationId);
+	@RabbitListener(bindings = @QueueBinding(value = @Queue, exchange = @Exchange(name = BROADCAST_TOPIC_EXCHANGE, type = ExchangeTypes.TOPIC), key = ROUTING_KEY))
+	private <T> void consumeMessageFromBroadcastQueue(final Message message) {
 		checkNotNull(message);
+		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
 
-		/* This method should listen from queue to broadcast within all PODS of the voting server */
-
+		@SuppressWarnings("unchecked")
 		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
 
 		if (cachedElement != null) {
 			final T o;
+			final byte[] messageBytes = message.getBody();
 			if (cachedElement.clazz != null) {
-				o = serializer.deserialize(message, cachedElement.clazz);
+				o = serializer.deserialize(messageBytes, cachedElement.clazz);
 			} else {
-				o = serializer.deserialize(message, cachedElement.typeReference);
+				o = serializer.deserialize(messageBytes, cachedElement.typeReference);
 			}
 			cachedElement.completableFuture().complete(o);
 			cache.invalidate(correlationId);
+			LOGGER.info("response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
+		} else {
+			LOGGER.info("response has been received from broadcast message but no one is registered for in this instance. [correlationId: {}]",
+					correlationId);
 		}
 	}
 
