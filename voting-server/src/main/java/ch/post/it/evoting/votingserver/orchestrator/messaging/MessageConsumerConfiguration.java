@@ -9,8 +9,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.KeyGenerationService;
 
@@ -20,18 +22,23 @@ public class MessageConsumerConfiguration {
 	private final KeyGenerationService keyGenerationService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
+	private final ElectionEventContextService electionEventContextService;
+
 	public MessageConsumerConfiguration(
 			final KeyGenerationService keyGenerationService,
-			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
+			final ElectionEventContextService electionEventContextService) {
 		this.keyGenerationService = keyGenerationService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
+		this.electionEventContextService = electionEventContextService;
 	}
 
 	@Bean
 	public List<MessageConsumer.Configuration<?>> messageConsumerConfigurations() {
 		return List.of(
 				keyGenerationConfiguration(),
-				genEncLongCodeSharesConfiguration()
+				genEncLongCodeSharesConfiguration(),
+				electionEventContextPayloadConfiguration()
 		);
 	}
 
@@ -53,6 +60,16 @@ public class MessageConsumerConfiguration {
 				encryptedLongReturnCodeSharesService::onResponse,
 				encryptedLongReturnCodeSharesService::deserialize,
 				false);
+	}
+
+	private MessageConsumer.Configuration<ElectionContextResponsePayload> electionEventContextPayloadConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				ElectionContextResponsePayload.class,
+				Context.CONFIGURATION_ELECTION_CONTEXT,
+				electionEventContextService::extractMessageData,
+				electionEventContextService::onResponse,
+				electionEventContextService::deserializePayload,
+				true);
 	}
 
 }

@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -76,8 +76,7 @@ class ElectionEventContextServiceIT extends IntegrationTestSupport {
 				new TypeReference<>() {
 				});
 
-		broadcastIntegrationTestService.
-				respondWith(ELECTION_CONTEXT_REQUEST_PATTERN, ELECTION_CONTEXT_RESPONSE_PATTERN, nodeId -> responsePayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> responsePayloads.get(nodeId - 1));
 
 		assertTrue(serviceCountDownLatch.await(30, SECONDS));
 	}

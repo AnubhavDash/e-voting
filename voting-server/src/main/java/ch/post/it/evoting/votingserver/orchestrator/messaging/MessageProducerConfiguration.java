@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
 @Configuration
@@ -22,7 +23,8 @@ public class MessageProducerConfiguration {
 	public List<MessageProducer.Configuration<?>> messageProducerConfigurations() {
 		return List.of(
 				controlComponentKeyGenerationRequestPayloadConfiguration(),
-				setupComponentVerificationDataPayloadConfiguration()
+				setupComponentVerificationDataPayloadConfiguration(),
+				electionEventContextPayloadConfiguration()
 		);
 	}
 
@@ -42,6 +44,20 @@ public class MessageProducerConfiguration {
 				this::getSetupComponentVerificationDataPayloadContextId,
 				CONTROL_COMPONENT,
 				true);
+	}
+
+	private MessageProducer.Configuration<ElectionEventContextPayload> electionEventContextPayloadConfiguration() {
+		return new MessageProducer.Configuration<>(
+				ElectionEventContextPayload.class,
+				Context.CONFIGURATION_ELECTION_CONTEXT,
+				this::getElectionEventContextPayloadContextId,
+				CONTROL_COMPONENT,
+				true);
+	}
+
+	private String getElectionEventContextPayloadContextId(final ElectionEventContextPayload electionEventContextPayload) {
+		checkNotNull(electionEventContextPayload);
+		return electionEventContextPayload.getElectionEventContext().electionEventId();
 	}
 
 	private String getControlComponentKeyGenerationRequestPayloadContextId(

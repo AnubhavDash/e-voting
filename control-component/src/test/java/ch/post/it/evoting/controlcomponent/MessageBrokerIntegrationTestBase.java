@@ -8,8 +8,6 @@ import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_REQUEST_PAT
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.EXCEPTIONS_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
@@ -60,8 +58,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 	protected static final String RABBITMQ_EXCHANGE = "evoting-exchange";
 	protected static final String PARTIAL_DECRYPT_REQUEST_ROUTING_KEY = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "1";
 	protected static final String PARTIAL_DECRYPT_RESPONSE_ROUTING_KEY = PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN + "1";
-	protected static final String ELECTION_CONTEXT_REQUEST_ROUTING_KEY = ELECTION_CONTEXT_REQUEST_PATTERN + "1";
-	protected static final String ELECTION_CONTEXT_RESPONSE_ROUTING_KEY = ELECTION_CONTEXT_RESPONSE_PATTERN + "1";
 	protected static final String LONG_VOTE_CAST_RETURN_CODES_LIST_REQUEST_ROUTING_KEY =
 			LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN + "1";
 	protected static final String LONG_VOTE_CAST_RETURN_CODES_LIST_RESPONSE_ROUTING_KEY =
@@ -91,14 +87,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 	protected static final String CREATE_LCC_RESPONSE_QUEUE_3 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "3";
 	protected static final String CREATE_LCC_REQUEST_QUEUE_4 = CREATE_LCC_SHARE_REQUEST_PATTERN + "4";
 	protected static final String CREATE_LCC_RESPONSE_QUEUE_4 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "4";
-	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE_1 = ELECTION_CONTEXT_REQUEST_PATTERN + "1";
-	protected static final String ELECTION_CONTEXT_RESPONSE_QUEUE_1 = ELECTION_CONTEXT_RESPONSE_PATTERN + "1";
-	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE_2 = ELECTION_CONTEXT_REQUEST_PATTERN + "2";
-	protected static final String ELECTION_CONTEXT_RESPONSE_QUEUE_2 = ELECTION_CONTEXT_RESPONSE_PATTERN + "2";
-	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE_3 = ELECTION_CONTEXT_REQUEST_PATTERN + "3";
-	protected static final String ELECTION_CONTEXT_RESPONSE_QUEUE_3 = ELECTION_CONTEXT_RESPONSE_PATTERN + "3";
-	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE_4 = ELECTION_CONTEXT_REQUEST_PATTERN + "4";
-	protected static final String ELECTION_CONTEXT_RESPONSE_QUEUE_4 = ELECTION_CONTEXT_RESPONSE_PATTERN + "4";
 	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_1 = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "1";
 	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_1 = SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN + "1";
 	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_2 = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "2";
@@ -156,14 +144,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withQueue(CREATE_LCC_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(CREATE_LCC_REQUEST_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(CREATE_LCC_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(ELECTION_CONTEXT_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_2, false, true, new HashMap<>())
@@ -221,9 +201,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 
 			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, new HashMap<>(), PARTIAL_DECRYPT_REQUEST_ROUTING_KEY, DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_RESPONSE_QUEUE_1, new HashMap<>(), PARTIAL_DECRYPT_RESPONSE_ROUTING_KEY, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_REQUEST_QUEUE_1, new HashMap<>(), ELECTION_CONTEXT_REQUEST_ROUTING_KEY, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, ELECTION_CONTEXT_RESPONSE_QUEUE_1, new HashMap<>(), ELECTION_CONTEXT_RESPONSE_ROUTING_KEY,
-					DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_1, new HashMap<>(),
 					SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "1", DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_1, new HashMap<>(),

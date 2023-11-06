@@ -9,10 +9,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.controlcomponent.configuration.electioncontext.ElectionContextProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenEncLongCodeSharesProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.KeyGenerationProcessor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
+import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
@@ -21,19 +24,23 @@ public class MessageConsumerConfiguration {
 
 	private final KeyGenerationProcessor keyGenerationProcessor;
 	private final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor;
+	private final ElectionContextProcessor electionContextProcessor;
 
 	public MessageConsumerConfiguration(
 			final KeyGenerationProcessor keyGenerationProcessor,
-			final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor) {
+			final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor,
+			final ElectionContextProcessor electionContextProcessor) {
 		this.keyGenerationProcessor = keyGenerationProcessor;
 		this.genEncLongCodeSharesProcessor = genEncLongCodeSharesProcessor;
+		this.electionContextProcessor = electionContextProcessor;
 	}
 
 	@Bean
 	public List<MessageConsumer.Configuration<?, ?>> messageConsumerConfigurations() {
 		return List.of(
 				keyGenerationConfiguration(),
-				genEncLongCodeSharesConfiguration()
+				genEncLongCodeSharesConfiguration(),
+				electionEventContextConfiguration()
 		);
 	}
 
@@ -59,6 +66,18 @@ public class MessageConsumerConfiguration {
 				genEncLongCodeSharesProcessor::deserializeRequest,
 				ControlComponentCodeSharesPayload.class,
 				genEncLongCodeSharesProcessor::serializeResponse);
+	}
+
+	private MessageConsumer.Configuration<ElectionEventContextPayload, ElectionContextResponsePayload> electionEventContextConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				ElectionEventContextPayload.class,
+				electionContextProcessor::verifyPayloadSignature,
+				Context.CONFIGURATION_ELECTION_CONTEXT,
+				electionContextProcessor::onRequest,
+				electionContextProcessor::getContextId,
+				electionContextProcessor::deserializeRequest,
+				ElectionContextResponsePayload.class,
+				electionContextProcessor::serializeResponse);
 	}
 
 }
