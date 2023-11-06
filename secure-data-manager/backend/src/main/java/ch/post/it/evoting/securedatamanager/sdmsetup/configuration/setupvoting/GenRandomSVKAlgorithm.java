@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -54,7 +53,7 @@ public class GenRandomSVKAlgorithm {
 		// Operation
 		return IntStream.range(0, l)
 				.mapToObj(i -> {
-					final int m = random.genRandomInteger(BigInteger.valueOf(k)).intValueExact();
+					final int m = random.genRandomInteger(k);
 					return A_SVK.get(m);
 				})
 				.collect(Collectors.joining());

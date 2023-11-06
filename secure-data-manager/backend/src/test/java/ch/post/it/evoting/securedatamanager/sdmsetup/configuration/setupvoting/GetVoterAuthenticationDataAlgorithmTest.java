@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.math.BigInteger;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -38,7 +37,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthe
 class GetVoterAuthenticationDataAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final int numberOfEligibleVoters = random.genRandomInteger(BigInteger.valueOf(2L)).intValue() + 1;
+	private static final int numberOfEligibleVoters = random.genRandomInteger(2) + 1;
 	private static final List<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(ignored -> StartVotingKeyTestUtil.genRandomSVK())
 			.toList();

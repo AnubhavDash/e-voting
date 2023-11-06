@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
-import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -304,7 +303,7 @@ class BallotUpdateServiceTest {
 							.map(JsonValue::asJsonObject)
 							.forEach(option -> {
 								final JsonString attributeId = Json.createValue(random.genRandomBase16String(32));
-								final JsonValue randomRelated = related.get(random.genRandomInteger(BigInteger.valueOf(related.size())).intValue());
+								final JsonValue randomRelated = related.get(random.genRandomInteger(related.size()));
 
 								optionsBuilder.add(createOption(option, attributeId));
 								attributesBuilder.add(createAttribute(attributeId, Json.createArrayBuilder().add(randomRelated).build()));

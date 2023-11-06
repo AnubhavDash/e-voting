@@ -5,7 +5,6 @@ package ch.post.it.evoting.domain;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
-import java.math.BigInteger;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -77,8 +76,7 @@ public class ElectionSetupUtils {
 		final StartVotingKeyAlphabet startVotingKeyAlphabet = StartVotingKeyAlphabet.getInstance();
 		final int alphabetSize = startVotingKeyAlphabet.size();
 		return IntStream.range(0, Constants.SVK_LENGTH)
-				.mapToObj(i -> random.genRandomInteger(BigInteger.valueOf(alphabetSize)))
-				.map(BigInteger::intValueExact)
+				.mapToObj(i -> random.genRandomInteger(alphabetSize))
 				.map(startVotingKeyAlphabet::get)
 				.collect(Collectors.joining());
 	}
