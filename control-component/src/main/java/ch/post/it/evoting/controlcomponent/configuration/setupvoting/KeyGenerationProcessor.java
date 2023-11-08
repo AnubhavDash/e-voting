@@ -79,12 +79,6 @@ public class KeyGenerationProcessor {
 		return controlComponentPublicKeysPayload;
 	}
 
-	public String getContextId(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
-		checkNotNull(controlComponentKeyGenerationRequestPayload);
-
-		return controlComponentKeyGenerationRequestPayload.electionEventId();
-	}
-
 	public ControlComponentKeyGenerationRequestPayload deserializeRequest(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
 		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);

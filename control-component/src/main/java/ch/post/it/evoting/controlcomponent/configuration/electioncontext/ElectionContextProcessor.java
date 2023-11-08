@@ -142,11 +142,6 @@ public class ElectionContextProcessor {
 		return new ElectionContextResponsePayload(nodeId, electionEventId);
 	}
 
-	public String getContextId(final ElectionEventContextPayload electionEventContextPayload) {
-		checkNotNull(electionEventContextPayload);
-		return electionEventContextPayload.getElectionEventContext().electionEventId();
-	}
-
 	public ElectionEventContextPayload deserializeRequest(final byte[] bytes) {
 		checkNotNull(bytes);
 		try {

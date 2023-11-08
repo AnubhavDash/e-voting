@@ -180,16 +180,6 @@ public class GenEncLongCodeSharesProcessor {
 		return isSignatureValid;
 	}
 
-	public String getContextId(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
-		checkNotNull(setupComponentVerificationDataPayload);
-
-		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
-		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
-
-		return String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
-	}
-
 	public SetupComponentVerificationDataPayload deserializeRequest(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
 		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);

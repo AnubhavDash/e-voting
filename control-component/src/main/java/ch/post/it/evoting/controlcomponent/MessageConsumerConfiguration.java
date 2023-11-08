@@ -12,6 +12,7 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.configuration.electioncontext.ElectionContextProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenEncLongCodeSharesProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.KeyGenerationProcessor;
+import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
@@ -50,7 +51,7 @@ public class MessageConsumerConfiguration {
 				keyGenerationProcessor::validateSignature,
 				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
 				keyGenerationProcessor::generateKeysPayload,
-				keyGenerationProcessor::getContextId,
+				ContextIdExtractor::extract,
 				keyGenerationProcessor::deserializeRequest,
 				ControlComponentPublicKeysPayload.class,
 				keyGenerationProcessor::serializeResponse);
@@ -62,7 +63,7 @@ public class MessageConsumerConfiguration {
 				genEncLongCodeSharesProcessor::validateSignature,
 				Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES,
 				genEncLongCodeSharesProcessor::genEncLongCodeSharesPayload,
-				genEncLongCodeSharesProcessor::getContextId,
+				ContextIdExtractor::extract,
 				genEncLongCodeSharesProcessor::deserializeRequest,
 				ControlComponentCodeSharesPayload.class,
 				genEncLongCodeSharesProcessor::serializeResponse);
@@ -74,7 +75,7 @@ public class MessageConsumerConfiguration {
 				electionContextProcessor::verifyPayloadSignature,
 				Context.CONFIGURATION_ELECTION_CONTEXT,
 				electionContextProcessor::onRequest,
-				electionContextProcessor::getContextId,
+				ContextIdExtractor::extract,
 				electionContextProcessor::deserializeRequest,
 				ElectionContextResponsePayload.class,
 				electionContextProcessor::serializeResponse);
