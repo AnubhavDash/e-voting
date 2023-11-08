@@ -19,27 +19,28 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextUploadService;
 
 @Service
 public class ElectionEventContextService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
 
-	private final OrchestratorFacade orchestratorFacade;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ElectionEventContextRepository electionEventContextRepository;
 
+	private final ElectionEventContextUploadService electionEventContextUploadService;
+
 	public ElectionEventContextService(
-			final OrchestratorFacade orchestratorFacade,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
-			final ElectionEventContextRepository electionEventContextRepository) {
-		this.orchestratorFacade = orchestratorFacade;
+			final ElectionEventContextRepository electionEventContextRepository,
+			final ElectionEventContextUploadService electionEventContextUploadService) {
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.electionEventContextRepository = electionEventContextRepository;
+		this.electionEventContextUploadService = electionEventContextUploadService;
 	}
 
 	/**
@@ -53,7 +54,7 @@ public class ElectionEventContextService {
 	 * @throws UncheckedIOException             if an error occurs while serializing the election event context.
 	 */
 	@Transactional
-	public void saveElectionEventContext(final ElectionEventContextPayload electionEventContextPayload) {
+	public String saveElectionEventContext(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
@@ -61,6 +62,8 @@ public class ElectionEventContextService {
 
 		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
+
+		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
 
 		// Save election event context.
 		electionEventContextRepository.save(createElectionEventContextEntity(electionEventContext));
@@ -71,9 +74,15 @@ public class ElectionEventContextService {
 		verificationCardSetService.saveAllFromContext(electionEventId, verificationCardSetContexts);
 
 		// Upload election event context to control components.
-		orchestratorFacade.uploadElectionEventContext(electionEventId, electionEventContextPayload);
+		final String correlationId = electionEventContextUploadService.uploadElectionEventContextPayload(electionEventId, electionEventContextPayload);
 
 		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
+
+		return correlationId;
+	}
+
+	public void waitForResponseElectionEventContext(final String correlationId) {
+		electionEventContextUploadService.waitForResponse(correlationId);
 	}
 
 	/**

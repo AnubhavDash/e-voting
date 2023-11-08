@@ -14,7 +14,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,21 +31,16 @@ import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestServ
 import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 
 @DisplayName("ElectionEventContextService integration test")
-class ElectionEventContextServiceIT extends IntegrationTestSupport {
+class ElectionEventContextUploadServiceIT extends IntegrationTestSupport {
 
 	@Autowired
-	private ElectionEventContextService electionEventContextService;
+	private ElectionEventContextUploadService electionEventContextUploadService;
 
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 
 	@Autowired
 	private ObjectMapper objectMapper;
-
-	@AfterEach
-	void cleanUp() {
-		broadcastIntegrationTestService.cleanUpOrchestrator();
-	}
 
 	@Test
 	@DisplayName("Process ElectionEventContextPayload")
@@ -64,7 +58,7 @@ class ElectionEventContextServiceIT extends IntegrationTestSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			electionEventContextService.uploadElectionEventContextPayload(ELECTION_EVENT_ID, requestPayload);
+			electionEventContextUploadService.uploadElectionEventContextPayload(ELECTION_EVENT_ID, requestPayload);
 			serviceCountDownLatch.countDown();
 		});
 

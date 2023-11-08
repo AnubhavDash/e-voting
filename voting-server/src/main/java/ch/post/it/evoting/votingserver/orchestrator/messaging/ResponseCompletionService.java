@@ -52,6 +52,11 @@ public class ResponseCompletionService {
 				.build();
 	}
 
+	public void notifyCompleted(final String correlationId) {
+		checkNotNull(correlationId);
+		notifyResponseCompleted(correlationId, new Empty());
+	}
+
 	public <T> void notifyResponseCompleted(final String correlationId, final T response) {
 		checkNotNull(correlationId);
 		checkNotNull(response);
@@ -104,6 +109,11 @@ public class ResponseCompletionService {
 		return responseCompletionCompletableFuture;
 	}
 
+	public ResponseCompletionCompletableFuture<Empty> registerForCompletion(final String correlationId) {
+		checkNotNull(correlationId);
+		return registerForResponseCompletion(correlationId, Empty.class);
+	}
+
 	public void unregisterResponseCompletion(final String correlationId) {
 		checkNotNull(correlationId);
 		cache.invalidate(correlationId);
@@ -153,5 +163,13 @@ public class ResponseCompletionService {
 			checkState(clazz != null ^ typeReference != null,
 					"Either clazz or typeReference (xor) should by specified to deserialize the T element.");
 		}
+	}
+
+	@SuppressWarnings("Java:S2094")
+	public static class Empty {
+		private Empty() {
+			//intentionally left blank
+		}
+
 	}
 }

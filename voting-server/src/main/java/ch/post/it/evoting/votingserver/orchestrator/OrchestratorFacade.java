@@ -17,9 +17,7 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.orchestrator.voting.confirmvote.LongVoteCastReturnCodesSharesService;
 import ch.post.it.evoting.votingserver.orchestrator.voting.sendvote.ReturnCodesLCCShareContributionsService;
@@ -28,19 +26,16 @@ import ch.post.it.evoting.votingserver.orchestrator.voting.sendvote.ReturnCodesP
 @Service
 public class OrchestratorFacade {
 
-	private final ElectionEventContextService electionEventContextService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final LongVoteCastReturnCodesSharesService longVoteCastReturnCodesSharesService;
 	private final ReturnCodesLCCShareContributionsService returnCodesLCCShareContributionsService;
 	private final ReturnCodesPartialDecryptContributionsService returnCodesPartialDecryptContributionsService;
 
 	public OrchestratorFacade(
-			final ElectionEventContextService electionEventContextService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final LongVoteCastReturnCodesSharesService longVoteCastReturnCodesSharesService,
 			final ReturnCodesLCCShareContributionsService returnCodesLCCShareContributionsService,
 			final ReturnCodesPartialDecryptContributionsService returnCodesPartialDecryptContributionsService) {
-		this.electionEventContextService = electionEventContextService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.longVoteCastReturnCodesSharesService = longVoteCastReturnCodesSharesService;
 		this.returnCodesLCCShareContributionsService = returnCodesLCCShareContributionsService;
@@ -73,13 +68,6 @@ public class OrchestratorFacade {
 
 		return returnCodesLCCShareContributionsService.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId,
 				verificationCardId, combinedControlComponentPartialDecryptPayload);
-	}
-
-	public void uploadElectionEventContext(final String electionEventId, final ElectionEventContextPayload electionEventContextPayload) {
-		validateUUID(electionEventId);
-		checkNotNull(electionEventContextPayload);
-
-		electionEventContextService.uploadElectionEventContextPayload(electionEventId, electionEventContextPayload);
 	}
 
 	public void uploadSetupComponentPublicKeys(final String electionEventId, final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {

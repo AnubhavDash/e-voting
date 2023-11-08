@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
@@ -24,7 +25,8 @@ public class MessageProducerConfiguration {
 		return List.of(
 				controlComponentKeyGenerationRequestPayloadConfiguration(),
 				setupComponentVerificationDataPayloadConfiguration(),
-				electionEventContextPayloadConfiguration()
+				electionEventContextPayloadConfiguration(),
+				setupComponentLVCCAllowListConfiguration()
 		);
 	}
 
@@ -55,4 +57,12 @@ public class MessageProducerConfiguration {
 				true);
 	}
 
+	private MessageProducer.Configuration<SetupComponentLVCCAllowListPayload> setupComponentLVCCAllowListConfiguration() {
+		return new MessageProducer.Configuration<>(
+				SetupComponentLVCCAllowListPayload.class,
+				Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
+	}
 }

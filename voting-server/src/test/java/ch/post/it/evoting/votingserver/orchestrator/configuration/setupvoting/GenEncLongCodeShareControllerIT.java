@@ -20,8 +20,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,11 +50,6 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 	@Autowired
 	private WebTestClient webTestClient;
-
-	@AfterEach
-	void cleanUp() {
-		broadcastIntegrationTestService.cleanUpOrchestrator();
-	}
 
 	@Test
 	@DisplayName("Simulate GenEncLongCodeShare Compute Request ")

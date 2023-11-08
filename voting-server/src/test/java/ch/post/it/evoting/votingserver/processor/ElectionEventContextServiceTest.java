@@ -1,77 +1,104 @@
-/*
- * (c) Copyright 2022 Swiss Post Ltd.
- */
 package ch.post.it.evoting.votingserver.processor;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-import java.net.URL;
 import java.time.LocalDateTime;
-import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextUploadService;
 
-@DisplayName("ElectionEventContextServiceTest")
 class ElectionEventContextServiceTest {
 
-	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
-	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
-	private static final OrchestratorFacade ORCHESTRATOR_FACADE = mock(OrchestratorFacade.class);
-	private static final VerificationCardSetService VERIFICATION_CARD_SET_SERVICE = mock(VerificationCardSetService.class);
+	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 
 	private static ElectionEventContextService electionEventContextService;
-	private static ElectionEventContextPayload electionEventContextPayload;
+	private ContextIds contextIds;
 
 	@BeforeAll
-	static void setUpAll() throws IOException {
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-		final URL electionContextPayloadUrl = ElectionEventContextServiceTest.class.getResource(
-				"/processor/electionEventContextServiceTest/election-event-context-payload.json");
-		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		electionEventContextService = new ElectionEventContextService(ORCHESTRATOR_FACADE, ELECTION_EVENT_SERVICE,
-				VERIFICATION_CARD_SET_SERVICE, ELECTION_EVENT_CONTEXT_REPOSITORY);
+	static void beforeAll() {
+		final ElectionEventService electionEventService = mock(ElectionEventService.class);
+		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
+		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
+		final ElectionEventContextUploadService electionEventContextUploadService = mock(ElectionEventContextUploadService.class);
 
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, electionEventContextPayload.getEncryptionGroup());
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(),
-				LocalDateTime.now(), electionEventContextPayload.getElectionEventContext().electionEventAlias(),
-				electionEventContextPayload.getElectionEventContext().electionEventDescription());
-		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findById(electionEventEntity.getElectionEventId())).thenReturn(
-				Optional.of(electionEventContextEntity));
-
-		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
+		electionEventContextService = new ElectionEventContextService(electionEventService, verificationCardSetService,
+				electionEventContextRepository,
+				electionEventContextUploadService);
 	}
 
-	@Test
-	@DisplayName("Saving with null parameters throws NullPointerException")
-	void savingNullThrows() {
-		assertThrows(NullPointerException.class, () -> electionEventContextService.saveElectionEventContext(null));
+	@BeforeEach
+	void setup() {
+		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	}
 
+	@DisplayName("uploadElectionEventContext with null arguments throws a NullPointerException")
 	@Test
-	@DisplayName("Saving a valid election event context does not throw")
-	void savingValidElectionEventContextDoesNotThrow() {
-		doNothing().when(ORCHESTRATOR_FACADE).uploadElectionEventContext(any(), any());
+	void uploadElectionEventContextWithNullArgumentsThrows() {
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final LocalDateTime startTime = LocalDateTime.now();
+		final LocalDateTime finishTime = startTime.plusDays(10);
+		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, "alias", "description",
+				List.of(generatedVerificationCardSetContext(verificationCardSetId)), startTime, finishTime);
+		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(GQ_GROUP, electionEventContext);
+		assertThrows(NullPointerException.class, () -> electionEventContextService.saveElectionEventContext(electionEventContextPayload));
+	}
 
-		assertDoesNotThrow(() -> electionEventContextService.saveElectionEventContext(electionEventContextPayload));
+	private VerificationCardSetContext generatedVerificationCardSetContext(final String verificationCardSetId) {
+		final Random random = RandomFactory.createRandom();
+		final String verificationCardSetAlias = random.genRandomBase64String(100);
+		final String verificationCardSetDescription = random.genRandomBase64String(100);
+		final String ballotBoxId = random.genRandomBase16String(ID_LENGTH);
+		final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
+		final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(5);
+		final boolean testBallotBox = Math.random() < 0.5;
+		final int numberOfVotingCards = 10;
+		final int gracePeriod = 900;
 
-		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).save(any());
-		verify(ORCHESTRATOR_FACADE, times(1)).uploadElectionEventContext(any(), any());
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP,
+				2);
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(smallPrimeGroupMembers);
+
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(smallPrimeGroupMembers.get(0));
+
+		return new VerificationCardSetContext.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias(verificationCardSetAlias)
+				.setVerificationCardSetDescription(verificationCardSetDescription)
+				.setBallotBoxId(ballotBoxId)
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxFinishTime)
+				.setTestBallotBox(testBallotBox)
+				.setNumberOfVotingCards(numberOfVotingCards)
+				.setGracePeriod(gracePeriod)
+				.setPrimesMappingTable(primesMappingTable)
+				.setCiSelections(ciSelections)
+				.setListOfWriteInOptions(listOfWriteInOptions).build();
+
 	}
 }

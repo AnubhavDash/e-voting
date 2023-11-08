@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
+import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.after;
@@ -137,18 +138,19 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, SetupComponentLVCCAllowListPayload.class.getName());
 
 		// Sends a request to the processor.
 		final Message message = new Message(longVoteCastReturnCodesAllowListPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, LONG_VOTE_CAST_RETURN_CODES_LIST_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Collects the response of the processor.
-		final Message responseMessage = rabbitTemplate.receive(LONG_VOTE_CAST_RETURN_CODES_LIST_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
 
-		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onMessage(any());
+		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onRequest(any());
 
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
 		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST, verificationCardSetService.getLongVoteCastReturnCodesAllowList(verificationCardSetId));

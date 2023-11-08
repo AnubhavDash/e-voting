@@ -7,37 +7,39 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
+import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 
 @Service
-public class ElectionEventContextService {
+public class ElectionEventContextUploadService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextService.class);
-
-	private final ObjectMapper objectMapper;
-
+	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextUploadService.class);
+	private final Serializer serializer;
 	private final MessageProducer messageProducer;
+	private final ResponseCompletionService responseCompletionService;
 
-	public ElectionEventContextService(
-			final ObjectMapper objectMapper,
-			final MessageProducer messageProducer) {
-		this.objectMapper = objectMapper;
+	public ElectionEventContextUploadService(
+			final Serializer serializer,
+			final MessageProducer messageProducer,
+			final ResponseCompletionService responseCompletionService) {
+		this.serializer = serializer;
 		this.messageProducer = messageProducer;
+		this.responseCompletionService = responseCompletionService;
 	}
 
-	public void uploadElectionEventContextPayload(final String electionEventId, final ElectionEventContextPayload electionEventContextPayload) {
+	@Transactional
+	public String uploadElectionEventContextPayload(final String electionEventId, final ElectionEventContextPayload electionEventContextPayload) {
 		validateUUID(electionEventId);
 		checkNotNull(electionEventContextPayload);
 		checkState(electionEventContextPayload.getElectionEventContext().electionEventId().equals(electionEventId),
@@ -47,14 +49,18 @@ public class ElectionEventContextService {
 
 		LOGGER.debug("Uploading election event context... [electionEventId: {}, correlationId: {}]", electionEventId, correlationId);
 
+		return correlationId;
 	}
 
-	public ElectionContextResponsePayload deserializePayload(final byte[] payload) {
-		try {
-			return objectMapper.readValue(payload, ElectionContextResponsePayload.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
+	public void waitForResponse(final String correlationId) {
+		responseCompletionService.registerForCompletion(correlationId).get();
+	}
+
+	public ElectionContextResponsePayload deserializePayload(final byte[] messageBytes) {
+		checkNotNull(messageBytes);
+		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
+
+		return serializer.deserialize(messageBytesCopy, ElectionContextResponsePayload.class);
 	}
 
 	public MessageConsumer.MessageData extractMessageData(final ElectionContextResponsePayload electionContextResponsePayload) {
@@ -70,6 +76,8 @@ public class ElectionEventContextService {
 
 		LOGGER.info("Successfully uploaded election event context. [electionEventId: {}, correlationId: {}]",
 				electionEventId, correlationId);
+
+		responseCompletionService.notifyCompleted(correlationId);
 	}
 
 	private String getContextId(final ElectionContextResponsePayload electionContextResponsePayload) {

@@ -68,7 +68,6 @@ class ElectionEventContextControllerTest {
 		electionEventContextController.saveElectionEventContext(electionEventId, electionEventContextPayload);
 
 		verify(electionEventContextService, times(1)).saveElectionEventContext(any());
-		verify(electionEventService, times(1)).save(any(), any());
 	}
 
 	@Test

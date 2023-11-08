@@ -10,27 +10,31 @@ import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextService;
+import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextUploadService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.KeyGenerationService;
+import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.LongVoteCastReturnCodesAllowListService;
 
 @Configuration
 public class MessageConsumerConfiguration {
 
 	private final KeyGenerationService keyGenerationService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
-
-	private final ElectionEventContextService electionEventContextService;
+	private final ElectionEventContextUploadService electionEventContextUploadService;
+	private final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService;
 
 	public MessageConsumerConfiguration(
 			final KeyGenerationService keyGenerationService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
-			final ElectionEventContextService electionEventContextService) {
+			final ElectionEventContextUploadService electionEventContextUploadService,
+			LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService) {
 		this.keyGenerationService = keyGenerationService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
-		this.electionEventContextService = electionEventContextService;
+		this.electionEventContextUploadService = electionEventContextUploadService;
+		this.longVoteCastReturnCodesAllowListService = longVoteCastReturnCodesAllowListService;
 	}
 
 	@Bean
@@ -38,7 +42,8 @@ public class MessageConsumerConfiguration {
 		return List.of(
 				keyGenerationConfiguration(),
 				genEncLongCodeSharesConfiguration(),
-				electionEventContextPayloadConfiguration()
+				electionEventContextPayloadConfiguration(),
+				setupComponentLVCCAllowListConfiguration()
 		);
 	}
 
@@ -66,9 +71,19 @@ public class MessageConsumerConfiguration {
 		return new MessageConsumer.Configuration<>(
 				ElectionContextResponsePayload.class,
 				Context.CONFIGURATION_ELECTION_CONTEXT,
-				electionEventContextService::extractMessageData,
-				electionEventContextService::onResponse,
-				electionEventContextService::deserializePayload,
+				electionEventContextUploadService::extractMessageData,
+				electionEventContextUploadService::onResponse,
+				electionEventContextUploadService::deserializePayload,
+				true);
+	}
+
+	private MessageConsumer.Configuration<LongVoteCastReturnCodesAllowListResponsePayload> setupComponentLVCCAllowListConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				LongVoteCastReturnCodesAllowListResponsePayload.class,
+				Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST,
+				longVoteCastReturnCodesAllowListService::extractMessageData,
+				longVoteCastReturnCodesAllowListService::onResponse,
+				longVoteCastReturnCodesAllowListService::deserializePayload,
 				true);
 	}
 

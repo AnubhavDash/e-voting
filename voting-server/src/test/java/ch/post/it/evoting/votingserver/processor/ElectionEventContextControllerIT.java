@@ -4,8 +4,8 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
@@ -75,7 +75,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 200 with correct response body")
 	void happyPath() throws Exception {
-		doNothing().when(electionEventContextService).saveElectionEventContext(electionEventContextPayload);
+		assertDoesNotThrow(() -> electionEventContextService.saveElectionEventContext(electionEventContextPayload));
 
 		when(electionEventService.save(electionEventId, gqGroup)).thenReturn(new ElectionEventEntity(electionEventId, gqGroup));
 
@@ -96,7 +96,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 412 when invalid signature")
 	void invalidSignature() throws Exception {
-		doNothing().when(electionEventContextService).saveElectionEventContext(electionEventContextPayload);
+		assertDoesNotThrow(() -> electionEventContextService.saveElectionEventContext(electionEventContextPayload));
 
 		when(electionEventService.save(electionEventId, gqGroup)).thenReturn(new ElectionEventEntity(electionEventId, gqGroup));
 

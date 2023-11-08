@@ -48,7 +48,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @DisplayName("EncryptedLongReturnCodeSharesService calling")
 class EncryptedLongReturnCodeSharesServiceTest {
@@ -72,7 +71,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
 		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageProducer, encLongCodeShareRepository,
-				new Serializer(objectMapper), mock(CommandFacade.class));
+				new Serializer(objectMapper));
 	}
 
 	@BeforeEach

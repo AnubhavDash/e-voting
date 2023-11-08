@@ -60,7 +60,8 @@ public class BroadcastIntegrationTestService {
 	 */
 	public void respondWith(final String requestQueuePattern, final String responseQueuePattern, final Function<Integer, Object> responsePayload) {
 		NODE_IDS.forEach((nodeId) -> {
-			respondWithForGivenNodeId(requestQueuePattern + nodeId, responseQueuePattern + nodeId, responsePayload, nodeId);
+			final String responseQueue = responseQueuePattern.endsWith(".") ? responseQueuePattern + nodeId : responseQueuePattern;
+			respondWithForGivenNodeId(requestQueuePattern + nodeId, responseQueue, responsePayload, nodeId);
 		});
 	}
 

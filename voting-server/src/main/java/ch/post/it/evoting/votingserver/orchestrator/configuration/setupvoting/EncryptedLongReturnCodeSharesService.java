@@ -22,7 +22,6 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @Service
 public class EncryptedLongReturnCodeSharesService {
@@ -32,17 +31,14 @@ public class EncryptedLongReturnCodeSharesService {
 	private final MessageProducer messageProducer;
 	private final EncLongCodeShareRepository encLongCodeShareRepository;
 	private final Serializer serializer;
-	private final CommandFacade commandFacade;
 
 	public EncryptedLongReturnCodeSharesService(
 			final MessageProducer messageProducer,
 			final EncLongCodeShareRepository encLongCodeShareRepository,
-			final Serializer serializer,
-			final CommandFacade commandFacade) {
+			final Serializer serializer) {
 		this.messageProducer = messageProducer;
 		this.encLongCodeShareRepository = encLongCodeShareRepository;
 		this.serializer = serializer;
-		this.commandFacade = commandFacade;
 	}
 
 	@Transactional

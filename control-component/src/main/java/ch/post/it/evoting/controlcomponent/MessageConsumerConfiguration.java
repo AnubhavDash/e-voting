@@ -13,8 +13,11 @@ import ch.post.it.evoting.controlcomponent.configuration.electioncontext.Electio
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenEncLongCodeSharesProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.KeyGenerationProcessor;
 import ch.post.it.evoting.domain.ContextIdExtractor;
+import ch.post.it.evoting.controlcomponent.configuration.setupvoting.LongVoteCastReturnCodesAllowListProcessor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -27,13 +30,17 @@ public class MessageConsumerConfiguration {
 	private final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor;
 	private final ElectionContextProcessor electionContextProcessor;
 
+	private final LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor;
+
 	public MessageConsumerConfiguration(
 			final KeyGenerationProcessor keyGenerationProcessor,
 			final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor,
-			final ElectionContextProcessor electionContextProcessor) {
+			final ElectionContextProcessor electionContextProcessor,
+			LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor) {
 		this.keyGenerationProcessor = keyGenerationProcessor;
 		this.genEncLongCodeSharesProcessor = genEncLongCodeSharesProcessor;
 		this.electionContextProcessor = electionContextProcessor;
+		this.longVoteCastReturnCodesAllowListProcessor = longVoteCastReturnCodesAllowListProcessor;
 	}
 
 	@Bean
@@ -41,7 +48,8 @@ public class MessageConsumerConfiguration {
 		return List.of(
 				keyGenerationConfiguration(),
 				genEncLongCodeSharesConfiguration(),
-				electionEventContextConfiguration()
+				electionEventContextConfiguration(),
+				longVoteCastReturnCodesAllowList()
 		);
 	}
 
@@ -79,6 +87,18 @@ public class MessageConsumerConfiguration {
 				electionContextProcessor::deserializeRequest,
 				ElectionContextResponsePayload.class,
 				electionContextProcessor::serializeResponse);
+	}
+
+	private MessageConsumer.Configuration<SetupComponentLVCCAllowListPayload, LongVoteCastReturnCodesAllowListResponsePayload> longVoteCastReturnCodesAllowList() {
+		return new MessageConsumer.Configuration<>(
+				SetupComponentLVCCAllowListPayload.class,
+				longVoteCastReturnCodesAllowListProcessor::verifyPayloadSignature,
+				Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST,
+				longVoteCastReturnCodesAllowListProcessor::onRequest,
+				longVoteCastReturnCodesAllowListProcessor::getContextId,
+				longVoteCastReturnCodesAllowListProcessor::deserializeRequest,
+				LongVoteCastReturnCodesAllowListResponsePayload.class,
+				longVoteCastReturnCodesAllowListProcessor::serializeResponse);
 	}
 
 }

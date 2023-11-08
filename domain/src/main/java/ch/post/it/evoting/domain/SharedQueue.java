@@ -20,10 +20,6 @@ public class SharedQueue {
 	public static final String PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN = "voting.return-codes.PartialDecryptPCCResponse.";
 	public static final String SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN = "configuration.setupkeys.SetupComponentPublicKeysRequest.";
 	public static final String SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN = "configuration.setupkeys.SetupComponentPublicKeysResponse.";
-
-	public static final String LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN = "configuration.setup-voting.longVoteCastReturnCodesAllowListRequest.";
-	public static final String LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN = "configuration.setup-voting.longVoteCastReturnCodesAllowListResponse.";
-
 	public static final String EXCEPTIONS_PATTERN = "exceptions.";
 
 	public static final String VOTING_SERVER = "voting-server";
@@ -38,7 +34,6 @@ public class SharedQueue {
 			case "CREATE_LCC_SHARE_RESPONSE_PATTERN" -> CREATE_LCC_SHARE_RESPONSE_PATTERN;
 			case "PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN" -> PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN;
 			case "SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN" -> SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN;
-			case "LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN" -> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
 			case "MIX_DEC_ONLINE_RESPONSE_PATTERN" -> MIX_DEC_ONLINE_RESPONSE_PATTERN;
 			case "CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN" -> CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 			case "VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN" -> VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;

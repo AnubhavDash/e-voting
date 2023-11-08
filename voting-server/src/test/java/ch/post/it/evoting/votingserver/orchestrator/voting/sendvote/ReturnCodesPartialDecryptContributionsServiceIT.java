@@ -16,7 +16,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,11 +44,6 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 
 	@Autowired
 	private ObjectMapper objectMapper;
-
-	@AfterEach
-	void cleanUp() {
-		broadcastIntegrationTestService.cleanUpOrchestrator();
-	}
 
 	@Test
 	@DisplayName("Process VotingServerEncryptedVotePayload, happy path")

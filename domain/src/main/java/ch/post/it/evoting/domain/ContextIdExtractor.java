@@ -5,7 +5,11 @@ package ch.post.it.evoting.domain;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
+
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
@@ -57,4 +61,34 @@ public class ContextIdExtractor {
 		return String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
 	}
 
+	/**
+	 * Extracts the context id for the {@link SetupComponentLVCCAllowListPayload}.
+	 *
+	 * @param setupComponentLVCCAllowListPayload the payload from which to extract the context id.
+	 * @return the corresponding context id.
+	 */
+	public static String extract(SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
+		checkNotNull(setupComponentLVCCAllowListPayload);
+
+		final String electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
+
+		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
+	}
+
+	/**
+	 * Extracts the context id for the {@link LongVoteCastReturnCodesAllowListResponsePayload}.
+	 *
+	 * @param longVoteCastReturnCodesAllowListResponsePayload the payload from which to extract the context id.
+	 * @return the corresponding context id.
+	 */
+	public static String extract(final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
+		checkNotNull(longVoteCastReturnCodesAllowListResponsePayload);
+
+		final String electionEventId = longVoteCastReturnCodesAllowListResponsePayload.electionEventId();
+		final String verificationCardSetId = longVoteCastReturnCodesAllowListResponsePayload.verificationCardSetId();
+
+		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
+	}
 }
+

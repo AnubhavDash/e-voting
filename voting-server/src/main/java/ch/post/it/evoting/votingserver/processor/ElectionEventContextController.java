@@ -12,7 +12,6 @@ import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -50,7 +49,6 @@ public class ElectionEventContextController {
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
-	@Transactional
 	@PostMapping("electionevent/{electionEventId}")
 	public void saveElectionEventContext(
 			@PathVariable(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
@@ -63,8 +61,9 @@ public class ElectionEventContextController {
 		checkArgument(electionEventId.equals(electionEventContextPayload.getElectionEventContext().electionEventId()));
 		verifyPayloadSignature(electionEventContextPayload);
 
-		electionEventService.save(electionEventId, electionEventContextPayload.getEncryptionGroup());
-		electionEventContextService.saveElectionEventContext(electionEventContextPayload);
+
+		final String correlationId = electionEventContextService.saveElectionEventContext(electionEventContextPayload);
+		electionEventContextService.waitForResponseElectionEventContext(correlationId);
 		LOGGER.info("Successfully uploaded and saved the election event context. [electionEventId: {}]", electionEventId);
 	}
 

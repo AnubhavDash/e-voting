@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
-import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,7 +15,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,11 +38,6 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 	@Autowired
 	private WebTestClient webTestClient;
 
-	@AfterEach
-	void cleanUp() {
-		broadcastIntegrationTestService.cleanUpOrchestrator();
-	}
-
 	@Test
 	@DisplayName("processing a request behaves as expected.")
 	void process() throws InterruptedException {
@@ -54,7 +48,8 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 
 		//send request to controller
 		executorService.execute(() -> {
-			webTestClient.post()
+			webTestClient
+					.post()
 					.uri(uriBuilder -> uriBuilder
 							.path("/api/v1/configuration/setupvoting/longvotecastreturncodesallowlist/electionevent/")
 							.pathSegment(ELECTION_EVENT_ID, "verificationcardset", VERIFICATION_CARD_SET_ID)
@@ -70,8 +65,8 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(
-				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN,
-				LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN,
+				CONTROL_COMPONENT,
+				VOTING_SERVER,
 				nodeId -> new LongVoteCastReturnCodesAllowListResponsePayload(nodeId, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));
