@@ -81,6 +81,7 @@ The following e-voting participants require a signing keystore.
 - Control Component 2
 - Control Component 3
 - Control Component 4
+- Printing Component
 
 Each keystore contains the following :
 
@@ -101,6 +102,7 @@ Each e-voting participant involved in signing is assigned an alias.
 | Control Component 2     | CONTROL_COMPONENT_2 |
 | Control Component 3     | CONTROL_COMPONENT_3 |
 | Control Component 4     | CONTROL_COMPONENT_4 |
+| Printing Component      | PRINTING_COMPONENT  |
 
 #### Process
 
