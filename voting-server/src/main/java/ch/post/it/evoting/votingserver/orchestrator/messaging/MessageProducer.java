@@ -44,18 +44,28 @@ public class MessageProducer {
 		this.configurations = configurations;
 	}
 
+	public String generateCorrelationId() {
+		return UUID.randomUUID().toString();
+	}
+
+	@Transactional
+	public <T> String sendMessage(final T msg, final String correlationId) {
+		checkNotNull(correlationId);
+		return sendMessage(msg, correlationId, NODE_IDS);
+	}
+
 	@Transactional
 	public <T> String sendMessage(final T msg) {
-		return sendMessage(msg, NODE_IDS);
+		return sendMessage(msg, generateCorrelationId(), NODE_IDS);
 	}
 
 	@Transactional
 	public <T> String sendMessage(final T msg, final Integer nodeId) {
-		return sendMessage(msg, Set.of(nodeId));
+		return sendMessage(msg, generateCorrelationId(), Set.of(nodeId));
 	}
 
 	@SuppressWarnings("unchecked")
-	protected <T> String sendMessage(final T msg, final Set<Integer> nodes) {
+	protected <T> String sendMessage(final T msg, final String correlationId, final Set<Integer> nodes) {
 		checkNotNull(msg);
 		checkNotNull(nodes);
 
@@ -69,7 +79,6 @@ public class MessageProducer {
 			checkState(nodes.size() == 1);
 		}
 
-		final String correlationId = UUID.randomUUID().toString();
 		final String contextId = configuration.contextIdGenerator().apply(msg);
 		final Context context = configuration.context();
 		final String queuePattern = configuration.queuePattern();

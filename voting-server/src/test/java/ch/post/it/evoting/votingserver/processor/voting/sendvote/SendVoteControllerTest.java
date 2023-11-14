@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -84,11 +85,13 @@ class SendVoteControllerTest extends TestGroupSetup {
 	@Test
 	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
 	void retrieveShortChoiceReturnCodesHappyPath() {
+		final String correlationId = "1234567890";
 		final SendVoteResponsePayload shotChoiceReturnCodes = new SendVoteResponsePayload(List.of("1234"));
 
 		/* Expectations */
 		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class)))
-				.thenReturn(shotChoiceReturnCodes.shortChoiceReturnCodes());
+				.thenReturn(correlationId);
+		when(mockChoiceReturnCodesService.waitForResponse(eq(correlationId))).thenReturn(shotChoiceReturnCodes.shortChoiceReturnCodes());
 
 		/* Execution */
 		final SendVoteResponsePayload response = sendVoteController.retrieveShortChoiceReturnCodes(electionEventId, verificationCardSetId,

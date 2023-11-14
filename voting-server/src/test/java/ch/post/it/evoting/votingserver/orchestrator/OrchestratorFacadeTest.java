@@ -18,15 +18,8 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
-import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.orchestrator.voting.confirmvote.LongVoteCastReturnCodesSharesService;
-import ch.post.it.evoting.votingserver.orchestrator.voting.sendvote.ReturnCodesLCCShareContributionsService;
-import ch.post.it.evoting.votingserver.orchestrator.voting.sendvote.ReturnCodesPartialDecryptContributionsService;
 
 @DisplayName("OrchestratorFacade calling")
 class OrchestratorFacadeTest {
@@ -40,13 +33,8 @@ class OrchestratorFacadeTest {
 
 	@BeforeAll
 	static void beforeAll() {
-		final SetupComponentPublicKeysService setupComponentPublicKeysService = mock(SetupComponentPublicKeysService.class);
 		final LongVoteCastReturnCodesSharesService longVoteCastReturnCodesSharesService = mock(LongVoteCastReturnCodesSharesService.class);
-		final ReturnCodesLCCShareContributionsService returnCodesLCCShareContributionsService = mock(ReturnCodesLCCShareContributionsService.class);
-		final ReturnCodesPartialDecryptContributionsService returnCodesPartialDecryptContributionsService = mock(
-				ReturnCodesPartialDecryptContributionsService.class);
-		orchestratorFacade = new OrchestratorFacade(setupComponentPublicKeysService,
-				longVoteCastReturnCodesSharesService, returnCodesLCCShareContributionsService, returnCodesPartialDecryptContributionsService);
+		orchestratorFacade = new OrchestratorFacade(longVoteCastReturnCodesSharesService);
 	}
 
 	@BeforeEach
@@ -63,45 +51,5 @@ class OrchestratorFacadeTest {
 		final GqElement confirmationKey = new GqGroupGenerator(GQ_GROUP).genMember();
 		assertThrows(NullPointerException.class, () -> orchestratorFacade.getLongVoteCastReturnCodesContributions(null, confirmationKey));
 		assertThrows(NullPointerException.class, () -> orchestratorFacade.getLongVoteCastReturnCodesContributions(contextIds, null));
-	}
-
-	@DisplayName("getChoiceReturnCodesPartialDecryptContributions with null arguments throws a NullPointerException")
-	@Test
-	void getChoiceReturnCodesPartialDecryptContributionsWithNullArgumentsThrows() {
-		final EncryptedVerifiableVote encryptedVerifiableVote = mock(EncryptedVerifiableVote.class);
-		assertThrows(NullPointerException.class,
-				() -> orchestratorFacade.getChoiceReturnCodesPartialDecryptContributions(null, encryptedVerifiableVote));
-		assertThrows(NullPointerException.class, () -> orchestratorFacade.getChoiceReturnCodesPartialDecryptContributions(contextIds, null));
-	}
-
-	@DisplayName("getLongChoiceReturnCodesContributions with null arguments throws a NullPointerException")
-	@Test
-	void getLongChoiceReturnCodesContributionsWithNullArgumentsThrows() {
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
-		final String verificationCardId = contextIds.verificationCardId();
-		final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload = mock(
-				CombinedControlComponentPartialDecryptPayload.class);
-		assertThrows(NullPointerException.class,
-				() -> orchestratorFacade.getLongChoiceReturnCodesContributions(null, verificationCardSetId, verificationCardId,
-						combinedControlComponentPartialDecryptPayload));
-		assertThrows(NullPointerException.class,
-				() -> orchestratorFacade.getLongChoiceReturnCodesContributions(electionEventId, null, verificationCardId,
-						combinedControlComponentPartialDecryptPayload));
-		assertThrows(NullPointerException.class,
-				() -> orchestratorFacade.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId, null,
-						combinedControlComponentPartialDecryptPayload));
-		assertThrows(NullPointerException.class,
-				() -> orchestratorFacade.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId, null));
-	}
-
-	@DisplayName("uploadSetupComponentPublicKeys with null arguments throws a NullPointerException")
-	@Test
-	void uploadSetupComponentPublicKeysWithNullArgumentsThrows() {
-		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(GQ_GROUP,
-				contextIds.electionEventId(), mock(SetupComponentPublicKeys.class));
-		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadSetupComponentPublicKeys(null, setupComponentPublicKeysPayload));
-		final String electionEventId = contextIds.electionEventId();
-		assertThrows(NullPointerException.class, () -> orchestratorFacade.uploadSetupComponentPublicKeys(electionEventId, null));
 	}
 }

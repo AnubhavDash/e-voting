@@ -4,17 +4,10 @@
 package ch.post.it.evoting.votingserver.orchestrator;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.EXCEPTIONS_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.PARTIAL_DECRYPT_PCC_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
@@ -57,22 +50,6 @@ public abstract class IntegrationTestSupport {
 	public static final String VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4 = VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN + "4";
 	protected static final String RABBITMQ_EXCHANGE = "evoting-exchange";
 	protected static final String DESTINATION_TYPE = "queue";
-	protected static final String PARTIAL_DECRYPT_REQUEST_QUEUE_1 = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "1";
-	protected static final String PARTIAL_DECRYPT_RESPONSE_QUEUE_1 = PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN + "1";
-	protected static final String PARTIAL_DECRYPT_REQUEST_QUEUE_2 = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "2";
-	protected static final String PARTIAL_DECRYPT_RESPONSE_QUEUE_2 = PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN + "2";
-	protected static final String PARTIAL_DECRYPT_REQUEST_QUEUE_3 = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "3";
-	protected static final String PARTIAL_DECRYPT_RESPONSE_QUEUE_3 = PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN + "3";
-	protected static final String PARTIAL_DECRYPT_REQUEST_QUEUE_4 = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "4";
-	protected static final String PARTIAL_DECRYPT_RESPONSE_QUEUE_4 = PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN + "4";
-	protected static final String LCC_REQUEST_QUEUE_1 = CREATE_LCC_SHARE_REQUEST_PATTERN + "1";
-	protected static final String LCC_RESPONSE_QUEUE_1 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "1";
-	protected static final String LCC_REQUEST_QUEUE_2 = CREATE_LCC_SHARE_REQUEST_PATTERN + "2";
-	protected static final String LCC_RESPONSE_QUEUE_2 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "2";
-	protected static final String LCC_REQUEST_QUEUE_3 = CREATE_LCC_SHARE_REQUEST_PATTERN + "3";
-	protected static final String LCC_RESPONSE_QUEUE_3 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "3";
-	protected static final String LCC_REQUEST_QUEUE_4 = CREATE_LCC_SHARE_REQUEST_PATTERN + "4";
-	protected static final String LCC_RESPONSE_QUEUE_4 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "4";
 	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_1 = MIX_DEC_ONLINE_REQUEST_PATTERN + "1";
 	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_1 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "1";
 	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_2 = MIX_DEC_ONLINE_REQUEST_PATTERN + "2";
@@ -81,19 +58,6 @@ public abstract class IntegrationTestSupport {
 	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_3 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "3";
 	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_4 = MIX_DEC_ONLINE_REQUEST_PATTERN + "4";
 	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_4 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "4";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_1 = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "1";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_1 = SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN + "1";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_2 = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "2";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_2 = SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN + "2";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_3 = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "3";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_3 = SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN + "3";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_4 = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "4";
-	protected static final String SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_4 = SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN + "4";
-	protected static final String EXCEPTIONS_QUEUE_1 = EXCEPTIONS_PATTERN + "1";
-	protected static final String EXCEPTIONS_QUEUE_2 = EXCEPTIONS_PATTERN + "2";
-	protected static final String EXCEPTIONS_QUEUE_3 = EXCEPTIONS_PATTERN + "3";
-	protected static final String EXCEPTIONS_QUEUE_4 = EXCEPTIONS_PATTERN + "4";
-
 	protected static final String VOTING_SERVER_QUEUE = VOTING_SERVER;
 
 	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT + "1";
@@ -109,23 +73,6 @@ public abstract class IntegrationTestSupport {
 	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.12.1-management")
 			.withExposedPorts(5672, 15672)
 			.waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.of(240, SECONDS)))
-			.withQueue(PARTIAL_DECRYPT_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(PARTIAL_DECRYPT_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(PARTIAL_DECRYPT_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(PARTIAL_DECRYPT_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(PARTIAL_DECRYPT_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(PARTIAL_DECRYPT_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(PARTIAL_DECRYPT_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-
-			.withQueue(LCC_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(LCC_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(LCC_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(LCC_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(LCC_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(LCC_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(LCC_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(LCC_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 
 			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_1, false, true, new HashMap<>())
@@ -135,15 +82,6 @@ public abstract class IntegrationTestSupport {
 			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 
 			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2, false, true, new HashMap<>())
@@ -162,11 +100,6 @@ public abstract class IntegrationTestSupport {
 			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 
-			.withQueue(EXCEPTIONS_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(EXCEPTIONS_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(EXCEPTIONS_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(EXCEPTIONS_QUEUE_4, false, true, new HashMap<>())
-
 			.withQueue(VOTING_SERVER_QUEUE, false, true, new HashMap<>())
 
 			.withQueue(CONTROL_COMPONENT_QUEUE_1, false, true, new HashMap<>())
@@ -175,37 +108,6 @@ public abstract class IntegrationTestSupport {
 			.withQueue(CONTROL_COMPONENT_QUEUE_4, false, true, new HashMap<>())
 
 			.withExchange(RABBITMQ_EXCHANGE, "direct", false, false, true, new HashMap<>())
-
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, new HashMap<>(), PARTIAL_DECRYPT_REQUEST_QUEUE_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_RESPONSE_QUEUE_1, new HashMap<>(), PARTIAL_DECRYPT_RESPONSE_QUEUE_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_2, new HashMap<>(), PARTIAL_DECRYPT_REQUEST_QUEUE_2, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_RESPONSE_QUEUE_2, new HashMap<>(), PARTIAL_DECRYPT_RESPONSE_QUEUE_2, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_3, new HashMap<>(), PARTIAL_DECRYPT_REQUEST_QUEUE_3, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_RESPONSE_QUEUE_3, new HashMap<>(), PARTIAL_DECRYPT_RESPONSE_QUEUE_3, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_4, new HashMap<>(), PARTIAL_DECRYPT_REQUEST_QUEUE_4, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_RESPONSE_QUEUE_4, new HashMap<>(), PARTIAL_DECRYPT_RESPONSE_QUEUE_4, DESTINATION_TYPE)
-
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_1, new HashMap<>(), SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_1,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_1, new HashMap<>(),
-					SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_2, new HashMap<>(), SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_2,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_2, new HashMap<>(),
-					SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_2, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_3, new HashMap<>(), SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_3,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_3, new HashMap<>(),
-					SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_3, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_4, new HashMap<>(), SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_QUEUE_4,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_4, new HashMap<>(),
-					SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_QUEUE_4, DESTINATION_TYPE)
-
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_1, new HashMap<>(), EXCEPTIONS_QUEUE_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_2, new HashMap<>(), EXCEPTIONS_QUEUE_2, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_3, new HashMap<>(), EXCEPTIONS_QUEUE_3, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, EXCEPTIONS_QUEUE_4, new HashMap<>(), EXCEPTIONS_QUEUE_4, DESTINATION_TYPE)
 
 			.withBinding(RABBITMQ_EXCHANGE, VOTING_SERVER_QUEUE, new HashMap<>(), VOTING_SERVER_QUEUE, DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, new HashMap<>(), CONTROL_COMPONENT_QUEUE_1, DESTINATION_TYPE)

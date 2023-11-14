@@ -9,7 +9,9 @@ import static ch.post.it.evoting.votingserver.orchestrator.messaging.MessageCons
 import static com.google.common.base.Preconditions.checkState;
 import static org.awaitility.Awaitility.await;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -85,6 +87,43 @@ public class BroadcastIntegrationTestService {
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
+	}
+
+	public <T> List<T> getResponsePayloads(final Context context, final String contextId, Class<T> clazz) {
+		List<T> result = new LinkedList<>();
+		NODE_IDS.forEach(nodeId -> {
+			final CommandId commandId = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
+			List<Command> requests = commandService.findSemanticallyIdenticalCommand(commandId);
+			checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "
+					+ "to this test. We should make sure that IT tests on real queues don't run in parallel. ");
+			if (requests.size() == 1 && requests.get(0).getResponsePayload() != null) {
+				try {
+					result.add(objectMapper.readValue(requests.get(0).getResponsePayload(), clazz));
+				} catch (IOException e) {
+					throw new UncheckedIOException(e);
+				}
+			}
+
+		});
+		return result;
+	}
+
+	/**
+	 * Wait with timeout for broadcast response to have been saved
+	 */
+	public void awaitBroadcastResponseSaved(final Context context, final String contextId, final long timeout, final TimeUnit unit) {
+		await().atMost(timeout, unit)
+				.until(() -> NODE_IDS.stream().allMatch(nodeId -> responseSaved(context, contextId, nodeId)));
+	}
+
+	private boolean responseSaved(final Context context, final String contextId, final int nodeId) {
+		final CommandId command = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
+		final List<Command> requests = commandService.findSemanticallyIdenticalCommand(command);
+		checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "
+				+ "to this test. We should make sure that IT tests on real queues don't run in parallel. ");
+		final boolean requestFound = requests.size() == 1;
+		LOGGER.debug("Request found?: {} [Context: {}, contextId:{}, nodeId:{}]", requestFound, context, contextId, nodeId);
+		return requestFound && requests.get(0).getResponsePayload() != null;
 	}
 
 	/**

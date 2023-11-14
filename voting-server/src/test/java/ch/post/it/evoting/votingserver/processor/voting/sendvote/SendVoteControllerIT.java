@@ -90,6 +90,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	@Test
 	@DisplayName("returns 200 with correct response body")
 	void happyPath() throws Exception {
+		final String correlationId = "1234567890";
 		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
 
 		doNothing()
@@ -98,7 +99,8 @@ class SendVoteControllerIT extends TestGroupSetup {
 
 		final List<String> shortChoiceReturnCodes = List.of("1111", "2222", "3333", "4444");
 		when(choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, sendVotePayload.encryptedVerifiableVote()))
-				.thenReturn(shortChoiceReturnCodes);
+				.thenReturn(correlationId);
+		when(choiceReturnCodesService.waitForResponse(correlationId)).thenReturn(shortChoiceReturnCodes);
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/sendvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",

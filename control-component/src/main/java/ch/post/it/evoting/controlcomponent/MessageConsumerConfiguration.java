@@ -10,16 +10,25 @@ import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.configuration.electioncontext.ElectionContextProcessor;
+import ch.post.it.evoting.controlcomponent.configuration.electioncontext.SetupComponentPublicKeysProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenEncLongCodeSharesProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.KeyGenerationProcessor;
-import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.LongVoteCastReturnCodesAllowListProcessor;
+import ch.post.it.evoting.controlcomponent.voting.sendvote.LCCShareProcessor;
+import ch.post.it.evoting.controlcomponent.voting.sendvote.PartialDecryptProcessor;
+import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
@@ -29,18 +38,26 @@ public class MessageConsumerConfiguration {
 	private final KeyGenerationProcessor keyGenerationProcessor;
 	private final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor;
 	private final ElectionContextProcessor electionContextProcessor;
-
 	private final LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor;
+	private final PartialDecryptProcessor partialDecryptProcessor;
+	private final LCCShareProcessor lccShareProcessor;
+	private final SetupComponentPublicKeysProcessor setupComponentPublicKeysProcessor;
 
 	public MessageConsumerConfiguration(
 			final KeyGenerationProcessor keyGenerationProcessor,
 			final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor,
 			final ElectionContextProcessor electionContextProcessor,
-			LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor) {
+			final LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor,
+			final PartialDecryptProcessor partialDecryptProcessor,
+			final LCCShareProcessor lccShareProcessor,
+			final SetupComponentPublicKeysProcessor setupComponentPublicKeysProcessor) {
 		this.keyGenerationProcessor = keyGenerationProcessor;
 		this.genEncLongCodeSharesProcessor = genEncLongCodeSharesProcessor;
 		this.electionContextProcessor = electionContextProcessor;
 		this.longVoteCastReturnCodesAllowListProcessor = longVoteCastReturnCodesAllowListProcessor;
+		this.partialDecryptProcessor = partialDecryptProcessor;
+		this.lccShareProcessor = lccShareProcessor;
+		this.setupComponentPublicKeysProcessor = setupComponentPublicKeysProcessor;
 	}
 
 	@Bean
@@ -49,8 +66,47 @@ public class MessageConsumerConfiguration {
 				keyGenerationConfiguration(),
 				genEncLongCodeSharesConfiguration(),
 				electionEventContextConfiguration(),
-				longVoteCastReturnCodesAllowList()
+				longVoteCastReturnCodesAllowList(),
+				votingServerEncryptedVoteConfiguration(),
+				combinedControlComponentPartialDecryptConfiguration(),
+				setupComponentPublicKeysConfiguration()
 		);
+	}
+
+	private MessageConsumer.Configuration<SetupComponentPublicKeysPayload, SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				SetupComponentPublicKeysPayload.class,
+				setupComponentPublicKeysProcessor::verifyPayloadSignature,
+				Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS,
+				setupComponentPublicKeysProcessor::onRequest,
+				ContextIdExtractor::extract,
+				setupComponentPublicKeysProcessor::deserializeRequest,
+				SetupComponentPublicKeysResponsePayload.class,
+				setupComponentPublicKeysProcessor::serializeResponse);
+	}
+
+	private MessageConsumer.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentLCCSharePayload> combinedControlComponentPartialDecryptConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				CombinedControlComponentPartialDecryptPayload.class,
+				lccShareProcessor::verifyPayload,
+				Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE,
+				lccShareProcessor::generateControlComponentLCCSharePayload,
+				ContextIdExtractor::extract,
+				lccShareProcessor::deserializeRequest,
+				ControlComponentLCCSharePayload.class,
+				lccShareProcessor::serializeResponse);
+	}
+
+	private MessageConsumer.Configuration<VotingServerEncryptedVotePayload, ControlComponentPartialDecryptPayload> votingServerEncryptedVoteConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				VotingServerEncryptedVotePayload.class,
+				partialDecryptProcessor::verifyPayload,
+				Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC,
+				partialDecryptProcessor::generatePartiallyDecryptedEncryptedPayload,
+				ContextIdExtractor::extract,
+				partialDecryptProcessor::deserializeRequest,
+				ControlComponentPartialDecryptPayload.class,
+				partialDecryptProcessor::serializeResponse);
 	}
 
 	private MessageConsumer.Configuration<ControlComponentKeyGenerationRequestPayload, ControlComponentPublicKeysPayload> keyGenerationConfiguration() {

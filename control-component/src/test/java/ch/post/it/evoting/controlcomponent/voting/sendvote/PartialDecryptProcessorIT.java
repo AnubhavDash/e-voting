@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -178,12 +179,13 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class);
 
 		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
 	}
@@ -197,12 +199,13 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class);
 
 		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// There should not be any response.
-		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000));
+		assertNull(rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000));
 	}
 
 	@Test
@@ -214,12 +217,13 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class);
 
 		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// There should not be any response.
-		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000));
+		assertNull(rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000));
 	}
 
 }

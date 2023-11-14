@@ -14,7 +14,10 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
 @Configuration
@@ -26,8 +29,38 @@ public class MessageProducerConfiguration {
 				controlComponentKeyGenerationRequestPayloadConfiguration(),
 				setupComponentVerificationDataPayloadConfiguration(),
 				electionEventContextPayloadConfiguration(),
-				setupComponentLVCCAllowListConfiguration()
+				setupComponentLVCCAllowListConfiguration(),
+				decryptEncryptedPartialChoiceReturnCodesConfiguration(),
+				combinedControlComponentPartialDecryptPayloadConfiguration(),
+				setupComponentPublicKeyPayloadConfiguration()
 		);
+	}
+
+	private MessageProducer.Configuration<SetupComponentPublicKeysPayload> setupComponentPublicKeyPayloadConfiguration() {
+		return new MessageProducer.Configuration<>(
+				SetupComponentPublicKeysPayload.class,
+				Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
+	}
+
+	private MessageProducer.Configuration<CombinedControlComponentPartialDecryptPayload> combinedControlComponentPartialDecryptPayloadConfiguration() {
+		return new MessageProducer.Configuration<>(
+				CombinedControlComponentPartialDecryptPayload.class,
+				Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
+	}
+
+	private MessageProducer.Configuration<VotingServerEncryptedVotePayload> decryptEncryptedPartialChoiceReturnCodesConfiguration() {
+		return new MessageProducer.Configuration<>(
+				VotingServerEncryptedVotePayload.class,
+				Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
 	}
 
 	private MessageProducer.Configuration<ControlComponentKeyGenerationRequestPayload> controlComponentKeyGenerationRequestPayloadConfiguration() {

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
@@ -51,7 +52,6 @@ import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.PCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
@@ -142,13 +142,9 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 	@Autowired
 	private ElectionEventStateService electionEventStateService;
 	@Autowired
-	private ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	@Autowired
 	private PartiallyDecryptedPCCService partiallyDecryptedPCCService;
 	@SpyBean
 	private DecryptPCCAlgorithm decryptPCCAlgorithm;
-	@Autowired
-	private LCCShareService lccShareService;
 	@SpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
@@ -194,12 +190,13 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
 
 		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(CREATE_LCC_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
 	}
@@ -218,16 +215,14 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
 
 		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(CREATE_LCC_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 		assertNull(responseMessage);
-
-		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
-		assertNotNull(exceptionMessage);
 	}
 
 	@Test
@@ -243,16 +238,14 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
 
 		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(CREATE_LCC_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 		assertNull(responseMessage);
-
-		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
-		assertNotNull(exceptionMessage);
 	}
 
 	@Test
@@ -268,16 +261,14 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
 
 		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(CREATE_LCC_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 		assertNull(responseMessage);
-
-		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
-		assertNotNull(exceptionMessage);
 	}
 
 	@Test
@@ -290,16 +281,14 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
 
 		final Message message = new Message(combinedControlComponentPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CREATE_LCC_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(CREATE_LCC_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 		assertNull(responseMessage);
-
-		final Message exceptionMessage = rabbitTemplate.receive(EXCEPTIONS_QUEUE_1, 5000);
-		assertNotNull(exceptionMessage);
 	}
 
 	/**

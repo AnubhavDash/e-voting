@@ -59,7 +59,7 @@ public class MessageConsumer {
 	}
 
 	@Retryable(retryFor = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
-	@RabbitListener(queues = CONTROL_COMPONENT + "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
+	@RabbitListener(queues = CONTROL_COMPONENT + "${nodeID}", autoStartup = "false", concurrency = "4")
 	@Transactional
 	public <T, U> void onMessage(final Message message) {
 		checkNotNull(message);

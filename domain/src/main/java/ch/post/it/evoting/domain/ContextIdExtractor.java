@@ -4,13 +4,21 @@
 package ch.post.it.evoting.domain;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Arrays;
 
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 
 /**
@@ -89,6 +97,61 @@ public class ContextIdExtractor {
 		final String verificationCardSetId = longVoteCastReturnCodesAllowListResponsePayload.verificationCardSetId();
 
 		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
+	}
+
+	public static String extract(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
+		checkNotNull(votingServerEncryptedVotePayload);
+		final String electionEventId = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds().electionEventId();
+		final String verificationCardSetId = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds().verificationCardSetId();
+		final String verificationCardId = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds().verificationCardId();
+
+		return String.join("-", electionEventId, verificationCardSetId, verificationCardId);
+	}
+
+	public static String extract(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
+		checkNotNull(controlComponentPartialDecryptPayload);
+
+		final String electionEventId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds().electionEventId();
+		final String verificationCardSetId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds()
+				.verificationCardSetId();
+		final String verificationCardId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds().verificationCardId();
+
+		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
+	}
+
+	public static String extract(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
+		checkNotNull(combinedControlComponentPartialDecryptPayload);
+		checkState(!combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().isEmpty(),
+				"the combinedControlComponentPartialDecrypt does not contains any controlComponentPartialDecryptPayloads");
+
+		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().get(0)
+				.getPartiallyDecryptedEncryptedPCC().contextIds();
+
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+
+		return String.join("-", electionEventId, verificationCardSetId, verificationCardId);
+	}
+
+	public static String extract(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
+		checkNotNull(controlComponentLCCSharePayload);
+
+		final String electionEventId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().electionEventId();
+		final String verificationCardSetId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().verificationCardSetId();
+		final String verificationCardId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().verificationCardId();
+
+		return String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
+	}
+
+	public static String extract(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+		checkNotNull(setupComponentPublicKeysPayload);
+
+		return setupComponentPublicKeysPayload.getElectionEventId();
+	}
+
+	public static String extract(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
+		return setupComponentPublicKeysResponsePayload.electionEventId();
 	}
 }
 

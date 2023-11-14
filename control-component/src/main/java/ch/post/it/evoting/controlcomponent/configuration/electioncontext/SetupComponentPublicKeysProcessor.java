@@ -3,47 +3,33 @@
  */
 package ch.post.it.evoting.controlcomponent.configuration.electioncontext;
 
-import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
-import static ch.post.it.evoting.domain.SharedQueue.SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
-import java.util.function.Function;
+import java.util.Arrays;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
-import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
-import ch.post.it.evoting.controlcomponent.Messages;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-
-import jakarta.annotation.PostConstruct;
 
 /**
  * Consumes the messages for saving the Setup Component public keys.
@@ -53,75 +39,39 @@ public class SetupComponentPublicKeysProcessor {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysProcessor.class);
 
-	private final ObjectMapper objectMapper;
-	private final RabbitTemplate rabbitTemplate;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService;
-
-	private String responseQueue;
+	private final ObjectMapper objectMapper;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	public SetupComponentPublicKeysProcessor(
-			final ObjectMapper objectMapper,
-			final RabbitTemplate rabbitTemplate,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService) {
-		this.objectMapper = objectMapper;
-		this.rabbitTemplate = rabbitTemplate;
+			final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService,
+			final ObjectMapper objectMapper) {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.verifySetupComponentPublicKeysService = verifySetupComponentPublicKeysService;
+		this.objectMapper = objectMapper;
 	}
 
-	@PostConstruct
-	public void initQueue() {
-		responseQueue = String.format("%s%s", SETUP_COMPONENT_PUBLIC_KEYS_RESPONSE_PATTERN, nodeId);
-	}
+	public SetupComponentPublicKeysResponsePayload onRequest(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+		checkNotNull(setupComponentPublicKeysPayload);
 
-	@RabbitListener(queues = SETUP_COMPONENT_PUBLIC_KEYS_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", errorHandler = "exceptionsHandler")
-	public void onMessage(final Message message) throws IOException {
-		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId);
-
-		final byte[] messageBytes = message.getBody();
-		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = objectMapper.readValue(messageBytes,
-				SetupComponentPublicKeysPayload.class);
 		verifyPayloadSignature(setupComponentPublicKeysPayload);
-
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
+		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 
-		final String contextId = setupComponentPublicKeysPayload.getElectionEventId();
-		LOGGER.info("Received setup component public keys request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
-
-		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
-				.setCorrelationId(correlationId)
-				.setContextId(contextId)
-				.setContext(Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS.toString())
-				.setTask(() -> createSetupComponentPublicKeysResponse(contextId, setupComponentPublicKeys))
-				.setRequestContent(messageBytes)
-				.setSerializer(Function.identity())
-				.build();
-
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);
-
-		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
-
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-
-		LOGGER.info("Setup component public keys response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId, correlationId);
+		return createSetupComponentPublicKeysResponse(electionEventId, setupComponentPublicKeys);
 	}
 
-	private void verifyPayloadSignature(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
+	public boolean verifyPayloadSignature(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 
 		final CryptoPrimitivesSignature signature = setupComponentPublicKeysPayload.getSignature();
@@ -141,13 +91,11 @@ public class SetupComponentPublicKeysProcessor {
 							electionEventId, nodeId));
 		}
 
-		if (!isSignatureValid) {
-			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
-					String.format("[electionEventId: %s, nodeId: %s]", electionEventId, nodeId));
-		}
+		return isSignatureValid;
 	}
 
-	private byte[] createSetupComponentPublicKeysResponse(final String electionEventId, final SetupComponentPublicKeys setupComponentPublicKeys) {
+	private SetupComponentPublicKeysResponsePayload createSetupComponentPublicKeysResponse(final String electionEventId,
+			final SetupComponentPublicKeys setupComponentPublicKeys) {
 		// Validate election event state. Implicitly checks election event existence.
 		final ElectionEventState expectedState = ElectionEventState.INITIAL;
 		final ElectionEventState electionEventState = electionEventStateService.getElectionEventState(electionEventId);
@@ -165,15 +113,25 @@ public class SetupComponentPublicKeysProcessor {
 		electionEventStateService.updateElectionEventState(electionEventId, configuredState);
 		LOGGER.info("Updated election event state. [electionEventId: {}, nodeId: {}, state: {}]", electionEventId, nodeId, configuredState);
 
-		final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload = new SetupComponentPublicKeysResponsePayload(nodeId,
-				electionEventId);
+		return new SetupComponentPublicKeysResponsePayload(nodeId, electionEventId);
+	}
+
+	public SetupComponentPublicKeysPayload deserializeRequest(final byte[] bytes) {
+		checkNotNull(bytes);
+		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
-			return objectMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload);
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Could not serialize setup component public keys response payload. [electionEventId: %s, nodeId: %s]",
-							electionEventId, nodeId), e);
+			return objectMapper.readValue(bytesCopy, SetupComponentPublicKeysPayload.class);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 
+	public byte[] serializeResponse(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
+		checkNotNull(setupComponentPublicKeysResponsePayload);
+		try {
+			return objectMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload);
+		} catch (JsonProcessingException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
 }

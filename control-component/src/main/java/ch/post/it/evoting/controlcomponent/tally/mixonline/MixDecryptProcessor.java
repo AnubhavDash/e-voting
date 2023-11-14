@@ -82,7 +82,7 @@ class MixDecryptProcessor {
 	}
 
 	@RabbitListener(queues = MIX_DEC_ONLINE_REQUEST_PATTERN
-			+ "${nodeID}", autoStartup = "false", concurrency = "4", errorHandler = "exceptionsHandler")
+			+ "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId);

@@ -100,8 +100,9 @@ public class SendVoteController {
 
 		// Retrieve Choice Return Codes.
 		final EncryptedVerifiableVote encryptedVerifiableVote = sendVotePayload.encryptedVerifiableVote();
-		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
-				encryptedVerifiableVote);
+
+		final String correlationId = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId, encryptedVerifiableVote);
+		final List<String> shortChoiceReturnCodes = choiceReturnCodesService.waitForResponse(correlationId);
 
 		return new SendVoteResponsePayload(shortChoiceReturnCodes);
 	}
