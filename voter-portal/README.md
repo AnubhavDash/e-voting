@@ -47,14 +47,18 @@ following [HTTP Response Headers](https://owasp.org/www-project-secure-headers) 
 | X-Content-Type-Options       | nosniff                                                                                                                                                                                                                                                            |
 | X-Frame-Options              | DENY                                                                                                                                                                                                                                                               |
 
-Our content security policy (CSP) differs from a more strict policy in three parameters: we allow unsafe-eval and unsafe-inline for script-src, as
+Our content security policy (CSP) differs from a more strict policy in three parameters: we allow unsafe-eval and
+unsafe-inline for script-src, as
 well as unsafe-inline for style-src.
-While CSP is designed to disable certain features, we need to integrate a customizable voter portal and load WebAssembly code, which depend on these
+While CSP is designed to disable certain features, we need to integrate a customizable voter portal and load WebAssembly
+code, which depend on these
 features.
-It's important to note that for the Swiss Post Voting System, the CSP headers serve as a defense-in-depth mechanism. However, verifiability and
+It's important to note that for the Swiss Post Voting System, the CSP headers serve as a defense-in-depth mechanism.
+However, verifiability and
 privacy are not reliant on them.
 
-Moreover, our productive infrastructure enforces best practices in server configuration such as [DNSSEC](https://www.nic.ch/security/dnssec/)
+Moreover, our productive infrastructure enforces best practices in server configuration such
+as [DNSSEC](https://www.nic.ch/security/dnssec/)
 , [OCSP](https://www.ietf.org/rfc/rfc2560.txt), and [CAA records](https://support.dnsimple.com/articles/caa-record/).
 
 ## Configuration
@@ -64,7 +68,8 @@ in `webapps/ROOT/assets/configuration/portalConfig.json`.
 
 ### Header Customization
 
-The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in the `header` node.
+The Voter Portal header can be customized to display for example a specific logo. Here are the customizable keys in
+the `header` node.
 
 | Header node key       | Data type                          | Description                                                                                                                 |
 |-----------------------|------------------------------------|-----------------------------------------------------------------------------------------------------------------------------|
@@ -104,7 +109,8 @@ The Voter Portal header can be customized to display for example a specific logo
 
 ### Additional Legal Terms
 
-By configuring an `additionalLegalTerms` node, you add additional legal terms to the Legal Terms page. These additional legal terms are added on a
+By configuring an `additionalLegalTerms` node, you add additional legal terms to the Legal Terms page. These additional
+legal terms are added on a
 new section after the default legal terms.
 
 Here are the customizable keys in the `additionalLegalTerms` node.
@@ -143,7 +149,8 @@ Here are the customizable keys in the `additionalLegalTerms` node.
 
 ### Additional FAQs
 
-By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections are added the top of the FAQ
+By configuring an `additionalFAQs` node, you add additional FAQ sections to the Help page. These additional FAQ sections
+are added the top of the FAQ
 sections list in the order defined in this configuration.
 
 Here are the customizable keys in the `additionalFAQs` node.
