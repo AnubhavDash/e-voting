@@ -105,7 +105,7 @@ CREATE TABLE VERIFICATION_CARD_STATE
     VERIFICATION_CARD_ID                     VARCHAR(32)              NOT NULL,
     SHORT_CHOICE_RETURN_CODES                BYTEA,
     SHORT_VOTE_CAST_RETURN_CODE              VARCHAR(8),
-    STATE                                    VARCHAR(10)              NOT NULL,
+    STATE                                    NUMERIC(1)              NOT NULL,
     AUTHENTICATION_ATTEMPTS                  NUMERIC(1)               NOT NULL,
     LAST_SUCCESSFUL_AUTHENTICATION_TIME_STEP NUMERIC(19)              NOT NULL,
     SUCCESSFUL_AUTHENTICATION_ATTEMPTS       BYTEA                    NOT NULL,
