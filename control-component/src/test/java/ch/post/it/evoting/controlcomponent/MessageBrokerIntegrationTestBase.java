@@ -6,8 +6,6 @@ package ch.post.it.evoting.controlcomponent;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
@@ -47,23 +45,7 @@ public abstract class MessageBrokerIntegrationTestBase {
 	public static final String VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_4 = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "4";
 	public static final String VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4 = VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN + "4";
 	protected static final String RABBITMQ_EXCHANGE = "evoting-exchange";
-	protected static final String MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_1 = MIX_DEC_ONLINE_REQUEST_PATTERN + "1";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_1 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "1";
-	protected static final String MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_2 = MIX_DEC_ONLINE_REQUEST_PATTERN + "2";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_2 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "2";
-	protected static final String MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_3 = MIX_DEC_ONLINE_REQUEST_PATTERN + "3";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_3 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "3";
-	protected static final String MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_4 = MIX_DEC_ONLINE_REQUEST_PATTERN + "4";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_4 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "4";
 	protected static final String DESTINATION_TYPE = "queue";
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_1 = MIX_DEC_ONLINE_REQUEST_PATTERN + "1";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_1 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "1";
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_2 = MIX_DEC_ONLINE_REQUEST_PATTERN + "2";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_2 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "2";
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_3 = MIX_DEC_ONLINE_REQUEST_PATTERN + "3";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_3 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "3";
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_4 = MIX_DEC_ONLINE_REQUEST_PATTERN + "4";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_4 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "4";
 	protected static final String VOTING_SERVER_QUEUE = VOTING_SERVER;
 	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT + "1";
 	protected static final String CONTROL_COMPONENT_QUEUE_2 = CONTROL_COMPONENT + "2";
@@ -77,14 +59,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withNetworkAliases("bridge")
 			.withExposedPorts(5672, 15672)
 			.withStartupTimeout(Duration.of(240, SECONDS))
-			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(MIX_DEC_ONLINE_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(MIX_DEC_ONLINE_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 
 			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2, false, true, new HashMap<>())
@@ -111,23 +85,6 @@ public abstract class MessageBrokerIntegrationTestBase {
 			.withQueue(CONTROL_COMPONENT_QUEUE_4, false, true, new HashMap<>())
 
 			.withExchange(RABBITMQ_EXCHANGE, "direct", false, false, true, new HashMap<>())
-
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_QUEUE_1, new HashMap<>(),
-					MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_RESPONSE_QUEUE_1, new HashMap<>(),
-					MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_1, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_QUEUE_2, new HashMap<>(),
-					MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_2, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_RESPONSE_QUEUE_2, new HashMap<>(),
-					MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_2, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_QUEUE_3, new HashMap<>(),
-					MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_3, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_RESPONSE_QUEUE_3, new HashMap<>(),
-					MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_3, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_QUEUE_4, new HashMap<>(),
-					MIX_DEC_ONLINE_REQUEST_ROUTING_KEY_4, DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_RESPONSE_QUEUE_4, new HashMap<>(),
-					MIX_DEC_ONLINE_RESPONSE_ROUTING_KEY_4, DESTINATION_TYPE)
 
 			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, new HashMap<>(), CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1,
 					DESTINATION_TYPE)

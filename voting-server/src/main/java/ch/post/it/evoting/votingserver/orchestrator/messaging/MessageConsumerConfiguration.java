@@ -14,6 +14,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponseP
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextUploadService;
@@ -22,41 +23,48 @@ import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.Ke
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.LongVoteCastReturnCodesAllowListService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.processor.voting.sendvote.ChoiceReturnCodesService;
+import ch.post.it.evoting.votingserver.orchestrator.tally.MixDecryptOnlineService;
 
 @Configuration
 public class MessageConsumerConfiguration {
 
 	private final KeyGenerationService keyGenerationService;
-	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
-	private final ElectionEventContextUploadService electionEventContextUploadService;
-	private final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService;
+	private final MixDecryptOnlineService mixDecryptOnlineService;
 	private final ChoiceReturnCodesService choiceReturnCodesService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
+	private final ElectionEventContextUploadService electionEventContextUploadService;
+	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
+	private final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService;
+
 
 	public MessageConsumerConfiguration(
 			final KeyGenerationService keyGenerationService,
-			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
-			final ElectionEventContextUploadService electionEventContextUploadService,
-			final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService,
+			final MixDecryptOnlineService mixDecryptOnlineService,
 			final ChoiceReturnCodesService choiceReturnCodesService,
-			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
+			final ElectionEventContextUploadService electionEventContextUploadService,
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
+			final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService
+	) {
 		this.keyGenerationService = keyGenerationService;
-		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
-		this.electionEventContextUploadService = electionEventContextUploadService;
-		this.longVoteCastReturnCodesAllowListService = longVoteCastReturnCodesAllowListService;
+		this.mixDecryptOnlineService = mixDecryptOnlineService;
 		this.choiceReturnCodesService = choiceReturnCodesService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
+		this.electionEventContextUploadService = electionEventContextUploadService;
+		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
+		this.longVoteCastReturnCodesAllowListService = longVoteCastReturnCodesAllowListService;
 	}
 
 	@Bean
 	public List<MessageConsumer.Configuration<?>> messageConsumerConfigurations() {
 		return List.of(
 				keyGenerationConfiguration(),
+				controlComponentMixDecOnline(),
 				genEncLongCodeSharesConfiguration(),
 				electionEventContextPayloadConfiguration(),
 				setupComponentLVCCAllowListConfiguration(),
-				controlComponentPartialDecryptPayloadConfiguration(),
 				controlComponentLCCSharePayloadConfiguration(),
+				controlComponentPartialDecryptPayloadConfiguration(),
 				setupComponentPublicKeysResponsePayloadConfiguration()
 		);
 	}
@@ -101,6 +109,16 @@ public class MessageConsumerConfiguration {
 				true);
 	}
 
+	private MessageConsumer.Configuration<MixDecryptOnlineResponsePayload> controlComponentMixDecOnline() {
+		return new MessageConsumer.Configuration<>(
+				MixDecryptOnlineResponsePayload.class,
+				Context.MIXING_TALLY_MIX_DEC_ONLINE,
+				mixDecryptOnlineService::extractMessageData,
+				mixDecryptOnlineService::onResponse,
+				mixDecryptOnlineService::deserialize,
+				false);
+	}
+
 	private MessageConsumer.Configuration<ControlComponentCodeSharesPayload> genEncLongCodeSharesConfiguration() {
 		return new MessageConsumer.Configuration<>(
 				ControlComponentCodeSharesPayload.class,
@@ -130,5 +148,4 @@ public class MessageConsumerConfiguration {
 				longVoteCastReturnCodesAllowListService::deserializePayload,
 				true);
 	}
-
 }

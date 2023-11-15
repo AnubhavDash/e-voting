@@ -96,7 +96,7 @@ public class KeyGenerationProcessor {
 		try {
 			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to deserialize Control Component Public Keys Payload", e);
+			throw new UncheckedIOException("Unable to serialize Control Component Public Keys Payload", e);
 		}
 
 	}

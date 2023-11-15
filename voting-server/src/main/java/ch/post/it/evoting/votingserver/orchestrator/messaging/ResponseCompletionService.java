@@ -166,10 +166,6 @@ public class ResponseCompletionService {
 	}
 
 	@SuppressWarnings("Java:S2094")
-	public static class Empty {
-		private Empty() {
-			//intentionally left blank
-		}
-
+	record Empty() {
 	}
 }

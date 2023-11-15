@@ -64,6 +64,11 @@ public class MessageProducer {
 		return sendMessage(msg, generateCorrelationId(), Set.of(nodeId));
 	}
 
+	@Transactional
+	public <T> String sendMessage(final T msg, final String correlationId, final Integer nodeId) {
+		return sendMessage(msg, correlationId, Set.of(nodeId));
+	}
+
 	@SuppressWarnings("unchecked")
 	protected <T> String sendMessage(final T msg, final String correlationId, final Set<Integer> nodes) {
 		checkNotNull(msg);

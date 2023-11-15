@@ -59,9 +59,9 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
-public class MixDecryptProcessorTestBase extends MessageBrokerIntegrationTestBase {
+public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBase {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptProcessorTestBase.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptMessagingTestBase.class);
 
 	private static final Map<Integer, MixDecryptResponse> responseMessages = new HashMap<>();
 	private static final Random random = RandomFactory.createRandom();

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
+import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -42,7 +43,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 @SpringBootTest(properties = { "nodeID=1", "application.bootstrap.enabled=true" })
 @DisplayName("MixDecryptProcessor on node 1 consuming")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
+class MixDecryptMessagingCC1ITCase extends MixDecryptMessagingTestBase {
 
 	private static final int NODE_ID_1 = 1;
 	private static final String electionEventId = electionEventContext.electionEventId();
@@ -54,7 +55,7 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 	private ObjectMapper objectMapper;
 
 	@SpyBean
-	private MixDecryptProcessor mixDecryptProcessor;
+	private MixDecryptMessagingService mixDecryptMessagingService;
 
 	@SpyBean
 	private MixDecryptService mixDecryptService;
@@ -86,18 +87,19 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, MixDecryptOnlineRequestPayload.class);
 
 		// Sends a request to the processor.
 		final Message message = new Message(request, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_QUEUE_1, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
 		// Collects the response of the processor.
-		final Message responseMessage = rabbitTemplate.receive(MIX_DEC_ONLINE_RESPONSE_QUEUE_1, 5000);
+		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
 
-		verify(mixDecryptProcessor, after(5000).times(1)).onMessage(any());
+		verify(mixDecryptMessagingService, after(5000).times(1)).generateMixDecryptOnlineResponsePayload(any());
 		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
 		verify(verifyMixDecOnlineAlgorithm, never()).verifyMixDecOnline(any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());

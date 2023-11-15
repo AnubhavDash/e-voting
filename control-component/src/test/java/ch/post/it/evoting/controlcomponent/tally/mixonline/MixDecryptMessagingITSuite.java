@@ -9,7 +9,7 @@ import org.junit.platform.suite.api.SuiteDisplayName;
 
 @Suite
 @SuiteDisplayName("Online tally test suite")
-@SelectClasses({ MixDecryptProcessorCC1ITCase.class, MixDecryptProcessorCC2ITCase.class, MixDecryptProcessorCC3ITCase.class,
-		MixDecryptProcessorCC4ITCase.class })
-public class MixDecryptProcessorITSuite {
+@SelectClasses({ MixDecryptMessagingCC1ITCase.class, MixDecryptMessagingCC2ITCase.class, MixDecryptMessagingCC3ITCase.class,
+		MixDecryptMessagingCC4ITCase.class })
+public class MixDecryptMessagingITSuite {
 }

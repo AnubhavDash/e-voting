@@ -128,8 +128,11 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 
 		broadcastIntegrationTestService.awaitBroadcastResponseSaved(context, contextId, 30, SECONDS);
 
-		List<ControlComponentPartialDecryptPayload> resPayloads = broadcastIntegrationTestService.getResponsePayloads(context, contextId,
+		final List<ControlComponentPartialDecryptPayload> resPayloads = broadcastIntegrationTestService.getResponsePayloads(context, contextId,
 				ControlComponentPartialDecryptPayload.class);
+
+		broadcastIntegrationTestService
+				.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> resPayloads.get(nodeId - 1));
 
 		assertEquals(4, resPayloads.size());
 

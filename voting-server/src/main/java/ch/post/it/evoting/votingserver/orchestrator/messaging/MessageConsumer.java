@@ -49,33 +49,40 @@ public class MessageConsumer {
 		this.commandFacade = commandFacade;
 	}
 
+	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
 	@RabbitListener(queues = QUEUE_NAME)
 	@Transactional
 	public <T> void onMessage(final Message message) {
-		checkNotNull(message);
-		final MessageProperties messageProperties = checkNotNull(message.getMessageProperties());
-		final String messageType = checkNotNull(messageProperties.getHeader(MESSAGE_TYPE));
-		final String correlationId = checkNotNull(messageProperties.getCorrelationId());
+		try {
+			checkNotNull(message);
+			final MessageProperties messageProperties = checkNotNull(message.getMessageProperties());
+			final String messageType = checkNotNull(messageProperties.getHeader(MESSAGE_TYPE));
+			final String correlationId = checkNotNull(messageProperties.getCorrelationId());
 
-		final byte[] messageBody = message.getBody();
+			final byte[] messageBody = message.getBody();
 
-		@SuppressWarnings("unchecked")
-		final Configuration<T> configuration = (Configuration<T>) getConfiguration(messageType);
+			@SuppressWarnings("unchecked")
+			final Configuration<T> configuration = (Configuration<T>) getConfiguration(messageType);
 
-		final Context context = configuration.context();
-		final T payload = configuration.deserializer().apply(messageBody);
-		final MessageData messageData = configuration.messageDataExtractor().apply(payload);
-		final BiConsumer<String, T> responseHandler = configuration.responseHandler();
-		final boolean aggregateResults = configuration.aggregateResults();
-		final String contextId = messageData.contextId();
+			final Context context = configuration.context();
+			final T payload = configuration.deserializer().apply(messageBody);
+			final MessageData messageData = configuration.messageDataExtractor().apply(payload);
+			final BiConsumer<String, T> responseHandler = configuration.responseHandler();
+			final boolean aggregateResults = configuration.aggregateResults();
+			final String contextId = messageData.contextId();
 
-		commandFacade.saveResponse(messageBody, correlationId, contextId, context, messageData.nodeId());
+			commandFacade.saveResponse(messageBody, correlationId, contextId, context, messageData.nodeId());
 
-		if (aggregateResults) {
-			aggregatorService.notifyResponseReceived(correlationId, contextId, payload, responseHandler);
-		} else {
-			LOGGER.info("response received. [contextId: {}, correlationId: {}]", contextId, correlationId);
-			responseHandler.accept(correlationId, payload);
+			if (aggregateResults) {
+				aggregatorService.notifyResponseReceived(correlationId, contextId, payload, responseHandler);
+			} else {
+				LOGGER.info("response received. [contextId: {}, correlationId: {}]", contextId, correlationId);
+				responseHandler.accept(correlationId, payload);
+			}
+		}
+		catch (final Exception e) {
+			LOGGER.error("Unable to consume message.", e);
+			throw e;
 		}
 	}
 

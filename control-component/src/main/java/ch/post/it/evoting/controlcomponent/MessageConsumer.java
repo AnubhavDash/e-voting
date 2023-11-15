@@ -58,54 +58,60 @@ public class MessageConsumer {
 		this.rabbitTemplate = rabbitTemplate;
 	}
 
+	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
 	@Retryable(retryFor = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
 	@RabbitListener(queues = CONTROL_COMPONENT + "${nodeID}", autoStartup = "false", concurrency = "4")
 	@Transactional
 	public <T, U> void onMessage(final Message message) {
-		checkNotNull(message);
-		final MessageProperties messageProperties = checkNotNull(message.getMessageProperties());
-		final String requestMessageType = checkNotNull(messageProperties.getHeader(MESSAGE_TYPE));
-		final String correlationId = checkNotNull(messageProperties.getCorrelationId());
+		try {
+			checkNotNull(message);
+			final MessageProperties messageProperties = checkNotNull(message.getMessageProperties());
+			final String requestMessageType = checkNotNull(messageProperties.getHeader(MESSAGE_TYPE));
+			final String correlationId = checkNotNull(messageProperties.getCorrelationId());
 
-		LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
+			LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
 
-		final byte[] messageBody = message.getBody();
+			final byte[] messageBody = message.getBody();
 
-		@SuppressWarnings("unchecked")
-		final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
+			@SuppressWarnings("unchecked")
+			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(requestMessageType);
 
-		final T payload = configuration.requestDeserializer().apply(messageBody);
+			final T payload = configuration.requestDeserializer().apply(messageBody);
 
-		checkState(configuration.signatureValidator().apply(payload),
-				"The signature is not valid. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
+			checkState(configuration.signatureValidator().apply(payload),
+					"The signature is not valid. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
 
-		final String contextId = configuration.contextIdExtractor().apply(payload);
-		final Context context = configuration.context();
-		final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
-		final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
+			final String contextId = configuration.contextIdExtractor().apply(payload);
+			final Context context = configuration.context();
+			final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
+			final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
 
-		retryLogging(contextId, correlationId, payload);
+			retryLogging(contextId, correlationId, payload);
 
-		// Exactly once process the payload.
-		final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
-				.setCorrelationId(correlationId)
-				.setContextId(contextId)
-				.setContext(context.toString())
-				.setTask(() -> exactlyOnceTask.apply(payload))
-				.setSerializer(responseSerializer)
-				.setRequestContent(messageBody)
-				.build();
+			// Exactly once process the payload.
+			final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
+					.setCorrelationId(correlationId)
+					.setContextId(contextId)
+					.setContext(context.toString())
+					.setTask(() -> exactlyOnceTask.apply(payload))
+					.setSerializer(responseSerializer)
+					.setRequestContent(messageBody)
+					.build();
 
-		final byte[] responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
+			final byte[] responseAsBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
-		final Message responseMessage = Messages.createMessage(correlationId, responseAsBytes);
-		final String responseMessageTypeName = configuration.responseType.getName();
-		responseMessage.getMessageProperties().setHeader(MESSAGE_TYPE, responseMessageTypeName);
+			final Message responseMessage = Messages.createMessage(correlationId, responseAsBytes);
+			final String responseMessageTypeName = configuration.responseType.getName();
+			responseMessage.getMessageProperties().setHeader(MESSAGE_TYPE, responseMessageTypeName);
 
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, VOTING_SERVER, responseMessage);
+			rabbitTemplate.send(RABBITMQ_EXCHANGE, VOTING_SERVER, responseMessage);
 
-		LOGGER.info("Response sent. [requestMessageType: {}, responseMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType,
-				responseMessageTypeName, correlationId, nodeId);
+			LOGGER.info("Response sent. [requestMessageType: {}, responseMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType,
+					responseMessageTypeName, correlationId, nodeId);
+		} catch (final Exception e) {
+			LOGGER.error("Unable to consume message.", e);
+			throw e;
+		}
 	}
 
 	private <T> void retryLogging(final String contextId, final String correlationId, final T payload) {

@@ -12,6 +12,7 @@ import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequ
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
@@ -75,7 +76,7 @@ public class ContextIdExtractor {
 	 * @param setupComponentLVCCAllowListPayload the payload from which to extract the context id.
 	 * @return the corresponding context id.
 	 */
-	public static String extract(SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
+	public static String extract(final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
 		checkNotNull(setupComponentLVCCAllowListPayload);
 
 		final String electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
@@ -152,6 +153,21 @@ public class ContextIdExtractor {
 
 	public static String extract(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
 		return setupComponentPublicKeysResponsePayload.electionEventId();
+	}
+
+	/**
+	 * Extracts the context id for the {@link MixDecryptOnlineRequestPayload}.
+	 *
+	 * @param mixDecryptOnlineRequestPayload the payload from which to extract the context id.
+	 * @return the corresponding context id.
+	 */
+	public static String extract(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
+		checkNotNull(mixDecryptOnlineRequestPayload);
+
+		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
+		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
+
+		return String.join("-", electionEventId, ballotBoxId);
 	}
 }
 

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.tally;
 
+import static ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer.MESSAGE_TYPE;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -179,7 +180,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 		return nodeId -> {
 
 			// Wait for request
-			final String queueName = SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN + nodeId;
+			final String queueName = SharedQueue.CONTROL_COMPONENT + nodeId;
 			final Message requestMessage = rabbitTemplate.receive(queueName, 5000);
 
 			LOGGER.debug("Message[nodeId: {}, queueName: {}]: {}", nodeId, queueName, requestMessage);
@@ -194,109 +195,29 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 			// Create response
 			Message responseMessage = null;
 
-			switch (nodeId) {
-			case 1 -> { // IN: MixDecryptOnlineRequestPayload (w/ ee, bbid), OUT: MixDecryptOnlineRequestPayload (w/ InitialPayload & ShufflePayload)
-				try {
-					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
-							MixDecryptOnlineRequestPayload.class);
+			try {
+				final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
+						MixDecryptOnlineRequestPayload.class);
 
-					assert (payload.controlComponentShufflePayloads().isEmpty());
+				assert (payload.controlComponentShufflePayloads().size() == nodeId - 1);
 
-					final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload1 = controlComponentBallotBoxPayloads.get(0);
-					final ControlComponentShufflePayload shuffle1 = mixnetShufflePayloads.get(0);
+				final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = controlComponentBallotBoxPayloads.get(nodeId - 1);
+				final ControlComponentShufflePayload controlComponentShufflePayload = mixnetShufflePayloads.get(nodeId - 1);
 
-					LOGGER.debug("node: 1, received: {}", payload);
-					LOGGER.debug("         response: {}", shuffle1);
+				final byte[] byteContent = domainMapper.writeValueAsBytes(
+						new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, controlComponentShufflePayload));
 
-					final byte[] byteContent = domainMapper.writeValueAsBytes(
-							new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload1, shuffle1));
-
-					responseMessage = MessageBuilder
-							.withBody(byteContent)
-							.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId())
-							.build();
-				} catch (final IOException e) {
-					e.printStackTrace();
-				}
-			}
-			case 2 -> { // IN: MixDecryptOnlineRequestPayload (w/ ShufflePayload 1), OUT: MixDecryptOnlineRequestPayload (w/ InitialPayload? & ShufflePayload)
-				try {
-					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
-							MixDecryptOnlineRequestPayload.class);
-
-					assert (payload.controlComponentShufflePayloads().size() == 1);
-
-					final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload2 = controlComponentBallotBoxPayloads.get(nodeId - 1);
-					final ControlComponentShufflePayload shuffle_2 = mixnetShufflePayloads.get(nodeId - 1);
-
-					LOGGER.debug("node: 2, received: #{}, {}", payload.controlComponentShufflePayloads().size(),
-							payload.controlComponentShufflePayloads().toArray());
-					LOGGER.debug("         response: {}", shuffle_2);
-
-					final byte[] byteContent = domainMapper.writeValueAsBytes(
-							new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload2, shuffle_2));
-
-					responseMessage = MessageBuilder
-							.withBody(byteContent)
-							.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId())
-							.build();
-				} catch (final IOException e) {
-					e.printStackTrace();
-				}
-			}
-			case 3 -> { // IN: MixDecryptOnlineRequestPayload (w/ ShufflePayload 1 & 2), OUT: MixDecryptOnlineRequestPayload (w/ InitialPayload? & ShufflePayload)
-				try {
-					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
-							MixDecryptOnlineRequestPayload.class);
-
-					assert (payload.controlComponentShufflePayloads().size() == 2);
-
-					final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload3 = controlComponentBallotBoxPayloads.get(nodeId - 1);
-					final ControlComponentShufflePayload shuffle_3 = mixnetShufflePayloads.get(nodeId - 1);
-
-					LOGGER.debug("node: 3, received: #{}, {}", payload.controlComponentShufflePayloads().size(),
-							payload.controlComponentShufflePayloads().toArray());
-					LOGGER.debug("         response: {}", shuffle_3);
-
-					final byte[] byteContent = domainMapper.writeValueAsBytes(
-							new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload3, shuffle_3));
-
-					responseMessage = MessageBuilder
-							.withBody(byteContent)
-							.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId())
-							.build();
-				} catch (final IOException e) {
-					e.printStackTrace();
-				}
-			}
-			case 4 -> { // IN: MixDecryptOnlineRequestPayload (w/ ShufflePayload 1, 2 & 3), OUT: MixDecryptOnlineRequestPayload (w/ InitialPayload? & ShufflePayload)
-				try {
-					final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
-							MixDecryptOnlineRequestPayload.class);
-
-					assert (payload.controlComponentShufflePayloads().size() == 3);
-
-					final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload4 = controlComponentBallotBoxPayloads.get(nodeId - 1);
-					final ControlComponentShufflePayload shuffle_4 = mixnetShufflePayloads.get(nodeId - 1);
-
-					LOGGER.debug("node: 4, received: #{}, {}", payload.controlComponentShufflePayloads().size(),
-							payload.controlComponentShufflePayloads().toArray());
-
-					final byte[] byteContent = domainMapper.writeValueAsBytes(
-							new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload4, shuffle_4));
-
-					responseMessage = MessageBuilder
-							.withBody(byteContent)
-							.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId())
-							.build();
-				} catch (final IOException e) {
-					e.printStackTrace();
-				}
-			}
+				responseMessage = MessageBuilder
+						.withBody(byteContent)
+						.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId())
+						.setHeader(MESSAGE_TYPE, MixDecryptOnlineResponsePayload.class)
+						.build();
+			} catch (final IOException e) {
+				LOGGER.error("Unexpected error.", e);
 			}
 
 			// Send response
-			final String routingKey = SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATTERN + nodeId;
+			final String routingKey = SharedQueue.VOTING_SERVER;
 			assert responseMessage != null;
 			LOGGER.debug("Response[CorrelationId:{}]: {}", responseMessage.getMessageProperties().getCorrelationId(), responseMessage);
 			rabbitTemplate.send(routingKey, responseMessage);

@@ -14,6 +14,7 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -26,13 +27,14 @@ public class MessageProducerConfiguration {
 	@Bean
 	public List<MessageProducer.Configuration<?>> messageProducerConfigurations() {
 		return List.of(
-				controlComponentKeyGenerationRequestPayloadConfiguration(),
-				setupComponentVerificationDataPayloadConfiguration(),
 				electionEventContextPayloadConfiguration(),
 				setupComponentLVCCAllowListConfiguration(),
+				controlComponentMixDecOnlineConfiguration(),
+				setupComponentPublicKeyPayloadConfiguration(),
+				setupComponentVerificationDataPayloadConfiguration(),
 				decryptEncryptedPartialChoiceReturnCodesConfiguration(),
-				combinedControlComponentPartialDecryptPayloadConfiguration(),
-				setupComponentPublicKeyPayloadConfiguration()
+				controlComponentKeyGenerationRequestPayloadConfiguration(),
+				combinedControlComponentPartialDecryptPayloadConfiguration()
 		);
 	}
 
@@ -63,24 +65,6 @@ public class MessageProducerConfiguration {
 				true);
 	}
 
-	private MessageProducer.Configuration<ControlComponentKeyGenerationRequestPayload> controlComponentKeyGenerationRequestPayloadConfiguration() {
-		return new MessageProducer.Configuration<>(
-				ControlComponentKeyGenerationRequestPayload.class,
-				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
-				ContextIdExtractor::extract,
-				CONTROL_COMPONENT,
-				true);
-	}
-
-	private MessageProducer.Configuration<SetupComponentVerificationDataPayload> setupComponentVerificationDataPayloadConfiguration() {
-		return new MessageProducer.Configuration<>(
-				SetupComponentVerificationDataPayload.class,
-				Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES,
-				ContextIdExtractor::extract,
-				CONTROL_COMPONENT,
-				true);
-	}
-
 	private MessageProducer.Configuration<ElectionEventContextPayload> electionEventContextPayloadConfiguration() {
 		return new MessageProducer.Configuration<>(
 				ElectionEventContextPayload.class,
@@ -94,6 +78,33 @@ public class MessageProducerConfiguration {
 		return new MessageProducer.Configuration<>(
 				SetupComponentLVCCAllowListPayload.class,
 				Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
+	}
+
+	private MessageProducer.Configuration<MixDecryptOnlineRequestPayload> controlComponentMixDecOnlineConfiguration() {
+		return new MessageProducer.Configuration<>(
+				MixDecryptOnlineRequestPayload.class,
+				Context.MIXING_TALLY_MIX_DEC_ONLINE,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				false);
+	}
+
+	private MessageProducer.Configuration<SetupComponentVerificationDataPayload> setupComponentVerificationDataPayloadConfiguration() {
+		return new MessageProducer.Configuration<>(
+				SetupComponentVerificationDataPayload.class,
+				Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
+	}
+
+	private MessageProducer.Configuration<ControlComponentKeyGenerationRequestPayload> controlComponentKeyGenerationRequestPayloadConfiguration() {
+		return new MessageProducer.Configuration<>(
+				ControlComponentKeyGenerationRequestPayload.class,
+				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
 				ContextIdExtractor::extract,
 				CONTROL_COMPONENT,
 				true);
