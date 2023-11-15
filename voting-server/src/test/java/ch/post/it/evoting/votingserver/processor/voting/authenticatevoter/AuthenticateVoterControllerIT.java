@@ -4,8 +4,8 @@
 package ch.post.it.evoting.votingserver.processor.voting.authenticatevoter;
 
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -120,7 +120,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 		doNothing().when(identifierValidationService).validateCredentialId(electionEventId, credentialId);
 
 		final int attemptsLeft = 3;
-		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, attemptsLeft))
+		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, attemptsLeft, "errorMessage"))
 				.when(verifyAuthenticationChallengeService)
 				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.AUTHENTICATE_VOTER,
 						authenticateVoterPayload.authenticationChallenge());

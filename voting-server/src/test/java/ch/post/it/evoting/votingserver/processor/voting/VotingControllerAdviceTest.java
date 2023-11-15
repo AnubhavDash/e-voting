@@ -36,7 +36,8 @@ class VotingControllerAdviceTest {
 	@Test
 	@DisplayName("handleAuthenticationException with exception having remaining attempts returns response node with remaining attempts")
 	void handleAuthenticationExceptionWhenRemainingAttemptsReturnsNumberOfRemainingAttempts() throws JsonProcessingException {
-		final VerifyAuthenticationChallengeException exception = new VerifyAuthenticationChallengeException(AUTHENTICATION_CHALLENGE_ERROR, 5);
+		final VerifyAuthenticationChallengeException exception = new VerifyAuthenticationChallengeException(AUTHENTICATION_CHALLENGE_ERROR, 5,
+				"errorMessage");
 		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleAuthenticationException(exception));
 
 		final HttpStatusCode statusCode = response.getStatusCode();
@@ -51,7 +52,8 @@ class VotingControllerAdviceTest {
 	@Test
 	@DisplayName("handleAuthenticationException with exception not having remaining attempts returns response node with error status VOTING_CARD_BLOCKED")
 	void handleAuthenticationExceptionWhenNoRemainingAttemptsReturnsVotingCardBlocked() throws JsonProcessingException {
-		final VerifyAuthenticationChallengeException exception = new VerifyAuthenticationChallengeException(AUTHENTICATION_CHALLENGE_ERROR, 0);
+		final VerifyAuthenticationChallengeException exception = new VerifyAuthenticationChallengeException(AUTHENTICATION_CHALLENGE_ERROR, 0,
+				"errorMessage");
 		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleAuthenticationException(exception));
 
 		final HttpStatusCode statusCode = response.getStatusCode();
@@ -66,7 +68,8 @@ class VotingControllerAdviceTest {
 	@Test
 	@DisplayName("handleCredentialIdNotFoundException returns START_VOTING_KEY_INVALID")
 	void handleCredentialIdNotFoundExceptionReturnsStartVotingKeyInvalid() throws JsonProcessingException {
-		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleCredentialIdNotFoundException());
+		final CredentialIdNotFoundException exception = new CredentialIdNotFoundException("errorMessage");
+		final ResponseEntity<String> response = assertDoesNotThrow(() -> votingControllerAdvice.handleCredentialIdNotFoundException(exception));
 
 		final HttpStatusCode statusCode = response.getStatusCode();
 		final String responseBody = response.getBody();

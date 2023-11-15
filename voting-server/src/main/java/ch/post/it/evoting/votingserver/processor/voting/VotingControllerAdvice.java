@@ -40,7 +40,7 @@ public class VotingControllerAdvice {
 	protected ResponseEntity<String> handleAuthenticationException(final VerifyAuthenticationChallengeException e) {
 
 		final VerifyAuthenticationChallengeStatus errorStatus = e.getErrorStatus();
-		LOGGER.error("Authentication failed. {}", errorStatus);
+		LOGGER.error("Authentication failed. {}", e.getErrorMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		final String name = errorStatus.name();
@@ -64,9 +64,9 @@ public class VotingControllerAdvice {
 	}
 
 	@ExceptionHandler(CredentialIdNotFoundException.class)
-	protected ResponseEntity<String> handleCredentialIdNotFoundException() {
+	protected ResponseEntity<String> handleCredentialIdNotFoundException(final CredentialIdNotFoundException e) {
 
-		LOGGER.error("Invalid start voting key.");
+		LOGGER.error("Invalid start voting key. {}", e.getMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, START_VOTING_KEY_INVALID);
@@ -80,7 +80,7 @@ public class VotingControllerAdvice {
 	@ExceptionHandler(ConfirmationKeyInvalidException.class)
 	protected ResponseEntity<String> handleConfirmationKeyInvalidException(final ConfirmationKeyInvalidException e) {
 
-		LOGGER.error("Invalid confirmation key.");
+		LOGGER.error("Invalid confirmation key. {}", e.getMessage());
 
 		final ObjectNode responseNode = objectMapper.createObjectNode();
 		responseNode.put(ERROR_STATUS, CONFIRMATION_KEY_INVALID);

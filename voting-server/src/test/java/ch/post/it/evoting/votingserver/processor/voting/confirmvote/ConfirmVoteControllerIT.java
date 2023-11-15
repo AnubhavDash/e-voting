@@ -113,7 +113,7 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 	void verifyAuthenticationChallengeFails() throws Exception {
 		doNothing().when(identifierValidationService).validateContextIdsAndCredentialId(contextIds, credentialId);
 
-		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, 3))
+		doThrow(new VerifyAuthenticationChallengeException(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID, 3, "errorMessage"))
 				.when(verifyAuthenticationChallengeService)
 				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, confirmVotePayload.authenticationChallenge());
 
