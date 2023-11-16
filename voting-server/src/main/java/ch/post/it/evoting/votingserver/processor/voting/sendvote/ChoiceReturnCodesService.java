@@ -63,7 +63,6 @@ public class ChoiceReturnCodesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesService.class);
 
-	private final OrchestratorFacade orchestratorFacade;
 	private final ExtractCRCAlgorithm extractCRCAlgorithm;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
@@ -77,7 +76,6 @@ public class ChoiceReturnCodesService {
 	private final WorkflowShelfService workflowShelfService;
 
 	ChoiceReturnCodesService(
-			final OrchestratorFacade orchestratorFacade,
 			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
@@ -89,7 +87,6 @@ public class ChoiceReturnCodesService {
 			final CommandService commandService,
 			final Serializer serializer,
 			final WorkflowShelfService workflowShelfService) {
-		this.orchestratorFacade = orchestratorFacade;
 		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;

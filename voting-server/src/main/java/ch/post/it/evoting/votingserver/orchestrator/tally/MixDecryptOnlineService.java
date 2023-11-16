@@ -22,7 +22,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 
 @Service
@@ -32,18 +31,15 @@ public class MixDecryptOnlineService {
 	private final Serializer serializer;
 	private final MessageProducer messageProducer;
 	private final MixnetPayloadService mixnetPayloadService;
-	private final ResponseCompletionService responseCompletionService;
 
 	public MixDecryptOnlineService(
 			final Serializer serializer,
 			final MessageProducer messageProducer,
-			final MixnetPayloadService mixnetPayloadService,
-			final ResponseCompletionService responseCompletionService
+			final MixnetPayloadService mixnetPayloadService
 	) {
 		this.serializer = serializer;
 		this.messageProducer = messageProducer;
 		this.mixnetPayloadService = mixnetPayloadService;
-		this.responseCompletionService = responseCompletionService;
 	}
 
 	@Transactional

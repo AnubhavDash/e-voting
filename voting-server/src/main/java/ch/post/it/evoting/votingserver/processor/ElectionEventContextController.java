@@ -36,16 +36,13 @@ public class ElectionEventContextController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextController.class);
 
-	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventContextService electionEventContextService;
 
 	public ElectionEventContextController(
 			final ElectionEventContextService electionEventContextService,
-			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.electionEventContextService = electionEventContextService;
-		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 

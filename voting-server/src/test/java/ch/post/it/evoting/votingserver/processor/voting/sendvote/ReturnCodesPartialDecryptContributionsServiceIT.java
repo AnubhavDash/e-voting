@@ -53,8 +53,6 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableS
 class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSupport {
 
 	@Autowired
-	private OrchestratorFacade orchestratorFacade;
-	@Autowired
 	private ExtractCRCAlgorithm extractCRCAlgorithm;
 	private ElectionEventService electionEventServiceMock;
 	@Autowired
@@ -84,7 +82,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 	@BeforeEach
 	void beforeEach() {
 		electionEventServiceMock = mock(ElectionEventService.class);
-		choiceReturnCodesService = new ChoiceReturnCodesService(orchestratorFacade, extractCRCAlgorithm, electionEventServiceMock,
+		choiceReturnCodesService = new ChoiceReturnCodesService(extractCRCAlgorithm, electionEventServiceMock,
 				verificationCardService, signatureKeystoreService, returnCodesMappingTableSupplier, getBlankCorrectnessInformationAlgorithm,
 				responseCompletionService, messageProducer, commandService, serializer, workflowShelfService);
 	}
