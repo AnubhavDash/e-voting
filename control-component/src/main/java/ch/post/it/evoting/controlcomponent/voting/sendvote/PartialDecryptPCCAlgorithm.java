@@ -25,6 +25,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
  * Implements the PartialDecryptPCC<sub>j</sub> algorithm.
@@ -34,12 +37,18 @@ public class PartialDecryptPCCAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardStateService verificationCardStateService;
+	private final GetPsiAlgorithm getPsiAlgorithm;
+	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
 	public PartialDecryptPCCAlgorithm(
 			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final VerificationCardStateService verificationCardStateService) {
+			final VerificationCardStateService verificationCardStateService,
+			final GetPsiAlgorithm getPsiAlgorithm,
+			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardStateService = verificationCardStateService;
+		this.getPsiAlgorithm = getPsiAlgorithm;
+		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
 	}
 
 	/**
@@ -65,13 +74,17 @@ public class PartialDecryptPCCAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+
 		// Context.
 		final GqGroup encryptionGroup = context.getEncryptionGroup();
 		final GqElement g = encryptionGroup.getGenerator();
 		final int j = context.getNodeId();
 		final String ee = context.getElectionEventId();
-		final int psi = context.getNumberOfSelectableVotingOptions();
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
+		final PrimesMappingTable pTable = context.getPrimesMappingTable();
+		final int psi = getPsiAlgorithm.getPsi(pTable);
+		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -86,7 +99,6 @@ public class PartialDecryptPCCAlgorithm {
 		final ElGamalMultiRecipientPublicKey pk_CCR_j = input.getCcrjChoiceReturnCodesEncryptionPublicKey();
 
 		// Cross-checks.
-		checkArgument(encryptionGroup.equals(input.getGroup()), "The context and input must have the same group.");
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				"There must be numberOfSelectableVotingOptions encrypted partial Choice Return Codes. [numberOfSelectableVotingOptions: %s]", psi);
 		checkArgument(input.getEncryptedVote().size() == delta_hat,

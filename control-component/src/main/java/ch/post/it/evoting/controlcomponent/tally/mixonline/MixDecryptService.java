@@ -39,8 +39,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
@@ -60,6 +62,7 @@ class MixDecryptService {
 	private final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
 	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
+	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -73,7 +76,8 @@ class MixDecryptService {
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm,
-			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
+			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
+			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
 		this.electionEventService = electionEventService;
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
@@ -83,6 +87,7 @@ class MixDecryptService {
 		this.verifyMixDecOnlineAlgorithm = verifyMixDecOnlineAlgorithm;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
+		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
 	}
 
 	@Transactional
@@ -97,7 +102,9 @@ class MixDecryptService {
 		validateConsistency(encryptionGroup, electionEventId, ballotBoxId, controlComponentShufflePayloadsCopy);
 
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
-		final int numberOfWriteInsPlusOne = ballotBoxEntity.getNumberOfWriteInsPlusOne();
+		final PrimesMappingTable primesMappingTable = ballotBoxEntity.getPrimesMappingTable();
+		final int numberOfWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(primesMappingTable);
+
 		final String verificationCardSetId = ballotBoxEntity.getVerificationCardSetEntity().getVerificationCardSetId();
 		final List<EncryptedVerifiableVote> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
 		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotes = confirmedVotes.stream()
@@ -106,9 +113,9 @@ class MixDecryptService {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
-				electionEventId, ballotBoxId);
-		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(numberOfWriteInsPlusOne,
-				confirmedEncryptedVotes, electionPublicKey);
+				electionEventId, ballotBoxId, numberOfWriteInsPlusOne);
+		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotes,
+				electionPublicKey);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
 				getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);

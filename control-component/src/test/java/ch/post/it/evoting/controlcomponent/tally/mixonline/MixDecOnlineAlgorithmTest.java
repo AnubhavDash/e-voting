@@ -111,7 +111,7 @@ class MixDecOnlineAlgorithmTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(String.format(
-						"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [l: %s, delta_hat: %s]",
+						"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [c_dec_j_minus_one_numberOfElements: %s, delta_hat: %s]",
 						badMixDecOnlineInput.getPartiallyDecryptedVotes().getElementSize(), mixDecOnlineContext.getNumberOfAllowedWriteInsPlusOne()),
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -124,7 +124,8 @@ class MixDecOnlineAlgorithmTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(
-				String.format("Each partially decrypted vote must not have more elements than the electoral board public key. [l: %s, delta: %s]",
+				String.format(
+						"Each partially decrypted vote must not have more elements than the electoral board public key. [delta_hat: %s, delta: %s]",
 						badMixDecOnlineInput.getPartiallyDecryptedVotes().getElementSize(), badMixDecOnlineInput.getElectoralBoardPublicKey().size()),
 				Throwables.getRootCause(exception).getMessage());
 	}

@@ -24,6 +24,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
  * Implements the DecryptPCC<sub>j</sub> algorithm.
@@ -32,15 +35,20 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 public class DecryptPCCAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
+	private final GetPsiAlgorithm getPsiAlgorithm;
+	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
-	public DecryptPCCAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
+	public DecryptPCCAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof, final GetPsiAlgorithm getPsiAlgorithm,
+			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
+		this.getPsiAlgorithm = getPsiAlgorithm;
+		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
 	}
 
 	/**
 	 * Decrypts the partial Choice Return Codes.
 	 * <p>
-	 *     By contract the context ids are verified prior to calling this method.
+	 * By contract the context ids are verified prior to calling this method.
 	 * </p>
 	 *
 	 * @param context the {@link DecryptPCCContext} containing necessary ids and group. Non-null.
@@ -60,12 +68,17 @@ public class DecryptPCCAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.getEncryptionGroup().equals(input.getExponentiatedGammaElements().getGroup()),
+				"The context and input must have the same group.");
+
 		// Context.
 		final GqGroup encryptionGroup = context.getEncryptionGroup();
 		final List<Integer> j_hat = context.getOtherNodeIds();
 		final String ee = context.getElectionEventId();
-		final int psi = context.getNumberOfSelectableVotingOptions();
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
+		final PrimesMappingTable pTable = context.getPrimesMappingTable();
+		final int psi = getPsiAlgorithm.getPsi(pTable);
+		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -78,12 +91,11 @@ public class DecryptPCCAlgorithm {
 		final ElGamalMultiRecipientCiphertext E2 = input.getEncryptedPartialChoiceReturnCodes();
 
 		// Cross-checks.
-		checkArgument(encryptionGroup.equals(d_j.getGroup()), "The context and input must have the same group.");
 		checkArgument(E2.size() == psi, "The encrypted partial Choice Return Codes size must be equal to psi. [psi: %s]", psi);
 		checkArgument(E1.size() == delta_hat, "The encrypted vote size must be equal to delta_hat. [delta_hat: %s]", delta_hat);
 
 		// Require.
-		// delta_hat <= psi <= phi is ensured by DecryptPCCInput.
+		// delta_hat - 1 <= psi <= phi is ensured by DecryptPCCInput.
 
 		// Operations.
 		for (int index = 0; index < j_hat.size(); index++) {

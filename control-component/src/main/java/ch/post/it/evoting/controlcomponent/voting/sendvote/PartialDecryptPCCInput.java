@@ -22,12 +22,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * Regroups the inputs needed by the PartialDecryptPCC<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
- * <li>E1, the encrypted vote. Not null.</li>
- * <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
- * <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
- * <li>(sk<sub>CCRj,0</sub>,...,sk<sub>CCRj,phi−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption secret key. Not null.</li>
- * <li>(pk<sub>CCRj,0</sub>,...,pk<sub>CCRj,phi−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption public key. Not null.</li>
+ *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
+ *     <li>E1, the encrypted vote. Not null.</li>
+ *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
+ *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
+ *     <li>(sk<sub>CCRj,0</sub>,...,sk<sub>CCRj,phi−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption secret key. Not null.</li>
+ *     <li>(pk<sub>CCRj,0</sub>,...,pk<sub>CCRj,phi−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption public key. Not null.</li>
  * </ul>
  */
 public class PartialDecryptPCCInput {

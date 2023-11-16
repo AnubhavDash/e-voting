@@ -5,13 +5,16 @@ package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyList;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
 
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -35,6 +38,9 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
  * Tests of DecryptPCCAlgorithm.
@@ -55,7 +61,12 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void init() {
-		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock);
+		final GetPsiAlgorithm getPsiAlgorithm = mock(GetPsiAlgorithm.class);
+		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = mock(GetDeltaHatAlgorithm.class);
+		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, getPsiAlgorithm, getDeltaHatAlgorithm);
+
+		when(getPsiAlgorithm.getPsi(any())).thenReturn(PSI);
+		when(getDeltaHatAlgorithm.getDeltaHat(any())).thenReturn(1);
 	}
 
 	private GroupVector<ExponentiationProof, ZqGroup> genRandomExponentiationProofVector() {
@@ -93,14 +104,14 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
+			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 1);
 
 			decryptPCCContext = new DecryptPCCContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(PSI)
-					.setNumberOfAllowedWriteInsPlusOne(1)
+					.setPrimesMappingTable(primesMappingTable)
 					.build();
 
 			decryptPCCInput = new DecryptPCCInput.Builder().setVerificationCardId(verificationCardId)

@@ -161,7 +161,8 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, notMatchingCiphertextSizeInput));
-		final String errorMessage = String.format("The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]", 2,
+		final String errorMessage = String.format(
+				"The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]", 2,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 	}

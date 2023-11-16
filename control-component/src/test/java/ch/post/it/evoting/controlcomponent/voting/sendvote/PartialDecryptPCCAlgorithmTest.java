@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +46,9 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
  * Tests of PartialDecryptPCCAlgorithm.
@@ -60,12 +64,18 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final int l_ID = 32;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
+	private static final GetPsiAlgorithm getPsiAlgorithm = mock(GetPsiAlgorithm.class);
+	private static final GetDeltaHatAlgorithm getDeltaHatAlgorithm = mock(GetDeltaHatAlgorithm.class);
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService);
+		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService, getPsiAlgorithm,
+				getDeltaHatAlgorithm);
+
+		when(getPsiAlgorithm.getPsi(any())).thenReturn(PSI);
+		when(getDeltaHatAlgorithm.getDeltaHat(any())).thenReturn(DELTA_HAT);
 	}
 
 	@Nested
@@ -77,6 +87,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		private DecryptPCCContext context;
 		private String electionEventId;
 		private String verificationCardSetId;
+		private PrimesMappingTable primesMappingTable;
 
 		@BeforeEach
 		void setUp() {
@@ -87,6 +98,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PHI, random);
+			primesMappingTable = genPrimesMappingTable(gqGroup, 1);
 
 			input = builder.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
@@ -102,8 +114,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(PSI)
-					.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
+					.setPrimesMappingTable(primesMappingTable)
 					.build();
 		}
 
@@ -136,13 +147,13 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("context and input with different groups throws IllegalArgumentException")
 		void differentGroupContextInput() {
+			final PrimesMappingTable otherGroupPrimesMappingTable = genPrimesMappingTable(otherGqGroup, 1);
 			final DecryptPCCContext otherContext = new DecryptPCCContext.Builder()
 					.setEncryptionGroup(otherGqGroup)
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(PSI)
-					.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
+					.setPrimesMappingTable(otherGroupPrimesMappingTable)
 					.build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -158,9 +169,10 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(PSI + 1)
-					.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
+					.setPrimesMappingTable(primesMappingTable)
 					.build();
+
+			when(getPsiAlgorithm.getPsi(primesMappingTable)).thenReturn(PSI + 1);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));
@@ -178,9 +190,10 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(PSI)
-					.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT + 1)
+					.setPrimesMappingTable(primesMappingTable)
 					.build();
+
+			when(getDeltaHatAlgorithm.getDeltaHat(primesMappingTable)).thenReturn(DELTA_HAT + 1);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));

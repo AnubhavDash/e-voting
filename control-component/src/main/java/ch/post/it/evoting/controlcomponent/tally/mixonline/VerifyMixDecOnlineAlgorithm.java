@@ -70,15 +70,9 @@ public class VerifyMixDecOnlineAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross-checks.
+		// Cross-group check.
 		checkArgument(context.encryptionGroup().equals(input.initialCiphertexts().getGroup()),
 				"The context and input must have the same encryption group.");
-		checkArgument(input.precedingVerifiableShuffledVotes().size() == context.nodeId() - 1,
-				"Wrong number of verifiable shuffles. [expected: %s, actual: %s]", context.nodeId() - 1,
-				input.precedingVerifiableShuffledVotes().size());
-		checkArgument(input.precedingVerifiableDecryptedVotes().size() == context.nodeId() - 1,
-				"Wrong number of verifiable decryptions. [expected: %s, actual: %s]", context.nodeId() - 1,
-				input.precedingVerifiableDecryptedVotes().size());
 
 		// Context.
 		final int j = context.nodeId();
@@ -94,14 +88,24 @@ public class VerifyMixDecOnlineAlgorithm {
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_1to4 = input.ccmElectionPublicKeys();
 		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 		final int N_c_hat = c_init_j.size();
-		final int l = c_init_j.getElementSize();
 		final int delta = EL_pk.size();
 		final int mu = EL_pk_1to4.get(0).size();
 
+		// Cross-checks.
+		checkArgument(c_mix_pi_mix_vector.size() == j - 1,
+				"Wrong number of verifiable shuffles. [expected: %s, actual: %s]", j - 1, c_mix_pi_mix_vector.size());
+		checkArgument(c_dec_pi_dec_vector.size() == j - 1,
+				"Wrong number of verifiable decryptions. [expected: %s, actual: %s]", j - 1, c_dec_pi_dec_vector.size());
+		checkArgument(c_init_j.getElementSize() == delta_hat,
+				"The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
+				c_init_j.getElementSize(), delta_hat);
+
 		// Requires.
 		checkArgument(N_c_hat >= 2, "There must be at least two votes.");
-		checkArgument(l == delta_hat, "The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]", l, delta_hat);
-		checkArgument(l <= delta, "The ciphertexts size must be smaller or equal than the election public key size. [l: %s, delta: %s]", l, delta);
+		checkArgument(delta_hat > 0, "The ciphertexts size must be strictly positive. [delta_hat: %s]", delta_hat);
+		checkArgument(delta_hat <= delta,
+				"The ciphertexts size must be smaller or equal than the election public key size. [delta_hat: %s, delta: %s]",
+				delta_hat, delta);
 		checkArgument(delta <= mu,
 				"The election public key size must be smaller or equal than each CCM election public keys size. [delta: %s, mu: %s]", delta, mu);
 		// Ciphertext size positivity ensured by ElGamalCiphertext.

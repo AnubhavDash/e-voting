@@ -25,14 +25,14 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Regroups the input values needed for the DecryptPCC<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>vc<sub>id</sub>>, the verification card id. Not null and a valid UUID.</li>
- * <li>d<sub>j</sub>, CCR<sub>j</sub>'s exponentiated gamma elements. Not null.</li>
- * <li>(d<sub>j_1_hat</sub>, d<sub>j_2_hat</sub>, d<sub>j_3_hat</sub>), the other CCR's exponentiated gamma elements. Not null.</li>
- * <li>(pi<sub>decPCC, j_1_hat</sub>, pi<sub>decPCC, j_2_hat</sub>, pi<sub>decPCC, j_3_hat</sub>), the other CCR's exponentiation proofs. Not null.</li>
- * <li>(pk<sub>CCR_j_1_hat</sub>, pk<sub>CCR_j_2_hat</sub>, pk<sub>CCR_j_3_hat</sub>), the other CCR's Choice Return Codes encryption keys. Not null.</li>
- * <li>E1, the encrypted vote. Not null.</li>
- * <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
- * <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
+ *     <li>vc<sub>id</sub>>, the verification card id. Not null and a valid UUID.</li>
+ *     <li>d<sub>j</sub>, CCR<sub>j</sub>'s exponentiated gamma elements. Not null.</li>
+ *     <li>(d<sub>j_1_hat</sub>, d<sub>j_2_hat</sub>, d<sub>j_3_hat</sub>), the other CCR's exponentiated gamma elements. Not null.</li>
+ *     <li>(pi<sub>decPCC, j_1_hat</sub>, pi<sub>decPCC, j_2_hat</sub>, pi<sub>decPCC, j_3_hat</sub>), the other CCR's exponentiation proofs. Not null.</li>
+ *     <li>(pk<sub>CCR_j_1_hat</sub>, pk<sub>CCR_j_2_hat</sub>, pk<sub>CCR_j_3_hat</sub>), the other CCR's Choice Return Codes encryption keys. Not null.</li>
+ *     <li>E1, the encrypted vote. Not null.</li>
+ *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
+ *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
  * </ul>
  */
 public class DecryptPCCInput {
@@ -180,8 +180,8 @@ public class DecryptPCCInput {
 			checkNotNull(encryptedPartialChoiceReturnCodes);
 
 			// Check sizes
-			final List<Integer> sizes = List.of(exponentiatedGammaElements.size(), otherCcrExponentiatedGammaElements.get(0).size(),
-					otherCcrExponentiationProofs.get(0).size(), encryptedPartialChoiceReturnCodes.size());
+			final List<Integer> sizes = List.of(exponentiatedGammaElements.size(), otherCcrExponentiatedGammaElements.getElementSize(),
+					otherCcrExponentiationProofs.getElementSize(), encryptedPartialChoiceReturnCodes.size());
 			checkArgument(allEqual(sizes.stream(), Function.identity()),
 					"The exponentiated gamma elements, the other CCR's exponentiated gamma elements, the other CCR's exponentiation proofs "
 							+ "and the encrypted partial Choice Return Codes must have the same size.");
@@ -219,13 +219,14 @@ public class DecryptPCCInput {
 			// Requires
 			final int delta_hat = encryptedVote.size();
 			final int psi = exponentiatedGammaElements.size();
-			checkArgument(delta_hat <= psi + 1,
-					"numberOfAllowedWriteInsPlusOne must be smaller or equal to numberOfSelectableVotingOptions + 1. [numberOfAllowedWriteInsPlusOne: %s, numberOfSelectableVotingOptions + 1: %s]",
-					delta_hat, psi + 1);
+			checkArgument(delta_hat - 1 <= psi,
+					"The number of allowed write-ins must be smaller or equal to the number of selectable voting options. [delta_hat: %s, psi: %s]",
+					delta_hat, psi);
 
 			final int phi = otherCcrChoiceReturnCodesEncryptionKeys.getElementSize();
 			checkArgument(psi <= phi,
-					"numberOfSelectableVotingOptions must be smaller or equal to phi. [numberOfSelectableVotingOptions: %s, phi: %s]", psi, phi);
+					"The number of selectable voting options must be smaller or equal to the number of elements of the other CCR's Choice Return Codes encryption keys. [psi: %s, phi: %s]",
+					psi, phi);
 
 			return new DecryptPCCInput(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements,
 					otherCcrExponentiationProofs, otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote,

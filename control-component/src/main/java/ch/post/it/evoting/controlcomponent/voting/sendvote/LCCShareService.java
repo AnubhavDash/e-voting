@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.CcrjReturnCodesKeysService;
@@ -110,10 +109,7 @@ public class LCCShareService {
 		LOGGER.debug("Starting decryption of the partially decrypted encrypted Choice Return Codes. [contextIds: {}]", contextIds);
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSetEntity);
-		final List<String> ciSelections = ballotBox.getCiSelections();
-		final int numberOfSelectableVotingOptions = ciSelections.size();
-		final int numberOfAllowedWriteInsPlusOne = ballotBox.getNumberOfWriteInsPlusOne();
+		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
 
 		// Decrypt.
 		final DecryptPCCContext decryptPCCContext = new DecryptPCCContext.Builder()
@@ -121,8 +117,7 @@ public class LCCShareService {
 				.setNodeId(nodeId)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.setPrimesMappingTable(primesMappingTable)
 				.build();
 
 		final DecryptPCCInput decryptPCCInput = buildDecryptPCCInput(controlComponentPartialDecryptPayloads, contextIds);
@@ -131,7 +126,6 @@ public class LCCShareService {
 
 		// Create LCC shares.
 		final PartialChoiceReturnCodeAllowList allowList = verificationCardSetService.getPartialChoiceReturnCodesAllowList(verificationCardSetId);
-		final PrimesMappingTable primesMappingTable = ballotBox.getPrimesMappingTable();
 		final List<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
 		final CreateLCCShareContext createLCCShareContext = new CreateLCCShareContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId,
 				blankCorrectnessInformation, allowList);

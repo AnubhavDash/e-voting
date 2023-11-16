@@ -20,8 +20,16 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecr
  * <p>
  * It is composed of:
  * <ul>
- * 		<li>a verifiable shuffle.</li>
- * 		<li>a verifiable plaintext decryption.</li>
+ *     <li>a verifiable shuffle:</li>
+ *     <ul>
+ *         <li>c<sub>mix,5</sub>, the shuffled votes.</li>
+ *         <li>pi<sub>mix,5</sub>, the shuffle proof.</li>
+ *     </ul>
+ *     <li>a verifiable plaintext decryption:</li>
+ *     <ul>
+ *         <li>m, the decrypted votes.</li>
+ *         <li>pi<sub>dec,5</sub>, the decryption proofs.</li>
+ *     </ul>
  * </ul>
  * </p>
  */

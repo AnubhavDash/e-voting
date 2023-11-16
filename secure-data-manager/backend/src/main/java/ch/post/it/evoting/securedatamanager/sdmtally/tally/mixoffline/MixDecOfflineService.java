@@ -27,11 +27,13 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 
 /**
  * Handles the mixing and decryption step of the offline mixing.
@@ -47,18 +49,21 @@ public class MixDecOfflineService {
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 	private final IdentifierValidationService identifierValidationService;
+	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
 	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
 			final EncryptionParametersTallyService encryptionParametersTallyService,
 			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			final IdentifierValidationService identifierValidationService) {
+			final IdentifierValidationService identifierValidationService,
+			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
 		this.encryptionParametersTallyService = encryptionParametersTallyService;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 		this.identifierValidationService = identifierValidationService;
+		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
 	}
 
 	/**
@@ -67,7 +72,7 @@ public class MixDecOfflineService {
 	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
 	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
-	 * @param numberOfAllowedWriteInsPlusOne the number of write-ins + 1. Must be greater or equal to 1.
+	 * @param primesMappingTable             the primes mapping table. Must be non-null.
 	 * @param controlComponentShufflePayload the control component shuffle payload of the last node. Must be non-null.
 	 * @return the tally component shuffle payload containing the output of the algorithm MixDecOffline.
 	 * @throws NullPointerException      if any input is null.
@@ -75,15 +80,15 @@ public class MixDecOfflineService {
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
 	public TallyComponentShufflePayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload controlComponentShufflePayload,
+			final PrimesMappingTable primesMappingTable, final ControlComponentShufflePayload controlComponentShufflePayload,
 			final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
+		checkNotNull(primesMappingTable);
 		checkNotNull(controlComponentShufflePayload);
-		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 
 		checkNotNull(electoralBoardMembersPasswords);
 		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
@@ -96,6 +101,8 @@ public class MixDecOfflineService {
 		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getCiphertexts();
+
+		final int numberOfAllowedWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(primesMappingTable);
 
 		final MixDecOfflineContext mixDecOfflineContext = new MixDecOfflineContext.Builder()
 				.setEncryptionGroup(encryptionGroup)

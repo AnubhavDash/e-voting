@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,7 +24,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Iterables;
-import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -40,8 +38,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -50,6 +46,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineContext;
@@ -79,6 +76,7 @@ public class VerifyMixOfflineService {
 	private final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
 	private final IdentifierValidationService identifierValidationService;
 	private final EncryptionParametersTallyService encryptionParametersTallyService;
+	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
 	VerifyMixOfflineService(
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
@@ -89,7 +87,8 @@ public class VerifyMixOfflineService {
 			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm,
 			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm,
 			final IdentifierValidationService identifierValidationService,
-			final EncryptionParametersTallyService encryptionParametersTallyService) {
+			final EncryptionParametersTallyService encryptionParametersTallyService,
+			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
@@ -98,43 +97,34 @@ public class VerifyMixOfflineService {
 		this.verifyVotingClientProofsAlgorithm = verifyVotingClientProofsAlgorithm;
 		this.identifierValidationService = identifierValidationService;
 		this.encryptionParametersTallyService = encryptionParametersTallyService;
+		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
 	}
 
 	/**
 	 * Verifies the control-component's mixing and decryption proofs.
 	 *
-	 * @param electionEventId                 the identifier of the election. Must be non-null and a valid UUID.
-	 * @param ballotId                        the identifier of the ballot. Must be non-null and a valid UUID.
-	 * @param ballotBoxId                     the identifier of the ballot box. Must be non-null and a valid UUID.
-	 * @param numberOfSelectableVotingOptions the number of selectable voting options. Must be between 1 and 120 included.
-	 * @param numberOfAllowedWriteInsPlusOne  the number of write-ins + 1. Must be greater or equal to 1.
-	 * @param electionEventContext            the election event context. Must be non-null.
-	 * @param setupComponentTallyDataPayload  the setup component tally data payload. Must be non-null.
+	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
+	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
+	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
+	 * @param verificationCardSetContext     the verification card set context. Must be non-null.
+	 * @param setupComponentTallyDataPayload the setup component tally data payload. Must be non-null.
 	 * @return the control component shuffle payload of the last node.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
-	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1  or the number of selectable voting options is not in
-	 *                                   range [1, 120].
 	 */
 	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final ElectionEventContext electionEventContext,
-			final SetupComponentPublicKeys setupComponentPublicKeys, final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
+			final VerificationCardSetContext verificationCardSetContext, final SetupComponentPublicKeys setupComponentPublicKeys,
+			final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
-		checkNotNull(electionEventContext);
+		checkNotNull(verificationCardSetContext);
 		checkNotNull(setupComponentPublicKeys);
 		checkNotNull(setupComponentTallyDataPayload);
-		checkArgument(numberOfSelectableVotingOptions >= 1,
-				"The number of selectable voting options must be greater or equal to 1. [numberOfSelectableVotingOptions: %s]",
-				numberOfSelectableVotingOptions);
-		checkArgument(numberOfSelectableVotingOptions <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The number of selectable voting options must be smaller or equal to %s. [numberOfSelectableVotingOptions: %s]",
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS, numberOfSelectableVotingOptions);
-		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1. [numberOfWriteInsPlusOne: %s]",
-				numberOfAllowedWriteInsPlusOne);
+		checkArgument(verificationCardSetContext.ballotBoxId().equals(ballotBoxId),
+				"The verification card set context does not belong to the ballot box id.");
 
 		// Read mixnet payloads.
 		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = NODE_IDS.stream()
@@ -167,14 +157,14 @@ public class VerifyMixOfflineService {
 
 		// The algorithm VerifyVotingClientProofs runs with at least one confirmed vote
 		if (!confirmedEncryptedVotes.isEmpty()) {
-			verifyVotingClientProofs(ballotId, ballotBoxId, confirmedEncryptedVotes, setupComponentTallyDataPayload, electionEventContext,
-					setupComponentPublicKeys, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+			verifyVotingClientProofs(electionEventId, ballotId, confirmedEncryptedVotes, setupComponentTallyDataPayload, verificationCardSetContext,
+					setupComponentPublicKeys);
 			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 					electionEventId, ballotId, ballotBoxId);
 		}
 
-		verifyMixDecOffline(encryptionGroup, ballotId, ballotBoxId, controlComponentBallotBoxPayloads, controlComponentShufflePayloads,
-				electionEventContext, setupComponentPublicKeys, numberOfAllowedWriteInsPlusOne);
+		verifyMixDecOffline(encryptionGroup, electionEventId, ballotId, verificationCardSetContext, controlComponentBallotBoxPayloads,
+				controlComponentShufflePayloads, setupComponentPublicKeys);
 
 		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
@@ -225,30 +215,22 @@ public class VerifyMixOfflineService {
 
 	}
 
-	private void verifyVotingClientProofs(final String ballotId, final String ballotBoxId, List<EncryptedVerifiableVote> confirmedEncryptedVotes,
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload, final ElectionEventContext electionEventContext,
-			final SetupComponentPublicKeys setupComponentPublicKeys, final int numberOfSelectableVotingOptions,
-			final int numberOfAllowedWriteInsPlusOne) {
-
-		final String electionEventId = electionEventContext.electionEventId();
-		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
-				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
-				.collect(MoreCollectors.onlyElement());
+	private void verifyVotingClientProofs(final String electionEventId, final String ballotId,
+			final List<EncryptedVerifiableVote> confirmedEncryptedVotes, final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
+			final VerificationCardSetContext verificationCardSetContext, final SetupComponentPublicKeys setupComponentPublicKeys) {
 		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+		final String ballotBoxId = verificationCardSetContext.ballotBoxId();
+
 		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
 				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
-		final PrimesMappingTable primesMappingTable = verificationCardSetContext
-				.primesMappingTable();
 
 		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(encryptionParametersTallyService.loadEncryptionGroup(electionEventId))
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
-				.setPrimesMappingTable(primesMappingTable)
+				.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
 				.build();
 		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
 				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)
@@ -262,11 +244,12 @@ public class VerifyMixOfflineService {
 				electionEventId, ballotId, ballotBoxId);
 	}
 
-	private void verifyMixDecOffline(final GqGroup encryptionGroup, final String ballotId, final String ballotBoxId,
+	private void verifyMixDecOffline(final GqGroup encryptionGroup, final String electionEventId, final String ballotId,
+			final VerificationCardSetContext verificationCardSetContext,
 			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
-			final List<ControlComponentShufflePayload> controlComponentShufflePayloads, final ElectionEventContext electionEventContext,
-			final SetupComponentPublicKeys setupComponentPublicKeys, final int numberOfAllowedWriteInsPlusOne) {
-		final String electionEventId = electionEventContext.electionEventId();
+			final List<ControlComponentShufflePayload> controlComponentShufflePayloads, final SetupComponentPublicKeys setupComponentPublicKeys) {
+		final String ballotBoxId = verificationCardSetContext.ballotBoxId();
+
 		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getVerifiableShuffle)
 				.toList();
@@ -287,10 +270,12 @@ public class VerifyMixOfflineService {
 				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
 
+		final int numberOfAllowedWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(verificationCardSetContext.primesMappingTable());
+
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
-				electionEventId, ballotBoxId);
-		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(numberOfAllowedWriteInsPlusOne,
-				confirmedEncryptedVotesMap, electionPublicKey);
+				electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne);
+		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotesMap,
+				electionPublicKey);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
 				getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);

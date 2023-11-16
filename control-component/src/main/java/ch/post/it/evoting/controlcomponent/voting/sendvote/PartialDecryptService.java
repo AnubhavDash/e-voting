@@ -106,20 +106,18 @@ public class PartialDecryptService {
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardEntity(verificationCardId)
 				.getVerificationCardSetEntity();
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSetEntity);
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		validateVoteIsAllowed(electionEventId, verificationCardId, LocalDateTime::now, ballotBox);
+		validateVoteIsAllowed(electionEventId, verificationCardId, LocalDateTime::now, ballotBoxEntity);
 
 		LOGGER.debug("Starting partial decryption of partial Choice Return Codes. [contextIds: {}]", contextIds);
 
 		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
-		// Verify the encrypted vote's zero-knowledge proofs.
-		final int numberOfSelectableVotingOptions = ballotBox.getCiSelections().size();
 
-		final int numberOfAllowedWriteInsPlusOne = ballotBox.getNumberOfWriteInsPlusOne();
+		// Verify the encrypted vote's zero-knowledge proofs.
 		final VerifyBallotCCRContext verifyBallotCCRContext = new VerifyBallotCCRContext(encryptionGroup, nodeId, electionEventId,
-				verificationCardSetId, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, primesMappingTable);
+				verificationCardSetId, primesMappingTable);
 
 		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId).verificationCardPublicKey()
 				.get(0);
@@ -160,8 +158,7 @@ public class PartialDecryptService {
 				.setNodeId(nodeId)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.setPrimesMappingTable(primesMappingTable)
 				.build();
 
 		final PartialDecryptPCCInput partialDecryptPCCInput = new PartialDecryptPCCInput.Builder()

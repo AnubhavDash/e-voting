@@ -46,8 +46,11 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
 @Configuration
@@ -140,6 +143,21 @@ public class ControlComponentsConfig {
 	@Bean
 	GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm() {
 		return new GetBlankCorrectnessInformationAlgorithm();
+	}
+
+	@Bean
+	GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm() {
+		return new GetWriteInEncodedVotingOptionsAlgorithm();
+	}
+
+	@Bean
+	GetPsiAlgorithm getPsiAlgorithm(final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm) {
+		return new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
+	}
+
+	@Bean
+	GetDeltaHatAlgorithm getDeltaHatAlgorithm(final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
+		return new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
 	}
 
 	@Bean

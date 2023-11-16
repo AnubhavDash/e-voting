@@ -26,7 +26,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
  * Implements the VerifyBallotCCR<sub>j</sub> algorithm.
@@ -36,12 +38,18 @@ public class VerifyBallotCCRAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final GetHashContextAlgorithm getHashContextAlgorithm;
+	private final GetPsiAlgorithm getPsiAlgorithm;
+	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
 	public VerifyBallotCCRAlgorithm(
 			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final GetHashContextAlgorithm getHashContextAlgorithm) {
+			final GetHashContextAlgorithm getHashContextAlgorithm,
+			final GetPsiAlgorithm getPsiAlgorithm,
+			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
 		this.zeroKnowledgeProof = checkNotNull(zeroKnowledgeProof);
 		this.getHashContextAlgorithm = getHashContextAlgorithm;
+		this.getPsiAlgorithm = getPsiAlgorithm;
+		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
 	}
 
 	/**
@@ -66,13 +74,16 @@ public class VerifyBallotCCRAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross group check.
+		checkArgument(context.encryptionGroup().equals(input.getEncryptedVote().getGroup()), "The context and input must have the same group.");
+
 		// Context.
 		final GqGroup p_q_g = context.encryptionGroup();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
-		final int psi = context.numberOfSelectableVotingOptions();
-		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
 		final PrimesMappingTable pTable = context.primesMappingTable();
+		final int psi = getPsiAlgorithm.getPsi(pTable);
+		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -84,9 +95,6 @@ public class VerifyBallotCCRAlgorithm {
 		final ElGamalMultiRecipientPublicKey pk_CCR = input.getChoiceReturnCodesEncryptionPublicKey();
 		final ExponentiationProof pi_Exp = input.getExponentiationProof();
 		final PlaintextEqualityProof pi_EqEnc = input.getPlaintextEqualityProof();
-
-		// Cross group check.
-		checkArgument(p_q_g.equals(K_id.getGroup()), "The context and input must have the same group.");
 
 		// Cross size checks.
 		checkArgument(E2.size() == psi,

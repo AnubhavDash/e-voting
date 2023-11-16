@@ -111,6 +111,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
  * This test evaluates the functionality of the LCCShareProcessor by examining both valid and invalid scenarios. Initially, the test focuses on the
@@ -124,7 +126,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
-	private static final int numberOfSelectableVotingOptions = 3;
 	private static final int numberOfVotingOptions = 10;
 	private static final int numberOfVoters = 5;
 	private static final int phi = 120;
@@ -168,6 +169,10 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 	private PCCAllowListEntryService pccAllowListEntryService;
 	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
+	@Autowired
+	private GetPsiAlgorithm getPsiAlgorithm;
+	@Autowired
+	private GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
 	@BeforeEach
 	void setUp() {
@@ -437,7 +442,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		// PartialDecryptPCC
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = genControlComponentPartialDecryptPayloads(
-				contextIds, 1, numberOfSelectableVotingOptions, ccrEncryptionKeyPairs, vote);
+				contextIds, primesMappingTable, ccrEncryptionKeyPairs, vote);
 
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC1 = controlComponentPartialDecryptPayloads.get(0)
 				.getPartiallyDecryptedEncryptedPCC();
@@ -610,15 +615,14 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 	 * </p>
 	 *
 	 * @param contextIds                              the context ids (ee, vcs, vc_id)
-	 * @param numberOfAllowedWriteInsPlusOne          delta_hat, the number of allowed write-ins plus one.
-	 * @param numberOfSelectableVotingOptions         phi, the number of selectable voting options.
+	 * @param primesMappingTable                      pTable, the primes mapping table.
 	 * @param ccrjChoiceReturnCodesEncryptionKeyPairs (pk_CCR, sk_CCR), the choice return codes encryption key pairs of the four CCs.
 	 * @param vote                                    an {@link EncryptedVerifiableVote}
 	 * @return the list of {@link ControlComponentPartialDecryptPayload}s
 	 */
 	private List<ControlComponentPartialDecryptPayload> genControlComponentPartialDecryptPayloads(final ContextIds contextIds,
-			final int numberOfAllowedWriteInsPlusOne, final int numberOfSelectableVotingOptions,
-			final List<ElGamalMultiRecipientKeyPair> ccrjChoiceReturnCodesEncryptionKeyPairs, final EncryptedVerifiableVote vote) {
+			final PrimesMappingTable primesMappingTable, final List<ElGamalMultiRecipientKeyPair> ccrjChoiceReturnCodesEncryptionKeyPairs,
+			final EncryptedVerifiableVote vote) {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -631,15 +635,15 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 					final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 					when(verificationCardStateServiceMock.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
 					final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(
-							ZeroKnowledgeProofFactory.createZeroKnowledgeProof(), verificationCardStateServiceMock);
+							ZeroKnowledgeProofFactory.createZeroKnowledgeProof(), verificationCardStateServiceMock, getPsiAlgorithm,
+							getDeltaHatAlgorithm);
 
 					final DecryptPCCContext partialDecryptPccContext = new DecryptPCCContext.Builder()
 							.setElectionEventId(electionEventId)
 							.setVerificationCardSetId(verificationCardSetId)
 							.setEncryptionGroup(gqGroup)
 							.setNodeId(nodeId)
-							.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
-							.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
+							.setPrimesMappingTable(primesMappingTable)
 							.build();
 
 					final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjChoiceReturnCodesEncryptionKeyPairs.get(

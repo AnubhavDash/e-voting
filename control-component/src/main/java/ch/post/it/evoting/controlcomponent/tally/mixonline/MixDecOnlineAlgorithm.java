@@ -30,7 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
 /**
- * Implements the MixDecOnline_j algorithm.
+ * Implements the MixDecOnline<sub>j</sub> algorithm.
  */
 @Service
 public class MixDecOnlineAlgorithm {
@@ -88,18 +88,20 @@ public class MixDecOnlineAlgorithm {
 				"The public key of the reconstituted CCM_j election public key pair does not correspond to the given CCM_j election public key.");
 
 		final int N_c_hat = c_dec_j_minus_one.size();
-		final int l = c_dec_j_minus_one.getElementSize();
 		final int delta = EB_pk.size();
 		final int mu = EL_sk_j.size();
 
-		// Requires.
+		// Cross-checks.
+		checkArgument(c_dec_j_minus_one.getElementSize() == delta_hat,
+				"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [c_dec_j_minus_one_numberOfElements: %s, delta_hat: %s]",
+				c_dec_j_minus_one.getElementSize(), delta_hat);
+
+		// Require.
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
-		checkArgument(l == delta_hat,
-				"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [l: %s, delta_hat: %s]", l,
-				delta_hat);
-		checkArgument(l > 0, "Each partially decrypted vote must have at least one element. [l: %s]", l);
-		checkArgument(l <= delta, "Each partially decrypted vote must not have more elements than the electoral board public key. [l: %s, delta: %s]",
-				l, delta);
+		checkArgument(delta_hat > 0, "Each partially decrypted vote must have at least one element. [delta_hat: %s]", delta_hat);
+		checkArgument(delta_hat <= delta,
+				"Each partially decrypted vote must not have more elements than the electoral board public key. [delta_hat: %s, delta: %s]",
+				delta_hat, delta);
 		checkArgument(delta <= mu, "The electoral board public key must not have more elements than the CCM election keys. [delta: %s, mu: %s]",
 				delta, mu);
 		// Corresponds to bb not in L_bb_j

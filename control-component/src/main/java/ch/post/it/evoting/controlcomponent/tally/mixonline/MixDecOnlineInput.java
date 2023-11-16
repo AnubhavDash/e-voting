@@ -13,13 +13,13 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 /**
- * Regroups the input values needed by the MixDecOnline algorithm.
+ * Regroups the input values needed by the MixDecOnline<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>partiallyDecryptedVotes c<sub>dec,j</sub>, a list of ciphertexts. Not null.</li>
- * <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), a list of elgamal public keys. Not null.</li>
- * <li>EB<sub>pk</sub>, an elgamal public key. Not null.</li>
- * <li>EL<sub>sk,j</sub>, an elgamal secret key. Not null.</li>
+ *     <li>c<sub>dec,j-1</sub>, the partially decrypted votes. Not null.</li>
+ *     <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public keys. Not null.</li>
+ *     <li>EB<sub>pk</sub>, the electoral board public key. Not null.</li>
+ *     <li>EL<sub>sk,j</sub>, the CCM<sub>j</sub> election secret key. Not null.</li>
  * </ul>
  */
 public class MixDecOnlineInput {

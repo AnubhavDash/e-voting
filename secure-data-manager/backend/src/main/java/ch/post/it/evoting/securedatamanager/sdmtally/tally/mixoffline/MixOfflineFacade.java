@@ -32,8 +32,6 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -60,7 +58,6 @@ public class MixOfflineFacade {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixOfflineFacade.class);
 
 	private final BallotBoxService ballotBoxService;
-	private final BallotTallyService ballotTallyService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final MixDecOfflineService mixDecOfflineService;
@@ -71,7 +68,6 @@ public class MixOfflineFacade {
 
 	@Autowired
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
-			final BallotTallyService ballotTallyService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final MixDecOfflineService mixDecOfflineService,
@@ -81,7 +77,6 @@ public class MixOfflineFacade {
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
 			final VerifyMixOfflineService verifyMixOfflineService) {
 		this.ballotBoxService = ballotBoxService;
-		this.ballotTallyService = ballotTallyService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.mixDecOfflineService = mixDecOfflineService;
@@ -120,24 +115,19 @@ public class MixOfflineFacade {
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.primesMappingTable();
-		final Ballot ballot = ballotTallyService.getBallot(electionEventId, ballotId);
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
-		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
-		final int numberOfAllowedWriteInsPlusOne = verificationCardSetContext.getNumberOfWriteIns() + 1;
 
 		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 				verificationCardSetId);
 
 		final ControlComponentShufflePayload controlComponentShufflePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotId,
-				ballotBoxId, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentPublicKeys,
-				setupComponentTallyDataPayload);
+				ballotBoxId, verificationCardSetContext, setupComponentPublicKeys, setupComponentTallyDataPayload);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		final TallyComponentShufflePayload tallyComponentShufflePayload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne, controlComponentShufflePayload, electoralBoardMembersPasswords);
+				primesMappingTable, controlComponentShufflePayload, electoralBoardMembersPasswords);
 		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
 

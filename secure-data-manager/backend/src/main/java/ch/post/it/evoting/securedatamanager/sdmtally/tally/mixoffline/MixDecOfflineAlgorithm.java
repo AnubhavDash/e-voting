@@ -81,37 +81,38 @@ public class MixDecOfflineAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross-group checks
+		// Cross-group check.
 		checkArgument(context.getEncryptionGroup().equals(input.partiallyDecryptedVotes().getGroup()), "Context and input must have the same group.");
 
 		final List<char[]> passwords = input.electoralBoardMembersPasswords().stream().map(char[]::clone).toList();
 
-		// Context
+		// Context.
 		final GqGroup group = context.getEncryptionGroup();
 		final BigInteger q = group.getQ();
 		final String ee = context.getElectionEventId();
 		final String bb = context.getBallotBoxId();
 		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
 
-		// Input
+		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = input.partiallyDecryptedVotes();
 		final List<HashableByteArray> PW = passwords.stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
 				.toList();
 
-		// Requires
+		// Cross-checks.
+		checkArgument(c_dec_4.getElementSize() == delta_hat,
+				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
+				c_dec_4.getElementSize(), delta_hat);
+
+		// Require.
 		final int N_c_hat = c_dec_4.size();
-		final int l = c_dec_4.getElementSize();
 		final int k = PW.size();
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
-		checkArgument(l == delta_hat,
-				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
-				l, delta_hat);
 		checkArgument(k >= 2, "There must be at least 2 electoral board members. [k: %s]", k);
 		// Corresponds to bb ∉ L_bb,Tally.
 		checkArgument(!ballotBoxService.isDecrypted(bb), "The ballot box has already been decrypted. [ballotBoxId: %s]", bb);
 
-		// Operation
+		// Operation.
 		final List<ZqElement> EB_sk_elements = new ArrayList<>();
 		for (int i = 0; i < delta_hat; i++) {
 			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,

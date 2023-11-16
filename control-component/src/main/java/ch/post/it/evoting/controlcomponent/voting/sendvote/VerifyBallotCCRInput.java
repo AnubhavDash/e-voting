@@ -26,15 +26,15 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Regroups the input values needed by the VerifyBallotCCR<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
- * <li>E1, the encrypted vote. Not null.</li>
- * <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
- * <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
- * <li>K<sub>id</sub>, the verification card public key. Not null.</li>
- * <li>EL<sub>pk</sub>, the election public key. Not null.</li>
- * <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
- * <li>pi<sub>Exp</sub>, the exponentiation proof. Not null.</li>
- * <li>pi<sub>EqEnc</sub>, the plaintext equality proof. Not null.</li>
+ *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
+ *     <li>E1, the encrypted vote. Not null.</li>
+ *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
+ *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
+ *     <li>K<sub>id</sub>, the verification card public key. Not null.</li>
+ *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
+ *     <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
+ *     <li>pi<sub>Exp</sub>, the exponentiation proof. Not null.</li>
+ *     <li>pi<sub>EqEnc</sub>, the plaintext equality proof. Not null.</li>
  * </ul>
  */
 public class VerifyBallotCCRInput {

@@ -83,7 +83,6 @@ class MixOfflineTest {
 	private static EncryptionParametersPayload encryptionParametersPayload;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
-	private static Ballot ballot;
 	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
 	private static List<ControlComponentBallotBoxPayload> invalidVotingClientProofsPayloads;
 	private static List<ControlComponentBallotBoxPayload> invalidNodeIdsPayloads;
@@ -234,7 +233,7 @@ class MixOfflineTest {
 
 		final Resource ballotResource = new ClassPathResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/ballot.json");
-		ballot = mapper.readValue(ballotResource.getFile(), Ballot.class);
+		final Ballot ballot = mapper.readValue(ballotResource.getFile(), Ballot.class);
 		ballotId = ballot.id();
 
 		final Resource setupComponentTallyDataPayloadResource = new ClassPathResource(
@@ -256,8 +255,12 @@ class MixOfflineTest {
 
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
+		final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
+		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
+		final GetPsiAlgorithm getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
+		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
 		final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof,
-				getHashContextAlgorithm);
+				getHashContextAlgorithm, getPsiAlgorithm, getDeltaHatAlgorithm);
 
 		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
 		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(true);
@@ -270,7 +273,8 @@ class MixOfflineTest {
 
 		verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
 				controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystore,
-				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService);
+				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService,
+				getDeltaHatAlgorithm);
 	}
 
 	void setUpMixDecOffline() {
@@ -278,9 +282,11 @@ class MixOfflineTest {
 		final Mixnet mixnet = MixnetFactory.createMixnet();
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final MixDecOfflineAlgorithm mixDecOfflineAlgorithm = new MixDecOfflineAlgorithm(hash, mixnet, ballotBoxService, zeroKnowledgeProof);
+		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
+		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
 
 		mixDecOfflineService = new MixDecOfflineService(tallyComponentShufflePayloadFileRepository, encryptionParametersTallyService,
-				mixDecOfflineAlgorithm, signatureKeystore, identifierValidationService);
+				mixDecOfflineAlgorithm, signatureKeystore, identifierValidationService, getDeltaHatAlgorithm);
 	}
 
 	void setUpProcessPlaintexts() {
@@ -293,8 +299,8 @@ class MixOfflineTest {
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
 				quadraticResidueToWriteInAlgorithm);
-		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
 		final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
+		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
 		final GetPsiAlgorithm getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
 		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeService,
@@ -327,9 +333,6 @@ class MixOfflineTest {
 				verificationCardSetContexts.get(2).ballotBoxId(),
 				verificationCardSetContexts.get(3).ballotBoxId()));
 
-		final BallotTallyService ballotTallyService = mock(BallotTallyService.class);
-		when(ballotTallyService.getBallot(electionEventId, ballotId)).thenReturn(ballot);
-
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
 
@@ -346,9 +349,8 @@ class MixOfflineTest {
 		when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
-		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
-				setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,
-				signatureKeystore, verifyMixOfflineService);
+		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, electionEventContextPayloadService, setupComponentPublicKeysPayloadService,
+				mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystore, verifyMixOfflineService);
 	}
 
 }
