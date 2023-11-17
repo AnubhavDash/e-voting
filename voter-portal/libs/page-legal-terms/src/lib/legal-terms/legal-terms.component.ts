@@ -9,7 +9,8 @@ import {TranslateService} from '@ngx-translate/core';
 import {ConfigurationService} from '@vp/ui-services';
 import {LegalTermsActions} from '@vp/ui-state';
 import {AdditionalLegalTerms, BackendConfig, LegalTerms,} from '@vp/util-types';
-import {filter, map, startWith, Subscription} from 'rxjs';
+import {map, startWith, Subscription} from 'rxjs';
+import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 
 @Component({
     selector: 'vp-legal-terms',
@@ -20,14 +21,19 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
     electionEventId!: string;
     additionalLegalTerms?: LegalTerms;
     additionalLegalTermsSubscription!: Subscription;
+    agreementForm: FormGroup;
     private readonly libPath = 'crypto.ov-api.min.js';
 
     constructor(
         private readonly route: ActivatedRoute,
         private readonly store: Store,
         private readonly configuration: ConfigurationService,
-        private readonly translate: TranslateService
+        private readonly translate: TranslateService,
+        private readonly fb: FormBuilder
     ) {
+        this.agreementForm = this.fb.group({
+            defaultAgreement: [false, Validators.requiredTrue],
+        });
     }
 
     ngOnInit(): void {
@@ -44,12 +50,17 @@ export class LegalTermsComponent implements OnInit, OnDestroy {
                         additionalLegalTerms &&
                         additionalLegalTerms[lang as keyof AdditionalLegalTerms]
                     );
-                }),
-                filter((legalTerms): legalTerms is LegalTerms => !!legalTerms)
+                })
             )
             .subscribe(
-                (additionalLegalTerms) =>
-                    (this.additionalLegalTerms = additionalLegalTerms)
+                (additionalLegalTerms: LegalTerms | undefined) => {
+                    this.additionalLegalTerms = additionalLegalTerms;
+                    if (additionalLegalTerms) {
+                        this.agreementForm.addControl('additionalAgreement', this.fb.control(false, Validators.requiredTrue));
+                    } else {
+                        this.agreementForm.removeControl('additionalAgreement');
+                    }
+                }
             );
     }
 

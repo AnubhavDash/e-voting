@@ -6,10 +6,11 @@ import {Title} from '@angular/platform-browser';
 import {ActivatedRoute, NavigationEnd, Route, Router} from '@angular/router';
 import {concatLatestFrom} from '@ngrx/effects';
 import {TranslateService} from '@ngx-translate/core';
-import {Nullable} from '@vp/util-types';
-import {Subject} from 'rxjs';
+import {AdditionalLegalTerms, Nullable} from '@vp/util-types';
+import {startWith, Subject, Subscription} from 'rxjs';
 import {filter, map, switchMap, takeUntil} from 'rxjs/operators';
 import {routes} from '../app-routing.module';
+import {ConfigurationService} from "@vp/ui-services";
 
 @Component({
     selector: 'vp-stepper',
@@ -21,12 +22,15 @@ export class StepperComponent implements OnInit, OnDestroy {
     currentStep: string | undefined;
     currentStepIndex: number | undefined;
     destroy$ = new Subject<void>();
+    additionalFirstStep?: string;
+    additionalFirstStepSubscription!: Subscription;
 
     constructor(
         private readonly router: Router,
         private readonly activatedRoute: ActivatedRoute,
         private readonly translate: TranslateService,
-        private readonly titleService: Title
+        private readonly titleService: Title,
+        private readonly configuration: ConfigurationService
     ) {
         this.steps = routes.reduce((steps, route) => {
             const step = this.getStepFrom(route);
@@ -35,6 +39,16 @@ export class StepperComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
+        this.additionalFirstStepSubscription = this.translate.onLangChange.pipe(
+            startWith({lang: this.translate.currentLang}),
+            map(({lang}) => {
+                const {additionalLegalTerms} = this.configuration;
+                return additionalLegalTerms && additionalLegalTerms[lang as keyof AdditionalLegalTerms];
+            })
+        ).subscribe(
+            additionalLegalTerms => this.additionalFirstStep = additionalLegalTerms?.stepper
+        );
+
         const currentStepChanges$ = this.router.events.pipe(
             filter((routerEvent) => routerEvent instanceof NavigationEnd),
             map(() => this.activatedRoute.snapshot.firstChild?.routeConfig),
@@ -66,6 +80,7 @@ export class StepperComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy() {
+        this.additionalFirstStepSubscription.unsubscribe();
         this.destroy$.next();
         this.destroy$.complete();
     }

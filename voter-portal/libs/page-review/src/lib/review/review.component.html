@@ -24,9 +24,9 @@
   >
     <vp-icon name="info-circle-fill"></vp-icon>
     <div>
-      <p *vpTranslationList="'review.main.warning.aftersealingnochange'; key as warningParagraph">
-        {{ warningParagraph | translate }}
-      </p>
+      <ng-container *vpTranslationList="'review.main.warning.aftersealingnochange'; key as warningParagraph">
+        <p [innerHTML]="warningParagraph | translate"></p>
+      </ng-container>
     </div>
   </div>
 

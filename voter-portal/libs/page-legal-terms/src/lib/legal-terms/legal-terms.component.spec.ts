@@ -9,6 +9,7 @@ import {ConfigurationService} from '@vp/ui-services';
 import {ExtendedFactor, VoterPortalConfig} from '@vp/util-types';
 import {MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
+import {ReactiveFormsModule} from "@angular/forms";
 
 import {LegalTermsComponent} from './legal-terms.component';
 
@@ -31,6 +32,7 @@ describe('LegalTermsComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [
+                ReactiveFormsModule,
                 RouterTestingModule,
                 HttpClientTestingModule,
                 TranslateTestingModule.withTranslations({}),

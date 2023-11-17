@@ -204,34 +204,36 @@
       </div>
     </div>
 
-    <div [collapsed]="activeFAQSection !== FAQSection.HowToUseWriteIns" ngbAccordionItem>
-      <h2 id="{{ FAQSection.HowToUseWriteIns }}-header" ngbAccordionHeader>
-        <button ngbAccordionButton>{{ 'faq.howtousewritins.title' | translate }}</button>
-      </h2>
-      <div ngbAccordionCollapse>
-        <div class="faq-content" id="{{ FAQSection.HowToUseWriteIns }}-content" ngbAccordionBody>
-          <ng-template>
-            <ng-container *vpTranslationList="'faq.howtousewritins'; key as paragraph">
-              <p [innerHTML]="paragraph | translate | markdown"></p>
-            </ng-container>
-            <ul>
-              <ng-container *vpTranslationList="'faq.howtousewritins.listitem'; key as listItem">
-                <li [innerHTML]="listItem | translate | markdown"></li>
+    <ng-container *ngIf="configuration.contestsCapabilities.writeIns">
+      <div [collapsed]="activeFAQSection !== FAQSection.HowToUseWriteIns" ngbAccordionItem>
+        <h2 id="{{ FAQSection.HowToUseWriteIns }}-header" ngbAccordionHeader>
+          <button ngbAccordionButton>{{ 'faq.howtousewritins.title' | translate }}</button>
+        </h2>
+        <div ngbAccordionCollapse>
+          <div class="faq-content" id="{{ FAQSection.HowToUseWriteIns }}-content" ngbAccordionBody>
+            <ng-template>
+              <ng-container *vpTranslationList="'faq.howtousewritins'; key as paragraph">
+                <p [innerHTML]="paragraph | translate | markdown"></p>
               </ng-container>
-              <li>
-                <span>{{ 'faq.howtousewritins.listitem.specialchar' | translate }}</span>
-                <ul class="list-unstyled row mx-0 mt-2 border-start border-top">
-                  <li *ngFor="let charSet of allowedCharacters.split(' ')"
-                      class="col-12 col-sm-4 col-md-2 px-0 py-3 border-end border-bottom d-flex flex-wrap">
-                  <span *ngFor="let char of charSet.split('')"
-                        class="flex-fill px-2 fs-6 text-center">{{ char }}</span>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-          </ng-template>
+              <ul>
+                <ng-container *vpTranslationList="'faq.howtousewritins.listitem'; key as listItem">
+                  <li [innerHTML]="listItem | translate | markdown"></li>
+                </ng-container>
+                <li>
+                  <span>{{ 'faq.howtousewritins.listitem.specialchar' | translate }}</span>
+                  <ul class="list-unstyled row mx-0 mt-2 border-start border-top">
+                    <li *ngFor="let charSet of allowedCharacters.split(' ')"
+                        class="col-12 col-sm-4 col-md-2 px-0 py-3 border-end border-bottom d-flex flex-wrap">
+                    <span *ngFor="let char of charSet.split('')"
+                          class="flex-fill px-2 fs-6 text-center">{{ char }}</span>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </ng-template>
+          </div>
         </div>
       </div>
-    </div>
+    </ng-container>
   </div>
 </div>

@@ -3,6 +3,7 @@
   "affected": {
     "defaultBase": "develop"
   },
+  "useDaemonProcess": false,
   "targetDefaults": {
     "build": {
       "cache": true,

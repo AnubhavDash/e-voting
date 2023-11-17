@@ -19,6 +19,7 @@ import {provideNgxMask} from 'ngx-mask';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {VerifyContestContainerComponent} from '../verify-contest-container/verify-contest-container.component';
 import {VerifyComponent} from './verify.component';
+import {UiDirectivesModule} from "@vp/ui-directives";
 
 class MockState {
     ballot: Ballot;
@@ -51,6 +52,7 @@ describe('VerifyComponent', () => {
                 RouterTestingModule,
                 TranslateTestingModule.withTranslations({}),
                 MockModule(UiComponentsModule),
+                MockModule(UiDirectivesModule),
             ],
             declarations: [
                 VerifyComponent,
