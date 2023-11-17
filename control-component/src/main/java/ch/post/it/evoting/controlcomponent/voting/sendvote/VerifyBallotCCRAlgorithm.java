@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
@@ -31,25 +31,25 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
- * Implements the VerifyBallotCCR<sub>j</sub> algorithm.
+ * Implements the VerifyBallotCCR algorithm.
  */
 @Service
 public class VerifyBallotCCRAlgorithm {
 
-	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final GetHashContextAlgorithm getHashContextAlgorithm;
 	private final GetPsiAlgorithm getPsiAlgorithm;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
+	private final GetHashContextAlgorithm getHashContextAlgorithm;
 
 	public VerifyBallotCCRAlgorithm(
-			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final GetHashContextAlgorithm getHashContextAlgorithm,
 			final GetPsiAlgorithm getPsiAlgorithm,
-			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
-		this.zeroKnowledgeProof = checkNotNull(zeroKnowledgeProof);
-		this.getHashContextAlgorithm = getHashContextAlgorithm;
+			final ZeroKnowledgeProof zeroKnowledgeProof,
+			final GetDeltaHatAlgorithm getDeltaHatAlgorithm,
+			final GetHashContextAlgorithm getHashContextAlgorithm) {
 		this.getPsiAlgorithm = getPsiAlgorithm;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
+		this.getHashContextAlgorithm = getHashContextAlgorithm;
 	}
 
 	/**

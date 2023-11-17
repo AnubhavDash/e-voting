@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
@@ -93,9 +93,11 @@ class MixDecryptService {
 	@Transactional
 	public MixDecryptServiceOutput performMixDecrypt(final String electionEventId, final String ballotBoxId,
 			final List<ControlComponentShufflePayload> controlComponentShufflePayloads) {
+
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 		validateIdsCorrectness(electionEventId, ballotBoxId);
+
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloadsCopy = List.copyOf(checkNotNull(controlComponentShufflePayloads));
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
@@ -113,7 +115,7 @@ class MixDecryptService {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
-				electionEventId, ballotBoxId, numberOfWriteInsPlusOne);
+				numberOfWriteInsPlusOne);
 		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotes,
 				electionPublicKey);
 

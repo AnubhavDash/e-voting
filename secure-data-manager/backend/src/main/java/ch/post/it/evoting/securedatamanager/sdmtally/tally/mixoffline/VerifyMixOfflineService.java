@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
@@ -248,6 +248,7 @@ public class VerifyMixOfflineService {
 			final VerificationCardSetContext verificationCardSetContext,
 			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
 			final List<ControlComponentShufflePayload> controlComponentShufflePayloads, final SetupComponentPublicKeys setupComponentPublicKeys) {
+
 		final String ballotBoxId = verificationCardSetContext.ballotBoxId();
 
 		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
@@ -273,7 +274,7 @@ public class VerifyMixOfflineService {
 		final int numberOfAllowedWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(verificationCardSetContext.primesMappingTable());
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
-				electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne);
+				numberOfAllowedWriteInsPlusOne);
 		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotesMap,
 				electionPublicKey);
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
@@ -62,7 +62,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		verifyBallotCCRAlgorithm = new VerifyBallotCCRAlgorithm(zeroKnowledgeProof, getHashContextAlgorithm, getPsiAlgorithm, getDeltaHatAlgorithm);
+		verifyBallotCCRAlgorithm = new VerifyBallotCCRAlgorithm(getPsiAlgorithm, zeroKnowledgeProof, getDeltaHatAlgorithm, getHashContextAlgorithm);
 	}
 
 	@BeforeEach
