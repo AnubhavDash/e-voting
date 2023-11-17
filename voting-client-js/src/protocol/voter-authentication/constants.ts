@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 "use strict";
 
-export const MAXIMUM_NUMBER_OF_VOTING_OPTIONS: number = 3000;
+export const MAXIMUM_NUMBER_OF_VOTING_OPTIONS: number = 5000;
 export const MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH: number = 50;
 export const START_VOTING_KEY_INVALID_ERROR_CODE: string = "START_VOTING_KEY_INVALID";
 export const CHARACTER_LENGTH_OF_START_VOTING_KEY: number = 24;
