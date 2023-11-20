@@ -11,7 +11,6 @@ import static org.springframework.transaction.TransactionDefinition.PROPAGATION_
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,14 +37,6 @@ class CommandIT {
 
 	@Autowired
 	private PlatformTransactionManager transactionManager;
-
-	@AfterAll
-	static void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
-		testDatabaseCleanUpService.cleanUp();
-	}
 
 	@Test
 	void saveConcurrentlySameContextId() {

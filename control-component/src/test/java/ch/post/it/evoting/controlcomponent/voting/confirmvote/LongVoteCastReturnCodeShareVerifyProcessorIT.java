@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.Message;
@@ -36,7 +35,6 @@ import ch.post.it.evoting.controlcomponent.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
-import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.VerificationCard;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
@@ -170,13 +168,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 				getSignedControlComponenthlVCCPayload(confirmationKey, 3, otherCCRsHashedLongVoteCastReturnCodes.get(1)),
 				getSignedControlComponenthlVCCPayload(confirmationKey, 4, otherCCRsHashedLongVoteCastReturnCodes.get(2))
 		);
-	}
-
-	@AfterAll
-	static void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-		testDatabaseCleanUpService.cleanUp();
 	}
 
 	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,

@@ -13,7 +13,6 @@ import java.security.SignatureException;
 import java.util.List;
 import java.util.UUID;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.Message;
@@ -33,7 +32,6 @@ import ch.post.it.evoting.controlcomponent.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
-import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.VerificationCard;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
@@ -140,13 +138,6 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 		final TestSigner votingServerSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.VOTING_SERVER);
 		votingServerSigner.sign(votingServerConfirmPayload,
 				ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId, verificationCardId));
-	}
-
-	@AfterAll
-	static void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test

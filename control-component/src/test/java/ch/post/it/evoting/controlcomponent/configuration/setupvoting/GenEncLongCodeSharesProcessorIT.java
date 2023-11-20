@@ -19,7 +19,6 @@ import java.security.SignatureException;
 import java.util.List;
 import java.util.UUID;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -41,7 +40,6 @@ import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.PCCAllowListEntryEntity;
-import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.VerificationCard;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
@@ -117,14 +115,6 @@ class GenEncLongCodeSharesProcessorIT extends MessageBrokerIntegrationTestBase {
 		final ZqElement ccrKey = zqGroupGenerator.genRandomZqElementMember();
 		final ElGamalMultiRecipientKeyPair elGamalMultiRecipientKeyPair = elGamalGenerator.genRandomKeyPair(10);
 		ccrjReturnCodesKeysService.save(new CcrjReturnCodesKeys(electionEventId, ccrKey, elGamalMultiRecipientKeyPair));
-	}
-
-	@AfterAll
-	static void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
-		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test

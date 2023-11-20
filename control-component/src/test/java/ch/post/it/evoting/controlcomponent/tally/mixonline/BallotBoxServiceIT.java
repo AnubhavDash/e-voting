@@ -14,7 +14,6 @@ import java.security.SecureRandom;
 import java.util.List;
 import java.util.Locale;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +27,6 @@ import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -81,14 +79,6 @@ class BallotBoxServiceIT {
 		ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
 		listOfWriteInOptions = GroupVector.of();
-	}
-
-	@AfterAll
-	static void cleanUpAll(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
-		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@BeforeEach

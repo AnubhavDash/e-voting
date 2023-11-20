@@ -17,7 +17,6 @@ import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -38,7 +37,6 @@ import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.KeystoreRepository;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
-import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -120,14 +118,6 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
 				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, verificationCardSetId));
 		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(signature));
-	}
-
-	@AfterAll
-	static void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
-		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test

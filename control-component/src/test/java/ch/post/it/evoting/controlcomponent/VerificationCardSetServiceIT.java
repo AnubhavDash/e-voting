@@ -14,7 +14,6 @@ import java.util.List;
 
 import jakarta.persistence.PersistenceException;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,14 +64,6 @@ class VerificationCardSetServiceIT {
 				savedElectionEventEntity);
 
 		verificationCardSetRepository.saveAll(Arrays.asList(verificationCardSet1, verificationCardSet2));
-	}
-
-	@AfterAll
-	static void cleanUpAll(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
-		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@DisplayName("setting a long vote cast return codes allow list behaves as expected.")

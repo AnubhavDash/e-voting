@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,7 +28,6 @@ import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.SetupComponentPublicKeysService;
-import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.VerificationCard;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
@@ -130,17 +128,6 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 		LOGGER.info("Encrypted verifiable votes saved.");
 
 		ballotBoxIdToMix = verificationCardSetContexts.get(0).ballotBoxId();
-	}
-
-	@AfterAll
-	static void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
-		// Since all Spring-boot tests share the same database, we have to clean-up after each run otherwise the control-component will have the state
-		// of the previous one in database.
-		testDatabaseCleanUpService.cleanUp();
-		LOGGER.info("Cleaned database.");
 	}
 
 	private static void setUpElection() {

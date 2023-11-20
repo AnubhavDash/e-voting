@@ -76,11 +76,11 @@ class ConcurrentDatabaseAccessIT {
 	@Autowired
 	private BallotBoxService ballotBoxService;
 
-	@AfterEach
-	void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+	@Autowired
+	private TestDatabaseCleanUpService testDatabaseCleanUpService;
 
+	@AfterEach
+	void cleanUp() {
 		testDatabaseCleanUpService.cleanUp();
 	}
 

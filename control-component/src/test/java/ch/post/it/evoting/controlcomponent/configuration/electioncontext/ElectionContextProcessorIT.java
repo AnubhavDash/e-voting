@@ -125,7 +125,6 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	@AfterEach
 	void cleanUp() {
-
 		testDatabaseCleanUpService.cleanUp();
 	}
 
