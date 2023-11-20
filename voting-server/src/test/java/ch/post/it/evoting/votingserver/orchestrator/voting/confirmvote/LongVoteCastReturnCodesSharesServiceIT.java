@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.voting.confirmvote;
 
@@ -30,12 +30,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
@@ -166,11 +162,8 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		final ZqElement randomZqElement = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup)).genRandomZqElementMember();
-		final ExponentiationProof exponentiationProof = new ExponentiationProof(randomZqElement, randomZqElement);
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID,
-				VERIFICATION_CARD_ID, nodeId, randomGqElement, exponentiationProof);
+				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, randomGqElement);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey, true);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});

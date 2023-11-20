@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
@@ -36,22 +36,15 @@ public class LongVoteCastReturnCodesShareEntity {
 
 	private byte[] longVoteCastReturnCodeShare;
 
-	private byte[] voterVoteCastReturnCodeGenerationPublicKey;
-
-	private byte[] exponentiationProof;
-
 	private int confirmationAttempts = 1;
 
 	@Version
 	private Integer changeControlId;
 
 	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity, final byte[] longVoteCastReturnCodeShare,
-			final byte[] voterVoteCastReturnCodeGenerationPublicKey, final byte[] exponentiationProof, final String confirmationKey,
-			final int confirmationAttempts) {
+			final String confirmationKey, final int confirmationAttempts) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
-		this.voterVoteCastReturnCodeGenerationPublicKey = checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
-		this.exponentiationProof = checkNotNull(exponentiationProof);
 		this.confirmationKey = checkNotNull(confirmationKey);
 
 		// When saving a share, it means at least 1 confirmation attempt has been made.
@@ -68,14 +61,6 @@ public class LongVoteCastReturnCodesShareEntity {
 
 	public byte[] getLongVoteCastReturnCodeShare() {
 		return longVoteCastReturnCodeShare;
-	}
-
-	public byte[] getVoterVoteCastReturnCodeGenerationPublicKey() {
-		return voterVoteCastReturnCodeGenerationPublicKey;
-	}
-
-	public byte[] getExponentiationProof() {
-		return exponentiationProof;
 	}
 
 	public String getConfirmationKey() {

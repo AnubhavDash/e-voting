@@ -29,13 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
@@ -193,33 +190,23 @@ class VoteCastReturnCodeServiceTest {
 		final String verificationCardId = contextIds.verificationCardId();
 
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
-		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
-		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-		final ExponentiationProof exponentiationProof1 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare1 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 1, gqGroupGenerator.genMember(), exponentiationProof1);
+				verificationCardId, 1, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 1, encryptionGroup, longVoteCastReturnCodesShare1, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final ExponentiationProof exponentiationProof2 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare2 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 2, gqGroupGenerator.genMember(), exponentiationProof2);
+				verificationCardId, 2, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 2, encryptionGroup, longVoteCastReturnCodesShare2, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final ExponentiationProof exponentiationProof3 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare3 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 3, gqGroupGenerator.genMember(), exponentiationProof3);
+				verificationCardId, 3, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 3, encryptionGroup, longVoteCastReturnCodesShare3, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final ExponentiationProof exponentiationProof4 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare4 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 4, gqGroupGenerator.genMember(), exponentiationProof4);
+				verificationCardId, 4, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 4, encryptionGroup, longVoteCastReturnCodesShare4, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
@@ -247,33 +234,23 @@ class VoteCastReturnCodeServiceTest {
 		final String verificationCardId = contextIds.verificationCardId();
 
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
-		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
-		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-		final ExponentiationProof exponentiationProof1 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare1 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 1, gqGroupGenerator.genMember(), exponentiationProof1);
+				verificationCardId, 1, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 1, encryptionGroup, longVoteCastReturnCodesShare1, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final ExponentiationProof exponentiationProof2 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare2 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 2, gqGroupGenerator.genMember(), exponentiationProof2);
+				verificationCardId, 2, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 2, encryptionGroup, longVoteCastReturnCodesShare2, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final ExponentiationProof exponentiationProof3 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare3 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 3, gqGroupGenerator.genMember(), exponentiationProof3);
+				verificationCardId, 3, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 3, encryptionGroup, longVoteCastReturnCodesShare3, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final ExponentiationProof exponentiationProof4 = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementMember());
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare4 = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, 4, gqGroupGenerator.genMember(), exponentiationProof4);
+				verificationCardId, 4, gqGroupGenerator.genMember());
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 4, encryptionGroup, longVoteCastReturnCodesShare4, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));

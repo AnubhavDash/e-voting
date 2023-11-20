@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
@@ -20,7 +20,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.GqGroupVectorDeserializer;
 
 public record LongChoiceReturnCodesShare(String electionEventId,
@@ -28,8 +27,7 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 										 String verificationCardId,
 										 int nodeId,
 										 @JsonDeserialize(using = GqGroupVectorDeserializer.class)
-										 GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare,
-										 ExponentiationProof exponentiationProof) implements HashableList {
+										 GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare) implements HashableList {
 
 	public LongChoiceReturnCodesShare {
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
@@ -37,9 +35,6 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 		checkNotNull(longChoiceReturnCodeShare);
-		checkNotNull(exponentiationProof);
-		checkArgument(longChoiceReturnCodeShare.getGroup().hasSameOrderAs(exponentiationProof.getGroup()),
-				"The groups of the long choice return code share and the exponentiation proof must be of same order.");
 	}
 
 	@Override
@@ -49,8 +44,7 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 				HashableString.from(verificationCardSetId),
 				HashableString.from(verificationCardId),
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				longChoiceReturnCodeShare,
-				exponentiationProof);
+				longChoiceReturnCodeShare);
 	}
 
 }

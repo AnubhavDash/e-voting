@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2023 Swiss Post Ltd.
+ */
 -- For column type NUMBER where the value is set by the database, use a type such that DATABASE.TYPE.MAXVALUE <= APPLICATION.TYPE.MAXVALUE.
 -- For column type NUMBER where the value is set by the application, use a type such that DATABASE.TYPE.MAXVALUE >= APPLICATION.TYPE.MAXVALUE.
 
@@ -181,14 +184,12 @@ CREATE TABLE ENCRYPTED_VERIFIABLE_VOTE
 
 CREATE TABLE LONG_VOTE_CAST_RETURN_CODES_SHARE
 (
-    ID                                                NUMERIC(18)   NOT NULL,
-    CONFIRMATION_KEY                                  VARCHAR(1000) NOT NULL,
-    VERIFICATION_CARD_FK_ID                           NUMERIC(18)   NOT NULL,
-    LONG_VOTE_CAST_RETURN_CODE_SHARE                  BYTEA         NOT NULL,
-    VOTER_VOTE_CAST_RETURN_CODE_GENERATION_PUBLIC_KEY BYTEA         NOT NULL,
-    EXPONENTIATION_PROOF                              BYTEA         NOT NULL,
-    CONFIRMATION_ATTEMPTS                             NUMERIC(1)    NOT NULL,
-    CHANGE_CONTROL_ID                                 NUMERIC(10)   NOT NULL,
+    ID                               NUMERIC(18)   NOT NULL,
+    CONFIRMATION_KEY                 VARCHAR(1000) NOT NULL,
+    VERIFICATION_CARD_FK_ID          NUMERIC(18)   NOT NULL,
+    LONG_VOTE_CAST_RETURN_CODE_SHARE BYTEA         NOT NULL,
+    CONFIRMATION_ATTEMPTS            NUMERIC(1)    NOT NULL,
+    CHANGE_CONTROL_ID                NUMERIC(10)   NOT NULL,
     CONSTRAINT LONG_VOTE_CAST_RETURN_CODES_SHARE_PK PRIMARY KEY (ID),
     FOREIGN KEY (VERIFICATION_CARD_FK_ID) REFERENCES VERIFICATION_CARD (ID),
     CONSTRAINT LONG_VOTE_CAST_RETURN_CODES_SHARE_IMMUTABILITY_CK CHECK (CHANGE_CONTROL_ID = 0),

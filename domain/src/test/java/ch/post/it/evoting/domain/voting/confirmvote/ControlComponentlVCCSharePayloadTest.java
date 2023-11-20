@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.voting.confirmvote;
 
@@ -22,7 +22,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -47,10 +46,9 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 	private static GqGroup encryptionGroup;
 
 	@BeforeAll
-	static void setUpAll() throws JsonProcessingException {
+	static void setUpAll() {
 		encryptionGroup = SerializationUtils.getGqGroup();
 		final GqElement longVoteCastCode = SerializationUtils.getLongChoiceCodes(1).get(0);
-		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);
@@ -58,7 +56,7 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		// Create payload.
 		final LongVoteCastReturnCodesShare payload = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId,
-				NODE_ID, longVoteCastCode, exponentiationProof);
+				NODE_ID, longVoteCastCode);
 
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -85,9 +83,6 @@ class ControlComponentlVCCSharePayloadTest extends MapperSetUp {
 
 		final JsonNode lvccNode = SerializationUtils.createLVCCNode(longVoteCastCode);
 		shareNode.set("longVoteCastReturnCodeShare", lvccNode);
-
-		final JsonNode exponentiationProofNode = SerializationUtils.createExponentiationProofNode(exponentiationProof);
-		shareNode.set("exponentiationProof", exponentiationProofNode);
 
 		rootNode.set("longVoteCastReturnCodesShare", shareNode);
 

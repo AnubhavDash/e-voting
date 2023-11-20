@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
@@ -51,12 +51,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
@@ -73,8 +70,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 	private static final Random random = RandomFactory.createRandom();
 
 	private static List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads;
-	private static GqElement longVoteCastReturnCodeShare;
-	private static ExponentiationProof exponentiationProof;
 	private static ContextIds contextIds;
 	private static GqGroup gqGroup;
 
@@ -160,23 +155,13 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		verificationCardStateService.setSentVote(verificationCardId);
 
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
-
-		longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
-		exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember());
 
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, new GqGroupGenerator(gqGroup).genMember());
 
 		// Simulate call to CreateLVCCShare algorithm
 		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
-		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(
-				hash.hashAndSquare(confirmationKey.element().getValue(), gqGroup),
-				longVoteCastReturnCodeShare,
-				"hash",
-				gqGroupGenerator.genMember(),
-				exponentiationProof,
-				1
-		);
+		final GqElement longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
+		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(longVoteCastReturnCodeShare, "hash", 1);
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
 		controlComponenthlVCCPayloads = List.of(

@@ -1,17 +1,15 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
-import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 
@@ -25,8 +23,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
 /**
  * Implements the CreateLCCShare<sub>j</sub> algorithm.
@@ -34,22 +30,19 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @Service
 public class CreateLCCShareAlgorithm {
 
-	private final KeyDerivation keyDerivation;
 	private final Hash hash;
-	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final Base64 base64;
+	private final KeyDerivation keyDerivation;
 	private final VerificationCardStateService verificationCardStateService;
 
 	public CreateLCCShareAlgorithm(
-			final KeyDerivation keyDerivation,
 			final Hash hash,
-			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final Base64 base64,
+			final KeyDerivation keyDerivation,
 			final VerificationCardStateService verificationCardStateService) {
-		this.keyDerivation = keyDerivation;
 		this.hash = hash;
-		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.base64 = base64;
+		this.keyDerivation = keyDerivation;
 		this.verificationCardStateService = verificationCardStateService;
 	}
 
@@ -81,8 +74,6 @@ public class CreateLCCShareAlgorithm {
 		// Context.
 		final GqGroup encryptionGroup = context.encryptionGroup();
 		final BigInteger q = encryptionGroup.getQ();
-		final GqElement g = encryptionGroup.getGenerator();
-		final int j = context.nodeId();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
 		final List<String> tau_hat = context.blankCorrectnessInformation();
@@ -114,39 +105,26 @@ public class CreateLCCShareAlgorithm {
 
 		final ZqElement k_j_id = keyDerivation.KDFToZq(PRK, info, q);
 
-		final GqElement K_j_id = g.exponentiate(k_j_id);
+		final GroupVector<GqElement, GqGroup> lCC_j_id = IntStream.range(0, psi)
+				.mapToObj(i -> {
+					final GqElement pCC_id_i = pCC_id.get(i);
+					final GqElement hpCC_id_i = hash.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
 
-		final List<GqElement> hpCC_id_elements = new ArrayList<>();
-		final List<GqElement> lCC_j_id_elements = new ArrayList<>();
-		for (int i = 0; i < psi; i++) {
-			final GqElement pCC_id_i = pCC_id.get(i);
-			final GqElement hpCC_id_i = hash.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
+					final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
+							HashableString.from(tau_hat.get(i)));
 
-			final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
-					HashableString.from(tau_hat.get(i)));
-
-			if (!L_pCC.exists(base64.base64Encode(lpCC_id_i))) {
-				throw new IllegalStateException("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
-			} else {
-				final GqElement lCC_j_id_i = hpCC_id_i.exponentiate(k_j_id);
-				lCC_j_id_elements.add(lCC_j_id_i);
-			}
-
-			hpCC_id_elements.add(hpCC_id_i);
-		}
-		final GroupVector<GqElement, GqGroup> hpCC_id = GroupVector.from(hpCC_id_elements);
-
-		final GroupVector<GqElement, GqGroup> lCC_j_id = GroupVector.from(lCC_j_id_elements);
-
-		final List<String> i_aux = Arrays.asList(ee, vc_id, "CreateLCCShare", integerToString(j));
-
-		final GroupVector<GqElement, GqGroup> g_hpCC_id = hpCC_id.prepend(g);
-		final GroupVector<GqElement, GqGroup> K_j_id_lCC_j_id = lCC_j_id.prepend(K_j_id);
-		final ExponentiationProof pi_expLCC_j_id = zeroKnowledgeProof.genExponentiationProof(g_hpCC_id, k_j_id, K_j_id_lCC_j_id, i_aux);
+					if (!L_pCC.exists(base64.base64Encode(lpCC_id_i))) {
+						throw new IllegalStateException(
+								"The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
+					} else {
+						return hpCC_id_i.exponentiate(k_j_id);
+					}
+				})
+				.collect(GroupVector.toGroupVector());
 
 		// Corresponds to L_sentVotes,j ← L_sentVotes,j ∪ vc_id
 		verificationCardStateService.setSentVote(vc_id);
 
-		return new CreateLCCShareOutput(hpCC_id, lCC_j_id, K_j_id, pi_expLCC_j_id);
+		return new CreateLCCShareOutput(lCC_j_id);
 	}
 }

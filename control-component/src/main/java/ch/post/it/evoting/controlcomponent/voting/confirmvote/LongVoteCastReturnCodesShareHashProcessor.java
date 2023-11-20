@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
@@ -207,7 +207,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
 		final ControlComponenthlVCCPayload payload = new ControlComponenthlVCCPayload(encryptionGroup, nodeId,
-				createLVCCShareOutput.getHashedLongVoteCastReturnCodeShare(), confirmationKey);
+				createLVCCShareOutput.hashedLongVoteCastReturnCodeShare(), confirmationKey);
 
 		payload.setSignature(getPayloadSignature(payload));
 		LOGGER.info("Successfully signed Control Component hlVCC payload. [contextIds: {}]", contextIds);

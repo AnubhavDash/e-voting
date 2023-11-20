@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
@@ -76,13 +76,8 @@ public class LongVoteCastReturnCodesShareService {
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
 		final byte[] longVoteCastReturnCodeShareSerialised;
-		final byte[] voterVoteCastReturnCodeGenerationPublicKeySerialised;
-		final byte[] exponentiationProofSerialised;
 		try {
-			longVoteCastReturnCodeShareSerialised = objectMapper.writeValueAsBytes(createLVCCShareOutput.getLongVoteCastReturnCodeShare());
-			voterVoteCastReturnCodeGenerationPublicKeySerialised = objectMapper.writeValueAsBytes(
-					createLVCCShareOutput.getVoterVoteCastReturnCodeGenerationPublicKey());
-			exponentiationProofSerialised = objectMapper.writeValueAsBytes(createLVCCShareOutput.getExponentiationProof());
+			longVoteCastReturnCodeShareSerialised = objectMapper.writeValueAsBytes(createLVCCShareOutput.longVoteCastReturnCodeShare());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize long Vote Cast Return Code Share.", e);
 		}
@@ -90,10 +85,9 @@ public class LongVoteCastReturnCodesShareService {
 		final BigInteger confirmationKeySerialised = confirmationKey.element().getValue();
 
 		// The createLVCCShareOutput returns the not yet incremented confirmation attempts.
-		final int confirmationAttempts = createLVCCShareOutput.getConfirmationAttempts() + 1;
+		final int confirmationAttempts = createLVCCShareOutput.confirmationAttempts() + 1;
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
-				longVoteCastReturnCodeShareSerialised, voterVoteCastReturnCodeGenerationPublicKeySerialised, exponentiationProofSerialised,
-				confirmationKeySerialised.toString(), confirmationAttempts);
+				longVoteCastReturnCodeShareSerialised, confirmationKeySerialised.toString(), confirmationAttempts);
 
 		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
 		LOGGER.info("Saved the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
@@ -133,8 +127,6 @@ public class LongVoteCastReturnCodesShareService {
 		}
 
 		Validations.allEqual(longVoteCastReturnCodesShares.stream(), LongVoteCastReturnCodesShareEntity::getLongVoteCastReturnCodeShare);
-		Validations.allEqual(longVoteCastReturnCodesShares.stream(),
-				LongVoteCastReturnCodesShareEntity::getVoterVoteCastReturnCodeGenerationPublicKey);
 
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = longVoteCastReturnCodesShares.get(0);
 
@@ -143,10 +135,7 @@ public class LongVoteCastReturnCodesShareService {
 		final GqElement longVoteCastReturnCodeShare = deserializeLongVoteCastReturnCodeShare(
 				longVoteCastReturnCodesShareEntity.getLongVoteCastReturnCodeShare(), contextIds, encryptionGroup);
 
-		final ExponentiationProof exponentiationProof = deserializeExponentiationProof(longVoteCastReturnCodesShareEntity.getExponentiationProof(),
-				contextIds, encryptionGroup);
-
-		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare, exponentiationProof);
+		return new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId, longVoteCastReturnCodeShare);
 	}
 
 	@Transactional

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
@@ -138,7 +138,7 @@ public class LCCShareService {
 		final CreateLCCShareOutput createLCCShareOutput = createLCCShareAlgorithm.createLCCShare(createLCCShareContext, createLCCShareInput);
 
 		return new LongChoiceReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
-				createLCCShareOutput.getLongChoiceReturnCodeShare(), createLCCShareOutput.getExponentiationProof());
+				createLCCShareOutput.longChoiceReturnCodeShare());
 	}
 
 	private DecryptPCCInput buildDecryptPCCInput(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads,

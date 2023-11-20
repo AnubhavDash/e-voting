@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -15,7 +15,6 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -44,8 +43,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -56,9 +53,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
-	private static final int l_ID = 32;
 	private static final Hash hash = spy(HashFactory.createHash());
-	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
@@ -66,7 +61,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		createLCCShareAlgorithm = new CreateLCCShareAlgorithm(keyDerivation, hash, zeroKnowledgeProof, base64,
+		createLCCShareAlgorithm = new CreateLCCShareAlgorithm(hash, base64, keyDerivation,
 				verificationCardStateServiceMock);
 	}
 
@@ -89,9 +84,9 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			}
 			while (!allDistinct);
 
-			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
-			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
-			verificationCardId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
+			verificationCardId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
 
 			final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 			final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
@@ -131,13 +126,9 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 					.setCiSelections(ciSelections)
 					.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 }).build();
 
-			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, ballotBoxEntity.getCiSelections(), allowList::contains
-			);
+			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, ballotBoxEntity.getCiSelections(),
+					allowList::contains);
 			input = new CreateLCCShareInput(otherPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId);
-
-			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-					zqGroupGenerator.genRandomZqElementMember());
-			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
 		}
 
 		@Test
@@ -148,10 +139,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 			final CreateLCCShareOutput output = createLCCShareAlgorithm.createLCCShare(context, input);
 
-			assertEquals(PSI, output.getHashedPartialChoiceReturnCodes().size());
-			assertEquals(PSI, output.getLongChoiceReturnCodeShare().size());
-			assertTrue(context.encryptionGroup().hasSameOrderAs(output.getExponentiationProof().getGroup()));
-			assertTrue(context.encryptionGroup().hasSameOrderAs(output.getVoterChoiceReturnCodeGenerationPublicKey().getGroup()));
+			assertEquals(PSI, output.longChoiceReturnCodeShare().size());
 		}
 
 		@Test

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
@@ -7,7 +7,6 @@ import static ch.post.it.evoting.controlcomponent.voting.confirmvote.CreateLVCCS
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -37,8 +36,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
 /**
  * Tests of CreateLVCCShareAlgorithm.
@@ -50,7 +47,6 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 	private static final int l_ID = 32;
 	private static final Hash hash = spy(Hash.class);
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
-	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
 
@@ -58,8 +54,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		createLVCCShareAlgorithm = new CreateLVCCShareAlgorithm(keyDerivation, hash, base64, zeroKnowledgeProof,
-				verificationCardStateService);
+		createLVCCShareAlgorithm = new CreateLVCCShareAlgorithm(hash, base64, keyDerivation, verificationCardStateService);
 	}
 
 	@Nested
@@ -106,17 +101,10 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
 			doReturn(gqGroupGenerator.genMember()).when(hash).hashAndSquare(any(), any());
 
-			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
-					zqGroupGenerator.genRandomZqElementMember());
-			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
-
 			final CreateLVCCShareOutput output = createLVCCShareAlgorithm.createLVCCShare(lvccContext, createLVCCShareInput);
 
-			assertEquals(0, output.getConfirmationAttempts());
-			assertEquals(gqGroup, output.getHashedSquaredConfirmationKey().getGroup());
-			assertEquals(gqGroup, output.getLongVoteCastReturnCodeShare().getGroup());
-			assertEquals(gqGroup, output.getVoterVoteCastReturnCodeGenerationPublicKey().getGroup());
-			assertTrue(gqGroup.hasSameOrderAs(output.getExponentiationProof().getGroup()));
+			assertEquals(0, output.confirmationAttempts());
+			assertEquals(gqGroup, output.longVoteCastReturnCodeShare().getGroup());
 		}
 
 		@Test
