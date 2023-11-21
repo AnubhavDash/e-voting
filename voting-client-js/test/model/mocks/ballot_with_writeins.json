@@ -649,7 +649,10 @@
 						"writeInAttributes": [
 							"51ea366bffdd4457acea68d0ba851c8b"
 						],
-						"attribute": "636b1336078d436f9950f6f26157224c"
+						"attribute": "636b1336078d436f9950f6f26157224c",
+						"electionGroupIdentification": "",
+						"primarySecondaryType": "STANDARD",
+						"implicitlyEligibleCandidateIdentifications": []
 					},
 					{
 						"alias": "list",
@@ -662,7 +665,10 @@
 							"baaedd597c1240deb4c83e9d96f317f2"
 						],
 						"writeInAttributes": [],
-						"attribute": "ccb9c7521e194498bd56205d636e901a"
+						"attribute": "ccb9c7521e194498bd56205d636e901a",
+						"electionGroupIdentification": "",
+						"primarySecondaryType": "STANDARD",
+						"implicitlyEligibleCandidateIdentifications": []
 					}
 				]
 			}

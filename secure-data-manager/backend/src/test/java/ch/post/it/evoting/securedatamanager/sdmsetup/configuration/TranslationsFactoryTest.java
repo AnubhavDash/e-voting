@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimarySecondaryType;
 import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
@@ -66,7 +67,7 @@ class TranslationsFactoryTest {
 			"NON_BLANK|Fünf|Kandidat|Eberhard|1992-01-01", "1");
 	private static final ElectionAttributes attribute = new ElectionAttributes(attributeId, "3a89019a-87ba-45b6-ac92-501ace75d05f", List.of(), true);
 	private static final Question question = new Question(RANDOM.genRandomBase16String(32), 1, 0, 1, false, List.of(RANDOM.genRandomBase16String(32)),
-			List.of(), attributeId, List.of(), "2", false, "7a89719a-87ba-45b6-ac72-771ace77d05f");
+			List.of(), attributeId, List.of(), "2", false, "7a89719a-87ba-45b6-ac72-771ace77d05f", "", PrimarySecondaryType.STANDARD, List.of());
 	private static final Map<String, List<BallotContestFactory.ContestWithPosition>> domainOfInfluenceToContests = Map.of(DOMAIN_OF_INFLUENCE,
 			List.of(new BallotContestFactory.ContestWithPosition(
 					new Contest(RANDOM.genRandomBase16String(32), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,

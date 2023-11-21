@@ -112,15 +112,13 @@ public class TranslationsFactory {
 				.collect(Collectors.groupingBy(
 						ElectionGroupBallotType::getDomainOfInfluence,
 						Collectors.flatMapping(
-								electionGroupBallotType -> {
-									final ElectionInformationType electionInformationType = electionGroupBallotType.getElectionInformation().stream()
-											.collect(MoreCollectors.onlyElement());
-
-									final ElectionTypeAttributeIds electionTypeAttributeIds = checkNotNull(electionTypeAttributeIdsMap
-											.get(electionInformationType.getElection().getElectionIdentification()));
-									return createElectionTranslations(electionInformationType, domainOfInfluenceToContests, electionTypeAttributeIds,
-											electionGroupBallotType.getDomainOfInfluence());
-								},
+								electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream()
+											.flatMap(electionInformationType -> {
+												final ElectionTypeAttributeIds electionTypeAttributeIds = checkNotNull(electionTypeAttributeIdsMap
+														.get(electionInformationType.getElection().getElectionIdentification()));
+												return createElectionTranslations(electionInformationType, domainOfInfluenceToContests, electionTypeAttributeIds,
+														electionGroupBallotType.getDomainOfInfluence());
+											}),
 								Collectors.toList())
 				));
 

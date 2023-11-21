@@ -18,6 +18,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimarySecondaryType;
 import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 
 public class ElectionSetupUtils {
@@ -62,7 +63,7 @@ public class ElectionSetupUtils {
 
 		final Question question = new Question(random.genRandomBase16String(Constants.ID_LENGTH), 1, 1, 1, true,
 				List.of("E6D91886D8F57596EE31D28949CE477C"), List.of("A08FFAFBC80EE0AABC3D0F12512B518D"), "CF641EC39D9A1E36C0152831E339FF47",
-				List.of(), "-", false, "-");
+				List.of(), "-", false, "-", "", PrimarySecondaryType.STANDARD, List.of());
 
 		final Contest contest = new Contest(random.genRandomBase16String(Constants.ID_LENGTH), "Beispielwahl mit Write-Ins",
 				"Beispielwahl mit Write-Ins", "b1d85030-9104-48e6-9108-94cf16b8aad8", "listsAndCandidates", true, options, attributes,

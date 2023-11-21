@@ -48,7 +48,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		}

@@ -4638,7 +4638,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -4654,7 +4657,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -9289,7 +9295,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -9305,7 +9314,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -13940,7 +13952,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -13956,7 +13971,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -18591,7 +18609,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -18607,7 +18628,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -23242,7 +23266,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -23258,7 +23285,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -27893,7 +27923,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -27909,7 +27942,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -32544,7 +32580,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -32560,7 +32599,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -37195,7 +37237,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -37211,7 +37256,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -41846,7 +41894,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -41862,7 +41913,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -46497,7 +46551,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -46513,7 +46570,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -51148,7 +51208,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -51164,7 +51227,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -55799,7 +55865,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "3af48970bc4d40178f367f5541dacd5a",
@@ -55815,7 +55884,10 @@
 					"questionNumber": "-",
 					"variantBallot": false,
 					"ballotIdentification": "-",
-					"fusions": []
+					"fusions": [],
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		}

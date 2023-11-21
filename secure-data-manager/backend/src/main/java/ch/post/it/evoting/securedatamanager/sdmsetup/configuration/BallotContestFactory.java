@@ -18,9 +18,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static java.util.function.Predicate.not;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -35,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimarySecondaryType;
 import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
@@ -45,9 +48,11 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescr
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EligibilityType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ReferencedElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
@@ -89,14 +94,22 @@ public class BallotContestFactory {
 		final Map<String, List<ContestWithPosition>> electionContest = configuration.getContest().getElectionGroupBallot().stream().parallel()
 				.collect(Collectors.groupingByConcurrent(
 						ElectionGroupBallotType::getDomainOfInfluence,
-						Collectors.mapping(
+						Collectors.flatMapping(
 								electionGroupBallotType -> {
-									final ElectionInformationType electionInformationType = electionGroupBallotType.getElectionInformation().stream()
-											.collect(MoreCollectors.onlyElement());
-									final ElectionTypeAttributeIds electionTypeAttributeIds = checkNotNull(electionTypeAttributeIdsMap
-											.get(electionInformationType.getElection().getElectionIdentification()));
-									return new ContestWithPosition(createElectionContest(electionInformationType, electionTypeAttributeIds),
-											electionGroupBallotType.getElectionGroupPosition());
+									final String electionGroupIdentification = electionGroupBallotType.getElectionGroupIdentification();
+									final List<ElectionInformationType> electionInformationTypes = electionGroupBallotType.getElectionInformation().stream()
+											.toList();
+									final List<String> electionIdentifications = electionInformationTypes.stream()
+											.map(ElectionInformationType::getElection)
+											.map(ElectionType::getElectionIdentification)
+											.toList();
+									final List<ElectionTypeAttributeIds> electionTypeAttributeIds = electionIdentifications.stream()
+											.map(electionId -> checkNotNull(electionTypeAttributeIdsMap.get(electionId)))
+											.toList();
+									return IntStream.range(0, electionInformationTypes.size())
+											.mapToObj(i -> new ContestWithPosition(
+											createElectionContest(electionInformationTypes.get(i), electionTypeAttributeIds.get(i), electionGroupIdentification),
+											electionGroupBallotType.getElectionGroupPosition()));
 								},
 								Collectors.toList())
 				));
@@ -120,7 +133,7 @@ public class BallotContestFactory {
 	}
 
 	private static Contest createElectionContest(final ElectionInformationType electionInformationType,
-			final ElectionTypeAttributeIds electionTypeAttributeIds) {
+			final ElectionTypeAttributeIds electionTypeAttributeIds, String electionGroupIdentification) {
 		final ListType emptyListType = electionInformationType.getList().stream()
 				.filter(ListType::isListEmpty)
 				.collect(MoreCollectors.onlyElement());
@@ -138,8 +151,8 @@ public class BallotContestFactory {
 				electionWithLists);
 		final List<ElectionAttributes> attributes = createElectionContestAttributes(electionInformationType, electionTypeAttributeIds, emptyListType,
 				electionWithLists);
-		final List<Question> questions = createElectionContestQuestions(electionInformationType, electionTypeAttributeIds, emptyListType,
-				electionWithLists);
+		final List<Question> questions = createElectionContestQuestions(electionInformationType, electionGroupIdentification,
+				electionTypeAttributeIds, emptyListType, electionWithLists);
 
 		return new Contest(contestId, defaultTitle, defaultTitle, electionType.getElectionIdentification(), Contest.ELECTIONS_TEMPLATE, fullBlank,
 				options, attributes, questions);
@@ -301,7 +314,7 @@ public class BallotContestFactory {
 				});
 	}
 
-	private static List<Question> createElectionContestQuestions(final ElectionInformationType electionInformationType,
+	private static List<Question> createElectionContestQuestions(final ElectionInformationType electionInformationType, final String electionGroupId,
 			final ElectionTypeAttributeIds electionTypeAttributeIds, final ListType emptyListType, final boolean electionWithLists) {
 		final List<Question> questions = new ArrayList<>();
 
@@ -318,27 +331,53 @@ public class BallotContestFactory {
 						String.join(ALIAS_JOIN_DELIMITER, electionType.getElectionIdentification(), writeInCandidateIdentification)))
 				.toList();
 
+		final List<BigInteger> electionRelations = electionInformationType.getElection().getReferencedElection().stream()
+				.map(ReferencedElectionInformationType::getElectionRelation).toList();
+
+		PrimarySecondaryType primarySecondaryType = PrimarySecondaryType.STANDARD;
+		if (!electionRelations.isEmpty()) {
+			final boolean isSecondaryElection = electionRelations.stream()
+					.anyMatch(electionRelation -> BigInteger.ONE.compareTo(electionRelation) == 0);
+			primarySecondaryType = isSecondaryElection ? PrimarySecondaryType.SECONDARY : PrimarySecondaryType.PRIMARY;
+		}
+
+		List<String> implicitlyEligibleCandidateIdentifications = new ArrayList<>();
+		if (PrimarySecondaryType.SECONDARY.equals(primarySecondaryType)) {
+			final int candidateAccumulation = electionType.getCandidateAccumulation().intValue();
+			implicitlyEligibleCandidateIdentifications = electionInformationType.getCandidate().stream()
+					.filter(candidateType -> candidateType.getEligibility().equals(EligibilityType.IMPLICIT))
+					.flatMap(candidateType -> IntStream.range(0, candidateAccumulation)
+									.mapToObj(String::valueOf)
+											.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionType.getElectionIdentification(),
+													candidateType.getCandidateIdentification(), acc))
+							.map(candidateAttributeIdsMap::get)
+							.filter(Objects::nonNull))
+					.toList();
+		}
+
 		// create a candidate question
 		questions.add(createElectionQuestion(random.genRandomBase16String(ID_LENGTH),
 				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
 				electionType.getCandidateAccumulation().intValue(), blankAttributeIds, writeInAttributeIds,
-				electionTypeAttributeIds.candidatesAttributeId()));
+				electionTypeAttributeIds.candidatesAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications));
 
 		// create a list question if at least one list is not empty
 		if (electionWithLists) {
 			checkState(!electionType.isWriteInsAllowed(), "There cannot be write-ins with multiple lists.");
 			questions.add(createElectionQuestion(random.genRandomBase16String(ID_LENGTH), 1, 0, 1,
 					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification())), List.of(),
-					electionTypeAttributeIds.listsAttributeId()));
+					electionTypeAttributeIds.listsAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications));
 		}
 
 		return questions;
 	}
 
 	private static Question createElectionQuestion(final String id, final int max, final int min, final int accumulation,
-			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute) {
+			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final String electionGroupId,
+			final PrimarySecondaryType primarySecondaryType,
+			final List<String> firstRoundElectedCandidates) {
 		return createGenericQuestion(id, max, min, accumulation, blankAttributes, writeInAttributes, attribute, ELECTION_DUMMY_VALUE, false,
-				ELECTION_DUMMY_VALUE);
+				ELECTION_DUMMY_VALUE, electionGroupId, primarySecondaryType, firstRoundElectedCandidates);
 	}
 
 	private static Contest createVoteContest(final VoteType voteType, final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
@@ -529,7 +568,7 @@ public class BallotContestFactory {
 					final String questionNumber = question.getQuestionNumber();
 
 					return createGenericQuestion(random.genRandomBase16String(ID_LENGTH), 1, 0, 1, List.of(attributeAnswerIdBlank), List.of(),
-							attributeQuestionId, questionNumber, variantBallot, ballotIdentification);
+							attributeQuestionId, questionNumber, variantBallot, ballotIdentification, "", PrimarySecondaryType.STANDARD, List.of());
 				})
 				.toList();
 	}
@@ -542,10 +581,12 @@ public class BallotContestFactory {
 
 	private static Question createGenericQuestion(final String id, final int max, final int min, final int accumulation,
 			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final String questionNumber,
-			final boolean variantBallot, final String ballotIdentification) {
+			final boolean variantBallot, final String ballotIdentification, final String electionGroupId,
+			final PrimarySecondaryType primarySecondaryType,
+			final List<String> firstRoundElectedCandidates) {
 		final List<List<String>> fusions = List.of();
 		return new Question(id, max, min, accumulation, !writeInAttributes.isEmpty(), blankAttributes, writeInAttributes, attribute, fusions,
-				questionNumber, variantBallot, ballotIdentification);
+				questionNumber, variantBallot, ballotIdentification, electionGroupId, primarySecondaryType, firstRoundElectedCandidates);
 	}
 
 	private static Map<String, List<ContestWithPosition>> mergeContests(final Map<String, List<ContestWithPosition>> electionContest,

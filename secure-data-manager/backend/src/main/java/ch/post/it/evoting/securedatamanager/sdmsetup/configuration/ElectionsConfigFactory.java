@@ -360,7 +360,7 @@ public class ElectionsConfigFactory {
 		final List<Contest> contests = authorizationType.getAuthorizationObject().stream()
 				.map(AuthorizationObjectType::getDomainOfInfluence)
 				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
-				.flatMap(domainOfInfluenceType -> checkNotNull(domainOfInfluenceToContests.get(domainOfInfluenceType),
+				.flatMap(domainOfInfluenceIdentification -> checkNotNull(domainOfInfluenceToContests.get(domainOfInfluenceIdentification),
 						"The domain of influence id of the authorization object does not exist.").stream())
 				.sorted(Comparator.comparingInt(ContestWithPosition::position)
 						.thenComparing(contestWithPosition -> contestWithPosition.contest().template()))

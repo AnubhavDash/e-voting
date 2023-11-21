@@ -229,7 +229,10 @@
 									"e270efdd-20c4-3963-bce8-72c450c1cf2e",
 									"e270efdd-20c4-3963-bce8-82c450c1cf2e"
 								]
-							]
+							],
+							"electionGroupIdentification": "",
+							"primarySecondaryType": "STANDARD",
+							"implicitlyEligibleCandidateIdentifications": []
 						},
 						{
 							"id": "fcabf86775254f2ba1f3ac7546b6c6a6",
@@ -245,7 +248,10 @@
 							"questionNumber": "-",
 							"variantBallot": false,
 							"ballotIdentification": "-",
-							"fusions": []
+							"fusions": [],
+							"electionGroupIdentification": "",
+							"primarySecondaryType": "STANDARD",
+							"implicitlyEligibleCandidateIdentifications": []
 						}
 					]
 				}
