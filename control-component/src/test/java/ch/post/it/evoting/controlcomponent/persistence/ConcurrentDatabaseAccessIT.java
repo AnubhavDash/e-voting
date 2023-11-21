@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -41,8 +40,6 @@ import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
@@ -204,8 +201,6 @@ class ConcurrentDatabaseAccessIT {
 
 	private void setUpElection() {
 
-		final int maxSize = 4;
-
 		// Save election event.
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
@@ -215,13 +210,8 @@ class ConcurrentDatabaseAccessIT {
 
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2);
 
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup, 1);
-
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 1, 900, primesMappingTable,
-				ciSelections, listOfWriteInOptions);
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 1, 900, primesMappingTable
+		);
 	}
 
 	private Throwable getCause(final CompletableFuture<?> future) throws InterruptedException {

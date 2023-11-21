@@ -30,7 +30,6 @@ describe("getHashContext", () => {
 	const base64: Base64Service = new Base64Service();
 	const primitivesParams: PrimitivesParams = parsePrimitivesParams(
 		authenticateVoterResponseJson.votingClientPublicKeys,
-		JSON.parse(authenticateVoterResponseJson.verificationCard),
 		authenticateVoterResponseJson.primesMappingTable
 	);
 	const electionEventId: string = genUUID();

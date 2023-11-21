@@ -2,14 +2,14 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
-import { PrimeGqElement } from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import { NullPointerError } from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
-import { PrimitivesParams } from "../../../../../src/services/primitives-params.types";
-import { IllegalArgumentError } from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import { parsePrimitivesParams } from "../../../../../src/services/primitives-params-parser";
-import { getEncodedVotingOptions } from "../../../../../src/protocol/preliminaries/voting-options/encoding/get-encoded-voting-options.algorithm";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
+import {PrimitivesParams} from "../../../../../src/services/primitives-params.types";
+import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
+import {parsePrimitivesParams} from "../../../../../src/services/primitives-params-parser";
+import {getEncodedVotingOptions} from "../../../../../src/protocol/preliminaries/voting-options/encoding/get-encoded-voting-options.algorithm";
 
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
 
@@ -17,7 +17,6 @@ describe("GetEncodedVotingOptions algorithm", (): void => {
 
   const primitivesParams: PrimitivesParams = parsePrimitivesParams(
     authenticateVoterResponseJson.votingClientPublicKeys,
-    JSON.parse(authenticateVoterResponseJson.verificationCard),
     authenticateVoterResponseJson.primesMappingTable
   );
 

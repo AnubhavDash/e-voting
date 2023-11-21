@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
 import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
@@ -42,17 +41,13 @@ class BallotBoxEntityTest {
 
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2);
 
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity.Builder()
 				.setBallotBoxId(ballotBoxId)
 				.setVerificationCardSetEntity(verificationCardSetEntity)
 				.setTestBallotBox(true)
-				.setNumberOfWriteInsPlusOne(1)
 				.setNumberOfVotingCards(10).setGracePeriod(900)
 				.setPrimesMappingTable(primesMappingTable)
-				.setCiSelections(ciSelections)
-				.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 }).build();
+				.build();
 		assertEquals(ballotBoxId, ballotBoxEntity.getBallotBoxId());
 		assertEquals(verificationCardSetEntity, ballotBoxEntity.getVerificationCardSetEntity());
 		assertFalse(ballotBoxEntity.isMixed());

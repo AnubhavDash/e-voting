@@ -25,6 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 
 @DisplayName("ElectionContextServiceTest")
 class ElectionContextServiceTest {
@@ -63,7 +64,7 @@ class ElectionContextServiceTest {
 		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionParameters);
 
 		electionContextService = new ElectionContextService(ballotBoxService, electionEventService, electionContextRepository,
-				verificationCardSetService);
+				verificationCardSetService, new GetWriteInEncodedVotingOptionsAlgorithm());
 	}
 
 	@Test

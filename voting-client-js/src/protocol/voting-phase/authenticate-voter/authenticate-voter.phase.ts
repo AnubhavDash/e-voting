@@ -2,25 +2,20 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { getKey } from "./get-key.algorithm";
-import { ZqElement } from "crypto-primitives-ts/lib/esm/math/zq_element";
-import { parseBallot } from "../../../model/ballot-parser-api";
-import { SessionService } from "../../../services/session.service";
-import { EndpointService } from "../../../services/endpoint.service";
-import { PrimitivesParams } from "../../../services/primitives-params.types";
-import { parsePrimitivesParams } from "../../../services/primitives-params-parser";
-import { VoterPortalInputError } from "../../../services/voter-portal-input-error";
-import { AuthenticationChallenge } from "./get-authentication-challenge.types";
-import { VotingServerResponseError } from "../../../services/voting-server-response-error";
-import { getAuthenticationChallenge } from "./get-authentication-challenge.algorithm";
-import { validateSVK, validateUUID } from "../../../services/format-validator";
-import { CHARACTER_LENGTH_OF_START_VOTING_KEY, START_VOTING_KEY_INVALID_ERROR_CODE } from "../../voter-authentication/constants";
-import {
-  AuthenticateVoterRequestPayload,
-  AuthenticateVoterResponse,
-  AuthenticateVoterResponsePayload,
-  ParsedVerificationCard
-} from "./authenticate-voter.types";
+import {getKey} from "./get-key.algorithm";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {parseBallot} from "../../../model/ballot-parser-api";
+import {SessionService} from "../../../services/session.service";
+import {EndpointService} from "../../../services/endpoint.service";
+import {PrimitivesParams} from "../../../services/primitives-params.types";
+import {parsePrimitivesParams} from "../../../services/primitives-params-parser";
+import {VoterPortalInputError} from "../../../services/voter-portal-input-error";
+import {AuthenticationChallenge} from "./get-authentication-challenge.types";
+import {VotingServerResponseError} from "../../../services/voting-server-response-error";
+import {getAuthenticationChallenge} from "./get-authentication-challenge.algorithm";
+import {validateSVK, validateUUID} from "../../../services/format-validator";
+import {CHARACTER_LENGTH_OF_START_VOTING_KEY, START_VOTING_KEY_INVALID_ERROR_CODE} from "../../voter-authentication/constants";
+import {AuthenticateVoterRequestPayload, AuthenticateVoterResponse, AuthenticateVoterResponsePayload} from "./authenticate-voter.types";
 
 export class AuthenticateVoterPhase {
   private sessionService: SessionService;
@@ -75,14 +70,11 @@ export class AuthenticateVoterPhase {
     };
 
     if (verificationCardState === "INITIAL" || verificationCardState === "SENT") {
-      // The verificationCard in the payload is escaped as string, we must convert it before returning its value.
-      const parsedVerificationCard: ParsedVerificationCard = JSON.parse(authenticateVoterResponsePayload.verificationCard);
-
       // Store ids in session.
       this.sessionService.voterAuthenticationData(authenticateVoterResponsePayload.voterAuthenticationData);
 
       // Parse the primitives params.
-      const primitivesParams: PrimitivesParams = parsePrimitivesParams(authenticateVoterResponsePayload.votingClientPublicKeys, parsedVerificationCard, authenticateVoterResponsePayload.primesMappingTable);
+      const primitivesParams: PrimitivesParams = parsePrimitivesParams(authenticateVoterResponsePayload.votingClientPublicKeys, authenticateVoterResponsePayload.primesMappingTable);
       this.sessionService.primitivesParams(primitivesParams);
 
       // Call GetKey algorithm.
@@ -97,8 +89,8 @@ export class AuthenticateVoterPhase {
           characterLengthOfTheStartVotingKey: CHARACTER_LENGTH_OF_START_VOTING_KEY
         },
         startVotingKey,
-        parsedVerificationCard.verificationCardKeystore,
-        parsedVerificationCard.id
+        authenticateVoterResponsePayload.verificationCardKeystore.verificationCardKeystore,
+        authenticateVoterResponsePayload.verificationCardKeystore.verificationCardId
       );
 
       // Store the verification card secret key in session.

@@ -31,6 +31,8 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 
 public class ElectionSetupUtils {
 
@@ -49,12 +51,13 @@ public class ElectionSetupUtils {
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
-					final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2);
+					final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 3, 2);
 
-					final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+					final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm()
+							.getBlankCorrectnessInformation(primesMappingTable);
 
-					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-							gqGroup, 1);
+					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
+							primesMappingTable);
 
 					return new VerificationCardSetContext.Builder()
 							.setVerificationCardSetId(verificationCardSetId)

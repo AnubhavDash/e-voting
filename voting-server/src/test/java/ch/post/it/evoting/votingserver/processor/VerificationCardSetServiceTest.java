@@ -20,8 +20,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -33,14 +31,12 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VerificationCardSetServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 
 	private static ElectionEventRepository electionEventRepository;
@@ -55,7 +51,7 @@ class VerificationCardSetServiceTest {
 		electionEventRepository = mock(ElectionEventRepository.class);
 		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		verificationCardSetService = new VerificationCardSetService(objectMapper, electionEventService, verificationCardSetRepository);
+		verificationCardSetService = new VerificationCardSetService(electionEventService, verificationCardSetRepository);
 	}
 
 	@BeforeEach
@@ -94,7 +90,7 @@ class VerificationCardSetServiceTest {
 	}
 
 	@Test
-	void getVerificationCardSetEntityWhenEntityPresentReturns() throws JsonProcessingException {
+	void getVerificationCardSetEntityWhenEntityPresentReturns() {
 		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
 		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
@@ -103,8 +99,6 @@ class VerificationCardSetServiceTest {
 				.setBallotBoxId(verificationCardSetContext.ballotBoxId())
 				.setGracePeriod(verificationCardSetContext.gracePeriod())
 				.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
-				.setCiSelections(verificationCardSetContext.ciSelections())
-				.setListOfWriteInOptions(objectMapper.writeValueAsBytes(verificationCardSetContext.listOfWriteInOptions()))
 				.setBallotBoxStartTime(verificationCardSetContext.ballotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContext.ballotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContext.testBallotBox())
@@ -146,8 +140,8 @@ class VerificationCardSetServiceTest {
 				.map(PrimesMappingTableEntry::correctnessInformation)
 				.limit(numberOfCiSelections)
 				.toList();
-		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias,
-				verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, true,
-				numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions);
+		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
+				ballotBoxStartTime, ballotBoxFinishTime, true, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections,
+				listOfWriteInOptions);
 	}
 }

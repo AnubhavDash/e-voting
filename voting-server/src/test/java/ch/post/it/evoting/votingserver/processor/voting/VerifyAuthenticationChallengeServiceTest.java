@@ -20,7 +20,6 @@ import java.math.BigInteger;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -28,9 +27,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
@@ -42,14 +38,11 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.processor.ElectionEventRepository;
@@ -87,11 +80,10 @@ class VerifyAuthenticationChallengeServiceTest {
 		final VerificationCardService verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
 				5);
 
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final ElectionEventRepository electionEventRepository = mock(ElectionEventRepository.class);
 		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(objectMapper, electionEventService,
+		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
 		final VoterAuthenticationDataService voterAuthenticationDataService = new VoterAuthenticationDataService(verificationCardService,
 				verificationCardSetService);
@@ -169,19 +161,8 @@ class VerifyAuthenticationChallengeServiceTest {
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup, 1);
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final byte[] listOfWriteInOptionsBytes;
-		try {
-			listOfWriteInOptionsBytes = objectMapper.writeValueAsBytes(listOfWriteInOptions);
-		} catch (final JsonProcessingException e) {
-			throw new RuntimeException(e);
-		}
 
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2);
-
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
@@ -189,8 +170,6 @@ class VerifyAuthenticationChallengeServiceTest {
 				.setBallotBoxId(ballotBoxId)
 				.setGracePeriod(900)
 				.setPrimesMappingTable(primesMappingTable)
-				.setCiSelections(ciSelections)
-				.setListOfWriteInOptions(listOfWriteInOptionsBytes)
 				.setBallotBoxStartTime(ballotBoxStartTime)
 				.setBallotBoxFinishTime(ballotBoxFinishTime)
 				.setTestBallotBox(true)

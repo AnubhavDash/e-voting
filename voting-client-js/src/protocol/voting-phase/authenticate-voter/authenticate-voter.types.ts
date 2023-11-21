@@ -2,7 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { AuthenticationChallenge } from "./get-authentication-challenge.types";
+import {AuthenticationChallenge} from "./get-authentication-challenge.types";
 
 /**
  * @property {string} votingCardState - the voting card state.
@@ -45,6 +45,15 @@ export interface VoterAuthenticationData {
   verificationCardId: string;
   votingCardId: string;
   credentialId: string;
+}
+
+/**
+ * @property {string} verificationCardId - the verification card id.
+ * @property {string} verificationCardKeystore - the verification card keystore representation.
+ */
+export interface VerificationCardKeystore {
+  verificationCardId: string;
+  verificationCardKeystore: string;
 }
 
 /**
@@ -105,36 +114,15 @@ export interface PrimesMappingTableRaw {
 /**
  * @property {string} verificationCardState - the verification card state.
  * @property {VoterAuthenticationData} voterAuthenticationData - the voter context ids.
- * @property {string} verificationCard - all the verification card information.
+ * @property {VerificationCardKeystore} verificationCardKeystore - the verification card keystore.
  * @property {VotingClientPublicKeys} votingClientPublicKeys - contains the public keys.
  * @property {VoterMaterial} voterMaterial - the voter material.
  */
 export interface AuthenticateVoterResponsePayload {
   verificationCardState: string;
   voterAuthenticationData: VoterAuthenticationData;
-  verificationCard: string;
+  verificationCardKeystore: VerificationCardKeystore;
   votingClientPublicKeys: VotingClientPublicKeys;
   voterMaterial: VoterMaterial;
   primesMappingTable: PrimesMappingTableRaw;
-}
-
-/**
- * @property {string} id - the verification card id.
- * @property {string} verificationCardKeystore - the verification card keystore representation.
- * @property {string[]} encodedVotingOptions - encodedVotingOptions, the ballot encoded voting options.
- * @property {string[]} actualVotingOptions - actualVotingOptions, the ballot actual voting options.
- * @property {string[]} semanticInformation - semanticInformation, the ballot semantic information.
- * @property {string[]} ciSelections - ciSelections, the correctness information for selections.
- * @property {string[]} ciVotingOptions - ciVotingOptions, the correctness information for voting options.
- * @property {number} totalNumberOfWriteIns - totalNumberOfWriteIns, the total number write-ins.
- */
-export interface ParsedVerificationCard {
-  id: string;
-  verificationCardKeystore: string;
-  encodedVotingOptions: string[];
-  actualVotingOptions: string[];
-  semanticInformation: string[];
-  ciSelections: string[];
-  ciVotingOptions: string[];
-  totalNumberOfWriteIns?: number;
 }

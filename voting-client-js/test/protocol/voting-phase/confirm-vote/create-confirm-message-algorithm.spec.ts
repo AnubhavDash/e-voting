@@ -2,22 +2,20 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { ZqGroup } from "crypto-primitives-ts/lib/esm/math/zq_group";
-import { ZqElement } from "crypto-primitives-ts/lib/esm/math/zq_element";
-import { PrimitivesParams } from "../../../../src/services/primitives-params.types";
-import { byteArrayToInteger } from "crypto-primitives-ts/lib/esm/conversions";
-import { ImmutableUint8Array } from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import { createConfirmMessage } from "../../../../src/protocol/voting-phase/confirm-vote/create-confirm-message.algorithm";
-import { parsePrimitivesParams } from "../../../../src/services/primitives-params-parser";
-import { ParsedVerificationCard } from "../../../../src/protocol/voting-phase/authenticate-voter/authenticate-voter.types";
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {PrimitivesParams} from "../../../../src/services/primitives-params.types";
+import {byteArrayToInteger} from "crypto-primitives-ts/lib/esm/conversions";
+import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
+import {createConfirmMessage} from "../../../../src/protocol/voting-phase/confirm-vote/create-confirm-message.algorithm";
+import {parsePrimitivesParams} from "../../../../src/services/primitives-params-parser";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 import verificationCardSecretKeyBytes from "../../../tools/data/verificationCardSecretKeyBytes.json";
 
 describe("Create confirm message algorithm", function() {
 
-  const parsedVerificationCard: ParsedVerificationCard = JSON.parse(authenticateVoterResponseJson.verificationCard);
-  const primitivesParams: PrimitivesParams = parsePrimitivesParams(authenticateVoterResponseJson.votingClientPublicKeys, parsedVerificationCard, authenticateVoterResponseJson.primesMappingTable);
+  const primitivesParams: PrimitivesParams = parsePrimitivesParams(authenticateVoterResponseJson.votingClientPublicKeys, authenticateVoterResponseJson.primesMappingTable);
   const k_id = byteArrayToInteger(ImmutableUint8Array.from(verificationCardSecretKeyBytes));
   const verificationCardSecretKey = ZqElement.create(k_id, ZqGroup.sameOrderAs(primitivesParams.encryptionGroup));
 

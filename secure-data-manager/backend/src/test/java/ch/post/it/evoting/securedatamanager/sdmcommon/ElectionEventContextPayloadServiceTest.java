@@ -46,6 +46,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.WebClientFactory;
 
@@ -108,15 +110,13 @@ class ElectionEventContextPayloadServiceTest {
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberVotingCards = 10;
 		final int gracePeriod = 900;
-		final int primesMappingTableSize = 2;
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, primesMappingTableSize);
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, 1);
+		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2, 2);
+		final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
+				primesMappingTable);
 
 		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
-				finishTime, testBallotBox, numberVotingCards,
-				gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions);
+				finishTime, testBallotBox, numberVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions);
 	}
 
 	@Nested

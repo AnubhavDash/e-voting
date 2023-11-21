@@ -4,17 +4,16 @@
 
 /* jshint maxlen: 6666 */
 
-import { NullPointerError } from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
-import { IllegalArgumentError } from "crypto-primitives-ts/lib/cjs/error/illegal_argument_error";
-import { FailedValidationError } from "../../src/services/failed-validation-error";
-import { ParsedVerificationCard } from "../../src/protocol/voting-phase/authenticate-voter/authenticate-voter.types";
+import {NullPointerError} from "crypto-primitives-ts/lib/cjs/error/null_pointer_error";
+import {IllegalArgumentError} from "crypto-primitives-ts/lib/cjs/error/illegal_argument_error";
+import {FailedValidationError} from "../../src/services/failed-validation-error";
 import {
 	validateActualVotingOptions,
 	validateBallotCastingKey,
-	validateSVK,
 	validateBase64String,
 	validateExtendedAuthenticationFactor,
 	validateNonBlankUCS,
+	validateSVK,
 	validateUUID,
 	validateXsToken
 } from "../../src/services/format-validator";
@@ -69,8 +68,7 @@ describe('Validations methods', function (): void {
 		});
 
 		test('with valid argument should validate and return a base64 string', function (): void {
-			const parsedVerificationCard: ParsedVerificationCard = JSON.parse(authenticateVoterResponseJson.verificationCard);
-			expect(() => validateBase64String(parsedVerificationCard.verificationCardKeystore)).not.toThrow();
+			expect(() => validateBase64String(authenticateVoterResponseJson.verificationCardKeystore.verificationCardKeystore)).not.toThrow();
 		});
 	});
 

@@ -2,17 +2,16 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
-import { checkNotNull } from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import { PrimesMappingTable } from "../../../../model/primes-mapping-table";
-import { PrimesMappingTableEntry } from "../../../../model/primes-mapping-table-entry";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
+import {PrimesMappingTableEntry} from "../../../../model/primes-mapping-table-entry";
 
 /**
  * Implements the GetSemanticInformation algorithm.
  *
- * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null. {@link PrimesMappingTableEntry}
- * constructor validate the actual voting option.
+ * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null.
  *
  * @returns {string[]} - the list of semantic information.
  */

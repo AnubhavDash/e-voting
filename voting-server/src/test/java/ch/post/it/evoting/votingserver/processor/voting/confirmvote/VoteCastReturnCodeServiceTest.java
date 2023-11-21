@@ -39,7 +39,6 @@ import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
@@ -88,8 +87,8 @@ class VoteCastReturnCodeServiceTest {
 				5);
 		signatureKeystoreService = mock(SignatureKeystoreService.class);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
-		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(DomainObjectMapper.getNewInstance(),
-				electionEventService, verificationCardSetRepository);
+		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
+				verificationCardSetRepository);
 		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
 		final ReturnCodesMappingTableService returnCodesMappingTableService = new ReturnCodesMappingTableService(verificationCardSetService,
 				returnCodesMappingTableRepository, 10);

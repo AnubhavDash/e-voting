@@ -44,6 +44,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
@@ -224,11 +225,12 @@ class MixOfflineFacadeTest {
 		void eventAndDbContainSameIds() {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3));
-			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
-					createVerificationCardSet(ID_3),
-					createVerificationCardSet(ID_1),
-					createVerificationCardSet(ID_2)
-			));
+			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts())
+					.thenReturn(List.of(
+							createVerificationCardSet(ID_3),
+							createVerificationCardSet(ID_1),
+							createVerificationCardSet(ID_2)
+					));
 
 			// when
 			final ThrowingCallable validation = () -> mixFacade.validateBallotBoxConsistency(ANY_ID);
@@ -333,11 +335,10 @@ class MixOfflineFacadeTest {
 			final LocalDateTime startTime = LocalDateTime.now();
 			final LocalDateTime finishTime = startTime.plusDays(5);
 			final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-			final int primesMappingTableSize = 2;
-			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, primesMappingTableSize);
-			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					encryptionGroup, 1);
+			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2, 2);
+			final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
+			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
+					primesMappingTable);
 
 			return new VerificationCardSetContext.Builder()
 					.setVerificationCardSetId(ANY_ID)

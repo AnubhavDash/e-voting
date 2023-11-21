@@ -6,17 +6,14 @@ import {getKey} from "../../../../src/protocol/voting-phase/authenticate-voter/g
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {PrimitivesParams} from "../../../../src/services/primitives-params.types";
 import {parsePrimitivesParams} from "../../../../src/services/primitives-params-parser";
-import {ParsedVerificationCard} from "../../../../src/protocol/voting-phase/authenticate-voter/authenticate-voter.types";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 
 describe("Get key algorithm", function () {
 
 	test("should return a private key", async function (): Promise<void> {
-		const parsedVerificationCard: ParsedVerificationCard = JSON.parse(authenticateVoterResponseJson.verificationCard);
 		const primitivesParams: PrimitivesParams = parsePrimitivesParams(
 			authenticateVoterResponseJson.votingClientPublicKeys,
-			parsedVerificationCard,
 			authenticateVoterResponseJson.primesMappingTable
 		);
 
@@ -33,8 +30,8 @@ describe("Get key algorithm", function () {
 				characterLengthOfTheStartVotingKey: 24
 			},
 			"ptbni9gqn4kz2yk5s429rrmt",
-			parsedVerificationCard.verificationCardKeystore,
-			parsedVerificationCard.id
+			authenticateVoterResponseJson.verificationCardKeystore.verificationCardKeystore,
+			authenticateVoterResponseJson.verificationCardKeystore.verificationCardId
 		);
 
 		expect(key.value.toString()).toBe(expectedValue);

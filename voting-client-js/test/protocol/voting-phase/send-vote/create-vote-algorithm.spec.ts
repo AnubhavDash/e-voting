@@ -2,19 +2,18 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { Vote } from "../../../../src/protocol/voting-phase/send-vote/send-vote.types";
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { ZqGroup } from "crypto-primitives-ts/lib/esm/math/zq_group";
-import { GqElement } from "crypto-primitives-ts/lib/esm/math/gq_element";
-import { ZqElement } from "crypto-primitives-ts/lib/esm/math/zq_element";
-import { createVote } from "../../../../src/protocol/voting-phase/send-vote/create-vote.algorithm";
-import { getGqGroup } from "../../../tools/data/group-test-data";
-import { GqGroupGenerator } from "../../../tools/generators/gq-group-generator";
-import { PrimitivesParams } from "../../../../src/services/primitives-params.types";
-import { ZqGroupGenerator } from "../../../tools/generators/zq-group-generator";
-import { parsePrimitivesParams } from "../../../../src/services/primitives-params-parser";
-import { ParsedVerificationCard } from "../../../../src/protocol/voting-phase/authenticate-voter/authenticate-voter.types";
-import { ElGamalMultiRecipientPublicKey } from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
+import {Vote} from "../../../../src/protocol/voting-phase/send-vote/send-vote.types";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
+import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {createVote} from "../../../../src/protocol/voting-phase/send-vote/create-vote.algorithm";
+import {getGqGroup} from "../../../tools/data/group-test-data";
+import {GqGroupGenerator} from "../../../tools/generators/gq-group-generator";
+import {PrimitivesParams} from "../../../../src/services/primitives-params.types";
+import {ZqGroupGenerator} from "../../../tools/generators/zq-group-generator";
+import {parsePrimitivesParams} from "../../../../src/services/primitives-params-parser";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 
@@ -23,7 +22,6 @@ describe("Create vote algorithm", function(): void {
 
   const primitivesParams: PrimitivesParams = parsePrimitivesParams(
     authenticateVoterResponseJson.votingClientPublicKeys,
-    JSON.parse(authenticateVoterResponseJson.verificationCard),
     authenticateVoterResponseJson.primesMappingTable
   );
 
@@ -38,8 +36,6 @@ describe("Create vote algorithm", function(): void {
   const zqGroup: ZqGroup = ZqGroup.sameOrderAs(primitivesParams.encryptionGroup);
   const zqGroupGenerator: ZqGroupGenerator = new ZqGroupGenerator(zqGroup);
   const verificationCardSecretKey: ZqElement = zqGroupGenerator.genRandomZqElementMember();
-
-  const parsedVerificationCard: ParsedVerificationCard = JSON.parse(authenticateVoterResponseJson.verificationCard);
 
   const actualVotingOptions: string [] = [
     "ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572", // 7
@@ -62,7 +58,7 @@ describe("Create vote algorithm", function(): void {
         primesMappingTable: primitivesParams.primesMappingTable,
         numberOfAllowedWriteInsPlusOne: primitivesParams.totalNumberOfWriteIns + 1
       },
-      testParameters.verificationCardId || parsedVerificationCard.id,
+      testParameters.verificationCardId || authenticateVoterResponseJson.verificationCardKeystore.verificationCardId,
       testParameters.selectedVotingOptions || getSelectedVotingOptions(actualVotingOptions, 2),
       testParameters.selectedWriteIns || ["Eins Hans"],
       testParameters.electionPublicKey || electionPublicKey,

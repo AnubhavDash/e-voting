@@ -36,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -217,11 +218,12 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 		final Ballot ballot = genBallot(electionEventId, random.genRandomBase16String(ID_LENGTH));
 		final VoterMaterial voterMaterial = new VoterMaterial(ballot, "ballot tests", List.of("1111", "2222", "3333", "4444"), "55555555");
 
-		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId,
-				random.genRandomBase16String(ID_LENGTH),
+		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, random.genRandomBase16String(ID_LENGTH),
 				random.genRandomBase16String(ID_LENGTH), random.genRandomBase16String(ID_LENGTH), ballot.id(),
-				random.genRandomBase16String(ID_LENGTH),
-				random.genRandomBase16String(ID_LENGTH), credentialId);
+				random.genRandomBase16String(ID_LENGTH), random.genRandomBase16String(ID_LENGTH), credentialId);
+
+		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(random.genRandomBase16String(ID_LENGTH),
+				random.genRandomBase64String(4));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup, elGamalGenerator.genRandomPublicKey(1),
@@ -231,7 +233,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 		final int size = 7;
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, size);
 
-		return new AuthenticateVoterResponsePayload(VerificationCardState.INITIAL, voterMaterial, voterAuthenticationData, "verification card",
+		return new AuthenticateVoterResponsePayload(VerificationCardState.INITIAL, voterMaterial, voterAuthenticationData, verificationCardKeystore,
 				votingClientPublicKeys, primesMappingTable);
 	}
 

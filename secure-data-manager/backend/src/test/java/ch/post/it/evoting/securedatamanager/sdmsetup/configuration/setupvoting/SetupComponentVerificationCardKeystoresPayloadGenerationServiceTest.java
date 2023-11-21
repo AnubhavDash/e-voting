@@ -59,6 +59,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPayloadService;
@@ -183,9 +185,10 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys =
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
 
-			final int primesMappingTableSize = 2;
-			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, primesMappingTableSize);
-			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2, 2);
+			final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
+			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
+					primesMappingTable);
 
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
@@ -237,8 +240,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final String verificationCardSetDescription = verificationCardSetId + "_description";
 			final LocalDateTime startTime = LocalDateTime.now();
 			final LocalDateTime finishTime = startTime.plusDays(5);
-			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					gqGroup, 1);
+
 			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId,
 					verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime, finishTime, true, 10, 900, primesMappingTable,
 					ciSelections, listOfWriteInOptions);

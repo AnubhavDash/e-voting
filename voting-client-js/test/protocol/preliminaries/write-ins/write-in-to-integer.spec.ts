@@ -2,15 +2,15 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { ZqGroup } from "crypto-primitives-ts/lib/esm/math/zq_group";
-import { ZqElement } from "crypto-primitives-ts/lib/esm/math/zq_element";
-import { getGqGroup } from "../../../tools/data/group-test-data";
-import { PrimitivesParams } from "../../../../src/services/primitives-params.types";
-import { WRITE_IN_ALPHABET } from "../../../../src/protocol/preliminaries/write-ins/write-in-alphabet";
-import { ImmutableBigInteger } from "crypto-primitives-ts/lib/esm/immutable_big_integer";
-import { parsePrimitivesParams } from "../../../../src/services/primitives-params-parser";
-import { checkExpLength, writeInToInteger } from "../../../../src/protocol/preliminaries/write-ins/write-in-to-integer.algorithm";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {getGqGroup} from "../../../tools/data/group-test-data";
+import {PrimitivesParams} from "../../../../src/services/primitives-params.types";
+import {WRITE_IN_ALPHABET} from "../../../../src/protocol/preliminaries/write-ins/write-in-alphabet";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {parsePrimitivesParams} from "../../../../src/services/primitives-params-parser";
+import {checkExpLength, writeInToInteger} from "../../../../src/protocol/preliminaries/write-ins/write-in-to-integer.algorithm";
 
 import realValuesJson from "../../../tools/data/write-in-to-integer.json";
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
@@ -59,7 +59,6 @@ describe("checkExpLength method", (): void => {
 
   const primitivesParams: PrimitivesParams = parsePrimitivesParams(
     authenticateVoterResponseJson.votingClientPublicKeys,
-    JSON.parse(authenticateVoterResponseJson.verificationCard),
     authenticateVoterResponseJson.primesMappingTable
   );
   const encryptionGroup: GqGroup = primitivesParams.encryptionGroup;

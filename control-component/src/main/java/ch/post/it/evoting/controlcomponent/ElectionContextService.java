@@ -12,7 +12,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 
 @Service
 public class ElectionContextService {
@@ -21,16 +23,19 @@ public class ElectionContextService {
 	private final ElectionEventService electionEventService;
 	private final ElectionContextRepository electionContextRepository;
 	private final VerificationCardSetService verificationCardSetService;
+	private final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm;
 
 	public ElectionContextService(
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
 			final ElectionContextRepository electionContextRepository,
-			final VerificationCardSetService verificationCardSetService) {
+			final VerificationCardSetService verificationCardSetService,
+			final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
 		this.electionContextRepository = electionContextRepository;
 		this.verificationCardSetService = verificationCardSetService;
+		this.getWriteInEncodedVotingOptionsAlgorithm = getWriteInEncodedVotingOptionsAlgorithm;
 	}
 
 	@Transactional
@@ -72,8 +77,9 @@ public class ElectionContextService {
 		return verificationCardSetService.findAllByElectionEventId(electionEventId).stream()
 				.parallel()
 				.map(ballotBoxService::getBallotBox)
-				.map(BallotBoxEntity::getNumberOfWriteInsPlusOne)
-				.map(numberOfWriteInsPlusOne -> numberOfWriteInsPlusOne - 1)
+				.map(BallotBoxEntity::getPrimesMappingTable)
+				.map(getWriteInEncodedVotingOptionsAlgorithm::getWriteInEncodedVotingOptions)
+				.map(GroupVector::size)
 				.max(Integer::compareTo)
 				.orElse(0);
 	}

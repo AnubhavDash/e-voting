@@ -8,8 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -21,7 +19,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 import ch.post.it.evoting.domain.converters.BooleanConverter;
-import ch.post.it.evoting.domain.converters.ListConverter;
 import ch.post.it.evoting.domain.converters.PrimesMappingTableConverter;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
@@ -45,11 +42,6 @@ public class VerificationCardSetEntity {
 	@Convert(converter = PrimesMappingTableConverter.class)
 	private PrimesMappingTable primesMappingTable;
 
-	@Convert(converter = ListConverter.class)
-	private List<String> ciSelections;
-
-	private byte[] listOfWriteInOptions;
-
 	private LocalDateTime ballotBoxStartTime;
 
 	private LocalDateTime ballotBoxFinishTime;
@@ -63,10 +55,9 @@ public class VerificationCardSetEntity {
 	public VerificationCardSetEntity() {
 	}
 
-	private VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity,
-			final String ballotBoxId, final int gracePeriod, final PrimesMappingTable primesMappingTable, final List<String> ciSelections,
-			final byte[] listOfWriteInOptions, final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime,
-			final boolean testBallotBox) {
+	private VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity, final String ballotBoxId,
+			final int gracePeriod, final PrimesMappingTable primesMappingTable, final LocalDateTime ballotBoxStartTime,
+			final LocalDateTime ballotBoxFinishTime, final boolean testBallotBox) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.ballotBoxId = validateUUID(ballotBoxId);
@@ -80,16 +71,6 @@ public class VerificationCardSetEntity {
 		this.ballotBoxFinishTime = ballotBoxFinishTime;
 
 		this.primesMappingTable = checkNotNull(primesMappingTable);
-
-		this.ciSelections = checkNotNull(ciSelections);
-		this.listOfWriteInOptions = checkNotNull(listOfWriteInOptions);
-		checkArgument(!this.ciSelections.isEmpty(), "The ci selections must not be empty.");
-		final List<String> ciVotingOptions = primesMappingTable.getCiVotingOptions();
-		checkArgument(this.ciSelections.size() < ciVotingOptions.size(),
-				"The size of ci selections must be strictly smaller than the size of the primes mapping table. [ciSelections: %s, primesMappingTable: %s]",
-				this.ciSelections.size(), ciVotingOptions.size());
-		checkArgument(this.ciSelections.stream().parallel().allMatch(ciVotingOptions::contains),
-				"Each ci selection must be part of the primes mapping table.");
 		this.testBallotBox = testBallotBox;
 	}
 
@@ -107,14 +88,6 @@ public class VerificationCardSetEntity {
 
 	public int getGracePeriod() {
 		return gracePeriod;
-	}
-
-	public List<String> getCiSelections() {
-		return List.copyOf(ciSelections);
-	}
-
-	public byte[] getListOfWriteInOptions() {
-		return Arrays.copyOf(listOfWriteInOptions, listOfWriteInOptions.length);
 	}
 
 	public LocalDateTime getBallotBoxStartTime() {
@@ -135,8 +108,6 @@ public class VerificationCardSetEntity {
 		private String ballotBoxId;
 		private int gracePeriod;
 		private PrimesMappingTable primesMappingTable;
-		private List<String> ciSelections;
-		private byte[] listOfWriteInOptions;
 		private LocalDateTime ballotBoxStartTime;
 		private LocalDateTime ballotBoxFinishTime;
 		private boolean testBallotBox;
@@ -166,16 +137,6 @@ public class VerificationCardSetEntity {
 			return this;
 		}
 
-		public Builder setCiSelections(final List<String> ciSelections) {
-			this.ciSelections = List.copyOf(ciSelections);
-			return this;
-		}
-
-		public Builder setListOfWriteInOptions(final byte[] listOfWriteInOptions) {
-			this.listOfWriteInOptions = Arrays.copyOf(listOfWriteInOptions, listOfWriteInOptions.length);
-			return this;
-		}
-
 		public Builder setBallotBoxStartTime(final LocalDateTime ballotBoxStartTime) {
 			this.ballotBoxStartTime = ballotBoxStartTime;
 			return this;
@@ -193,7 +154,7 @@ public class VerificationCardSetEntity {
 
 		public VerificationCardSetEntity build() {
 			return new VerificationCardSetEntity(verificationCardSetId, electionEventEntity, ballotBoxId, gracePeriod, primesMappingTable,
-					ciSelections, listOfWriteInOptions, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox);
+					ballotBoxStartTime, ballotBoxFinishTime, testBallotBox);
 		}
 	}
 }

@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -237,11 +236,10 @@ class IdentifierValidationServiceTest {
 				.setBallotBoxId(ballotBoxId)
 				.setGracePeriod(900)
 				.setPrimesMappingTable(primesMappingTable)
-				.setCiSelections(ciSelections)
-				.setListOfWriteInOptions(new byte[] { 5, 17, 31, 43 })
 				.setBallotBoxStartTime(ballotBoxStartTime)
 				.setBallotBoxFinishTime(ballotBoxFinishTime)
-				.setTestBallotBox(true).build();
+				.setTestBallotBox(true)
+				.build();
 
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
