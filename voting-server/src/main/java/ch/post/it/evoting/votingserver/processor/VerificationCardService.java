@@ -17,7 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.base.Preconditions;
@@ -223,7 +222,7 @@ public class VerificationCardService {
 	 * @throws NullPointerException      if {@code verificationCardId} is null.
 	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
 	 */
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	@Transactional
 	public void saveConfirmingState(final String verificationCardId) {
 		validateUUID(verificationCardId);
 

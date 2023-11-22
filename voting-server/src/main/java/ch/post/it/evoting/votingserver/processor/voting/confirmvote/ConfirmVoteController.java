@@ -94,7 +94,8 @@ public class ConfirmVoteController {
 		verifyAuthenticationChallengeService.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, authenticationChallenge);
 
 		// Retrieve Vote Cast Code.
-		final String shortVoteCastReturnCode = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey());
+		final String correlationId = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey());
+		final String shortVoteCastReturnCode = voteCastReturnCodeService.waitForResponse(correlationId);
 
 		return new ConfirmVoteResponsePayload(shortVoteCastReturnCode);
 	}

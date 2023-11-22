@@ -15,6 +15,8 @@ import ch.post.it.evoting.controlcomponent.configuration.setupvoting.GenEncLongC
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.KeyGenerationProcessor;
 import ch.post.it.evoting.controlcomponent.configuration.setupvoting.LongVoteCastReturnCodesAllowListProcessor;
 import ch.post.it.evoting.controlcomponent.tally.mixonline.MixDecryptMessagingService;
+import ch.post.it.evoting.controlcomponent.voting.confirmvote.LongVoteCastReturnCodesShareHashProcessor;
+import ch.post.it.evoting.controlcomponent.voting.confirmvote.LongVoteCastReturnCodesShareVerifyProcessor;
 import ch.post.it.evoting.controlcomponent.voting.sendvote.LCCShareProcessor;
 import ch.post.it.evoting.controlcomponent.voting.sendvote.PartialDecryptProcessor;
 import ch.post.it.evoting.domain.ContextIdExtractor;
@@ -25,6 +27,10 @@ import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCod
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
@@ -46,6 +52,8 @@ public class MessageConsumerConfiguration {
 	private final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor;
 	private final SetupComponentPublicKeysProcessor setupComponentPublicKeysProcessor;
 	private final LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor;
+	private final LongVoteCastReturnCodesShareHashProcessor longVoteCastReturnCodesShareHashProcessor;
+	private final LongVoteCastReturnCodesShareVerifyProcessor longVoteCastReturnCodesShareVerifyProcessor;
 
 	public MessageConsumerConfiguration(
 			final LCCShareProcessor lccShareProcessor,
@@ -55,8 +63,9 @@ public class MessageConsumerConfiguration {
 			final MixDecryptMessagingService mixDecryptMessagingService,
 			final GenEncLongCodeSharesProcessor genEncLongCodeSharesProcessor,
 			final SetupComponentPublicKeysProcessor setupComponentPublicKeysProcessor,
-			final LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor
-	) {
+			final LongVoteCastReturnCodesAllowListProcessor longVoteCastReturnCodesAllowListProcessor,
+			final LongVoteCastReturnCodesShareHashProcessor longVoteCastReturnCodesShareHashProcessor,
+			final LongVoteCastReturnCodesShareVerifyProcessor longVoteCastReturnCodesShareVerifyProcessor) {
 		this.lccShareProcessor = lccShareProcessor;
 		this.keyGenerationProcessor = keyGenerationProcessor;
 		this.partialDecryptProcessor = partialDecryptProcessor;
@@ -65,6 +74,8 @@ public class MessageConsumerConfiguration {
 		this.genEncLongCodeSharesProcessor = genEncLongCodeSharesProcessor;
 		this.setupComponentPublicKeysProcessor = setupComponentPublicKeysProcessor;
 		this.longVoteCastReturnCodesAllowListProcessor = longVoteCastReturnCodesAllowListProcessor;
+		this.longVoteCastReturnCodesShareHashProcessor = longVoteCastReturnCodesShareHashProcessor;
+		this.longVoteCastReturnCodesShareVerifyProcessor = longVoteCastReturnCodesShareVerifyProcessor;
 	}
 
 	@Bean
@@ -77,8 +88,34 @@ public class MessageConsumerConfiguration {
 				setupComponentPublicKeysConfiguration(),
 				votingServerEncryptedVoteConfiguration(),
 				longVoteCastReturnCodesAllowListConfiguration(),
-				combinedControlComponentPartialDecryptConfiguration()
+				combinedControlComponentPartialDecryptConfiguration(),
+				votingServerConfirmPayloadConfiguration(),
+				controlComponenthlVCCRequestPayloadConfiguration()
 		);
+	}
+
+	private MessageConsumer.Configuration<ControlComponenthlVCCRequestPayload, ControlComponentlVCCSharePayload> controlComponenthlVCCRequestPayloadConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				ControlComponenthlVCCRequestPayload.class,
+				longVoteCastReturnCodesShareVerifyProcessor::verifyPayloadSignature,
+				Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH,
+				longVoteCastReturnCodesShareVerifyProcessor::onRequest,
+				ContextIdExtractor::extract,
+				longVoteCastReturnCodesShareVerifyProcessor::deserializeRequest,
+				ControlComponentlVCCSharePayload.class,
+				longVoteCastReturnCodesShareVerifyProcessor::serializeResponse);
+	}
+
+	private MessageConsumer.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCPayload> votingServerConfirmPayloadConfiguration() {
+		return new MessageConsumer.Configuration<>(
+				VotingServerConfirmPayload.class,
+				longVoteCastReturnCodesShareHashProcessor::verifyPayloadSignature,
+				Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH,
+				longVoteCastReturnCodesShareHashProcessor::onRequest,
+				ContextIdExtractor::extract,
+				longVoteCastReturnCodesShareHashProcessor::deserializeRequest,
+				ControlComponenthlVCCPayload.class,
+				longVoteCastReturnCodesShareHashProcessor::serializeResponse);
 	}
 
 	private MessageConsumer.Configuration<SetupComponentPublicKeysPayload, SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysConfiguration() {

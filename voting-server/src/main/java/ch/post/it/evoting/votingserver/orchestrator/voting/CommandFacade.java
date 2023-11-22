@@ -15,7 +15,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.commandmessaging.Command;
@@ -41,13 +40,6 @@ public class CommandFacade {
 		this.commandRepository = commandRepository;
 	}
 
-	@Deprecated(forRemoval = true)
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveRequestInNewTransaction(final byte[] payload, final String correlationId, final String contextId, final Context context,
-			final int nodeId) {
-		saveRequest(payload, correlationId, contextId, context, nodeId);
-	}
-
 	@Transactional
 	public void saveRequest(final byte[] payload, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
@@ -59,13 +51,6 @@ public class CommandFacade {
 				.build();
 		commandService.saveRequest(commandId, payload);
 		LOGGER.info("Saved request. [commandId: {}]", commandId);
-	}
-
-	@Deprecated(forRemoval = true)
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public boolean saveResponseInNewTransaction(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
-			final int nodeId) {
-		return saveResponse(encodedResponse, correlationId, contextId, context, nodeId);
 	}
 
 	@Transactional

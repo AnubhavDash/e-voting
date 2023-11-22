@@ -1,35 +1,43 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.orchestrator.voting.confirmvote;
+package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
+import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
+import org.springframework.test.annotation.DirtiesContext;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
@@ -38,29 +46,49 @@ import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePay
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
+import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
+import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
+import ch.post.it.evoting.votingserver.processor.ElectionEventService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 
-class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
+class VoteCastReturnCodeServiceIT extends IntegrationTestSupport {
 
 	private static GqGroup encryptionGroup;
 	private static ConfirmationKey confirmationKey;
 	private static ContextIds contextIds;
 
-	@Autowired
-	private LongVoteCastReturnCodesSharesService longVoteCastReturnCodesSharesService;
-
+	@SpyBean
+	SignatureKeystore<Alias> signatureKeystore;
+	@SpyBean
+	ExtractVCCAlgorithm extractVCCAlgorithm;
+	@SpyBean
+	VerificationCardService verificationCardService;
+	private VoteCastReturnCodeService voteCastReturnCodeService;
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
-
+	@Autowired
+	private MessageProducer messageProducer;
+	@Autowired
+	private CommandFacade commandFacade;
+	@Autowired
+	private Serializer serializer;
+	@Autowired
+	private WorkflowShelfService workflowShelfService;
+	@Autowired
+	private ResponseCompletionService responseCompletionService;
+	@Autowired
+	private ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	@Autowired
 	private Hash hash;
-
-	@AfterEach
-	void cleanUp() {
-		broadcastIntegrationTestService.cleanUpOrchestrator();
-	}
 
 	@BeforeAll
 	static void setUpAll() {
@@ -70,8 +98,27 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 	}
 
+	@BeforeEach
+	void setup() throws SignatureException {
+		ElectionEventService electionEventService = mock(ElectionEventService.class);
+
+		when(electionEventService.getEncryptionGroup(ELECTION_EVENT_ID)).thenReturn(encryptionGroup);
+
+		doReturn(true).when(signatureKeystore).verifySignature(any(), any(), any(), any());
+		doReturn(new byte[] { 1, 2, 3 }).when(signatureKeystore).generateSignature(any(), any());
+		doReturn(new ExtractVCCOutput("12345678")).when(extractVCCAlgorithm).extractVCC(any(), any());
+		doNothing().when(verificationCardService).saveConfirmingState(any());
+		doNothing().when(verificationCardService).saveConfirmedState(any(), any());
+		doReturn(5).when(verificationCardService).incrementConfirmationAttempts(any());
+
+		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
+				signatureKeystore, returnCodesMappingTableSupplier, messageProducer, commandFacade, serializer, workflowShelfService,
+				responseCompletionService);
+	}
+
 	@Test
 	@DisplayName("Process create LVCC Share Contributions")
+	@DirtiesContext(methodMode = DirtiesContext.MethodMode.AFTER_METHOD)
 	void happyPath() throws InterruptedException {
 
 		final Context firstContext = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH;
@@ -91,27 +138,28 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			longVoteCastReturnCodesSharesService.getLongVoteCastReturnCodesContributions(contextIds,
+			final String correlationId = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds,
 					votingServerConfirmPayload.getConfirmationKey().element());
-
+			voteCastReturnCodeService.waitForResponse(correlationId);
 			serviceCountDownLatch.countDown();
 		});
 
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(firstContext, contextId, 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN, CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN,
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondContext, contextId, 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN, VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN,
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::generateControlComponentlVCCSharePayload);
 
 		assertTrue(serviceCountDownLatch.await(30, SECONDS));
 	}
 
 	@Test
-	@DisplayName("Process create LVCC Share Contributions")
+	@DisplayName("Process create LVCC Share Contributions with wrong verification")
+	@DirtiesContext(methodMode = DirtiesContext.MethodMode.AFTER_METHOD)
 	void verifylVCCShareWithControlComponentlVCCSharePayloadNotVerifiedReturnsBadRequest() throws InterruptedException {
 
 		final Context firstContext = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH;
@@ -131,20 +179,21 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			longVoteCastReturnCodesSharesService.getLongVoteCastReturnCodesContributions(contextIds,
-					votingServerConfirmPayload.getConfirmationKey().element());
 
+			final String correlationId = voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds,
+					votingServerConfirmPayload.getConfirmationKey().element());
+			assertThrows(ConfirmationKeyInvalidException.class, () -> voteCastReturnCodeService.waitForResponse(correlationId));
 			serviceCountDownLatch.countDown();
 		});
 
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(firstContext, contextId, 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN, CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN,
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondContext, contextId, 30, SECONDS);
 
-		broadcastIntegrationTestService.respondWith(VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN, VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN,
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::generateControlComponentlVCCSharePayloadNotVerified);
 
 		assertTrue(serviceCountDownLatch.await(30, SECONDS));
@@ -165,7 +214,7 @@ class LongVoteCastReturnCodesSharesServiceIT extends IntegrationTestSupport {
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, randomGqElement);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey, true);
+				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, encryptionGroup, longVoteCastReturnCodesShare, true, confirmationKey);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;

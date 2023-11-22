@@ -35,7 +35,11 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 		final ConfirmationKey confirmationKey = mapper.reader()
 				.withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
-		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
+
+		final boolean hasSignature = node.get("signature") != null;
+
+		final CryptoPrimitivesSignature signature = hasSignature ?
+				mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class) : null;
 
 		final boolean isVerified = node.get("isVerified").asBoolean();
 		final LongVoteCastReturnCodesShare share = isVerified ?
@@ -43,7 +47,12 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 						.readValue(node.get("longVoteCastReturnCodesShare"), LongVoteCastReturnCodesShare.class) :
 				null;
 
-		return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-				verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
+		if (hasSignature) {
+			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
+					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
+		} else {
+			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
+					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey);
+		}
 	}
 }

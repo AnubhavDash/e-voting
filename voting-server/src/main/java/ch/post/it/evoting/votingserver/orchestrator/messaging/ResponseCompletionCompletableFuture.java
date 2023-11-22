@@ -50,7 +50,11 @@ public class ResponseCompletionCompletableFuture<T> {
 		try {
 			return completableFuture.get(timeout, unit);
 		} catch (final ExecutionException e) {
-			throw new IllegalStateException("This should not happen as the CompletableFuture does not execute any computation.");
+			if (e.getCause() instanceof RuntimeException runtimeException) {
+				throw runtimeException;
+			} else {
+				throw new IllegalStateException("This should not happen as the CompletableFuture does not execute any computation.");
+			}
 		} catch (final InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new CompletionException("The thread waiting for the CompletableFuture was interrupted.", e);
@@ -70,5 +74,11 @@ public class ResponseCompletionCompletableFuture<T> {
 	public boolean complete(final T value) {
 		checkNotNull(value);
 		return completableFuture.complete(value);
+	}
+
+	public boolean completeExceptionally(final RuntimeException exception) {
+		checkNotNull(exception);
+		return completableFuture.completeExceptionally(exception);
+
 	}
 }

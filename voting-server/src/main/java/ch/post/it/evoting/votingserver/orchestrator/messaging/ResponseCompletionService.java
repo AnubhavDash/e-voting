@@ -30,6 +30,7 @@ public class ResponseCompletionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ResponseCompletionService.class);
 	private static final String BROADCAST_TOPIC_EXCHANGE = "broadcast-topic-exchange";
 	private static final String ROUTING_KEY = "ResponseCompletionService";
+	private static final String HEADER_MESSAGE_TYPE = "message.type";
 	private final Serializer serializer;
 	private final Cache<String, CachedElement<?>> cache;
 	private final RabbitTemplate rabbitTemplate;
@@ -55,6 +56,22 @@ public class ResponseCompletionService {
 	public void notifyCompleted(final String correlationId) {
 		checkNotNull(correlationId);
 		notifyResponseCompleted(correlationId, new Empty());
+	}
+
+	public <T> void notifyException(final String correlationId, final RuntimeException exception) {
+		checkNotNull(correlationId);
+		checkNotNull(exception);
+
+		@SuppressWarnings("unchecked")
+		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
+
+		if (cachedElement != null) {
+			cachedElement.completableFuture().completeExceptionally(exception);
+			cache.invalidate(correlationId);
+		} else {
+			//broadcast to other instances
+			produceMessageToBroadcastQueue(correlationId, exception);
+		}
 	}
 
 	public <T> void notifyResponseCompleted(final String correlationId, final T response) {
@@ -127,6 +144,7 @@ public class ResponseCompletionService {
 
 		final Message rabbitMessage = new Message(payload);
 		rabbitMessage.getMessageProperties().setCorrelationId(correlationId);
+		rabbitMessage.getMessageProperties().setHeader(HEADER_MESSAGE_TYPE, message.getClass().getName());
 
 		rabbitTemplate.send(BROADCAST_TOPIC_EXCHANGE, ROUTING_KEY, rabbitMessage);
 		LOGGER.info("response has been broadcast for other instances. [correlationId: {}]", correlationId);
@@ -136,24 +154,48 @@ public class ResponseCompletionService {
 	private <T> void consumeMessageFromBroadcastQueue(final Message message) {
 		checkNotNull(message);
 		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
+		final String messageType = checkNotNull(message.getMessageProperties().getHeader(HEADER_MESSAGE_TYPE));
 
 		@SuppressWarnings("unchecked")
 		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
 
 		if (cachedElement != null) {
-			final T o;
-			final byte[] messageBytes = message.getBody();
-			if (cachedElement.clazz != null) {
-				o = serializer.deserialize(messageBytes, cachedElement.clazz);
+			if (!messageType.contains("Exception")) {
+				final T o;
+				final byte[] messageBytes = message.getBody();
+				if (cachedElement.clazz != null) {
+					o = serializer.deserialize(messageBytes, cachedElement.clazz);
+				} else {
+					o = serializer.deserialize(messageBytes, cachedElement.typeReference);
+				}
+				cachedElement.completableFuture().complete(o);
+				cache.invalidate(correlationId);
+				LOGGER.info("response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
 			} else {
-				o = serializer.deserialize(messageBytes, cachedElement.typeReference);
+				final byte[] messageBytes = message.getBody();
+				final RuntimeException o = (RuntimeException) serializer.deserialize(messageBytes, getExceptionType(messageType));
+
+				cachedElement.completableFuture().completeExceptionally(o);
+				cache.invalidate(correlationId);
+				LOGGER.info("response (exceptionally) has been handled after been received from broadcast message. [correlationId: {}]",
+						correlationId);
 			}
-			cachedElement.completableFuture().complete(o);
-			cache.invalidate(correlationId);
-			LOGGER.info("response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
 		} else {
 			LOGGER.info("response has been received from broadcast message but no one is registered for in this instance. [correlationId: {}]",
 					correlationId);
+		}
+	}
+
+	private Class<?> getExceptionType(final String messageType) {
+		try {
+			final Class<?> aClass = Class.forName(messageType);
+			if (RuntimeException.class.isAssignableFrom(aClass)) {
+				return aClass;
+			} else {
+				throw new IllegalArgumentException("exception is not a descendant of RuntimeException");
+			}
+		} catch (final ClassNotFoundException e) {
+			throw new IllegalArgumentException("class not found", e);
 		}
 	}
 

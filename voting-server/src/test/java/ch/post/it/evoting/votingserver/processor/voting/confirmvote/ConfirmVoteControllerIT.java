@@ -86,9 +86,11 @@ class ConfirmVoteControllerIT extends TestGroupSetup {
 				.when(verifyAuthenticationChallengeService)
 				.verifyAuthenticationChallenge(electionEventId, AuthenticationStep.CONFIRM_VOTE, confirmVotePayload.authenticationChallenge());
 
+		final String correlationId = "1234567890";
 		final String shortVoteCastReturnCode = "55555555";
 		when(voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmVotePayload.confirmationKey()))
-				.thenReturn(shortVoteCastReturnCode);
+				.thenReturn(correlationId);
+		when(voteCastReturnCodeService.waitForResponse(correlationId)).thenReturn(shortVoteCastReturnCode);
 
 		final String targetUrl = String.format(
 				"/api/v1/processor/voting/confirmvote/electionevent/%s/verificationcardset/%s/credentialId/%s/verificationcard/%s",

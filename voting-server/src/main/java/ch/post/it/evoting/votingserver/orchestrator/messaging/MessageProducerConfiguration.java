@@ -15,6 +15,8 @@ import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -34,8 +36,28 @@ public class MessageProducerConfiguration {
 				setupComponentVerificationDataPayloadConfiguration(),
 				decryptEncryptedPartialChoiceReturnCodesConfiguration(),
 				controlComponentKeyGenerationRequestPayloadConfiguration(),
-				combinedControlComponentPartialDecryptPayloadConfiguration()
+				combinedControlComponentPartialDecryptPayloadConfiguration(),
+				votingServerConfirmPayloadConfiguration(),
+				controlComponenthlVCCPayloadConfiguration()
 		);
+	}
+
+	private MessageProducer.Configuration<ControlComponenthlVCCRequestPayload> controlComponenthlVCCPayloadConfiguration() {
+		return new MessageProducer.Configuration<>(
+				ControlComponenthlVCCRequestPayload.class,
+				Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
+	}
+
+	private MessageProducer.Configuration<VotingServerConfirmPayload> votingServerConfirmPayloadConfiguration() {
+		return new MessageProducer.Configuration<>(
+				VotingServerConfirmPayload.class,
+				Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH,
+				ContextIdExtractor::extract,
+				CONTROL_COMPONENT,
+				true);
 	}
 
 	private MessageProducer.Configuration<SetupComponentPublicKeysPayload> setupComponentPublicKeyPayloadConfiguration() {

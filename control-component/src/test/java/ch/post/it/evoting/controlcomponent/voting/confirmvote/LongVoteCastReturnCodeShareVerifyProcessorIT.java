@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
+import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
@@ -54,6 +55,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -67,7 +69,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 
 	private static final Random random = RandomFactory.createRandom();
 
-	private static List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads;
+	private static ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload;
 	private static ContextIds contextIds;
 	private static GqGroup gqGroup;
 
@@ -162,12 +164,12 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		final CreateLVCCShareOutput createLVCCShareOutput = new CreateLVCCShareOutput(longVoteCastReturnCodeShare, "hash", 1);
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
-		controlComponenthlVCCPayloads = List.of(
+		controlComponenthlVCCRequestPayload = new ControlComponenthlVCCRequestPayload(List.of(
 				getSignedControlComponenthlVCCPayload(confirmationKey, 1, hashedLongVoteCastReturnCode),
 				getSignedControlComponenthlVCCPayload(confirmationKey, 2, otherCCRsHashedLongVoteCastReturnCodes.get(0)),
 				getSignedControlComponenthlVCCPayload(confirmationKey, 3, otherCCRsHashedLongVoteCastReturnCodes.get(1)),
 				getSignedControlComponenthlVCCPayload(confirmationKey, 4, otherCCRsHashedLongVoteCastReturnCodes.get(2))
-		);
+		));
 	}
 
 	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ConfirmationKey confirmationKey,
@@ -190,11 +192,12 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
+		messageProperties.setHeader(MESSAGE_TYPE, controlComponenthlVCCRequestPayload.getClass().getName());
 
-		final Message message = new Message(objectMapper.writeValueAsBytes(controlComponenthlVCCPayloads), messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_1, message);
+		final Message message = new Message(objectMapper.writeValueAsBytes(controlComponenthlVCCRequestPayload), messageProperties);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
 
-		final Message response = rabbitTemplate.receive(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, 5000);
+		final Message response = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
 
 		assertNotNull(response);
 

@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -14,15 +15,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
 import java.security.SignatureException;
 import java.util.List;
 import java.util.Optional;
 
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.commandmessaging.Command;
+import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -36,12 +43,19 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
+import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
+import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
+import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.processor.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
@@ -61,21 +75,24 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableS
 class VoteCastReturnCodeServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-
+	private static final Serializer serializer = new Serializer(DomainObjectMapper.getNewInstance());
+	private static final String FIRST_CORRELATION_ID = "1234567788990";
+	private static final String SECOND_CORRELATION_ID = "9876543210";
 	private static VoteCastReturnCodeService voteCastReturnCodeService;
-	private static OrchestratorFacade orchestratorFacade;
 	private static SignatureKeystoreService<Alias> signatureKeystoreService;
 	private static ElectionEventRepository electionEventRepository;
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardService verificationCardService;
+	private static WorkflowShelfService workflowShelfService;
 	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
-
+	private static MessageProducer messageProducer;
+	private static CommandFacade commandFacade;
+	private static ResponseCompletionService responseCompletionService;
 	private ContextIds contextIds;
 	private GqElement confirmationKey;
 
 	@BeforeAll
 	static void setupAll() {
-		orchestratorFacade = mock(OrchestratorFacade.class);
 		final ExtractVCCAlgorithm extractVCCAlgorithm = new ExtractVCCAlgorithm(HashFactory.createHash(), SymmetricFactory.createSymmetric(),
 				KeyDerivationFactory.createKeyDerivation());
 		electionEventRepository = mock(ElectionEventRepository.class);
@@ -83,8 +100,7 @@ class VoteCastReturnCodeServiceTest {
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
-		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService,
-				5);
+		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5);
 		signatureKeystoreService = mock(SignatureKeystoreService.class);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
@@ -93,13 +109,21 @@ class VoteCastReturnCodeServiceTest {
 		final ReturnCodesMappingTableService returnCodesMappingTableService = new ReturnCodesMappingTableService(verificationCardSetService,
 				returnCodesMappingTableRepository, 10);
 		final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier = new ReturnCodesMappingTableSupplier(returnCodesMappingTableService);
-		voteCastReturnCodeService = new VoteCastReturnCodeService(orchestratorFacade, extractVCCAlgorithm, electionEventService,
-				verificationCardService, signatureKeystoreService, returnCodesMappingTableSupplier);
+
+		messageProducer = mock(MessageProducer.class);
+
+		commandFacade = mock(CommandFacade.class);
+		workflowShelfService = mock(WorkflowShelfService.class);
+		responseCompletionService = mock(ResponseCompletionService.class);
+
+		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
+				signatureKeystoreService, returnCodesMappingTableSupplier, messageProducer, commandFacade, serializer, workflowShelfService,
+				responseCompletionService);
 	}
 
 	@BeforeEach
-	void setup() {
-		reset(orchestratorFacade, electionEventRepository, verificationCardRepository, signatureKeystoreService, returnCodesMappingTableRepository);
+	void setup() throws SignatureException {
+		reset(electionEventRepository, verificationCardRepository, signatureKeystoreService, returnCodesMappingTableRepository);
 		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
@@ -127,6 +151,28 @@ class VoteCastReturnCodeServiceTest {
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
+
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
+
+		when(messageProducer.generateCorrelationId()).thenReturn(FIRST_CORRELATION_ID).thenReturn(SECOND_CORRELATION_ID);
+
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload1 = getControlComponenthlVCCPayload(1, encryptionGroup);
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload2 = getControlComponenthlVCCPayload(2, encryptionGroup);
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload3 = getControlComponenthlVCCPayload(3, encryptionGroup);
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload4 = getControlComponenthlVCCPayload(4, encryptionGroup);
+
+		when(messageProducer.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
+			voteCastReturnCodeService.onControlComponenthlVCCPayload(FIRST_CORRELATION_ID, controlComponenthlVCCPayload4);
+			return true;
+		});
+
+		when(workflowShelfService.pullFromShelf(any(), any())).thenReturn(
+				new VoteCastReturnCodeService.ShelfElement(FIRST_CORRELATION_ID, contextIds, encryptionGroup));
+
+		when(commandFacade.getAllNodesResponses(FIRST_CORRELATION_ID)).thenReturn(
+				getControlComponenthlVCCCommands(FIRST_CORRELATION_ID, controlComponenthlVCCPayload1, controlComponenthlVCCPayload2,
+						controlComponenthlVCCPayload3,
+						controlComponenthlVCCPayload4));
 	}
 
 	@Test
@@ -151,7 +197,7 @@ class VoteCastReturnCodeServiceTest {
 
 	@Test
 	@DisplayName("when retrieving ControlComponentlVCCSharePayloads with a null signature throws an IllegalStateException")
-	void retrieveShortVoteCastCodeWhenRetrievingControlComponentlVCCSharePayloadWithNullSignatureThrows() {
+	void retrieveShortVoteCastCodeWhenRetrievingControlComponentlVCCSharePayloadWithNullSignatureThrows() throws SignatureException {
 		final GqGroup encryptionGroup = confirmationKey.getGroup();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -167,16 +213,24 @@ class VoteCastReturnCodeServiceTest {
 		final List<ControlComponentlVCCSharePayload> longVoteCastReturnCodesContributions = List.of(controlComponentlVCCSharePayload1,
 				controlComponentlVCCSharePayload2, controlComponentlVCCSharePayload3, controlComponentlVCCSharePayload4);
 
-		when(orchestratorFacade.getLongVoteCastReturnCodesContributions(contextIds, confirmationKey)).thenReturn(
-				longVoteCastReturnCodesContributions);
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
+
+		when(messageProducer.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
+			return true;
+		});
+
+		when(commandFacade.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
+				getControlComponentlVCCShareCommands(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload1, controlComponentlVCCSharePayload2,
+						controlComponentlVCCSharePayload3,
+						controlComponentlVCCSharePayload4));
 
 		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
 		final String expectedErrorMessage = String.format(
-				"The signature of the Control Component lVCC Share payload is null. [nodeId: %s, contextIds: %s]", 1,
-				contextIds);
+				"The signature of the Control Component lVCC Share payload is null. [nodeId: %s, contextIds: %s]", 1, contextIds);
 		assertEquals(expectedErrorMessage, exception.getMessage());
 	}
 
@@ -209,18 +263,25 @@ class VoteCastReturnCodeServiceTest {
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4 = new ControlComponentlVCCSharePayload(electionEventId,
 				verificationCardSetId, verificationCardId, 4, encryptionGroup, longVoteCastReturnCodesShare4, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
-		final List<ControlComponentlVCCSharePayload> longVoteCastReturnCodesContributions = List.of(controlComponentlVCCSharePayload1,
-				controlComponentlVCCSharePayload2, controlComponentlVCCSharePayload3, controlComponentlVCCSharePayload4);
 
-		when(orchestratorFacade.getLongVoteCastReturnCodesContributions(contextIds, confirmationKey)).thenReturn(
-				longVoteCastReturnCodesContributions);
+		when(messageProducer.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
+			return true;
+		});
+
+		when(commandFacade.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
+				getControlComponentlVCCShareCommands(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload1, controlComponentlVCCSharePayload2,
+						controlComponentlVCCSharePayload3,
+						controlComponentlVCCSharePayload4));
 
 		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
+
 		final String expectedErrorMessage = String.format("Signature of payload %s is invalid. [nodeId: %s, contextIds: %s]",
 				ControlComponentlVCCSharePayload.class.getSimpleName(), 1, contextIds);
+
 		assertEquals(expectedErrorMessage, exception.getMessage());
 	}
 
@@ -256,12 +317,19 @@ class VoteCastReturnCodeServiceTest {
 		final List<ControlComponentlVCCSharePayload> longVoteCastReturnCodesContributions = List.of(controlComponentlVCCSharePayload1,
 				controlComponentlVCCSharePayload2, controlComponentlVCCSharePayload3, controlComponentlVCCSharePayload4);
 
-		when(orchestratorFacade.getLongVoteCastReturnCodesContributions(contextIds, confirmationKey)).thenReturn(
-				longVoteCastReturnCodesContributions);
-
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
+
+		when(messageProducer.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
+			return true;
+		});
+
+		when(commandFacade.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
+				getControlComponentlVCCShareCommands(FIRST_CORRELATION_ID, controlComponentlVCCSharePayload1, controlComponentlVCCSharePayload2,
+						controlComponentlVCCSharePayload3,
+						controlComponentlVCCSharePayload4));
 
 		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
@@ -271,5 +339,66 @@ class VoteCastReturnCodeServiceTest {
 				"Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]", electionEventId,
 				verificationCardId);
 		assertEquals(expectedErrorMessage, exception.getMessage());
+	}
+
+	@Test
+	void testExceptionSerializationDeserialization() throws IOException {
+		ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
+		ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException("blabla", 23);
+
+		byte[] bytes = objectMapper.writeValueAsBytes(exception);
+		assertNotNull(bytes);
+
+		ConfirmationKeyInvalidException exception2 = objectMapper.readValue(bytes, ConfirmationKeyInvalidException.class);
+		assertNotNull(exception2);
+	}
+
+	private ControlComponenthlVCCPayload getControlComponenthlVCCPayload(final int nodeId, final GqGroup encryptionGroup) {
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] { 1, 2, 3 });
+		final ConfirmationKey confKey = new ConfirmationKey(contextIds, confirmationKey);
+		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "1234567890", confKey, signature);
+	}
+
+	@NotNull
+	private static List<Command> getControlComponentlVCCShareCommands(
+			final String firstCorrelationId,
+			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1,
+			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2,
+			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3,
+			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4) {
+		return List.of(Command.builder()
+						.commandId(CommandId.builder().nodeId(1).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload1)).build(),
+				Command.builder()
+						.commandId(CommandId.builder().nodeId(2).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload2)).build(),
+				Command.builder()
+						.commandId(CommandId.builder().nodeId(3).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload3)).build(),
+				Command.builder()
+						.commandId(CommandId.builder().nodeId(4).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload4)).build());
+	}
+
+	@NotNull
+	private static List<Command> getControlComponenthlVCCCommands(
+			final String firstCorrelationId,
+			final ControlComponenthlVCCPayload controlComponenthlVCCPayload1,
+			final ControlComponenthlVCCPayload controlComponenthlVCCPayload2,
+			final ControlComponenthlVCCPayload controlComponenthlVCCPayload3,
+			final ControlComponenthlVCCPayload controlComponenthlVCCPayload4) {
+		return List.of(Command.builder()
+						.commandId(CommandId.builder().nodeId(1).context("ER").contextId("s").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponenthlVCCPayload1)).build(),
+				Command.builder()
+						.commandId(CommandId.builder().nodeId(2).context("ER").contextId("s").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponenthlVCCPayload2)).build(),
+				Command.builder()
+						.commandId(CommandId.builder().nodeId(3).context("ER").contextId("s").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponenthlVCCPayload3)).build(),
+				Command.builder()
+						.commandId(CommandId.builder().nodeId(4).context("ER").contextId("s").correlationId(firstCorrelationId).build())
+						.responsePayload(serializer.serialize(controlComponenthlVCCPayload4)).build());
 	}
 }

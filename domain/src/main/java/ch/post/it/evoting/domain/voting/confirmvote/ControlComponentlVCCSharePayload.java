@@ -59,19 +59,20 @@ public class ControlComponentlVCCSharePayload implements SignedPayload {
 			final boolean isVerified,
 			final ConfirmationKey confirmationKey,
 			final CryptoPrimitivesSignature signature) {
-		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey,
-				isVerified);
+		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, isVerified,
+				confirmationKey
+		);
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponentlVCCSharePayload(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId, final int nodeId, final ConfirmationKey confirmationKey, final boolean isVerified) {
-		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, null, confirmationKey, isVerified);
+		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, null, isVerified, confirmationKey);
 	}
 
 	public ControlComponentlVCCSharePayload(final String electionEventId, final String verificationCardSetId, final String verificationCardId,
 			final int nodeId, final GqGroup encryptionGroup, final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare,
-			final ConfirmationKey confirmationKey, final boolean isVerified) {
+			final boolean isVerified, final ConfirmationKey confirmationKey) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);

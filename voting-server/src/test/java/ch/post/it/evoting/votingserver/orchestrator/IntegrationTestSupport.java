@@ -4,18 +4,19 @@
 package ch.post.it.evoting.votingserver.orchestrator;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
 import java.time.Duration;
 import java.util.HashMap;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -28,58 +29,23 @@ import ch.post.it.evoting.votingserver.TestKeyStoreInitializer;
 @ActiveProfiles("test")
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 public abstract class IntegrationTestSupport {
 
-	public static final String CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1 = CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN + "1";
-	public static final String CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_1 = CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN + "1";
-	public static final String VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_1 = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "1";
-	public static final String VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_1 = VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN + "1";
-	public static final String CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2 = CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN + "2";
-	public static final String CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_2 = CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN + "2";
-	public static final String VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_2 = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "2";
-	public static final String VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_2 = VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN + "2";
-	public static final String CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_3 = CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN + "3";
-	public static final String CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_3 = CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN + "3";
-	public static final String VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_3 = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "3";
-	public static final String VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3 = VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN + "3";
-	public static final String CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_4 = CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN + "4";
-	public static final String CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_4 = CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN + "4";
-	public static final String VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_4 = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "4";
-	public static final String VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4 = VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN + "4";
 	protected static final String RABBITMQ_EXCHANGE = "evoting-exchange";
 	protected static final String DESTINATION_TYPE = "queue";
 	protected static final String VOTING_SERVER_QUEUE = VOTING_SERVER;
-
 	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT + "1";
 	protected static final String CONTROL_COMPONENT_QUEUE_2 = CONTROL_COMPONENT + "2";
 	protected static final String CONTROL_COMPONENT_QUEUE_3 = CONTROL_COMPONENT + "3";
 	protected static final String CONTROL_COMPONENT_QUEUE_4 = CONTROL_COMPONENT + "4";
-
 	// These must match the ids in the test jsons.
 	protected static final String ELECTION_EVENT_ID = "e3e3c2fd8a16489291c5c24e7b74b26e";
 	protected static final String VERIFICATION_CARD_SET_ID = "e77dbe3c70874ea584c490a0c6ac0ca4";
 	protected static final String VERIFICATION_CARD_ID = "dd4063884c144446a6dfb63c42eb9e86";
-
 	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.12.1-management")
 			.withExposedPorts(5672, 15672)
 			.waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.of(240, SECONDS)))
-
-			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 
 			.withQueue(VOTING_SERVER_QUEUE, false, true, new HashMap<>())
 
@@ -96,41 +62,10 @@ public abstract class IntegrationTestSupport {
 			.withBinding(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_3, new HashMap<>(), CONTROL_COMPONENT_QUEUE_3, DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_4, new HashMap<>(), CONTROL_COMPONENT_QUEUE_4, DESTINATION_TYPE)
 
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, new HashMap<>(), CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2, new HashMap<>(), CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_2,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_3, new HashMap<>(), CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_3,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_4, new HashMap<>(), CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_4,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, new HashMap<>(), CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_1,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_2, new HashMap<>(), CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_2,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, new HashMap<>(), CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_3,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, new HashMap<>(), CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_4,
-					DESTINATION_TYPE)
-
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_1, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_1,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_2, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_2,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_3, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_3,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_4, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_4,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_1,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_2, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_2,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3,
-					DESTINATION_TYPE)
-			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4,
-					DESTINATION_TYPE)
-
 			.withUser("user", "password");
+
+	@Autowired
+	private RabbitTemplate rabbitTemplate;
 
 	@DynamicPropertySource
 	static void setup(final DynamicPropertyRegistry registry) {
@@ -142,6 +77,24 @@ public abstract class IntegrationTestSupport {
 	@BeforeAll
 	static void setUpAll() {
 		rabbit.start();
+	}
+
+	@AfterEach
+	void cleanQueues() {
+		String[] queues = {
+				CONTROL_COMPONENT_QUEUE_1,
+				CONTROL_COMPONENT_QUEUE_2,
+				CONTROL_COMPONENT_QUEUE_3,
+				CONTROL_COMPONENT_QUEUE_4,
+				VOTING_SERVER };
+
+		for (String queue : queues) {
+			Message message;
+			do {
+				message = rabbitTemplate.receive(queue, 1);
+				System.out.println("check if empty : " + queue + " " + (message == null));
+			} while (message != null);
+		}
 	}
 
 }

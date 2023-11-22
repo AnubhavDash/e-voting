@@ -41,26 +41,6 @@ public class ExactlyOnceCommandExecutor {
 	}
 
 	/**
-	 * Processes a given task exactly once in a new transaction.
-	 * <ul>
-	 * <li>If the same request (same ids, same request content) is already stored in the database, the response to the request is taken from the database and returned.</li>
-	 * <li>If the same request ids but different request content, an IllegalStateException is thrown.</li>
-	 * <li>Otherwise the request is processed and the response is persisted and returned.</li>
-	 * </ul>
-	 *
-	 * @param exactlyOnceCommand The exactlyOnceCommand to be processed.
-	 * @return the result of the processing as a byte array.
-	 * @throws NullPointerException  if the exactlyOnceCommand is null.
-	 * @throws IllegalStateException if the request could not be processed correctly.
-	 * @deprecated Please use ExactlyOnceCommandExecutor.process()
-	 */
-	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	@Deprecated(forRemoval = true)
-	public byte[] processInNewTransaction(final ExactlyOnceCommand<byte[]> exactlyOnceCommand) {
-		return process(exactlyOnceCommand);
-	}
-
-	/**
 	 * Processes a given task exactly once.
 	 * <ul>
 	 * <li>If the same request (same ids, same request content) is already stored in the database, the response to the request is taken from the database and returned.</li>

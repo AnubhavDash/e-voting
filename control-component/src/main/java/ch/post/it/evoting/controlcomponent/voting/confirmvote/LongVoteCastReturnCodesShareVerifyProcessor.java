@@ -3,10 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
-import static ch.post.it.evoting.controlcomponent.ControlComponentsApplicationBootstrap.RABBITMQ_EXCHANGE;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -16,43 +13,33 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
-
-import jakarta.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.ElectionEventStateService;
-import ch.post.it.evoting.controlcomponent.ExactlyOnceCommand;
-import ch.post.it.evoting.controlcomponent.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponent.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.LVCCAllowListEntryService;
 import ch.post.it.evoting.controlcomponent.LongVoteCastReturnCodesAllowList;
-import ch.post.it.evoting.controlcomponent.Messages;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
@@ -66,72 +53,44 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesShareVerifyProcessor.class);
 
 	private final ObjectMapper objectMapper;
-	private final RabbitTemplate rabbitTemplate;
 	private final ElectionEventService electionEventService;
 	private final VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final LVCCAllowListEntryService lvccAllowListEntryService;
 	private final ElectionEventStateService electionEventStateService;
-	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 	private final IdentifierValidationService identifierValidationService;
 	private final VerificationCardStateService verificationCardStateService;
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
-
-	private String responseQueue;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	LongVoteCastReturnCodesShareVerifyProcessor(
 			final ObjectMapper objectMapper,
-			final RabbitTemplate rabbitTemplate,
 			final ElectionEventService electionEventService,
 			final VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final LVCCAllowListEntryService lvccAllowListEntryService,
 			final ElectionEventStateService electionEventStateService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final IdentifierValidationService identifierValidationService,
 			final VerificationCardStateService verificationCardStateService,
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) {
 		this.objectMapper = objectMapper;
-		this.rabbitTemplate = rabbitTemplate;
 		this.electionEventService = electionEventService;
 		this.verifyLVCCHashAlgorithm = verifyLVCCHashAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.lvccAllowListEntryService = lvccAllowListEntryService;
 		this.electionEventStateService = electionEventStateService;
-		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.identifierValidationService = identifierValidationService;
 		this.verificationCardStateService = verificationCardStateService;
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 	}
 
-	@PostConstruct
-	public void initQueue() {
-		responseQueue = String.format("%s%s", VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN, nodeId);
-	}
+	public ControlComponentlVCCSharePayload onRequest(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
+		checkNotNull(controlComponenthlVCCRequestPayload);
 
-	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN
-			+ "${nodeID}", autoStartup = "false", concurrency = "4")
-	public void onMessage(final Message message) throws IOException {
-		checkNotNull(message);
-		checkNotNull(message.getMessageProperties());
+		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads();
 
-		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
-		final byte[] messageBytes = checkNotNull(message.getBody());
-
-		final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads =
-				List.of(objectMapper.readValue(messageBytes, ControlComponenthlVCCPayload[].class));
-
-		final List<ControlComponenthlVCCPayload> unsignedControlComponenthlVCCPayloads = controlComponenthlVCCPayloads.stream()
-				.map(controlComponenthlVCCPayload -> new ControlComponenthlVCCPayload(controlComponenthlVCCPayload.getEncryptionGroup(),
-						controlComponenthlVCCPayload.getNodeId(), controlComponenthlVCCPayload.getHashLongVoteCastCodeShare(),
-						controlComponenthlVCCPayload.getConfirmationKey()))
-				.toList();
-		final byte[] messageContent = objectMapper.writeValueAsBytes(unsignedControlComponenthlVCCPayloads);
-
-		verifyPayloadsSignatures(controlComponenthlVCCPayloads);
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);
 
 		final ContextIds contextIds = controlComponenthlVCCPayloads.get(0).getConfirmationKey().contextIds();
@@ -145,33 +104,19 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		final int confirmationAttempts = verificationCardStateService.getConfirmationAttempts(verificationCardId);
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId, String.valueOf(confirmationAttempts));
-		LOGGER.info("Received Long Vote Cast Return Codes Share verify request. [contextId: {}, correlationId: {}]", contextId, correlationId);
+		LOGGER.info("Received Long Vote Cast Return Codes Share verify request. [contextId: {}]", contextId);
 
-		final ExactlyOnceCommand<byte[]> exactlyOnceCommand = new ExactlyOnceCommand.Builder<byte[]>()
-				.setCorrelationId(correlationId)
-				.setContextId(contextId)
-				.setContext(Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH.toString())
-				.setTask(() -> generateControlComponentlVCCSharePayload(unsignedControlComponenthlVCCPayloads))
-				.setRequestContent(messageContent)
-				.setSerializer(Function.identity())
-				.build();
-
-		final byte[] payloadBytes = exactlyOnceCommandExecutor.processInNewTransaction(exactlyOnceCommand);
-
-		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
-
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-
-		LOGGER.info("Long Vote Cast Return Codes Share verify response sent. [contextId: {}, nodeId: {}, correlationId: {}]", contextId, nodeId,
-				correlationId);
+		return generateControlComponentlVCCSharePayload(controlComponenthlVCCPayloads);
 	}
 
-	private void verifyPayloadsSignatures(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+	public boolean verifyPayloadSignature(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
+		checkNotNull(controlComponenthlVCCRequestPayload);
 
-		for (final ControlComponenthlVCCPayload controlComponenthlVCCPayload : controlComponenthlVCCPayloads) {
+		for (final ControlComponenthlVCCPayload controlComponenthlVCCPayload : controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads()) {
 
 			final CryptoPrimitivesSignature signature = controlComponenthlVCCPayload.getSignature();
-			final ContextIds contextIds = controlComponenthlVCCPayloads.get(0).getConfirmationKey().contextIds();
+			final ContextIds contextIds = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().get(0).getConfirmationKey()
+					.contextIds();
 			final int payloadNodeId = controlComponenthlVCCPayload.getNodeId();
 
 			checkState(signature != null, "The signature of Control Component hlVCC Payload is null. [contextIds: %s]",
@@ -190,11 +135,10 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			}
 
 			if (!isSignatureValid) {
-				throw new InvalidPayloadSignatureException(SetupComponentLVCCAllowListPayload.class, String.format(
-						"The signature of Control Component hlVCC Payload is invalid. [contextIds: %s, payload nodeId: %s]",
-						contextIds, payloadNodeId));
+				return false;
 			}
 		}
+		return true;
 	}
 
 	private void verifyPayloadsConsistency(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
@@ -225,7 +169,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 				"The received confirmation key must exist. [contextIds: %s]", contextIds);
 	}
 
-	private byte[] generateControlComponentlVCCSharePayload(final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
+	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(
+			final List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads) {
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCPayloads.get(0);
 		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
 		final String electionEventId = contextIds.electionEventId();
@@ -257,7 +202,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		if (isVerified) {
 			final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = longVoteCastReturnCodesShareService.load(confirmationKey, nodeId);
 			controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId, verificationCardId,
-					nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey, true);
+					nodeId, encryptionGroup, longVoteCastReturnCodesShare, true, confirmationKey);
 		} else {
 			controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId, verificationCardSetId,
 					verificationCardId, nodeId, confirmationKey, false);
@@ -266,7 +211,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		controlComponentlVCCSharePayload.setSignature(getPayloadSignature(controlComponentlVCCSharePayload));
 		LOGGER.info("Successfully signed Control Component lVCC Share payload. [contextIds: {}]", contextIds);
 
-		return serializePayload(controlComponentlVCCSharePayload);
+		return controlComponentlVCCSharePayload;
 	}
 
 	private LongVoteCastReturnCodesAllowList getlVCCAllowList(final String verificationCardSetId) {
@@ -320,22 +265,22 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 	}
 
-	private byte[] serializePayload(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
-		final String electionEventId = controlComponentlVCCSharePayload.getElectionEventId();
-		final String verificationCardId = controlComponentlVCCSharePayload.getVerificationCardId();
-		final String verificationCardSetId = controlComponentlVCCSharePayload.getVerificationCardSetId();
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-
+	public ControlComponenthlVCCRequestPayload deserializeRequest(final byte[] bytes) {
+		checkNotNull(bytes);
+		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
-			final byte[] serializedPayload = objectMapper.writeValueAsBytes(controlComponentlVCCSharePayload);
-
-			LOGGER.debug("Successfully serialized Control Component lVCC Share payload. [contextIds: {}]", contextIds);
-
-			return serializedPayload;
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format("Could not serialize Control Component lVCC Share payload. [contextIds: %s]", contextIds),
-					e);
+			return objectMapper.readValue(bytesCopy, ControlComponenthlVCCRequestPayload.class);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
 		}
 	}
 
+	public byte[] serializeResponse(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
+		checkNotNull(controlComponentlVCCSharePayload);
+		try {
+			return objectMapper.writeValueAsBytes(controlComponentlVCCSharePayload);
+		} catch (JsonProcessingException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
 }

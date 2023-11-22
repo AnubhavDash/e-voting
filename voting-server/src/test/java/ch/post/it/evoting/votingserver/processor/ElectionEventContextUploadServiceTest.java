@@ -24,7 +24,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.votingserver.orchestrator.OrchestratorFacade;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextUploadService;
 
 @DisplayName("ElectionEventContextServiceTest")
@@ -32,7 +31,6 @@ class ElectionEventContextUploadServiceTest {
 
 	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
 	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
-	private static final OrchestratorFacade ORCHESTRATOR_FACADE = mock(OrchestratorFacade.class);
 	private static final VerificationCardSetService VERIFICATION_CARD_SET_SERVICE = mock(VerificationCardSetService.class);
 
 	private static final ElectionEventContextUploadService ELECTION_EVENT_CONTEXT_UPLOAD_SERVICE = mock(ElectionEventContextUploadService.class);

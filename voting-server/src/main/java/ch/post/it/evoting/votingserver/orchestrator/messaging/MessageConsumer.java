@@ -79,8 +79,7 @@ public class MessageConsumer {
 				LOGGER.info("response received. [contextId: {}, correlationId: {}]", contextId, correlationId);
 				responseHandler.accept(correlationId, payload);
 			}
-		}
-		catch (final Exception e) {
+		} catch (final Exception e) {
 			LOGGER.error("Unable to consume message.", e);
 			throw e;
 		}
