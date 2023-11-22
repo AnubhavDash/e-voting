@@ -34,20 +34,17 @@
         <button ngbAccordionButton>{{ 'faq.howtostart.title' | translate }}</button>
       </h2>
       <div ngbAccordionCollapse>
-        <div class="faq-content" ngbAccordionBody>
-          <ng-template>
-            <div [ngSwitch]="configuration.identification" class="faq-content"
-                 id="{{ FAQSection.HowToStart }}-content">
-              <p *ngSwitchCase="ExtendedFactor.YearOfBirth">
-                {{ 'faq.howtostart.content.yob' | translate }}
-              </p>
-              <p *ngSwitchCase="ExtendedFactor.DateOfBirth">
-                {{ 'faq.howtostart.content.dob' | translate }}
-              </p>
-              <p *ngSwitchDefault>
-                {{ 'faq.howtostart.content.svk' | translate }}
-              </p>
-            </div>
+        <div class="faq-content" id="{{ FAQSection.HowToStart }}-content" ngbAccordionBody>
+          <ng-template [ngSwitch]="configuration.identification">
+            <p *ngSwitchCase="ExtendedFactor.YearOfBirth">
+              {{ 'faq.howtostart.content.yob' | translate }}
+            </p>
+            <p *ngSwitchCase="ExtendedFactor.DateOfBirth">
+              {{ 'faq.howtostart.content.dob' | translate }}
+            </p>
+            <p *ngSwitchDefault>
+              {{ 'faq.howtostart.content.svk' | translate }}
+            </p>
           </ng-template>
         </div>
       </div>
