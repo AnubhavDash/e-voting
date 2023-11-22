@@ -1,59 +1,47 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, Input, OnDestroy, OnInit} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import {FormArray, FormGroup} from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';
 import {CandidateUserData, Contest, TemplateType} from '@vp/util-types';
-import {BehaviorSubject, Subject} from 'rxjs';
-import {startWith, takeUntil} from 'rxjs/operators';
+import {Observable, switchMap} from 'rxjs';
+import {startWith} from 'rxjs/operators';
 
 @Component({
-    selector: 'vp-choose-contest-container',
-    templateUrl: './choose-contest-container.component.html',
-    styleUrls: ['./choose-contest-container.component.scss'],
+	selector: 'vp-choose-contest-container',
+	templateUrl: './choose-contest-container.component.html',
+	styleUrls: ['./choose-contest-container.component.scss'],
 })
-export class ChooseContestContainerComponent implements OnInit, OnDestroy {
-    @Input() contest!: Contest;
-    @Input() contestFormGroup!: FormGroup;
-    @Input() formSubmitted: boolean | undefined;
-    readonly TemplateType = TemplateType;
-    accordionSubtitle = new BehaviorSubject('');
-    destroy$ = new Subject<void>();
+export class ChooseContestContainerComponent implements OnInit {
+	@Input() contest!: Contest;
+	@Input() contestFormGroup!: FormGroup;
+	@Input() formSubmitted: boolean | undefined;
+	readonly TemplateType = TemplateType;
+	accordionSubtitle$: Observable<string> | undefined;
 
-    constructor(private readonly translate: TranslateService) {
-    }
+	constructor(private readonly translate: TranslateService) {
+	}
 
-    get candidates(): FormArray {
-        return this.contestFormGroup.get('candidates') as FormArray;
-    }
+	get candidates(): FormArray {
+		return this.contestFormGroup.get('candidates') as FormArray;
+	}
 
-    ngOnInit() {
-        if (this.contest.template === TemplateType.ListsAndCandidates) {
-            this.candidates.valueChanges
-                .pipe(
-                    takeUntil(this.destroy$),
-                    startWith(this.candidates.value as CandidateUserData[])
-                )
-                .subscribe((candidatesUserData: CandidateUserData[]) => {
-                    const selectedCandidateCount = candidatesUserData.filter(
-                        ({candidateId}) => !!candidateId
-                    ).length;
-                    const interpolateParams = {
-                        nbChoices: selectedCandidateCount,
-                        maxChoices: this.contest?.candidatesQuestion?.maxChoices,
-                    };
-                    const updatedSubtitle = this.translate.instant(
-                        'choose.candidates.subtitle',
-                        interpolateParams
-                    );
-                    this.accordionSubtitle.next(updatedSubtitle);
-                });
-        }
-    }
+	ngOnInit() {
+		if (this.contest.template === TemplateType.ListsAndCandidates) {
+			this.accordionSubtitle$ = this.candidates.valueChanges.pipe(
+				startWith(this.candidates.value as CandidateUserData[]),
+				switchMap((candidatesUserData: CandidateUserData[]) => {
+					const selectedCandidates = candidatesUserData.filter(
+						({candidateId}) => !!candidateId
+					);
 
-    ngOnDestroy() {
-        this.destroy$.next();
-        this.destroy$.complete();
-    }
+					return this.translate.stream('choose.candidates.subtitle', {
+						nbChoices: selectedCandidates.length,
+						maxChoices: this.contest?.candidatesQuestion?.maxChoices,
+					});
+				})
+			);
+		}
+	}
 }
