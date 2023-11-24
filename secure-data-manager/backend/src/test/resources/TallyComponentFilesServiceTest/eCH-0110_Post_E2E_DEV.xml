@@ -308,6 +308,7 @@
 				</eCH-0110:ballotResult>
 			</eCH-0110:voteResults>
 			<eCH-0110:electionGroupResults>
+				<eCH-0110:electionGroupIdentification>bb58e1f2-659c-3fb1-9897-c396e40c9b9e</eCH-0110:electionGroupIdentification>
 				<eCH-0110:domainOfInfluenceIdentification>doid-ch1-mu</eCH-0110:domainOfInfluenceIdentification>
 				<eCH-0110:electionGroupDescription>
 					<eCH-0155:electionDescriptionInfo>
@@ -331,6 +332,7 @@
 						<eCH-0155:electionDescription>Elecziuns d'exempel cun glistas</eCH-0155:electionDescription>
 					</eCH-0155:electionDescriptionInfo>
 				</eCH-0110:electionGroupDescription>
+				<eCH-0110:electionGroupPosition>2</eCH-0110:electionGroupPosition>
 				<eCH-0110:countOfVotersInformation>
 					<eCH-0110:countOfVotersTotal>1</eCH-0110:countOfVotersTotal>
 				</eCH-0110:countOfVotersInformation>
@@ -2350,6 +2352,7 @@
 				</eCH-0110:ballotResult>
 			</eCH-0110:voteResults>
 			<eCH-0110:electionGroupResults>
+				<eCH-0110:electionGroupIdentification>ca127938-5e2f-372f-8a4e-a0cb1da35b3b</eCH-0110:electionGroupIdentification>
 				<eCH-0110:domainOfInfluenceIdentification>doid-ct1-mu</eCH-0110:domainOfInfluenceIdentification>
 				<eCH-0110:electionGroupDescription>
 					<eCH-0155:electionDescriptionInfo>
@@ -2373,6 +2376,7 @@
 						<eCH-0155:electionDescription>Elecziuns d'exempel cun Write-Ins</eCH-0155:electionDescription>
 					</eCH-0155:electionDescriptionInfo>
 				</eCH-0110:electionGroupDescription>
+				<eCH-0110:electionGroupPosition>1</eCH-0110:electionGroupPosition>
 				<eCH-0110:countOfVotersInformation>
 					<eCH-0110:countOfVotersTotal>5</eCH-0110:countOfVotersTotal>
 				</eCH-0110:countOfVotersInformation>
@@ -2504,6 +2508,7 @@
 				</eCH-0110:electionResults>
 			</eCH-0110:electionGroupResults>
 			<eCH-0110:electionGroupResults>
+				<eCH-0110:electionGroupIdentification>bb58e1f2-659c-3fb1-9897-c396e40c9b9e</eCH-0110:electionGroupIdentification>
 				<eCH-0110:domainOfInfluenceIdentification>doid-ch1-mu</eCH-0110:domainOfInfluenceIdentification>
 				<eCH-0110:electionGroupDescription>
 					<eCH-0155:electionDescriptionInfo>
@@ -2527,6 +2532,7 @@
 						<eCH-0155:electionDescription>Elecziuns d'exempel cun glistas</eCH-0155:electionDescription>
 					</eCH-0155:electionDescriptionInfo>
 				</eCH-0110:electionGroupDescription>
+				<eCH-0110:electionGroupPosition>2</eCH-0110:electionGroupPosition>
 				<eCH-0110:countOfVotersInformation>
 					<eCH-0110:countOfVotersTotal>5</eCH-0110:countOfVotersTotal>
 				</eCH-0110:countOfVotersInformation>
@@ -4293,6 +4299,7 @@
 				<eCH-0110:countOfReceivedInvalidVotingCardsTotal>0</eCH-0110:countOfReceivedInvalidVotingCardsTotal>
 			</eCH-0110:votingCardsInformation>
 			<eCH-0110:electionGroupResults>
+				<eCH-0110:electionGroupIdentification>ca127938-5e2f-372f-8a4e-a0cb1da35b3b</eCH-0110:electionGroupIdentification>
 				<eCH-0110:domainOfInfluenceIdentification>doid-ct1-mu</eCH-0110:domainOfInfluenceIdentification>
 				<eCH-0110:electionGroupDescription>
 					<eCH-0155:electionDescriptionInfo>
@@ -4316,6 +4323,7 @@
 						<eCH-0155:electionDescription>Elecziuns d'exempel cun Write-Ins</eCH-0155:electionDescription>
 					</eCH-0155:electionDescriptionInfo>
 				</eCH-0110:electionGroupDescription>
+				<eCH-0110:electionGroupPosition>1</eCH-0110:electionGroupPosition>
 				<eCH-0110:countOfVotersInformation>
 					<eCH-0110:countOfVotersTotal>5</eCH-0110:countOfVotersTotal>
 				</eCH-0110:countOfVotersInformation>
@@ -4710,6 +4718,7 @@
 				</eCH-0110:ballotResult>
 			</eCH-0110:voteResults>
 			<eCH-0110:electionGroupResults>
+				<eCH-0110:electionGroupIdentification>bb58e1f2-659c-3fb1-9897-c396e40c9b9e</eCH-0110:electionGroupIdentification>
 				<eCH-0110:domainOfInfluenceIdentification>doid-ch1-mu</eCH-0110:domainOfInfluenceIdentification>
 				<eCH-0110:electionGroupDescription>
 					<eCH-0155:electionDescriptionInfo>
@@ -4733,6 +4742,7 @@
 						<eCH-0155:electionDescription>Elecziuns d'exempel cun glistas</eCH-0155:electionDescription>
 					</eCH-0155:electionDescriptionInfo>
 				</eCH-0110:electionGroupDescription>
+				<eCH-0110:electionGroupPosition>2</eCH-0110:electionGroupPosition>
 				<eCH-0110:countOfVotersInformation>
 					<eCH-0110:countOfVotersTotal>32</eCH-0110:countOfVotersTotal>
 				</eCH-0110:countOfVotersInformation>

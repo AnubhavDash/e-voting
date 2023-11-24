@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.config.commands.encryptionparametersandprimes;
 
@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("Calling getElectionEventEncryptionParameters with")
 class GetElectionEventEncryptionParametersAlgorithmTest {
@@ -47,10 +48,15 @@ class GetElectionEventEncryptionParametersAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("invalid seed throws FailedValidationException")
+	void getElectionEventEncryptionParametersWithInvalidSeedThrows() {
+		assertThrows(FailedValidationException.class, () -> encryptionParametersAlgorithm.getElectionEventEncryptionParameters(omega, "123"));
+	}
+
+	@Test
 	@DisplayName("valid arguments generates output")
 	void getElectionEventEncryptionParametersWithValidArgumentsSucceeds() {
-		// To avoid a long execution time, we fix the seed here
-		assertDoesNotThrow(() -> encryptionParametersAlgorithm.getElectionEventEncryptionParameters(omega, "31"));
+		assertDoesNotThrow(() -> encryptionParametersAlgorithm.getElectionEventEncryptionParameters(omega, "NE_20231117_PP01"));
 	}
 
 }

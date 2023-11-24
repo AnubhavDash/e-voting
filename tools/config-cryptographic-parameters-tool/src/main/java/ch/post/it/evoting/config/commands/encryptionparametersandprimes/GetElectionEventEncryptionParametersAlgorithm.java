@@ -1,10 +1,10 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.config.commands.encryptionparametersandprimes;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.stereotype.Service;
 
@@ -35,8 +35,10 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 	@SuppressWarnings("java:S117")
 	public GetElectionEventEncryptionParametersOutput getElectionEventEncryptionParameters(final int maximumNumberOfPossibleVotingOptions,
 			final String seed) {
-		checkNotNull(seed);
+
 		checkArgument(maximumNumberOfPossibleVotingOptions > 0);
+		validateSeed(seed);
+
 		final int omega = maximumNumberOfPossibleVotingOptions;
 
 		final GqGroup p_q_g = elGamal.getEncryptionParameters(seed);
@@ -44,4 +46,5 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 
 		return new GetElectionEventEncryptionParametersOutput(p_q_g, p_vector);
 	}
+
 }
