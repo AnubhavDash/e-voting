@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -25,6 +25,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -48,6 +50,7 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	private static final List<String> semantics = List.of("semantic 1", "semantic 2", "semantic 3");
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static VerificationCardSet verificationCardSet;
 	private static ElGamalMultiRecipientPublicKey setupPublicKey;
 	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
@@ -74,11 +77,11 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		final PrimeGqElement seventeen = PrimeGqElementFactory.fromValue(17, gqGroup);
 		encodedVotingOptions = GroupVector.of(five, seven, seventeen);
 
-		final String adminBoardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String adminBoardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
 				votingCardSetId);
 

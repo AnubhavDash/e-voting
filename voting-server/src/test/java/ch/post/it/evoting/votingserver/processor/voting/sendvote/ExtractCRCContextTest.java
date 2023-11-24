@@ -19,6 +19,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -31,6 +33,7 @@ class ExtractCRCContextTest {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final SecureRandom secureRandom = new SecureRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private GqGroup encryptionGroup;
@@ -39,7 +42,7 @@ class ExtractCRCContextTest {
 	@BeforeEach
 	void setUp() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = random.genRandomBase16String(ID_LENGTH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final int psi = secureRandom.nextInt(1, 5);
 		blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);

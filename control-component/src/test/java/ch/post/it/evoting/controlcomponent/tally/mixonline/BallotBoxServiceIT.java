@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +27,8 @@ import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -44,6 +45,7 @@ class BallotBoxServiceIT {
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final String BAD_ID = "Bad Id";
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static PrimesMappingTable primesMappingTable;
 
 	@Autowired
@@ -74,9 +76,9 @@ class BallotBoxServiceIT {
 
 	@BeforeEach
 	void setup() {
-		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptionGroup = GroupTestData.getGqGroup();
 		testBallotBox = RANDOM.nextBoolean();
 	}

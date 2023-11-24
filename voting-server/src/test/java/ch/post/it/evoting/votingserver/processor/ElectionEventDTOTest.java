@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -10,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -17,6 +20,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class ElectionEventDTOTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private String electionEventAlias;
@@ -24,7 +28,7 @@ class ElectionEventDTOTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(32);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		electionEventAlias = electionEventId + "_alias";
 		electionEventDescription = electionEventId + "_description";
 	}

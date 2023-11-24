@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,6 +47,9 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -68,6 +72,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload;
 	private static ContextIds contextIds;
@@ -98,7 +103,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 			@Autowired
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) throws IOException, SignatureException {
 
-		final String electionEventId = random.genRandomBase16String(32);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		gqGroup = GroupTestData.getLargeGqGroup();
 
 		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
@@ -121,16 +126,19 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		// Create verification card.
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final String verificationCardId = random.genRandomBase16String(32);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		// Save allow list.
-		final String hashedLongVoteCastReturnCode = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
-		final List<String> otherCCRsHashedLongVoteCastReturnCodes = List.of(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
-				random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+		final String hashedLongVoteCastReturnCode = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
+		final List<String> otherCCRsHashedLongVoteCastReturnCodes = List.of(
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
 
 		final List<String> hlVCC = new ArrayList<>();
 		hlVCC.add(hashedLongVoteCastReturnCode);

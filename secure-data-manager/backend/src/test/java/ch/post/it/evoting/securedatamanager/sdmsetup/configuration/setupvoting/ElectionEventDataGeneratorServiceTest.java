@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
@@ -18,6 +19,8 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventRepository;
@@ -26,6 +29,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 
 @ExtendWith(MockitoExtension.class)
 class ElectionEventDataGeneratorServiceTest {
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	@InjectMocks
 	@Spy
@@ -56,7 +60,7 @@ class ElectionEventDataGeneratorServiceTest {
 
 	@Test
 	void generateElectionEventNotFound() throws IOException {
-		electionEventId = RandomFactory.createRandom().genRandomBase16String(32);
+		electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
 		when(pathResolverMock.resolveConfigPath()).thenReturn(configPathMock);
 		doReturn(configPathMock).when(electionEventDataGeneratorService).makePath(configPathMock);

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.configuration.electioncontext;
 
 import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -42,6 +43,7 @@ import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -89,7 +91,8 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 				savedElectionEventEntity);
 		verificationCardSetService.save(verificationCardSetEntity);
 		for (int i = 0; i < 10; i++) {
-			final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomBase16String(32), verificationCardSetId,
+			final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
+					verificationCardSetId,
 					new ElGamalMultiRecipientPublicKey(GroupVector.of(GroupTestData.getGqGroup().getGenerator())));
 			verificationCardService.save(verificationCard);
 		}

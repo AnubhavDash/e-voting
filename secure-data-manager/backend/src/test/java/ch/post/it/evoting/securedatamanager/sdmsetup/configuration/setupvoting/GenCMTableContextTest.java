@@ -25,6 +25,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -37,6 +39,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class GenCMTableContextTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
 
 	private static String electionEventId;
@@ -144,7 +147,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 
 		// Too many.
 		final List<String> tooManyCorrectnessInformation = IntStream.range(0, OMEGA + 1)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 		final GenCMTableContext.Builder tooManyBuilder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
@@ -176,15 +179,15 @@ class GenCMTableContextTest extends TestGroupSetup {
 	}
 
 	private static void initializeParameters() {
-		electionEventId = random.genRandomBase16String(ID_LENGTH);
-		verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, OMEGA)
 				.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
 				.collect(GroupVector.toGroupVector()));
 
 		final int n = secureRandom.nextInt(1, 5);
 		correctnessInformation = IntStream.range(0, n)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 	}
 

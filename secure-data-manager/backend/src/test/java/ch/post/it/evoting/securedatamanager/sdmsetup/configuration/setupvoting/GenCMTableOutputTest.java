@@ -24,6 +24,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
@@ -31,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 class GenCMTableOutputTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
 
 	private List<List<String>> shortChoiceReturnCodes;
@@ -45,13 +48,13 @@ class GenCMTableOutputTest {
 		returnCodesMappingTable = new TreeMap<>();
 		// Encoded Choice Return Codes.
 		for (int i = 0; i < N_e * n; i++) {
-			returnCodesMappingTable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
-					random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+			returnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+					random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
 		}
 		// Encode Vote Cast Return Codes.
 		for (int i = 0; i < N_e; i++) {
-			returnCodesMappingTable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
-					random.genRandomBase64String(BASE64_ENCODED_CAST_RETURN_CODE_LENGTH));
+			returnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+					random.genRandomString(BASE64_ENCODED_CAST_RETURN_CODE_LENGTH, base64Alphabet));
 		}
 
 		shortChoiceReturnCodes = IntStream.range(0, N_e)
@@ -110,10 +113,10 @@ class GenCMTableOutputTest {
 	@DisplayName("invalid key length throws IllegalArgumentException")
 	void invalidKeyLengthThrows() {
 		final SortedMap<String, String> invalidReturnCodesMappingTable = new TreeMap<>();
-		invalidReturnCodesMappingTable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
-				random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
-		invalidReturnCodesMappingTable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1),
-				random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		invalidReturnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
+		invalidReturnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenCMTableOutput(invalidReturnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
@@ -124,8 +127,9 @@ class GenCMTableOutputTest {
 	@Test
 	@DisplayName("invalid choice code length throws IllegalArgumentException")
 	void invalidChoiceCodeLengthThrows() {
-		final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(SHORT_CHOICE_RETURN_CODE_LENGTH),
-				random.genRandomBase64String(SHORT_CHOICE_RETURN_CODE_LENGTH + 1));
+		final List<String> choiceCodes = Arrays.asList(
+				random.genRandomString(SHORT_CHOICE_RETURN_CODE_LENGTH, base64Alphabet),
+				random.genRandomString(SHORT_CHOICE_RETURN_CODE_LENGTH + 1, base64Alphabet));
 		final List<List<String>> invalidShortChoiceReturnCodes = Arrays.asList(choiceCodes, choiceCodes);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -137,8 +141,9 @@ class GenCMTableOutputTest {
 	@Test
 	@DisplayName("invalid vote cast code length throws IllegalArgumentException")
 	void invalidVoteCastCodeLengthThrows() {
-		final List<String> invalidShortVoteCastReturnCodes = Arrays.asList(random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH),
-				random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH + 1));
+		final List<String> invalidShortVoteCastReturnCodes = Arrays.asList(
+				random.genRandomString(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, base64Alphabet),
+				random.genRandomString(SHORT_VOTE_CAST_RETURN_CODE_LENGTH + 1, base64Alphabet));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, invalidShortVoteCastReturnCodes));
@@ -150,7 +155,7 @@ class GenCMTableOutputTest {
 	@DisplayName("invalid short code list size throws IllegalArgumentException")
 	void invalidShortCodeListSizeThrows() {
 		final List<String> invalidShortVoteCastReturnCodes = new ArrayList<>(shortVoteCastReturnCodes);
-		invalidShortVoteCastReturnCodes.add(random.genRandomBase64String(SHORT_VOTE_CAST_RETURN_CODE_LENGTH));
+		invalidShortVoteCastReturnCodes.add(random.genRandomString(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, base64Alphabet));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, invalidShortVoteCastReturnCodes));
@@ -161,8 +166,8 @@ class GenCMTableOutputTest {
 	@DisplayName("invalid code mapping table size throws IllegalArgumentException")
 	void invalidCodeMappingTableSizeThrows() {
 		final SortedMap<String, String> invalidReturnCodesMappingTable = new TreeMap<>(returnCodesMappingTable);
-		invalidReturnCodesMappingTable.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH),
-				random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+		invalidReturnCodesMappingTable.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet),
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
 		final int expectedReturnCodesMappingTableSize = shortChoiceReturnCodes.size() * (shortChoiceReturnCodes.get(0).size() + 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

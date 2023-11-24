@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,6 +35,8 @@ import com.orientechnologies.orient.core.db.document.ODatabaseDocument;
 import com.orientechnologies.orient.core.iterator.ORecordIteratorClass;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseFixture;
@@ -43,6 +46,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseMan
  * Tests of {@link BallotRepository}.
  */
 class BallotRepositoryTest {
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private DatabaseFixture fixture;
 	private DatabaseManager manager;
@@ -145,7 +149,7 @@ class BallotRepositoryTest {
 
 	@Test
 	void testListByElectionEventNotFound() {
-		final String unknownElectionEvent = RandomFactory.createRandom().genRandomBase16String(32);
+		final String unknownElectionEvent = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		final String json = repository.listByElectionEvent(unknownElectionEvent);
 		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());

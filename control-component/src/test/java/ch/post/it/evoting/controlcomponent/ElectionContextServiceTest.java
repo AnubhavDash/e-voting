@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,6 +22,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -33,13 +36,14 @@ class ElectionContextServiceTest {
 	private static final ElectionContextRepository electionContextRepository = mock(ElectionContextRepository.class);
 	private static final ElectionEventService electionEventService = mock(ElectionEventService.class);
 	private static final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static ElectionContextService electionContextService;
 	private static ElectionEventContext electionEventContext;
 
 	@BeforeAll
 	static void setUpAll() {
-		String electionEventId = RandomFactory.createRandom().genRandomBase16String(32);
+		final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
 		electionEventContext = mock(ElectionEventContext.class);
 		when(electionEventContext.electionEventId()).thenReturn(electionEventId);

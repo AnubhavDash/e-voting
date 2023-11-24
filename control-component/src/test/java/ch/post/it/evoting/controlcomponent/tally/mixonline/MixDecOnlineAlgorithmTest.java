@@ -13,7 +13,6 @@ import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -29,6 +28,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -47,6 +48,7 @@ class MixDecOnlineAlgorithmTest {
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private BallotBoxService ballotBoxService;
 	private int n;
@@ -177,8 +179,8 @@ class MixDecOnlineAlgorithmTest {
 	}
 
 	private MixDecOnlineContext generateMixDecryptContext(final int numberAllowedWriteInsPlusOne) {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		return new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)
 				.setElectionEventId(electionEventId)

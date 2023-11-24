@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,12 +23,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @SpringBootTest
@@ -36,9 +38,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("A verificationCardSetService")
 class VerificationCardSetServiceIT {
 	private static final Random random = RandomFactory.createRandom();
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32);
-	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	@Autowired
 	private VerificationCardSetService verificationCardSetService;
@@ -56,8 +59,6 @@ class VerificationCardSetServiceIT {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 
 		// Create and save verification card sets
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-				Collections.singletonList(new CorrectnessInformation("correctnessId", 1, 1, Collections.emptyList())));
 		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity);
 
 		final VerificationCardSetEntity verificationCardSet2 = new VerificationCardSetEntity(ALREADY_SET_VERIFICATION_CARD_SET_ID,
@@ -96,7 +97,7 @@ class VerificationCardSetServiceIT {
 	@DisplayName("setting a long vote cast return codes allow list with non-matching verification card set ids throws.")
 	@Test
 	void nonMatchingVerificationCardSetThrows() {
-		final String verificationCardSetId = random.genRandomBase16String(32);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
@@ -110,11 +111,12 @@ class VerificationCardSetServiceIT {
 	@DisplayName("setting a long vote cast return codes allow list on a verification card set already containing throws.")
 	@Test
 	void alreadyExistsInputValidationTest() {
-		final String longVoteCastReturnCode = random.genRandomBase64String(48);
+		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+		final String longVoteCastReturnCode = random.genRandomString(48, base64Alphabet);
 		final List<String> longVoteCastReturnCodesAllowList = List.of(longVoteCastReturnCode);
 		verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList);
 
-		final PersistenceException exception = assertThrows(PersistenceException.class,
+		assertThrows(PersistenceException.class,
 				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID,
 						longVoteCastReturnCodesAllowList));
 	}

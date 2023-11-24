@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.security.SecureRandom;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +21,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -37,6 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
 
@@ -47,9 +49,9 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		encryptionGroup = GroupTestData.getGqGroup();

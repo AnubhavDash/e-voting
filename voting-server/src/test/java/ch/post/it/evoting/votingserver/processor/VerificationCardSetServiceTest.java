@@ -22,6 +22,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -36,6 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class VerificationCardSetServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 
@@ -56,7 +59,7 @@ class VerificationCardSetServiceTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardSetContext verificationCardSetContext = generateVerificationCardSetContext();
 		verificationCardSetContexts = List.of(verificationCardSetContext);
 	}
@@ -122,10 +125,10 @@ class VerificationCardSetServiceTest {
 	}
 
 	private static VerificationCardSetContext generateVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetAlias = String.join("_", verificationCardSetId, "alias");
 		final String verificationCardSetDescription = String.join("_", verificationCardSetId, "description");
-		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final LocalDateTime now = LocalDateTime.now();
 		final LocalDateTime ballotBoxStartTime = now.minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = now.plusWeeks(2);

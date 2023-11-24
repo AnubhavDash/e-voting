@@ -11,6 +11,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
@@ -19,6 +22,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class BallotDataServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private static BallotDataService ballotDataService;
 
@@ -36,10 +41,10 @@ class BallotDataServiceTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		ballot = mock(Ballot.class);
-		ballotTextJson = RANDOM.genRandomBase64String(100);
+		ballotTextJson = RANDOM.genRandomString(100, base64Alphabet);
 	}
 
 	@Test

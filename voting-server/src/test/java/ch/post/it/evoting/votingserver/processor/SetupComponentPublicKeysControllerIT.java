@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -33,6 +34,8 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -56,6 +59,7 @@ import ch.post.it.evoting.votingserver.processor.idempotence.IdempotenceService;
 class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	private String electionEventId;
@@ -77,7 +81,7 @@ class SetupComponentPublicKeysControllerIT extends TestGroupSetup {
 	void setup() {
 		reset(setupComponentPublicKeysService, signatureKeystore, idempotenceService);
 
-		electionEventId = random.genRandomBase16String(32);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		setupComponentPublicKeysPayload = createSetupComponentPublicKeysPayload();
 	}
 

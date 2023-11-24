@@ -26,6 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -43,6 +45,7 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 class GenCMTableAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static GenCMTableAlgorithm genCMTableAlgorithm;
 
@@ -64,13 +67,13 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		final int n = secureRandom.nextInt(1, 5);
 
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ElGamalMultiRecipientPrivateKey setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, OMEGA)
 				.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
 				.collect(GroupVector.toGroupVector()));
 		final List<String> correctnessInformation = IntStream.range(0, n)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 
 		genCMTableContext = new GenCMTableContext.Builder()
@@ -83,7 +86,7 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 
 		final int N_e = secureRandom.nextInt(1, 10);
 		final List<String> verificationCardIds = IntStream.range(0, N_e)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(N_e,
 				n);

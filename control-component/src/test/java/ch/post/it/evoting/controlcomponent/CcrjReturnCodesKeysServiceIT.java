@@ -3,9 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +15,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 class CcrjReturnCodesKeysServiceIT {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static String electionEventId;
 	private static GqGroup encryptionGroup;
@@ -43,7 +45,7 @@ class CcrjReturnCodesKeysServiceIT {
 			@Autowired
 			final ElectionEventService electionEventService) {
 
-		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptionGroup = GroupTestData.getGqGroup();
 		electionEventService.save(electionEventId, encryptionGroup);
 	}

@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +19,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -36,6 +37,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 	private final static int start = 21;
 	private final static int differentStart = 41;
 	private final static int maxSize = 4;
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
@@ -50,8 +52,8 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		verificationCardSetId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);

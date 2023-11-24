@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -16,7 +17,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -36,6 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -55,13 +57,13 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
  */
 @DisplayName("PartialDecryptPCCAlgorithm")
 public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
 
 	private static final int DELTA_HAT = 1;
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static final int l_ID = 32;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
 	private static final GetPsiAlgorithm getPsiAlgorithm = mock(GetPsiAlgorithm.class);
@@ -92,7 +94,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@BeforeEach
 		void setUp() {
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder();
-			final String verificationCardId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+			final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
@@ -107,8 +109,8 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setCcrjChoiceReturnCodesEncryptionSecretKey(keyPair.getPrivateKey())
 					.setCcrjChoiceReturnCodesEncryptionPublicKey(keyPair.getPublicKey())
 					.build();
-			electionEventId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
-			verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			context = new DecryptPCCContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setNodeId(NODE_ID)
@@ -232,7 +234,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			verificationCardId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 			exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);

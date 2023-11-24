@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -41,6 +42,8 @@ import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -64,6 +67,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static ContextIds contextIds;
 	private static VotingServerConfirmPayload votingServerConfirmPayload;
@@ -91,7 +95,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 			@Autowired
 			final VerificationCardStateService verificationCardStateService) throws IOException, SignatureException {
 
-		final String electionEventId = random.genRandomBase16String(32);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 
 		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
@@ -120,7 +124,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends MessageBrokerIntegratio
 		ccrjReturnCodesKeysService.save(new CcrjReturnCodesKeys(electionEventId, ccrKey, elGamalMultiRecipientKeyPair));
 
 		// Create verification card.
-		final String verificationCardId = random.genRandomBase16String(32);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));

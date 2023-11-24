@@ -43,6 +43,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -74,6 +76,7 @@ import reactor.core.publisher.Mono;
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
 
 	@InjectMocks
@@ -111,11 +114,11 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	@BeforeEach
 	void beforeEach() {
-		electionEventId = random.genRandomBase16String(ID_LENGTH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		numberOfVotingCardSets = secureRandom.nextInt(1, 10);
 		votingCardSetIds = IntStream.range(0, numberOfVotingCardSets)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 	}
 
@@ -130,7 +133,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	void computeVotingCardSetsInvalidTransitionThrows() throws ResourceNotFoundException {
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED)).thenReturn(votingCardSetIds);
 
-		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(ID_LENGTH);
+		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomString(ID_LENGTH, base16Alphabet);
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).then(verificationCardSetIdSupplier);
 
 		// Mock voting card set json with wrong fromStatus.
@@ -158,7 +161,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	void computeVotingCardSetsHappyPath() throws ResourceNotFoundException {
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIdsByStatus(electionEventId, Status.PRECOMPUTED)).thenReturn(votingCardSetIds);
 
-		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomBase16String(ID_LENGTH);
+		final Answer<String> verificationCardSetIdSupplier = s -> random.genRandomString(ID_LENGTH, base16Alphabet);
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(anyString())).then(verificationCardSetIdSupplier);
 
 		// Mock voting card set json.
@@ -177,7 +180,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	private SetupComponentVerificationDataPayload getSetupComponentVerificationDataPayload(final String verificationCardSetId) {
-		final String ballotId = random.genRandomBase16String(ID_LENGTH);
+		final String ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final Ballot ballot = genBallot(electionEventId, ballotId);
 
 		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
@@ -197,7 +200,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 		final List<SetupComponentVerificationData> setupComponentVerificationData = IntStream.range(0, numberOfVotingCards)
 				.mapToObj(i -> {
-					final String verificationCardId = random.genRandomBase16String(ID_LENGTH);
+					final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 					return new SetupComponentVerificationData(verificationCardId, verificationCardPublicKey, ciphertexts.get(i),
 							ciphertextsConfirmationKey.get(i));
 				})

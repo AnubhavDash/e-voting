@@ -29,6 +29,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -51,6 +53,7 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final SecureRandom secureRandom = new SecureRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static Hash hash;
 	private static Base64 base64;
@@ -78,14 +81,14 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		shortChoiceReturnCodes = random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, psi);
 
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final List<String> blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
 		extractCRCContext = new ExtractCRCContext(gqGroup, electionEventId, blankCorrectnessInformation);
 
 		final List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
 				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(psi))
 				.toList();
-		final String verificationCardId = random.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final Map<String, String> encodedLCCTable = getEncodedLCCTable(gqGroup, longChoiceReturnCodeShares, electionEventId,
 				verificationCardId, blankCorrectnessInformation);
@@ -115,7 +118,7 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	@DisplayName("blank correctness information and long Choice Return Code shares of different size throws IllegalArgumentException")
 	void differentSizeBlankCorrectnessInformationLongChoiceReturnCodesSharesThrows() {
 		final List<String> mutableBlankCorrectnessInformation = new ArrayList<>(extractCRCContext.blankCorrectnessInformation());
-		mutableBlankCorrectnessInformation.add(random.genRandomBase16String(ID_LENGTH));
+		mutableBlankCorrectnessInformation.add(random.genRandomString(ID_LENGTH, base16Alphabet));
 
 		final ExtractCRCContext differentSizeExtractCRCContext = new ExtractCRCContext(extractCRCContext.encryptionGroup(),
 				extractCRCContext.electionEventId(), mutableBlankCorrectnessInformation);

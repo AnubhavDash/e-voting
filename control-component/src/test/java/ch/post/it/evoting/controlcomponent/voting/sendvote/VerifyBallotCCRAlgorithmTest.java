@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -11,8 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +22,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -47,11 +48,11 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static final int PSI = 5;
 	private static final int DELTA = 1;
 	private static final int DELTA_HAT = DELTA;
-	private static final int l_ID = 32;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 	private static final GetPsiAlgorithm getPsiAlgorithm = mock(GetPsiAlgorithm.class);
 	private static final GetDeltaHatAlgorithm getDeltaHatAlgorithm = mock(GetDeltaHatAlgorithm.class);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final Random random = RandomFactory.createRandom();
 	private VerifyBallotCCRContext context;
@@ -67,13 +68,13 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
-		verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 1);
 		context = new VerifyBallotCCRContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, primesMappingTable);
 
 		builder = new VerifyBallotCCRInput.Builder();
-		final String verificationCardId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);

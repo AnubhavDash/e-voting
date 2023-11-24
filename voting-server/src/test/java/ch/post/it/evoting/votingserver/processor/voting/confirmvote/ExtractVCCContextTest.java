@@ -11,6 +11,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -21,6 +23,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class ExtractVCCContextTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private GqGroup encryptionGroup;
@@ -28,7 +31,7 @@ class ExtractVCCContextTest {
 	@BeforeEach
 	void setUp() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = random.genRandomBase16String(ID_LENGTH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 
 	@Test

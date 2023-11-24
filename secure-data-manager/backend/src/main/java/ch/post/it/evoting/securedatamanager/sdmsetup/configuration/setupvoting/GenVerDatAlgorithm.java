@@ -4,8 +4,8 @@
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInteger;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -28,15 +28,17 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.common.StartVotingKeyAlphabet;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -60,7 +62,6 @@ public class GenVerDatAlgorithm {
 	private final Random random;
 	private final BallotBoxService ballotBoxService;
 	private final Base64 base64;
-	private final GenRandomSVKAlgorithm genRandomSVKAlgorithm;
 
 	public GenVerDatAlgorithm(
 			final ElGamal elGamal,
@@ -68,15 +69,13 @@ public class GenVerDatAlgorithm {
 			final BallotConfigService ballotConfigService,
 			final Random random,
 			final BallotBoxService ballotBoxService,
-			final Base64 base64,
-			final GenRandomSVKAlgorithm genRandomSVKAlgorithm) {
+			final Base64 base64) {
 		this.elGamal = elGamal;
 		this.hash = hash;
 		this.ballotConfigService = ballotConfigService;
 		this.random = random;
 		this.ballotBoxService = ballotBoxService;
 		this.base64 = base64;
-		this.genRandomSVKAlgorithm = genRandomSVKAlgorithm;
 	}
 
 	/**
@@ -126,7 +125,8 @@ public class GenVerDatAlgorithm {
 		final int l_BCK = BCK_LENGTH;
 		final int l_ID = ID_LENGTH;
 		final int l_SVK = SVK_LENGTH;
-		final StartVotingKeyAlphabet A_SVK = StartVotingKeyAlphabet.getInstance();
+		final Alphabet A_base16 = Base16Alphabet.getInstance();
+		final Alphabet A_SVK = StartVotingKeyAlphabet.getInstance();
 		final int n = p_tilde.size();
 		final int omega = pk_setup.size();
 
@@ -156,8 +156,8 @@ public class GenVerDatAlgorithm {
 		// Algorithm.
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
-					final String vc_id = random.genRandomBase16String(l_ID);
-					final String SVK_id = genRandomSVKAlgorithm.genRandomSVK(l_SVK, A_SVK);
+					final String vc_id = random.genRandomString(l_ID, A_base16);
+					final String SVK_id = random.genRandomString(l_SVK, A_SVK);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 
 					// Compute hpCC_id.

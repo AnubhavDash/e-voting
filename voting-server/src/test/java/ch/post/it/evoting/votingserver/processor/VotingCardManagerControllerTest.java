@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
@@ -21,12 +22,16 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @WebFluxTest(controllers = VotingCardManagerController.class)
 class VotingCardManagerControllerTest {
 
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static ObjectMapper objectMapper;
+
 	@Autowired
 	private WebTestClient webTestClient;
 
@@ -41,16 +46,16 @@ class VotingCardManagerControllerTest {
 	@Test
 	void searchHappyPathRest() throws Exception {
 		// given
-		final String votingCardId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId2 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId3 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId4 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId5 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId6 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId7 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId8 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId9 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-		final String votingCardId10 = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+		final String votingCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId2 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId3 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId4 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId5 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId6 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId7 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId8 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId9 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
+		final String votingCardId10 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
 
 		final String targetUrl = String.format("/api/v1/voting-card-manager/voting-cards/%s", votingCardId);
 

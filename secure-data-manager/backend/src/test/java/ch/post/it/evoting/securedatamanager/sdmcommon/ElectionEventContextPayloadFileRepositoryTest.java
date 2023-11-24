@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,7 +20,6 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -33,6 +33,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -58,6 +60,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	private static final String EXISTING_ELECTION_EVENT_ALIAS = "Post_E2E_DEV";
 	private static final String EXISTING_ELECTION_EVENT_DESCRIPTION = "Urnengang Template";
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	protected static GqGroup gqGroup;
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -91,10 +94,10 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetAlias = verificationCardSetId + "_alias";
 		final String verificationCardSetDescription = verificationCardSetId + "_description";
-		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusDays(1);
 		final boolean testBallotBox = Math.random() < 0.5;

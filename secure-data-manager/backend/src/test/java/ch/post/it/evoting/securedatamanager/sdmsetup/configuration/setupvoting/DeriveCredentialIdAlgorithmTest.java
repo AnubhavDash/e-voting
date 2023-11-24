@@ -14,9 +14,12 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -25,9 +28,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("DeriveCredentialIdAlgorithm")
 class DeriveCredentialIdAlgorithmTest {
 
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random random = RandomFactory.createRandom();
-	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-	private final String startVotingKey = StartVotingKeyTestUtil.genRandomSVK();
+	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String startVotingKey = ElectionSetupUtils.genStartVotingKey();
 
 	private final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(HashFactory.createHash(),
 			BaseEncodingFactory.createBase16(), Argon2Factory.createArgon2(Argon2Profile.TEST));

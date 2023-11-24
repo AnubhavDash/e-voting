@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
-import java.util.Collections;
-import java.util.Locale;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,13 +23,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
@@ -39,6 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformatio
 class IdentifierValidationServiceIT {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	@Autowired
 	private IdentifierValidationService identifierValidationService;
@@ -65,9 +65,9 @@ class IdentifierValidationServiceIT {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		verificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 
@@ -75,8 +75,6 @@ class IdentifierValidationServiceIT {
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
 
 		// Save verification card set.
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-				Collections.singletonList(new CorrectnessInformation("1", 5, 5, Collections.emptyList())));
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 		verificationCardSetService.save(verificationCardSetEntity);
 
@@ -108,7 +106,7 @@ class IdentifierValidationServiceIT {
 	@Test
 	@DisplayName("validateContextIds with wrong election event id throws an IllegalArgumentException")
 	void validateContextIdsWithWrongElectionEventIdThrows() {
-		final String wrongElectionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String wrongElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ContextIds inconsistentContextIds = new ContextIds(wrongElectionEventId, verificationCardSetId, verificationCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> identifierValidationService.validateContextIds(inconsistentContextIds));
@@ -121,7 +119,7 @@ class IdentifierValidationServiceIT {
 	@Test
 	@DisplayName("validateContextIds with wrong verification card set id throws an IllegalArgumentException")
 	void validateContextIdsWithWrongVerificationCardSetIdThrows() {
-		final String wrongVerificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String wrongVerificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ContextIds inconsistentContextIds = new ContextIds(electionEventId, wrongVerificationCardSetId, verificationCardId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> identifierValidationService.validateContextIds(inconsistentContextIds));
@@ -134,7 +132,7 @@ class IdentifierValidationServiceIT {
 	@Test
 	@DisplayName("validateContextIds with inexistant verification card id throws an IllegalStateException")
 	void validateContextIdsWithNonexistentVerificationCardIdThrows() {
-		final String wrongVerificationCardId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String wrongVerificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ContextIds inconsistentContextIds = new ContextIds(electionEventId, verificationCardSetId, wrongVerificationCardId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> identifierValidationService.validateContextIds(inconsistentContextIds));

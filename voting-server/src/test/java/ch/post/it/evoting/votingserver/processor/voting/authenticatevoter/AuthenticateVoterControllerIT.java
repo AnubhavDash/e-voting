@@ -30,6 +30,9 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -56,6 +59,8 @@ import ch.post.it.evoting.votingserver.processor.voting.VoterAuthenticationData;
 class AuthenticateVoterControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
 	private String electionEventId;
 	private String credentialId;
@@ -80,8 +85,8 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	void setup() {
 		reset(identifierValidationService, verifyAuthenticationChallengeService, authenticateVoterService);
 
-		electionEventId = random.genRandomBase16String(ID_LENGTH);
-		credentialId = random.genRandomBase16String(ID_LENGTH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		credentialId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		authenticateVoterPayload = authenticateVoterPayload();
 	}
@@ -205,7 +210,7 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	}
 
 	private AuthenticateVoterPayload authenticateVoterPayload() {
-		final String derivedAuthenticationChallenge = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+		final String derivedAuthenticationChallenge = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 		final BigInteger authenticationNonce = random.genRandomInteger(new BigInteger(TWO_POW_256));
 
 		final AuthenticationChallenge authenticationChallenge = new AuthenticationChallenge(credentialId, derivedAuthenticationChallenge,
@@ -215,15 +220,15 @@ class AuthenticateVoterControllerIT extends TestGroupSetup {
 	}
 
 	private AuthenticateVoterResponsePayload authenticateVoterResponsePayload() {
-		final Ballot ballot = genBallot(electionEventId, random.genRandomBase16String(ID_LENGTH));
+		final Ballot ballot = genBallot(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet));
 		final VoterMaterial voterMaterial = new VoterMaterial(ballot, "ballot tests", List.of("1111", "2222", "3333", "4444"), "55555555");
 
-		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, random.genRandomBase16String(ID_LENGTH),
-				random.genRandomBase16String(ID_LENGTH), random.genRandomBase16String(ID_LENGTH), ballot.id(),
-				random.genRandomBase16String(ID_LENGTH), random.genRandomBase16String(ID_LENGTH), credentialId);
+		final VoterAuthenticationData voterAuthenticationData = new VoterAuthenticationData(electionEventId, random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet), ballot.id(),
+				random.genRandomString(ID_LENGTH, base16Alphabet), random.genRandomString(ID_LENGTH, base16Alphabet), credentialId);
 
-		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(random.genRandomBase16String(ID_LENGTH),
-				random.genRandomBase64String(4));
+		final VerificationCardKeystore verificationCardKeystore = new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(4, base64Alphabet));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(gqGroup, elGamalGenerator.genRandomPublicKey(1),

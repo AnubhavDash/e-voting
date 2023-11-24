@@ -4,11 +4,10 @@
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +17,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -32,10 +33,8 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 	private static final int PSI = 5;
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int DELTA = 1;
-	private static final int l_ID = 32;
-
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random random = RandomFactory.createRandom();
-
 	private String verificationCardId;
 	private ElGamalMultiRecipientCiphertext encryptedVote;
 	private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
@@ -48,7 +47,7 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		verificationCardId = random.genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 		exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
@@ -94,7 +93,9 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 				.setPlaintextEqualityProof(plaintextEqualityProof);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals(String.format("numberOfAllowedWriteInsPlusOne must be smaller than or equal to delta. [numberOfAllowedWriteInsPlusOne: %s, delta: %s]", wrongEncryptedVote.size(),
+		assertEquals(String.format(
+						"numberOfAllowedWriteInsPlusOne must be smaller than or equal to delta. [numberOfAllowedWriteInsPlusOne: %s, delta: %s]",
+						wrongEncryptedVote.size(),
 						electionPublicKey.size()),
 				Throwables.getRootCause(exception).getMessage());
 	}

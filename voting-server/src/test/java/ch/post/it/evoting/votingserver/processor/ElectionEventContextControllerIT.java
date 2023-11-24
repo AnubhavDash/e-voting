@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
@@ -28,6 +29,8 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -48,6 +51,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 class ElectionEventContextControllerIT extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final int DESIRED_NUMBER_OF_PRIMES = 9;
 	private String electionEventId;
@@ -68,7 +72,7 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 	void setup() {
 		reset(electionEventService, signatureKeystore, electionEventContextService);
 
-		electionEventId = random.genRandomBase16String(32);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		electionEventContextPayload = createElectionEventContextPayload();
 	}
 
@@ -130,8 +134,8 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				largeGqGroup, 1);
 
-		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(random.genRandomBase16String(32),
-				"vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", random.genRandomBase16String(32),
+		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(random.genRandomString(ID_LENGTH, base16Alphabet),
+				"vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", random.genRandomString(ID_LENGTH, base16Alphabet),
 				startTime, endTime, true, 1, 900, primesMappingTable, ciSelections, listOfWriteInOptions);
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, "Post_E2E_DEV", "Urnengang Template",
 				List.of(verificationCardSetContext), startTime, endTime);

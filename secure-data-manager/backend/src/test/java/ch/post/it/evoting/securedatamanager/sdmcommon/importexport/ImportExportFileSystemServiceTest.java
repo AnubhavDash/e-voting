@@ -37,6 +37,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
@@ -45,16 +47,17 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
 class ImportExportFileSystemServiceTest {
 
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random random = RandomFactory.createRandom();
-	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-	private final String adminBoardId = random.genRandomBase16String(ID_LENGTH);
+	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String adminBoardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final List<String> verificationCardSetIds = List.of(
-			random.genRandomBase16String(ID_LENGTH),
-			random.genRandomBase16String(ID_LENGTH));
+			random.genRandomString(ID_LENGTH, base16Alphabet),
+			random.genRandomString(ID_LENGTH, base16Alphabet));
 	private final List<String> ballotIds = List.of(
-			random.genRandomBase16String(ID_LENGTH),
-			random.genRandomBase16String(ID_LENGTH));
-	private final String ballotBoxId = random.genRandomBase16String(ID_LENGTH);
+			random.genRandomString(ID_LENGTH, base16Alphabet),
+			random.genRandomString(ID_LENGTH, base16Alphabet));
+	private final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	@Mock
 	private PathResolver pathResolver;

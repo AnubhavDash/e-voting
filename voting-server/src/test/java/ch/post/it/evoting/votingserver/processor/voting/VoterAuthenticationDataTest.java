@@ -11,6 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -18,6 +20,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class VoterAuthenticationDataTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -30,14 +33,14 @@ class VoterAuthenticationDataTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
-		ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 
 	@Test

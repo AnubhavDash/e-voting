@@ -22,6 +22,8 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -38,6 +40,7 @@ class VerifySetupComponentPublicKeysServiceTest extends TestGroupSetup {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService;
 
@@ -51,14 +54,15 @@ class VerifySetupComponentPublicKeysServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		setupComponentPublicKeys = createSetupComponentPublicKeys(5);
 	}
 
 	@Test
 	@DisplayName("verifySetupComponentPublicKeys with null arguments throws a NullPointerException")
 	void verifySetupComponentPublicKeysWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class, () -> verifySetupComponentPublicKeysService.verifySetupComponentPublicKeys(null, setupComponentPublicKeys));
+		assertThrows(NullPointerException.class,
+				() -> verifySetupComponentPublicKeysService.verifySetupComponentPublicKeys(null, setupComponentPublicKeys));
 		assertThrows(NullPointerException.class, () -> verifySetupComponentPublicKeysService.verifySetupComponentPublicKeys(electionEventId, null));
 	}
 

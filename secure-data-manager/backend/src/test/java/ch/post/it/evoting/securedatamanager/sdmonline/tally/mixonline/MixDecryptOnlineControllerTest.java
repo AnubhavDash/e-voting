@@ -3,12 +3,11 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +17,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
@@ -28,8 +29,9 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 class MixDecryptOnlineControllerTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private static final String BALLOT_BOX_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String BALLOT_BOX_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	@Mock
 	private MixDecryptOnlineService mixDecryptOnlineService;

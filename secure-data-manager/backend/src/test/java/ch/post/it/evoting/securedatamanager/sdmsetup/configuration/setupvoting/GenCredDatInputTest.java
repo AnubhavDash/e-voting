@@ -11,13 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -25,12 +26,13 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class GenCredDatInputTest {
 
 	private final static int bound = 12;
-
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final ZqGroup zqGroup = GroupTestData.getZqGroup();
@@ -38,11 +40,11 @@ class GenCredDatInputTest {
 	private final int size = srand.nextInt(bound) + 1;
 
 	private final List<String> verificationCardIds = List.copyOf(
-			Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+			Stream.generate(() -> rand.genRandomString(ID_LENGTH, base16Alphabet)).limit(size).toList());
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
 	private final List<String> startVotingKeys = List.copyOf(
-			Stream.generate(StartVotingKeyTestUtil::genRandomSVK).limit(size).toList());
+			Stream.generate(ElectionSetupUtils::genStartVotingKey).limit(size).toList());
 
 	@Test
 	@DisplayName("happyPath")
@@ -137,7 +139,7 @@ class GenCredDatInputTest {
 		@DisplayName("verificationCardIds has element with item =/ length")
 		void elementsDifferenLengthVerificationCardIdsTest() {
 			final List<String> verificationCardIdsElementDifferentLength = List.copyOf(
-					Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH - 1).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet)).limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIdsElementDifferentLength, verificationCardSecretKeys, startVotingKeys));
@@ -151,7 +153,8 @@ class GenCredDatInputTest {
 		@DisplayName("verificationCardIds has element without the padding character =")
 		void elementsWithPaddingStartVerificationCardIdsTest() {
 			List<String> verificationCardIdsElementWithPadding = List.copyOf(
-					Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH - 1).toLowerCase(Locale.ENGLISH) + "=").limit(size).toList());
+					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet) + "=").limit(size)
+							.toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIdsElementWithPadding, verificationCardSecretKeys, startVotingKeys));
@@ -208,7 +211,7 @@ class GenCredDatInputTest {
 		@DisplayName("startVotingKeys has element with item =/ length")
 		void elementsDifferentLengthStartVotingKeysTest() {
 			final List<String> startVotingKeysElementDifferentLength = List.copyOf(
-					Stream.generate(() -> rand.genRandomBase16String(ID_LENGTH - 1).toLowerCase(Locale.ENGLISH)).limit(size).toList());
+					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet)).limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
 					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeysElementDifferentLength));

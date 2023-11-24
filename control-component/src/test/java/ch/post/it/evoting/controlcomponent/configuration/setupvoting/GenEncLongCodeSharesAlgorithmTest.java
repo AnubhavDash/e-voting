@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +18,6 @@ import static org.mockito.Mockito.when;
 import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -34,6 +34,8 @@ import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -54,15 +56,16 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final int NUM_KEY_ELEMENTS = 5;
 	private static final int CONFIRMATION_KEY_SIZE = 1;
 
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final List<String> VERIFICATION_CARD_IDS = List.of(
-			random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-			random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-			random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
+			random.genRandomString(ID_LENGTH, base16Alphabet),
+			random.genRandomString(ID_LENGTH, base16Alphabet),
+			random.genRandomString(ID_LENGTH, base16Alphabet));
 
 	private static final int NODE_ID = 1;
 

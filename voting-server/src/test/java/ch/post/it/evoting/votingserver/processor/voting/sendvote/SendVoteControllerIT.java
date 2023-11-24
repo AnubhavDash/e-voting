@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
@@ -26,6 +27,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -54,6 +58,8 @@ class SendVoteControllerIT extends TestGroupSetup {
 	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final String TWO_POW_256 = "115792089237316195423570985008687907853269984665640564039457584007913129639936";
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -78,10 +84,10 @@ class SendVoteControllerIT extends TestGroupSetup {
 	void setup() {
 		reset(identifierValidationService, verifyAuthenticationChallengeService, choiceReturnCodesService);
 
-		electionEventId = random.genRandomBase16String(32);
-		verificationCardSetId = random.genRandomBase16String(32);
-		credentialId = random.genRandomBase16String(32);
-		verificationCardId = random.genRandomBase16String(32);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		credentialId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		sendVotePayload = createSendVotePayload();
@@ -213,7 +219,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 	}
 
 	private SendVotePayload createSendVotePayload() {
-		final String derivedAuthenticationChallenge = random.genRandomBase64String(44);
+		final String derivedAuthenticationChallenge = random.genRandomString(44, base64Alphabet);
 		final BigInteger authenticationNonce = random.genRandomInteger(new BigInteger(TWO_POW_256));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);

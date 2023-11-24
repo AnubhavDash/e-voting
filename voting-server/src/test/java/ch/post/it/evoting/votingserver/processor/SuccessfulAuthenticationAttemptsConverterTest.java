@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -25,6 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 class SuccessfulAuthenticationAttemptsConverterTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static SuccessfulAuthenticationAttemptsConverter converter;
 
 	private SuccessfulAuthenticationAttempts attempts;
@@ -37,7 +40,7 @@ class SuccessfulAuthenticationAttemptsConverterTest {
 
 	@BeforeEach
 	void setup() {
-		final List<String> successfulAuthenticationChallenges = Stream.generate(() -> RANDOM.genRandomBase64String(44)).limit(5).toList();
+		final List<String> successfulAuthenticationChallenges = Stream.generate(() -> RANDOM.genRandomString(44, base64Alphabet)).limit(5).toList();
 		attempts = new SuccessfulAuthenticationAttempts(successfulAuthenticationChallenges);
 	}
 

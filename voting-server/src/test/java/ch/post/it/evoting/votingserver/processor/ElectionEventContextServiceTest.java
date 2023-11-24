@@ -13,6 +13,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -29,6 +32,8 @@ import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.El
 class ElectionEventContextServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 
 	private static ElectionEventContextService electionEventContextService;
@@ -48,9 +53,9 @@ class ElectionEventContextServiceTest {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	}
 
@@ -69,9 +74,9 @@ class ElectionEventContextServiceTest {
 
 	private VerificationCardSetContext generatedVerificationCardSetContext(final String verificationCardSetId) {
 		final Random random = RandomFactory.createRandom();
-		final String verificationCardSetAlias = random.genRandomBase64String(100);
-		final String verificationCardSetDescription = random.genRandomBase64String(100);
-		final String ballotBoxId = random.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetAlias = random.genRandomString(100, base64Alphabet);
+		final String verificationCardSetDescription = random.genRandomString(100, base64Alphabet);
+		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 		final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(5);
 		final boolean testBallotBox = Math.random() < 0.5;

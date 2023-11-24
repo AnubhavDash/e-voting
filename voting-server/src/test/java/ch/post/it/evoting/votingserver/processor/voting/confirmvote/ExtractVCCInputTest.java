@@ -14,6 +14,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -28,6 +30,7 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTable;
 class ExtractVCCInputTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String verificationCardId;
 	private ReturnCodesMappingTable returnCodesMappingTable;
@@ -36,7 +39,7 @@ class ExtractVCCInputTest extends TestGroupSetup {
 	@BeforeEach
 	void setup() {
 		longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(Constants.NUMBER_OF_CONTROL_COMPONENTS);
-		verificationCardId = random.genRandomBase16String(ID_LENGTH);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		returnCodesMappingTable = Optional::of;
 	}
 

@@ -23,6 +23,8 @@ import com.google.common.primitives.Bytes;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -44,6 +46,7 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static Hash hash;
 	private static Symmetric symmetric;
@@ -67,12 +70,12 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).get(0);
 
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		extractVCCContext = new ExtractVCCContext(gqGroup, electionEventId);
 
 		final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(
 				Constants.NUMBER_OF_CONTROL_COMPONENTS);
-		final String verificationCardId = random.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String encodedLVCC = getEncodedLVCC(gqGroup, longVoteCastReturnCodeShares, verificationCardId, electionEventId);
 		extractVCCInput = new ExtractVCCInput(longVoteCastReturnCodeShares, verificationCardId,
 				hashedLongReturnCode -> Optional.of(encodedLVCC));

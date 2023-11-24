@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -27,6 +29,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class CreateLCCShareInputTest extends TestGroupSetup {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String verificationCardId;
 	private GroupVector<GqElement, GqGroup> partialChoiceReturnCodes;
@@ -34,7 +37,7 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		verificationCardId = RANDOM.genRandomBase16String(Constants.ID_LENGTH);
+		verificationCardId = RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet);
 		partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(10);
 		ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 	}

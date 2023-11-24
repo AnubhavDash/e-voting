@@ -24,7 +24,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -38,6 +37,8 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -46,6 +47,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
@@ -71,17 +73,18 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetRepository;
 class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final int SIZE = 6;
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(SIZE);
-	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-	private final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
-	private final String ballotBoxAlias = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String ballotBoxId = random.genRandomBase16String(ID_LENGTH);
-	private final String votingCardSetId = random.genRandomBase16String(ID_LENGTH);
+	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String ballotBoxAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String votingCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
 	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService = mock(
 			VerificationCardSecretKeyPayloadService.class);
@@ -178,7 +181,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 		@BeforeEach
 		void setup() throws SignatureException, IOException {
 
-			final List<String> verificationCardIds = Stream.generate(() -> random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
+			final List<String> verificationCardIds = Stream.generate(
+							() -> random.genRandomString(ID_LENGTH, base16Alphabet))
 					.limit(SIZE)
 					.toList();
 
@@ -197,7 +201,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 
 			final GenCredDatOutput genCredDatOutput =
-					new GenCredDatOutput(Stream.generate(() -> random.genRandomBase16String(SIZE)).limit(SIZE).toList());
+					new GenCredDatOutput(Stream.generate(() -> random.genRandomString(SIZE, base16Alphabet)).limit(SIZE).toList());
 
 			// Services mocks:
 			when(electionEventService.exists(electionEventId)).thenReturn(true);
@@ -216,7 +220,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 
 			final VoterInitialCodesPayload voterInitialCodesPayload = mock(VoterInitialCodesPayload.class);
 			final VoterInitialCodes voterInitialCodes = mock(VoterInitialCodes.class);
-			when(voterInitialCodes.startVotingKey()).thenReturn(StartVotingKeyTestUtil.genRandomSVK());
+			when(voterInitialCodes.startVotingKey()).thenReturn(ElectionSetupUtils.genStartVotingKey());
 			when(voterInitialCodesPayload.voterInitialCodes()).thenReturn(verificationCardIds.stream().map(id -> voterInitialCodes).toList());
 			when(voterInitialCodesPayloadService.load(electionEventId, votingCardSetId)).thenReturn(voterInitialCodesPayload);
 

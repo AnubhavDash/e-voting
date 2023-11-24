@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.reset;
@@ -22,6 +23,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -30,8 +33,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("Election event service")
 class ElectionEventStateServiceTest {
 
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random random = RandomFactory.createRandom();
-
 	@Mock
 	private ElectionEventStateRepository electionEventStateRepository;
 
@@ -48,7 +51,7 @@ class ElectionEventStateServiceTest {
 		void setup() {
 			reset(electionEventStateRepository);
 
-			electionEventId = random.genRandomBase16String(32);
+			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		}
 
 		@Test
@@ -76,7 +79,7 @@ class ElectionEventStateServiceTest {
 		@Test
 		@DisplayName("of non existing election throws")
 		void nonExistingElectionThrows() {
-			final String nonExistingElectionEventId = random.genRandomBase16String(32);
+			final String nonExistingElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventStateService.getElectionEventState(nonExistingElectionEventId));
@@ -97,7 +100,7 @@ class ElectionEventStateServiceTest {
 		void setup() {
 			reset(electionEventStateRepository);
 
-			electionEventId = random.genRandomBase16String(32);
+			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		}
 
 		@Test

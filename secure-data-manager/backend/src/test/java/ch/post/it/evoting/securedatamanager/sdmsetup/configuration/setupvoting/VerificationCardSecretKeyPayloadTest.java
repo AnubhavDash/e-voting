@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.List;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +22,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
@@ -38,11 +39,12 @@ class VerificationCardSecretKeyPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom srand = new SecureRandom();
 	private static final int SIZE = srand.nextInt(BOUND) + 1;
-	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
-	private static final String VERIFICATION_CARD_ID = random.genRandomBase16String(LENGTH).toLowerCase(Locale.ENGLISH);
+	private static final String ELECTION_EVENT_ID = random.genRandomString(LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_ID = random.genRandomString(LENGTH, base16Alphabet);
 
 	private static VerificationCardSecretKeyPayload verificationCardSecretKeyPayload;
 	private static ObjectNode rootNode;

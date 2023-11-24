@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -37,17 +39,17 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 public class ElectionSetupUtils {
 
 	private static final Random random = RandomFactory.createRandom();
-	private final static int maxSize = 1;
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	public static ElectionEventContext genElectionEventContext(final String electionEventId, final GqGroup gqGroup,
 			final int numberOfVerificationCardSets, final int numberOfVerificationCards) {
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> {
-					final String verificationCardSetId = random.genRandomBase16String(Constants.ID_LENGTH);
+					final String verificationCardSetId = random.genRandomString(Constants.ID_LENGTH, base16Alphabet);
 					final String verificationCardSetAlias = verificationCardSetId + "_alias";
 					final String verificationCardSetDescription = verificationCardSetId + "_description";
-					final String ballotBoxId = random.genRandomBase16String(Constants.ID_LENGTH);
+					final String ballotBoxId = random.genRandomString(Constants.ID_LENGTH, base16Alphabet);
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 

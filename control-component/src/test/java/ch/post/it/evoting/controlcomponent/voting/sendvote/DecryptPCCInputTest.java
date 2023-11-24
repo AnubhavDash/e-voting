@@ -24,6 +24,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -40,6 +42,7 @@ class DecryptPCCInputTest extends TestGroupSetup {
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int PSI = 5;
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final int NUM_OTHER_NODES = 3;
 	private String verificationCardId;
 	private GroupVector<GqElement, GqGroup> exponentiatedGammaElements;
@@ -52,7 +55,7 @@ class DecryptPCCInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ROOT);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet).toLowerCase(Locale.ROOT);
 		exponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI);
 		otherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(PSI, NUM_OTHER_NODES).columnStream()
 				.collect(GroupVector.toGroupVector());

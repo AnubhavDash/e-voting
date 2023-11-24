@@ -16,7 +16,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -29,6 +28,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -52,6 +53,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final int PSI = 5;
 	private static final int NODE_ID = 1;
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProof.class);
 
 	private static DecryptPCCAlgorithm decryptPCCAlgorithm;
@@ -82,9 +84,9 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setup() {
-			final String electionEventId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-			final String verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-			final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+			final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final GroupVector<GqElement, GqGroup> exponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI);
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherExponentiatedGammaElements = GroupVector.of(
 					gqGroupGenerator.genRandomGqElementVector(PSI),

@@ -24,6 +24,9 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -38,6 +41,8 @@ import ch.post.it.evoting.votingserver.processor.voting.CredentialIdNotFoundExce
 class IdentifierValidationServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static IdentifierValidationService identifierValidationService;
 	private static VerificationCardRepository verificationCardRepository;
 	private String electionEventId;
@@ -58,10 +63,10 @@ class IdentifierValidationServiceTest {
 	@BeforeEach
 	void setup() {
 		reset(verificationCardRepository);
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 
 	@Test
@@ -132,7 +137,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIdsAndCredentialId with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsAndCredentialIdWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
-		final String differentElectionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String differentElectionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -148,7 +153,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIdsAndCredentialId with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
 	void validateContextIdsAndCredentialIdWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
-		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String differentVerificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, differentVerificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -164,7 +169,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIdsAndCredentialId with inconsistent credential id throws an IllegalArgumentException")
 	void validateContextIdsAndCredentialIdWithInconsistentCredentialIdThrows() {
-		final String differentCredentialId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String differentCredentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, verificationCardSetId,
 				differentCredentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -186,7 +191,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIds with inconsistent election event id and verification card set id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentElectionEventIdAndVerificationCardSetIdThrows() {
-		final String differentElectionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String differentElectionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(differentElectionEventId, verificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -202,7 +207,7 @@ class IdentifierValidationServiceTest {
 	@Test
 	@DisplayName("validateContextIds with inconsistent verification card set id and verification card id throws an IllegalArgumentException")
 	void validateContextIdsWithInconsistentVerificationCardSetIdAndVerificationCardIdThrows() {
-		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String differentVerificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(electionEventId, differentVerificationCardSetId,
 				credentialId);
 		doReturn(Optional.of(verificationCardEntity)).when(verificationCardRepository).findById(verificationCardId);
@@ -217,11 +222,11 @@ class IdentifierValidationServiceTest {
 
 	private VerificationCardEntity genVerificationCardEntity(final String electionEventId, final String verificationCardSetId,
 			final String credentialId) {
-		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
@@ -243,15 +248,15 @@ class IdentifierValidationServiceTest {
 
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
-				RANDOM.genRandomBase64String(44));
+				RANDOM.genRandomString(44, base64Alphabet));
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 		return new VerificationCardEntity(verificationCardId, verificationCardSetEntity, credentialId,
 				votingCardId, voterAuthenticationData, verificationCardStateEntity);
 	}
 
 	private VerificationCardEntity genVerificationCardEntity(final String credentialId) {
-		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		return genVerificationCardEntity(electionEventId, verificationCardSetId, credentialId);
 	}
 }

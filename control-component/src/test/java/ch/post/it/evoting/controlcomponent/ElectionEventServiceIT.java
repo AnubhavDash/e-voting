@@ -3,14 +3,13 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,6 +23,8 @@ import org.springframework.test.context.ContextConfiguration;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -36,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 class ElectionEventServiceIT {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private GqGroup encryptionGroup;
@@ -48,7 +50,7 @@ class ElectionEventServiceIT {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptionGroup = GroupTestData.getGqGroup();
 
 		reset(electionEventRepository);
@@ -109,7 +111,7 @@ class ElectionEventServiceIT {
 		@Test
 		@DisplayName("non existent election throws IllegalStateException")
 		void nonExistentElection() {
-			final String nonExistentId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+			final String nonExistentId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventService.getEncryptionGroup(nonExistentId));

@@ -32,6 +32,9 @@ import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -75,6 +78,8 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableS
 class VoteCastReturnCodeServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final Serializer serializer = new Serializer(DomainObjectMapper.getNewInstance());
 	private static final String FIRST_CORRELATION_ID = "1234567788990";
 	private static final String SECOND_CORRELATION_ID = "9876543210";
@@ -124,9 +129,9 @@ class VoteCastReturnCodeServiceTest {
 	@BeforeEach
 	void setup() throws SignatureException {
 		reset(electionEventRepository, verificationCardRepository, signatureKeystoreService, returnCodesMappingTableRepository);
-		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
@@ -138,12 +143,12 @@ class VoteCastReturnCodeServiceTest {
 
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 
-		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String baseAuthenticationChallenge = RANDOM.genRandomBase64String(44);
+		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,

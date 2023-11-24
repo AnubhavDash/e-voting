@@ -17,7 +17,10 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -36,11 +39,13 @@ class AdminBoardHashesPayloadTest {
 
 	@BeforeEach
 	void setup() {
-		adminBoardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		adminBoardId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 		final int numberOfAdminBoardMembers = SECURE_RANDOM.nextInt(2, 5);
-		adminBoardHashes = Stream.generate(() -> BASE_64.base64Decode(RANDOM.genRandomBase64String(24))).limit(numberOfAdminBoardMembers).toList();
+		final Alphabet base64Alphabet = Base64Alphabet.getInstance();
+		adminBoardHashes = Stream.generate(() -> BASE_64.base64Decode(RANDOM.genRandomString(24, base64Alphabet))).limit(numberOfAdminBoardMembers)
+				.toList();
 		threshold = SECURE_RANDOM.nextInt(numberOfAdminBoardMembers) + 1;
-		signature = new CryptoPrimitivesSignature(BASE_64.base64Decode(RANDOM.genRandomBase64String(100)));
+		signature = new CryptoPrimitivesSignature(BASE_64.base64Decode(RANDOM.genRandomString(100, base64Alphabet)));
 	}
 
 	@Test

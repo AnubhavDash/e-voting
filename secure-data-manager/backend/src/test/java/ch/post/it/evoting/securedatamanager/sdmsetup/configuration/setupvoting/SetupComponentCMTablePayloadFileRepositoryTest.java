@@ -29,6 +29,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
@@ -41,7 +43,6 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 
 	private static final String ELECTION_EVENT_ID = "8b733b29be224c01b4d1f82fe2a5fbea";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "1b733b29be224c01b4d1f82fe2a5fbea";
-	private static final String EMPTY_ELECTION_EVENT_ID = "2b733b29be224c01b4d1f82fe2a5fbea";
 	private static final String VERIFICATION_CARD_SET_ID = "0b5bf763c0d44d66b775399d08ae4811";
 	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = "1b5bf763c0d44d66b775399d08ae4811";
 	private static final String NON_EXISTING_ID = "abcdef0123456789abcdef0123456789";
@@ -83,8 +84,9 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 		@BeforeEach
 		void setUp() {
 			final Random random = RandomFactory.createRandom();
+			final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 			final SortedMap<String, String> map = new TreeMap<>();
-			map.put(random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH), random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH));
+			map.put(random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet), random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet));
 
 			// Create payload.
 			setupComponentCMTablePayload = new SetupComponentCMTablePayload.Builder()

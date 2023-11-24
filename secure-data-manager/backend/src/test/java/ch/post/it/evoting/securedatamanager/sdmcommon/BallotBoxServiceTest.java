@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
@@ -18,6 +19,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
@@ -28,10 +31,11 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.status.SynchronizeStatus;
 class BallotBoxServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String BALLOT_BOX_READY = "{\"result\": [{\"id\": \"96e\", \"ballot\" : { " + "\"id\": \"96f\"}, \"status\": \"READY\"}]}";
-	private static final String BALLOT_BOX_ID = RANDOM.genRandomBase16String(32);
-	private static final String BALLOT_ID = RANDOM.genRandomBase16String(32);
-	private static final String ELECTION_EVENT_ID = RANDOM.genRandomBase16String(32);
+	private static final String BALLOT_BOX_ID = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String BALLOT_ID = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String ELECTION_EVENT_ID = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 
 	private static PathResolver pathResolver;
 	private static BallotBoxService ballotBoxService;

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmcommon;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -25,6 +26,8 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.DatabaseFixture;
@@ -41,6 +44,7 @@ class VotingCardSetRepositoryTest {
 	private static final String VERIFICATION_CARD_SET_ID = "504d6292395b4aba8bde7e25496a0c14";
 	private static final String INVALID_VOTING_CARD_SET_ID = "1d9";
 	private static final int NUMBER_OF_VOTING_CARDS = 3;
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private DatabaseFixture fixture;
 	private BallotBoxRepository ballotBoxRepository;
@@ -51,14 +55,14 @@ class VotingCardSetRepositoryTest {
 	void setUp() throws OException, IOException {
 		fixture = new DatabaseFixture(getClass());
 		fixture.setUp();
-		DatabaseManager manager = fixture.databaseManager();
+		final DatabaseManager manager = fixture.databaseManager();
 		ballotBoxRepository = mock(BallotBoxRepository.class);
 		ballotRepository = mock(BallotRepository.class);
 		repository = new VotingCardSetRepository(manager);
 		repository.ballotBoxRepository = ballotBoxRepository;
 		repository.ballotRepository = ballotRepository;
 		repository.initialize();
-		URL resource = getClass().getResource(getClass().getSimpleName() + ".json");
+		final URL resource = getClass().getResource(getClass().getSimpleName() + ".json");
 		fixture.createDocuments(repository.entityName(), resource);
 	}
 
@@ -80,14 +84,14 @@ class VotingCardSetRepositoryTest {
 
 	@Test
 	void testUpdateRelatedBallot() {
-		JsonObject ballotBox = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotBoxAlias")
+		final JsonObject ballotBox = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotBoxAlias")
 				.add(JsonConstants.BALLOT, Json.createObjectBuilder().add(JsonConstants.ID, "ballotId")).build();
 		when(ballotBoxRepository.find(BALLOT_BOX_ID)).thenReturn(ballotBox.toString());
-		JsonObject ballot = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotAlias").build();
+		final JsonObject ballot = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotAlias").build();
 		when(ballotRepository.find("ballotId")).thenReturn(ballot.toString());
 		repository.updateRelatedBallot(singletonList(VOTING_CARD_SET_ID));
-		String json = repository.find(VOTING_CARD_SET_ID);
-		JsonObject object = JsonUtils.getJsonObject(json);
+		final String json = repository.find(VOTING_CARD_SET_ID);
+		final JsonObject object = JsonUtils.getJsonObject(json);
 		assertEquals("ballotBoxAlias", object.getString(JsonConstants.BALLOT_BOX_ALIAS));
 		assertEquals("ballotAlias", object.getString(JsonConstants.BALLOT_ALIAS));
 	}
@@ -95,7 +99,7 @@ class VotingCardSetRepositoryTest {
 	@Test
 	void testUpdateRelatedVerificationCardSet() {
 		repository.updateRelatedVerificationCardSet(VOTING_CARD_SET_ID, "verificationCardSetId");
-		String json = repository.find(VOTING_CARD_SET_ID);
+		final String json = repository.find(VOTING_CARD_SET_ID);
 		assertEquals("verificationCardSetId", JsonUtils.getJsonObject(json).getString(JsonConstants.VERIFICATION_CARD_SET_ID));
 	}
 
@@ -106,19 +110,19 @@ class VotingCardSetRepositoryTest {
 
 	@Test
 	void testListByElectionEvent() {
-		String json = repository.listByElectionEvent(ELECTION_EVENT_ID);
-		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+		final String json = repository.listByElectionEvent(ELECTION_EVENT_ID);
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(1, array.size());
-		JsonObject object = array.getJsonObject(0);
+		final JsonObject object = array.getJsonObject(0);
 		assertEquals(VOTING_CARD_SET_ID, object.getString(JsonConstants.ID));
 
 	}
 
 	@Test
 	void testListByElectionEventUnknown() {
-		final String unknownElectionEvent = RandomFactory.createRandom().genRandomBase16String(32);
-		String json = repository.listByElectionEvent(unknownElectionEvent);
-		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+		final String unknownElectionEvent = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		final String json = repository.listByElectionEvent(unknownElectionEvent);
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}
 
@@ -136,7 +140,7 @@ class VotingCardSetRepositoryTest {
 
 	@Test
 	void testGetNumberOfVotingCards() throws ResourceNotFoundException {
-		int numberOfVotingCards = repository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID);
+		final int numberOfVotingCards = repository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID);
 		assertEquals(NUMBER_OF_VOTING_CARDS, numberOfVotingCards);
 	}
 

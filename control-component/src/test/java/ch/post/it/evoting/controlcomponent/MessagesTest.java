@@ -17,6 +17,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.Message;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
@@ -24,14 +26,15 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 class MessagesTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String correlationId;
 	private byte[] messageContent;
 
 	@BeforeEach
 	void setup() {
-		correlationId = RANDOM.genRandomBase16String(ID_LENGTH);
-		messageContent = RANDOM.genRandomBase16String(100).getBytes(StandardCharsets.UTF_8);
+		correlationId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		messageContent = RANDOM.genRandomString(100, base16Alphabet).getBytes(StandardCharsets.UTF_8);
 	}
 
 	@Test

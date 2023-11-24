@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
 import static ch.post.it.evoting.controlcomponent.voting.confirmvote.CreateLVCCShareAlgorithm.MAX_CONFIRMATION_ATTEMPTS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,8 +14,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import java.util.Locale;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,6 +22,8 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -44,7 +45,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
-	private static final int l_ID = 32;
 	private static final Hash hash = spy(Hash.class);
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
@@ -72,9 +72,10 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			confirmationKey = gqGroupGenerator.genMember();
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
-			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
-			verificationCardId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase(Locale.ENGLISH);
+			final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
 			context = new LVCCContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId);
 			input = new CreateLVCCShareInput(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId);

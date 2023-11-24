@@ -32,6 +32,8 @@ import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
@@ -72,6 +74,7 @@ public class BallotContestFactory {
 	private static final String ALIAS_PREFIX_DUMMY_LIST = "list_for_";
 	private static final String ELECTION_DUMMY_VALUE = "-";
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private BallotContestFactory() {
 		// static usage only.
@@ -142,7 +145,7 @@ public class BallotContestFactory {
 		final boolean electionWithLists = electionInformationType.getList().stream().anyMatch(not(ListType::isListEmpty));
 
 		final ElectionType electionType = electionInformationType.getElection();
-		final String contestId = random.genRandomBase16String(ID_LENGTH);
+		final String contestId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String defaultTitle = getInLanguage(LanguageType.DE, electionType.getElectionDescription().getElectionDescriptionInfo(),
 				ElectionDescriptionInfo::getLanguage, ElectionDescriptionInfo::getElectionDescription);
 		final boolean fullBlank = true;
@@ -356,7 +359,7 @@ public class BallotContestFactory {
 		}
 
 		// create a candidate question
-		questions.add(createElectionQuestion(random.genRandomBase16String(ID_LENGTH),
+		questions.add(createElectionQuestion(random.genRandomString(ID_LENGTH, base16Alphabet),
 				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
 				electionType.getCandidateAccumulation().intValue(), blankAttributeIds, writeInAttributeIds,
 				electionTypeAttributeIds.candidatesAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications));
@@ -364,7 +367,7 @@ public class BallotContestFactory {
 		// create a list question if at least one list is not empty
 		if (electionWithLists) {
 			checkState(!electionType.isWriteInsAllowed(), "There cannot be write-ins with multiple lists.");
-			questions.add(createElectionQuestion(random.genRandomBase16String(ID_LENGTH), 1, 0, 1,
+			questions.add(createElectionQuestion(random.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1,
 					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification())), List.of(),
 					electionTypeAttributeIds.listsAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications));
 		}
@@ -381,7 +384,7 @@ public class BallotContestFactory {
 	}
 
 	private static Contest createVoteContest(final VoteType voteType, final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
-		final String contestId = random.genRandomBase16String(ID_LENGTH);
+		final String contestId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String defaultTitle = getInLanguage(LanguageType.DE, voteType.getVoteDescription().getVoteDescriptionInfo(),
 				VoteDescriptionInfo::getLanguage, VoteDescriptionInfo::getVoteDescription);
 
@@ -567,14 +570,14 @@ public class BallotContestFactory {
 							.get(blankAnswer.getAnswerIdentification());
 					final String questionNumber = question.getQuestionNumber();
 
-					return createGenericQuestion(random.genRandomBase16String(ID_LENGTH), 1, 0, 1, List.of(attributeAnswerIdBlank), List.of(),
+					return createGenericQuestion(random.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1, List.of(attributeAnswerIdBlank), List.of(),
 							attributeQuestionId, questionNumber, variantBallot, ballotIdentification, "", PrimarySecondaryType.STANDARD, List.of());
 				})
 				.toList();
 	}
 
 	private static ElectionOption createGenericOption(final String attribute, final String semantics) {
-		final String optionId = random.genRandomBase16String(ID_LENGTH);
+		final String optionId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String representation = "1";
 		return new ElectionOption(optionId, attribute, semantics, representation);
 	}

@@ -27,6 +27,8 @@ import ch.post.it.evoting.controlcomponent.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -68,6 +70,8 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 	@DisplayName("calling createLCCShare with")
 	class CreateLCCShareTest {
 
+		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 		private String verificationCardId;
 		private CreateLCCShareContext context;
 		private CreateLCCShareInput input;
@@ -83,9 +87,9 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			}
 			while (!allDistinct);
 
-			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
-			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
-			verificationCardId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
+			final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
 			final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 			final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);

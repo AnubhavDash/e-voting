@@ -3,17 +3,18 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Locale;
-
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -33,8 +34,8 @@ class BallotBoxEntityTest {
 
 	@Test
 	void constructWithValidParametersDoesNotThrow() {
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32)
-				.toLowerCase(Locale.ENGLISH);
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 
 		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();

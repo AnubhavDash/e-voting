@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.configuration.setupvoting;
 
 import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.after;
@@ -39,6 +40,8 @@ import ch.post.it.evoting.controlcomponent.KeystoreRepository;
 import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -62,6 +65,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 	private static final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 5 });
 	private static final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 17 });
 	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList(lVCC1, lVCC2);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static ElectionEventContext electionEventContext;
 	private static SetupComponentLVCCAllowListPayload signedSetupComponentLVCCAllowListPayload;
@@ -89,7 +93,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 			@Autowired
 			final ElectionContextService electionContextService) throws SignatureException, IOException {
 
-		final String electionEventId = random.genRandomBase16String(32);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 
 		electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);

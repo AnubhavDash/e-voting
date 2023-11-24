@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,6 +22,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -35,6 +37,8 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 class PrimesMappingTableFileRepositoryTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 	@TempDir
 	private static Path tempDir;
 	private static PrimesMappingTableFileRepository primesMappingTableFileRepository;
@@ -59,8 +63,8 @@ class PrimesMappingTableFileRepositoryTest {
 		@BeforeEach
 		void setUp() {
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-			final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+			final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
 
@@ -95,8 +99,8 @@ class PrimesMappingTableFileRepositoryTest {
 		@BeforeAll
 		void setUpAll() {
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			electionEventId = random.genRandomBase16String(ID_LENGTH);
-			verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
 			final PrimesMappingTableFileEntity primesMappingTableFileEntity = new PrimesMappingTableFileEntity(encryptionGroup, electionEventId,
@@ -123,7 +127,7 @@ class PrimesMappingTableFileRepositoryTest {
 		@Test
 		@DisplayName("non existing entity returns empty")
 		void nonExistingEntity() {
-			final String otherElectionEventId = random.genRandomBase16String(ID_LENGTH);
+			final String otherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 			assertTrue(primesMappingTableFileRepository.findByVerificationCardSetId(otherElectionEventId, verificationCardSetId).isEmpty());
 		}

@@ -74,6 +74,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.internal.elgamal.ElGamalMultiRecipientCiphertexts;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -125,6 +127,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private static final int numberOfVotingOptions = 10;
 	private static final int numberOfVoters = 5;
@@ -334,10 +337,10 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of();
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, 1)
 				.mapToObj(i -> {
-					final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+					final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 					final String verificationCardSetAlias = verificationCardSetId + "_alias";
 					final String verificationCardSetDescription = verificationCardSetId + "_description";
-					final String ballotBoxId = random.genRandomBase16String(ID_LENGTH);
+					final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
@@ -358,7 +361,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 				})
 				.toList();
 
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String electionEventAlias = electionEventId + "_alias";
 		final String electionEventDescription = electionEventId + "_description";
 		final LocalDateTime startTime = LocalDateTime.now().minusMinutes(15);
@@ -488,7 +491,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		// Algorithm.
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
-					final String vc_id = random.genRandomBase16String(ID_LENGTH);
+					final String vc_id = random.genRandomString(ID_LENGTH, base16Alphabet);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 
 					// Compute hpCC_id.

@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -26,6 +28,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 class IdentifierValidationServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static VerificationCardService verificationCardService;
 	private static IdentifierValidationService identifierValidationService;
@@ -41,9 +44,9 @@ class IdentifierValidationServiceTest {
 	@BeforeEach
 	void setup() {
 		reset(verificationCardService);
-		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 	}
 
@@ -59,7 +62,7 @@ class IdentifierValidationServiceTest {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		final String differentElectionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String differentElectionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = generateVerificationCardEntity(differentElectionEventId, verificationCardSetId,
 				verificationCardId);
 		doReturn(verificationCardEntity).when(verificationCardService).getVerificationCardEntity(verificationCardId);
@@ -77,7 +80,7 @@ class IdentifierValidationServiceTest {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		final String differentVerificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String differentVerificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardEntity verificationCardEntity = generateVerificationCardEntity(electionEventId, differentVerificationCardSetId,
 				verificationCardId);
 		doReturn(verificationCardEntity).when(verificationCardService).getVerificationCardEntity(verificationCardId);

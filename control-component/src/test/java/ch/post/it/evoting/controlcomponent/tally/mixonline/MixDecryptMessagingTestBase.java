@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 
 import java.math.BigInteger;
@@ -37,6 +38,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -60,7 +63,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBase {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptMessagingTestBase.class);
-
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Map<Integer, MixDecryptResponse> responseMessages = new HashMap<>();
 	private static final Random random = RandomFactory.createRandom();
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
@@ -153,7 +156,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 		setupComponentPublicKeys = genSetupComponentPublicKeys(l);
 
 		verificationCardIds = IntStream.range(0, NUMBER_OF_VERIFICATION_CARDS)
-				.mapToObj(i -> random.genRandomBase16String(32))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 
 		final String electionEventId = electionEventContext.electionEventId();
@@ -177,10 +180,10 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, NUMBER_OF_VERIFICATION_CARD_SETS)
 				.mapToObj(i -> {
-					final String verificationCardSetId = random.genRandomBase16String(32);
+					final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 					final String verificationCardSetAlias = verificationCardSetId + "_alias";
 					final String verificationCardSetDescription = verificationCardSetId + "_description";
-					final String ballotBoxId = random.genRandomBase16String(32);
+					final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
@@ -202,7 +205,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 				})
 				.toList();
 
-		final String electionEventId = random.genRandomBase16String(32);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String electionEventAlias = electionEventId + "_alias";
 		final String electionEventDescription = electionEventId + "_description";
 		final LocalDateTime startTime = LocalDateTime.now().minusMinutes(15);

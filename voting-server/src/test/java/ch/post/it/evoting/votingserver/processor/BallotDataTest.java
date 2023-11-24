@@ -16,6 +16,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
@@ -26,24 +29,26 @@ import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
 class BallotDataTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private Ballot ballot;
 	private String ballotTextJson;
 
 	@BeforeEach
 	void setup() {
-		final String id = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String defaultTitle = String.join("_", "ballot", RANDOM.genRandomBase64String(5));
-		final String defaultDescription = String.join("_", "ballot", RANDOM.genRandomBase64String(5));
-		final String alias = RANDOM.genRandomBase16String(5);
-		final String status = RANDOM.genRandomBase16String(5);
-		final Identifier electionEvent = new Identifier(RANDOM.genRandomBase16String(ID_LENGTH));
+		final String id = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String defaultTitle = String.join("_", "ballot", RANDOM.genRandomString(5, base64Alphabet));
+		final String defaultDescription = String.join("_", "ballot", RANDOM.genRandomString(5, base64Alphabet));
+		final String alias = RANDOM.genRandomString(5, base16Alphabet);
+		final String status = RANDOM.genRandomString(5, base16Alphabet);
+		final Identifier electionEvent = new Identifier(RANDOM.genRandomString(ID_LENGTH, base16Alphabet));
 		final Contest contest = mock(Contest.class);
-		doReturn(RANDOM.genRandomBase16String(ID_LENGTH)).when(contest).id();
-		doReturn(RANDOM.genRandomBase64String(5)).when(contest).alias();
+		doReturn(RANDOM.genRandomString(ID_LENGTH, base16Alphabet)).when(contest).id();
+		doReturn(RANDOM.genRandomString(5, base64Alphabet)).when(contest).alias();
 		final List<Contest> contests = List.of(contest);
 		ballot = new Ballot(id, defaultTitle, defaultDescription, alias, status, electionEvent, contests);
-		ballotTextJson = RANDOM.genRandomBase64String(100);
+		ballotTextJson = RANDOM.genRandomString(100, base64Alphabet);
 	}
 
 	@DisplayName("constructor with null arguments throws a NullPointerException")

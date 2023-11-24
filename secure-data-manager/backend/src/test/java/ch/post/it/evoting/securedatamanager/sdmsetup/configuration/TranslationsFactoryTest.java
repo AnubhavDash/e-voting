@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.ElectionsConfigFactory.ElectionTypeAttributeIds;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.ElectionsConfigFactory.VoteTypeAttributeIds;
 import static ch.post.it.evoting.securedatamanager.sdmsetup.configuration.TranslationsFactory.Translation;
@@ -25,6 +26,8 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
@@ -54,23 +57,24 @@ class TranslationsFactoryTest {
 	private static final String DOMAIN_OF_INFLUENCE = "doid-ch1-mu";
 	private static final String VOTE_IDENTIFICATION = "1000000000-1";
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ObjectMapper OBJECT_MAPPER = DomainObjectMapper.getNewInstance();
 	private static final Configuration configuration = getConfiguration();
 	private static final Map<String, ElectionTypeAttributeIds> electionTypeAttributeIdsMap = Map.of();
 	private static final Map<String, VoteTypeAttributeIds> standardBallotAttributeIdsMap = Map.of(STANDARD_BALLOT_QUESTION_IDENTIFICATION,
 			new VoteTypeAttributeIds(
-					RANDOM.genRandomBase16String(32),
+					RANDOM.genRandomString(ID_LENGTH, base16Alphabet),
 					IntStream.range(0, ANSWER_TYPE.size()).boxed()
-							.collect(Collectors.toMap(i -> ANSWER_IDENTIFICATION + i, ignored -> RANDOM.genRandomBase16String(32)))));
-	private static final String attributeId = RANDOM.genRandomBase16String(32);
-	private static final ElectionOption option = new ElectionOption(RANDOM.genRandomBase16String(32), attributeId,
+							.collect(Collectors.toMap(i -> ANSWER_IDENTIFICATION + i, ignored -> RANDOM.genRandomString(ID_LENGTH, base16Alphabet)))));
+	private static final String attributeId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final ElectionOption option = new ElectionOption(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), attributeId,
 			"NON_BLANK|Fünf|Kandidat|Eberhard|1992-01-01", "1");
 	private static final ElectionAttributes attribute = new ElectionAttributes(attributeId, "3a89019a-87ba-45b6-ac92-501ace75d05f", List.of(), true);
-	private static final Question question = new Question(RANDOM.genRandomBase16String(32), 1, 0, 1, false, List.of(RANDOM.genRandomBase16String(32)),
+	private static final Question question = new Question(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1, false, List.of(RANDOM.genRandomString(ID_LENGTH, base16Alphabet)),
 			List.of(), attributeId, List.of(), "2", false, "7a89719a-87ba-45b6-ac72-771ace77d05f", "", PrimarySecondaryType.STANDARD, List.of());
 	private static final Map<String, List<BallotContestFactory.ContestWithPosition>> domainOfInfluenceToContests = Map.of(DOMAIN_OF_INFLUENCE,
 			List.of(new BallotContestFactory.ContestWithPosition(
-					new Contest(RANDOM.genRandomBase16String(32), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,
+					new Contest(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,
 							List.of(option), List.of(attribute), List.of(question)), 1)));
 
 	@Test

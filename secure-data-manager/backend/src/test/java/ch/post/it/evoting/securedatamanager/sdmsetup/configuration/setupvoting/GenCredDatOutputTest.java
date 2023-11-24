@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,17 +17,19 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting.GenCredDatOutput;
 
 class GenCredDatOutputTest {
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random RAND = RandomFactory.createRandom();
 	private final SecureRandom SRAND = new SecureRandom();
 	private final int SIZE = SRAND.nextInt(12) + 1;
 
 	private final List<String> verificationCardKeystores = List.copyOf(
-			Stream.generate(() -> RAND.genRandomBase16String(32)).limit(SIZE).toList());
+			Stream.generate(() -> RAND.genRandomString(ID_LENGTH, base16Alphabet)).limit(SIZE).toList());
 
 	@Test
 	@DisplayName("happyPath")

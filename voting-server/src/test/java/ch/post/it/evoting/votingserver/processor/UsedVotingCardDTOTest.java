@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -20,6 +22,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class UsedVotingCardDTOTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -30,10 +33,10 @@ class UsedVotingCardDTOTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		votingCardState = VerificationCardState.INITIAL;
 		votingCardStateDate = LocalDateTime.now();
 	}

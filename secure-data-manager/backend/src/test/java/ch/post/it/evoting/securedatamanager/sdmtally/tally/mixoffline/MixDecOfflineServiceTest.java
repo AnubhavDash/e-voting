@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -44,6 +46,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 class MixDecOfflineServiceTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static String electionEventId;
 	private static String ballotId;
 	private static String ballotBoxId;
@@ -198,6 +201,6 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	}
 
 	private static String genValidUUID() {
-		return random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ROOT);
+		return random.genRandomString(ID_LENGTH, base16Alphabet).toLowerCase(Locale.ROOT);
 	}
 }

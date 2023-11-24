@@ -9,10 +9,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
-import ch.post.it.evoting.evotinglibraries.domain.common.StartVotingKeyAlphabet;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
@@ -24,10 +26,11 @@ import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 public class ElectionSetupUtils {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	public static List<String> genBlankCorrectnessInformation(final int psi) {
 		return IntStream.range(0, psi)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 	}
 
@@ -61,11 +64,11 @@ public class ElectionSetupUtils {
 				new ElectionAttributes("8596688335D97699895E93F72A233AC9", "list_for_b5c605ec-9398-41d9-b934-006c548381c3", List.of(), false)
 		);
 
-		final Question question = new Question(random.genRandomBase16String(Constants.ID_LENGTH), 1, 1, 1, true,
+		final Question question = new Question(random.genRandomString(Constants.ID_LENGTH, base16Alphabet), 1, 1, 1, true,
 				List.of("E6D91886D8F57596EE31D28949CE477C"), List.of("A08FFAFBC80EE0AABC3D0F12512B518D"), "CF641EC39D9A1E36C0152831E339FF47",
 				List.of(), "-", false, "-", "", PrimarySecondaryType.STANDARD, List.of());
 
-		final Contest contest = new Contest(random.genRandomBase16String(Constants.ID_LENGTH), "Beispielwahl mit Write-Ins",
+		final Contest contest = new Contest(random.genRandomString(Constants.ID_LENGTH, base16Alphabet), "Beispielwahl mit Write-Ins",
 				"Beispielwahl mit Write-Ins", "b1d85030-9104-48e6-9108-94cf16b8aad8", "listsAndCandidates", true, options, attributes,
 				List.of(question));
 

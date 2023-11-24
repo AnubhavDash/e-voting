@@ -14,6 +14,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -22,6 +24,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class GetElectionEventEncryptionParametersAlgorithmTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	private static GetElectionEventEncryptionParametersAlgorithm encryptionParametersAlgorithm;
@@ -36,7 +39,7 @@ class GetElectionEventEncryptionParametersAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		seed = RANDOM.genRandomBase16String(10);
+		seed = RANDOM.genRandomString(10, base16Alphabet);
 		omega = SECURE_RANDOM.nextInt(1, 3000);
 	}
 

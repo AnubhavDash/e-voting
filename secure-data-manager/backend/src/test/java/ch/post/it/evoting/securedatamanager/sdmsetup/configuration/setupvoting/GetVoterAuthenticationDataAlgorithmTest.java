@@ -25,9 +25,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
@@ -37,9 +40,10 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthe
 class GetVoterAuthenticationDataAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final int numberOfEligibleVoters = random.genRandomInteger(2) + 1;
 	private static final List<String> startVotingKeys = IntStream.range(0, numberOfEligibleVoters)
-			.mapToObj(ignored -> StartVotingKeyTestUtil.genRandomSVK())
+			.mapToObj(ignored -> ElectionSetupUtils.genStartVotingKey())
 			.toList();
 	private static final List<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(i -> "1944")
@@ -47,7 +51,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private static final int extendedAuthenticationFactorLength = 4;
 	private static final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors,
 			extendedAuthenticationFactorLength);
-	private static final String electionEventId = random.genRandomBase16String(ID_LENGTH);
+	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final Hash hash = HashFactory.createHash();
 	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private static final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash,
@@ -88,6 +92,11 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_YEAR));
 
 		assertDoesNotThrow(() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(electionEventId, input));
+	}
+
+	private static Configuration getConfiguration(final String keyName) {
+		return new Configuration().withContest(
+				new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(keyName)));
 	}
 
 	@Nested
@@ -225,10 +234,5 @@ class GetVoterAuthenticationDataAlgorithmTest {
 			assertThrows(IllegalArgumentException.class,
 					() -> new GetVoterAuthenticationDataOutput(derivedVoterIdentifiers, differentSizeBaseAuthenticationChallenges));
 		}
-	}
-
-	private static Configuration getConfiguration(final String keyName) {
-		return new Configuration().withContest(
-				new ContestType().withExtendedAuthenticationKeys(new ExtendedAuthenticationKeysDefinitionType().withKeyName(keyName)));
 	}
 }

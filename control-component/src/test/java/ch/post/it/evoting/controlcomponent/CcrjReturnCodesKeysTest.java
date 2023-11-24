@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -25,6 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class CcrjReturnCodesKeysTest extends TestGroupSetup {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private ZqElement ccrjReturnCodesGenerationSecretKey;
@@ -32,7 +35,7 @@ class CcrjReturnCodesKeysTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 		ccrjChoiceReturnCodesEncryptionKeyPair = elGamalGenerator.genRandomKeyPair(5);
 	}

@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -36,6 +38,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final SecureRandom secureRandom = new SecureRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private int psi;
 	private String verificationCardId;
@@ -49,7 +52,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(psi))
 				.toList();
 
-		verificationCardId = random.genRandomBase16String(ID_LENGTH);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		returnCodesMappingTable = hashedLongReturnCode -> Optional.of("encryptedShortReturnCode");
 	}
 

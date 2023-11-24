@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +16,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -24,6 +26,7 @@ class ElectionContextResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static ElectionContextResponsePayload electionContextResponsePayload;
 	private static ObjectNode rootNode;
 
@@ -31,7 +34,7 @@ class ElectionContextResponsePayloadTest {
 	static void setupAll() {
 
 		// Create payload.
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final int nodeId = 1;
 		electionContextResponsePayload = new ElectionContextResponsePayload(nodeId, electionEventId);
 

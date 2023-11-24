@@ -13,6 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -24,12 +26,13 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class LongVoteCastReturnCodesShareTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-	private final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-	private final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
-	private final String verificationCardId = random.genRandomBase16String(ID_LENGTH);
+	private final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private final int nodeId = 1;
 	private final GqElement longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
 

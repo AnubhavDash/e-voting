@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmonline.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
@@ -21,6 +22,8 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ControlComponentPublicKeysService;
@@ -31,6 +34,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.IdleStatusService;
 class VotingCardSetOnlineControllerIT {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String KEYS_NOT_EXIST = "KEYS_NOT_EXIST";
 	private static final String KEYS_NOT_EXIST_DESCRIPTION = "The Control Components keys do not exist for this election event.";
 
@@ -62,7 +66,7 @@ class VotingCardSetOnlineControllerIT {
 	void setup() {
 		reset(idleStatusService, votingCardSetComputationService, controlComponentPublicKeysService);
 
-		electionEventId = random.genRandomBase16String(32);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		targetUrl = String.format("/sdm-backend/online/votingcardsets/electionevent/%s/compute", electionEventId);
 		lockId = electionEventId + "-compute";
 	}

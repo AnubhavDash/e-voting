@@ -13,7 +13,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -27,7 +26,10 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -41,6 +43,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 class VerifyLVCCHashAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	private static final int NODE_ID = 1;
 	private static final Hash hash = HashFactory.createHash();
@@ -62,14 +66,14 @@ class VerifyLVCCHashAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		hlVCC1 = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
-		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH)).limit(3).collect(Collectors.toList());
-		verificationCardId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-		final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+		hlVCC1 = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
+		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)).limit(3).collect(Collectors.toList());
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		context = new LVCCContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId);
-		final String longVoteCastCode = random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH);
+		final String longVoteCastCode = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		inputBuilder = new VerifyLVCCHashInput.Builder()
 				.setLongVoteCastReturnCodesAllowList(castCode -> castCode.equals(longVoteCastCode))
 				.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
@@ -89,7 +93,7 @@ class VerifyLVCCHashAlgorithmTest {
 	@Test
 	@DisplayName("verifyLVCCHash with too few other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooFewOtherCCRsHashedLongVoteCastReturnCodesThrows() {
-		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH)).limit(2).collect(Collectors.toList());
+		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)).limit(2).collect(Collectors.toList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
@@ -100,7 +104,7 @@ class VerifyLVCCHashAlgorithmTest {
 	@Test
 	@DisplayName("verifyLVCCHash with too many other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooManyOtherCCRsHashedLongVoteCastReturnCodesThrows() {
-		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(BASE64_ENCODED_HASH_OUTPUT_LENGTH)).limit(4).collect(Collectors.toList());
+		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)).limit(4).collect(Collectors.toList());
 		final VerifyLVCCHashInput.Builder otherInput = inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
@@ -160,7 +164,7 @@ class VerifyLVCCHashAlgorithmTest {
 		final HashableString hlVCC_id_4 = HashableString.from(otherCCRhlVCC.get(2));
 		final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 
-		inputBuilder.setLongVoteCastReturnCodesAllowList(castCode -> hhlVCC_id.equals(castCode));
+		inputBuilder.setLongVoteCastReturnCodesAllowList(hhlVCC_id::equals);
 		final VerifyLVCCHashInput input = inputBuilder.build();
 
 		assertTrue(verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));

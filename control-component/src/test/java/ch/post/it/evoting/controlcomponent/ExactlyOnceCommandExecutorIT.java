@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,6 +41,10 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
@@ -51,7 +56,9 @@ class ExactlyOnceCommandExecutorIT {
 
 	private static final String BAD_INPUT_ID = "Bad input";
 	private static final Random random = RandomFactory.createRandom();
-	private static final int RANDOM_SIZE = 32;
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base32Alphabet = Base32Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -71,10 +78,10 @@ class ExactlyOnceCommandExecutorIT {
 
 	@BeforeEach
 	void setup() {
-		correlationId = random.genRandomBase64String(RANDOM_SIZE);
+		correlationId = random.genRandomString(ID_LENGTH, base64Alphabet);
 
-		contextId = random.genRandomBase32String(RANDOM_SIZE);
-		context = random.genRandomBase16String(RANDOM_SIZE);
+		contextId = random.genRandomString(ID_LENGTH, base32Alphabet);
+		context = random.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 
 	@Test
@@ -209,7 +216,7 @@ class ExactlyOnceCommandExecutorIT {
 				.nodeId(nodeId)
 				.build();
 
-		final String differentCorrelationId = random.genRandomBase64String(RANDOM_SIZE);
+		final String differentCorrelationId = random.genRandomString(ID_LENGTH, base64Alphabet);
 		final CommandId differentCommandId = CommandId.builder()
 				.contextId(contextId)
 				.context(context)

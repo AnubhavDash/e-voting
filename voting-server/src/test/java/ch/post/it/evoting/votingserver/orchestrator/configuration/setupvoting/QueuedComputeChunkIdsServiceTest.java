@@ -18,6 +18,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -27,6 +29,7 @@ import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 class QueuedComputeChunkIdsServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static CommandFacade commandFacade;
 	private static QueuedComputeChunkIdsService queuedComputeChunkIdsService;
@@ -42,8 +45,8 @@ class QueuedComputeChunkIdsServiceTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 
 	@DisplayName("getQueuedComputeChunksIds with null arguments throws a NullPointerException")

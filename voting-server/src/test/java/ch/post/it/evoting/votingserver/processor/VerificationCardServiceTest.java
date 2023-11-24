@@ -21,6 +21,9 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVoterAuthenticationData;
@@ -31,6 +34,8 @@ import ch.post.it.evoting.votingserver.processor.voting.VerifyAuthenticationChal
 class VerificationCardServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final int VOTING_CARD_LIMIT = 5;
 
 	private static VerificationCardRepository verificationCardRepository;
@@ -51,18 +56,18 @@ class VerificationCardServiceTest {
 
 	@BeforeEach
 	void setup() {
-		verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(verificationCardId);
 		doReturn(Optional.of(verificationCardStateEntity)).when(verificationCardStateRepository).findById(verificationCardId);
 
-		final String electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
-		credentialId = RANDOM.genRandomBase16String(ID_LENGTH);
-		votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String baseAuthenticationChallenge = RANDOM.genRandomBase64String(44);
+		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		credentialId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 		final SetupComponentVoterAuthenticationData voterAuthenticationData = new SetupComponentVoterAuthenticationData(electionEventId,
 				verificationCardSetId, votingCardSetId, ballotBoxId, ballotId, verificationCardId, votingCardId, credentialId,
@@ -259,7 +264,7 @@ class VerificationCardServiceTest {
 		@Test
 		@DisplayName("when VerificationCardEntity not found throws a VerificationCardNotFoundException ")
 		void blockVotingCardWhenVerificationCardEntityNotFindThrows() {
-			final String nonExistingVotingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+			final String nonExistingVotingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 			final VerificationCardNotFoundException exception = assertThrows(VerificationCardNotFoundException.class,
 					() -> verificationCardService.blockVotingCard(nonExistingVotingCardId));
 			final String expectedErrorMessage = String.format("Verification card not found. [votingCardIdSearched: %s]", nonExistingVotingCardId);
@@ -339,7 +344,8 @@ class VerificationCardServiceTest {
 			doReturn(VOTING_CARD_LIMIT + 1L).when(verificationCardRepository).countAllByPartialVotingCardId(partialVotingCardId);
 			final TooManyVerificationCardsException exception = assertThrows(TooManyVerificationCardsException.class,
 					() -> verificationCardService.searchVotingCards(partialVotingCardId));
-			final String expectedErrorMessage = String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]", VOTING_CARD_LIMIT,
+			final String expectedErrorMessage = String.format("Too many voting cards match the partialId. [limit: %s, found: %s, partialId: %s]",
+					VOTING_CARD_LIMIT,
 					VOTING_CARD_LIMIT + 1, partialVotingCardId);
 			assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
 		}

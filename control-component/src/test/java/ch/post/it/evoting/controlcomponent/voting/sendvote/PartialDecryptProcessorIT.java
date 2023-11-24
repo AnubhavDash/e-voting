@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.voting.sendvote;
 import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -49,6 +50,8 @@ import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -76,6 +79,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
@@ -119,7 +123,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 	void setUp() throws IOException, SignatureException {
 		reset(signatureKeystoreService, partialDecryptService);
 
-		final String electionEventId = random.genRandomBase16String(32);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
 
@@ -140,7 +144,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		electionContextService.save(electionEventContext);
 
 		// Create verification card.
-		final String verificationCardId = random.genRandomBase16String(32);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));

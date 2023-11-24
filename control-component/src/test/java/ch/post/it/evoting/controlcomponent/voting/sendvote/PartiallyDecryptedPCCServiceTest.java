@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.controlcomponent.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -33,6 +33,8 @@ import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -42,7 +44,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -50,8 +51,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("PartiallyDecryptedPCCService calling")
 class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 
-	private static final int l_ID = 32;
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	@Spy
 	private ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -74,9 +75,9 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			final String electionEventId = random.genRandomBase16String(l_ID);
-			final String verificationCardSetId = random.genRandomBase16String(l_ID);
-			final String verificationCardId = random.genRandomBase16String(l_ID);
+			final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 			final GroupVector<GqElement, GqGroup> exponentiatedGammas = gqGroupGenerator.genRandomGqElementVector(1);
@@ -134,7 +135,7 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			verificationCardId = random.genRandomBase16String(l_ID);
+			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		}
 
 		@Test
@@ -158,10 +159,9 @@ class PartiallyDecryptedPCCServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("deserialization failing throws UncheckIOException")
 		void deserializationFailingThrows() {
-			final String verificationCardSetId = random.genRandomBase16String(l_ID);
-			final String electionEventId = random.genRandomBase16String(l_ID);
+			final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
-			final CombinedCorrectnessInformation combinedCorrectnessInformation = mock(CombinedCorrectnessInformation.class);
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
 					new byte[] {});

@@ -23,6 +23,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -35,6 +37,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class GenCMTableInputTest extends TestGroupSetup {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
 
 	private static List<String> verificationCardIds;
@@ -112,7 +115,7 @@ class GenCMTableInputTest extends TestGroupSetup {
 	private static void initializeParameters() {
 		final int N_e = secureRandom.nextInt(1, 10);
 		verificationCardIds = IntStream.range(0, N_e)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 
 		final int n = secureRandom.nextInt(1, 5);
@@ -137,7 +140,7 @@ class GenCMTableInputTest extends TestGroupSetup {
 		initializeParameters();
 
 		final List<String> invalidVerificationCardIds = IntStream.range(0, verificationCardIds.size() + 1)
-				.mapToObj(i -> random.genRandomBase16String(ID_LENGTH))
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> invalidEncryptedPreChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(
 				encryptedPreChoiceReturnCodes.size() + 1, encryptedPreChoiceReturnCodes.getElementSize());

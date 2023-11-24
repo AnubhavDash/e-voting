@@ -4,6 +4,7 @@
 
 package ch.post.it.evoting.controlcomponent.voting.confirmvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -29,6 +30,8 @@ import ch.post.it.evoting.controlcomponent.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,7 +48,8 @@ class LongVoteCastReturnCodesShareServiceTest {
 
 	@Nested
 	class validateConfirmationIsAllowed {
-		private static final String ANY_ID = RandomFactory.createRandom().genRandomBase16String(32);
+		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+		private static final String ANY_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		private static final int GRACE_PERIOD = 3600;
 		private BallotBoxEntity ballotBoxEntity;
 		private LocalDateTime electionStartTime;

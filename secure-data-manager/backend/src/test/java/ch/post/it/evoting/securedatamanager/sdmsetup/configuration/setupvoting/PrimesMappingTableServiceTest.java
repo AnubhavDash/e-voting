@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,6 +27,8 @@ import org.junit.jupiter.api.TestInstance;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -38,6 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class PrimesMappingTableServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static PrimesMappingTableService primesMappingTableService;
 	private static PrimesMappingTableFileRepository primesMappingTableFileRepository;
@@ -64,8 +67,8 @@ class PrimesMappingTableServiceTest {
 			reset(primesMappingTableFileRepository);
 
 			final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-			electionEventId = random.genRandomBase16String(ID_LENGTH);
-			verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 			primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
 		}
@@ -108,8 +111,8 @@ class PrimesMappingTableServiceTest {
 			void setUp() {
 				reset(primesMappingTableFileRepository);
 
-				electionEventId = random.genRandomBase16String(ID_LENGTH);
-				verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
+				electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+				verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 				final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 				final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 1);
@@ -143,7 +146,7 @@ class PrimesMappingTableServiceTest {
 			@Test
 			@DisplayName("non existing primes mapping table throws IllegalStateException")
 			void nonExistingPrimesMappingTable() {
-				final String otherElectionEventId = random.genRandomBase16String(ID_LENGTH);
+				final String otherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 				final IllegalStateException exception = assertThrows(IllegalStateException.class,
 						() -> primesMappingTableService.load(otherElectionEventId, verificationCardSetId));

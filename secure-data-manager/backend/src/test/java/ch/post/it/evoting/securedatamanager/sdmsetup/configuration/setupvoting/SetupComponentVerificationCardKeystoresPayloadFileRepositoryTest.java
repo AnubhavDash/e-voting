@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmsetup.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.sdmcommon.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -14,7 +15,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +28,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
@@ -41,11 +43,12 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolve
 @DisplayName("A SetupComponentVerificationCardKeystoresPayloadFileRepository")
 class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Hash hashService = HashFactory.createHash();
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	private static ObjectMapper objectMapper;
 	private static SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository;
@@ -74,9 +77,12 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 			final String verificationCardSetId) {
 
 		final List<VerificationCardKeystore> verificationCardKeystores = List.of(
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
+				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
+						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
+				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
+						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
+				new VerificationCardKeystore(random.genRandomString(ID_LENGTH, base16Alphabet),
+						"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
 		);
 
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(

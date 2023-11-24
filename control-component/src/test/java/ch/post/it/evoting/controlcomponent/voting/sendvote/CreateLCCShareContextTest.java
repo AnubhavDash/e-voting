@@ -23,6 +23,8 @@ import ch.post.it.evoting.controlcomponent.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -40,6 +42,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class CreateLCCShareContextTest {
 	private static final Hash hash = spy(HashFactory.createHash());
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 
 	private GqGroup encryptionGroup;
@@ -55,8 +58,8 @@ class CreateLCCShareContextTest {
 
 		encryptionGroup = GroupTestData.getLargeGqGroup();
 
-		electionEventId = RANDOM.genRandomBase16String(Constants.ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(Constants.ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet);
+		verificationCardSetId = RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet);
 
 		blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
 
@@ -72,7 +75,7 @@ class CreateLCCShareContextTest {
 		while (!allDistinct);
 		final List<String> allowList = partialChoiceReturnCodes.stream()
 				.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), encryptionGroup))
-				.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(RANDOM.genRandomBase16String(Constants.ID_LENGTH)),
+				.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(RANDOM.genRandomString(Constants.ID_LENGTH, base16Alphabet)),
 						HashableString.from(electionEventId)))
 				.map(base64::base64Encode)
 				.toList();

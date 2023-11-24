@@ -17,6 +17,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -30,10 +32,11 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private static final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-	private static final String verificationCardSetId = random.genRandomBase16String(ID_LENGTH);
-	private static final String verificationCardId = random.genRandomBase16String(ID_LENGTH);
+	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final int NODE_ID = 1;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.sdmtally.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatCode;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
@@ -33,6 +34,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -60,6 +63,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.SetupComponentTallyDataPay
 
 @ExtendWith(MockitoExtension.class)
 class MixOfflineFacadeTest {
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static ElectionEventContextPayload electionEventContextPayload;
 
@@ -151,7 +155,7 @@ class MixOfflineFacadeTest {
 
 	@Nested
 	class ValidateMixIsAllowedTest {
-		private static final String ANY_ID = RandomFactory.createRandom().genRandomBase16String(32);
+		private static final String ANY_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 		private static final int GRACE_PERIOD = 3600;
 
 		private LocalDateTime electionEndTime;

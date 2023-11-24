@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +23,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -36,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
@@ -47,14 +49,14 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 
 	private final static int bound = 12;
 	private final static int maxSize = 4;
-
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
 	private final List<String> verificationCardIds = Stream.generate(
-					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
+					() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
 			.limit(size).toList();
-	private final List<String> startVotingKeys = Stream.generate(StartVotingKeyTestUtil::genRandomSVK)
+	private final List<String> startVotingKeys = Stream.generate(ElectionSetupUtils::genStartVotingKey)
 			.limit(size)
 			.toList();
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)
@@ -67,11 +69,11 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 			.distinct()
 			.collect(GroupVector.toGroupVector());
 	private final List<String> actualVotingOptions = Stream.generate(
-					() -> rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH))
+					() -> rand.genRandomString(ID_LENGTH, base16Alphabet))
 			.limit(encodedVotingOptions.size()).toList();
 	private final PrimesMappingTable primesMappingTable = genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
-	private final String electionEventId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
-	private final String verificationCardSetId = rand.genRandomBase16String(ID_LENGTH).toLowerCase(Locale.ENGLISH);
+	private final String electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
+	private final String verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 	private final Base64 base64 = BaseEncodingFactory.createBase64();

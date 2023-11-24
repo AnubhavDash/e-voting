@@ -35,7 +35,10 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -62,6 +65,8 @@ import ch.post.it.evoting.votingserver.processor.configuration.setupvoting.Voter
 class VerifyAuthenticationChallengeServiceTest {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static Hash hash;
 	private static Argon2 argon2;
 	private static Base64 base64;
@@ -99,9 +104,9 @@ class VerifyAuthenticationChallengeServiceTest {
 	@BeforeEach
 	void setup() {
 		Mockito.reset(verificationCardRepository, verificationCardStateRepository);
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		authenticationStep = Arrays.stream(AuthenticationStep.values()).findAny().orElseThrow();
-		final String baseAuthenticationChallenge = RANDOM.genRandomBase64String(44);
+		final String baseAuthenticationChallenge = RANDOM.genRandomString(44, base64Alphabet);
 		authenticationChallenge = getAuthenticationChallenge(electionEventId, authenticationStep, baseAuthenticationChallenge);
 
 		final VerificationCardEntity verificationCardEntity = genVerificationCardEntity(baseAuthenticationChallenge);
@@ -150,13 +155,13 @@ class VerifyAuthenticationChallengeServiceTest {
 	}
 
 	private VerificationCardEntity genVerificationCardEntity(final String baseAuthenticationChallenge) {
-		final String verificationCardId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String votingCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
-		final String ballotId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String verificationCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String votingCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final String credentialId = authenticationChallenge.derivedVoterIdentifier();
-		final String votingCardId = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String votingCardId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
@@ -185,7 +190,7 @@ class VerifyAuthenticationChallengeServiceTest {
 
 	private AuthenticationChallenge getAuthenticationChallenge(final String electionEventId, final AuthenticationStep authenticationStep,
 			final String baseAuthenticationChallenge) {
-		final String derivedVoterIdentifier = RANDOM.genRandomBase16String(ID_LENGTH);
+		final String derivedVoterIdentifier = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 		final BigInteger authenticationNonce = RANDOM.genRandomInteger(TWO_POW_256);
 		final byte[] salt = cutToBitLength(
 				hash.recursiveHash(HashableString.from(electionEventId), HashableString.from(derivedVoterIdentifier), HashableString.from("dAuth"),
