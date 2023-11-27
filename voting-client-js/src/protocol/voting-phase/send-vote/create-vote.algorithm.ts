@@ -83,12 +83,13 @@ export function createVote(
     "The encryption group of the context must equal the encryption group of the choice return codes encryption public key.");
   checkArgument(p_q_g.hasSameOrderAs(k_id.group),
     "The encryption group of the context must equal the order of the verification card secret key.");
+  checkArgument(0 < delta_hat, "The number of allowed write-ins plus one must be strictly positive.")
 
   // Requires.
   checkArgument(new Set(v_id_hat).size === v_id_hat.length, "The voter cannot select the same option twice.");
   checkArgument(0 < psi && psi <= phi,
     "The number of selectable voting options must be greater than zero and less than or equal to the maximum value of voting options.");
-  checkArgument(0 < delta_hat && delta_hat <= delta,
+  checkArgument(delta_hat <= psi && psi <= delta,
     "The number of encoded write-ins must be smaller than or equal to the number of election public key elements.");
 
   // Operation.

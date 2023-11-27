@@ -98,7 +98,6 @@ public class MixDecOnlineAlgorithm {
 
 		// Require.
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
-		checkArgument(delta_hat > 0, "Each partially decrypted vote must have at least one element. [delta_hat: %s]", delta_hat);
 		checkArgument(delta_hat <= delta,
 				"Each partially decrypted vote must not have more elements than the electoral board public key. [delta_hat: %s, delta: %s]",
 				delta_hat, delta);

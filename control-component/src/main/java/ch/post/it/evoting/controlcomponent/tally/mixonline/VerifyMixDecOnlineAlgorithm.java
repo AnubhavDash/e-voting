@@ -102,7 +102,6 @@ public class VerifyMixDecOnlineAlgorithm {
 
 		// Requires.
 		checkArgument(N_c_hat >= 2, "There must be at least two votes.");
-		checkArgument(delta_hat > 0, "The ciphertexts size must be strictly positive. [delta_hat: %s]", delta_hat);
 		checkArgument(delta_hat <= delta,
 				"The ciphertexts size must be smaller or equal than the election public key size. [delta_hat: %s, delta: %s]",
 				delta_hat, delta);
