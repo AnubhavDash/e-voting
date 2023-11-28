@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 /*jshint maxparams: 13 */
 /*jshint maxlen: 1800 */
@@ -36,7 +36,7 @@ export default angular
 		const REQUEST_CC_KEYS_MSG_ID = 'Control Components keys';
 		const REQUEST_CC_KEYS_REQUESTED_MSG_ID = 'Control Components keys requested...';
 		const REQUEST_CC_KEYS_NOT_EXIST_MSG_ID = 'Control Components keys do not exist. Please request them first';
-		const REQUEST_CC_KEYS_EXIST_MSG_ID = 'Control Components keys already exist. Please secure the election event';
+		const REQUEST_CC_KEYS_EXIST_MSG_ID = 'Control Components keys already exist.';
 		const REQUEST_CC_KEYS_SUCCESS_MSG_ID = 'Control Components keys successfully requested';
 
 		const VOTING_CARDS_SELECTION_MSG_ID = 'Voting cards selection';
