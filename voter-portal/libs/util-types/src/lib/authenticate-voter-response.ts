@@ -4,32 +4,32 @@
 import {Ballot} from './ballot';
 
 export type AuthenticateVoterResponse =
-    | AuthenticateVoterResponseForUnsentVote
-    | AuthenticateVoterResponseForSentVote
-    | AuthenticateVoterResponseForCastVote;
+	| AuthenticateVoterResponseForUnsentVote
+	| AuthenticateVoterResponseForSentVote
+	| AuthenticateVoterResponseForCastVote;
 
 export interface AuthenticateVoterResponseForUnsentVote
-    extends AuthenticateVoterResponseBase {
-    ballot: Ballot;
+	extends AuthenticateVoterResponseBase {
+	ballot: Ballot;
 }
 
 export interface AuthenticateVoterResponseForSentVote
-    extends AuthenticateVoterResponseBase {
-    ballot: Ballot;
-    choiceReturnCodes: string[];
+	extends AuthenticateVoterResponseBase {
+	ballot: Ballot;
+	choiceReturnCodes: string[];
 }
 
 export interface AuthenticateVoterResponseForCastVote
-    extends AuthenticateVoterResponseBase {
-    voteCastReturnCode: string;
+	extends AuthenticateVoterResponseBase {
+	voteCastReturnCode: string;
 }
 
 interface AuthenticateVoterResponseBase {
-    votingCardState: VotingCardState;
+	votingCardState: VotingCardState;
 }
 
 export enum VotingCardState {
-    Initial = 'INITIAL',
-    Sent = 'SENT',
-    Confirmed = 'CONFIRMED',
+	Initial = 'INITIAL',
+	Sent = 'SENT',
+	Confirmed = 'CONFIRMED',
 }

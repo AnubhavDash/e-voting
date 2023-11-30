@@ -15,94 +15,94 @@ import {HeaderComponent} from './header/header.component';
 import {StepperComponent} from './stepper/stepper.component';
 
 describe('AppComponent', () => {
-    let fixture: ComponentFixture<AppComponent>;
-    let app: AppComponent;
-    let store: MockStore;
-    let popStateCallback: () => void;
+	let fixture: ComponentFixture<AppComponent>;
+	let app: AppComponent;
+	let store: MockStore;
+	let popStateCallback: () => void;
 
-    beforeEach(async () => {
-        const onPopState = jest
-            .fn()
-            .mockImplementation((callback) => (popStateCallback = callback));
+	beforeEach(async () => {
+		const onPopState = jest
+			.fn()
+			.mockImplementation((callback) => (popStateCallback = callback));
 
-        await TestBed.configureTestingModule({
-            imports: [
-                RouterTestingModule,
-                TranslateTestingModule.withTranslations({}),
-            ],
-            declarations: [
-                AppComponent,
-                MockComponent(HeaderComponent),
-                MockComponent(StepperComponent),
-            ],
-            providers: [
-                provideMockStore({initialState: {[SHARED_FEATURE_KEY]: {}}}),
-                MockProvider(ProcessCancellationService),
-                MockProvider(LocationStrategy, {onPopState}),
-            ],
-        }).compileComponents();
-    });
+		await TestBed.configureTestingModule({
+			imports: [
+				RouterTestingModule,
+				TranslateTestingModule.withTranslations({}),
+			],
+			declarations: [
+				AppComponent,
+				MockComponent(HeaderComponent),
+				MockComponent(StepperComponent),
+			],
+			providers: [
+				provideMockStore({ initialState: { [SHARED_FEATURE_KEY]: {} } }),
+				MockProvider(ProcessCancellationService),
+				MockProvider(LocationStrategy, { onPopState }),
+			],
+		}).compileComponents();
+	});
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(AppComponent);
-        app = fixture.componentInstance;
-        store = TestBed.inject(MockStore);
-    });
+	beforeEach(() => {
+		fixture = TestBed.createComponent(AppComponent);
+		app = fixture.componentInstance;
+		store = TestBed.inject(MockStore);
+	});
 
-    function setState(newState: object) {
-        store.setState({[SHARED_FEATURE_KEY]: newState});
-    }
+	function setState(newState: object) {
+		store.setState({ [SHARED_FEATURE_KEY]: newState });
+	}
 
-    describe('store registration', () => {
-        it('should not register a store in the window object if "Cypress" is undefined', () => {
-            window.Cypress = undefined;
+	describe('store registration', () => {
+		it('should not register a store in the window object if "Cypress" is undefined', () => {
+			window.Cypress = undefined;
 
-            app.ngOnInit();
+			app.ngOnInit();
 
-            expect(window.store).toBeFalsy();
-        });
+			expect(window.store).toBeFalsy();
+		});
 
-        it('should register the store in the window object if "Cypress" is defined', () => {
-            window.Cypress = {};
+		it('should register the store in the window object if "Cypress" is defined', () => {
+			window.Cypress = {};
 
-            app.ngOnInit();
+			app.ngOnInit();
 
-            expect(window.store).toEqual(store);
-        });
-    });
+			expect(window.store).toEqual(store);
+		});
+	});
 
-    describe('route exit handling', () => {
-        let cancellationService: ProcessCancellationService;
+	describe('route exit handling', () => {
+		let cancellationService: ProcessCancellationService;
 
-        beforeEach(() => {
-            cancellationService = TestBed.inject(ProcessCancellationService);
-            app.ngOnInit();
-        });
+		beforeEach(() => {
+			cancellationService = TestBed.inject(ProcessCancellationService);
+			app.ngOnInit();
+		});
 
-        it('should mark the back button as pressed with every new "popstate" event', () => {
-            expect(cancellationService.backButtonPressed).toBeFalsy();
+		it('should mark the back button as pressed with every new "popstate" event', () => {
+			expect(cancellationService.backButtonPressed).toBeFalsy();
 
-            popStateCallback();
+			popStateCallback();
 
-            expect(cancellationService.backButtonPressed).toBeTruthy();
-        });
+			expect(cancellationService.backButtonPressed).toBeTruthy();
+		});
 
-        it('should dispatch a logout action on init when the user is authenticated', () => {
-            const dispatchSpy = jest.spyOn(store, 'dispatch');
+		it('should dispatch a logout action on init when the user is authenticated', () => {
+			const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-            setState({isAuthenticated: true});
-            app.ngOnInit();
+			setState({ isAuthenticated: true });
+			app.ngOnInit();
 
-            expect(dispatchSpy).toHaveBeenCalledWith(SharedActions.loggedOut());
-        });
-    });
+			expect(dispatchSpy).toHaveBeenCalledWith(SharedActions.loggedOut());
+		});
+	});
 
-    it('should not dispatch a logout action on init when the user is not authenticated ', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch');
+	it('should not dispatch a logout action on init when the user is not authenticated ', () => {
+		const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-        setState({isAuthenticated: false});
-        app.ngOnInit();
+		setState({ isAuthenticated: false });
+		app.ngOnInit();
 
-        expect(dispatchSpy).not.toHaveBeenCalledWith(SharedActions.loggedOut());
-    });
+		expect(dispatchSpy).not.toHaveBeenCalledWith(SharedActions.loggedOut());
+	});
 });

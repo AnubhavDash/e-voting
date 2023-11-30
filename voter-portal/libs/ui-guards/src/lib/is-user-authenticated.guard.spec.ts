@@ -16,67 +16,67 @@ import {BackendConfig} from '@vp/util-types';
 import {isUserAuthenticated} from './is-user-authenticated.guard';
 
 describe('isUserAuthenticated', () => {
-  let router: Router;
-  let store: MockStore;
+	let router: Router;
+	let store: MockStore;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideMockStore({}),
-        MockProvider(Router, {
-          createUrlTree: jest
-            .fn()
-            .mockImplementation((commands) => commands.join('/')),
-        }),
-      ],
-    });
+	beforeEach(() => {
+		TestBed.configureTestingModule({
+			providers: [
+				provideMockStore({}),
+				MockProvider(Router, {
+					createUrlTree: jest
+						.fn()
+						.mockImplementation((commands) => commands.join('/')),
+				}),
+			],
+		});
 
-    router = TestBed.inject(Router);
-    store = TestBed.inject(MockStore);
+		router = TestBed.inject(Router);
+		store = TestBed.inject(MockStore);
 
-    jest
-      .spyOn(AngularCore, 'inject')
-      .mockImplementation((token: ProviderToken<unknown>) => {
-        return Object.is(token, Store) ? store : router;
-      });
-  });
+		jest
+			.spyOn(AngularCore, 'inject')
+			.mockImplementation((token: ProviderToken<unknown>) => {
+				return Object.is(token, Store) ? store : router;
+			});
+	});
 
-  it('should be authenticated', (done) => {
-    store.overrideSelector(getIsAuthenticated, true);
+	it('should be authenticated', (done) => {
+		store.overrideSelector(getIsAuthenticated, true);
 
-    isUserAuthenticated()
-      .pipe(take(1))
-      .subscribe((authenticated) => {
-        expect(authenticated).toBe(true);
-        done();
-      });
-  });
+		isUserAuthenticated()
+			.pipe(take(1))
+			.subscribe((authenticated) => {
+				expect(authenticated).toBe(true);
+				done();
+			});
+	});
 
-  it('should not be authenticated', (done) => {
-    const mockElectionEventId = RandomElectionEventId();
+	it('should not be authenticated', (done) => {
+		const mockElectionEventId = RandomElectionEventId();
 
-    store.overrideSelector(getIsAuthenticated, false);
-    store.overrideSelector(getConfig, {
-      electionEventId: mockElectionEventId,
-    } as BackendConfig);
+		store.overrideSelector(getIsAuthenticated, false);
+		store.overrideSelector(getConfig, {
+			electionEventId: mockElectionEventId,
+		} as BackendConfig);
 
-    isUserAuthenticated()
-      .pipe(take(1))
-      .subscribe((urlTree) => {
-        expect(urlTree).toBe(`legal-terms/${mockElectionEventId}`);
-        done();
-      });
-  });
+		isUserAuthenticated()
+			.pipe(take(1))
+			.subscribe((urlTree) => {
+				expect(urlTree).toBe(`legal-terms/${mockElectionEventId}`);
+				done();
+			});
+	});
 
-  it('should not be authenticated, no config', (done) => {
-    store.overrideSelector(getIsAuthenticated, false);
-    store.overrideSelector(getConfig, { electionEventId: '' } as BackendConfig);
+	it('should not be authenticated, no config', (done) => {
+		store.overrideSelector(getIsAuthenticated, false);
+		store.overrideSelector(getConfig, { electionEventId: '' } as BackendConfig);
 
-    isUserAuthenticated()
-      .pipe(take(1))
-      .subscribe((urlTree) => {
-        expect(urlTree).toBe('');
-        done();
-      });
-  });
+		isUserAuthenticated()
+			.pipe(take(1))
+			.subscribe((urlTree) => {
+				expect(urlTree).toBe('');
+				done();
+			});
+	});
 });

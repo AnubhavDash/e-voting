@@ -7,15 +7,14 @@ import {FAQSection} from '@vp/util-types';
 import {FAQModalComponent} from './faq-modal/faq-modal.component';
 
 @Injectable({
-    providedIn: 'root',
+	providedIn: 'root',
 })
 export class FAQService {
-    constructor(private readonly modalService: NgbModal) {
-    }
+	constructor(private readonly modalService: NgbModal) {}
 
-    public showFAQ(section?: FAQSection) {
-        const modalOption = {fullscreen: 'xl', size: 'xl'};
-        const modalRef = this.modalService.open(FAQModalComponent, modalOption);
-        modalRef.componentInstance.activeFAQSection = section;
-    }
+	public showFAQ(section?: FAQSection) {
+		const modalOption = { fullscreen: 'xl', size: 'xl' };
+		const modalRef = this.modalService.open(FAQModalComponent, modalOption);
+		modalRef.componentInstance.activeFAQSection = section;
+	}
 }

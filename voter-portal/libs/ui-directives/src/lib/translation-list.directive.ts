@@ -7,72 +7,71 @@ import {merge} from 'rxjs';
 import {filter, take, tap} from 'rxjs/operators';
 
 function translationExists(translationObject: object): boolean {
-    return Object.entries(translationObject).every(
-        ([translationKey, translation]) => {
-            return !!translation && translation !== translationKey;
-        }
-    );
+	return Object.entries(translationObject).every(
+		([translationKey, translation]) => {
+			return !!translation && translation !== translationKey;
+		}
+	);
 }
 
 @Directive({
-    selector: '[vpTranslationList]',
+	selector: '[vpTranslationList]',
 })
 export class TranslationListDirective {
-    translationKey: string | undefined;
+	translationKey: string | undefined;
 
-    constructor(
-        private readonly templateRef: TemplateRef<{ key: string }>,
-        private readonly viewContainer: ViewContainerRef,
-        private readonly translate: TranslateService
-    ) {
-    }
+	constructor(
+		private readonly templateRef: TemplateRef<{ key: string }>,
+		private readonly viewContainer: ViewContainerRef,
+		private readonly translate: TranslateService
+	) {}
 
-    @Input() set vpTranslationList(translationKey: string | undefined) {
-        if (!translationKey) {
-            return;
-        }
+	@Input() set vpTranslationList(translationKey: string | undefined) {
+		if (!translationKey) {
+			return;
+		}
 
-        this.translationKey = translationKey;
+		this.translationKey = translationKey;
 
-        const singleParagraph$ = this.translate.get([translationKey]).pipe(
-            filter(translationExists),
-            tap(() => this.showSingleParagraph())
-        );
+		const singleParagraph$ = this.translate.get([translationKey]).pipe(
+			filter(translationExists),
+			tap(() => this.showSingleParagraph())
+		);
 
-        const multipleParagraphs$ = this.translate
-            .get([`${translationKey}.1`])
-            .pipe(
-                filter(translationExists),
-                tap(() => this.showMultipleParagraphs())
-            );
+		const multipleParagraphs$ = this.translate
+			.get([`${translationKey}.1`])
+			.pipe(
+				filter(translationExists),
+				tap(() => this.showMultipleParagraphs())
+			);
 
-        merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
-    }
+		merge(singleParagraph$, multipleParagraphs$).pipe(take(1)).subscribe();
+	}
 
-    private showSingleParagraph(): void {
-        this.viewContainer.createEmbeddedView(this.templateRef, {
-            key: this.translationKey,
-        });
-    }
+	private showSingleParagraph(): void {
+		this.viewContainer.createEmbeddedView(this.templateRef, {
+			key: this.translationKey,
+		});
+	}
 
-    private showMultipleParagraphs(): void {
-        let position = 1;
-        let key = this.getkey(position);
+	private showMultipleParagraphs(): void {
+		let position = 1;
+		let key = this.getkey(position);
 
-        while (key && this.translationExistsForKey(key)) {
-            this.viewContainer.createEmbeddedView(this.templateRef, {key});
+		while (key && this.translationExistsForKey(key)) {
+			this.viewContainer.createEmbeddedView(this.templateRef, { key });
 
-            position++;
-            key = this.getkey(position);
-        }
-    }
+			position++;
+			key = this.getkey(position);
+		}
+	}
 
-    private translationExistsForKey(key: string): boolean {
-        const translation = this.translate.instant([key]);
-        return translationExists(translation);
-    }
+	private translationExistsForKey(key: string): boolean {
+		const translation = this.translate.instant([key]);
+		return translationExists(translation);
+	}
 
-    private getkey(position: number): string {
-        return `${this.translationKey}.${position}`;
-    }
+	private getkey(position: number): string {
+		return `${this.translationKey}.${position}`;
+	}
 }

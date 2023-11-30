@@ -14,24 +14,24 @@ import {IconComponent} from './icon/icon.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    NgbAccordionModule,
-    TranslateModule,
-    UiDirectivesModule,
-    UiPipesModule,
-  ],
-  declarations: [
-    IconComponent,
-    BackendErrorComponent,
-    ContestAccordionComponent,
-    ClearableInputComponent,
-  ],
-  exports: [
-    IconComponent,
-    BackendErrorComponent,
-    ContestAccordionComponent,
-    ClearableInputComponent,
-  ],
+	imports: [
+		CommonModule,
+		NgbAccordionModule,
+		TranslateModule,
+		UiDirectivesModule,
+		UiPipesModule,
+	],
+	declarations: [
+		IconComponent,
+		BackendErrorComponent,
+		ContestAccordionComponent,
+		ClearableInputComponent,
+	],
+	exports: [
+		IconComponent,
+		BackendErrorComponent,
+		ContestAccordionComponent,
+		ClearableInputComponent,
+	],
 })
 export class UiComponentsModule {}

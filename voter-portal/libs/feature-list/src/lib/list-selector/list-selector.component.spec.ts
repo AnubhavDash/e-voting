@@ -12,37 +12,37 @@ import {ListDetailsComponent} from '../list-details/list-details.component';
 import {ListSelectorComponent} from './list-selector.component';
 
 describe('ListSelectorComponent', () => {
-    let component: ListSelectorComponent;
-    let fixture: ComponentFixture<ListSelectorComponent>;
+	let component: ListSelectorComponent;
+	let fixture: ComponentFixture<ListSelectorComponent>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            declarations: [
-                ListSelectorComponent,
-                MockComponent(ListDetailsComponent),
-            ],
-            providers: [MockProvider(NgbActiveModal)],
-            imports: [
-                TranslateTestingModule.withTranslations({}),
-                MockModule(NgbCollapseModule),
-                MockModule(UiComponentsModule),
-            ],
-        }).compileComponents();
-    });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			declarations: [
+				ListSelectorComponent,
+				MockComponent(ListDetailsComponent),
+			],
+			providers: [MockProvider(NgbActiveModal)],
+			imports: [
+				TranslateTestingModule.withTranslations({}),
+				MockModule(NgbCollapseModule),
+				MockModule(UiComponentsModule),
+			],
+		}).compileComponents();
+	});
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(ListSelectorComponent);
-        component = fixture.componentInstance;
+	beforeEach(() => {
+		fixture = TestBed.createComponent(ListSelectorComponent);
+		component = fixture.componentInstance;
 
-        component.list = {
-            details: {},
-            candidates: [] as Candidate[],
-        } as CandidateList;
+		component.list = {
+			details: {},
+			candidates: [] as Candidate[],
+		} as CandidateList;
 
-        fixture.detectChanges();
-    });
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

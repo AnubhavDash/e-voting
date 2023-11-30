@@ -9,23 +9,23 @@ import {merge, Observable, partition} from 'rxjs';
 import {map, mergeMap} from 'rxjs/operators';
 
 export const isUserAuthenticated = (): Observable<boolean | UrlTree> => {
-  const store = inject(Store);
-  const router = inject(Router);
+	const store = inject(Store);
+	const router = inject(Router);
 
-  const [canLoad$, cannotLoad$] = partition(
-    store.select(getIsAuthenticated),
-    Boolean
-  );
+	const [canLoad$, cannotLoad$] = partition(
+		store.select(getIsAuthenticated),
+		Boolean
+	);
 
-  const redirectToLandingPage$ = cannotLoad$.pipe(
-    mergeMap(() => store.select(getConfig)),
-    map((config) => {
-      if (config.electionEventId) {
-        return router.createUrlTree(['legal-terms', config.electionEventId]);
-      }
-      return router.createUrlTree(['']);
-    })
-  );
+	const redirectToLandingPage$ = cannotLoad$.pipe(
+		mergeMap(() => store.select(getConfig)),
+		map((config) => {
+			if (config.electionEventId) {
+				return router.createUrlTree(['legal-terms', config.electionEventId]);
+			}
+			return router.createUrlTree(['']);
+		})
+	);
 
-  return merge(canLoad$, redirectToLandingPage$);
+	return merge(canLoad$, redirectToLandingPage$);
 };

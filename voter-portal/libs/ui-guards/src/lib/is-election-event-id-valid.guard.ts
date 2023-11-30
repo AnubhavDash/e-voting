@@ -5,17 +5,17 @@ import {inject} from '@angular/core';
 import {ActivatedRouteSnapshot, Router, UrlTree} from '@angular/router';
 
 export const isElectionEventIdValid = (
-  route: ActivatedRouteSnapshot
+	route: ActivatedRouteSnapshot
 ): boolean | UrlTree => {
-  const router = inject(Router);
+	const router = inject(Router);
 
-  const electionEventId = route.paramMap.get('electionEventId');
-  const isElectionEventIdValid =
-    electionEventId && /^[0-9a-fA-F]{32}$/.test(electionEventId);
+	const electionEventId = route.paramMap.get('electionEventId');
+	const isElectionEventIdValid =
+		electionEventId && /^[0-9a-fA-F]{32}$/.test(electionEventId);
 
-  if (isElectionEventIdValid) {
-    return true;
-  }
+	if (isElectionEventIdValid) {
+		return true;
+	}
 
-  return router.createUrlTree(['page-not-found']);
+	return router.createUrlTree(['page-not-found']);
 };

@@ -5,14 +5,14 @@ import {Component, Input} from '@angular/core';
 import {Nullable} from '@vp/util-types';
 
 @Component({
-  selector: 'vp-contest-accordion',
-  templateUrl: './contest-accordion.component.html',
-  styleUrls: ['./contest-accordion.component.scss'],
+	selector: 'vp-contest-accordion',
+	templateUrl: './contest-accordion.component.html',
+	styleUrls: ['./contest-accordion.component.scss'],
 })
 export class ContestAccordionComponent {
-  @Input() title: Nullable<string>;
-  @Input() subtitle: Nullable<string>;
-  @Input() cardClass: Nullable<string>;
+	@Input() title: Nullable<string>;
+	@Input() subtitle: Nullable<string>;
+	@Input() cardClass: Nullable<string>;
 
-  isExpanded = true;
+	isExpanded = true;
 }

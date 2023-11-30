@@ -10,25 +10,25 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {CandidateWriteInComponent} from './candidate-write-in.component';
 
 describe('CandidateWriteInComponent', () => {
-    let component: CandidateWriteInComponent;
-    let fixture: ComponentFixture<CandidateWriteInComponent>;
+	let component: CandidateWriteInComponent;
+	let fixture: ComponentFixture<CandidateWriteInComponent>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            declarations: [CandidateWriteInComponent],
-            providers: [provideMockStore({}), MockProvider(FAQService)],
-            imports: [TranslateTestingModule.withTranslations({}), FormsModule],
-        }).compileComponents();
-    });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			declarations: [CandidateWriteInComponent],
+			providers: [provideMockStore({}), MockProvider(FAQService)],
+			imports: [TranslateTestingModule.withTranslations({}), FormsModule],
+		}).compileComponents();
+	});
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(CandidateWriteInComponent);
-        component = fixture.componentInstance;
-        component.writeInControl = new FormControl();
-        fixture.detectChanges();
-    });
+	beforeEach(() => {
+		fixture = TestBed.createComponent(CandidateWriteInComponent);
+		component = fixture.componentInstance;
+		component.writeInControl = new FormControl();
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

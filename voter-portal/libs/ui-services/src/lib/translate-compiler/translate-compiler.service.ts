@@ -9,24 +9,24 @@ import {ConfigurationService} from '../configuration/configuration.service';
 type Translations = { [key: string]: string | Translations };
 
 function replacePlaceholders<T extends string | Translations>(
-    translations: T,
-    placeholders: Record<string, string>
+	translations: T,
+	placeholders: Record<string, string>
 ): T {
-    if (typeof translations === 'string') {
-        const replacer = (match: string, p: string) =>
-            p in placeholders ? placeholders[p] : match;
-        return <T>translations.replace(/\{\{config:(\S+)}}/g, replacer);
-    }
+	if (typeof translations === 'string') {
+		const replacer = (match: string, p: string) =>
+			p in placeholders ? placeholders[p] : match;
+		return <T>translations.replace(/\{\{config:(\S+)}}/g, replacer);
+	}
 
-    return <T>Object.entries(translations).reduce(
-        (compilesTranslations, [key, value]) => {
-            return {
-                ...compilesTranslations,
-                [key]: replacePlaceholders(value, placeholders),
-            };
-        },
-        {}
-    );
+	return <T>Object.entries(translations).reduce(
+		(compilesTranslations, [key, value]) => {
+			return {
+				...compilesTranslations,
+				[key]: replacePlaceholders(value, placeholders),
+			};
+		},
+		{}
+	);
 }
 
 /**
@@ -34,20 +34,19 @@ function replacePlaceholders<T extends string | Translations>(
  */
 @Injectable()
 export class SwpTranslateCompiler implements TranslateCompiler {
-    constructor(private readonly configuration: ConfigurationService) {
-    }
+	constructor(private readonly configuration: ConfigurationService) {}
 
-    compile(value: string): string {
-        return value;
-    }
+	compile(value: string): string {
+		return value;
+	}
 
-    compileTranslations(translations: Translations, lang: string): Translations {
-        const allPlaceholders = this.configuration.translatePlaceholders;
-        const currentPlaceholders =
-            allPlaceholders && allPlaceholders[lang as keyof TranslatePlaceholders];
+	compileTranslations(translations: Translations, lang: string): Translations {
+		const allPlaceholders = this.configuration.translatePlaceholders;
+		const currentPlaceholders =
+			allPlaceholders && allPlaceholders[lang as keyof TranslatePlaceholders];
 
-        if (!currentPlaceholders) return translations;
+		if (!currentPlaceholders) return translations;
 
-        return replacePlaceholders(translations, currentPlaceholders);
-    }
+		return replacePlaceholders(translations, currentPlaceholders);
+	}
 }

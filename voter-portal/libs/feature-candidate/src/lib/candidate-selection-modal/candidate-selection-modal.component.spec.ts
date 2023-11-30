@@ -14,42 +14,42 @@ import {CandidateSelectorComponent} from '../candidate-selector/candidate-select
 import {CandidateSelectionModalComponent} from './candidate-selection-modal.component';
 
 describe('CandidateSelectionModalComponent', () => {
-    let component: CandidateSelectionModalComponent;
-    let fixture: ComponentFixture<CandidateSelectionModalComponent>;
+	let component: CandidateSelectionModalComponent;
+	let fixture: ComponentFixture<CandidateSelectionModalComponent>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            declarations: [
-                CandidateSelectionModalComponent,
-                MockComponent(CandidateSelectorComponent),
-            ],
-            imports: [
-                FormsModule,
-                ReactiveFormsModule,
-                TranslateTestingModule.withTranslations({}),
-                MockModule(UiComponentsModule),
-            ],
-            providers: [MockProvider(NgbActiveModal)],
-        }).compileComponents();
-    });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			declarations: [
+				CandidateSelectionModalComponent,
+				MockComponent(CandidateSelectorComponent),
+			],
+			imports: [
+				FormsModule,
+				ReactiveFormsModule,
+				TranslateTestingModule.withTranslations({}),
+				MockModule(UiComponentsModule),
+			],
+			providers: [MockProvider(NgbActiveModal)],
+		}).compileComponents();
+	});
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(CandidateSelectionModalComponent);
-        component = fixture.componentInstance;
+	beforeEach(() => {
+		fixture = TestBed.createComponent(CandidateSelectionModalComponent);
+		component = fixture.componentInstance;
 
-        const contest = MockCandidatesContest({
-            numSeats: 12,
-            cumulAllowed: false,
-            numLists: 3,
-            numCandidatesPerList: 4,
-            hasListQuestion: false,
-        });
-        component.contest = new ElectionContest(contest);
+		const contest = MockCandidatesContest({
+			numSeats: 12,
+			cumulAllowed: false,
+			numLists: 3,
+			numCandidatesPerList: 4,
+			hasListQuestion: false,
+		});
+		component.contest = new ElectionContest(contest);
 
-        fixture.detectChanges();
-    });
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

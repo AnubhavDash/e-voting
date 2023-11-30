@@ -10,7 +10,6 @@ import {BackendService} from './backend.service';
 import {OvBackendService} from './ov-backend/ov-backend.service';
 
 @NgModule({
-    providers: [{provide: BackendService, useClass: OvBackendService}],
+	providers: [{ provide: BackendService, useClass: OvBackendService }],
 })
-export class BackendModule {
-}
+export class BackendModule {}

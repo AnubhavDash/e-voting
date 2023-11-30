@@ -7,9 +7,8 @@ import {QuestionsTestingComponent} from './components/questions-testing.componen
 import {TranslationListTestingDirective} from './directives/translation-list-testing.directive';
 
 @NgModule({
-    declarations: [QuestionsTestingComponent, TranslationListTestingDirective],
-    imports: [CommonModule],
-    exports: [QuestionsTestingComponent, TranslationListTestingDirective],
+	declarations: [QuestionsTestingComponent, TranslationListTestingDirective],
+	imports: [CommonModule],
+	exports: [QuestionsTestingComponent, TranslationListTestingDirective],
 })
-export class SharedTestingModule {
-}
+export class SharedTestingModule {}

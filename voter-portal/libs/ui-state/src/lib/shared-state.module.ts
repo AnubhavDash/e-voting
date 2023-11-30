@@ -11,15 +11,14 @@ import {SharedStateEffects} from './effects/shared-state.effects';
 import * as fromSharedState from './reducer/shared-state.reducer';
 
 @NgModule({
-    imports: [
-        CommonModule,
-        StoreModule.forFeature(
-            fromSharedState.SHARED_FEATURE_KEY,
-            fromSharedState.reducer
-        ),
-        EffectsModule.forFeature([SharedStateEffects, NavigationEffects]),
-        BackendModule,
-    ],
+	imports: [
+		CommonModule,
+		StoreModule.forFeature(
+			fromSharedState.SHARED_FEATURE_KEY,
+			fromSharedState.reducer
+		),
+		EffectsModule.forFeature([SharedStateEffects, NavigationEffects]),
+		BackendModule,
+	],
 })
-export class SharedStateModule {
-}
+export class SharedStateModule {}

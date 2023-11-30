@@ -10,16 +10,15 @@ import {UiPipesModule} from '@vp/ui-pipes';
 import {QuestionsComponent} from './questions/questions.component';
 
 @NgModule({
-    imports: [
-        CommonModule,
-        FormsModule,
-        ReactiveFormsModule,
-        TranslateModule,
-        UiComponentsModule,
-        UiPipesModule,
-    ],
-    declarations: [QuestionsComponent],
-    exports: [QuestionsComponent],
+	imports: [
+		CommonModule,
+		FormsModule,
+		ReactiveFormsModule,
+		TranslateModule,
+		UiComponentsModule,
+		UiPipesModule,
+	],
+	declarations: [QuestionsComponent],
+	exports: [QuestionsComponent],
 })
-export class QuestionsModule {
-}
+export class QuestionsModule {}

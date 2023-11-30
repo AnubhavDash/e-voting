@@ -12,57 +12,57 @@ import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 
 export const confirmDeactivationIfNeeded = (
-  _component: Component,
-  currentRoute: ActivatedRouteSnapshot,
-  _currentState: RouterStateSnapshot,
-  nextState?: RouterStateSnapshot | undefined
+	_component: Component,
+	currentRoute: ActivatedRouteSnapshot,
+	_currentState: RouterStateSnapshot,
+	nextState?: RouterStateSnapshot | undefined
 ): boolean | UrlTree | Observable<UrlTree> => {
-  const cancellationService = inject(ProcessCancellationService);
-  const router = inject(Router);
-  const store = inject(Store);
-  const modalService = inject(NgbModal);
+	const cancellationService = inject(ProcessCancellationService);
+	const router = inject(Router);
+	const store = inject(Store);
+	const modalService = inject(NgbModal);
 
-  if (!cancellationService.backButtonPressed) {
-    return true;
-  }
+	if (!cancellationService.backButtonPressed) {
+		return true;
+	}
 
-  cancellationService.backButtonPressed = false;
+	cancellationService.backButtonPressed = false;
 
-  if (modalService.hasOpenModals()) {
-    history.pushState(null, '', location.href);
-    return false;
-  }
+	if (modalService.hasOpenModals()) {
+		history.pushState(null, '', location.href);
+		return false;
+	}
 
-  const routeData = currentRoute.data as RouteData;
-  if (routeData?.allowedBackPaths && nextState?.url) {
-    const isBackPathAllowed = routeData.allowedBackPaths.includes(
-      nextState.url.replace(/^\//, '')
-    );
+	const routeData = currentRoute.data as RouteData;
+	if (routeData?.allowedBackPaths && nextState?.url) {
+		const isBackPathAllowed = routeData.allowedBackPaths.includes(
+			nextState.url.replace(/^\//, '')
+		);
 
-    if (isBackPathAllowed) {
-      return true;
-    }
-  }
+		if (isBackPathAllowed) {
+			return true;
+		}
+	}
 
-  switch (routeData?.backAction) {
-    case BackAction.ShowCancelVoteDialog:
-      cancellationService.cancelVote();
-      return false;
-    case BackAction.ShowLeaveProcessDialog:
-      cancellationService.leaveProcess();
-      return false;
-    case BackAction.GoToStartVotingPage:
-      return router.createUrlTree(['start-voting']);
-    case BackAction.GoToLegalTermsPage:
-      return store.select(getElectionEventId).pipe(
-        map((electionEventId) => {
-          return router.createUrlTree(
-            electionEventId ? ['legal-terms', electionEventId] : ['']
-          );
-        })
-      );
-    default:
-      history.pushState(null, '', location.href);
-      return false;
-  }
+	switch (routeData?.backAction) {
+		case BackAction.ShowCancelVoteDialog:
+			cancellationService.cancelVote();
+			return false;
+		case BackAction.ShowLeaveProcessDialog:
+			cancellationService.leaveProcess();
+			return false;
+		case BackAction.GoToStartVotingPage:
+			return router.createUrlTree(['start-voting']);
+		case BackAction.GoToLegalTermsPage:
+			return store.select(getElectionEventId).pipe(
+				map((electionEventId) => {
+					return router.createUrlTree(
+						electionEventId ? ['legal-terms', electionEventId] : ['']
+					);
+				})
+			);
+		default:
+			history.pushState(null, '', location.href);
+			return false;
+	}
 };

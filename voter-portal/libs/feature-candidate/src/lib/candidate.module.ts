@@ -16,24 +16,23 @@ import {CandidatesComponent} from './candidates/candidates.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
 
 @NgModule({
-    imports: [
-        CommonModule,
-        TranslateModule,
-        RouterModule,
-        FormsModule,
-        NgbTooltipModule,
-        UiComponentsModule,
-        UiDirectivesModule,
-        ReactiveFormsModule,
-    ],
-    declarations: [
-        CandidateSelectionModalComponent,
-        CandidateSelectorComponent,
-        CandidatesComponent,
-        CandidateDetailsComponent,
-        CandidateWriteInComponent,
-    ],
-    exports: [CandidateSelectionModalComponent, CandidatesComponent],
+	imports: [
+		CommonModule,
+		TranslateModule,
+		RouterModule,
+		FormsModule,
+		NgbTooltipModule,
+		UiComponentsModule,
+		UiDirectivesModule,
+		ReactiveFormsModule,
+	],
+	declarations: [
+		CandidateSelectionModalComponent,
+		CandidateSelectorComponent,
+		CandidatesComponent,
+		CandidateDetailsComponent,
+		CandidateWriteInComponent,
+	],
+	exports: [CandidateSelectionModalComponent, CandidatesComponent],
 })
-export class CandidateModule {
-}
+export class CandidateModule {}

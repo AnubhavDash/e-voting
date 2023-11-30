@@ -5,36 +5,35 @@ import {Component, Input, OnInit} from '@angular/core';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 
 function checkContents(contents: string | string[]) {
-    if (!contents || !contents.length) {
-        throw new Error('The ConfirmationModalComponent requires contents.');
-    }
+	if (!contents || !contents.length) {
+		throw new Error('The ConfirmationModalComponent requires contents.');
+	}
 }
 
 @Component({
-    selector: 'vp-confirmation-modal',
-    templateUrl: './confirmation-modal.component.html',
-    styleUrls: ['./confirmation-modal.component.scss'],
+	selector: 'vp-confirmation-modal',
+	templateUrl: './confirmation-modal.component.html',
+	styleUrls: ['./confirmation-modal.component.scss'],
 })
 export class ConfirmationModalComponent implements OnInit {
-    @Input() title!: string;
-    @Input() confirmLabel!: string;
-    @Input() cancelLabel!: string;
+	@Input() title!: string;
+	@Input() confirmLabel!: string;
+	@Input() cancelLabel!: string;
 
-    constructor(public readonly activeModal: NgbActiveModal) {
-    }
+	constructor(public readonly activeModal: NgbActiveModal) {}
 
-    private _content: string[] = [];
+	private _content: string[] = [];
 
-    get content(): string[] {
-        return this._content;
-    }
+	get content(): string[] {
+		return this._content;
+	}
 
-    @Input() set content(value: string | string[]) {
-        checkContents(value);
-        this._content = Array.isArray(value) ? value : [value];
-    }
+	@Input() set content(value: string | string[]) {
+		checkContents(value);
+		this._content = Array.isArray(value) ? value : [value];
+	}
 
-    ngOnInit() {
-        checkContents(this._content);
-    }
+	ngOnInit() {
+		checkContents(this._content);
+	}
 }

@@ -11,63 +11,62 @@ import {Observable, partition} from 'rxjs';
 import {filter, take} from 'rxjs/operators';
 
 declare global {
-    interface Window {
-        Cypress?: object;
-        store?: Store;
-    }
+	interface Window {
+		Cypress?: object;
+		store?: Store;
+	}
 }
 
 @Component({
-    selector: 'vp-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
+	selector: 'vp-root',
+	templateUrl: './app.component.html',
+	styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit {
-    constructor(
-        private readonly store: Store,
-        private readonly translate: TranslateService,
-        private readonly cancellationService: ProcessCancellationService,
-        private readonly location: LocationStrategy
-    ) {
-    }
+	constructor(
+		private readonly store: Store,
+		private readonly translate: TranslateService,
+		private readonly cancellationService: ProcessCancellationService,
+		private readonly location: LocationStrategy
+	) {}
 
-    get isCurrentlyAuthenticated$(): Observable<boolean> {
-        return this.store.select(getIsAuthenticated).pipe(take(1));
-    }
+	get isCurrentlyAuthenticated$(): Observable<boolean> {
+		return this.store.select(getIsAuthenticated).pipe(take(1));
+	}
 
-    ngOnInit() {
-        if (window.Cypress) {
-            window.store = this.store;
-        }
+	ngOnInit() {
+		if (window.Cypress) {
+			window.store = this.store;
+		}
 
-        this.location.onPopState(() => {
-            this.cancellationService.backButtonPressed = true;
-            return false;
-        });
+		this.location.onPopState(() => {
+			this.cancellationService.backButtonPressed = true;
+			return false;
+		});
 
-        this.store.dispatch(SharedActions.serverErrorCleared());
+		this.store.dispatch(SharedActions.serverErrorCleared());
 
-        this.isCurrentlyAuthenticated$.pipe(filter(Boolean)).subscribe(() => {
-            this.store.dispatch(SharedActions.loggedOut());
-        });
-    }
+		this.isCurrentlyAuthenticated$.pipe(filter(Boolean)).subscribe(() => {
+			this.store.dispatch(SharedActions.loggedOut());
+		});
+	}
 
-    @HostListener('window:beforeunload', ['$event']) beforeUnload(
-        $event: BeforeUnloadEvent
-    ) {
-        const [isAuthenticated$, isNotAuthenticated$] = partition(
-            this.isCurrentlyAuthenticated$,
-            Boolean
-        );
+	@HostListener('window:beforeunload', ['$event']) beforeUnload(
+		$event: BeforeUnloadEvent
+	) {
+		const [isAuthenticated$, isNotAuthenticated$] = partition(
+			this.isCurrentlyAuthenticated$,
+			Boolean
+		);
 
-        isAuthenticated$.subscribe(() => {
-            $event.returnValue = this.translate.instant(
-                'common.questionnavigateaway'
-            );
-        });
+		isAuthenticated$.subscribe(() => {
+			$event.returnValue = this.translate.instant(
+				'common.questionnavigateaway'
+			);
+		});
 
-        isNotAuthenticated$.subscribe(() => {
-            $event.preventDefault();
-        });
-    }
+		isNotAuthenticated$.subscribe(() => {
+			$event.preventDefault();
+		});
+	}
 }

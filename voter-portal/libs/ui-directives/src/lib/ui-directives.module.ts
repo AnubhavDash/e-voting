@@ -10,19 +10,18 @@ import {MultilineInputDirective} from './multiline-input.directive';
 import {TranslationListDirective} from './translation-list.directive';
 
 @NgModule({
-    imports: [CommonModule],
-    declarations: [
-        TranslationListDirective,
-        ConditionallyDescribedByDirective,
-        MaskDirective,
-        MultilineInputDirective,
-    ],
-    exports: [
-        TranslationListDirective,
-        ConditionallyDescribedByDirective,
-        MaskDirective,
-        MultilineInputDirective,
-    ],
+	imports: [CommonModule],
+	declarations: [
+		TranslationListDirective,
+		ConditionallyDescribedByDirective,
+		MaskDirective,
+		MultilineInputDirective,
+	],
+	exports: [
+		TranslationListDirective,
+		ConditionallyDescribedByDirective,
+		MaskDirective,
+		MultilineInputDirective,
+	],
 })
-export class UiDirectivesModule {
-}
+export class UiDirectivesModule {}

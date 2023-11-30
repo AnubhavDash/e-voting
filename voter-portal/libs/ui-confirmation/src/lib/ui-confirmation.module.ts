@@ -8,9 +8,8 @@ import {TranslateModule} from '@ngx-translate/core';
 import {ConfirmationModalComponent} from './confirmation-modal/confirmation-modal.component';
 
 @NgModule({
-    imports: [CommonModule, TranslateModule],
-    declarations: [ConfirmationModalComponent],
-    exports: [ConfirmationModalComponent],
+	imports: [CommonModule, TranslateModule],
+	declarations: [ConfirmationModalComponent],
+	exports: [ConfirmationModalComponent],
 })
-export class UiConfirmationModule {
-}
+export class UiConfirmationModule {}

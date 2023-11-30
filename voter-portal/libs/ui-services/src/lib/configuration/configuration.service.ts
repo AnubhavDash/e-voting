@@ -5,36 +5,35 @@ import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {environment} from '@vp/data-access';
 import {
-    AdditionalFAQs,
-    AdditionalLegalTerms,
-    ContestsCapabilities,
-    ExtendedFactor,
-    HeaderConfig,
-    TranslatePlaceholders,
-    VoterPortalConfig,
+	AdditionalFAQs,
+	AdditionalLegalTerms,
+	ContestsCapabilities,
+	ExtendedFactor,
+	HeaderConfig,
+	TranslatePlaceholders,
+	VoterPortalConfig,
 } from '@vp/util-types';
 import {firstValueFrom} from 'rxjs';
 import {tap} from 'rxjs/operators';
 
 @Injectable({
-    providedIn: 'root',
+	providedIn: 'root',
 })
 export class ConfigurationService implements VoterPortalConfig {
-    contestsCapabilities!: ContestsCapabilities;
-    header!: HeaderConfig;
-    identification!: ExtendedFactor;
-    translatePlaceholders?: TranslatePlaceholders;
-    additionalLegalTerms?: AdditionalLegalTerms;
-    additionalFAQs?: AdditionalFAQs;
+	contestsCapabilities!: ContestsCapabilities;
+	header!: HeaderConfig;
+	identification!: ExtendedFactor;
+	translatePlaceholders?: TranslatePlaceholders;
+	additionalLegalTerms?: AdditionalLegalTerms;
+	additionalFAQs?: AdditionalFAQs;
 
-    constructor(private readonly http: HttpClient) {
-    }
+	constructor(private readonly http: HttpClient) {}
 
-    fetchPortalConfiguration(): Promise<VoterPortalConfig> {
-        const voterPortalConfig$ = this.http
-            .get<VoterPortalConfig>(environment.voterPortalConfig)
-            .pipe(tap((configuration) => Object.assign(this, configuration)));
+	fetchPortalConfiguration(): Promise<VoterPortalConfig> {
+		const voterPortalConfig$ = this.http
+			.get<VoterPortalConfig>(environment.voterPortalConfig)
+			.pipe(tap((configuration) => Object.assign(this, configuration)));
 
-        return firstValueFrom(voterPortalConfig$);
-    }
+		return firstValueFrom(voterPortalConfig$);
+	}
 }

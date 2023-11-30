@@ -8,113 +8,112 @@ import {FAQService} from '@vp/feature-faq';
 import {Candidate, Contest, ContestUserData, ElectionContest, FAQSection,} from '@vp/util-types';
 
 interface ICandidateTemplateContext {
-    candidate: Candidate | null;
-    candidateIndex: number;
+	candidate: Candidate | null;
+	candidateIndex: number;
 }
 
 @Component({
-    selector: 'vp-candidates',
-    templateUrl: './candidates.component.html',
-    styleUrls: ['./candidates.component.scss'],
+	selector: 'vp-candidates',
+	templateUrl: './candidates.component.html',
+	styleUrls: ['./candidates.component.scss'],
 })
 export class CandidatesComponent implements OnInit {
-    readonly FAQSection = FAQSection;
-    @Input() electionContest!: ElectionContest;
-    @Input() contestFormGroup: FormGroup | undefined;
-    @Input() rightColumnTemplate:
-        | TemplateRef<ICandidateTemplateContext>
-        | undefined;
-    @Input() showCandidateDetails = false;
-    @Input() showErrors = false;
-    candidateSelection!: (Candidate | null)[];
+	readonly FAQSection = FAQSection;
+	@Input() electionContest!: ElectionContest;
+	@Input() contestFormGroup: FormGroup | undefined;
+	@Input() rightColumnTemplate:
+		| TemplateRef<ICandidateTemplateContext>
+		| undefined;
+	@Input() showCandidateDetails = false;
+	@Input() showErrors = false;
+	candidateSelection!: (Candidate | null)[];
 
-    constructor(
-        public readonly faqService: FAQService,
-        private readonly translate: TranslateService
-    ) {
-    }
+	constructor(
+		public readonly faqService: FAQService,
+		private readonly translate: TranslateService
+	) {}
 
-    private _contestUserData: ContestUserData | undefined;
+	private _contestUserData: ContestUserData | undefined;
 
-    get contestUserData(): ContestUserData | undefined {
-        return this._contestUserData || this.contestFormGroup?.value;
-    }
+	get contestUserData(): ContestUserData | undefined {
+		return this._contestUserData || this.contestFormGroup?.value;
+	}
 
-    @Input() set contestUserData(value: ContestUserData | undefined) {
-        this._contestUserData = value;
-    }
+	@Input() set contestUserData(value: ContestUserData | undefined) {
+		this._contestUserData = value;
+	}
 
-    @Input() set contest(value: Contest | undefined) {
-        if (value) {
-            this.electionContest = new ElectionContest(value);
-        }
-    }
+	@Input() set contest(value: Contest | undefined) {
+		if (value) {
+			this.electionContest = new ElectionContest(value);
+		}
+	}
 
-    trackByIndex = (index: number) => index;
+	trackByIndex = (index: number) => index;
 
-    ngOnInit() {
-        if (this.contestFormGroup) {
-            this.contestFormGroup.valueChanges.subscribe(() => {
-                this.candidateSelection = this.getCandidateSelection();
-            });
-        }
+	ngOnInit() {
+		if (this.contestFormGroup) {
+			this.contestFormGroup.valueChanges.subscribe(() => {
+				this.candidateSelection = this.getCandidateSelection();
+			});
+		}
 
-        this.candidateSelection = this.getCandidateSelection();
-    }
+		this.candidateSelection = this.getCandidateSelection();
+	}
 
-    getWriteInControl(candidateIndex: number): FormControl | undefined {
-        const candidatesFromArray = this.contestFormGroup?.get(
-            'candidates'
-        ) as FormArray;
-        const candidateFormGroup = candidatesFromArray?.controls[candidateIndex];
-        return candidateFormGroup?.get('writeIn') as FormControl;
-    }
+	getWriteInControl(candidateIndex: number): FormControl | undefined {
+		const candidatesFromArray = this.contestFormGroup?.get(
+			'candidates'
+		) as FormArray;
+		const candidateFormGroup = candidatesFromArray?.controls[candidateIndex];
+		return candidateFormGroup?.get('writeIn') as FormControl;
+	}
 
-    getWriteInValue(candidateIndex: number): string | null {
-        return this.contestUserData?.candidates
-            ? this.contestUserData?.candidates[candidateIndex].writeIn
-            : null;
-    }
+	getWriteInValue(candidateIndex: number): string | null {
+		return this.contestUserData?.candidates
+			? this.contestUserData?.candidates[candidateIndex].writeIn
+			: null;
+	}
 
-    getCandidatePlaceholder(index: number): string {
-        if (!this.contestUserData) {
-            return this.translate.instant('listandcandidates.selection', {
-                position: index + 1,
-            });
-        }
+	getCandidatePlaceholder(index: number): string {
+		if (!this.contestUserData) {
+			return this.translate.instant('listandcandidates.selection', {
+				position: index + 1,
+			});
+		}
 
-        return (
-            this.electionContest.blankCandidate?.details?.text ||
-            this.translate.instant('listandcandidates.nocandidatechosen')
-        );
-    }
+		return (
+			this.electionContest.blankCandidate?.details?.text ||
+			this.translate.instant('listandcandidates.nocandidatechosen')
+		);
+	}
 
-    getScreenReaderLabel(index: number): string | null {
-        const positionDetails = {
-            position: index + 1,
-            maxChoices: this.electionContest.candidatesQuestion?.maxChoices,
-        };
+	getScreenReaderLabel(index: number): string | null {
+		const positionDetails = {
+			position: index + 1,
+			maxChoices: this.electionContest.candidatesQuestion?.maxChoices,
+		};
 
-        return this.contestUserData
-            ? this.translate.instant(
-                'listandcandidates.candidatepositionof',
-                positionDetails
-            )
-            : null;
-    }
+		return this.contestUserData
+			? this.translate.instant(
+					'listandcandidates.candidatepositionof',
+					positionDetails
+			  )
+			: null;
+	}
 
-    private getCandidate(candidateIndex: number): Candidate | null {
-        const candidateId = this.contestUserData?.candidates
-            ? this.contestUserData.candidates[candidateIndex]?.candidateId
-            : null;
+	private getCandidate(candidateIndex: number): Candidate | null {
+		const candidateId = this.contestUserData?.candidates
+			? this.contestUserData.candidates[candidateIndex]?.candidateId
+			: null;
 
-        return this.electionContest.getCandidate(candidateId);
-    }
+		return this.electionContest.getCandidate(candidateId);
+	}
 
-    private getCandidateSelection(): (Candidate | null)[] {
-        return Array.from(
-            {length: this.electionContest.candidatesQuestion?.maxChoices ?? 0},
-            (_, i) => this.getCandidate(i)
-        );
-    }
+	private getCandidateSelection(): (Candidate | null)[] {
+		return Array.from(
+			{ length: this.electionContest.candidatesQuestion?.maxChoices ?? 0 },
+			(_, i) => this.getCandidate(i)
+		);
+	}
 }

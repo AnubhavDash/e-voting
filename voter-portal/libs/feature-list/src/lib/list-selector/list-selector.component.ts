@@ -6,29 +6,28 @@ import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
 import {Candidate, CandidateList} from '@vp/util-types';
 
 @Component({
-    selector: 'vp-list-selector',
-    templateUrl: './list-selector.component.html',
-    styleUrls: ['./list-selector.component.scss'],
+	selector: 'vp-list-selector',
+	templateUrl: './list-selector.component.html',
+	styleUrls: ['./list-selector.component.scss'],
 })
 export class ListSelectorComponent implements OnInit {
-    @Input() list!: CandidateList;
-    candidates: Candidate[] = [];
-    areDetailsCollapsed = true;
+	@Input() list!: CandidateList;
+	candidates: Candidate[] = [];
+	areDetailsCollapsed = true;
 
-    constructor(private readonly activeModal: NgbActiveModal) {
-    }
+	constructor(private readonly activeModal: NgbActiveModal) {}
 
-    ngOnInit() {
-        this.list.candidates.forEach((candidate) => {
-            const positions =
-                candidate.details.candidateType_positionOnList?.split(',') ?? [];
-            positions.forEach((position) => {
-                this.candidates[parseInt(position) - 1] = candidate;
-            });
-        });
-    }
+	ngOnInit() {
+		this.list.candidates.forEach((candidate) => {
+			const positions =
+				candidate.details.candidateType_positionOnList?.split(',') ?? [];
+			positions.forEach((position) => {
+				this.candidates[parseInt(position) - 1] = candidate;
+			});
+		});
+	}
 
-    selectList() {
-        this.activeModal.close(this.list);
-    }
+	selectList() {
+		this.activeModal.close(this.list);
+	}
 }

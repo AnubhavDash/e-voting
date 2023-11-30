@@ -7,9 +7,8 @@ import {NgModule} from '@angular/core';
 import {MarkdownPipe} from './markdown/markdown.pipe';
 
 @NgModule({
-    imports: [CommonModule],
-    declarations: [MarkdownPipe],
-    exports: [MarkdownPipe],
+	imports: [CommonModule],
+	declarations: [MarkdownPipe],
+	exports: [MarkdownPipe],
 })
-export class UiPipesModule {
-}
+export class UiPipesModule {}

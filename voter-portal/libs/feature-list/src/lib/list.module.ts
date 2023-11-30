@@ -14,22 +14,21 @@ import {ListSelectorComponent} from './list-selector/list-selector.component';
 import {ListComponent} from './list/list.component';
 
 @NgModule({
-    imports: [
-        CommonModule,
-        FormsModule,
-        ReactiveFormsModule,
-        RouterModule,
-        NgbCollapseModule,
-        TranslateModule,
-        UiComponentsModule,
-    ],
-    declarations: [
-        ListSelectionModalComponent,
-        ListSelectorComponent,
-        ListComponent,
-        ListDetailsComponent,
-    ],
-    exports: [ListSelectionModalComponent, ListComponent],
+	imports: [
+		CommonModule,
+		FormsModule,
+		ReactiveFormsModule,
+		RouterModule,
+		NgbCollapseModule,
+		TranslateModule,
+		UiComponentsModule,
+	],
+	declarations: [
+		ListSelectionModalComponent,
+		ListSelectorComponent,
+		ListComponent,
+		ListDetailsComponent,
+	],
+	exports: [ListSelectionModalComponent, ListComponent],
 })
-export class ListModule {
-}
+export class ListModule {}

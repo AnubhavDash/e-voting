@@ -14,42 +14,42 @@ import {Observable} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 
 @Component({
-    selector: 'vp-header',
-    templateUrl: './header.component.html',
-    styleUrls: ['./header.component.scss'],
+	selector: 'vp-header',
+	templateUrl: './header.component.html',
+	styleUrls: ['./header.component.scss'],
 })
 export class HeaderComponent {
-    availableLanguages = environment.availableLanguages;
-    currentLang$: Observable<string>;
-    skipLink$: Observable<string>;
-    isCollapsed = true;
+	availableLanguages = environment.availableLanguages;
+	currentLang$: Observable<string>;
+	skipLink$: Observable<string>;
+	isCollapsed = true;
 
-    constructor(
-        public readonly configuration: ConfigurationService,
-        private readonly store: Store,
-        private readonly translate: TranslateService,
-        private readonly faqService: FAQService,
-        private readonly route: ActivatedRoute,
-        private readonly router: Router
-    ) {
-        this.currentLang$ = this.store.select(getConfig).pipe(
-            map((config) => config?.lang || translate.defaultLang),
-            tap((lang) => translate.use(lang)),
-            tap((lang) => (document.documentElement.lang = lang))
-        );
+	constructor(
+		public readonly configuration: ConfigurationService,
+		private readonly store: Store,
+		private readonly translate: TranslateService,
+		private readonly faqService: FAQService,
+		private readonly route: ActivatedRoute,
+		private readonly router: Router
+	) {
+		this.currentLang$ = this.store.select(getConfig).pipe(
+			map((config) => config?.lang || translate.defaultLang),
+			tap((lang) => translate.use(lang)),
+			tap((lang) => (document.documentElement.lang = lang))
+		);
 
-        this.skipLink$ = this.route.fragment.pipe(
-            map((fragment) =>
-                this.router.url.replace(new RegExp(`#${fragment}$`), '')
-            )
-        );
-    }
+		this.skipLink$ = this.route.fragment.pipe(
+			map((fragment) =>
+				this.router.url.replace(new RegExp(`#${fragment}$`), '')
+			)
+		);
+	}
 
-    translateApp(lang: string) {
-        this.store.dispatch(LanguageSelectorActions.languageClicked({lang}));
-    }
+	translateApp(lang: string) {
+		this.store.dispatch(LanguageSelectorActions.languageClicked({ lang }));
+	}
 
-    showFAQ(): void {
-        this.faqService.showFAQ();
-    }
+	showFAQ(): void {
+		this.faqService.showFAQ();
+	}
 }

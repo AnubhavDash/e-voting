@@ -15,117 +15,117 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {FAQModalComponent} from './faq-modal.component';
 
 describe('FAQModalComponent', () => {
-    let component: FAQModalComponent;
-    let fixture: ComponentFixture<FAQModalComponent>;
-    let dismiss: jest.Mock<() => void>;
-    let voterPortalConfig: VoterPortalConfig;
+	let component: FAQModalComponent;
+	let fixture: ComponentFixture<FAQModalComponent>;
+	let dismiss: jest.Mock<() => void>;
+	let voterPortalConfig: VoterPortalConfig;
 
-    beforeEach(async () => {
-        voterPortalConfig = {
-            identification: ExtendedFactor.YearOfBirth,
-            contestsCapabilities: {
-                writeIns: true,
-            },
-            header: {
-                logoPath: {desktop: '', mobile: ''},
-                logoHeight: {desktop: 0, mobile: 0},
-            },
-        };
+	beforeEach(async () => {
+		voterPortalConfig = {
+			identification: ExtendedFactor.YearOfBirth,
+			contestsCapabilities: {
+				writeIns: true,
+			},
+			header: {
+				logoPath: { desktop: '', mobile: '' },
+				logoHeight: { desktop: 0, mobile: 0 },
+			},
+		};
 
-        await TestBed.configureTestingModule({
-            declarations: [
-                FAQModalComponent,
-                MockDirective(TranslationListDirective),
-                MockPipe(MarkdownPipe),
-            ],
-            imports: [
-                TranslateTestingModule.withTranslations({}),
-                NgbAccordionModule,
-            ],
-            providers: [
-                MockProvider(NgbModal),
-                MockProvider(NgbActiveModal, {dismiss}),
-                MockProvider(ConfigurationService, voterPortalConfig),
-            ],
-        }).compileComponents();
-    });
+		await TestBed.configureTestingModule({
+			declarations: [
+				FAQModalComponent,
+				MockDirective(TranslationListDirective),
+				MockPipe(MarkdownPipe),
+			],
+			imports: [
+				TranslateTestingModule.withTranslations({}),
+				NgbAccordionModule,
+			],
+			providers: [
+				MockProvider(NgbModal),
+				MockProvider(NgbActiveModal, { dismiss }),
+				MockProvider(ConfigurationService, voterPortalConfig),
+			],
+		}).compileComponents();
+	});
 
-    describe('without an active section', () => {
-        beforeEach(() => {
-            fixture = TestBed.createComponent(FAQModalComponent);
-            component = fixture.componentInstance;
+	describe('without an active section', () => {
+		beforeEach(() => {
+			fixture = TestBed.createComponent(FAQModalComponent);
+			component = fixture.componentInstance;
 
-            fixture.detectChanges();
-        });
+			fixture.detectChanges();
+		});
 
-        it('should show all the FAQ', () => {
-            const faqTitles = fixture.debugElement.queryAll(
-                By.css('.accordion-item')
-            );
-            expect(faqTitles.length).toBe(12);
-        });
+		it('should show all the FAQ', () => {
+			const faqTitles = fixture.debugElement.queryAll(
+				By.css('.accordion-item')
+			);
+			expect(faqTitles.length).toBe(12);
+		});
 
-        it('should not show any accordion content', () => {
-            const accordionContents = fixture.debugElement.queryAll(
-                By.css('.accordion-collapse.show')
-            );
-            expect(accordionContents.length).toBe(0);
-        });
-    });
+		it('should not show any accordion content', () => {
+			const accordionContents = fixture.debugElement.queryAll(
+				By.css('.accordion-collapse.show')
+			);
+			expect(accordionContents.length).toBe(0);
+		});
+	});
 
-    describe('with an active section', () => {
-        let activeSection: FAQSection;
+	describe('with an active section', () => {
+		let activeSection: FAQSection;
 
-        beforeEach(() => {
-            fixture = TestBed.createComponent(FAQModalComponent);
-            component = fixture.componentInstance;
+		beforeEach(() => {
+			fixture = TestBed.createComponent(FAQModalComponent);
+			component = fixture.componentInstance;
 
-            activeSection = component.activeFAQSection =
-                FAQSection[RandomKey(FAQSection)];
+			activeSection = component.activeFAQSection =
+				FAQSection[RandomKey(FAQSection)];
 
-            fixture.detectChanges();
-        });
+			fixture.detectChanges();
+		});
 
-        it('should show only accordion content matching the active section provided', () => {
-            const accordionContents = fixture.debugElement.queryAll(
-                By.css('.accordion-collapse.show')
-            );
-            expect(accordionContents.length).toBe(1);
-            expect(accordionContents[0].nativeElement.firstChild.id).toBe(
-                `${activeSection}-content`
-            );
-        });
+		it('should show only accordion content matching the active section provided', () => {
+			const accordionContents = fixture.debugElement.queryAll(
+				By.css('.accordion-collapse.show')
+			);
+			expect(accordionContents.length).toBe(1);
+			expect(accordionContents[0].nativeElement.firstChild.id).toBe(
+				`${activeSection}-content`
+			);
+		});
 
-        it("should focus on the active section's accordion header button", () => {
-            const activeSectionButton: HTMLElement = fixture.debugElement.query(
-                By.css(`#${activeSection}-header > button`)
-            ).nativeElement;
-            jest.spyOn(activeSectionButton, 'focus');
+		it("should focus on the active section's accordion header button", () => {
+			const activeSectionButton: HTMLElement = fixture.debugElement.query(
+				By.css(`#${activeSection}-header > button`)
+			).nativeElement;
+			jest.spyOn(activeSectionButton, 'focus');
 
-            component.ngAfterViewInit();
+			component.ngAfterViewInit();
 
-            expect(activeSectionButton.focus).toHaveBeenCalled();
-        });
-    });
+			expect(activeSectionButton.focus).toHaveBeenCalled();
+		});
+	});
 
-    describe('with "How do I start?" section active', () => {
-        beforeEach(() => {
-            fixture = TestBed.createComponent(FAQModalComponent);
-            component = fixture.componentInstance;
+	describe('with "How do I start?" section active', () => {
+		beforeEach(() => {
+			fixture = TestBed.createComponent(FAQModalComponent);
+			component = fixture.componentInstance;
 
-            component.activeFAQSection = FAQSection.HowToStart;
+			component.activeFAQSection = FAQSection.HowToStart;
 
-            fixture.detectChanges();
-        });
+			fixture.detectChanges();
+		});
 
-        it('should properly adapt to the portal configuration', () => {
-            const howtoStartSection: HTMLElement = fixture.debugElement.query(
-                By.css(`#${FAQSection.HowToStart}-content`)
-            ).nativeElement;
+		it('should properly adapt to the portal configuration', () => {
+			const howtoStartSection: HTMLElement = fixture.debugElement.query(
+				By.css(`#${FAQSection.HowToStart}-content`)
+			).nativeElement;
 
-            expect(howtoStartSection.textContent).toContain(
-                'faq.howtostart.content.' + voterPortalConfig.identification
-            );
-        });
-    });
+			expect(howtoStartSection.textContent).toContain(
+				'faq.howtostart.content.' + voterPortalConfig.identification
+			);
+		});
+	});
 });

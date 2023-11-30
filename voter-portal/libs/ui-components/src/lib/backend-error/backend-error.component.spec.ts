@@ -13,30 +13,30 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {BackendErrorComponent} from './backend-error.component';
 
 describe('BackendErrorComponent', () => {
-    let component: BackendErrorComponent;
-    let fixture: ComponentFixture<BackendErrorComponent>;
+	let component: BackendErrorComponent;
+	let fixture: ComponentFixture<BackendErrorComponent>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [
-                TranslateTestingModule.withTranslations({}).withDefaultLanguage('fr'),
-                HttpClientTestingModule,
-            ],
-            declarations: [
-                BackendErrorComponent,
-                MockDirective(TranslationListDirective),
-            ],
-            providers: [MockProvider(ConfigurationService), provideMockStore({})],
-        }).compileComponents();
-    });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [
+				TranslateTestingModule.withTranslations({}).withDefaultLanguage('fr'),
+				HttpClientTestingModule,
+			],
+			declarations: [
+				BackendErrorComponent,
+				MockDirective(TranslationListDirective),
+			],
+			providers: [MockProvider(ConfigurationService), provideMockStore({})],
+		}).compileComponents();
+	});
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(BackendErrorComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
+	beforeEach(() => {
+		fixture = TestBed.createComponent(BackendErrorComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

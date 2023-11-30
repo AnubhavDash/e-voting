@@ -11,15 +11,14 @@ import {FAQModalComponent} from './faq-modal/faq-modal.component';
 import {UiDirectivesModule} from '@vp/ui-directives';
 
 @NgModule({
-    imports: [
-        CommonModule,
-        TranslateModule,
-        NgbAccordionModule,
-        UiPipesModule,
-        UiDirectivesModule,
-    ],
-    declarations: [FAQModalComponent],
-    exports: [FAQModalComponent],
+	imports: [
+		CommonModule,
+		TranslateModule,
+		NgbAccordionModule,
+		UiPipesModule,
+		UiDirectivesModule,
+	],
+	declarations: [FAQModalComponent],
+	exports: [FAQModalComponent],
 })
-export class FeatureFaqModule {
-}
+export class FeatureFaqModule {}

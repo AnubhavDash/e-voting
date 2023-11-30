@@ -8,59 +8,59 @@ import {CandidateList, ElectionContest} from '@vp/util-types';
 import {Subscription} from 'rxjs';
 
 @Component({
-    selector: 'vp-list-selection-modal',
-    templateUrl: './list-selection-modal.component.html',
-    styleUrls: ['./list-selection-modal.component.scss'],
+	selector: 'vp-list-selection-modal',
+	templateUrl: './list-selection-modal.component.html',
+	styleUrls: ['./list-selection-modal.component.scss'],
 })
 export class ListSelectionModalComponent implements OnInit, OnDestroy {
-    @Input() electionContest!: ElectionContest;
-    searchTerm: FormControl;
-    searchTermSubscription!: Subscription;
-    lists!: CandidateList[];
-    filteredLists!: CandidateList[];
+	@Input() electionContest!: ElectionContest;
+	searchTerm: FormControl;
+	searchTermSubscription!: Subscription;
+	lists!: CandidateList[];
+	filteredLists!: CandidateList[];
 
-    constructor(
-        private readonly fb: FormBuilder,
-        public readonly activeModal: NgbActiveModal
-    ) {
-        this.searchTerm = this.fb.control('');
-    }
+	constructor(
+		private readonly fb: FormBuilder,
+		public readonly activeModal: NgbActiveModal
+	) {
+		this.searchTerm = this.fb.control('');
+	}
 
-    get searchResultsArgs(): object {
-        return {
-            resultCount: this.filteredLists.length,
-            listCount: this.lists.length,
-            searchTerm: this.searchTerm.value,
-        };
-    }
+	get searchResultsArgs(): object {
+		return {
+			resultCount: this.filteredLists.length,
+			listCount: this.lists.length,
+			searchTerm: this.searchTerm.value,
+		};
+	}
 
-    ngOnInit() {
-        this.filteredLists = this.lists = this.getLists();
-        this.searchTermSubscription = this.searchTerm.valueChanges.subscribe(
-            (searchTerm) => {
-                this.filterLists(searchTerm);
-            }
-        );
-    }
+	ngOnInit() {
+		this.filteredLists = this.lists = this.getLists();
+		this.searchTermSubscription = this.searchTerm.valueChanges.subscribe(
+			(searchTerm) => {
+				this.filterLists(searchTerm);
+			}
+		);
+	}
 
-    ngOnDestroy() {
-        this.searchTermSubscription.unsubscribe();
-    }
+	ngOnDestroy() {
+		this.searchTermSubscription.unsubscribe();
+	}
 
-    filterLists(searchTerm: string) {
-        this.filteredLists = this.lists.filter((list) => {
-            return list.details?.listType_attribute1
-                .toLowerCase()
-                .includes(searchTerm.toLowerCase());
-        });
-    }
+	filterLists(searchTerm: string) {
+		this.filteredLists = this.lists.filter((list) => {
+			return list.details?.listType_attribute1
+				.toLowerCase()
+				.includes(searchTerm.toLowerCase());
+		});
+	}
 
-    private getLists() {
-        if (!this.electionContest.lists) {
-            return [];
-        }
-        return this.electionContest.lists?.filter((list) => {
-            return !list.isBlank && !list.isWriteIn;
-        });
-    }
+	private getLists() {
+		if (!this.electionContest.lists) {
+			return [];
+		}
+		return this.electionContest.lists?.filter((list) => {
+			return !list.isBlank && !list.isWriteIn;
+		});
+	}
 }

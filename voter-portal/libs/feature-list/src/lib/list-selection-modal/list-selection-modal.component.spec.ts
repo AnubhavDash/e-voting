@@ -12,32 +12,32 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ListSelectionModalComponent} from './list-selection-modal.component';
 
 describe('ListSelectionModalComponent', () => {
-    let component: ListSelectionModalComponent;
-    let fixture: ComponentFixture<ListSelectionModalComponent>;
+	let component: ListSelectionModalComponent;
+	let fixture: ComponentFixture<ListSelectionModalComponent>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            declarations: [ListSelectionModalComponent],
-            providers: [MockProvider(NgbActiveModal)],
-            imports: [
-                FormsModule,
-                ReactiveFormsModule,
-                TranslateTestingModule.withTranslations({}),
-                MockModule(UiComponentsModule),
-            ],
-        }).compileComponents();
-    });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			declarations: [ListSelectionModalComponent],
+			providers: [MockProvider(NgbActiveModal)],
+			imports: [
+				FormsModule,
+				ReactiveFormsModule,
+				TranslateTestingModule.withTranslations({}),
+				MockModule(UiComponentsModule),
+			],
+		}).compileComponents();
+	});
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(ListSelectionModalComponent);
-        component = fixture.componentInstance;
+	beforeEach(() => {
+		fixture = TestBed.createComponent(ListSelectionModalComponent);
+		component = fixture.componentInstance;
 
-        component.electionContest = {} as ElectionContest;
+		component.electionContest = {} as ElectionContest;
 
-        fixture.detectChanges();
-    });
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

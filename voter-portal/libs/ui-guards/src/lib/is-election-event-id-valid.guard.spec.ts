@@ -9,51 +9,51 @@ import {RandomElectionEventId} from '@vp/util-testing';
 import {isElectionEventIdValid} from './is-election-event-id-valid.guard';
 
 describe('isElectionEventIdValid', () => {
-  let router: Router;
+	let router: Router;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        MockProvider(Router, {
-          createUrlTree: jest.fn().mockImplementation((commands) => {
-            return commands.join('/');
-          }),
-        }),
-      ],
-    });
+	beforeEach(() => {
+		TestBed.configureTestingModule({
+			providers: [
+				MockProvider(Router, {
+					createUrlTree: jest.fn().mockImplementation((commands) => {
+						return commands.join('/');
+					}),
+				}),
+			],
+		});
 
-    router = TestBed.inject(Router);
+		router = TestBed.inject(Router);
 
-    jest.spyOn(AngularCore, 'inject').mockReturnValue(router);
-  });
+		jest.spyOn(AngularCore, 'inject').mockReturnValue(router);
+	});
 
-  it('should return a UrlTree to "Page not Found" if the election event id is missing', () => {
-    const route = {
-      paramMap: convertToParamMap({}),
-    } as ActivatedRouteSnapshot;
+	it('should return a UrlTree to "Page not Found" if the election event id is missing', () => {
+		const route = {
+			paramMap: convertToParamMap({}),
+		} as ActivatedRouteSnapshot;
 
-    const result = isElectionEventIdValid(route);
+		const result = isElectionEventIdValid(route);
 
-    expect(result).toBe('page-not-found');
-  });
+		expect(result).toBe('page-not-found');
+	});
 
-  it('should return a UrlTree to "Page not Found" if the election event id has an incorrect format', () => {
-    const route = {
-      paramMap: convertToParamMap({ electionEventId: '123' }),
-    } as ActivatedRouteSnapshot;
+	it('should return a UrlTree to "Page not Found" if the election event id has an incorrect format', () => {
+		const route = {
+			paramMap: convertToParamMap({ electionEventId: '123' }),
+		} as ActivatedRouteSnapshot;
 
-    const result = isElectionEventIdValid(route);
+		const result = isElectionEventIdValid(route);
 
-    expect(result).toBe('page-not-found');
-  });
+		expect(result).toBe('page-not-found');
+	});
 
-  it('should return true if the election event id is has a correct format', () => {
-    const route = {
-      paramMap: convertToParamMap({ electionEventId: RandomElectionEventId() }),
-    } as ActivatedRouteSnapshot;
+	it('should return true if the election event id is has a correct format', () => {
+		const route = {
+			paramMap: convertToParamMap({ electionEventId: RandomElectionEventId() }),
+		} as ActivatedRouteSnapshot;
 
-    const result = isElectionEventIdValid(route);
+		const result = isElectionEventIdValid(route);
 
-    expect(result).toBe(true);
-  });
+		expect(result).toBe(true);
+	});
 });

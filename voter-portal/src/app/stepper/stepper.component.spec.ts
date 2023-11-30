@@ -10,113 +10,111 @@ import {RandomArray, RandomBetween, RandomItem} from '@vp/util-testing';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {routes} from '../app-routing.module';
 import {StepperComponent} from './stepper.component';
-import {ExtendedFactor, VoterPortalConfig} from "@vp/util-types";
-import {ConfigurationService} from "@vp/ui-services";
-import {MockProvider} from "ng-mocks";
+import {ExtendedFactor, VoterPortalConfig} from '@vp/util-types';
+import {ConfigurationService} from '@vp/ui-services';
+import {MockProvider} from 'ng-mocks';
 
 // Mock app routes
 jest.mock('../app-routing.module', () => {
-    const RandomRoute = (routeIndex: number, noStepNameProbability = 0.2) => ({
-        data: {
-            stepKey: RandomBetween(`Step ${routeIndex}`, null, noStepNameProbability),
-        },
-    });
+	const RandomRoute = (routeIndex: number, noStepNameProbability = 0.2) => ({
+		data: {
+			stepKey: RandomBetween(`Step ${routeIndex}`, null, noStepNameProbability),
+		},
+	});
 
-    let routes = RandomArray(RandomRoute, 10, 1);
+	let routes = RandomArray(RandomRoute, 10, 1);
 
-    // Make sure there is at least one route with a step name
-    const routesWithStepName = routes.filter((route) => !!route.data?.stepKey);
-    if (!routesWithStepName.length) {
-        routes = [...routes, RandomRoute(routes.length, 0)];
-    }
+	// Make sure there is at least one route with a step name
+	const routesWithStepName = routes.filter((route) => !!route.data?.stepKey);
+	if (!routesWithStepName.length) {
+		routes = [...routes, RandomRoute(routes.length, 0)];
+	}
 
-    return {routes};
+	return { routes };
 });
 
 describe('stepperComponent', () => {
-    let component: StepperComponent;
-    let fixture: ComponentFixture<StepperComponent>;
-    let stepper: DebugElement;
-    let voterPortalConfig: VoterPortalConfig;
+	let component: StepperComponent;
+	let fixture: ComponentFixture<StepperComponent>;
+	let stepper: DebugElement;
+	let voterPortalConfig: VoterPortalConfig;
 
-    beforeEach(async () => {
-        voterPortalConfig = {
-            identification: ExtendedFactor.YearOfBirth,
-            contestsCapabilities: {
-                writeIns: true,
-            },
-            header: {
-                logoPath: { desktop: '', mobile: '' },
-                logoHeight: { desktop: 0, mobile: 0 },
-            },
-        };
-        await TestBed.configureTestingModule({
-            imports: [
-                RouterTestingModule,
-                TranslateTestingModule.withTranslations({}),
-            ],
-            declarations: [StepperComponent],
-            providers: [
-                MockProvider(ConfigurationService, voterPortalConfig),
-            ],
-        }).compileComponents();
-    });
+	beforeEach(async () => {
+		voterPortalConfig = {
+			identification: ExtendedFactor.YearOfBirth,
+			contestsCapabilities: {
+				writeIns: true,
+			},
+			header: {
+				logoPath: { desktop: '', mobile: '' },
+				logoHeight: { desktop: 0, mobile: 0 },
+			},
+		};
+		await TestBed.configureTestingModule({
+			imports: [
+				RouterTestingModule,
+				TranslateTestingModule.withTranslations({}),
+			],
+			declarations: [StepperComponent],
+			providers: [MockProvider(ConfigurationService, voterPortalConfig)],
+		}).compileComponents();
+	});
 
-    beforeEach(() => {
-        fixture = TestBed.createComponent(StepperComponent);
-        component = fixture.componentInstance;
-    });
+	beforeEach(() => {
+		fixture = TestBed.createComponent(StepperComponent);
+		component = fixture.componentInstance;
+	});
 
-    function setCurrentStep(step: Route | null) {
-        component.currentStep = step?.data?.['stepKey'];
-        fixture.detectChanges();
-        stepper = fixture.debugElement.query(By.css('#voting-progress-stepper'));
-    }
+	function setCurrentStep(step: Route | null) {
+		component.currentStep = step?.data?.['stepKey'];
+		fixture.detectChanges();
+		stepper = fixture.debugElement.query(By.css('#voting-progress-stepper'));
+	}
 
-    describe('stepper not rendered', () => {
-        it('should not show the stepper if there is no current step', () => {
-            setCurrentStep(null);
+	describe('stepper not rendered', () => {
+		it('should not show the stepper if there is no current step', () => {
+			setCurrentStep(null);
 
-            expect(stepper).toBeFalsy();
-        });
+			expect(stepper).toBeFalsy();
+		});
 
-        it('should not show the stepper if the current step has no step name', () => {
-            setCurrentStep({data: {stepKey: null}});
+		it('should not show the stepper if the current step has no step name', () => {
+			setCurrentStep({ data: { stepKey: null } });
 
-            expect(stepper).toBeFalsy();
-        });
-    });
+			expect(stepper).toBeFalsy();
+		});
+	});
 
-    describe('stepper rendered', () => {
-        let steps: DebugElement[];
-        let routesWithStepName: Route[];
+	describe('stepper rendered', () => {
+		let steps: DebugElement[];
+		let routesWithStepName: Route[];
 
-        beforeEach(() => {
-            setCurrentStep(RandomItem(routes, (route) => !!route.data?.['stepKey']));
-            steps = stepper.queryAll(By.css('.stepper-item'));
-            routesWithStepName = routes.filter((route) => !!route.data?.['stepKey']);
-        });
+		beforeEach(() => {
+			setCurrentStep(RandomItem(routes, (route) => !!route.data?.['stepKey']));
+			steps = stepper.queryAll(By.css('.stepper-item'));
+			routesWithStepName = routes.filter((route) => !!route.data?.['stepKey']);
+		});
 
-        it('should show the stepper if the current step has a step name', () => {
-            expect(stepper).toBeTruthy();
-        });
+		it('should show the stepper if the current step has a step name', () => {
+			expect(stepper).toBeTruthy();
+		});
 
-        it('should show all the steps that have a step name', () => {
-            routesWithStepName.forEach((route, i) => {
-                expect(steps[i].nativeElement.textContent).toContain(
-                    route.data?.['stepKey']
-                );
-            });
-        });
+		it('should show all the steps that have a step name', () => {
+			routesWithStepName.forEach((route, i) => {
+				expect(steps[i].nativeElement.textContent).toContain(
+					route.data?.['stepKey']
+				);
+			});
+		});
 
-        it('should add an "aria-current" attribute to the current step only', () => {
-            routesWithStepName.forEach((route, i) => {
-                const expectedAriaCurrent =
-                    route.data?.['stepKey'] === component.currentStep ? 'step' : null;
-                expect(steps[i].nativeElement.getAttribute('aria-current')).toBe(
-                    expectedAriaCurrent
-                );
-            });
-        });
-    });
+		it('should add an "aria-current" attribute to the current step only', () => {
+			routesWithStepName.forEach((route, i) => {
+				const expectedAriaCurrent =
+					route.data?.['stepKey'] === component.currentStep ? 'step' : null;
+				expect(steps[i].nativeElement.getAttribute('aria-current')).toBe(
+					expectedAriaCurrent
+				);
+			});
+		});
+	});
 });
