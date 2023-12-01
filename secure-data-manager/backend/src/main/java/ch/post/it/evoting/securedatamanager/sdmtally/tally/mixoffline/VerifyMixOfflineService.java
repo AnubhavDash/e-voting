@@ -46,7 +46,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineContext;
@@ -76,7 +76,7 @@ public class VerifyMixOfflineService {
 	private final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
 	private final IdentifierValidationService identifierValidationService;
 	private final EncryptionParametersTallyService encryptionParametersTallyService;
-	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	VerifyMixOfflineService(
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
@@ -88,7 +88,7 @@ public class VerifyMixOfflineService {
 			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm,
 			final IdentifierValidationService identifierValidationService,
 			final EncryptionParametersTallyService encryptionParametersTallyService,
-			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
@@ -97,7 +97,7 @@ public class VerifyMixOfflineService {
 		this.verifyVotingClientProofsAlgorithm = verifyVotingClientProofsAlgorithm;
 		this.identifierValidationService = identifierValidationService;
 		this.encryptionParametersTallyService = encryptionParametersTallyService;
-		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
@@ -271,7 +271,7 @@ public class VerifyMixOfflineService {
 				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
 
-		final int numberOfAllowedWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(verificationCardSetContext.getPrimesMappingTable());
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDeltaHat(verificationCardSetContext.getPrimesMappingTable());
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
 				numberOfAllowedWriteInsPlusOne);

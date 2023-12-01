@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 @Configuration
 @ComponentScan(value = "ch.post.it.evoting.votingserver.processor", nameGenerator = FullyQualifiedAnnotationBeanNameGenerator.class)
@@ -72,8 +72,8 @@ public class ProcessorConfig {
 	}
 
 	@Bean
-	public GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm() {
-		return new GetBlankCorrectnessInformationAlgorithm();
+	public PrimesMappingTableAlgorithms primesMappingTableAlgorithms() {
+		return new PrimesMappingTableAlgorithms();
 	}
 
 }

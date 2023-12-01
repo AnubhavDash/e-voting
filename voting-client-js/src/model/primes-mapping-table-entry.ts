@@ -2,13 +2,13 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { Hashable } from "crypto-primitives-ts/lib/esm/hashing/hashable";
-import { checkNotNull } from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import { ImmutableArray } from "crypto-primitives-ts/lib/esm/immutable_array";
-import { PrimeGqElement } from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import { GroupVectorElement } from "crypto-primitives-ts/lib/esm/group_vector_element";
-import { validateActualVotingOption, validateNonBlankUCS, validateXsToken } from "../services/format-validator";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {Hashable} from "crypto-primitives-ts/lib/esm/hashing/hashable";
+import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {GroupVectorElement} from "crypto-primitives-ts/lib/esm/group_vector_element";
+import {validateActualVotingOption, validateSemanticInformation, validateXsToken} from "../services/format-validator";
 
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
@@ -23,7 +23,7 @@ export class PrimesMappingTableEntry implements GroupVectorElement<GqGroup> {
   constructor(actualVotingOption: string, encodedVotingOption: PrimeGqElement, semanticInformation: string, correctnessInformation: string) {
     this.actualVotingOptionInternal = validateActualVotingOption(actualVotingOption);
     this.encodedVotingOptionInternal = checkNotNull(encodedVotingOption);
-    this.semanticInformationInternal = validateNonBlankUCS(semanticInformation);
+    this.semanticInformationInternal = validateSemanticInformation(semanticInformation);
     this.correctnessInformationInternal = validateXsToken(correctnessInformation);
   }
 

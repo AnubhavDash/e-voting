@@ -53,14 +53,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetCorrectnessInformationAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
@@ -159,38 +153,8 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm() {
-		return new GetEncodedVotingOptionsAlgorithm();
-	}
-
-	@Bean
-	GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm() {
-		return new GetActualVotingOptionsAlgorithm();
-	}
-
-	@Bean
-	public GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm() {
-		return new GetCorrectnessInformationAlgorithm();
-	}
-
-	@Bean
-	GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm() {
-		return new GetWriteInEncodedVotingOptionsAlgorithm();
-	}
-
-	@Bean
-	GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm() {
-		return new GetBlankCorrectnessInformationAlgorithm();
-	}
-
-	@Bean
-	GetPsiAlgorithm getPsiAlgorithm(final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm) {
-		return new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
-	}
-
-	@Bean
-	GetDeltaHatAlgorithm getDeltaHatAlgorithm(final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
-		return new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
+	PrimesMappingTableAlgorithms primesMappingTableAlgorithms() {
+		return new PrimesMappingTableAlgorithms();
 	}
 
 	@Bean
@@ -228,13 +192,8 @@ public class SecureDataManagerConfig {
 	ProcessPlaintextsAlgorithm processPlaintextsAlgorithm(final ElGamal elGamal,
 			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
-			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
-			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm,
-			final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm,
-			final GetPsiAlgorithm getPsiAlgorithm,
-			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
-		return new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm, getEncodedVotingOptionsAlgorithm,
-				getActualVotingOptionsAlgorithm, getWriteInEncodedVotingOptionsAlgorithm, getPsiAlgorithm, getDeltaHatAlgorithm);
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+		return new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
 	}
 
 	@Bean
@@ -246,9 +205,8 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof,
-			final GetHashContextAlgorithm getHashContextAlgorithm, final GetPsiAlgorithm getPsiAlgorithm,
-			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
-		return new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof, getHashContextAlgorithm, getPsiAlgorithm, getDeltaHatAlgorithm);
+			final GetHashContextAlgorithm getHashContextAlgorithm, final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+		return new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof, getHashContextAlgorithm, primesMappingTableAlgorithms);
 	}
 
 	@Bean

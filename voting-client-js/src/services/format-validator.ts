@@ -10,6 +10,7 @@ import {
   CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER,
   MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH
 } from "../protocol/voter-authentication/constants";
+import {VotingOptionType} from "../protocol/preliminaries/voting-options/encoding/voting-option.type";
 
 const BASE64_REGEX: string = "^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{3}=|[A-Za-z0-9+\/]{2}={2})$";
 const BASE16_ALPHABET: string = "a-fA-F0-9";
@@ -108,6 +109,23 @@ export function validateActualVotingOption(actualVotingOption: string): string {
   });
 
   return actualVotingOption;
+}
+
+/**
+ * Validate a semantic information is a valid non blank UTF8 string with the correct format.
+ * @param {string} semanticInformation - the semantic information. Must be non-null.
+ *
+ * @return {string} - the validated input string.
+ */
+export function validateSemanticInformation(semanticInformation: string): string {
+  validateNonBlankUCS(semanticInformation);
+
+  const isValidPrefix: boolean = Object.values(VotingOptionType)
+      .filter(votingOptionType => semanticInformation.startsWith(votingOptionType))
+      .length === 1
+  checkArgument(isValidPrefix, 'The semantic information prefix is not valid.')
+
+  return semanticInformation;
 }
 
 /**

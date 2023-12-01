@@ -39,7 +39,7 @@ import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 
@@ -77,11 +77,11 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		ballotBoxService = mock(BallotBoxService.class);
 
 		final IdentifierValidationService identifierValidationService = new IdentifierValidationService(electionEventService, ballotBoxService);
-		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = mock(GetDeltaHatAlgorithm.class);
-		when(getDeltaHatAlgorithm.getDeltaHat(any())).thenReturn(1);
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
+		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(1);
 
 		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, encryptionParametersTallyService, mixDecOfflineAlgorithm,
-				signatureKeystoreSdmTallyService, identifierValidationService, getDeltaHatAlgorithm);
+				signatureKeystoreSdmTallyService, identifierValidationService, primesMappingTableAlgorithms);
 	}
 
 	@Test

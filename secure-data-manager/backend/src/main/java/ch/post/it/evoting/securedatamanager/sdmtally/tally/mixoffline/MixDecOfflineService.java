@@ -33,7 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.TallyComponentShufflePa
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Handles the mixing and decryption step of the offline mixing.
@@ -49,7 +49,7 @@ public class MixDecOfflineService {
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 	private final IdentifierValidationService identifierValidationService;
-	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
 			final EncryptionParametersTallyService encryptionParametersTallyService,
@@ -57,13 +57,13 @@ public class MixDecOfflineService {
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
 			final IdentifierValidationService identifierValidationService,
-			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
 		this.encryptionParametersTallyService = encryptionParametersTallyService;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 		this.identifierValidationService = identifierValidationService;
-		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
@@ -102,7 +102,7 @@ public class MixDecOfflineService {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getCiphertexts();
 
-		final int numberOfAllowedWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(primesMappingTable);
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDeltaHat(primesMappingTable);
 
 		final MixDecOfflineContext mixDecOfflineContext = new MixDecOfflineContext.Builder()
 				.setEncryptionGroup(encryptionGroup)

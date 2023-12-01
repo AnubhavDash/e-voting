@@ -38,7 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Decrypts the partially decrypted encrypted Choice Return Codes and creates the CCR_j long Choice Return Code shares.
@@ -58,7 +58,7 @@ public class LCCShareService {
 	private final IdentifierValidationService identifierValidationService;
 	private final BallotBoxService ballotBoxService;
 
-	private final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -73,7 +73,7 @@ public class LCCShareService {
 			final IdentifierValidationService identifierValidationService,
 			final BallotBoxService ballotBoxService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
 		this.createLCCShareAlgorithm = createLCCShareAlgorithm;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
@@ -83,7 +83,7 @@ public class LCCShareService {
 		this.verificationCardSetService = verificationCardSetService;
 		this.identifierValidationService = identifierValidationService;
 		this.ballotBoxService = ballotBoxService;
-		this.getBlankCorrectnessInformationAlgorithm = getBlankCorrectnessInformationAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
@@ -126,7 +126,7 @@ public class LCCShareService {
 
 		// Create LCC shares.
 		final PartialChoiceReturnCodeAllowList allowList = verificationCardSetService.getPartialChoiceReturnCodesAllowList(verificationCardSetId);
-		final List<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
+		final List<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
 		final CreateLCCShareContext createLCCShareContext = new CreateLCCShareContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId,
 				blankCorrectnessInformation, allowList);
 

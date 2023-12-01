@@ -47,7 +47,7 @@ import ch.post.it.evoting.securedatamanager.sdmcommon.VotingCardSetServiceTestBa
 class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 
 	private static final List<String> actualVotingOptions = List.of("actualVotingOption1", "actualVotingOption2", "actualVotingOption3");
-	private static final List<String> semantics = List.of("semantic 1", "semantic 2", "semantic 3");
+	private static final List<String> semantics = List.of("NON_BLANK|semantic 1", "NON_BLANK|semantic 2", "BLANK|semantic 3");
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();

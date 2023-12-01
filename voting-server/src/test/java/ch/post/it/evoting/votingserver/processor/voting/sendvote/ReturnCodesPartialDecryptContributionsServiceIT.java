@@ -37,7 +37,7 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptP
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
@@ -61,7 +61,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 	@Autowired
 	private ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	@Autowired
-	private GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm;
+	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
 	@Autowired
@@ -82,7 +82,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 	void beforeEach() {
 		electionEventServiceMock = mock(ElectionEventService.class);
 		choiceReturnCodesService = new ChoiceReturnCodesService(extractCRCAlgorithm, electionEventServiceMock,
-				verificationCardService, signatureKeystoreService, returnCodesMappingTableSupplier, getBlankCorrectnessInformationAlgorithm,
+				verificationCardService, signatureKeystoreService, returnCodesMappingTableSupplier, primesMappingTableAlgorithms,
 				responseCompletionService, messageProducer, commandService, serializer, workflowShelfService);
 	}
 

@@ -49,8 +49,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of PartialDecryptPCCAlgorithm.
@@ -66,18 +65,17 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
-	private static final GetPsiAlgorithm getPsiAlgorithm = mock(GetPsiAlgorithm.class);
-	private static final GetDeltaHatAlgorithm getDeltaHatAlgorithm = mock(GetDeltaHatAlgorithm.class);
+	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService, getPsiAlgorithm,
-				getDeltaHatAlgorithm);
+		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService, primesMappingTableAlgorithms
+		);
 
-		when(getPsiAlgorithm.getPsi(any())).thenReturn(PSI);
-		when(getDeltaHatAlgorithm.getDeltaHat(any())).thenReturn(DELTA_HAT);
+		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
+		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT);
 	}
 
 	@Nested
@@ -174,7 +172,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setPrimesMappingTable(primesMappingTable)
 					.build();
 
-			when(getPsiAlgorithm.getPsi(primesMappingTable)).thenReturn(PSI + 1);
+			when(primesMappingTableAlgorithms.getPsi(primesMappingTable)).thenReturn(PSI + 1);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));
@@ -195,7 +193,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setPrimesMappingTable(primesMappingTable)
 					.build();
 
-			when(getDeltaHatAlgorithm.getDeltaHat(primesMappingTable)).thenReturn(DELTA_HAT + 1);
+			when(primesMappingTableAlgorithms.getDeltaHat(primesMappingTable)).thenReturn(DELTA_HAT + 1);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));

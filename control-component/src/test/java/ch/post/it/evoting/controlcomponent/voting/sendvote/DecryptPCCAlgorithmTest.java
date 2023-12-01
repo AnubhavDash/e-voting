@@ -40,8 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of DecryptPCCAlgorithm.
@@ -63,12 +62,11 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void init() {
-		final GetPsiAlgorithm getPsiAlgorithm = mock(GetPsiAlgorithm.class);
-		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = mock(GetDeltaHatAlgorithm.class);
-		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, getPsiAlgorithm, getDeltaHatAlgorithm);
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
+		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, primesMappingTableAlgorithms);
 
-		when(getPsiAlgorithm.getPsi(any())).thenReturn(PSI);
-		when(getDeltaHatAlgorithm.getDeltaHat(any())).thenReturn(1);
+		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
+		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(1);
 	}
 
 	private GroupVector<ExponentiationProof, ZqGroup> genRandomExponentiationProofVector() {

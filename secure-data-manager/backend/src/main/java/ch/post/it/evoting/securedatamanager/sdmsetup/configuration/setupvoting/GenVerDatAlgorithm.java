@@ -45,7 +45,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformationValidation;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.VerificationCardSet;
 
@@ -117,7 +117,7 @@ public class GenVerDatAlgorithm {
 
 		final List<PrimeGqElement> p_tilde = encodedVotingOptions;
 		final List<String> v_tilde = actualVotingOptions.stream().parallel().map(ActualVotingOptionsValidation::validate).toList();
-		final List<String> sigma = semanticInformation.stream().parallel().map(Validations::validateNonBlankUCS).toList();
+		final List<String> sigma = semanticInformation.stream().parallel().map(SemanticInformationValidation::validate).toList();
 
 		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
 		final GqGroup gqGroup = setupPublicKey.getGroup();

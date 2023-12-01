@@ -113,8 +113,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * This test evaluates the functionality of the LCCShareProcessor by examining both valid and invalid scenarios. Initially, the test focuses on the
@@ -173,9 +172,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
 	@Autowired
-	private GetPsiAlgorithm getPsiAlgorithm;
-	@Autowired
-	private GetDeltaHatAlgorithm getDeltaHatAlgorithm;
+	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	@BeforeEach
 	void setUp() {
@@ -635,8 +632,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 					final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 					when(verificationCardStateServiceMock.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
 					final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(
-							ZeroKnowledgeProofFactory.createZeroKnowledgeProof(), verificationCardStateServiceMock, getPsiAlgorithm,
-							getDeltaHatAlgorithm);
+							ZeroKnowledgeProofFactory.createZeroKnowledgeProof(), verificationCardStateServiceMock, primesMappingTableAlgorithms);
 
 					final DecryptPCCContext partialDecryptPccContext = new DecryptPCCContext.Builder()
 							.setElectionEventId(electionEventId)

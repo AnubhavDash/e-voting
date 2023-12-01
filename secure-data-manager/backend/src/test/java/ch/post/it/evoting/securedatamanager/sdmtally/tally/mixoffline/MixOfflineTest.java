@@ -49,13 +49,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKey
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
@@ -255,12 +250,9 @@ class MixOfflineTest {
 
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
-		final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
-		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
-		final GetPsiAlgorithm getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
-		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 		final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof,
-				getHashContextAlgorithm, getPsiAlgorithm, getDeltaHatAlgorithm);
+				getHashContextAlgorithm, primesMappingTableAlgorithms);
 
 		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
 		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(true);
@@ -274,7 +266,7 @@ class MixOfflineTest {
 		verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
 				controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystore,
 				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService,
-				getDeltaHatAlgorithm);
+				primesMappingTableAlgorithms);
 	}
 
 	void setUpMixDecOffline() {
@@ -282,30 +274,23 @@ class MixOfflineTest {
 		final Mixnet mixnet = MixnetFactory.createMixnet();
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final MixDecOfflineAlgorithm mixDecOfflineAlgorithm = new MixDecOfflineAlgorithm(hash, mixnet, ballotBoxService, zeroKnowledgeProof);
-		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
-		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 
 		mixDecOfflineService = new MixDecOfflineService(tallyComponentShufflePayloadFileRepository, encryptionParametersTallyService,
-				mixDecOfflineAlgorithm, signatureKeystore, identifierValidationService, getDeltaHatAlgorithm);
+				mixDecOfflineAlgorithm, signatureKeystore, identifierValidationService, primesMappingTableAlgorithms);
 	}
 
 	void setUpProcessPlaintexts() {
 		final FactorizeAlgorithm factorizeService = new FactorizeAlgorithm();
-		final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
-		final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
 		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
 		final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(
 				integerToWriteInAlgorithm);
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
 				quadraticResidueToWriteInAlgorithm);
-		final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
-		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
-		final GetPsiAlgorithm getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
-		final GetDeltaHatAlgorithm getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeService,
-				decodeWriteInsAlgorithm, getEncodedVotingOptionsAlgorithm, getActualVotingOptionsAlgorithm, getWriteInEncodedVotingOptionsAlgorithm,
-				getPsiAlgorithm, getDeltaHatAlgorithm);
+				decodeWriteInsAlgorithm, primesMappingTableAlgorithms);
 
 		when(encryptionParametersTallyService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionParametersPayload.getEncryptionGroup());
 

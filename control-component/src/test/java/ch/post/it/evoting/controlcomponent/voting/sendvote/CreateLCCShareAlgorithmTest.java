@@ -44,7 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of CreateLCCShareAlgorithm.
@@ -99,7 +99,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, PSI, 1);
 
-			final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
+			final List<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
 			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
 			final List<String> allowList = partialChoiceReturnCodes.stream()
 					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
@@ -198,7 +198,7 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(GroupTestData.getLargeGqGroup(), PSI, 1);
 
-			final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
+			final List<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
 
 			final CreateLCCShareContext otherContext = new CreateLCCShareContext(context.encryptionGroup(), context.nodeId(),
 					context.electionEventId(), context.verificationCardSetId(), ciSelections, partialChoiceCode -> false);

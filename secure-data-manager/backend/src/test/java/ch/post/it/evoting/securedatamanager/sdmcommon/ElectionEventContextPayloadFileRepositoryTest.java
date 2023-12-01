@@ -47,7 +47,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
 @DisplayName("ElectionEventContextPayloadFileRepository")
@@ -103,7 +103,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final int numberOfVotingCards = 10;
 		final int gracePeriod = 900;
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2, 2);
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(
 				primesMappingTable);
 
 		return new VerificationCardSetContext.Builder()

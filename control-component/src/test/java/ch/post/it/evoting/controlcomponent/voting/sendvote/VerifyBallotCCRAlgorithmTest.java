@@ -33,9 +33,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Tests of VerifyBallotCCRAlgorithm.
@@ -50,9 +49,8 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static final int DELTA_HAT = DELTA;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
-	private static final GetPsiAlgorithm getPsiAlgorithm = mock(GetPsiAlgorithm.class);
-	private static final GetDeltaHatAlgorithm getDeltaHatAlgorithm = mock(GetDeltaHatAlgorithm.class);
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
 	private static VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final Random random = RandomFactory.createRandom();
 	private VerifyBallotCCRContext context;
@@ -63,7 +61,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		verifyBallotCCRAlgorithm = new VerifyBallotCCRAlgorithm(getPsiAlgorithm, zeroKnowledgeProof, getDeltaHatAlgorithm, getHashContextAlgorithm);
+		verifyBallotCCRAlgorithm = new VerifyBallotCCRAlgorithm(zeroKnowledgeProof, primesMappingTableAlgorithms, getHashContextAlgorithm);
 	}
 
 	@BeforeEach
@@ -100,8 +98,8 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 				.setPlaintextEqualityProof(plaintextEqualityProof)
 				.build();
 
-		when(getPsiAlgorithm.getPsi(any())).thenReturn(PSI);
-		when(getDeltaHatAlgorithm.getDeltaHat(any())).thenReturn(DELTA_HAT);
+		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
+		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT);
 	}
 
 	@Test
@@ -151,7 +149,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong size encrypted partial Choice Return Codes")
 	void wrongSizeEncryptedPartialChoiceReturnCodes() {
-		when(getPsiAlgorithm.getPsi(any())).thenReturn(PSI - 1);
+		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI - 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));
@@ -175,7 +173,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("numberOfAllowedWriteInsPlusOne bigger than delta throws IllegalArgumentException")
 	void wrongSizeDeltaHat() {
-		when(getDeltaHatAlgorithm.getDeltaHat(any())).thenReturn(DELTA_HAT + 1);
+		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT + 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));

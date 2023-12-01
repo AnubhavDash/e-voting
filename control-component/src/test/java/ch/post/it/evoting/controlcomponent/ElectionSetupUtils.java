@@ -33,16 +33,16 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 public class ElectionSetupUtils {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 
 	public static ElectionEventContext genElectionEventContext(final String electionEventId, final GqGroup gqGroup,
 			final int numberOfVerificationCardSets, final int numberOfVerificationCards) {
-
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> {
 					final String verificationCardSetId = random.genRandomString(Constants.ID_LENGTH, base16Alphabet);
@@ -54,7 +54,7 @@ public class ElectionSetupUtils {
 
 					final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 3, 2);
 
-					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
+					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(
 							primesMappingTable);
 
 					return new VerificationCardSetContext.Builder()

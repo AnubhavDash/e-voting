@@ -13,6 +13,7 @@ import {
 	validateBase64String,
 	validateExtendedAuthenticationFactor,
 	validateNonBlankUCS,
+	validateSemanticInformation,
 	validateSVK,
 	validateUUID,
 	validateXsToken
@@ -90,21 +91,46 @@ describe('Validations methods', function (): void {
 		});
 	});
 
-	test('should fail with invalid XML xs:token actual voting option', function (): void {
-		const invalidXMLTokens = ['aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', ' spacestart', 'space between', 'spaceend ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
+	describe('validateActualVotingOptions', function (): void {
+		test('should fail with invalid XML xs:token actual voting option', function (): void {
+			const invalidXMLTokens = ['aposidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ', ' spacestart', 'space between', 'spaceend ', 'pk23]', 'asdacà!32', ' a p2o3m', '<xyz>'];
 
-		invalidXMLTokens.forEach(invalidXMLToken => {
-			expect(() => validateActualVotingOptions([invalidXMLToken]))
-				.toThrow(FailedValidationError);
+			invalidXMLTokens.forEach(invalidXMLToken => {
+				expect(() => validateActualVotingOptions([invalidXMLToken]))
+					.toThrow(FailedValidationError);
+			});
+		});
+
+		test('should accept actual voting option when valid XML xs:token', function (): void {
+			const validXMLTokens = ['123-456', 'abc123', '789xyz', 'xyz', 'a_token', 'another-token', 'another|token'];
+
+			validXMLTokens.forEach(validXMLToken => {
+				expect(() => validateActualVotingOptions([validXMLToken]))
+					.not.toThrow();
+			});
 		});
 	});
 
-	test('should accept actual voting option when valid XML xs:token', function (): void {
-		const validXMLTokens = ['123-456', 'abc123', '789xyz', 'xyz', 'a_token', 'another-token', 'another|token'];
+	describe('validateSemanticInformation', function (): void {
+		test('should fail with blank semantic information', function (): void {
+			expect(() => validateSemanticInformation(' '))
+				.toThrow(new IllegalArgumentError('String to validate must not be blank.'));
+		});
 
-		validXMLTokens.forEach(validXMLToken => {
-			expect(() => validateActualVotingOptions([validXMLToken]))
-				.not.toThrow();
+		test('should fail with invalid prefix semantic information', function (): void {
+			const invalidPrefix = 'NON__BLANK|First|Jack|JJ|1956-02-02';
+
+			expect(() => validateSemanticInformation(invalidPrefix))
+				.toThrow(new IllegalArgumentError('The semantic information prefix is not valid.'));
+		});
+
+		test('should accept semantic information when valid UTF8 and prefix', function (): void {
+			const validSemanticInformations = ['NON_BLANK|Vier|Kandidat|Dagmar|1968-01-01', 'BLANK|EMPTY_CANDIDATE_POSITION-3', 'WRITE_IN|WRITE_IN_POSITION-3'];
+
+			validSemanticInformations.forEach(validSemanticInformation => {
+				expect(() => validateSemanticInformation(validSemanticInformation))
+					.not.toThrow();
+			});
 		});
 	});
 

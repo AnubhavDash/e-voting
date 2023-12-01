@@ -57,7 +57,7 @@ describe("getHashContext", () => {
 		const differentGroup: GqGroup = new GqGroup(ImmutableBigInteger.fromNumber(59), ImmutableBigInteger.fromNumber(29), ImmutableBigInteger.fromNumber(3));
 		const actualVotingOption: string = "actual-voting-option";
 		const encodedVotingOption: PrimeGqElement = PrimeGqElement.fromValue(7, differentGroup);
-		const pTableEntry: PrimesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, "semantic Information", "correctness-information");
+		const pTableEntry: PrimesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, "BLANK|semantic Information", "correctness-information");
 		const differentPrimesMappingTable: PrimesMappingTable = new PrimesMappingTable(GroupVector.of(pTableEntry));
 
 		expect(() => getHashContext(encryptionGroup, electionEventId, verificationCardSetId, differentPrimesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
@@ -96,7 +96,7 @@ describe("getHashContext", () => {
 		const verificationCardSetId = "2A178E59FF4373B220F49704639FADB9";
 		const pTableEntry: PrimesMappingTableEntry = new PrimesMappingTableEntry("HANHIWGMYNXIUIZ2AX6JNFOLPBDH5E3LJSPJF4EYQQETFWMCYA",
 			PrimeGqElement.fromValue(3, encryptionGroup),
-			"semantic Information",
+			"BLANK|semantic Information",
 			"correctness-information");
 		const primesMappingTable: PrimesMappingTable = new PrimesMappingTable(GroupVector.of(pTableEntry));
 		const electionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey([
@@ -112,7 +112,7 @@ describe("getHashContext", () => {
 			GqElement.fromValue(ImmutableBigInteger.fromNumber(7), encryptionGroup)
 		]);
 		expect(getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey))
-			.toBe("ZwvwZtUSMFocQSj0CudRFalV3tuQjUhLRinaEyxoPts=");
+			.toBe("BkmDJYLpyCS00FGSv4s/kfGn4od6gvlEmjGdEfxlrJ0=");
 	});
 
 	function genUUID(): string {

@@ -34,7 +34,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.sdmcommon.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.JsonConstants;
@@ -61,7 +61,7 @@ public class VotingCardSetDataGenerationService {
 	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
-	private final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
@@ -77,7 +77,7 @@ public class VotingCardSetDataGenerationService {
 			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final NodeContributionsResponsesService nodeContributionsResponsesService,
-			final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
 		this.genCMTableAlgorithm = genCMTableAlgorithm;
@@ -90,7 +90,7 @@ public class VotingCardSetDataGenerationService {
 		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
-		this.getCorrectnessInformationAlgorithm = getCorrectnessInformationAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 	}
@@ -159,7 +159,7 @@ public class VotingCardSetDataGenerationService {
 
 					// Prepare and call genCMTable algorithm
 					final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
-					final List<String> correctnessInformation = getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable,
+					final List<String> correctnessInformation = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable,
 							List.of());
 
 					final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder()

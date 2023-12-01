@@ -2,20 +2,20 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { createVote } from "./create-vote.algorithm";
-import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
-import { validateUUID } from "../../../services/format-validator";
-import { PrimeGqElement } from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import { SessionService } from "../../../services/session.service";
-import { EndpointService } from "../../../services/endpoint.service";
-import { PrimitivesParams } from "../../../services/primitives-params.types";
-import { getActualVotingOptions } from "../../preliminaries/voting-options/encoding/get-actual-voting-options.algorithm";
-import { AuthenticationChallenge } from "../authenticate-voter/get-authentication-challenge.types";
-import { VoterAuthenticationData } from "../authenticate-voter/authenticate-voter.types";
-import { VotingServerResponseError } from "../../../services/voting-server-response-error";
-import { getAuthenticationChallenge } from "../authenticate-voter/get-authentication-challenge.algorithm";
-import { SendVoteRequestPayload, SendVoteResponse, SendVoteResponsePayload, Vote } from "./send-vote.types";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {createVote} from "./create-vote.algorithm";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {validateUUID} from "../../../services/format-validator";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {SessionService} from "../../../services/session.service";
+import {EndpointService} from "../../../services/endpoint.service";
+import {PrimitivesParams} from "../../../services/primitives-params.types";
+import {getActualVotingOptions} from "../../preliminaries/voting-options/encoding/get-actual-voting-options.algorithm";
+import {AuthenticationChallenge} from "../authenticate-voter/get-authentication-challenge.types";
+import {VoterAuthenticationData} from "../authenticate-voter/authenticate-voter.types";
+import {VotingServerResponseError} from "../../../services/voting-server-response-error";
+import {getAuthenticationChallenge} from "../authenticate-voter/get-authentication-challenge.algorithm";
+import {SendVoteRequestPayload, SendVoteResponse, SendVoteResponsePayload, Vote} from "./send-vote.types";
 import {
   serializeElGamalCiphertext,
   serializeExponentiationProof,
@@ -52,8 +52,7 @@ export class SendVotePhase {
         encryptionGroup: primitivesParams.encryptionGroup,
         electionEventId: validateUUID(voterAuthenticationData.electionEventId),
         verificationCardSetId: validateUUID(voterAuthenticationData.verificationCardSetId),
-        primesMappingTable: primitivesParams.primesMappingTable,
-        numberOfAllowedWriteInsPlusOne: primitivesParams.totalNumberOfWriteIns + 1
+        primesMappingTable: primitivesParams.primesMappingTable
       },
       validateUUID(voterAuthenticationData.verificationCardId),
       selectedVotingOptions,

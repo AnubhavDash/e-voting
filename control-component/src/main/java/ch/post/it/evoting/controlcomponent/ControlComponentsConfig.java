@@ -44,13 +44,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyKeyGenerationSchnorrProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 
 @Configuration
@@ -131,33 +126,8 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm() {
-		return new GetEncodedVotingOptionsAlgorithm();
-	}
-
-	@Bean
-	GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm() {
-		return new GetActualVotingOptionsAlgorithm();
-	}
-
-	@Bean
-	GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm() {
-		return new GetBlankCorrectnessInformationAlgorithm();
-	}
-
-	@Bean
-	GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm() {
-		return new GetWriteInEncodedVotingOptionsAlgorithm();
-	}
-
-	@Bean
-	GetPsiAlgorithm getPsiAlgorithm(final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm) {
-		return new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
-	}
-
-	@Bean
-	GetDeltaHatAlgorithm getDeltaHatAlgorithm(final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
-		return new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
+	PrimesMappingTableAlgorithms primesMappingTableAlgorithms() {
+		return new PrimesMappingTableAlgorithms();
 	}
 
 	@Bean

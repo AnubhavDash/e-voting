@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 @Service
 public class ElectionContextService {
@@ -23,19 +23,19 @@ public class ElectionContextService {
 	private final ElectionEventService electionEventService;
 	private final ElectionContextRepository electionContextRepository;
 	private final VerificationCardSetService verificationCardSetService;
-	private final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	public ElectionContextService(
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
 			final ElectionContextRepository electionContextRepository,
 			final VerificationCardSetService verificationCardSetService,
-			final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
 		this.electionContextRepository = electionContextRepository;
 		this.verificationCardSetService = verificationCardSetService;
-		this.getWriteInEncodedVotingOptionsAlgorithm = getWriteInEncodedVotingOptionsAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	@Transactional
@@ -78,7 +78,7 @@ public class ElectionContextService {
 				.parallel()
 				.map(ballotBoxService::getBallotBox)
 				.map(BallotBoxEntity::getPrimesMappingTable)
-				.map(getWriteInEncodedVotingOptionsAlgorithm::getWriteInEncodedVotingOptions)
+				.map(primesMappingTableAlgorithms::getWriteInEncodedVotingOptions)
 				.map(GroupVector::size)
 				.max(Integer::compareTo)
 				.orElse(0);

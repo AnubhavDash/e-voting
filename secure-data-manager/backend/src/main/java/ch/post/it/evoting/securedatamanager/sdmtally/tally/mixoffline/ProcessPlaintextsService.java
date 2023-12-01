@@ -30,6 +30,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsOutput;
 
 /**
@@ -83,11 +84,11 @@ public class ProcessPlaintextsService {
 				"The tally component shuffle payload and primes mapping table must have the same group.");
 
 		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(encryptionGroup, electionEventId, ballotBoxId, primesMappingTable);
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = tallyComponentShufflePayload.getVerifiablePlaintextDecryption()
 				.getDecryptedVotes();
 
-		final ProcessPlaintextsOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(encryptionGroup,
-				primesMappingTable, decryptedVotes);
+		final ProcessPlaintextsOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(context, decryptedVotes);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.getSelectedEncodedVotingOptions();
 		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.getSelectedDecodedVotingOptions();

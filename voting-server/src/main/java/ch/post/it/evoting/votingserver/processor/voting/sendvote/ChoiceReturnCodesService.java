@@ -42,7 +42,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
@@ -67,7 +67,7 @@ public class ChoiceReturnCodesService {
 	private final VerificationCardService verificationCardService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
-	private final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final ResponseCompletionService responseCompletionService;
 	private final MessageProducer messageProducer;
 	private final CommandService commandService;
@@ -80,7 +80,7 @@ public class ChoiceReturnCodesService {
 			final VerificationCardService verificationCardService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
-			final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final ResponseCompletionService responseCompletionService,
 			final MessageProducer messageProducer,
 			final CommandService commandService,
@@ -91,7 +91,7 @@ public class ChoiceReturnCodesService {
 		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
-		this.getBlankCorrectnessInformationAlgorithm = getBlankCorrectnessInformationAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.responseCompletionService = responseCompletionService;
 		this.messageProducer = messageProducer;
 		this.commandService = commandService;
@@ -191,7 +191,7 @@ public class ChoiceReturnCodesService {
 
 		// Retrieve short Choice Return Codes by combining CCR shares and looking up the Return Codes Mapping Table.
 		final PrimesMappingTable primesMappingTable = verificationCardService.getPrimesMappingTable(verificationCardId);
-		final List<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
+		final List<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
 		final ExtractCRCContext extractCRCContext = new ExtractCRCContext(encryptionGroup, electionEventId, blankCorrectnessInformation);
 
 		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloads);

@@ -16,6 +16,8 @@ import {parsePrimitivesParams} from "../../../../src/services/primitives-params-
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
+import {getPsi} from "../../../../src/protocol/preliminaries/voting-options/encoding/get-psi.algorithm";
+import {PrimesMappingTable} from "../../../../src/model/primes-mapping-table";
 
 describe("Create vote algorithm", function(): void {
   "use strict";
@@ -25,12 +27,15 @@ describe("Create vote algorithm", function(): void {
     authenticateVoterResponseJson.primesMappingTable
   );
 
+  const primesMappingTable: PrimesMappingTable = primitivesParams.primesMappingTable;
+  const psi: number = getPsi(primesMappingTable);
+
   const gqGroupGenerator: GqGroupGenerator = new GqGroupGenerator(primitivesParams.encryptionGroup);
 
   const gqElementsEl: GqElement[] = gqGroupGenerator.genRandomGqElements(2);
   const electionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(gqElementsEl);
 
-  const gqElementsCcr: GqElement[] = gqGroupGenerator.genRandomGqElements(6);
+  const gqElementsCcr: GqElement[] = gqGroupGenerator.genRandomGqElements(psi);
   const choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey = new ElGamalMultiRecipientPublicKey(gqElementsCcr);
 
   const zqGroup: ZqGroup = ZqGroup.sameOrderAs(primitivesParams.encryptionGroup);
@@ -40,7 +45,16 @@ describe("Create vote algorithm", function(): void {
   const actualVotingOptions: string [] = [
     "ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572", // 7
     "ch_test|e9da718b-469e-35d4-8d7d-d6329621e755", // 37
-    "ch_test|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6" // 59
+    "ch_test|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6", // 59
+    "ch_test|e6467637-1921-3c4f-b669-88ba2f73a193", // 89
+    "nrw_test|97e7687a-9ce7-4724-91bb-17396344b50c", // 467
+    "nrw_test|cdd0f070-a3a2-4a89-b525-fa19825d1305|0", // 353
+    "nrw_test|1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870|0", // 359
+    "nrw_test|9b175406-327d-42a2-9979-fcefb95e7620|0", // 379
+    "0e08a1c6-62d3-3e54-8642-6792536ba039", // 113
+    "899e6604-8374-370d-961c-e1537d2f7d53", // 131
+    "1a6ea144-5fe6-376a-a659-aa8d72bb2ad8", // 151
+    "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1" // 499
   ];
 
   function getSelectedVotingOptions(actualVotingOptions: string[], length: number): string[] {
@@ -55,11 +69,10 @@ describe("Create vote algorithm", function(): void {
         encryptionGroup: primitivesParams.encryptionGroup,
         electionEventId: testParameters.electionEventId || authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
         verificationCardSetId: testParameters.verificationCardSetId || authenticateVoterResponseJson.voterAuthenticationData.verificationCardSetId,
-        primesMappingTable: primitivesParams.primesMappingTable,
-        numberOfAllowedWriteInsPlusOne: primitivesParams.totalNumberOfWriteIns + 1
+        primesMappingTable: primesMappingTable
       },
       testParameters.verificationCardId || authenticateVoterResponseJson.verificationCardKeystore.verificationCardId,
-      testParameters.selectedVotingOptions || getSelectedVotingOptions(actualVotingOptions, 2),
+      testParameters.selectedVotingOptions || getSelectedVotingOptions(actualVotingOptions, psi),
       testParameters.selectedWriteIns || ["Eins Hans"],
       testParameters.electionPublicKey || electionPublicKey,
       testParameters.choiceReturnCodesEncryptionPublicKey || choiceReturnCodesEncryptionPublicKey,
@@ -108,14 +121,14 @@ describe("Create vote algorithm", function(): void {
 
     test("no selections", function() {
       expect(() => runCreateVote({ selectedVotingOptions: getSelectedVotingOptions(actualVotingOptions, 0) }))
-        .toThrow(new Error("The number of selectable voting options must be greater than zero and less than or equal to the maximum value of voting options."));
+        .toThrow(new Error("The number of selected actual voting options must be equal to psi."));
     });
 
     test("duplicate selections", function() {
       const selectionWithDuplicates: string[] = [actualVotingOptions[0], ...actualVotingOptions];
 
-      expect(() => runCreateVote({ selectedVotingOptions: getSelectedVotingOptions(selectionWithDuplicates, 2) }))
-        .toThrow(new Error("The voter cannot select the same option twice."));
+      expect(() => runCreateVote({ selectedVotingOptions: getSelectedVotingOptions(selectionWithDuplicates, psi) }))
+        .toThrow(new Error("All actual voting options must be distinct."));
     });
 
     test("more write-ins than election public key elements", function() {
