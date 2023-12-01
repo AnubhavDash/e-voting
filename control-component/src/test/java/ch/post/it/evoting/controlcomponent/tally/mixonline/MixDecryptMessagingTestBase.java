@@ -107,7 +107,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
@@ -119,7 +119,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 		LOGGER.info("Election event context and public keys saved.");
 
 		// Save cards.
-		final String verificationCardSetId = verificationCardSetContexts.get(0).verificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();
 		final List<VerificationCard> verificationCards = verificationCardIds.stream()
 				.map(verificationCardId -> new VerificationCard(verificationCardId, verificationCardSetId, elGamalGenerator.genRandomPublicKey(1)))
 				.toList();
@@ -130,7 +130,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 		confirmedVotes.forEach(encryptedVerifiableVoteService::save);
 		LOGGER.info("Encrypted verifiable votes saved.");
 
-		ballotBoxIdToMix = verificationCardSetContexts.get(0).ballotBoxId();
+		ballotBoxIdToMix = verificationCardSetContexts.get(0).getBallotBoxId();
 	}
 
 	private static void setUpElection() {
@@ -160,7 +160,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 				.toList();
 
 		final String electionEventId = electionEventContext.electionEventId();
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		confirmedVotes = verificationCardIds.stream()
 				.limit(NUMBER_OF_CONFIRMED_VOTES)
 				.map(verificationCardId -> {
@@ -187,8 +187,6 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
 
-					final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-
 					return new VerificationCardSetContext.Builder()
 							.setVerificationCardSetId(verificationCardSetId)
 							.setVerificationCardSetAlias(verificationCardSetAlias)
@@ -200,7 +198,6 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 							.setNumberOfVotingCards(NUMBER_OF_VERIFICATION_CARDS)
 							.setGracePeriod(900)
 							.setPrimesMappingTable(primesMappingTable)
-							.setCiSelections(ciSelections)
 							.setListOfWriteInOptions(listOfWriteInOptions).build();
 				})
 				.toList();

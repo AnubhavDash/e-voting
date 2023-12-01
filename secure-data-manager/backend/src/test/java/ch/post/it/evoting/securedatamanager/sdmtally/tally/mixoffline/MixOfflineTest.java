@@ -205,7 +205,7 @@ class MixOfflineTest {
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		// The test files controlComponentBallotBoxPayloads and controlComponentShufflePayloads corresponds to this id.
-		ballotBoxId = verificationCardSetContexts.get(2).ballotBoxId();
+		ballotBoxId = verificationCardSetContexts.get(2).getBallotBoxId();
 
 		final URL setupComponentPublicKeysPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/setupComponentPublicKeysPayload.json");
@@ -319,8 +319,8 @@ class MixOfflineTest {
 		when(ballotBoxService.isTestBallotBox(ballotBoxId)).thenReturn(true);
 
 		final int gracePeriod = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
-				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
-				.map(VerificationCardSetContext::gracePeriod)
+				.filter(verificationCardSetContext -> verificationCardSetContext.getBallotBoxId().equals(ballotBoxId))
+				.map(VerificationCardSetContext::getGracePeriod)
 				.findFirst()
 				.orElse(0);
 		when(ballotBoxService.getGracePeriod(ballotBoxId)).thenReturn(gracePeriod);
@@ -328,10 +328,10 @@ class MixOfflineTest {
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
 		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(List.of(
-				verificationCardSetContexts.get(0).ballotBoxId(),
-				verificationCardSetContexts.get(1).ballotBoxId(),
-				verificationCardSetContexts.get(2).ballotBoxId(),
-				verificationCardSetContexts.get(3).ballotBoxId()));
+				verificationCardSetContexts.get(0).getBallotBoxId(),
+				verificationCardSetContexts.get(1).getBallotBoxId(),
+				verificationCardSetContexts.get(2).getBallotBoxId(),
+				verificationCardSetContexts.get(3).getBallotBoxId()));
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
@@ -340,9 +340,9 @@ class MixOfflineTest {
 		when(setupComponentPublicKeysPayloadService.load(electionEventId)).thenReturn(setupComponentPublicKeysPayload);
 
 		final String verificationCardSetId = verificationCardSetContexts.stream()
-				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
+				.filter(verificationCardSetContext -> verificationCardSetContext.getBallotBoxId().equals(ballotBoxId))
 				.collect(MoreCollectors.onlyElement())
-				.verificationCardSetId();
+				.getVerificationCardSetId();
 		final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService = mock(SetupComponentTallyDataPayloadService.class);
 		when(setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId)).thenReturn(setupComponentTallyDataPayload);
 

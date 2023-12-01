@@ -108,15 +108,15 @@ public class MixOfflineFacade {
 
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
-				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
+				.filter(vcsContext -> vcsContext.getBallotBoxId().equals(ballotBoxId))
 				.collect(MoreCollectors.onlyElement());
 
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = loadSetupComponentPublicKeysPayload(electionEventId);
 		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 
-		final PrimesMappingTable primesMappingTable = verificationCardSetContext.primesMappingTable();
+		final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
-		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 				verificationCardSetId);
 
@@ -172,7 +172,7 @@ public class MixOfflineFacade {
 
 		final List<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
 				.verificationCardSetContexts().stream()
-				.map(VerificationCardSetContext::ballotBoxId)
+				.map(VerificationCardSetContext::getBallotBoxId)
 				.toList();
 
 		final List<String> ballotBoxIdsFromDb = ballotBoxService.getBallotBoxesId(electionEventId);

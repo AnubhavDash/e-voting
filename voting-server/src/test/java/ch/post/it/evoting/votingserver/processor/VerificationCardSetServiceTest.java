@@ -31,7 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -95,16 +94,16 @@ class VerificationCardSetServiceTest {
 	@Test
 	void getVerificationCardSetEntityWhenEntityPresentReturns() {
 		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
-		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
 				.setElectionEventEntity(new ElectionEventEntity(electionEventId, GQ_GROUP))
-				.setBallotBoxId(verificationCardSetContext.ballotBoxId())
-				.setGracePeriod(verificationCardSetContext.gracePeriod())
-				.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
-				.setBallotBoxStartTime(verificationCardSetContext.ballotBoxStartTime())
-				.setBallotBoxFinishTime(verificationCardSetContext.ballotBoxFinishTime())
-				.setTestBallotBox(verificationCardSetContext.testBallotBox())
+				.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
+				.setGracePeriod(verificationCardSetContext.getGracePeriod())
+				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
+				.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
+				.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
+				.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
 				.build();
 
 		doReturn(Optional.of(verificationCardSetEntity)).when(verificationCardSetRepository).findById(verificationCardSetId);
@@ -116,7 +115,7 @@ class VerificationCardSetServiceTest {
 	@Test
 	void getVerificationCardSetEntityWhenEntityNotPresentThrows() {
 		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.get(0);
-		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		doReturn(Optional.empty()).when(verificationCardSetRepository).findById(verificationCardSetId);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId));
@@ -138,13 +137,18 @@ class VerificationCardSetServiceTest {
 		final int numberOfVotingCards = SECURE_RANDOM.nextInt(1, 20);
 		final int gracePeriod = SECURE_RANDOM.nextInt(0, 901);
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(GQ_GROUP, 3);
-		final int numberOfCiSelections = SECURE_RANDOM.nextInt(1, primesMappingTable.getPTable().size());
-		final List<String> ciSelections = primesMappingTable.getPTable().stream()
-				.map(PrimesMappingTableEntry::correctnessInformation)
-				.limit(numberOfCiSelections)
-				.toList();
-		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
-				ballotBoxStartTime, ballotBoxFinishTime, true, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections,
-				listOfWriteInOptions);
+		return new VerificationCardSetContext.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias(verificationCardSetAlias)
+				.setVerificationCardSetDescription(verificationCardSetDescription)
+				.setBallotBoxId(ballotBoxId)
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxFinishTime)
+				.setTestBallotBox(true)
+				.setNumberOfVotingCards(numberOfVotingCards)
+				.setGracePeriod(gracePeriod)
+				.setPrimesMappingTable(primesMappingTable)
+				.setListOfWriteInOptions(listOfWriteInOptions)
+				.build();
 	}
 }

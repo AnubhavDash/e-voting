@@ -107,8 +107,8 @@ public class ElectionContextProcessor {
 				electionEventId, nodeId, numberOfVerificationCardSetIds, savedNumberOfVerificationCardSetIds);
 
 		verificationCardSetContexts.forEach(context -> {
-			final String verificationCardSetId = context.verificationCardSetId();
-			final int numberOfVerificationCardIds = context.numberOfVotingCards();
+			final String verificationCardSetId = context.getVerificationCardSetId();
+			final int numberOfVerificationCardIds = context.getNumberOfVotingCards();
 			final int savedNumberOfVerificationCardIds = verificationCardService.numberOfVotingCards(electionEventId, verificationCardSetId);
 			checkArgument(numberOfVerificationCardIds == savedNumberOfVerificationCardIds,
 					"The number of verification card IDs should be equal to the one saved for the given election event and verification card set ID. "

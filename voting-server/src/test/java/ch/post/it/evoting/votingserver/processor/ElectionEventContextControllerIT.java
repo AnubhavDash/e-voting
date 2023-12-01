@@ -129,14 +129,22 @@ class ElectionEventContextControllerIT extends TestGroupSetup {
 				DESIRED_NUMBER_OF_PRIMES);
 
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(smallPrimeGroupMembers);
-
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 				largeGqGroup, 1);
 
-		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(random.genRandomString(ID_LENGTH, base16Alphabet),
-				"vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", "vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0", random.genRandomString(ID_LENGTH, base16Alphabet),
-				startTime, endTime, true, 1, 900, primesMappingTable, ciSelections, listOfWriteInOptions);
+		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext.Builder()
+				.setVerificationCardSetId(random.genRandomString(ID_LENGTH, base16Alphabet))
+				.setVerificationCardSetAlias("vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0")
+				.setVerificationCardSetDescription("vcs_516e2551-ee42-3401-9988-7dfebd0ac0c0")
+				.setBallotBoxId(random.genRandomString(ID_LENGTH, base16Alphabet))
+				.setBallotBoxStartTime(startTime)
+				.setBallotBoxFinishTime(endTime)
+				.setTestBallotBox(true)
+				.setNumberOfVotingCards(1)
+				.setGracePeriod(900)
+				.setPrimesMappingTable(primesMappingTable)
+				.setListOfWriteInOptions(listOfWriteInOptions)
+				.build();
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, "Post_E2E_DEV", "Urnengang Template",
 				List.of(verificationCardSetContext), startTime, endTime);
 

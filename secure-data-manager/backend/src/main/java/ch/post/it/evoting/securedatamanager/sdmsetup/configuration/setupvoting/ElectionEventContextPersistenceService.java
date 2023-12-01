@@ -88,7 +88,7 @@ public class ElectionEventContextPersistenceService {
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
 				verificationCardSetContexts, startTime, finishTime);
-		final GqGroup encryptionGroup = verificationCardSetContexts.get(0).primesMappingTable().getEncryptionGroup();
+		final GqGroup encryptionGroup = verificationCardSetContexts.get(0).getPrimesMappingTable().getEncryptionGroup();
 		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(encryptionGroup, electionEventContext);
 		electionEventContextPayloadService.save(electionEventContextPayload);
 
@@ -123,7 +123,6 @@ public class ElectionEventContextPersistenceService {
 
 					final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
-					final List<String> ciSelections = combinedCorrectnessInformation.getCorrectnessInformationSelections();
 					final GqGroup encryptionGroup = primesMappingTable.getPTable().getGroup();
 					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = combinedCorrectnessInformation.getTotalListOfWriteInOptions()
 							.stream()
@@ -154,7 +153,6 @@ public class ElectionEventContextPersistenceService {
 							.setNumberOfVotingCards(numberOfVotingCards)
 							.setGracePeriod(gracePeriod)
 							.setPrimesMappingTable(primesMappingTable)
-							.setCiSelections(ciSelections)
 							.setListOfWriteInOptions(listOfWriteInOptions).build();
 				})
 				.toList();

@@ -47,7 +47,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmcommon.infrastructure.PathResolver;
 
@@ -104,12 +103,22 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final int numberOfVotingCards = 10;
 		final int gracePeriod = 900;
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2, 2);
-		final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
 				primesMappingTable);
 
-		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
-				finishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions);
+		return new VerificationCardSetContext.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias(verificationCardSetAlias)
+				.setVerificationCardSetDescription(verificationCardSetDescription)
+				.setBallotBoxId(ballotBoxId)
+				.setBallotBoxStartTime(startTime)
+				.setBallotBoxFinishTime(finishTime)
+				.setTestBallotBox(testBallotBox)
+				.setNumberOfVotingCards(numberOfVotingCards)
+				.setGracePeriod(gracePeriod)
+				.setPrimesMappingTable(primesMappingTable)
+				.setListOfWriteInOptions(listOfWriteInOptions)
+				.build();
 	}
 
 	@Nested

@@ -40,18 +40,18 @@ public class VerificationCardSetService {
 
 		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
-					final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-					final PrimesMappingTable primesMappingTable = verificationCardSetContext.primesMappingTable();
+					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+					final PrimesMappingTable primesMappingTable = verificationCardSetContext.getPrimesMappingTable();
 
 					return new VerificationCardSetEntity.Builder()
 							.setVerificationCardSetId(verificationCardSetId)
 							.setElectionEventEntity(electionEventEntity)
-							.setBallotBoxId(verificationCardSetContext.ballotBoxId())
-							.setGracePeriod(verificationCardSetContext.gracePeriod())
+							.setBallotBoxId(verificationCardSetContext.getBallotBoxId())
+							.setGracePeriod(verificationCardSetContext.getGracePeriod())
 							.setPrimesMappingTable(primesMappingTable)
-							.setBallotBoxStartTime(verificationCardSetContext.ballotBoxStartTime())
-							.setBallotBoxFinishTime(verificationCardSetContext.ballotBoxFinishTime())
-							.setTestBallotBox(verificationCardSetContext.testBallotBox())
+							.setBallotBoxStartTime(verificationCardSetContext.getBallotBoxStartTime())
+							.setBallotBoxFinishTime(verificationCardSetContext.getBallotBoxFinishTime())
+							.setTestBallotBox(verificationCardSetContext.isTestBallotBox())
 							.build();
 
 				})

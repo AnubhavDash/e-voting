@@ -120,7 +120,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 					final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
 							.parallel()
-							.filter(vcsContext -> vcsContext.verificationCardSetId().equals(verificationCardSetId))
+							.filter(vcsContext -> vcsContext.getVerificationCardSetId().equals(verificationCardSetId))
 							.collect(MoreCollectors.onlyElement());
 
 					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
@@ -147,7 +147,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							.setVerificationCardSetId(verificationCardSetId)
 							.setElectionPublicKey(electionPublicKey)
 							.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-							.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
+							.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
 							.build();
 
 					final GenCredDatInput genCredDatInput = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);

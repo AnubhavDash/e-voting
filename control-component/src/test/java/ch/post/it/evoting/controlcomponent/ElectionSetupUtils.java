@@ -33,7 +33,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 
 public class ElectionSetupUtils {
@@ -55,9 +54,6 @@ public class ElectionSetupUtils {
 
 					final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 3, 2);
 
-					final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm()
-							.getBlankCorrectnessInformation(primesMappingTable);
-
 					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
 							primesMappingTable);
 
@@ -72,7 +68,6 @@ public class ElectionSetupUtils {
 							.setNumberOfVotingCards(numberOfVerificationCards)
 							.setGracePeriod(900)
 							.setPrimesMappingTable(primesMappingTable)
-							.setCiSelections(ciSelections)
 							.setListOfWriteInOptions(listOfWriteInOptions).build();
 				})
 				.toList();

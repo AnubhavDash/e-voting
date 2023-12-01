@@ -123,7 +123,7 @@ public class VerifyMixOfflineService {
 		checkNotNull(verificationCardSetContext);
 		checkNotNull(setupComponentPublicKeys);
 		checkNotNull(setupComponentTallyDataPayload);
-		checkArgument(verificationCardSetContext.ballotBoxId().equals(ballotBoxId),
+		checkArgument(verificationCardSetContext.getBallotBoxId().equals(ballotBoxId),
 				"The verification card set context does not belong to the ballot box id.");
 
 		// Read mixnet payloads.
@@ -218,8 +218,8 @@ public class VerifyMixOfflineService {
 	private void verifyVotingClientProofs(final String electionEventId, final String ballotId,
 			final List<EncryptedVerifiableVote> confirmedEncryptedVotes, final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
 			final VerificationCardSetContext verificationCardSetContext, final SetupComponentPublicKeys setupComponentPublicKeys) {
-		final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
-		final String ballotBoxId = verificationCardSetContext.ballotBoxId();
+		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 
 		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
@@ -230,7 +230,7 @@ public class VerifyMixOfflineService {
 				.setEncryptionGroup(encryptionParametersTallyService.loadEncryptionGroup(electionEventId))
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setPrimesMappingTable(verificationCardSetContext.primesMappingTable())
+				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
 				.build();
 		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
 				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)
@@ -249,7 +249,7 @@ public class VerifyMixOfflineService {
 			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
 			final List<ControlComponentShufflePayload> controlComponentShufflePayloads, final SetupComponentPublicKeys setupComponentPublicKeys) {
 
-		final String ballotBoxId = verificationCardSetContext.ballotBoxId();
+		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
 
 		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
 				.map(ControlComponentShufflePayload::getVerifiableShuffle)
@@ -271,7 +271,7 @@ public class VerifyMixOfflineService {
 				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
 
-		final int numberOfAllowedWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(verificationCardSetContext.primesMappingTable());
+		final int numberOfAllowedWriteInsPlusOne = getDeltaHatAlgorithm.getDeltaHat(verificationCardSetContext.getPrimesMappingTable());
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
 				numberOfAllowedWriteInsPlusOne);

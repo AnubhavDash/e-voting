@@ -104,14 +104,14 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 
 		// Save election event context.
 		electionContextService.save(electionEventContext);
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 
 		// Request payload.
 		signedSetupComponentLVCCAllowListPayload =
@@ -146,7 +146,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 
 		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onRequest(any());
 
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST, verificationCardSetService.getLongVoteCastReturnCodesAllowList(verificationCardSetId));
 
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =

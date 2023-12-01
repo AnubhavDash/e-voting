@@ -115,7 +115,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
@@ -124,7 +124,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 		electionContextService.save(electionEventContext);
 
 		// Create verification card.
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);

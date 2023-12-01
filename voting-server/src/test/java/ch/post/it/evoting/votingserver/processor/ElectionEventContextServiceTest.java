@@ -87,8 +87,6 @@ class ElectionEventContextServiceTest {
 				2);
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(smallPrimeGroupMembers);
 
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(smallPrimeGroupMembers.get(0));
 
 		return new VerificationCardSetContext.Builder()
@@ -102,7 +100,6 @@ class ElectionEventContextServiceTest {
 				.setNumberOfVotingCards(numberOfVotingCards)
 				.setGracePeriod(gracePeriod)
 				.setPrimesMappingTable(primesMappingTable)
-				.setCiSelections(ciSelections)
 				.setListOfWriteInOptions(listOfWriteInOptions).build();
 
 	}

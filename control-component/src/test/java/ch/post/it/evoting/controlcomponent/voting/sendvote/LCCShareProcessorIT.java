@@ -332,8 +332,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final PrimesMappingTable primesMappingTable = createPrimesMappingTable(actualVotingOptions, encodedVotingOptions, semanticInformation,
 				correctnessInformation);
 
-		final List<String> ciSelections = List.of(question1, question2, election1);
-
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of();
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, 1)
 				.mapToObj(i -> {
@@ -355,7 +353,6 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 							.setNumberOfVotingCards(numberOfVoters)
 							.setGracePeriod(0)
 							.setPrimesMappingTable(primesMappingTable)
-							.setCiSelections(ciSelections)
 							.setListOfWriteInOptions(listOfWriteInOptions).build();
 
 				})
@@ -383,13 +380,13 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 		// Save verification card sets.
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
+			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 		electionContextService.save(electionEventContext);
 
-		final String verificationCardSetId = verificationCardSetContexts.get(0).verificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();
 		final VerificationData verificationData = genPcc(random, numberOfVoters, encodedVotingOptions,
 				correctnessInformationList, electionEventId);
 

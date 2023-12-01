@@ -14,7 +14,6 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -232,8 +231,6 @@ class IdentifierValidationServiceTest {
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime ballotBoxFinishTime = LocalDateTime.now().plusDays(1);
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2);
-
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity.Builder()
 				.setVerificationCardSetId(verificationCardSetId)

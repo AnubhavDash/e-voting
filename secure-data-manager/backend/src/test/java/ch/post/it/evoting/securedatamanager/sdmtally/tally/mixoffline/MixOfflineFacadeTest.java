@@ -47,7 +47,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
@@ -136,7 +135,7 @@ class MixOfflineFacadeTest {
 					signatureKeystoreSdmTallyService, verifyMixOfflineService);
 
 			electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).ballotBoxId();
+			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).getBallotBoxId();
 		}
 
 		@Test
@@ -340,7 +339,6 @@ class MixOfflineFacadeTest {
 			final LocalDateTime finishTime = startTime.plusDays(5);
 			final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2, 2);
-			final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
 			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
 					primesMappingTable);
 
@@ -355,7 +353,6 @@ class MixOfflineFacadeTest {
 					.setNumberOfVotingCards(1)
 					.setGracePeriod(1)
 					.setPrimesMappingTable(primesMappingTable)
-					.setCiSelections(ciSelections)
 					.setListOfWriteInOptions(listOfWriteInOptions).build();
 		}
 	}

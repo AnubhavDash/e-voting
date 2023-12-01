@@ -61,7 +61,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.sdmcommon.ElectionEventService;
@@ -190,7 +189,6 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 					Stream.generate(() -> elGamalGenerator.genRandomPublicKey(SIZE)).limit(SIZE).toList();
 
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2, 2);
-			final List<String> ciSelections = new GetBlankCorrectnessInformationAlgorithm().getBlankCorrectnessInformation(primesMappingTable);
 			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = new GetWriteInEncodedVotingOptionsAlgorithm().getWriteInEncodedVotingOptions(
 					primesMappingTable);
 
@@ -245,9 +243,20 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final LocalDateTime startTime = LocalDateTime.now();
 			final LocalDateTime finishTime = startTime.plusDays(5);
 
-			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId,
-					verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime, finishTime, true, 10, 900, primesMappingTable,
-					ciSelections, listOfWriteInOptions);
+			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext.Builder()
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardSetAlias(verificationCardSetAlias)
+					.setVerificationCardSetDescription(verificationCardSetDescription)
+					.setBallotBoxId(ballotBoxId)
+					.setBallotBoxStartTime(startTime)
+					.setBallotBoxFinishTime(finishTime)
+					.setTestBallotBox(true)
+					.setNumberOfVotingCards(10)
+					.setGracePeriod(900)
+					.setPrimesMappingTable(primesMappingTable)
+					.setListOfWriteInOptions(listOfWriteInOptions)
+					.build();
+
 			when(electionEventContextPayloadService.load(electionEventId).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					List.of(verificationCardSetContext));
 		}
