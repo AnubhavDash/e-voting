@@ -11,7 +11,7 @@ export const isElectionEventIdValid = (
 
 	const electionEventId = route.paramMap.get('electionEventId');
 	const isElectionEventIdValid =
-		electionEventId && /^[0-9a-fA-F]{32}$/.test(electionEventId);
+		electionEventId && /^[0-9A-F]{32}$/.test(electionEventId);
 
 	if (isElectionEventIdValid) {
 		return true;
