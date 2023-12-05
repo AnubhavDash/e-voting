@@ -3,14 +3,14 @@
  */
 
 export class VoterPortalInputError extends Error {
-  private errorResponse: object;
-  private cause: string;
+	private errorResponse: object;
+	private cause: string;
 
-  constructor(status: string, cause: string) {
-    super("Voter Portal input error.");
-    this.errorResponse = { errorStatus: status };
-    this.cause = cause;
-    // Set the prototype explicitly.
-    Object.setPrototypeOf(this, VoterPortalInputError.prototype);
-  }
+	constructor(status: string, cause: string) {
+		super("Voter Portal input error.");
+      this.errorResponse = {errorStatus: status};
+		this.cause = cause;
+		// Set the prototype explicitly.
+		Object.setPrototypeOf(this, VoterPortalInputError.prototype);
+	}
 }

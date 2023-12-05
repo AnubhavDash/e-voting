@@ -2,13 +2,13 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { ZqGroup } from "crypto-primitives-ts/lib/esm/math/zq_group";
-import { ZqElement } from "crypto-primitives-ts/lib/esm/math/zq_element";
-import { WRITE_IN_ALPHABET } from "./write-in-alphabet";
-import { ImmutableBigInteger } from "crypto-primitives-ts/lib/esm/immutable_big_integer";
-import { WriteInToIntegerContext } from "./write-ins.types";
-import { checkArgument, checkNotNull } from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {WRITE_IN_ALPHABET} from "./write-in-alphabet";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {WriteInToIntegerContext} from "./write-ins.types";
+import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 
 /**
  * Implements the WriteInToInteger algorithm described in the cryptographic protocol.
@@ -20,31 +20,31 @@ import { checkArgument, checkNotNull } from "crypto-primitives-ts/lib/esm/valida
  * @returns {ZqElement} - x, the mapped value.
  */
 export function writeInToInteger(
-  context: WriteInToIntegerContext,
-  characterString: string
+	context: WriteInToIntegerContext,
+	characterString: string
 ): ZqElement {
-  checkNotNull(context);
-  const encryptionGroup: GqGroup = checkNotNull(context.encryptionGroup);
-  const s: string = checkNotNull(characterString);
+	checkNotNull(context);
+	const encryptionGroup: GqGroup = checkNotNull(context.encryptionGroup);
+	const s: string = checkNotNull(characterString);
 
-  const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(WRITE_IN_ALPHABET.length);
-  const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s.length);
+	const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(WRITE_IN_ALPHABET.length);
+	const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s.length);
 
-  // Require.
-  checkArgument(checkExpLength(a, s_length, encryptionGroup), "The exponential form of a to s_length must be smaller than q.");
-  checkArgument(s_length.intValue() > 0, "The character string length must be greater than 0.");
-  checkArgument(s.charAt(0) !== WRITE_IN_ALPHABET[0], "The character string must not start with rank 0 character.");
+	// Require.
+	checkArgument(checkExpLength(a, s_length, encryptionGroup), "The exponential form of a to s_length must be smaller than q.");
+	checkArgument(s_length.intValue() > 0, "The character string length must be greater than 0.");
+	checkArgument(s.charAt(0) !== WRITE_IN_ALPHABET[0], "The character string must not start with rank 0 character.");
 
-  // Operation.
-  let x: ImmutableBigInteger = ImmutableBigInteger.fromNumber(0);
-  for (let i: number = 0; i < s.length; i++) {
-    const c: string = s.charAt(i);
-    const b: ImmutableBigInteger = ImmutableBigInteger.fromNumber(WRITE_IN_ALPHABET.indexOf(c));
+	// Operation.
+	let x: ImmutableBigInteger = ImmutableBigInteger.fromNumber(0);
+	for (let i: number = 0; i < s.length; i++) {
+		const c: string = s.charAt(i);
+		const b: ImmutableBigInteger = ImmutableBigInteger.fromNumber(WRITE_IN_ALPHABET.indexOf(c));
 
-    x = x.multiply(a).add(b);
-  }
+		x = x.multiply(a).add(b);
+	}
 
-  return ZqElement.create(x, ZqGroup.sameOrderAs(encryptionGroup));
+	return ZqElement.create(x, ZqGroup.sameOrderAs(encryptionGroup));
 }
 
 /**
@@ -58,22 +58,22 @@ export function writeInToInteger(
  * @returns {boolean} - true if the exponential form of a to s_length is smaller than q.
  */
 export function checkExpLength(a: ImmutableBigInteger, s_length: ImmutableBigInteger, encryptionGroup: GqGroup): boolean {
-  checkNotNull(a);
-  checkNotNull(s_length);
-  checkNotNull(encryptionGroup);
-  const a_int: number = a.intValue();
-  const s_length_int: number = s_length.intValue();
-  const q_bitLength: number = encryptionGroup.q.bitLength();
-  const p: ImmutableBigInteger = encryptionGroup.p;
+	checkNotNull(a);
+	checkNotNull(s_length);
+	checkNotNull(encryptionGroup);
+	const a_int: number = a.intValue();
+	const s_length_int: number = s_length.intValue();
+	const q_bitLength: number = encryptionGroup.q.bitLength();
+	const p: ImmutableBigInteger = encryptionGroup.p;
 
-  const exp: number = Math.ceil(Math.log2(a_int) * s_length_int);
+	const exp: number = Math.ceil(Math.log2(a_int) * s_length_int);
 
-  if (exp < q_bitLength) {
-    return true;
-  }
-  if (exp > q_bitLength) {
-    return false;
-  }
-  return a.modPow(s_length, p).intValue() < q_bitLength;
+	if (exp < q_bitLength) {
+		return true;
+	}
+	if (exp > q_bitLength) {
+		return false;
+	}
+	return a.modPow(s_length, p).intValue() < q_bitLength;
 }
 

@@ -5,7 +5,6 @@
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {FailedValidationError} from "../../../src/services/failed-validation-error";
 import {deriveBaseAuthenticationChallenge} from "../../../src/protocol/voter-authentication/derive-base-authentication-challenge.algorithm";
-import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 
 describe("Derive base authentication challenge", function (): void {
 

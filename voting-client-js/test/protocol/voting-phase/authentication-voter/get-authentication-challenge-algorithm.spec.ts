@@ -2,7 +2,6 @@
  * (c) Copyright 2023 Swiss Post Ltd
  */
 
-
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
 import {FailedValidationError} from "../../../../src/services/failed-validation-error";
@@ -174,12 +173,12 @@ describe("Get authentication challenge", function (): void {
 			const expectedErrorMessage: string = "The given string does not comply with the required format. [string: 010644, format: ^(\\d{4})(\\d{4})?$].";
 
 			await getAuthenticationChallenge(
-					{
-						electionEventId: electionEventId,
-						authenticationStep: authenticationStep
-					},
-					startVotingKey,
-					nonCompliantExtendedAuthenticationFactor
+				{
+					electionEventId: electionEventId,
+					authenticationStep: authenticationStep
+				},
+				startVotingKey,
+				nonCompliantExtendedAuthenticationFactor
 			).catch(error => {
 				expect(error).toBeInstanceOf(FailedValidationError);
 				expect(error.message).toEqual(expectedErrorMessage);

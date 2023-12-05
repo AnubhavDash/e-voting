@@ -15,56 +15,56 @@ import {validateActualVotingOption, validateSemanticInformation, validateXsToken
  */
 export class PrimesMappingTableEntry implements GroupVectorElement<GqGroup> {
 
-  private readonly actualVotingOptionInternal: string;
-  private readonly encodedVotingOptionInternal: PrimeGqElement;
-  private readonly semanticInformationInternal: string;
-  private readonly correctnessInformationInternal: string;
+	private readonly actualVotingOptionInternal: string;
+	private readonly encodedVotingOptionInternal: PrimeGqElement;
+	private readonly semanticInformationInternal: string;
+	private readonly correctnessInformationInternal: string;
 
   constructor(actualVotingOption: string, encodedVotingOption: PrimeGqElement, semanticInformation: string, correctnessInformation: string) {
-    this.actualVotingOptionInternal = validateActualVotingOption(actualVotingOption);
-    this.encodedVotingOptionInternal = checkNotNull(encodedVotingOption);
-    this.semanticInformationInternal = validateSemanticInformation(semanticInformation);
-    this.correctnessInformationInternal = validateXsToken(correctnessInformation);
-  }
+		this.actualVotingOptionInternal = validateActualVotingOption(actualVotingOption);
+		this.encodedVotingOptionInternal = checkNotNull(encodedVotingOption);
+		this.semanticInformationInternal = validateSemanticInformation(semanticInformation);
+		this.correctnessInformationInternal = validateXsToken(correctnessInformation);
+	}
 
-  get actualVotingOption(): string {
-    return this.actualVotingOptionInternal;
-  }
+	get actualVotingOption(): string {
+		return this.actualVotingOptionInternal;
+	}
 
-  get encodedVotingOption(): PrimeGqElement {
-    return this.encodedVotingOptionInternal;
-  }
+	get encodedVotingOption(): PrimeGqElement {
+		return this.encodedVotingOptionInternal;
+	}
 
-  get semanticInformation(): string {
-    return this.semanticInformationInternal;
-  }
+	get semanticInformation(): string {
+		return this.semanticInformationInternal;
+	}
 
-  get correctnessInformation(): string {
-    return this.correctnessInformationInternal;
-  }
+	get correctnessInformation(): string {
+		return this.correctnessInformationInternal;
+	}
 
-  get group(): GqGroup {
-    return this.encodedVotingOptionInternal.group;
-  }
+	get group(): GqGroup {
+		return this.encodedVotingOptionInternal.group;
+	}
 
-  get size(): number {
-    return 1;
-  }
+	get size(): number {
+		return 1;
+	}
 
-  public toHashableForm(): ImmutableArray<Hashable> {
-    return ImmutableArray.of<Hashable>(this.actualVotingOptionInternal, this.encodedVotingOptionInternal.toHashableForm());
-  }
+	public toHashableForm(): ImmutableArray<Hashable> {
+		return ImmutableArray.of<Hashable>(this.actualVotingOptionInternal, this.encodedVotingOptionInternal.toHashableForm());
+	}
 
-  public equals(o: PrimesMappingTableEntry): boolean {
-    if (this === o) {
-      return true;
-    }
-    if (o == null || typeof this !== typeof o) {
-      return false;
-    }
-    return this.actualVotingOptionInternal === o.actualVotingOption
-      && this.semanticInformationInternal === o.semanticInformation
-      && this.encodedVotingOptionInternal.value.equals(o.encodedVotingOption.value)
-      && this.correctnessInformationInternal === o.correctnessInformation;
-  }
+	public equals(o: PrimesMappingTableEntry): boolean {
+		if (this === o) {
+			return true;
+		}
+		if (o == null || typeof this !== typeof o) {
+			return false;
+		}
+		return this.actualVotingOptionInternal === o.actualVotingOption
+			&& this.semanticInformationInternal === o.semanticInformation
+			&& this.encodedVotingOptionInternal.value.equals(o.encodedVotingOption.value)
+			&& this.correctnessInformationInternal === o.correctnessInformation;
+	}
 }

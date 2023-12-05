@@ -2,26 +2,26 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import {getHashContext} from "../../../../../src/protocol/preliminaries/voting-options/encoding/get-hash-context.algorithm";
-import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {Base16Service} from "crypto-primitives-ts/lib/esm/math/base16_service";
+import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
+import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
+import {getHashContext} from "../../../../../src/protocol/preliminaries/voting-options/encoding/get-hash-context.algorithm";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {GqGroupGenerator} from "../../../../tools/generators/gq-group-generator";
+import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {PrimitivesParams} from "../../../../../src/services/primitives-params.types";
+import {PrimesMappingTable} from "../../../../../src/model/primes-mapping-table";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
+import {FailedValidationError} from "../../../../../src/services/failed-validation-error";
 import {parsePrimitivesParams} from "../../../../../src/services/primitives-params-parser";
+import {PrimesMappingTableEntry} from "../../../../../src/model/primes-mapping-table-entry";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
-import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
-import {PrimesMappingTable} from "../../../../../src/model/primes-mapping-table";
-import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
-import {Base16Service} from "crypto-primitives-ts/lib/esm/math/base16_service";
-import {FailedValidationError} from "../../../../../src/services/failed-validation-error";
-import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
-import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
-import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import {PrimesMappingTableEntry} from "../../../../../src/model/primes-mapping-table-entry";
-import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import {GqGroupGenerator} from "../../../../tools/generators/gq-group-generator";
-import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 
 describe("getHashContext", () => {
 

@@ -17,87 +17,87 @@ import authenticateVoterResponseJson from "../../../tools/data/authenticate-vote
 
 describe("WriteIn to integer algorithm", (): void => {
 
-  describe("with real values", (): void => {
+	describe("with real values", (): void => {
 
-    const args = [];
-    const parametersList = JSON.parse(JSON.stringify(realValuesJson));
-    parametersList.forEach(testParameters => {
+		const args = [];
+		const parametersList = JSON.parse(JSON.stringify(realValuesJson));
+		parametersList.forEach(testParameters => {
 
-      // Context.
-      const p: ImmutableBigInteger = readValue(testParameters.context.p);
-      const q: ImmutableBigInteger = readValue(testParameters.context.q);
-      const g: ImmutableBigInteger = readValue(testParameters.context.g);
+			// Context.
+			const p: ImmutableBigInteger = readValue(testParameters.context.p);
+			const q: ImmutableBigInteger = readValue(testParameters.context.q);
+			const g: ImmutableBigInteger = readValue(testParameters.context.g);
 
-      const gqGroup: GqGroup = new GqGroup(p, q, g);
-      const zqGroup: ZqGroup = new ZqGroup(q);
+			const gqGroup: GqGroup = new GqGroup(p, q, g);
+			const zqGroup: ZqGroup = new ZqGroup(q);
 
-      // Parse input parameter.
-      const s = testParameters.input.s;
+			// Parse input parameter.
+			const s = testParameters.input.s;
 
-      // Parse output parameters.
-      const output: ZqElement = ZqElement.create(readValue(testParameters.output.output), zqGroup);
+			// Parse output parameters.
+			const output: ZqElement = ZqElement.create(readValue(testParameters.output.output), zqGroup);
 
-      args.push({
-        encryptionGroup: gqGroup,
-        s: s,
-        output: output,
-        description: testParameters.description
-      });
-    });
+			args.push({
+				encryptionGroup: gqGroup,
+				s: s,
+				output: output,
+				description: testParameters.description
+			});
+		});
 
-    args.forEach((arg): void => {
-      test(arg.description, (): void => {
-        const actual: ZqElement = writeInToInteger({ encryptionGroup: arg.encryptionGroup }, arg.s);
-        expect(arg.output.equals(actual)).toBe(true);
-      });
-    });
+		args.forEach((arg): void => {
+			test(arg.description, (): void => {
+				const actual: ZqElement = writeInToInteger({encryptionGroup: arg.encryptionGroup}, arg.s);
+				expect(arg.output.equals(actual)).toBe(true);
+			});
+		});
 
-  });
+	});
 });
 
 describe("checkExpLength method", (): void => {
 
-  const primitivesParams: PrimitivesParams = parsePrimitivesParams(
-    authenticateVoterResponseJson.votingClientPublicKeys,
-    authenticateVoterResponseJson.primesMappingTable
-  );
-  const encryptionGroup: GqGroup = primitivesParams.encryptionGroup;
-  const a_int: number = WRITE_IN_ALPHABET.length;
-  const s_length_limit: number = Math.ceil(encryptionGroup.q.bitLength() / Math.log2(a_int));
+	const primitivesParams: PrimitivesParams = parsePrimitivesParams(
+		authenticateVoterResponseJson.votingClientPublicKeys,
+		authenticateVoterResponseJson.primesMappingTable
+	);
+	const encryptionGroup: GqGroup = primitivesParams.encryptionGroup;
+	const a_int: number = WRITE_IN_ALPHABET.length;
+	const s_length_limit: number = Math.ceil(encryptionGroup.q.bitLength() / Math.log2(a_int));
 
-  test("should return true with exponential result smaller than q", function(): void {
-    const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(a_int);
-    const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s_length_limit - 1);
+	test("should return true with exponential result smaller than q", function (): void {
+		const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(a_int);
+		const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s_length_limit - 1);
 
-    const actual: boolean = checkExpLength(a, s_length, encryptionGroup);
+		const actual: boolean = checkExpLength(a, s_length, encryptionGroup);
 
-    expect(actual).toBe(true);
-  });
+		expect(actual).toBe(true);
+	});
 
-  test("should return false with exponential result bigger than q", function(): void {
-    const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(a_int);
-    const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s_length_limit + 1);
+	test("should return false with exponential result bigger than q", function (): void {
+		const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(a_int);
+		const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s_length_limit + 1);
 
-    const actual: boolean = checkExpLength(a, s_length, encryptionGroup);
+		const actual: boolean = checkExpLength(a, s_length, encryptionGroup);
 
-    expect(actual).toBe(false);
-  });
+		expect(actual).toBe(false);
+	});
 
-  test("should return a result with exponential result equal to q", function(): void {
-    for (let i: number = 0; i < 100; i++) {
-      const smallGroup: GqGroup = getGqGroup();
-      const q_bitLength: number = smallGroup.q.bitLength();
-      const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(2 ** q_bitLength);
-      const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(1);
+	test("should return a result with exponential result equal to q", function (): void {
+		for (let i: number = 0; i < 100; i++) {
+			const smallGroup: GqGroup = getGqGroup();
+			const q_bitLength: number = smallGroup.q.bitLength();
+			const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(2 ** q_bitLength);
+			const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(1);
 
-      const actual: boolean = checkExpLength(a, s_length, smallGroup);
+			const actual: boolean = checkExpLength(a, s_length, smallGroup);
 
-      expect(actual).toBe(false);
-    }
-  });
+			expect(actual).toBe(false);
+		}
+	});
 });
 
 function readValue(value: string): ImmutableBigInteger {
-  return ImmutableBigInteger.fromString(value.substring(2), 16);
+	return ImmutableBigInteger.fromString(value.substring(2), 16);
 }
 

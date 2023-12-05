@@ -12,8 +12,8 @@ import {PrimesMappingTable} from "../../../model/primes-mapping-table";
  * @property {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table.
  */
 export interface CreateVoteContext {
-  encryptionGroup: GqGroup;
-  electionEventId: string;
-  verificationCardSetId: string;
-  primesMappingTable: PrimesMappingTable;
+	encryptionGroup: GqGroup;
+	electionEventId: string;
+	verificationCardSetId: string;
+	primesMappingTable: PrimesMappingTable;
 }

@@ -4,10 +4,10 @@
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {getWriteInEncodedVotingOptions} from "./get-write-in-encoded-voting-options.algorithm";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
+import {getWriteInEncodedVotingOptions} from "./get-write-in-encoded-voting-options.algorithm";
 
 /**
  * Implements the GetDeltaHat algorithm.

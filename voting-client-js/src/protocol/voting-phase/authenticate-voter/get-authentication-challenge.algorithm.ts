@@ -30,36 +30,36 @@ const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.fromString("1157920
  * @returns {AuthenticationChallenge} - the vote object.
  */
 export async function getAuthenticationChallenge(
-  context: AuthenticationChallengeContext,
-  startVotingKey: string,
-  extendedAuthenticationFactor: string
+	context: AuthenticationChallengeContext,
+	startVotingKey: string,
+	extendedAuthenticationFactor: string
 ): Promise<AuthenticationChallenge> {
-  checkNotNull(context);
-  const ee: string = validateUUID(context.electionEventId);
-  const authStep: string = checkNotNull(context.authenticationStep);
-  checkArgument(AUTHENTICATION_STEPS.includes(authStep), "The authentication step must be one of the valid values.");
-  const SVK_id: string = validateSVK(startVotingKey);
-  const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
+	checkNotNull(context);
+	const ee: string = validateUUID(context.electionEventId);
+	const authStep: string = checkNotNull(context.authenticationStep);
+	checkArgument(AUTHENTICATION_STEPS.includes(authStep), "The authentication step must be one of the valid values.");
+	const SVK_id: string = validateSVK(startVotingKey);
+	const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
 
-  const hashService: HashService = new HashService();
-  const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
-  const base64Service: Base64Service = new Base64Service();
+	const hashService: HashService = new HashService();
+	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
+	const base64Service: Base64Service = new Base64Service();
 
-  const credentialID_id: string = await deriveCredentialId(ee, SVK_id);
-  const hAuth_id: string = await deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id);
-  const nonce: ImmutableBigInteger = new RandomService().genRandomInteger(TWO_POW_256);
-  const TS: number = getTimestamp();
-  const T: number = Math.floor(TS / 300);
-  const salt_id: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, credentialID_id, "dAuth", authStep, nonce), 128);
-  // @ts-ignore
-  const bhhAuth_id: ImmutableUint8Array = await argon2Service.getArgon2id(ImmutableUint8Array.from([...stringToByteArray(hAuth_id).value(), ...integerToByteArray(ImmutableBigInteger.fromNumber(T)).value()]), salt_id);
-  const hhAuth_id: string = base64Service.base64Encode(bhhAuth_id.value());
+	const credentialID_id: string = await deriveCredentialId(ee, SVK_id);
+	const hAuth_id: string = await deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id);
+	const nonce: ImmutableBigInteger = new RandomService().genRandomInteger(TWO_POW_256);
+	const TS: number = getTimestamp();
+	const T: number = Math.floor(TS / 300);
+	const salt_id: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, credentialID_id, "dAuth", authStep, nonce), 128);
+	// @ts-ignore
+	const bhhAuth_id: ImmutableUint8Array = await argon2Service.getArgon2id(ImmutableUint8Array.from([...stringToByteArray(hAuth_id).value(), ...integerToByteArray(ImmutableBigInteger.fromNumber(T)).value()]), salt_id);
+	const hhAuth_id: string = base64Service.base64Encode(bhhAuth_id.value());
 
-  return {
-    derivedVoterIdentifier: credentialID_id,
-    derivedAuthenticationChallenge: hhAuth_id,
-    authenticationNonce: nonce.toString(10)
-  };
+	return {
+		derivedVoterIdentifier: credentialID_id,
+		derivedAuthenticationChallenge: hhAuth_id,
+		authenticationNonce: nonce.toString(10)
+	};
 }
 
 /**
@@ -68,5 +68,5 @@ export async function getAuthenticationChallenge(
  * @return {number} - the number of seconds passed since 1 January 1970
  */
 function getTimestamp(): number {
-  return Math.floor(Date.now() / 1000);
+	return Math.floor(Date.now() / 1000);
 }

@@ -2,7 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 
 /**
  * @property {GqGroup} encryptionGroup - the encryption parameters p, q and g.
@@ -10,7 +10,7 @@ import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
  * @property {number} characterLengthOfTheBallotCastingKey - l_BCK, the length of the Ballot Casting Key.
  */
 export interface CreateConfirmMessageContext {
-  encryptionGroup: GqGroup;
-  electionEventId: string;
-  characterLengthOfTheBallotCastingKey: number
+	encryptionGroup: GqGroup;
+	electionEventId: string;
+	characterLengthOfTheBallotCastingKey: number
 }

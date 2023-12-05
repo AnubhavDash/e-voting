@@ -33,22 +33,22 @@ import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from ".
  * </ul>
  */
 export async function deriveBaseAuthenticationChallenge(
-  electionEventId: string,
-  startVotingKey: string,
-  extendedAuthenticationFactor: string
+	electionEventId: string,
+	startVotingKey: string,
+	extendedAuthenticationFactor: string
 ): Promise<string> {
-  const ee: string = validateUUID(electionEventId);
-  const SVK_id: string = validateSVK(startVotingKey);
-  const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
+	const ee: string = validateUUID(electionEventId);
+	const SVK_id: string = validateSVK(startVotingKey);
+	const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
 
-  const hashService: HashService = new HashService();
-  const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
-  const base64Service: Base64Service = new Base64Service();
+	const hashService: HashService = new HashService();
+	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
+	const base64Service: Base64Service = new Base64Service();
 
-  const securityLevel: number = 128;
-  const salt_auth: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "hAuth"), securityLevel);
+	const securityLevel: number = 128;
+	const salt_auth: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "hAuth"), securityLevel);
 
-  const k: number[] = [...stringToByteArray(EA_id).value(), ...stringToByteArray(SVK_id).value()];
-  const bhAuth_id: ImmutableUint8Array = await argon2Service.getArgon2id(ImmutableUint8Array.from(k), salt_auth);
-  return base64Service.base64Encode(bhAuth_id.value());
+	const k: number[] = [...stringToByteArray(EA_id).value(), ...stringToByteArray(SVK_id).value()];
+	const bhAuth_id: ImmutableUint8Array = await argon2Service.getArgon2id(ImmutableUint8Array.from(k), salt_auth);
+	return base64Service.base64Encode(bhAuth_id.value());
 }

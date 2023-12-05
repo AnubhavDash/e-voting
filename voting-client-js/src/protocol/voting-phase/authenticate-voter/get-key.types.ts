@@ -3,8 +3,8 @@
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
-import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {PrimesMappingTable} from "../../../model/primes-mapping-table";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 /**
  * @property {GqGroup} encryptionGroup - the encryption parameters p, q and g.
@@ -16,11 +16,11 @@ import {PrimesMappingTable} from "../../../model/primes-mapping-table";
  * @property {number} characterLengthOfTheStartVotingKey - l_SVK, the length of the Start Voting Key.
  */
 export interface GetKeyContext {
-  encryptionGroup: GqGroup;
-  electionEventId: string;
-  verificationCardSetId: string;
-  electionPublicKey: ElGamalMultiRecipientPublicKey;
-  choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
-  primesMappingTable: PrimesMappingTable;
-  characterLengthOfTheStartVotingKey: number;
+	encryptionGroup: GqGroup;
+	electionEventId: string;
+	verificationCardSetId: string;
+	electionPublicKey: ElGamalMultiRecipientPublicKey;
+	choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
+	primesMappingTable: PrimesMappingTable;
+	characterLengthOfTheStartVotingKey: number;
 }

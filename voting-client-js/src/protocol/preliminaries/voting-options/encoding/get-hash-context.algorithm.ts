@@ -3,23 +3,23 @@
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
-import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
-import {validateUUID} from "../../../../services/format-validator";
-import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
-import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
-import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
-import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
 import {Hashable} from "crypto-primitives-ts/lib/esm/hashing/hashable";
-import {getActualVotingOptions} from "./get-actual-voting-options.algorithm";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {getEncodedVotingOptions} from "./get-encoded-voting-options.algorithm";
-import {getSemanticInformation} from "./get-semantic-information.algorithm";
-import {getCorrectnessInformation} from "./get-correctness-information.algorithm";
+import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
+import {validateUUID} from "../../../../services/format-validator";
+import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
+import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
+import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
+import {getActualVotingOptions} from "./get-actual-voting-options.algorithm";
+import {getSemanticInformation} from "./get-semantic-information.algorithm";
+import {getEncodedVotingOptions} from "./get-encoded-voting-options.algorithm";
+import {getCorrectnessInformation} from "./get-correctness-information.algorithm";
+import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
-const base64: Base64Service = new Base64Service();
 const hash: HashService = new HashService();
+const base64: Base64Service = new Base64Service();
 
 /**
  * Gets the hash context for the given input.

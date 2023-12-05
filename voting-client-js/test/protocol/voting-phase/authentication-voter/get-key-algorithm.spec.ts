@@ -9,7 +9,7 @@ import {parsePrimitivesParams} from "../../../../src/services/primitives-params-
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 
-describe("Get key algorithm", function () {
+describe("Get key algorithm", function ():void {
 
 	test("should return a private key", async function (): Promise<void> {
 		const primitivesParams: PrimitivesParams = parsePrimitivesParams(

@@ -4,11 +4,11 @@
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {VotingOptionType} from "./voting-option.type";
 import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
 import {PrimesMappingTableEntry} from "../../../../model/primes-mapping-table-entry";
-import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {VotingOptionType} from "./voting-option.type";
-import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 
 /**
  * Implements the GetWriteInEncodedVotingOptions algorithm.

@@ -35,57 +35,57 @@ const VERIFICATION_CARD_KEYSTORE_MIN_LENGTH: number = 56;
  * @return {ZqElement} - k_id, the verification card secret key.
  */
 export async function getKey(
-  context: GetKeyContext,
-  startVotingKey: string,
-  verificationCardKeystore: string,
-  verificationCardId: string
+	context: GetKeyContext,
+	startVotingKey: string,
+	verificationCardKeystore: string,
+	verificationCardId: string
 ): Promise<ZqElement> {
-  checkNotNull(context);
-  const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
-  const ee: string = validateUUID(context.electionEventId);
-  const vcs: string = validateUUID(context.verificationCardSetId);
-  const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
-  const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
-  const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
+	checkNotNull(context);
+	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
+	const ee: string = validateUUID(context.electionEventId);
+	const vcs: string = validateUUID(context.verificationCardSetId);
+	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
+	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
+	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
 
-  const SVK_id: string = validateSVK(startVotingKey);
-  const VCks_id: string = validateBase64String(verificationCardKeystore);
-  checkArgument(VERIFICATION_CARD_KEYSTORE_MIN_LENGTH <= VCks_id.length && VCks_id.length <= VERIFICATION_CARD_KEYSTORE_MAX_LENGTH,
-    `The verification card keystore length must be between ${VERIFICATION_CARD_KEYSTORE_MIN_LENGTH} and ${VERIFICATION_CARD_KEYSTORE_MAX_LENGTH}.`);
-  const vc_id: string = validateUUID(verificationCardId);
+	const SVK_id: string = validateSVK(startVotingKey);
+	const VCks_id: string = validateBase64String(verificationCardKeystore);
+	checkArgument(VERIFICATION_CARD_KEYSTORE_MIN_LENGTH <= VCks_id.length && VCks_id.length <= VERIFICATION_CARD_KEYSTORE_MAX_LENGTH,
+		`The verification card keystore length must be between ${VERIFICATION_CARD_KEYSTORE_MIN_LENGTH} and ${VERIFICATION_CARD_KEYSTORE_MAX_LENGTH}.`);
+	const vc_id: string = validateUUID(verificationCardId);
 
-  const hashService: HashService = new HashService();
-  const base64Service: Base64Service = new Base64Service();
-  const symmetricService: SymmetricService = new SymmetricService();
-  const nonceLength: number = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
-  const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
-  const saltLength: number = 16;
+	const hashService: HashService = new HashService();
+	const base64Service: Base64Service = new Base64Service();
+	const symmetricService: SymmetricService = new SymmetricService();
+	const nonceLength: number = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
+	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
+	const saltLength: number = 16;
 
-  // Cross-checks.
-  checkArgument(p_q_g.equals(EL_pk.group), "The context encryption group must equal the election public key group.");
-  checkArgument(p_q_g.equals(pk_CCR.group), "The context encryption group must equal the choice return codes encryption public key group.");
-  checkArgument(p_q_g.equals(pTable.pTable.group), "The context encryption group must equal the primes mapping table group.")
+	// Cross-checks.
+	checkArgument(p_q_g.equals(EL_pk.group), "The context encryption group must equal the election public key group.");
+	checkArgument(p_q_g.equals(pk_CCR.group), "The context encryption group must equal the choice return codes encryption public key group.");
+	checkArgument(p_q_g.equals(pTable.pTable.group), "The context encryption group must equal the primes mapping table group.")
 
-  // Operation.
-  // @ts-ignore
-  const i_aux: ImmutableArray<string> = ImmutableArray.of("GetKey", getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
+	// Operation.
+	// @ts-ignore
+	const i_aux: ImmutableArray<string> = ImmutableArray.of("GetKey", getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
 
-  const VCks_id_combined: Uint8Array = base64Service.base64Decode(VCks_id);
+	const VCks_id_combined: Uint8Array = base64Service.base64Decode(VCks_id);
 
-  const length: number = VCks_id_combined.byteLength;
-  const split_ciphertext: number = length - (nonceLength + saltLength);
-  const split_nonce: number = split_ciphertext + nonceLength;
-  const VCks_id_ciphertext: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(0, split_ciphertext));
-  const VCks_id_nonce: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(split_ciphertext, split_nonce));
-  const VCks_id_salt: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(split_nonce, length));
+	const length: number = VCks_id_combined.byteLength;
+	const split_ciphertext: number = length - (nonceLength + saltLength);
+	const split_nonce: number = split_ciphertext + nonceLength;
+	const VCks_id_ciphertext: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(0, split_ciphertext));
+	const VCks_id_nonce: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(split_ciphertext, split_nonce));
+	const VCks_id_salt: ImmutableUint8Array = ImmutableUint8Array.from(VCks_id_combined.subarray(split_nonce, length));
 
-  const dSVK_id: ImmutableUint8Array = await argon2Service.getArgon2id(stringToByteArray(SVK_id), VCks_id_salt);
+	const dSVK_id: ImmutableUint8Array = await argon2Service.getArgon2id(stringToByteArray(SVK_id), VCks_id_salt);
 
-  const KSkey_id: ImmutableUint8Array = hashService.recursiveHash("VerificationCardKeystore", ee, vcs, vc_id, dSVK_id);
+	const KSkey_id: ImmutableUint8Array = hashService.recursiveHash("VerificationCardKeystore", ee, vcs, vc_id, dSVK_id);
 
-  const k_id_bytes: ImmutableUint8Array = await symmetricService.getPlaintextSymmetric(KSkey_id, VCks_id_ciphertext, VCks_id_nonce, i_aux.elements());
+	const k_id_bytes: ImmutableUint8Array = await symmetricService.getPlaintextSymmetric(KSkey_id, VCks_id_ciphertext, VCks_id_nonce, i_aux.elements());
 
-  const k_id: ImmutableBigInteger = byteArrayToInteger(k_id_bytes);
+	const k_id: ImmutableBigInteger = byteArrayToInteger(k_id_bytes);
 
-  return ZqElement.create(k_id, ZqGroup.sameOrderAs(p_q_g));
+	return ZqElement.create(k_id, ZqGroup.sameOrderAs(p_q_g));
 }

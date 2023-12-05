@@ -11,26 +11,26 @@ import authenticateVoterResponseJson from "../../../../tools/data/authenticate-v
 
 describe("GetSemanticInformation algorithm", (): void => {
 
-  const primitivesParams: PrimitivesParams = parsePrimitivesParams(
-    authenticateVoterResponseJson.votingClientPublicKeys,
-    authenticateVoterResponseJson.primesMappingTable
-  );
+	const primitivesParams: PrimitivesParams = parsePrimitivesParams(
+		authenticateVoterResponseJson.votingClientPublicKeys,
+		authenticateVoterResponseJson.primesMappingTable
+	);
 
-  describe("should return", (): void => {
+	describe("should return", (): void => {
 
-    test("all semantic information", (): void => {
-      const semanticInformationList: string[] = getSemanticInformation(primitivesParams.primesMappingTable);
-      expect(primitivesParams.primesMappingTable.size()).toEqual(semanticInformationList.length);
-    });
+		test("all semantic information", (): void => {
+			const semanticInformationList: string[] = getSemanticInformation(primitivesParams.primesMappingTable);
+			expect(primitivesParams.primesMappingTable.size()).toEqual(semanticInformationList.length);
+		});
 
-  });
+	});
 
-  describe("should throw", (): void => {
+	describe("should throw", (): void => {
 
-    test("when primesMappingTable is null", (): void => {
-      expect(() => getSemanticInformation(null)).toThrow(NullPointerError);
-    });
+		test("when primesMappingTable is null", (): void => {
+			expect(() => getSemanticInformation(null)).toThrow(NullPointerError);
+		});
 
-  });
+	});
 
 });

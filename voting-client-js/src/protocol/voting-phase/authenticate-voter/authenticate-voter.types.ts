@@ -11,10 +11,10 @@ import {AuthenticationChallenge} from "./get-authentication-challenge.types";
  * @property {string} [voteCastReturnCode] - the short vote cast return code.
  */
 export interface AuthenticateVoterResponse {
-  votingCardState: string;
-  ballot?: object;
-  choiceReturnCodes?: string[];
-  voteCastReturnCode?: string;
+	votingCardState: string;
+	ballot?: object;
+	choiceReturnCodes?: string[];
+	voteCastReturnCode?: string;
 }
 
 /**
@@ -22,8 +22,8 @@ export interface AuthenticateVoterResponse {
  * @property {AuthenticationChallenge} authenticationChallenge - the authentication challenge.
  */
 export interface AuthenticateVoterRequestPayload {
-  electionEventId: string;
-  authenticationChallenge: AuthenticationChallenge;
+	electionEventId: string;
+	authenticationChallenge: AuthenticationChallenge;
 }
 
 /**
@@ -37,14 +37,14 @@ export interface AuthenticateVoterRequestPayload {
  * @property {string} credentialId - the credential id.
  */
 export interface VoterAuthenticationData {
-  electionEventId: string;
-  verificationCardSetId: string;
-  votingCardSetId: string;
-  ballotBoxId: string;
-  ballotId: string;
-  verificationCardId: string;
-  votingCardId: string;
-  credentialId: string;
+	electionEventId: string;
+	verificationCardSetId: string;
+	votingCardSetId: string;
+	ballotBoxId: string;
+	ballotId: string;
+	verificationCardId: string;
+	votingCardId: string;
+	credentialId: string;
 }
 
 /**
@@ -52,8 +52,8 @@ export interface VoterAuthenticationData {
  * @property {string} verificationCardKeystore - the verification card keystore representation.
  */
 export interface VerificationCardKeystore {
-  verificationCardId: string;
-  verificationCardKeystore: string;
+	verificationCardId: string;
+	verificationCardKeystore: string;
 }
 
 /**
@@ -62,9 +62,9 @@ export interface VerificationCardKeystore {
  * @property {string} g - the serialized g.
  */
 export interface EncryptionParameters {
-  p: string;
-  q: string;
-  g: string;
+	p: string;
+	q: string;
+	g: string;
 }
 
 /**
@@ -73,9 +73,9 @@ export interface EncryptionParameters {
  * @property {string[]} choiceReturnCodesEncryptionPublicKey - the serialized choice return codes encryption public key.
  */
 export interface VotingClientPublicKeys {
-  encryptionParameters: EncryptionParameters;
-  electionPublicKey: string[];
-  choiceReturnCodesEncryptionPublicKey: string[];
+	encryptionParameters: EncryptionParameters;
+	electionPublicKey: string[];
+	choiceReturnCodesEncryptionPublicKey: string[];
 }
 
 /**
@@ -85,10 +85,10 @@ export interface VotingClientPublicKeys {
  * @property {string} [shortVoteCastReturnCode] - the short vote cast return code.
  */
 export interface VoterMaterial {
-  ballot?: object;
-  ballotTexts?: string;
-  shortChoiceReturnCodes?: string[];
-  shortVoteCastReturnCode: string;
+	ballot?: object;
+	ballotTexts?: string;
+	shortChoiceReturnCodes?: string[];
+	shortVoteCastReturnCode: string;
 }
 
 
@@ -98,17 +98,17 @@ export interface VoterMaterial {
  * @property {string} semanticInformation - the semantic information entry.
  */
 export interface PrimesMappingTableEntryRaw {
-  actualVotingOption: string;
-  encodedVotingOption: number;
-  semanticInformation: string;
-  correctnessInformation: string;
+	actualVotingOption: string;
+	encodedVotingOption: number;
+	semanticInformation: string;
+	correctnessInformation: string;
 }
 
 /**
  * @property {PrimesMappingTableEntryRaw[]} pTable - the prime mapping table entries.
  */
 export interface PrimesMappingTableRaw {
-  pTable: PrimesMappingTableEntryRaw[];
+	pTable: PrimesMappingTableEntryRaw[];
 }
 
 /**
@@ -119,10 +119,10 @@ export interface PrimesMappingTableRaw {
  * @property {VoterMaterial} voterMaterial - the voter material.
  */
 export interface AuthenticateVoterResponsePayload {
-  verificationCardState: string;
-  voterAuthenticationData: VoterAuthenticationData;
-  verificationCardKeystore: VerificationCardKeystore;
-  votingClientPublicKeys: VotingClientPublicKeys;
-  voterMaterial: VoterMaterial;
-  primesMappingTable: PrimesMappingTableRaw;
+	verificationCardState: string;
+	voterAuthenticationData: VoterAuthenticationData;
+	verificationCardKeystore: VerificationCardKeystore;
+	votingClientPublicKeys: VotingClientPublicKeys;
+	voterMaterial: VoterMaterial;
+	primesMappingTable: PrimesMappingTableRaw;
 }

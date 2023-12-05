@@ -2,7 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { parseLegacyBallot, translateLegacyBallot } from "./ballot-parser";
+import {parseLegacyBallot, translateLegacyBallot} from "./ballot-parser";
 
 /**
  * Provides a typescript api for the ballot parser.
@@ -15,7 +15,7 @@ import { parseLegacyBallot, translateLegacyBallot } from "./ballot-parser";
  * @returns {Promise<any>} the translated ballot.
  */
 export async function translateBallot(ballotToTranslate: any, lang: string): Promise<any> {
-  return translateLegacyBallot(ballotToTranslate, lang);
+	return translateLegacyBallot(ballotToTranslate, lang);
 }
 
 /**
@@ -26,5 +26,5 @@ export async function translateBallot(ballotToTranslate: any, lang: string): Pro
  * @returns {Promise<any>} the translated ballot.
  */
 export async function parseBallot(ballotJson: any, ballotTextsJson: any, lang: string): Promise<any> {
-  return parseLegacyBallot(ballotJson, ballotTextsJson, lang);
+	return parseLegacyBallot(ballotJson, ballotTextsJson, lang);
 }

@@ -8,9 +8,9 @@
  * @property {string} authenticationNonce - nonce, The authentication nonce.
  */
 export interface AuthenticationChallenge {
-  derivedVoterIdentifier: string;
-  derivedAuthenticationChallenge:  string;
-  authenticationNonce: string;
+	derivedVoterIdentifier: string;
+	derivedAuthenticationChallenge: string;
+	authenticationNonce: string;
 }
 
 /**
@@ -18,6 +18,6 @@ export interface AuthenticationChallenge {
  * @property {string} authenticationStep - authStep, the corresponding authentication step.
  */
 export interface AuthenticationChallengeContext {
-  electionEventId: string;
-  authenticationStep:  string;
+	electionEventId: string;
+	authenticationStep: string;
 }

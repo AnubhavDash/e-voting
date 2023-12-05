@@ -16,12 +16,12 @@ import {PrimesMappingTableEntry} from "../../../../model/primes-mapping-table-en
  * @returns {string[]} - the list of semantic information.
  */
 export function getSemanticInformation(primesMappingTable: PrimesMappingTable): string[] {
-  checkNotNull(primesMappingTable);
+	checkNotNull(primesMappingTable);
 
-  // Input
-  const pTable: GroupVector<PrimesMappingTableEntry, GqGroup> = primesMappingTable.pTable;
+	// Input
+	const pTable: GroupVector<PrimesMappingTableEntry, GqGroup> = primesMappingTable.pTable;
 
-  // Operation
-  return pTable.elements.map(entry => entry.semanticInformation);
+	// Operation
+	return pTable.elements.map(entry => entry.semanticInformation);
 }
 

@@ -2,13 +2,13 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { GqElement } from "crypto-primitives-ts/lib/esm/math/gq_element";
-import { ZqElement } from "crypto-primitives-ts/lib/esm/math/zq_element";
-import { HashService } from "crypto-primitives-ts/lib/esm/hashing/hash_service";
-import { stringToInteger } from "crypto-primitives-ts/lib/esm/conversions";
-import { checkArgument, checkNotNull } from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import { CreateConfirmMessageContext } from "./create-confirm-message.types";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
+import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
+import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
+import {stringToInteger} from "crypto-primitives-ts/lib/esm/conversions";
+import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {CreateConfirmMessageContext} from "./create-confirm-message.types";
 
 /**
  * Implements the CreateConfirmMessage algorithm described in the cryptographic protocol.
@@ -20,28 +20,28 @@ import { CreateConfirmMessageContext } from "./create-confirm-message.types";
  * @returns {GqElement} - CK_id, the confirmation key.
  */
 export function createConfirmMessage(
-  context: CreateConfirmMessageContext,
-  ballotCastingKey: string,
-  verificationCardSecretKey: ZqElement
+	context: CreateConfirmMessageContext,
+	ballotCastingKey: string,
+	verificationCardSecretKey: ZqElement
 ): GqElement {
-  checkNotNull(context);
-  const encryptionGroup: GqGroup = checkNotNull(context.encryptionGroup);
-  const l_BCK: number = checkNotNull(context.characterLengthOfTheBallotCastingKey);
+	checkNotNull(context);
+	const encryptionGroup: GqGroup = checkNotNull(context.encryptionGroup);
+	const l_BCK: number = checkNotNull(context.characterLengthOfTheBallotCastingKey);
 
-  const BCK_id: string = checkNotNull(ballotCastingKey);
-  checkArgument(BCK_id.length === l_BCK, `The ballot casting key length must be ${l_BCK}`);
-  checkArgument(BCK_id.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
-  checkArgument(BCK_id.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
-  const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
+	const BCK_id: string = checkNotNull(ballotCastingKey);
+	checkArgument(BCK_id.length === l_BCK, `The ballot casting key length must be ${l_BCK}`);
+	checkArgument(BCK_id.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
+	checkArgument(BCK_id.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
+	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
-  const hashService: HashService = new HashService();
+	const hashService: HashService = new HashService();
 
-  // Cross-checks.
-  checkArgument(encryptionGroup.hasSameOrderAs(k_id.group),
-    "The encryption group of the context must equal the order of the verification card secret key.");
+	// Cross-checks.
+	checkArgument(encryptionGroup.hasSameOrderAs(k_id.group),
+		"The encryption group of the context must equal the order of the verification card secret key.");
 
-  // Operation.
-  const hBCK_id: GqElement = hashService.hashAndSquare(stringToInteger(BCK_id), encryptionGroup);
-  // CK_id
-  return hBCK_id.exponentiate(k_id);
+	// Operation.
+	const hBCK_id: GqElement = hashService.hashAndSquare(stringToInteger(BCK_id), encryptionGroup);
+	// CK_id
+	return hBCK_id.exponentiate(k_id);
 }

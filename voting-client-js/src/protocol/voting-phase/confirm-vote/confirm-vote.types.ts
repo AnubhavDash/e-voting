@@ -2,20 +2,20 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { AuthenticationChallenge } from "../authenticate-voter/get-authentication-challenge.types";
+import {AuthenticationChallenge} from "../authenticate-voter/get-authentication-challenge.types";
 
 /**
  * @property {string} voteCastReturnCode - the vote cast return code.
  */
 export interface ConfirmVoteResponse {
-  voteCastReturnCode: string;
+	voteCastReturnCode: string;
 }
 
 /**
  * @property {string} shortVoteCastReturnCode - the short vote cast return code.
  */
 export interface ConfirmVoteResponsePayload {
-  shortVoteCastReturnCode: string;
+	shortVoteCastReturnCode: string;
 }
 
 /**
@@ -24,9 +24,9 @@ export interface ConfirmVoteResponsePayload {
  * @property {string} verificationCardId - the verification card id.
  */
 export interface ContextIds {
-  electionEventId: string;
-  verificationCardSetId: string;
-  verificationCardId: string;
+	electionEventId: string;
+	verificationCardSetId: string;
+	verificationCardId: string;
 }
 
 /**
@@ -36,8 +36,8 @@ export interface ContextIds {
  * @property {string} encryptionGroup - the serialized encryption group.
  */
 export interface ConfirmVoteRequestPayload {
-  contextIds: ContextIds;
-  authenticationChallenge: AuthenticationChallenge;
-  confirmationKey: string;
-  encryptionGroup: string;
+	contextIds: ContextIds;
+	authenticationChallenge: AuthenticationChallenge;
+	confirmationKey: string;
+	encryptionGroup: string;
 }

@@ -2,16 +2,16 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { ExponentiationProof } from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/exponentiation_proof";
-import { PlaintextEqualityProof } from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/plaintext_equality_proof";
-import { AuthenticationChallenge } from "../authenticate-voter/get-authentication-challenge.types";
-import { ElGamalMultiRecipientCiphertext } from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
+import {ExponentiationProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/exponentiation_proof";
+import {PlaintextEqualityProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/plaintext_equality_proof";
+import {AuthenticationChallenge} from "../authenticate-voter/get-authentication-challenge.types";
+import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
 
 /**
  * @property {string[]} choiceReturnCodes - the short choice return codes.
  */
 export interface SendVoteResponse {
-  choiceReturnCodes: string[];
+	choiceReturnCodes: string[];
 }
 
 /**
@@ -22,18 +22,18 @@ export interface SendVoteResponse {
  * @property {PlaintextEqualityProof} plaintextEqualityProof - pi_EqEnc, the plaintext equality proof.
  */
 export interface Vote {
-  encryptedVote: ElGamalMultiRecipientCiphertext;
-  encryptedPartialChoiceReturnCodes:ElGamalMultiRecipientCiphertext;
-  exponentiatedEncryptedVote: ElGamalMultiRecipientCiphertext;
-  exponentiationProof: ExponentiationProof;
-  plaintextEqualityProof: PlaintextEqualityProof;
+	encryptedVote: ElGamalMultiRecipientCiphertext;
+	encryptedPartialChoiceReturnCodes: ElGamalMultiRecipientCiphertext;
+	exponentiatedEncryptedVote: ElGamalMultiRecipientCiphertext;
+	exponentiationProof: ExponentiationProof;
+	plaintextEqualityProof: PlaintextEqualityProof;
 }
 
 /**
  * @property {string[]} shortChoiceReturnCodes - the short choice return codes
  */
 export interface SendVoteResponsePayload {
-  shortChoiceReturnCodes: string[];
+	shortChoiceReturnCodes: string[];
 }
 
 /**
@@ -42,9 +42,9 @@ export interface SendVoteResponsePayload {
  * @property {string} verificationCardId - the verification card id.
  */
 export interface ContextIds {
-  electionEventId: string;
-  verificationCardSetId: string;
-  verificationCardId: string;
+	electionEventId: string;
+	verificationCardSetId: string;
+	verificationCardId: string;
 }
 
 /**
@@ -56,12 +56,12 @@ export interface ContextIds {
  * @property {string} plaintextEqualityProof - the serialized plaintext equality proof.
  */
 export interface EncryptedVerifiableVote {
-  contextIds: ContextIds;
-  encryptedVote: string;
-  exponentiatedEncryptedVote: string;
-  encryptedPartialChoiceReturnCodes: string;
-  exponentiationProof: string;
-  plaintextEqualityProof: string;
+	contextIds: ContextIds;
+	encryptedVote: string;
+	exponentiatedEncryptedVote: string;
+	encryptedPartialChoiceReturnCodes: string;
+	exponentiationProof: string;
+	plaintextEqualityProof: string;
 }
 
 /**
@@ -71,8 +71,8 @@ export interface EncryptedVerifiableVote {
  * @property {AuthenticationChallenge} authenticationChallenge - the authentication challenge.
  */
 export interface SendVoteRequestPayload {
-  contextIds: ContextIds;
-  encryptionGroup: string;
-  encryptedVerifiableVote: EncryptedVerifiableVote;
-  authenticationChallenge: AuthenticationChallenge;
+	contextIds: ContextIds;
+	encryptionGroup: string;
+	encryptedVerifiableVote: EncryptedVerifiableVote;
+	authenticationChallenge: AuthenticationChallenge;
 }

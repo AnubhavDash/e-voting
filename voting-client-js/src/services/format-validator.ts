@@ -2,6 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
+import {VotingOptionType} from "../protocol/preliminaries/voting-options/encoding/voting-option.type";
 import {FailedValidationError} from "./failed-validation-error";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {
@@ -10,11 +11,10 @@ import {
   CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER,
   MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH
 } from "../protocol/voter-authentication/constants";
-import {VotingOptionType} from "../protocol/preliminaries/voting-options/encoding/voting-option.type";
 
 const BASE64_REGEX: string = "^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{3}=|[A-Za-z0-9+\/]{2}={2})$";
-const BASE16_ALPHABET: string = "a-fA-F0-9";
 const SVK_ALPHABET: string = "a-km-np-z2-9";
+const BASE16_ALPHABET: string = "a-fA-F0-9";
 
 /**
  * Validates that the input string is in Base16 alphabet with lowercase and has length of 32.
@@ -28,8 +28,8 @@ const SVK_ALPHABET: string = "a-km-np-z2-9";
  * @returns {string} - the validated input string.
  */
 export function validateUUID(toValidate: string): string {
-  checkNotNull(toValidate);
-  return validateInAlphabet(toValidate, `^[${BASE16_ALPHABET}]{${CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER}}$`);
+	checkNotNull(toValidate);
+	return validateInAlphabet(toValidate, `^[${BASE16_ALPHABET}]{${CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER}}$`);
 }
 
 /**
@@ -45,8 +45,8 @@ export function validateUUID(toValidate: string): string {
  * @returns {string} - the validated input string.
  */
 export function validateSVK(toValidate: string): string {
-  checkNotNull(toValidate);
-  return validateInAlphabet(toValidate, `^[${SVK_ALPHABET}]{${CHARACTER_LENGTH_OF_START_VOTING_KEY}}$`);
+	checkNotNull(toValidate);
+	return validateInAlphabet(toValidate, `^[${SVK_ALPHABET}]{${CHARACTER_LENGTH_OF_START_VOTING_KEY}}$`);
 }
 
 /**
@@ -62,9 +62,9 @@ export function validateSVK(toValidate: string): string {
  * @returns {string} - the validated input string.
  */
 export function validateBase64String(toValidate: string): string {
-  checkNotNull(toValidate);
-  checkArgument(toValidate.length % 4 === 0);
-  return validateInAlphabet(toValidate, BASE64_REGEX);
+	checkNotNull(toValidate);
+	checkArgument(toValidate.length % 4 === 0);
+	return validateInAlphabet(toValidate, BASE64_REGEX);
 }
 
 /**
@@ -74,8 +74,8 @@ export function validateBase64String(toValidate: string): string {
  * @returns {string} - the validated extended authentication factor.
  */
 export function validateExtendedAuthenticationFactor(toValidate: string): string {
-  checkNotNull(toValidate);
-  return validateInAlphabet(toValidate, "^(\\d{4})(\\d{4})?$");
+	checkNotNull(toValidate);
+	return validateInAlphabet(toValidate, "^(\\d{4})(\\d{4})?$");
 }
 
 /**
@@ -83,10 +83,10 @@ export function validateExtendedAuthenticationFactor(toValidate: string): string
  * @param {string[]} actualVotingOptions - the list of actual voting options. Must be non-null.
  */
 export function validateActualVotingOptions(actualVotingOptions: string[]): void {
-  checkNotNull(actualVotingOptions);
-  actualVotingOptions.forEach(actualVotingOption => {
-    validateActualVotingOption(actualVotingOption);
-  });
+	checkNotNull(actualVotingOptions);
+	actualVotingOptions.forEach(actualVotingOption => {
+		validateActualVotingOption(actualVotingOption);
+	});
 }
 
 /**
@@ -96,19 +96,19 @@ export function validateActualVotingOptions(actualVotingOptions: string[]): void
  * @return {string} - the validated input string.
  */
 export function validateActualVotingOption(actualVotingOption: string): string {
-  checkNotNull(actualVotingOption);
+	checkNotNull(actualVotingOption);
 
-  const identifications: string[] = actualVotingOption.split("\|");
-  checkArgument(identifications.length === 1 || identifications.length === 2 || identifications.length === 3,
-    "The actual voting option should be either one, two or three identifications concatenated using |.");
+	const identifications: string[] = actualVotingOption.split("\|");
+	checkArgument(identifications.length === 1 || identifications.length === 2 || identifications.length === 3,
+		"The actual voting option should be either one, two or three identifications concatenated using |.");
 
-  identifications.forEach(identification => {
-    checkArgument(0 < identification.length && identification.length <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH,
-      "The length of each actual voting option must be in between 1 and 50.");
-    validateXsToken(identification);
-  });
+	identifications.forEach(identification => {
+		checkArgument(0 < identification.length && identification.length <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH,
+			"The length of each actual voting option must be in between 1 and 50.");
+		validateXsToken(identification);
+	});
 
-  return actualVotingOption;
+	return actualVotingOption;
 }
 
 /**
@@ -118,14 +118,14 @@ export function validateActualVotingOption(actualVotingOption: string): string {
  * @return {string} - the validated input string.
  */
 export function validateSemanticInformation(semanticInformation: string): string {
-  validateNonBlankUCS(semanticInformation);
+	validateNonBlankUCS(semanticInformation);
 
-  const isValidPrefix: boolean = Object.values(VotingOptionType)
-      .filter(votingOptionType => semanticInformation.startsWith(votingOptionType))
-      .length === 1
-  checkArgument(isValidPrefix, 'The semantic information prefix is not valid.')
+	const isValidPrefix: boolean = Object.values(VotingOptionType)
+		.filter(votingOptionType => semanticInformation.startsWith(votingOptionType))
+		.length === 1
+	checkArgument(isValidPrefix, 'The semantic information prefix is not valid.')
 
-  return semanticInformation;
+	return semanticInformation;
 }
 
 /**
@@ -133,10 +133,10 @@ export function validateSemanticInformation(semanticInformation: string): string
  * @param {string} ballotCastingKey - the ballot casting key. Must be non-null.
  */
 export function validateBallotCastingKey(ballotCastingKey: string): void {
-  checkNotNull(ballotCastingKey);
-  checkArgument(ballotCastingKey.length === CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY, "The ballot casting key must have the correct size");
-  checkArgument(ballotCastingKey.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
-  checkArgument(ballotCastingKey.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
+	checkNotNull(ballotCastingKey);
+	checkArgument(ballotCastingKey.length === CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY, "The ballot casting key must have the correct size");
+	checkArgument(ballotCastingKey.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
+	checkArgument(ballotCastingKey.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
 }
 
 /**
@@ -147,19 +147,19 @@ export function validateBallotCastingKey(ballotCastingKey: string): void {
  * @return {string} - the validated input string.
  */
 export function validateNonBlankUCS(toValidate: string): string {
-  checkNotNull(toValidate);
-  checkArgument(toValidate.trim().length !== 0, "String to validate must not be blank.");
+	checkNotNull(toValidate);
+	checkArgument(toValidate.trim().length !== 0, "String to validate must not be blank.");
 
-  const encoder: TextEncoder = new TextEncoder();
+	const encoder: TextEncoder = new TextEncoder();
 
-  try {
-    // Check that s is a valid UTF-8 string
-    const buffer: Uint8Array = encoder.encode(toValidate);
-    new Uint8Array(buffer);
-  } catch (e) {
-    throw new Error("The string does not correspond to a valid sequence of UTF-8 encoding.");
-  }
-  return toValidate;
+	try {
+		// Check that s is a valid UTF-8 string
+		const buffer: Uint8Array = encoder.encode(toValidate);
+		new Uint8Array(buffer);
+	} catch (e) {
+		throw new Error("The string does not correspond to a valid sequence of UTF-8 encoding.");
+	}
+	return toValidate;
 }
 
 /**
@@ -170,9 +170,9 @@ export function validateNonBlankUCS(toValidate: string): string {
  * @returns {string}
  */
 export function validateXsToken(toValidate: string): string {
-  checkNotNull(toValidate);
+	checkNotNull(toValidate);
 
-  return validateInAlphabet(toValidate, `^[\\w\-]{1,${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}}$`);
+	return validateInAlphabet(toValidate, `^[\\w\-]{1,${MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}}$`);
 }
 
 /**
@@ -184,12 +184,12 @@ export function validateXsToken(toValidate: string): string {
  * @returns {string}
  */
 function validateInAlphabet(toValidate: string, pattern: string): string {
-  checkNotNull(toValidate);
-  checkNotNull(pattern);
+	checkNotNull(toValidate);
+	checkNotNull(pattern);
 
-  const regExp: RegExp = new RegExp(pattern);
-  if (!toValidate.match(regExp)) {
-    throw new FailedValidationError(`The given string does not comply with the required format. [string: ${toValidate}, format: ${pattern}].`);
-  }
-  return toValidate;
+	const regExp: RegExp = new RegExp(pattern);
+	if (!toValidate.match(regExp)) {
+		throw new FailedValidationError(`The given string does not comply with the required format. [string: ${toValidate}, format: ${pattern}].`);
+	}
+	return toValidate;
 }

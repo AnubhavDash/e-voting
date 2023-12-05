@@ -2,11 +2,11 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import { GqGroup } from "crypto-primitives-ts/lib/esm/math/gq_group";
-import { GroupVector } from "crypto-primitives-ts/lib/esm/group_vector";
-import { PrimeGqElement } from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import { ElGamalMultiRecipientPublicKey } from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
-import { PrimesMappingTable } from "../model/primes-mapping-table";
+import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
+import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
+import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
+import {PrimesMappingTable} from "../model/primes-mapping-table";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 /**
  * @property {ElGamalMultiRecipientPublicKey} electionPublicKey electionPublicKey, the election public key.
@@ -20,14 +20,14 @@ import { PrimesMappingTable } from "../model/primes-mapping-table";
  * @property {number} totalNumberOfWriteIns totalNumberOfWriteIns, the total number write-ins.
  */
 export interface PrimitivesParams {
-  electionPublicKey: ElGamalMultiRecipientPublicKey;
-  choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
-  encryptionGroup: GqGroup;
-  encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup>;
-  actualVotingOptions: string[];
-  semanticInformation: string[];
-  correctnessInformationSelections: string[];
-  correctnessInformationVotingOptions: string[];
-  totalNumberOfWriteIns: number;
-  primesMappingTable: PrimesMappingTable
+	electionPublicKey: ElGamalMultiRecipientPublicKey;
+	choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
+	encryptionGroup: GqGroup;
+	encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup>;
+	actualVotingOptions: string[];
+	semanticInformation: string[];
+	correctnessInformationSelections: string[];
+	correctnessInformationVotingOptions: string[];
+	totalNumberOfWriteIns: number;
+	primesMappingTable: PrimesMappingTable
 }

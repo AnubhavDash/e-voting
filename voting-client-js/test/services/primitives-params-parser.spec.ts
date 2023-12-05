@@ -6,12 +6,12 @@ import {parsePrimitivesParams} from "../../src/services/primitives-params-parser
 
 import authenticateVoterResponseJson from "../tools/data/authenticate-voter-response.json";
 
-describe("Primitives params parser", function(): void {
+describe("Primitives params parser", function (): void {
 
-  test("should parse all the primitives", function(): void {
-    expect(() => parsePrimitivesParams(
-      authenticateVoterResponseJson.votingClientPublicKeys,
-      authenticateVoterResponseJson.primesMappingTable
-    )).not.toThrow();
-  });
+	test("should parse all the primitives", function (): void {
+		expect(() => parsePrimitivesParams(
+			authenticateVoterResponseJson.votingClientPublicKeys,
+			authenticateVoterResponseJson.primesMappingTable
+		)).not.toThrow();
+	});
 });
