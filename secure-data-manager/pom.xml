@@ -18,9 +18,9 @@
 	<name>Secure Data Manager</name>
 
 	<modules>
-		<module>backend</module>
-		<module>frontend</module>
-		<module>packaging</module>
+		<module>secure-data-manager-backend</module>
+		<module>secure-data-manager-frontend</module>
+		<module>secure-data-manager-packaging</module>
 	</modules>
 
 </project>

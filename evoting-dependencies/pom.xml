@@ -136,7 +136,7 @@
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.securedatamanager</groupId>
-				<artifactId>backend</artifactId>
+				<artifactId>secure-data-manager-backend</artifactId>
 				<version>${secure-data-manager.version}</version>
 			</dependency>
 			<dependency>
