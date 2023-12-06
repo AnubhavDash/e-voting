@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandRepository;
 import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.commandmessaging.Context;
 
@@ -32,12 +31,9 @@ public class CommandFacade {
 	private static final Logger LOGGER = LoggerFactory.getLogger(CommandFacade.class);
 
 	private final CommandService commandService;
-	private final CommandRepository commandRepository;
 
-	public CommandFacade(final CommandService commandService,
-			final CommandRepository commandRepository) {
+	public CommandFacade(final CommandService commandService) {
 		this.commandService = commandService;
-		this.commandRepository = commandRepository;
 	}
 
 	@Transactional
@@ -115,13 +111,6 @@ public class CommandFacade {
 					NODE_IDS.size(), allMessagesWithCorrelationId.size()));
 		}
 		return allMessagesWithCorrelationId;
-	}
-
-	@Transactional
-	public String getCorrelationId(final String contextId, final int nodeId) {
-		return commandRepository.findCorrelationId(contextId, Context.MIXING_TALLY_MIX_DEC_ONLINE.toString(), nodeId)
-				.orElseThrow();
-
 	}
 
 	@Transactional

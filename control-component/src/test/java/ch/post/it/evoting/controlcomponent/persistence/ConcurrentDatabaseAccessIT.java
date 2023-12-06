@@ -30,15 +30,15 @@ import org.springframework.test.context.ContextConfiguration;
 
 import com.google.common.base.Strings;
 
-import ch.post.it.evoting.controlcomponent.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponent.BallotBoxRepository;
-import ch.post.it.evoting.controlcomponent.BallotBoxService;
-import ch.post.it.evoting.controlcomponent.ElectionEventEntity;
-import ch.post.it.evoting.controlcomponent.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
+import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
+import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
+import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;

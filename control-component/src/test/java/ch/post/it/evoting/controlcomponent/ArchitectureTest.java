@@ -19,43 +19,45 @@ class ArchitectureTest {
 
 	@ArchTest
 	static final ArchRule NO_DEPS_FROM_CONFIGURATION_PACKAGE = noClasses().that()
-			.resideInAPackage("ch.post.it.evoting.controlcomponent.configuration..")
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.protocol.configuration..")
 			.and()
 			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
-			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.voting..", "ch.post.it.evoting.controlcomponent.tally..");
+			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.protocol.voting..", "ch.post.it.evoting.controlcomponent.protocol.tally..");
 
 	@ArchTest
 	static final ArchRule NO_DEPS_FROM_TALLY_PACKAGE = noClasses().that()
-			.resideInAPackage("ch.post.it.evoting.controlcomponent.tally..")
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.protocol.tally..")
 			.and()
 			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
-			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.voting..", "ch.post.it.evoting.controlcomponent.configuration..");
+			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.protocol.voting..",
+					"ch.post.it.evoting.controlcomponent.protocol.configuration..");
 
 	@ArchTest
 	static final ArchRule NO_DEPS_FROM_VOTING_PACKAGE = noClasses().that()
-			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting..")
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.protocol.voting..")
 			.and()
 			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
-			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.tally..", "ch.post.it.evoting.controlcomponent.configuration..");
+			.resideInAnyPackage("ch.post.it.evoting.controlcomponent.protocol.tally..",
+					"ch.post.it.evoting.controlcomponent.protocol.configuration..");
 
 	@ArchTest
 	static final ArchRule CLASSES_IN_SENDVOTE_SHOULD_NOT_DEPEND_ON_CLASSES_IN_CONFIRMVOTE = noClasses().that()
-			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.sendvote")
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.protocol.voting.sendvote")
 			.and()
 			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
-			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.confirmvote");
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote");
 
 	@ArchTest
 	static final ArchRule CLASSES_IN_CONFIRMEVOTE_SHOULD_NOT_DEPEND_ON_CLASSES_IN_SENDVOTE = noClasses().that()
-			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.confirmvote")
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote")
 			.and()
 			.haveSimpleNameNotEndingWith("IT")
 			.should().dependOnClassesThat()
-			.resideInAPackage("ch.post.it.evoting.controlcomponent.voting.sendvote");
+			.resideInAPackage("ch.post.it.evoting.controlcomponent.protocol.voting.sendvote");
 
 	@ArchTest
 	static final ArchRule CLASSES_THAT_ARE_ANNOTATED_WITH_ENTITY_SHOULD_END_WITH_ENTITY = classes().that()
