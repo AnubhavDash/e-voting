@@ -10,7 +10,7 @@ import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {ProcessCancellationService} from '@vp/ui-services';
 import {MockProvider} from 'ng-mocks';
 import {Store} from '@ngrx/store';
-import {BackAction} from '@vp/util-types';
+import {BackAction, VotingStep} from '@vp/util-types';
 import {getElectionEventId} from '@vp/ui-state';
 import {Observable} from 'rxjs';
 import {take} from 'rxjs/operators';
@@ -60,12 +60,12 @@ describe('confirmDeactivationIfNeeded', () => {
 			});
 	});
 
-	describe('route data with allowedBackPaths', () => {
+	describe('route data with reachableSteps', () => {
 		function runDeactivationGuard(nextURL: string) {
 			return confirmDeactivationIfNeeded(
 				{} as AngularCore.Component,
 				{
-					data: { allowedBackPaths: ['authorized-url'] },
+					data: { reachableSteps: ['authorized-url'] },
 				} as unknown as ActivatedRouteSnapshot,
 				{} as RouterStateSnapshot,
 				{ url: nextURL } as RouterStateSnapshot
@@ -106,7 +106,7 @@ describe('confirmDeactivationIfNeeded', () => {
 			return confirmDeactivationIfNeeded(
 				{} as AngularCore.Component,
 				{
-					data: { allowedBackPaths: ['authorized-url'], backAction },
+					data: { reachableSteps: ['authorized-url'], backAction },
 				} as unknown as ActivatedRouteSnapshot,
 				{} as RouterStateSnapshot,
 				{ url: 'unauthorized-url' } as RouterStateSnapshot
@@ -140,7 +140,7 @@ describe('confirmDeactivationIfNeeded', () => {
 				BackAction.GoToStartVotingPage
 			);
 
-			expect(deactivationUrlTree).toBe('start-voting');
+			expect(deactivationUrlTree).toBe(VotingStep.StartVoting);
 		});
 
 		it('should go back to the legal terms page', (done) => {

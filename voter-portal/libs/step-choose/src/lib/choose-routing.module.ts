@@ -4,15 +4,14 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {ChooseComponent} from './choose/choose.component';
-import {BackAction, RouteData} from '@vp/util-types';
+import {BackAction, RouteData, VotingStep} from '@vp/util-types';
 import {confirmDeactivationIfNeeded, isUserAuthenticated,} from '@vp/ui-guards';
 
 const routes: Routes = [
 	{
-		path: 'choose',
+		path: VotingStep.Choose,
 		data: {
-			stepKey: 'stepper.selectAnswers',
-			allowedBackPaths: ['review'],
+			reachableSteps: [VotingStep.Review],
 			backAction: BackAction.ShowCancelVoteDialog,
 		} as RouteData,
 		canMatch: [isUserAuthenticated],

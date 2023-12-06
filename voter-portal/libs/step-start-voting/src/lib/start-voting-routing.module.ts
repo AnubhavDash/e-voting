@@ -4,15 +4,14 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {StartVotingComponent} from './start-voting/start-voting.component';
-import {BackAction, RouteData} from '@vp/util-types';
+import {BackAction, RouteData, VotingStep} from '@vp/util-types';
 import {confirmDeactivationIfNeeded} from '@vp/ui-guards';
 
 const routes: Routes = [
 	{
-		path: 'start-voting',
+		path: VotingStep.StartVoting,
 		data: {
-			stepKey: 'stepper.startVoting',
-			allowedBackPaths: ['legal-terms'],
+			reachableSteps: [VotingStep.LegalTerms],
 			backAction: BackAction.GoToLegalTermsPage,
 		} as RouteData,
 		canDeactivate: [confirmDeactivationIfNeeded],

@@ -3,13 +3,12 @@
  */
 import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Title} from '@angular/platform-browser';
-import {ActivatedRoute, NavigationEnd, Route, Router} from '@angular/router';
+import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
 import {concatLatestFrom} from '@ngrx/effects';
 import {TranslateService} from '@ngx-translate/core';
-import {AdditionalLegalTerms, Nullable} from '@vp/util-types';
-import {startWith, Subject, Subscription} from 'rxjs';
+import {AdditionalLegalTerms, VotingStep} from '@vp/util-types';
+import {startWith, Subject} from 'rxjs';
 import {filter, map, switchMap, takeUntil} from 'rxjs/operators';
-import {routes} from '../app-routing.module';
 import {ConfigurationService} from '@vp/ui-services';
 
 @Component({
@@ -18,12 +17,11 @@ import {ConfigurationService} from '@vp/ui-services';
 	styleUrls: ['./stepper.component.scss'],
 })
 export class StepperComponent implements OnInit, OnDestroy {
-	steps: string[] = [];
-	currentStep: string | undefined;
+	steps = Object.values(VotingStep);
+	currentStep: VotingStep | undefined;
 	currentStepIndex: number | undefined;
-	destroy$ = new Subject<void>();
 	additionalFirstStep?: string;
-	additionalFirstStepSubscription!: Subscription;
+	destroy$ = new Subject<void>();
 
 	constructor(
 		private readonly router: Router,
@@ -31,15 +29,10 @@ export class StepperComponent implements OnInit, OnDestroy {
 		private readonly translate: TranslateService,
 		private readonly titleService: Title,
 		private readonly configuration: ConfigurationService
-	) {
-		this.steps = routes.reduce((steps, route) => {
-			const step = this.getStepFrom(route);
-			return step ? [...steps, step] : steps;
-		}, [] as string[]);
-	}
+	) {}
 
 	ngOnInit() {
-		this.additionalFirstStepSubscription = this.translate.onLangChange
+		this.translate.onLangChange
 			.pipe(
 				startWith({ lang: this.translate.currentLang }),
 				map(({ lang }) => {
@@ -48,33 +41,38 @@ export class StepperComponent implements OnInit, OnDestroy {
 						additionalLegalTerms &&
 						additionalLegalTerms[lang as keyof AdditionalLegalTerms]
 					);
-				})
+				}),
+				takeUntil(this.destroy$)
 			)
-			.subscribe(
-				(additionalLegalTerms) =>
-					(this.additionalFirstStep = additionalLegalTerms?.stepper)
-			);
+			.subscribe((additionalLegalTerms) => {
+				this.additionalFirstStep = additionalLegalTerms?.stepper;
+			});
 
 		const currentStepChanges$ = this.router.events.pipe(
 			filter((routerEvent) => routerEvent instanceof NavigationEnd),
-			map(() => this.activatedRoute.snapshot.firstChild?.routeConfig),
-			map((currentStep) => this.getStepFrom(currentStep))
+			map(() => {
+				const currentRoute = this.activatedRoute.snapshot.firstChild;
+				return currentRoute ? currentRoute.url[0].path : undefined;
+			})
 		);
 
 		currentStepChanges$
 			.pipe(takeUntil(this.destroy$))
 			.subscribe((currentStep) => {
-				this.currentStep = currentStep;
+				this.currentStep = currentStep as VotingStep;
 				this.currentStepIndex = this.steps.findIndex(
 					(step) => step === currentStep
 				);
+
 				this.setFirstFocus();
 			});
 
 		currentStepChanges$
 			.pipe(
 				filter((currentStep): currentStep is string => !!currentStep),
-				switchMap((currentStep) => this.translate.stream(currentStep)),
+				switchMap((currentStep) =>
+					this.translate.stream(`stepper.${currentStep}`)
+				),
 				concatLatestFrom(() => this.translate.get('common.pageTitle')),
 				takeUntil(this.destroy$)
 			)
@@ -86,13 +84,8 @@ export class StepperComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy() {
-		this.additionalFirstStepSubscription.unsubscribe();
 		this.destroy$.next();
 		this.destroy$.complete();
-	}
-
-	getStepFrom(route: Nullable<Route>): string | undefined {
-		return route?.data?.['stepKey'];
 	}
 
 	private setFirstFocus(): void {

@@ -7,6 +7,7 @@ import {Store} from '@ngrx/store';
 import {getConfig, getIsAuthenticated} from '@vp/ui-state';
 import {merge, Observable, partition} from 'rxjs';
 import {map, mergeMap} from 'rxjs/operators';
+import {VotingStep} from '@vp/util-types';
 
 export const isUserAuthenticated = (): Observable<boolean | UrlTree> => {
 	const store = inject(Store);
@@ -21,7 +22,10 @@ export const isUserAuthenticated = (): Observable<boolean | UrlTree> => {
 		mergeMap(() => store.select(getConfig)),
 		map((config) => {
 			if (config.electionEventId) {
-				return router.createUrlTree(['legal-terms', config.electionEventId]);
+				return router.createUrlTree([
+					VotingStep.LegalTerms,
+					config.electionEventId,
+				]);
 			}
 			return router.createUrlTree(['']);
 		})

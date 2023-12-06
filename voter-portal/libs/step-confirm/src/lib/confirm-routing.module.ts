@@ -4,15 +4,14 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {ConfirmComponent} from './confirm/confirm.component';
-import {BackAction, RouteData} from '@vp/util-types';
+import {BackAction, RouteData, VotingStep} from '@vp/util-types';
 import {confirmDeactivationIfNeeded, isUserAuthenticated,} from '@vp/ui-guards';
 
 const routes: Routes = [
 	{
-		path: 'confirm',
+		path: VotingStep.Confirm,
 		data: {
-			stepKey: 'stepper.voteCast',
-			allowedBackPaths: [],
+			reachableSteps: [],
 			backAction: BackAction.GoToStartVotingPage,
 		} as RouteData,
 		canMatch: [isUserAuthenticated],

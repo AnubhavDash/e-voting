@@ -15,7 +15,7 @@ import {UiDirectivesModule} from '@vp/ui-directives';
 import {ProcessCancellationService} from '@vp/ui-services';
 import {ReviewActions, SHARED_FEATURE_KEY} from '@vp/ui-state';
 import {MockContest, MockContestUserData, MockQuestions, RandomArray,} from '@vp/util-testing';
-import {Ballot, Contest, ContestUserData} from '@vp/util-types';
+import {Ballot, Contest, ContestUserData, VotingStep} from '@vp/util-types';
 import {MockComponent, MockModule, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {of} from 'rxjs';
@@ -59,7 +59,7 @@ describe('ReviewComponent', () => {
 			],
 			imports: [
 				RouterTestingModule.withRoutes([
-					{ path: 'choose', component: ChooseComponent },
+					{ path: VotingStep.Choose, component: ChooseComponent },
 				]),
 				TranslateTestingModule.withTranslations({}),
 				MockModule(UiComponentsModule),

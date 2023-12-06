@@ -7,7 +7,7 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {Store} from '@ngrx/store';
 import {ProcessCancellationService} from '@vp/ui-services';
 import {getElectionEventId} from '@vp/ui-state';
-import {BackAction, RouteData} from '@vp/util-types';
+import {BackAction, RouteData, VotingStep} from '@vp/util-types';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 
@@ -34,9 +34,9 @@ export const confirmDeactivationIfNeeded = (
 	}
 
 	const routeData = currentRoute.data as RouteData;
-	if (routeData?.allowedBackPaths && nextState?.url) {
-		const isBackPathAllowed = routeData.allowedBackPaths.includes(
-			nextState.url.replace(/^\//, '')
+	if (routeData?.reachableSteps && nextState?.url) {
+		const isBackPathAllowed = routeData.reachableSteps.includes(
+			nextState.url.replace(/^\//, '') as VotingStep
 		);
 
 		if (isBackPathAllowed) {
@@ -52,12 +52,12 @@ export const confirmDeactivationIfNeeded = (
 			cancellationService.leaveProcess();
 			return false;
 		case BackAction.GoToStartVotingPage:
-			return router.createUrlTree(['start-voting']);
+			return router.createUrlTree([VotingStep.StartVoting]);
 		case BackAction.GoToLegalTermsPage:
 			return store.select(getElectionEventId).pipe(
 				map((electionEventId) => {
 					return router.createUrlTree(
-						electionEventId ? ['legal-terms', electionEventId] : ['']
+						electionEventId ? [VotingStep.LegalTerms, electionEventId] : ['']
 					);
 				})
 			);
