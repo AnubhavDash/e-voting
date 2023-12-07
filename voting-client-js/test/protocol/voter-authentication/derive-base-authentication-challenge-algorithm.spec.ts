@@ -11,7 +11,7 @@ describe("Derive base authentication challenge", function (): void {
 	const electionEventId: string = "34caee78ed3d4cf981ca06b659f558eb";
 	const startVotingKey: string = "4d65ej2adb4ia6ghhzb52kg6";
 	const extendedAuthenticationFactor: string = "01061944";
-	const challenge: string = "dSkssGP8FYAhcBsPwGTgQ6y4AIiJwI8mvZ5yAqS8lW0=";
+	const challenge: string = "yIbfUp8gYa5lXkAHgv5R1fCr2w+Jhgq0c6jxcL5dgIs=";
 
 	test("should return expected challenge", async function (): Promise<void> {
 		const baseAuthenticationChallenge: string = await deriveBaseAuthenticationChallenge(

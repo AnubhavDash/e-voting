@@ -165,8 +165,8 @@ class VerifyAuthenticationChallengeAlgorithmTest {
 				hash.recursiveHash(HashableString.from(electionEventId), HashableString.from(credentialId), HashableString.from("dAuth"),
 						HashableString.from(authenticationStep.getName()), HashableBigInteger.from(nonce)), 128);
 		final BigInteger timeStep = BigInteger.valueOf(getTimeStep());
-		final byte[] authenticationBytes = argon2.getArgon2id(concat(stringToByteArray(baseAuthenticationChallenge), integerToByteArray(timeStep)),
-				salt);
+		final byte[] k = concat(stringToByteArray(baseAuthenticationChallenge), stringToByteArray("Auth"), integerToByteArray(timeStep));
+		final byte[] authenticationBytes = argon2.getArgon2id(k, salt);
 		final String derivedAuthenticationChallenge = base64.base64Encode(authenticationBytes);
 
 		return new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge, baseAuthenticationChallenge, nonce);

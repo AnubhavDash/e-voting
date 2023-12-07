@@ -104,8 +104,8 @@ public class VerifyAuthenticationChallengeAlgorithm {
 				128);
 
 		for (final long T_i : List.of(T_1, T_0, T_2)) {
-			final byte[] bhhAuth_id_i_prime = argon2.getArgon2id(concat(stringToByteArray(hAuth_id), integerToByteArray(BigInteger.valueOf(T_i))),
-					salt_id);
+			final byte[] k = concat(stringToByteArray(hAuth_id), stringToByteArray("Auth"), integerToByteArray(BigInteger.valueOf(T_i)));
+			final byte[] bhhAuth_id_i_prime = argon2.getArgon2id(k, salt_id);
 			final String hhAuth_id_i_prime = base64.base64Encode(bhhAuth_id_i_prime);
 
 			if (hhAuth_id_i_prime.equals(hhAuth_id)) {

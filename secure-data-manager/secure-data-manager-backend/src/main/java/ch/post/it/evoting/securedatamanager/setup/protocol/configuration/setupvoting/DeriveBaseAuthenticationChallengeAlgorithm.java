@@ -70,7 +70,7 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 		final String EA_id = validate(extendedAuthenticationFactor, extendedAuthenticationFactorLength);
 
 		final byte[] salt_auth = cutToBitLength(hash.recursiveHash(HashableString.from(ee), HashableString.from("hAuth")), 128);
-		final byte[] k = Bytes.concat(stringToByteArray(EA_id), stringToByteArray(SVK_id));
+		final byte[] k = Bytes.concat(stringToByteArray(EA_id), stringToByteArray("Auth"), stringToByteArray(SVK_id));
 		final byte[] bhAuth_id = argon2.getArgon2id(k, salt_auth);
 		return base64.base64Encode(bhAuth_id);
 	}
