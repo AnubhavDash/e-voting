@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-package ch.post.it.evoting.config.commands.encryptionparametersandprimes;
+package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;

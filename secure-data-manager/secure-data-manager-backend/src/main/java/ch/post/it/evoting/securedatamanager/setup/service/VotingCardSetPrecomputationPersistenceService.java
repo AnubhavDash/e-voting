@@ -42,7 +42,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -83,7 +82,6 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	private final CantonConfigConfigService cantonConfigConfigService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final PrimesMappingTableService primesMappingTableService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
 	private final VoterInitialCodesPayloadService voterInitialCodesPayloadService;
@@ -97,7 +95,6 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final PrimesMappingTableService primesMappingTableService,
 			final VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final VoterInitialCodesPayloadService voterInitialCodesPayloadService,
@@ -109,7 +106,6 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 		this.cantonConfigConfigService = cantonConfigConfigService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.primesMappingTableService = primesMappingTableService;
 		this.verificationCardSecretKeyPayloadService = verificationCardSecretKeyPayloadService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.voterInitialCodesPayloadService = voterInitialCodesPayloadService;
@@ -173,7 +169,6 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 				extendedAuthenticationFactors);
 		persistSetupComponentTallyDataPayload(precomputeContext, encryptionGroup, verificationCardIds, verificationCardKeyPairs,
 				ballotBoxesByElectionEvent);
-		persistPrimesMappingTable(precomputeContext, genVerDatOutputs);
 		persistVoterAuthenticationData(precomputeContext, verificationCardIds, startVotingKeys, extendedAuthenticationFactors, ballotId,
 				configuration);
 
@@ -346,19 +341,6 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 		LOGGER.debug("Successfully created and persisted the setup component tally data payload. [electionEventId: {}, verificationCardSet: {}]",
 				electionEventId, verificationCardSetId);
-	}
-
-	private void persistPrimesMappingTable(final VerificationCardSet precomputeContext, final List<GenVerDatOutput> genVerDatOutputs) {
-		final String electionEventId = precomputeContext.electionEventId();
-		final String verificationCardSetId = precomputeContext.verificationCardSetId();
-
-		// The pTable is the same across all chunks.
-		final PrimesMappingTable primesMappingTable = genVerDatOutputs.get(0).getPTable();
-
-		primesMappingTableService.save(electionEventId, verificationCardSetId, primesMappingTable);
-
-		LOGGER.info("Successfully persisted the primes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-				verificationCardSetId);
 	}
 
 	private void persistVoterAuthenticationData(final VerificationCardSet precomputeContext, final List<String> verificationCardIds,

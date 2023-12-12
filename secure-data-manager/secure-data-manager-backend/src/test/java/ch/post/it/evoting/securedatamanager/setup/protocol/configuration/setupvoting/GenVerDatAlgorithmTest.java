@@ -7,18 +7,13 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -35,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.shared.service.VotingCardSetServiceTestBase;
 
@@ -45,9 +39,6 @@ import ch.post.it.evoting.securedatamanager.shared.service.VotingCardSetServiceT
 @DisplayName("GenVerDatAlgorithm")
 @ExtendWith(MockitoExtension.class)
 class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
-
-	private static final List<String> actualVotingOptions = List.of("actualVotingOption1", "actualVotingOption2", "actualVotingOption3");
-	private static final List<String> semantics = List.of("NON_BLANK|semantic 1", "NON_BLANK|semantic 2", "BLANK|semantic 3");
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -95,31 +86,8 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	void generatorEncodedVotingOptionGreaterSecretKesThrows() {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatAlgorithm.genVerDat(2, encodedVotingOptions, actualVotingOptions, semantics, verificationCardSet, setupPublicKey));
+				() -> genVerDatAlgorithm.genVerDat(2, encodedVotingOptions, verificationCardSet, setupPublicKey));
 		assertEquals("The number of voting options must be smaller than or equal to the setup public key length.",
 				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@ParameterizedTest
-	@MethodSource("generateActualVotingOptionsData")
-	void testInvalidVotingOptions(List<String> actualVotingOptions) {
-		FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> genVerDatAlgorithm.genVerDat(2, encodedVotingOptions, actualVotingOptions, semantics, verificationCardSet, setupPublicKey));
-		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
-	}
-
-	static Stream<Arguments> generateActualVotingOptionsData() {
-		return Stream.of(
-				Arguments.of(List.of("a  b", "b", "c")),
-				Arguments.of(List.of("x", "<xyz>", "z"))
-		);
-	}
-
-	@Test
-	void invalidActualVotingOptionsLengthCheck() {
-		List<String> fiftyOne = List.of("a", "b", "c", "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY");
-		FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> genVerDatAlgorithm.genVerDat(2, encodedVotingOptions, fiftyOne, semantics, verificationCardSet, setupPublicKey));
-		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
 }

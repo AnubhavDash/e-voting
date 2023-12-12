@@ -41,11 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformationValidation;
 import ch.post.it.evoting.securedatamanager.setup.service.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
@@ -84,8 +80,6 @@ public class GenVerDatAlgorithm {
 	 *
 	 * @param eligibleVoters       N<sub>E</sub>, the number of eligible voters. Must be strictly greater than 0.
 	 * @param encodedVotingOptions p&#771;, the encoded voting options as prime numbers. Must be non-null.
-	 * @param actualVotingOptions  v&#771;, the actual voting options. Must be non-null.
-	 * @param semanticInformation  sigma, the semantic information. Must be non-null.
 	 * @param verificationCardSet  the corresponding verification card set. Must be non-null.
 	 * @param setupPublicKey       pk<sub>setup</sub>, the setup public key. Must be non-null.
 	 * @return the generated verification data as a {@link GenVerDatOutput}.
@@ -106,19 +100,14 @@ public class GenVerDatAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
-			final List<String> actualVotingOptions, final List<String> semanticInformation, final VerificationCardSet verificationCardSet,
-			final ElGamalMultiRecipientPublicKey setupPublicKey) {
+			final VerificationCardSet verificationCardSet, final ElGamalMultiRecipientPublicKey setupPublicKey) {
 
 		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
 		final int N_E = eligibleVoters;
 
 		checkNotNull(encodedVotingOptions);
-		checkNotNull(actualVotingOptions);
-		checkNotNull(semanticInformation);
 
 		final List<PrimeGqElement> p_tilde = encodedVotingOptions;
-		final List<String> v_tilde = actualVotingOptions.stream().parallel().map(ActualVotingOptionsValidation::validate).toList();
-		final List<String> sigma = semanticInformation.stream().parallel().map(SemanticInformationValidation::validate).toList();
 
 		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
 		final GqGroup gqGroup = setupPublicKey.getGroup();
@@ -130,10 +119,6 @@ public class GenVerDatAlgorithm {
 		final Alphabet A_SVK = StartVotingKeyAlphabet.getInstance();
 		final int n = p_tilde.size();
 		final int omega = pk_setup.size();
-
-		checkArgument(n == v_tilde.size() && n == sigma.size(),
-				"The encoded voting options, the actual voting options and the semantic information must have the same size [p_tilde_size: %s, v_tilde_size: %s, sigma_size: %s]",
-				n, v_tilde.size(), sigma.size());
 
 		// Require.
 		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup public key length.");
@@ -205,9 +190,6 @@ public class GenVerDatAlgorithm {
 
 		List<String> L_pCC = verificationData.stream().flatMap(v -> v.L_pCC_id.stream()).toList();
 		L_pCC = order(new ArrayList<>(L_pCC));
-		final List<PrimesMappingTableEntry> pTable_entries = IntStream.rangeClosed(0, n - 1)
-				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i), sigma.get(i), tau.get(i)))
-				.toList();
 
 		// Outputs.
 		final List<String> vc = verificationData.stream().map(VerificationData::vc_id).toList();
@@ -229,7 +211,6 @@ public class GenVerDatAlgorithm {
 				.setBallotCastingKeys(BCK)
 				.setEncryptedHashedPartialChoiceReturnCodes(GroupVector.from(c_pCC))
 				.setEncryptedHashedConfirmationKeys(GroupVector.from(c_ck))
-				.setPTable(PrimesMappingTable.from(pTable_entries))
 				.build();
 	}
 

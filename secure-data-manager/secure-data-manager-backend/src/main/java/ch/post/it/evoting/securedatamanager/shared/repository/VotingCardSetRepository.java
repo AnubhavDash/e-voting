@@ -7,6 +7,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.Collections.singletonMap;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -131,6 +132,32 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	}
 
 	/**
+	 * The verification card set identifier which belongs to the specified ballot box.
+	 *
+	 * @param ballotBoxId the ballot box identifier.
+	 * @return the verification card set identifier.
+	 * @throws DatabaseException failed to find the identifier.
+	 */
+	public String getVerificationCardSetIdByBallotBox(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		final String sql = "select id from " + entityName() + " where ballotBox.id = :ballotBoxId";
+		final Map<String, Object> parameters = singletonMap("ballotBoxId", ballotBoxId);
+		final List<ODocument> documents;
+		try {
+			documents = selectDocuments(sql, parameters, -1);
+		} catch (final OException e) {
+			throw new DatabaseException("Failed to list ids.", e);
+		}
+		final List<String> ids = new ArrayList<>(documents.size());
+		for (final ODocument document : documents) {
+			ids.add(document.field("id", String.class));
+		}
+
+		return getVerificationCardSetId(ids.get(0));
+	}
+
+	/**
 	 * Finds all voting card set ids related to the given election event id.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
@@ -226,7 +253,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		validateUUID(verificationCardSetId);
 
 		final Map<String, Object> attributes = singletonMap(JsonConstants.VERIFICATION_CARD_SET_ID, verificationCardSetId);
-		String votingCardSetAsJson = find(attributes);
+		final String votingCardSetAsJson = find(attributes);
 		if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
 			return "";
 		}

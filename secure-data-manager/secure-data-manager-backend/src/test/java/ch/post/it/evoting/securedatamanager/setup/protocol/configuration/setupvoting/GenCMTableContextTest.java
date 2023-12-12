@@ -31,7 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -117,8 +116,9 @@ class GenCMTableContextTest extends TestGroupSetup {
 	@Test
 	@DisplayName("invalid setup secret key size throws IllegalArgumentException")
 	void invalidSetupSecretKeySizeThrows() {
-		final ZqElement keyElement = zqGroupGenerator.genRandomZqElementMember();
-		final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(GroupVector.of(keyElement));
+		final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, OMEGA + 1)
+				.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
+				.collect(GroupVector.toGroupVector()));
 		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
@@ -127,7 +127,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 				.setCorrectnessInformation(correctnessInformation);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals("The setup secret key must have omega elements.", exception.getMessage());
+		assertEquals("The setup secret key must have at most omega elements.", exception.getMessage());
 	}
 
 	@Test

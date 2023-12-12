@@ -188,6 +188,31 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	}
 
 	/**
+	 * Lists the id of the ballot boxes which belongs to the specified ballot.
+	 *
+	 * @param ballotId the ballot identifier.
+	 * @return the ballot box ids.
+	 * @throws DatabaseException failed to list identifiers.
+	 */
+	public List<String> listBallotBoxIds(final String ballotId) {
+		validateUUID(ballotId);
+
+		final String sql = "select id from " + entityName() + " where ballot.id = :ballotId";
+		final Map<String, Object> parameters = singletonMap("ballotId", ballotId);
+		final List<ODocument> documents;
+		try {
+			documents = selectDocuments(sql, parameters, -1);
+		} catch (final OException e) {
+			throw new DatabaseException("Failed to list ids.", e);
+		}
+		final List<String> ids = new ArrayList<>(documents.size());
+		for (final ODocument document : documents) {
+			ids.add(document.field("id", String.class));
+		}
+		return ids;
+	}
+
+	/**
 	 * Updates the content of a ballotBox with the alias of its related ballot.
 	 *
 	 * @param ballotBoxIds - the list of ballotboxes to update.

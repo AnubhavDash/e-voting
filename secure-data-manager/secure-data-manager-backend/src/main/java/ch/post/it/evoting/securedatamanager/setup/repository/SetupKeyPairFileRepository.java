@@ -61,8 +61,14 @@ public class SetupKeyPairFileRepository {
 		checkNotNull(setupKeyPair);
 
 		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
-		final Path setupKeyPairPath = offlinePath.resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
+		try {
+			Files.createDirectories(offlinePath);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to create OFFLINE directory. [path: %s]", offlinePath),
+					e);
+		}
 
+		final Path setupKeyPairPath = offlinePath.resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
 		try {
 			final Path writePath = Files.write(setupKeyPairPath, objectMapper.writeValueAsBytes(setupKeyPair));
 			LOGGER.debug("Successfully persisted setup key pair. [electionEventId: {}, path: {}]", electionEventId, setupKeyPairPath);

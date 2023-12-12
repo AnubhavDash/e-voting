@@ -113,7 +113,7 @@ public class GenCMTableContext {
 			checkArgument(encryptionGroup.hasSameOrderAs(setupSecretKey.getGroup()),
 					"The setup secret key must have the same group order than the encryption group.");
 
-			checkArgument(setupSecretKey.size() == OMEGA, "The setup secret key must have omega elements.");
+			checkArgument(setupSecretKey.size() <= OMEGA, "The setup secret key must have at most omega elements.");
 			checkArgument(!correctnessInformation.isEmpty() && correctnessInformation.size() <= OMEGA,
 					"The correctness information must be in range [1, %s]", OMEGA);
 

@@ -36,7 +36,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.setup.service.ElectionsConfigFactory;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
@@ -50,7 +49,6 @@ import ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventRepos
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectoralBoardRepository;
 import ch.post.it.evoting.securedatamanager.shared.repository.EntityRepository;
 import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.service.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.service.PathResolver;
 
@@ -75,7 +73,6 @@ public class PreconfigurationRepository {
 	private final AdministrationBoardRepository administrationBoardRepository;
 	private final ObjectReader jsonReader;
 	private final CantonConfigConfigFileRepository cantonConfigConfigFileRepository;
-	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 
@@ -89,7 +86,6 @@ public class PreconfigurationRepository {
 			final AdministrationBoardRepository administrationBoardRepository,
 			final ObjectReader jsonReader,
 			final CantonConfigConfigFileRepository cantonConfigConfigFileRepository,
-			final EncryptionParametersPayloadService encryptionParametersPayloadService,
 			final ObjectMapper objectMapper,
 			final PathResolver pathResolver) {
 		this.electionEventRepository = electionEventRepository;
@@ -101,7 +97,6 @@ public class PreconfigurationRepository {
 		this.administrationBoardRepository = administrationBoardRepository;
 		this.jsonReader = jsonReader;
 		this.cantonConfigConfigFileRepository = cantonConfigConfigFileRepository;
-		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 	}
@@ -115,14 +110,12 @@ public class PreconfigurationRepository {
 	public String createElectionsConfig() throws IOException {
 		LOGGER.debug("Creating the elections_config...");
 
-		// Get input files (configuration-anonymized.xml and encryptionParameters.json)
+		// Get input file (configuration-anonymized.xml)
 		final Configuration configuration = cantonConfigConfigFileRepository.loadPreconfiguration()
 				.orElseThrow(() -> new IllegalArgumentException(
 						"A configuration-anonymized.xml file in sdm/input is needed for the election event pre-configuration."));
 		checkState(configuration.getHeader().getVoterTotal() == configuration.getRegister().getVoter().size(),
 				"The counted number of voters in the configuration-anonymized does not equal the voter total.");
-
-		final EncryptionParametersPayload encryptionParametersPayload = encryptionParametersPayloadService.loadPreconfiguration();
 
 		// Create and save elections_config
 		final ObjectNode electionsConfig = ElectionsConfigFactory.createElectionsConfig(configuration);
@@ -135,14 +128,12 @@ public class PreconfigurationRepository {
 			throw new UncheckedIOException("Failed to serialize elections_config.", e);
 		}
 
-		// Copy the input files to sdm/{ee}/CUSTOMER/input
+		// Copy the input file to sdm/{ee}/CUSTOMER/input
 		final String electionEventId = electionsConfig.get(JsonConstants.ELECTION_EVENTS).get(0).get(JsonConstants.ID).asText();
 		cantonConfigConfigFileRepository.save(electionEventId, configuration);
-		encryptionParametersPayloadService.save(electionEventId, encryptionParametersPayload);
 
-		// Rename the input files to {ee}-configuration-anonymized and {ee}-encryptionParameters
+		// Rename the input file to {ee}-configuration-anonymized
 		cantonConfigConfigFileRepository.renameConfigurationFile(electionEventId);
-		encryptionParametersPayloadService.renameEncryptionParametersFile(electionEventId);
 
 		LOGGER.info("Election pre-configuration completed.");
 

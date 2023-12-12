@@ -27,10 +27,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.domain.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.shared.repository.BallotRepository;
+import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 
@@ -45,17 +48,26 @@ public class BallotConfigService {
 
 	private final ObjectMapper objectMapper;
 	private final BallotRepository ballotRepository;
+	private final BallotBoxService ballotBoxService;
 	private final BallotUpdateService ballotUpdateService;
+	private final VotingCardSetRepository votingCardSetRepository;
+	private final PrimesMappingTableService primesMappingTableService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public BallotConfigService(
 			final ObjectMapper objectMapper,
 			final BallotRepository ballotRepository,
+			final BallotBoxService ballotBoxService,
 			final BallotUpdateService ballotUpdateService,
+			final VotingCardSetRepository votingCardSetRepository,
+			final PrimesMappingTableService primesMappingTableService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		this.objectMapper = objectMapper;
 		this.ballotRepository = ballotRepository;
+		this.ballotBoxService = ballotBoxService;
 		this.ballotUpdateService = ballotUpdateService;
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.primesMappingTableService = primesMappingTableService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
@@ -74,7 +86,11 @@ public class BallotConfigService {
 		final JsonObject ballot = getValidBallot(electionEventId, ballotId);
 		final JsonObject modifiedBallot = removeBallotMetaData(ballot);
 
-		final JsonObject updatedBallot = ballotUpdateService.updateOptionsRepresentation(electionEventId, modifiedBallot);
+		final String ballotBoxId = ballotBoxService.listBallotBoxIds(ballotId).get(0);
+		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetIdByBallotBox(ballotBoxId);
+		final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+
+		final JsonObject updatedBallot = ballotUpdateService.updateOptionsRepresentation(electionEventId, modifiedBallot, primesMappingTable);
 		ballotRepository.updateBallotContests(ballotId, updatedBallot.getJsonArray(JsonConstants.CONTESTS).toString());
 		LOGGER.debug("Ballot options representation updated. [electionEventId: {}, ballotId:{}]", electionEventId, ballotId);
 

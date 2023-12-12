@@ -11,7 +11,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -112,22 +111,6 @@ class SetupKeyPairFileRepositoryTest {
 		@DisplayName("invalid election end id throws FailedValidationException")
 		void saveInvalidElectionEventId() {
 			assertThrows(FailedValidationException.class, () -> setupKeyPairFileRepositoryTemp.save(INVALID_ELECTION_EVENT_ID, setupKeyPair));
-		}
-
-		@Test
-		@DisplayName("invalid path throws UncheckedIOException")
-		void saveInvalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
-			final SetupKeyPairFileRepository repository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-					encryptionParametersPayloadService);
-
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(ELECTION_EVENT_ID, setupKeyPair));
-
-			final Path setupKeyPairPath = pathResolver.resolveOfflinePath(ELECTION_EVENT_ID).resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
-			final String errorMessage = String.format("Failed to serialize setup key pair. [electionEventId: %s, path: %s]", ELECTION_EVENT_ID,
-					setupKeyPairPath);
-
-			assertEquals(errorMessage, exception.getMessage());
 		}
 
 		@Nested

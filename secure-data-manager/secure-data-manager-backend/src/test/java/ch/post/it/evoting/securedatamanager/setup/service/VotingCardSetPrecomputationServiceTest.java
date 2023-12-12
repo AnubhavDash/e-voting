@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.setup.service;
 import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -46,7 +45,6 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFac
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
@@ -212,8 +210,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 			smallPrimeGroupMembers = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 3);
 		} while (smallPrimeGroupMembers.contains(gqGroup.getGenerator()) || // avoid generator g
 				new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
-		final GroupVector<PrimeGqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
-		final PrimesMappingTable pTable = genPrimesMappingTable(finalSmallPrimeGroupMembers);
 
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(verificationCardIds)
@@ -223,7 +219,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				.setBallotCastingKeys(ballotCastingKeys)
 				.setEncryptedHashedPartialChoiceReturnCodes(returnCodes)
 				.setEncryptedHashedConfirmationKeys(confirmationKey)
-				.setPTable(pTable)
 				.build();
 	}
 

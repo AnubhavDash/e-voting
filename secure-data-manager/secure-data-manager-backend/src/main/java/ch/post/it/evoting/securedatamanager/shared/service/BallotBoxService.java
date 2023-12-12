@@ -231,6 +231,18 @@ public class BallotBoxService {
 	}
 
 	/**
+	 * Lists the id of the ballot boxes which belongs to the specified ballot.
+	 *
+	 * @param ballotId the ballot identifier.
+	 * @return the ballot box ids.
+	 * @DatabaseException failed to list identifiers.
+	 */
+	public List<String> listBallotBoxIds(final String ballotId) {
+		validateUUID(ballotId);
+		return ballotBoxRepository.listBallotBoxIds(ballotId);
+	}
+
+	/**
 	 * Checks if the given ballot box has the {@link BallotBoxStatus#DECRYPTED} status.
 	 *
 	 * @param ballotBoxId the ballot box id to check.

@@ -219,16 +219,14 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	/**
 	 * We limit the number of elements saved in the cache.
 	 * <p>
-	 * Let k=min(numberOfSmallPrimes, cacheSize / 2). We save the first k small primes and the first k setup public key's elements. The cache will
-	 * have a total of 2*k elements.
+	 * Let k=min(numberOfSmallPrimes, cacheSize / 2) and l=min(setupPublicKeyLength, k). We save the first k small primes and the first l setup public
+	 * key's elements. The cache will have a total of k+l elements.
 	 * </p>
 	 */
 	private void prepareFixedBaseOptimizations(final GqGroup encryptionGroup, final ElGamalMultiRecipientPublicKey setupPublicKey,
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimes) {
 		final int numberOfSmallPrimesSaved = min(smallPrimes.size(), maxCacheSize / 2);
-		final int numberOfSetupPublicKeyElementsSaved = numberOfSmallPrimesSaved;
-		checkState(numberOfSetupPublicKeyElementsSaved <= setupPublicKey.size(),
-				"The number of small primes must be smaller than or equal to the setup public key length.");
+		final int numberOfSetupPublicKeyElementsSaved = min(setupPublicKey.size(), numberOfSmallPrimesSaved);
 
 		LOGGER.debug(
 				"Preparing for fixed-base optimizations if supported. [cacheSize: {}, numberOfSmallPrimesSaved: {}, numberOfSetupPublicKeyElementsSaved: {}]",

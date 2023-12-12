@@ -7,7 +7,6 @@ import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -61,7 +60,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
@@ -125,8 +123,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreService;
 	@Mock
-	private PrimesMappingTableService primesMappingTableService;
-	@Mock
 	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	@Mock
 	private VerificationCardSecretKeyPayloadService verificationCardSecretKeyPayloadService;
@@ -144,7 +140,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 				cantonConfigConfigService,
 				setupComponentVerificationDataPayloadFileRepository,
 				signatureKeystoreService,
-				primesMappingTableService,
 				verificationCardSecretKeyPayloadService,
 				setupComponentTallyDataPayloadService,
 				voterInitialCodesPayloadService,
@@ -178,7 +173,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).remove(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).store(any());
 			when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(ELECTION_EVENT_ID.getBytes(StandardCharsets.UTF_8));
-			doNothing().when(primesMappingTableService).save(any(), any(), any());
 			doNothing().when(setupComponentTallyDataPayloadService).save(any());
 			doNothing().when(verificationCardSecretKeyPayloadService).save(any());
 			doNothing().when(voterInitialCodesPayloadService).save(any(), any());
@@ -225,7 +219,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			verify(verificationCardSecretKeyPayloadService).save(any());
 			verify(voterInitialCodesPayloadService).save(any(), any());
 			verify(setupComponentTallyDataPayloadService).save(any());
-			verify(primesMappingTableService).save(any(), any(), any());
 			verify(setupComponentVoterAuthenticationPayloadService).save(any());
 		}
 
@@ -302,8 +295,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 				smallPrimeGroupMembers = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 3);
 			} while (smallPrimeGroupMembers.contains(gqGroup.getGenerator()) || // avoid generator g
 					new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
-			final GroupVector<PrimeGqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
-			final PrimesMappingTable pTable = genPrimesMappingTable(finalSmallPrimeGroupMembers);
 
 			return new GenVerDatOutput.Builder()
 					.setVerificationCardIds(verificationCardIds)
@@ -313,7 +304,6 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					.setBallotCastingKeys(ballotCastingKeys)
 					.setEncryptedHashedPartialChoiceReturnCodes(returnCodes)
 					.setEncryptedHashedConfirmationKeys(confirmationKey)
-					.setPTable(pTable)
 					.build();
 		}
 	}

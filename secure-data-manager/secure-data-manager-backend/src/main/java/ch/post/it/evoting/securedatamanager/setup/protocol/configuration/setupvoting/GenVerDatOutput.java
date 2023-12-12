@@ -15,7 +15,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
  * Holds the output of the genVerDat algorithm.
@@ -33,7 +32,6 @@ public class GenVerDatOutput {
 	private final List<String> ballotCastingKeys;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
-	private final PrimesMappingTable pTable;
 
 	private GenVerDatOutput(
 			final List<String> verificationCardIds,
@@ -42,8 +40,7 @@ public class GenVerDatOutput {
 			final List<String> partialChoiceReturnCodesAllowList,
 			final List<String> ballotCastingKeys,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys,
-			final PrimesMappingTable pTable) {
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys) {
 
 		checkNotNull(verificationCardIds);
 		checkNotNull(startVotingKeys);
@@ -51,7 +48,6 @@ public class GenVerDatOutput {
 		checkNotNull(partialChoiceReturnCodesAllowList);
 		checkNotNull(ballotCastingKeys);
 		checkNotNull(encryptedHashedConfirmationKeys);
-		checkNotNull(pTable);
 		final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
 		final List<String> startVotingKeysCopy = List.copyOf(startVotingKeys);
 		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairsCopy = List.copyOf(verificationCardKeyPairs);
@@ -80,8 +76,6 @@ public class GenVerDatOutput {
 
 		checkArgument(hasNoDuplicates(verificationCardIdsCopy), "The vector of verification card ids must not contain any duplicated element.");
 
-		checkArgument(pTable.size() == n, "The primes mapping table must be of size n.");
-
 		this.gqGroup = group;
 		this.verificationCardIds = verificationCardIdsCopy;
 		this.startVotingKeys = startVotingKeysCopy;
@@ -90,7 +84,6 @@ public class GenVerDatOutput {
 		this.ballotCastingKeys = ballotCastingKeysCopy;
 		this.encryptedHashedPartialChoiceReturnCodes = encryptedHashedPartialChoiceReturnCodes;
 		this.encryptedHashedConfirmationKeys = encryptedHashedConfirmationKeys;
-		this.pTable = pTable;
 	}
 
 	public List<String> getVerificationCardIds() {
@@ -121,10 +114,6 @@ public class GenVerDatOutput {
 		return List.copyOf(encryptedHashedConfirmationKeys);
 	}
 
-	public PrimesMappingTable getPTable() {
-		return pTable;
-	}
-
 	public int size() {
 		return this.size;
 	}
@@ -141,7 +130,6 @@ public class GenVerDatOutput {
 		private List<String> ballotCastingKeys;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
-		private PrimesMappingTable pTable;
 
 		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
@@ -180,14 +168,9 @@ public class GenVerDatOutput {
 			return this;
 		}
 
-		public Builder setPTable(final PrimesMappingTable pTable) {
-			this.pTable = pTable;
-			return this;
-		}
-
 		public GenVerDatOutput build() {
 			return new GenVerDatOutput(verificationCardIds, startVotingKeys, verificationCardKeyPairs, partialChoiceReturnCodesAllowList,
-					ballotCastingKeys, encryptedHashedPartialChoiceReturnCodes, encryptedHashedConfirmationKeys, pTable);
+					ballotCastingKeys, encryptedHashedPartialChoiceReturnCodes, encryptedHashedConfirmationKeys);
 		}
 	}
 

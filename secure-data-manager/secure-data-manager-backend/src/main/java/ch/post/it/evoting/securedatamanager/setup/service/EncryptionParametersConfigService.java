@@ -71,6 +71,20 @@ public class EncryptionParametersConfigService {
 		return getEncryptionParametersPayload(electionEventId).getSmallPrimes();
 	}
 
+	/**
+	 * Loads the seed for the given {@code electionEventId}.
+	 *
+	 * @param electionEventId the election event id for which to get the encryption parameters. Must be non-null and a valid UUID.
+	 * @return the encryption parameters' seed.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 * @throws IllegalStateException     if the encryption parameters are not found for this {@code electionEventId}.
+	 */
+	public String loadSeed(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return getEncryptionParametersPayload(electionEventId).getSeed();
+	}
+
 	private EncryptionParametersPayload getEncryptionParametersPayload(final String electionEventId) {
 		final EncryptionParametersPayload encryptionParametersPayload = encryptionParametersPayloadFileRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(

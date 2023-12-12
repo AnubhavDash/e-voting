@@ -90,8 +90,6 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = ballot.getEncodedVotingOptions().stream()
 				.map(value -> PrimeGqElementFactory.fromValue(value, encryptionGroup))
 				.collect(GroupVector.toGroupVector());
-		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
-		final List<String> semanticInformation = ballot.getSemanticInformation();
 
 		// Build full-sized chunks (i.e. with `chunkSize` elements)
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
@@ -104,8 +102,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 					// Generate verification data. Since we chunk the payloads, we are not directly working with the number of eligible voters (N_E),
 					// but rather with the chunk size as input of the algorithm.
 					final GenVerDatOutput genVerDatOutput =
-							genVerDatAlgorithm.genVerDat(chunkSize, encodedVotingOptions, actualVotingOptions, semanticInformation, precomputeContext,
-									setupPublicKey);
+							genVerDatAlgorithm.genVerDat(chunkSize, encodedVotingOptions, precomputeContext, setupPublicKey);
 
 					LOGGER.info(
 							"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
@@ -121,8 +118,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 					verificationCardSetId, fullChunkCount);
 			genVerDatOutputs.add(
-					genVerDatAlgorithm.genVerDat(lastChunkSize, encodedVotingOptions, actualVotingOptions, semanticInformation, precomputeContext,
-							setupPublicKey));
+					genVerDatAlgorithm.genVerDat(lastChunkSize, encodedVotingOptions, precomputeContext, setupPublicKey));
 			LOGGER.info(
 					"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 					verificationCardSetId, fullChunkCount);

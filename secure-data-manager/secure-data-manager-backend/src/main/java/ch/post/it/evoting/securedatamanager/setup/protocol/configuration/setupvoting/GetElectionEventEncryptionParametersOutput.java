@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-package ch.post.it.evoting.config.commands.encryptionparametersandprimes;
+package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;

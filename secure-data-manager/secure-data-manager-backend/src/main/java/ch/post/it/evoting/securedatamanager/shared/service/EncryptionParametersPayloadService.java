@@ -6,15 +6,12 @@ package ch.post.it.evoting.securedatamanager.shared.service;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.IOException;
-
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.shared.Constants;
 import ch.post.it.evoting.securedatamanager.shared.repository.EncryptionParametersPayloadFileRepository;
 
 /**
@@ -58,29 +55,6 @@ public class EncryptionParametersPayloadService {
 		return encryptionParametersPayloadFileRepository.findById(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Requested encryption parameters payload is not present. [electionEventId: %s]", electionEventId)));
-	}
-
-	/**
-	 * Loads the encryption parameters the {@value Constants#SDM_INPUT_FILES_BASE_DIR} directory for the pre-configuration phase.
-	 *
-	 * @return the encryption parameters.
-	 * @throws IllegalStateException if the requested encryption parameters payload is not present. </li>
-	 */
-	public EncryptionParametersPayload loadPreconfiguration() {
-		return encryptionParametersPayloadFileRepository.find()
-				.orElseThrow(() -> new IllegalStateException(
-						"An encryptionParameters.json file in sdm/input is needed for the election event pre-configuration."));
-	}
-
-	/**
-	 * Renames the encryption parameters file from {@value Constants#CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON} to
-	 * {ee}-{@value Constants#CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON} at the end of the pre-configuration phase.
-	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 */
-	public void renameEncryptionParametersFile(final String electionEventId) throws IOException {
-		validateUUID(electionEventId);
-		encryptionParametersPayloadFileRepository.renameEncryptionParametersFile(electionEventId);
 	}
 
 	/**

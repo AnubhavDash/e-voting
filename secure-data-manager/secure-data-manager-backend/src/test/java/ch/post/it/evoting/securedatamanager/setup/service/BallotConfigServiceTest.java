@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -13,6 +14,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.Security;
+import java.util.List;
 
 import jakarta.json.JsonObject;
 
@@ -28,9 +30,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.securedatamanager.shared.domain.DatabaseException;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.repository.BallotRepository;
+import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 
@@ -42,6 +52,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 class BallotConfigServiceTest {
 
 	private static final String ELECTION_EVENT_ID = "bf346e85f64747dda4f37a64439bc942";
+	private static final Random random = RandomFactory.createRandom();
 
 	private static String JSON_BALLOT_WITHOUT_REPRESENTATIONS;
 
@@ -56,6 +67,13 @@ class BallotConfigServiceTest {
 
 	@Mock
 	private BallotRepository ballotRepositoryMock;
+	@Mock
+	private PrimesMappingTableService primesMappingTableService;
+	@Mock
+	private BallotBoxService ballotBoxService;
+
+	@Mock
+	private VotingCardSetRepository votingCardSetRepository;
 
 	@Mock
 	private BallotUpdateService ballotUpdateService;
@@ -186,7 +204,14 @@ class BallotConfigServiceTest {
 					""";
 		final JsonObject jsonObject = JsonUtils.getJsonObject(value);
 
-		when(ballotUpdateService.updateOptionsRepresentation(anyString(), any())).thenReturn(jsonObject);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GroupTestData.getLargeGqGroup());
+		when(primesMappingTableService.load(anyString(), anyString())).thenReturn(primesMappingTable);
+
+		when(ballotBoxService.listBallotBoxIds(anyString())).thenReturn(List.of(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())));
+		when(votingCardSetRepository.getVerificationCardSetIdByBallotBox(anyString())).thenReturn(
+				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()));
+
+		when(ballotUpdateService.updateOptionsRepresentation(anyString(), any(), any())).thenReturn(jsonObject);
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn(JSON_BALLOT_WITHOUT_REPRESENTATIONS);
 
@@ -204,8 +229,8 @@ class BallotConfigServiceTest {
 
 	@ParameterizedTest
 	@NullSource
-	@ValueSource(strings = {"{}", ""})
-	void signBallot(String returnValue) {
+	@ValueSource(strings = { "{}", "" })
+	void signBallot(final String returnValue) {
 		final String ballotId = "8365b61d3f194c11bbd03e421462b6ad";
 
 		when(ballotRepositoryMock.list(anyMap())).thenReturn(returnValue);
