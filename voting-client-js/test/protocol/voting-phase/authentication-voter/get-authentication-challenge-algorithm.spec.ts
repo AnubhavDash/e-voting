@@ -4,11 +4,12 @@
 
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import {FailedValidationError} from "../../../../src/services/failed-validation-error";
+import {FailedValidationError} from "../../../../src/domain/validations/failed-validation-error";
 import {AuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../../../../src/protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 
 import getAuthenticationChallengeJson from "./get-authentication-challenge.json";
+import {SVK_ALPHABET} from "../../../../src/domain/start-voting-key-alphabet";
 
 describe("Get authentication challenge", function (): void {
 
@@ -134,7 +135,7 @@ describe("Get authentication challenge", function (): void {
 
 	test("should throw an Error when given non valid start voting key", async function (): Promise<void> {
 		const nonValidStartVotingKey: string = "111111111111111111111111";
-		const expectedErrorMessage: string = `The given string does not comply with the required format. [string: ${nonValidStartVotingKey}, format: ^[a-km-np-z2-9]{24}$].`;
+		const expectedErrorMessage: string = `The given string does not comply with the required format. [string: ${nonValidStartVotingKey}, format: ^[${SVK_ALPHABET.join('')}]{24}$].`;
 
 		await getAuthenticationChallenge(
 			{

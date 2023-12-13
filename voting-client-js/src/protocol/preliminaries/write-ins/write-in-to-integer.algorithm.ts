@@ -5,7 +5,7 @@
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
-import {WRITE_IN_ALPHABET} from "./write-in-alphabet";
+import {WRITE_IN_ALPHABET} from "../../../domain/write-in-alphabet";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {WriteInToIntegerContext} from "./write-ins.types";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";

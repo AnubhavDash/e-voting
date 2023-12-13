@@ -3,9 +3,9 @@
  */
 
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
-import {PrimitivesParams} from "../../../../../src/services/primitives-params.types";
+import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import {parsePrimitivesParams} from "../../../../../src/services/primitives-params-parser";
+import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
 import {getCorrectnessInformation} from "../../../../../src/protocol/preliminaries/voting-options/encoding/get-correctness-information.algorithm";
 
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";

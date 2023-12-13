@@ -6,7 +6,7 @@ import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
-import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
+import {PrimesMappingTable} from "../../../../domain/election/primes-mapping-table";
 import {getWriteInEncodedVotingOptions} from "./get-write-in-encoded-voting-options.algorithm";
 
 /**

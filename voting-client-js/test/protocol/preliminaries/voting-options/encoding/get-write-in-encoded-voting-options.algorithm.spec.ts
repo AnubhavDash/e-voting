@@ -6,8 +6,8 @@ import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
-import {PrimitivesParams} from "../../../../../src/services/primitives-params.types";
-import {parsePrimitivesParams} from "../../../../../src/services/primitives-params-parser";
+import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
+import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
 import {
 	getWriteInEncodedVotingOptions
 } from "../../../../../src/protocol/preliminaries/voting-options/encoding/get-write-in-encoded-voting-options.algorithm";

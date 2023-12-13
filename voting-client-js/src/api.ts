@@ -3,9 +3,9 @@
  */
 
 import {WorkerWrapper} from "./worker-wrapper";
-import {SendVoteResponse} from "./protocol/voting-phase/send-vote/send-vote.types";
-import {ConfirmVoteResponse} from "./protocol/voting-phase/confirm-vote/confirm-vote.types";
-import {AuthenticateVoterResponse} from "./protocol/voting-phase/authenticate-voter/authenticate-voter.types";
+import {SendVoteResponse} from "./domain/send-vote.types";
+import {ConfirmVoteResponse} from "./domain/confirm-vote.types";
+import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
 
 /**
  * Provides an API to the Voter-Portal to communicate with the Voting-Server for all the voting phases described in the protocol.

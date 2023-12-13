@@ -9,7 +9,7 @@ import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
 import {cutToBitLength} from "crypto-primitives-ts/lib/esm/arrays";
 import {stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from "../../services/format-validator";
+import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from "../../domain/validations/validations";
 
 /**
  * Derives the base authentication challenge for the given election event from the given start voting key and extended authentication factor

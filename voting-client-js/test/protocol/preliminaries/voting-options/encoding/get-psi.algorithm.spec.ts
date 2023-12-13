@@ -4,8 +4,8 @@
 
 import {getPsi} from "../../../../../src/protocol/preliminaries/voting-options/encoding/get-psi.algorithm";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
-import {PrimitivesParams} from "../../../../../src/services/primitives-params.types";
-import {parsePrimitivesParams} from "../../../../../src/services/primitives-params-parser";
+import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
+import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
 
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";
 

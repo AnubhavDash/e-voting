@@ -2,31 +2,31 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import {SendVotePhase} from "./protocol/voting-phase/send-vote/send-vote.phase";
-import {translateBallot} from "./model/ballot-parser-api";
-import {ConfirmVotePhase} from "./protocol/voting-phase/confirm-vote/confirm-vote.phase";
-import {SendVoteResponse} from "./protocol/voting-phase/send-vote/send-vote.types";
-import {ConfirmVoteResponse} from "./protocol/voting-phase/confirm-vote/confirm-vote.types";
-import {AuthenticateVoterPhase} from "./protocol/voting-phase/authenticate-voter/authenticate-voter.phase";
-import {AuthenticateVoterResponse} from "./protocol/voting-phase/authenticate-voter/authenticate-voter.types";
+import {SendVoteProcess} from "./process/send-vote.process";
+import {translateBallot} from "./domain/model/ballot-parser-api";
+import {SendVoteResponse} from "./domain/send-vote.types";
+import {ConfirmVoteProcess} from "./process/confirm-vote.process";
+import {ConfirmVoteResponse} from "./domain/confirm-vote.types";
+import {AuthenticateVoterProcess} from "./process/authenticate-voter.process";
+import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
 
 /**
  * Provides an api for the worker calls.
  */
 class WorkerApi {
 	public static authenticateVoter(startVotingKey: string, extendedAuthenticationFactor: string, electionEventId: string, lang: string): Promise<AuthenticateVoterResponse> {
-		const authenticateVoterPhase: AuthenticateVoterPhase = new AuthenticateVoterPhase();
-		return authenticateVoterPhase.authenticateVoter(startVotingKey, extendedAuthenticationFactor, electionEventId, lang);
+		const authenticateVoterProcess: AuthenticateVoterProcess = new AuthenticateVoterProcess();
+		return authenticateVoterProcess.authenticateVoter(startVotingKey, extendedAuthenticationFactor, electionEventId, lang);
 	}
 
 	public static sendVote(selectedEncodedVotingOptions: string[], voterWriteIns: string[]): Promise<SendVoteResponse> {
-		const sendVotePhase: SendVotePhase = new SendVotePhase();
-		return sendVotePhase.sendVote(selectedEncodedVotingOptions, voterWriteIns);
+		const sendVoteProcess: SendVoteProcess = new SendVoteProcess();
+		return sendVoteProcess.sendVote(selectedEncodedVotingOptions, voterWriteIns);
 	}
 
 	public static confirmVote(ballotCastingKey: string): Promise<ConfirmVoteResponse> {
-		const confirmVotePhase: ConfirmVotePhase = new ConfirmVotePhase();
-		return confirmVotePhase.confirmVote(ballotCastingKey);
+		const confirmVoteProcess: ConfirmVoteProcess = new ConfirmVoteProcess();
+		return confirmVoteProcess.confirmVote(ballotCastingKey);
 	}
 
 	public static translateBallot(ballot: any, lang: string): Promise<any> {

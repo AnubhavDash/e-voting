@@ -15,7 +15,7 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 import {deriveBaseAuthenticationChallenge} from "../../voter-authentication/derive-base-authentication-challenge.algorithm";
 import {integerToByteArray, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {AuthenticationChallenge, AuthenticationChallengeContext} from "./get-authentication-challenge.types";
-import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from "../../../services/format-validator";
+import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from "../../../domain/validations/validations";
 
 const AUTHENTICATION_STEPS: string[] = ["authenticateVoter", "sendVote", "confirmVote"];
 const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.fromString("115792089237316195423570985008687907853269984665640564039457584007913129639936");

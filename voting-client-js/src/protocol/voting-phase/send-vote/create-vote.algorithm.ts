@@ -2,7 +2,7 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import {Vote} from "./send-vote.types";
+
 import {getPsi} from "../../preliminaries/voting-options/encoding/get-psi.algorithm";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
@@ -15,11 +15,11 @@ import {EncodeWriteIns} from "../../preliminaries/write-ins/encode-write-ins.alg
 import {getHashContext} from "../../preliminaries/voting-options/encoding/get-hash-context.algorithm";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {integerToString} from "crypto-primitives-ts/lib/esm/conversions";
-import {CreateVoteContext} from "./create-vote.types";
-import {PrimesMappingTable} from "../../../model/primes-mapping-table";
+import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
 import {ExponentiationProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/exponentiation_proof";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {PlaintextEqualityProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/plaintext_equality_proof";
+import {CreateVoteContext, Vote} from "./create-vote.types";
 import {getEncodedVotingOptions} from "../../preliminaries/voting-options/encoding/get-encoded-voting-options.algorithm";
 import {getCorrectnessInformation} from "../../preliminaries/voting-options/encoding/get-correctness-information.algorithm";
 import {ZeroKnowledgeProofService} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/zero_knowledge_proof_service";
@@ -28,8 +28,8 @@ import {ElGamalMultiRecipientMessage} from "crypto-primitives-ts/lib/esm/elgamal
 import {getBlankCorrectnessInformation} from "../../preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
-import {validateActualVotingOption, validateUUID} from "../../../services/format-validator";
-import {MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS} from "../../voter-authentication/constants";
+import {validateActualVotingOption, validateUUID} from "../../../domain/validations/validations";
+import {MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS} from "../../../domain/voting-options-constants";
 
 const phi: number = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 

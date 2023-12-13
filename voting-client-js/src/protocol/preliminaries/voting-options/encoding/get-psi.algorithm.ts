@@ -3,7 +3,7 @@
  */
 
 import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
+import {PrimesMappingTable} from "../../../../domain/election/primes-mapping-table";
 import {getBlankCorrectnessInformation} from "./get-blank-correctness-information.algorithm";
 
 /**

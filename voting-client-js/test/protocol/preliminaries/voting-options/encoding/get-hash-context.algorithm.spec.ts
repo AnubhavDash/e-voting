@@ -12,13 +12,13 @@ import {getHashContext} from "../../../../../src/protocol/preliminaries/voting-o
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {GqGroupGenerator} from "../../../../tools/generators/gq-group-generator";
 import {NullPointerError} from "crypto-primitives-ts/lib/esm/error/null_pointer_error";
-import {PrimitivesParams} from "../../../../../src/services/primitives-params.types";
-import {PrimesMappingTable} from "../../../../../src/model/primes-mapping-table";
+import {PrimitivesParams} from "../../../../../src/domain/primitives-params.types";
+import {PrimesMappingTable} from "../../../../../src/domain/election/primes-mapping-table";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {IllegalArgumentError} from "crypto-primitives-ts/lib/esm/error/illegal_argument_error";
-import {FailedValidationError} from "../../../../../src/services/failed-validation-error";
-import {parsePrimitivesParams} from "../../../../../src/services/primitives-params-parser";
-import {PrimesMappingTableEntry} from "../../../../../src/model/primes-mapping-table-entry";
+import {FailedValidationError} from "../../../../../src/domain/validations/failed-validation-error";
+import {parsePrimitivesParams} from "../../../../../src/domain/primitives-params-parser";
+import {PrimesMappingTableEntry} from "../../../../../src/domain/election/primes-mapping-table-entry";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../../tools/data/authenticate-voter-response.json";

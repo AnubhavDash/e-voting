@@ -5,12 +5,12 @@
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
-import {PrimitivesParams} from "../../../../src/services/primitives-params.types";
+import {PrimitivesParams} from "../../../../src/domain/primitives-params.types";
 import {byteArrayToInteger} from "crypto-primitives-ts/lib/esm/conversions";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
 import {createConfirmMessage} from "../../../../src/protocol/voting-phase/confirm-vote/create-confirm-message.algorithm";
-import {parsePrimitivesParams} from "../../../../src/services/primitives-params-parser";
+import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 import verificationCardSecretKeyBytes from "../../../tools/data/verificationCardSecretKeyBytes.json";

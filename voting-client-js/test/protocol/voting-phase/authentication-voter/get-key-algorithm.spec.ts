@@ -4,12 +4,12 @@
 
 import {getKey} from "../../../../src/protocol/voting-phase/authenticate-voter/get-key.algorithm";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
-import {PrimitivesParams} from "../../../../src/services/primitives-params.types";
-import {parsePrimitivesParams} from "../../../../src/services/primitives-params-parser";
+import {PrimitivesParams} from "../../../../src/domain/primitives-params.types";
+import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";
 
-describe("Get key algorithm", function ():void {
+describe("Get key algorithm", function (): void {
 
 	test("should return a private key", async function (): Promise<void> {
 		const primitivesParams: PrimitivesParams = parsePrimitivesParams(

@@ -4,9 +4,9 @@
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
-import {PrimesMappingTable} from "../../../../model/primes-mapping-table";
-import {PrimesMappingTableEntry} from "../../../../model/primes-mapping-table-entry";
-import {validateActualVotingOption} from "../../../../services/format-validator";
+import {PrimesMappingTable} from "../../../../domain/election/primes-mapping-table";
+import {PrimesMappingTableEntry} from "../../../../domain/election/primes-mapping-table-entry";
+import {validateActualVotingOption} from "../../../../domain/validations/validations";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 
 /**

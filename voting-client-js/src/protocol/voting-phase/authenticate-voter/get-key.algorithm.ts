@@ -13,14 +13,14 @@ import {GetKeyContext} from "./get-key.types";
 import {getHashContext} from "../../preliminaries/voting-options/encoding/get-hash-context.algorithm";
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {SymmetricService} from "crypto-primitives-ts/lib/esm/symmetric/symmetric_service";
-import {PrimesMappingTable} from "../../../model/primes-mapping-table";
+import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {SymmetricEncryptionAlgorithm} from "crypto-primitives-ts/lib/esm/symmetric/symmetric_encryption_algorithm";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {byteArrayToInteger, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
-import {validateBase64String, validateSVK, validateUUID} from "../../../services/format-validator";
+import {validateBase64String, validateSVK, validateUUID} from "../../../domain/validations/validations";
 
 const VERIFICATION_CARD_KEYSTORE_MAX_LENGTH: number = 600;
 const VERIFICATION_CARD_KEYSTORE_MIN_LENGTH: number = 56;

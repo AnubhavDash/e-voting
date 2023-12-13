@@ -2,7 +2,8 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import {Vote} from "../../../../src/protocol/voting-phase/send-vote/send-vote.types";
+
+import {Vote} from "../../../../src/protocol/voting-phase/send-vote/create-vote.types";
 import {getPsi} from "../../../../src/protocol/preliminaries/voting-options/encoding/get-psi.algorithm";
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
@@ -11,10 +12,10 @@ import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {createVote} from "../../../../src/protocol/voting-phase/send-vote/create-vote.algorithm";
 import {getGqGroup} from "../../../tools/data/group-test-data";
 import {GqGroupGenerator} from "../../../tools/generators/gq-group-generator";
-import {PrimitivesParams} from "../../../../src/services/primitives-params.types";
+import {PrimitivesParams} from "../../../../src/domain/primitives-params.types";
 import {ZqGroupGenerator} from "../../../tools/generators/zq-group-generator";
-import {PrimesMappingTable} from "../../../../src/model/primes-mapping-table";
-import {parsePrimitivesParams} from "../../../../src/services/primitives-params-parser";
+import {PrimesMappingTable} from "../../../../src/domain/election/primes-mapping-table";
+import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 import authenticateVoterResponseJson from "../../../tools/data/authenticate-voter-response.json";

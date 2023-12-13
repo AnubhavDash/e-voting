@@ -3,7 +3,7 @@
  */
 
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
-import {PrimesMappingTable} from "../../../model/primes-mapping-table";
+import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 /**

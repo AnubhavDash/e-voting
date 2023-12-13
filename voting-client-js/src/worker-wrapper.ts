@@ -2,9 +2,9 @@
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 
-import {SendVoteResponse} from "./protocol/voting-phase/send-vote/send-vote.types";
-import {ConfirmVoteResponse} from "./protocol/voting-phase/confirm-vote/confirm-vote.types";
-import {AuthenticateVoterResponse} from "./protocol/voting-phase/authenticate-voter/authenticate-voter.types";
+import {SendVoteResponse} from "./domain/send-vote.types";
+import {ConfirmVoteResponse} from "./domain/confirm-vote.types";
+import {AuthenticateVoterResponse} from "./domain/authenticate-voter.types";
 
 /**
  * Wraps the worker calls and responses with a promise.
