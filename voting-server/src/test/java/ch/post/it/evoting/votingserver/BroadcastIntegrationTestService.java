@@ -1,10 +1,9 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.orchestrator;
+package ch.post.it.evoting.votingserver;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport.RABBITMQ_EXCHANGE;
 import static ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer.MESSAGE_TYPE;
 import static com.google.common.base.Preconditions.checkState;
 import static org.awaitility.Awaitility.await;
@@ -16,12 +15,13 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -51,7 +51,7 @@ public class BroadcastIntegrationTestService {
 	private CommandRepository commandRepository;
 
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 
 	/**
 	 * Simulate CCs message consumer.
@@ -69,37 +69,44 @@ public class BroadcastIntegrationTestService {
 
 	public void respondWithForGivenNodeId(final String requestQueue, final String responseQueue, final Function<Integer, Object> responsePayload,
 			final Integer nodeId) {
-		final Message requestMessage = rabbitTemplate.receive(requestQueue, 5000);
+
+		final Message requestMessage = jmsTemplate.receive(requestQueue);
 		assert requestMessage != null;
 		LOGGER.info("Received request [queue: {}, nodeId: {}]", requestQueue, nodeId);
 
 		final Object payload = responsePayload.apply(nodeId);
 
-		final MessageProperties messageProperties = new MessageProperties();
-		messageProperties.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId());
-		messageProperties.setHeader(MESSAGE_TYPE, payload.getClass().getName());
 		try {
 			final byte[] payloadBytes = objectMapper.writeValueAsBytes(payload);
-			final Message message = new Message(payloadBytes, messageProperties);
-			rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, message);
-			LOGGER.info("Sent response [queue: {}, nodeId: {}, message : {}, messageProperties : {}]", responseQueue, nodeId, message,
-					messageProperties);
+			final String payloadClass = payload.getClass().getName();
+			final String correlationId = requestMessage.getJMSCorrelationID();
+
+			jmsTemplate.convertAndSend(responseQueue, payloadBytes, jmsMessage -> {
+				jmsMessage.setJMSCorrelationID(correlationId);
+				jmsMessage.setStringProperty(MESSAGE_TYPE, payloadClass);
+				return jmsMessage;
+			});
+
+			LOGGER.info("Sent response [queue: {}, nodeId: {}, messageType : {}, correlationId : {}]", responseQueue, nodeId, payloadClass,
+					correlationId);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
+		} catch (final JMSException e) {
+			throw new RuntimeException(e);
 		}
 	}
 
-	public <T> List<T> getResponsePayloads(final Context context, final String contextId, Class<T> clazz) {
-		List<T> result = new LinkedList<>();
+	public <T> List<T> getResponsePayloads(final Context context, final String contextId, final Class<T> clazz) {
+		final List<T> result = new LinkedList<>();
 		NODE_IDS.forEach(nodeId -> {
 			final CommandId commandId = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
-			List<Command> requests = commandService.findSemanticallyIdenticalCommand(commandId);
+			final List<Command> requests = commandService.findSemanticallyIdenticalCommand(commandId);
 			checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "
 					+ "to this test. We should make sure that IT tests on real queues don't run in parallel. ");
 			if (requests.size() == 1 && requests.get(0).getResponsePayload() != null) {
 				try {
 					result.add(objectMapper.readValue(requests.get(0).getResponsePayload(), clazz));
-				} catch (IOException e) {
+				} catch (final IOException e) {
 					throw new UncheckedIOException(e);
 				}
 			}

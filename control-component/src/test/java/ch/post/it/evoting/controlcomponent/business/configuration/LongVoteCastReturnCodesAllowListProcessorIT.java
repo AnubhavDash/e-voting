@@ -18,22 +18,22 @@ import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.KeystoreRepository;
@@ -58,8 +58,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 
 @DisplayName("A LongVoteCastReturnCodesAllowListProcessor consuming")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrationTestBase {
+class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 5 });
@@ -71,7 +70,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 	private static SetupComponentLVCCAllowListPayload signedSetupComponentLVCCAllowListPayload;
 
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -126,23 +125,21 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 
 	@Test
 	@DisplayName("a longVoteCastReturnCodesAllowListPayload saves the lists in the database and returns a response.")
-	void request() throws IOException {
+	void request() throws IOException, JMSException {
 		final byte[] longVoteCastReturnCodesAllowListPayloadBytes = objectMapper.writeValueAsBytes(signedSetupComponentLVCCAllowListPayload);
 
-		final MessageProperties messageProperties = new MessageProperties();
-		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, SetupComponentLVCCAllowListPayload.class.getName());
-
 		// Sends a request to the processor.
-		final Message message = new Message(longVoteCastReturnCodesAllowListPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		final String correlationId = UUID.randomUUID().toString();
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, longVoteCastReturnCodesAllowListPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, SetupComponentLVCCAllowListPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Collects the response of the processor.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
-
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNotNull(responseMessage);
-		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 
 		verify(longVoteCastReturnCodesAllowListProcessor, after(5000).times(1)).onRequest(any());
 
@@ -150,7 +147,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends MessageBrokerIntegrati
 		assertEquals(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST, verificationCardSetService.getLongVoteCastReturnCodesAllowList(verificationCardSetId));
 
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =
-				objectMapper.readValue(responseMessage.getBody(), LongVoteCastReturnCodesAllowListResponsePayload.class);
+				objectMapper.readValue(responseMessage.getBody(byte[].class), LongVoteCastReturnCodesAllowListResponsePayload.class);
 
 		assertEquals(1, longVoteCastReturnCodesAllowListResponsePayload.nodeId());
 

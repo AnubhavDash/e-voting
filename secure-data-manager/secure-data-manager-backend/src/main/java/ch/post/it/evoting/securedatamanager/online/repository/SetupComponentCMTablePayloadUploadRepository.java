@@ -61,7 +61,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 		retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, Flux.fromIterable(setupComponentCMTablePayloadChunks.payloads()));
 
-		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
+		LOGGER.debug("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
 				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
 	}
 

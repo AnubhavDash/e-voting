@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.tally;
 
@@ -19,6 +19,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -28,13 +31,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageBuilder;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
+import org.springframework.jms.core.JmsTemplate;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
@@ -49,11 +50,11 @@ import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
-import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
+import ch.post.it.evoting.votingserver.ArtemisSupport;
 
 @DisplayName("MixDecryptOnlineController end to end integration test")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
+class MixDecryptOnlineControllerIT extends ArtemisSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineControllerIT.class);
 	private static final String electionEventId = "9AD0F60439FC76C1B4CED16E6707343A";
@@ -81,7 +82,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 	private ShufflePayloadRepository shufflePayloadRepository;
 
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 
 	@BeforeAll
 	public static void setup() throws IOException {
@@ -181,47 +182,54 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 			// Wait for request
 			final String queueName = SharedQueue.CONTROL_COMPONENT + nodeId;
-			final Message requestMessage = rabbitTemplate.receive(queueName, 5000);
+			final Message requestMessage = jmsTemplate.receive(queueName);
 
 			LOGGER.debug("Message[nodeId: {}, queueName: {}]: {}", nodeId, queueName, requestMessage);
 
 			// Check request
 			assertNotNull(requestMessage);
-			assertNotNull(requestMessage.getMessageProperties().getCorrelationId());
-			assertNotNull(requestMessage.getBody());
-			LOGGER.debug("Message received[CorrelationId:{}]\n{}", requestMessage.getMessageProperties().getCorrelationId(),
-					new String(requestMessage.getBody()));
+
+			final String correlationId;
+			try {
+				correlationId = requestMessage.getJMSCorrelationID();
+			} catch (final JMSException e) {
+				throw new RuntimeException(e);
+			}
+			assertNotNull(correlationId);
+
+			final byte[] body;
+			try {
+				body = requestMessage.getBody(byte[].class);
+				assertNotNull(body);
+			} catch (final JMSException e) {
+				throw new RuntimeException(e);
+			}
+			LOGGER.debug("Message received. [correlationId: {}]", correlationId);
 
 			// Create response
-			Message responseMessage = null;
-
+			final byte[] responsePayload;
 			try {
-				final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(requestMessage.getBody(),
-						MixDecryptOnlineRequestPayload.class);
+				final MixDecryptOnlineRequestPayload payload = domainMapper.readValue(body, MixDecryptOnlineRequestPayload.class);
 
 				assert (payload.controlComponentShufflePayloads().size() == nodeId - 1);
 
 				final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = controlComponentBallotBoxPayloads.get(nodeId - 1);
 				final ControlComponentShufflePayload controlComponentShufflePayload = mixnetShufflePayloads.get(nodeId - 1);
 
-				final byte[] byteContent = domainMapper.writeValueAsBytes(
+				responsePayload = domainMapper.writeValueAsBytes(
 						new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload, controlComponentShufflePayload));
 
-				responseMessage = MessageBuilder
-						.withBody(byteContent)
-						.setCorrelationId(requestMessage.getMessageProperties().getCorrelationId())
-						.setHeader(MESSAGE_TYPE, MixDecryptOnlineResponsePayload.class)
-						.build();
+				// Send response
+				final String routingKey = SharedQueue.VOTING_SERVER;
+				jmsTemplate.convertAndSend(routingKey, responsePayload, jmsMessage -> {
+					jmsMessage.setJMSCorrelationID(correlationId);
+					jmsMessage.setStringProperty(MESSAGE_TYPE, MixDecryptOnlineResponsePayload.class.getName());
+					return jmsMessage;
+				});
+				LOGGER.debug("Response sent. [correlationId: {}]", correlationId);
 			} catch (final IOException e) {
 				LOGGER.error("Unexpected error.", e);
 			}
-
-			// Send response
-			final String routingKey = SharedQueue.VOTING_SERVER;
-			assert responseMessage != null;
-			LOGGER.debug("Response[CorrelationId:{}]: {}", responseMessage.getMessageProperties().getCorrelationId(), responseMessage);
-			rabbitTemplate.send(routingKey, responseMessage);
-			LOGGER.debug("Response sent[CorrelationId:{}]", responseMessage.getMessageProperties().getCorrelationId());
 		};
 	}
 

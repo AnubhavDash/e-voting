@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.voting;
 
@@ -90,10 +90,8 @@ public class CommandFacade {
 
 					return false;
 				})
-				.orElseGet(() -> {
-					LOGGER.warn("No request corresponding to this response found, doing nothing. [commandId: {}]", commandId);
-					return false;
-				});
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("No request corresponding to this response found. [commandId: %s]", commandId)));
 	}
 
 	/**

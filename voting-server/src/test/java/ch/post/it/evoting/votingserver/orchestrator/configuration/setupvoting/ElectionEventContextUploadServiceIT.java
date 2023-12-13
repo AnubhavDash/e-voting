@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
@@ -27,11 +27,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
-import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
+import ch.post.it.evoting.votingserver.ArtemisSupport;
+import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 
 @DisplayName("ElectionEventContextService integration test")
-class ElectionEventContextUploadServiceIT extends IntegrationTestSupport {
+class ElectionEventContextUploadServiceIT extends ArtemisSupport {
 
 	@Autowired
 	private ElectionEventContextUploadService electionEventContextUploadService;
@@ -41,6 +41,8 @@ class ElectionEventContextUploadServiceIT extends IntegrationTestSupport {
 
 	@Autowired
 	private ObjectMapper objectMapper;
+
+	private final String electionEventId = "B6B99AE493295AE7C378436C0B5F7E62";
 
 	@Test
 	@DisplayName("Process ElectionEventContextPayload")
@@ -58,11 +60,12 @@ class ElectionEventContextUploadServiceIT extends IntegrationTestSupport {
 
 		// Call the service in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			electionEventContextUploadService.uploadElectionEventContextPayload(ELECTION_EVENT_ID, requestPayload);
+			final String correlationId = electionEventContextUploadService.uploadElectionEventContextPayload(electionEventId, requestPayload);
+			electionEventContextUploadService.waitForResponse(correlationId);
 			serviceCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, ELECTION_EVENT_ID, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, electionEventId, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource(
 				"/orchestrator/configuration/electioncontext/election-context-response-payloads.json");

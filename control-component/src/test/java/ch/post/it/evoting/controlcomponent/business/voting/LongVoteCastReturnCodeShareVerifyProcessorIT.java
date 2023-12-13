@@ -20,18 +20,18 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
@@ -69,8 +69,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrationTestBase {
+class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -80,7 +79,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 	private static GqGroup gqGroup;
 
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -197,21 +196,19 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends MessageBrokerIntegrat
 	}
 
 	@Test
-	void happyPath() throws IOException {
-		final MessageProperties messageProperties = new MessageProperties();
+	void happyPath() throws IOException, JMSException {
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, controlComponenthlVCCRequestPayload.getClass().getName());
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, objectMapper.writeValueAsBytes(controlComponenthlVCCRequestPayload), jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, controlComponenthlVCCRequestPayload.getClass().getName());
+			return jsmMessage;
+		});
 
-		final Message message = new Message(objectMapper.writeValueAsBytes(controlComponenthlVCCRequestPayload), messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
-
-		final Message response = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
-
-		assertNotNull(response);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		assertNotNull(responseMessage);
 
 		final ControlComponentlVCCSharePayload responsePayload =
-				objectMapper.readValue(response.getBody(), ControlComponentlVCCSharePayload.class);
+				objectMapper.readValue(responseMessage.getBody(byte[].class), ControlComponentlVCCSharePayload.class);
 
 		assertTrue(responsePayload.isVerified());
 		assertEquals(gqGroup, responsePayload.getEncryptionGroup());

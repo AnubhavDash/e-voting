@@ -12,11 +12,12 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.jms.annotation.JmsListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +32,7 @@ import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 public class MessageConsumer {
 
 	@VisibleForTesting
-	public static final String MESSAGE_TYPE = "message.type";
+	public static final String MESSAGE_TYPE = "message_type";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MessageConsumer.class);
 	private static final String QUEUE_NAME = SharedQueue.VOTING_SERVER;
@@ -50,16 +51,15 @@ public class MessageConsumer {
 	}
 
 	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
-	@RabbitListener(queues = QUEUE_NAME)
+	@JmsListener(destination = QUEUE_NAME)
 	@Transactional
-	public <T> void onMessage(final Message message) {
+	public <T> void onMessage(final Message message) throws JMSException {
 		try {
 			checkNotNull(message);
-			final MessageProperties messageProperties = checkNotNull(message.getMessageProperties());
-			final String messageType = checkNotNull(messageProperties.getHeader(MESSAGE_TYPE));
-			final String correlationId = checkNotNull(messageProperties.getCorrelationId());
+			final String messageType = checkNotNull(message.getStringProperty(MESSAGE_TYPE));
+			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
-			final byte[] messageBody = message.getBody();
+			final byte[] messageBody = message.getBody(byte[].class);
 
 			@SuppressWarnings("unchecked")
 			final Configuration<T> configuration = (Configuration<T>) getConfiguration(messageType);

@@ -17,7 +17,6 @@
 				"ballotBoxStartTime": "2022-04-01T14:40:44",
 				"ballotBoxFinishTime": "2022-04-07T16:33:58",
 				"testBallotBox": false,
-				"numberOfWriteInFields": 1,
 				"numberOfVotingCards": 1,
 				"gracePeriod": 900
 			}

@@ -18,12 +18,11 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.Message;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
+import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
@@ -60,7 +59,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
-public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBase {
+public class MixDecryptMessagingTestBase extends ArtemisSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptMessagingTestBase.class);
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -279,7 +278,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 		return ccmjElectionKeyPairs.get(nodeId - 1);
 	}
 
-	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final Message responseMessage) {
+	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final byte[] responseMessage) {
 		responseMessages.put(nodeId, new MixDecryptResponse(electionEventId, ballotBoxId, responseMessage));
 	}
 
@@ -291,9 +290,9 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 
 		private final String electionEventId;
 		private final String ballotBoxId;
-		private final Message message;
+		private final byte[] message;
 
-		MixDecryptResponse(final String electionEventId, final String ballotBoxId, final Message message) {
+		MixDecryptResponse(final String electionEventId, final String ballotBoxId, final byte[] message) {
 			this.electionEventId = electionEventId;
 			this.ballotBoxId = ballotBoxId;
 			this.message = message;
@@ -307,7 +306,7 @@ public class MixDecryptMessagingTestBase extends MessageBrokerIntegrationTestBas
 			return ballotBoxId;
 		}
 
-		public Message getMessage() {
+		public byte[] getMessage() {
 			return message;
 		}
 	}

@@ -4,38 +4,35 @@
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
 import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
+import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
+import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.URISyntaxException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.SignatureException;
-import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.IntStream;
+
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
+import ch.post.it.evoting.controlcomponent.ArtemisSupport;
+import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
@@ -44,26 +41,28 @@ import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 @DisplayName("ElectionContextProcessor consuming")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
+class ElectionContextProcessorIT extends ArtemisSupport {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
-	private static byte[] modifiedElectionContextPayloadBytes;
-	private static byte[] electionContextPayloadBytes;
-	private static byte[] invalidElectionContextPayloadBytes;
+
+	private ElectionEventContextPayload electionEventContextPayload;
+	private byte[] electionContextPayloadBytes;
+	private byte[] modifiedElectionContextPayloadBytes;
+	private byte[] invalidElectionContextPayloadBytes;
 
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -80,50 +79,40 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
 
-	@MockBean
-	private SignatureKeystore<Alias> signatureKeystoreService;
-
-	private static void saveInDatabase(final String electionEventId, final String verificationCardSetId,
-			final ElectionEventService electionEventService, final VerificationCardSetService verificationCardSetService,
-			final VerificationCardService verificationCardService) {
-		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity);
-		verificationCardSetService.save(verificationCardSetEntity);
-		for (int i = 0; i < 10; i++) {
-			final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
-					verificationCardSetId,
-					new ElGamalMultiRecipientPublicKey(GroupVector.of(GroupTestData.getGqGroup().getGenerator())));
-			verificationCardService.save(verificationCard);
-		}
-	}
-
 	@BeforeEach
-	void setUp() throws IOException, URISyntaxException {
-
-		final String electionEventId = "2A2A43FA609D165FE03A2BBB9B5ED49C";
-		final String verificationCardSetId = "F351790A1377BDE3795CC525A9B743E6";
-		saveInDatabase(electionEventId, verificationCardSetId, electionEventService, verificationCardSetService, verificationCardService);
-
-		final String otherElectionEventId = "1821675c52bc996ffb4e80fa148928ff";
-		final String otherVerificationCardSetId = "0e7b8bf2e03e07696c8d1a741866e7c8";
-		saveInDatabase(otherElectionEventId, otherVerificationCardSetId, electionEventService, verificationCardSetService, verificationCardService);
-
+	void setUp() throws IOException, SignatureException {
 		// Request payload.
-		final Path electionContextPayloadPath = Paths.get(Objects.requireNonNull(
-				ElectionContextProcessorIT.class.getResource("/configuration/electioncontext/election-event-context-payload.json")).toURI());
+		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
+		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, encryptionGroup, 1, 10);
+		electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, electionEventContext);
 
-		electionContextPayloadBytes = Files.readAllBytes(electionContextPayloadPath);
-		final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(electionContextPayloadBytes,
-				ElectionEventContextPayload.class);
-		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
-		modifiedElectionContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
+		final TestSigner sdmSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.SDM_CONFIG);
+		sdmSigner.sign(electionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
+
+		electionContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
+
+		saveInDatabase(electionEventContextPayload, false);
+
+		// Modified request payload.
+		final ElectionEventContext modifiedElectionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, encryptionGroup, 1, 10);
+		final ElectionEventContextPayload modifiedElectionEventContextPayload = new ElectionEventContextPayload(encryptionGroup,
+				modifiedElectionEventContext);
+		sdmSigner.sign(modifiedElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
+		modifiedElectionContextPayloadBytes = objectMapper.writeValueAsBytes(modifiedElectionEventContextPayload);
 
 		// Invalid request payload.
-		final Path invalidElectionContextPayloadPath = Paths.get(Objects.requireNonNull(
-				ElectionContextProcessorIT.class.getResource("/configuration/electioncontext/invalid-election-event-context-payload.json")).toURI());
+		final String otherElectionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		final ElectionEventContext invalidElectionEventContext = ElectionSetupUtils.genElectionEventContext(otherElectionEventId,
+				encryptionGroup, 1, 1);
+		final ElectionEventContextPayload invalidElectionEventContextPayload = new ElectionEventContextPayload(encryptionGroup,
+				invalidElectionEventContext);
 
-		invalidElectionContextPayloadBytes = Files.readAllBytes(invalidElectionContextPayloadPath);
+		sdmSigner.sign(invalidElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(otherElectionEventId));
+
+		invalidElectionContextPayloadBytes = objectMapper.writeValueAsBytes(invalidElectionEventContextPayload);
+
+		saveInDatabase(invalidElectionEventContextPayload, true);
 	}
 
 	@AfterEach
@@ -133,110 +122,134 @@ class ElectionContextProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	@Test
 	@DisplayName("a request for the first time saves ElectionEventContext")
-	void firstTimeCommand() throws SignatureException {
-		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-
+	void firstTimeCommand() throws JMSException {
 		// Send to request queue the ElectionContextPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-
-		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			return jmsMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNotNull(responseMessage);
-		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 	}
 
 	@Test
 	@DisplayName("an identical command sent twice sends previous response")
-	void identicalCommandTwice() throws SignatureException {
-		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-
+	void identicalCommandTwice() throws JMSException {
 		// Send to request queue the ElectionContextPayload for the first time.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
-		final Message firstResponseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			return jsmMessage;
+		});
+		final Message firstResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 
 		// Send to request queue the ElectionContextPayload for the second time.
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
-		final Message secondResponseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			return jsmMessage;
+		});
+		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 
 		// Verifications.
 		assertNotNull(firstResponseMessage);
 		assertNotNull(secondResponseMessage);
-		assertEquals(correlationId, firstResponseMessage.getMessageProperties().getCorrelationId());
-		assertEquals(correlationId, secondResponseMessage.getMessageProperties().getCorrelationId());
-		assertArrayEquals(secondResponseMessage.getBody(), firstResponseMessage.getBody());
+		assertEquals(correlationId, firstResponseMessage.getJMSCorrelationID());
+		assertEquals(correlationId, secondResponseMessage.getJMSCorrelationID());
+		assertArrayEquals(secondResponseMessage.getBody(byte[].class), firstResponseMessage.getBody(byte[].class));
 	}
 
 	@Test
 	@DisplayName("an identical command with different payload is rejected")
-	void identicalCommandDifferentPayload() throws SignatureException {
-		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-
+	void identicalCommandDifferentPayload() throws JMSException {
 		// Send to request queue the ElectionContextPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
-		final Message firstResponseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, electionContextPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			return jsmMessage;
+		});
+		final Message firstResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 
 		// Send to request queue the modified ElectionContextPayload.
-		final Message messageWithDifferentPayload = new Message(modifiedElectionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, messageWithDifferentPayload);
-		final Message secondResponseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, modifiedElectionContextPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			return jsmMessage;
+		});
+		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 
 		// Verifications.
 		assertNotNull(firstResponseMessage);
-		assertEquals(correlationId, firstResponseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, firstResponseMessage.getJMSCorrelationID());
 		assertNull(secondResponseMessage);
 	}
 
 	@Test
 	@DisplayName("a payload with invalid signature sends null response and does not save ElectionEventContext")
-	void sendNullResponseWithInvalidSignature() throws SignatureException {
-		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
+	void sendNullResponseWithInvalidSignature() throws IOException, SignatureException {
+		// Resign with wrong alias.
+		final TestSigner wrongSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.SDM_TALLY);
+		wrongSigner.sign(electionEventContextPayload,
+				ChannelSecurityContextData.electionEventContext(electionEventContextPayload.getElectionEventContext().electionEventId()));
+		final byte[] wrongSignatureElectionContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
 
 		// Send to request queue the ElectionContextPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
 
-		final Message message = new Message(electionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, wrongSignatureElectionContextPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
 	}
 
 	@Test
 	@DisplayName("a payload with invalid number of verification card IDs does not save request/response and sends null response")
-	void sendNullResponseWithInvalidElectionEventContext() throws SignatureException {
-		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-
+	void sendNullResponseWithInvalidElectionEventContext() {
 		// Send to request queue the ElectionContextPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-
-		final Message message = new Message(invalidElectionContextPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, invalidElectionContextPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
 	}
+
+	private void saveInDatabase(final ElectionEventContextPayload electionEventContextPayload, final boolean invalid) {
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final String electionEventId = electionEventContext.electionEventId();
+
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
+
+		electionEventContext.verificationCardSetContexts().forEach(verificationCardSetContext -> {
+			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+					savedElectionEventEntity);
+			verificationCardSetService.save(verificationCardSetEntity);
+
+			final int numberOfVotingCards = invalid ? 10 : verificationCardSetContext.getNumberOfVotingCards();
+			IntStream.range(0, numberOfVotingCards).forEach(i -> {
+				final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
+						verificationCardSetId, new ElGamalMultiRecipientPublicKey(GroupVector.of(encryptionGroup.getGenerator())));
+				verificationCardService.save(verificationCard);
+			});
+		});
+	}
+
 }

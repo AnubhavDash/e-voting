@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
@@ -38,8 +38,8 @@ import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayloa
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
-import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
+import ch.post.it.evoting.votingserver.ArtemisSupport;
+import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
@@ -49,7 +49,7 @@ import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 
 @DisplayName("ReturnCodesPartialDecryptContributionsControllerIT end to end integration test")
-class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSupport {
+class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 	@Autowired
 	private ExtractCRCAlgorithm extractCRCAlgorithm;
@@ -89,9 +89,11 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 	@Test
 	@DisplayName("Process VotingServerEncryptedVotePayload, happy path")
 	void firstTimeCommand() throws IOException, InterruptedException {
-
-		final ContextIds contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
-		final String contextId = String.join("-", Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID));
+		final String electionEventId = "E3E3C2FD8A16489291C5C24E7B74B26E";
+		final String verificationCardSetId = "E77DBE3C70874EA584C490A0C6AC0CA4";
+		final String verificationCardId = "DD4063884C144446A6DFB63C42EB9E86";
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 		final Context context = Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC;
 		final String credentialId = "D82843687647805B09E514C46C776FAD";
 
@@ -120,16 +122,14 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends IntegrationTestSup
 				.readValue(ccPayloadsResource.getFile(), new TypeReference<>() {
 				});
 
-		broadcastIntegrationTestService
-				.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> responsePayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> responsePayloads.get(nodeId - 1));
 
 		broadcastIntegrationTestService.awaitBroadcastResponseSaved(context, contextId, 30, SECONDS);
 
 		final List<ControlComponentPartialDecryptPayload> resPayloads = broadcastIntegrationTestService.getResponsePayloads(context, contextId,
 				ControlComponentPartialDecryptPayload.class);
 
-		broadcastIntegrationTestService
-				.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> resPayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> resPayloads.get(nodeId - 1));
 
 		assertEquals(4, resPayloads.size());
 

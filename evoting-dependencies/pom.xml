@@ -83,14 +83,12 @@
 		<maven-war-plugin.version>3.4.0</maven-war-plugin.version>
 		<mockito.version>4.11.0</mockito.version>
 		<postgresql.version>42.6.0</postgresql.version>
-		<reactor-netty-http.version>1.1.8</reactor-netty-http.version>
 		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
 		<slf4j.version>2.0.9</slf4j.version>
 		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
-		<spring-boot.version>3.1.3
-		</spring-boot.version> <!-- When updating, ensure correct max inbound message size configuration for amqp-client versions above 5.17.0 -->
+		<spring-boot.version>3.2.0</spring-boot.version>
 		<spring-integration.version>6.1.2</spring-integration.version>
-		<spring.version>6.0.12</spring.version>
+		<spring.version>6.1.1</spring.version>
 		<spring-retry.version>2.0.3</spring-retry.version>
 		<system-stubs-jupiter.version>2.0.2</system-stubs-jupiter.version>
 		<swagger-annotations.version>2.2.15</swagger-annotations.version>
@@ -386,6 +384,11 @@
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-webflux</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-autoconfigure</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
@@ -416,7 +419,7 @@
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-starter-amqp</artifactId>
+				<artifactId>spring-boot-starter-artemis</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>
@@ -443,11 +446,6 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-testcontainers</artifactId>
 				<version>${spring-boot.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>io.projectreactor.netty</groupId>
-				<artifactId>reactor-netty-http</artifactId>
-				<version>${reactor-netty-http.version}</version>
 			</dependency>
 
 			<!-- Other com.* -->
@@ -483,11 +481,6 @@
 			<dependency>
 				<groupId>org.testcontainers</groupId>
 				<artifactId>junit-jupiter</artifactId>
-				<version>${testcontainers.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.testcontainers</groupId>
-				<artifactId>rabbitmq</artifactId>
 				<version>${testcontainers.version}</version>
 			</dependency>
 			<dependency>

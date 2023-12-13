@@ -29,22 +29,22 @@ import java.util.UUID;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
+import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
@@ -127,8 +127,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
  * option combination.
  */
 @DisplayName("LCCShareProcessor consuming")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
+class LCCShareProcessorIT extends ArtemisSupport {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -146,7 +145,7 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 	@Autowired
 	private ObjectMapper objectMapper;
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 	@Autowired
 	private ElectionEventStateService electionEventStateService;
 	@Autowired
@@ -192,23 +191,22 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	@Test
 	@DisplayName("a request with a valid number and combination of voting options executes correctly")
-	void firstTimeCommand() throws JsonProcessingException {
+	void firstTimeCommand() throws JsonProcessingException, JMSException {
 		// Selected voting options: Q1_YES, Q2_NO, C
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 4, 8);
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
-
-		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNotNull(responseMessage);
-		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 	}
 
 	@Test
@@ -222,16 +220,15 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 1, 3, 7);
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
-
-		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
 	}
 
@@ -245,16 +242,15 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 2, 3, 6);
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
-
-		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
 	}
 
@@ -268,16 +264,15 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 5, 6);
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
-
-		final Message message = new Message(combinedCCPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
 	}
 
@@ -288,16 +283,15 @@ class LCCShareProcessorIT extends MessageBrokerIntegrationTestBase {
 		final byte[] combinedControlComponentPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 1, 9);
 
 		// Send to request queue the CombinedControlComponentPartialDecryptPayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class);
-
-		final Message message = new Message(combinedControlComponentPartialDecryptPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedControlComponentPartialDecryptPayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
 	}
 

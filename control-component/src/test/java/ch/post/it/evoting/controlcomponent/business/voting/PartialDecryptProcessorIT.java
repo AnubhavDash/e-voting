@@ -17,27 +17,26 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.security.SignatureException;
 import java.util.List;
 import java.util.UUID;
+
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
-import ch.post.it.evoting.controlcomponent.MessageBrokerIntegrationTestBase;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
@@ -69,14 +68,12 @@ import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayloa
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DisplayName("PartialDecryptProcessor consuming")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
+class PartialDecryptProcessorIT extends ArtemisSupport {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -86,11 +83,10 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 
-	private ContextIds contextIds;
 	private byte[] encryptedVotePayloadBytes;
 
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -132,7 +128,6 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
 
 		// Save verification card sets.
-		final CorrectnessInformation correctnessInformation = new CorrectnessInformation("correctnessId", 1, 1, List.of(BigInteger.valueOf(1)));
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
 			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
@@ -150,7 +145,7 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 
 		// Request payload.
-		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final EncryptedVerifiableVote encryptedVerifiableVote = ElectionSetupUtils.genEncryptedVerifiableVote(contextIds, gqGroup);
 
 		final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
@@ -178,20 +173,19 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 
 	@Test
 	@DisplayName("a request for the first time perform calculation")
-	void firstTimeCommand() {
+	void firstTimeCommand() throws JMSException {
 		// Send to request queue the VotingServerEncryptedVotePayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class);
-
-		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, encryptedVotePayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNotNull(responseMessage);
-		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 	}
 
 	@Test
@@ -200,16 +194,15 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		doThrow(SignatureException.class).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class);
-
-		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, encryptedVotePayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
+			return jsmMessage;
+		});
 
 		// There should not be any response.
-		assertNull(rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000));
+		assertNull(jmsTemplate.receive(VOTING_SERVER_QUEUE));
 	}
 
 	@Test
@@ -218,16 +211,15 @@ class PartialDecryptProcessorIT extends MessageBrokerIntegrationTestBase {
 		doReturn(false).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
-		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class);
-
-		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, encryptedVotePayloadBytes, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, VotingServerEncryptedVotePayload.class.getName());
+			return jsmMessage;
+		});
 
 		// There should not be any response.
-		assertNull(rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000));
+		assertNull(jmsTemplate.receive(VOTING_SERVER_QUEUE));
 	}
 
 }

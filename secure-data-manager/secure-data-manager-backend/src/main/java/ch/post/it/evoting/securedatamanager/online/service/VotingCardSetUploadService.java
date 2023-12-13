@@ -104,7 +104,8 @@ public class VotingCardSetUploadService {
 			builder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
 
 			votingCardSetRepository.update(builder.build().toString());
-			LOGGER.info("Changed the state of the voting card set.");
+			LOGGER.info("Changed the state of the voting card set. [votingCardSetId: {}, verificationCardSetId: {}]", votingCardSetId,
+					verificationCardSetId);
 		}
 	}
 

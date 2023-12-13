@@ -38,7 +38,6 @@ public class LongVoteCastReturnCodesAllowListService {
 		this.responseCompletionService = responseCompletionService;
 	}
 
-	@Transactional
 	public String onRequest(final String electionEventId,
 			final String verificationCardSetId,
 			final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {

@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.processor.voting.confirmvote;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,8 +36,11 @@ import org.springframework.test.annotation.DirtiesContext;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -48,9 +52,9 @@ import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.votingserver.ArtemisSupport;
+import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
-import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
-import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
@@ -60,10 +64,15 @@ import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 
-class VoteCastReturnCodeServiceIT extends IntegrationTestSupport {
+class VoteCastReturnCodeServiceIT extends ArtemisSupport {
+
+	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private static GqGroup encryptionGroup;
 	private static ConfirmationKey confirmationKey;
+	private static String electionEventId;
+	private static String verificationCardSetId;
+	private static String verificationCardId;
 	private static ContextIds contextIds;
 
 	@SpyBean
@@ -94,15 +103,18 @@ class VoteCastReturnCodeServiceIT extends IntegrationTestSupport {
 	static void setUpAll() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		contextIds = new ContextIds(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		verificationCardId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 	}
 
 	@BeforeEach
 	void setup() throws SignatureException {
-		ElectionEventService electionEventService = mock(ElectionEventService.class);
+		final ElectionEventService electionEventService = mock(ElectionEventService.class);
 
-		when(electionEventService.getEncryptionGroup(ELECTION_EVENT_ID)).thenReturn(encryptionGroup);
+		when(electionEventService.getEncryptionGroup(electionEventId)).thenReturn(encryptionGroup);
 
 		doReturn(true).when(signatureKeystore).verifySignature(any(), any(), any(), any());
 		doReturn(new byte[] { 1, 2, 3 }).when(signatureKeystore).generateSignature(any(), any());
@@ -132,7 +144,7 @@ class VoteCastReturnCodeServiceIT extends IntegrationTestSupport {
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
 		final String contextId = String.join("-",
-				Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, confirmationKeyAsString));
+				Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("service-pool-"));
 
@@ -173,7 +185,7 @@ class VoteCastReturnCodeServiceIT extends IntegrationTestSupport {
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 
 		final String contextId = String.join("-",
-				Arrays.asList(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, confirmationKeyAsString));
+				Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
@@ -211,18 +223,18 @@ class VoteCastReturnCodeServiceIT extends IntegrationTestSupport {
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, randomGqElement);
-		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, encryptionGroup, longVoteCastReturnCodesShare, true, confirmationKey);
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(electionEventId,
+				verificationCardSetId, verificationCardId, nodeId, randomGqElement);
+		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
+				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, true, confirmationKey);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayloadNotVerified(final Integer nodeId) {
-		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, ELECTION_EVENT_ID,
-				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID, nodeId, confirmationKey, false);
+		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
+				verificationCardSetId, verificationCardId, nodeId, confirmationKey, false);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;

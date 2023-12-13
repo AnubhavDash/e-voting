@@ -59,7 +59,7 @@ public class SetupComponentCMTablePayloadUploadService {
 		setupComponentCMTablePayloadUploadRepository.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId,
 				setupComponentCMTablePayloadChunks);
 
-		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount{}]",
+		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]",
 				electionEventId, verificationCardSetId, setupComponentCMTablePayloadChunks.getChunkCount());
 	}
 

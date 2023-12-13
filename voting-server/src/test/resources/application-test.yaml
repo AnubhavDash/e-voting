@@ -10,3 +10,10 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
   flyway:
     locations: filesystem:src/test/resources/db/migration/
+  artemis:
+    password: artemis
+    user: artemis
+    mode: native
+  jms:
+    template:
+      receive-timeout: 5000

@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.orchestrator.messaging;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.votingserver.VotingServerApplication.RABBITMQ_EXCHANGE;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -13,9 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,20 +24,19 @@ import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 @Service
 public class MessageProducer {
 
-	private final CommandFacade commandFacade;
-	private final RabbitTemplate rabbitTemplate;
 	private final Serializer serializer;
-
+	private final JmsTemplate jmsTemplate;
+	private final CommandFacade commandFacade;
 	private final List<Configuration<?>> configurations;
 
-	public MessageProducer(final CommandFacade commandFacade,
-			final RabbitTemplate rabbitTemplate,
+	public MessageProducer(
+			final JmsTemplate jmsTemplate,
 			final Serializer serializer,
+			final CommandFacade commandFacade,
 			final List<Configuration<?>> configurations) {
-
-		this.commandFacade = commandFacade;
-		this.rabbitTemplate = rabbitTemplate;
 		this.serializer = serializer;
+		this.jmsTemplate = jmsTemplate;
+		this.commandFacade = commandFacade;
 		this.configurations = configurations;
 	}
 
@@ -92,12 +88,13 @@ public class MessageProducer {
 
 		nodes.forEach(nodeId -> commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId));
 
-		final MessageProperties messageProperties = new MessageProperties();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader("message.type", msg.getClass().getName());
-		final Message message = new Message(payload, messageProperties);
-
-		nodes.forEach(nodeId -> rabbitTemplate.send(RABBITMQ_EXCHANGE, queuePattern + nodeId, message));
+		nodes.forEach(nodeId ->
+				jmsTemplate.convertAndSend(queuePattern + nodeId, payload, jmsMessage -> {
+					jmsMessage.setJMSCorrelationID(correlationId);
+					jmsMessage.setStringProperty("message_type", msg.getClass().getName());
+					return jmsMessage;
+				})
+		);
 
 		return correlationId;
 	}

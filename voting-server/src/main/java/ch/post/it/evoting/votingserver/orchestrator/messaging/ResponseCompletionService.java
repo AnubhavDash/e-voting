@@ -8,16 +8,15 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.util.concurrent.TimeUnit;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.amqp.core.ExchangeTypes;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.rabbit.annotation.Exchange;
-import org.springframework.amqp.rabbit.annotation.Queue;
-import org.springframework.amqp.rabbit.annotation.QueueBinding;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jms.annotation.JmsListener;
+import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -29,20 +28,23 @@ public class ResponseCompletionService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ResponseCompletionService.class);
 	private static final String BROADCAST_TOPIC_EXCHANGE = "broadcast-topic-exchange";
-	private static final String ROUTING_KEY = "ResponseCompletionService";
-	private static final String HEADER_MESSAGE_TYPE = "message.type";
+	private static final String HEADER_MESSAGE_TYPE = "message_type";
+
 	private final Serializer serializer;
 	private final Cache<String, CachedElement<?>> cache;
-	private final RabbitTemplate rabbitTemplate;
+	private final JmsTemplate multicastJmsTemplate;
+
 	@Value("${responseCompletion.defaultTimeout:120}")
 	private long defaultCompletionTimout;
 
-	public ResponseCompletionService(final Serializer serializer,
-			final RabbitTemplate rabbitTemplate,
+	public ResponseCompletionService(
+			final Serializer serializer,
+			@Qualifier("multicastJmsTemplate")
+			final JmsTemplate multicastJmsTemplate,
 			@Value("${responseCompletionService.cache-timeout:10}")
 			final long cacheTimeout) {
 		this.serializer = serializer;
-		this.rabbitTemplate = rabbitTemplate;
+		this.multicastJmsTemplate = multicastJmsTemplate;
 		this.cache = Caffeine.newBuilder()
 				.expireAfterWrite(cacheTimeout, TimeUnit.MINUTES)
 				.removalListener((key, value, cause) -> {
@@ -142,19 +144,19 @@ public class ResponseCompletionService {
 
 		final byte[] payload = serializer.serialize(message);
 
-		final Message rabbitMessage = new Message(payload);
-		rabbitMessage.getMessageProperties().setCorrelationId(correlationId);
-		rabbitMessage.getMessageProperties().setHeader(HEADER_MESSAGE_TYPE, message.getClass().getName());
-
-		rabbitTemplate.send(BROADCAST_TOPIC_EXCHANGE, ROUTING_KEY, rabbitMessage);
+		multicastJmsTemplate.convertAndSend(BROADCAST_TOPIC_EXCHANGE, payload, jmsMessage -> {
+			jmsMessage.setJMSCorrelationID(correlationId);
+			jmsMessage.setStringProperty(HEADER_MESSAGE_TYPE, message.getClass().getName());
+			return jmsMessage;
+		});
 		LOGGER.info("response has been broadcast for other instances. [correlationId: {}]", correlationId);
 	}
 
-	@RabbitListener(bindings = @QueueBinding(value = @Queue, exchange = @Exchange(name = BROADCAST_TOPIC_EXCHANGE, type = ExchangeTypes.TOPIC), key = ROUTING_KEY))
-	private <T> void consumeMessageFromBroadcastQueue(final Message message) {
+	@JmsListener(destination = BROADCAST_TOPIC_EXCHANGE, containerFactory = "multicastConnectionFactory")
+	private <T> void consumeMessageFromBroadcastQueue(final Message message) throws JMSException {
 		checkNotNull(message);
-		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
-		final String messageType = checkNotNull(message.getMessageProperties().getHeader(HEADER_MESSAGE_TYPE));
+		final String correlationId = checkNotNull(message.getJMSCorrelationID());
+		final String messageType = checkNotNull(message.getStringProperty(HEADER_MESSAGE_TYPE));
 
 		@SuppressWarnings("unchecked")
 		final CachedElement<T> cachedElement = (CachedElement<T>) cache.getIfPresent(correlationId);
@@ -162,7 +164,7 @@ public class ResponseCompletionService {
 		if (cachedElement != null) {
 			if (!messageType.contains("Exception")) {
 				final T o;
-				final byte[] messageBytes = message.getBody();
+				final byte[] messageBytes = message.getBody(byte[].class);
 				if (cachedElement.clazz != null) {
 					o = serializer.deserialize(messageBytes, cachedElement.clazz);
 				} else {
@@ -170,18 +172,18 @@ public class ResponseCompletionService {
 				}
 				cachedElement.completableFuture().complete(o);
 				cache.invalidate(correlationId);
-				LOGGER.info("response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
+				LOGGER.info("Response has been handled after been received from broadcast message. [correlationId: {}]", correlationId);
 			} else {
-				final byte[] messageBytes = message.getBody();
+				final byte[] messageBytes = message.getBody(byte[].class);
 				final RuntimeException o = (RuntimeException) serializer.deserialize(messageBytes, getExceptionType(messageType));
 
 				cachedElement.completableFuture().completeExceptionally(o);
 				cache.invalidate(correlationId);
-				LOGGER.info("response (exceptionally) has been handled after been received from broadcast message. [correlationId: {}]",
+				LOGGER.info("Response (exceptionally) has been handled after been received from broadcast message. [correlationId: {}]",
 						correlationId);
 			}
 		} else {
-			LOGGER.info("response has been received from broadcast message but no one is registered for in this instance. [correlationId: {}]",
+			LOGGER.info("Response has been received from broadcast message but no one is registered for in this instance. [correlationId: {}]",
 					correlationId);
 		}
 	}
@@ -192,10 +194,10 @@ public class ResponseCompletionService {
 			if (RuntimeException.class.isAssignableFrom(aClass)) {
 				return aClass;
 			} else {
-				throw new IllegalArgumentException("exception is not a descendant of RuntimeException");
+				throw new IllegalArgumentException("Exception is not a descendant of RuntimeException");
 			}
 		} catch (final ClassNotFoundException e) {
-			throw new IllegalArgumentException("class not found", e);
+			throw new IllegalArgumentException("Class not found.", e);
 		}
 	}
 

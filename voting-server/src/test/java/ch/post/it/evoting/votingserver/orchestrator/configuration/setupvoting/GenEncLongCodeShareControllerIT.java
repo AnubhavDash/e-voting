@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
@@ -37,13 +37,13 @@ import ch.post.it.evoting.domain.reactor.Box;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.votingserver.orchestrator.BroadcastIntegrationTestService;
-import ch.post.it.evoting.votingserver.orchestrator.IntegrationTestSupport;
+import ch.post.it.evoting.votingserver.ArtemisSupport;
+import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 
 import reactor.core.publisher.Flux;
 
 @DisplayName("GenEncLongCodeShareController integration test")
-class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
+class GenEncLongCodeShareControllerIT extends ArtemisSupport {
 
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	@Autowired
@@ -125,7 +125,7 @@ class GenEncLongCodeShareControllerIT extends IntegrationTestSupport {
 						.path("/api/v1/configuration/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/download")
 						.build(electionEventId, verificationCardSetId))
 				.contentType(MediaType.APPLICATION_NDJSON)
-				.body(Flux.just(0, 0), Integer.class)
+				.body(Flux.just(0), Integer.class)
 				.accept(MediaType.APPLICATION_NDJSON)
 				.exchange()
 				.expectStatus().isOk()

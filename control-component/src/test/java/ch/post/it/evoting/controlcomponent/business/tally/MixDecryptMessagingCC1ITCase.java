@@ -17,19 +17,19 @@ import java.security.SignatureException;
 import java.util.Collections;
 import java.util.UUID;
 
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.ClassOrderer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestClassOrder;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.jms.core.JmsTemplate;
+import org.springframework.test.context.TestPropertySource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -41,16 +41,15 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @TestClassOrder(ClassOrderer.OrderAnnotation.class)
 @Order(1)
-@SpringBootTest(properties = { "nodeID=1", "application.bootstrap.enabled=true" })
+@TestPropertySource(properties = "nodeID=1")
 @DisplayName("MixDecryptProcessor on node 1 consuming")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MixDecryptMessagingCC1ITCase extends MixDecryptMessagingTestBase {
 
 	private static final int NODE_ID_1 = 1;
 	private static final String electionEventId = electionEventContext.electionEventId();
 
 	@Autowired
-	private RabbitTemplate rabbitTemplate;
+	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -78,27 +77,26 @@ class MixDecryptMessagingCC1ITCase extends MixDecryptMessagingTestBase {
 
 	@Test
 	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
-	void request() throws IOException, SignatureException {
+	void request() throws IOException, SignatureException, JMSException {
 		// Request payload.
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix,
 				NODE_ID_1, Collections.emptyList());
 
 		final byte[] request = objectMapper.writeValueAsBytes(mixDecryptOnlineRequestPayload);
 
-		final MessageProperties messageProperties = new MessageProperties();
-		final String correlationId = UUID.randomUUID().toString();
-		messageProperties.setCorrelationId(correlationId);
-		messageProperties.setHeader(MESSAGE_TYPE, MixDecryptOnlineRequestPayload.class);
-
 		// Sends a request to the processor.
-		final Message message = new Message(request, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, CONTROL_COMPONENT_QUEUE_1, message);
+		final String correlationId = UUID.randomUUID().toString();
+		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, request, jsmMessage -> {
+			jsmMessage.setJMSCorrelationID(correlationId);
+			jsmMessage.setStringProperty(MESSAGE_TYPE, MixDecryptOnlineRequestPayload.class.getName());
+			return jsmMessage;
+		});
 
 		// Collects the response of the processor.
-		final Message responseMessage = rabbitTemplate.receive(VOTING_SERVER_QUEUE, 5000);
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 
 		assertNotNull(responseMessage);
-		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 
 		verify(mixDecryptMessagingService, after(5000).times(1)).generateMixDecryptOnlineResponsePayload(any());
 		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
@@ -106,7 +104,7 @@ class MixDecryptMessagingCC1ITCase extends MixDecryptMessagingTestBase {
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
-		addResponseMessage(NODE_ID_1, electionEventId, ballotBoxIdToMix, responseMessage);
+		addResponseMessage(NODE_ID_1, electionEventId, ballotBoxIdToMix, responseMessage.getBody(byte[].class));
 	}
 
 }

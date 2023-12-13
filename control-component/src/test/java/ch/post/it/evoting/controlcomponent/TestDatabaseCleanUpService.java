@@ -1,11 +1,12 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2023 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.commandmessaging.CommandRepository;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcmjElectionKeysRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcrjReturnCodesKeysRepository;
@@ -66,6 +67,9 @@ public class TestDatabaseCleanUpService {
 	@Autowired
 	private PartiallyDecryptedPCCRepository partiallyDecryptedPCCRepository;
 
+	@Autowired
+	private CommandRepository commandRepository;
+
 	public void cleanUp() {
 		longVoteCastReturnCodesShareRepository.deleteAll();
 		encryptedVerifiableVoteRepository.deleteAll();
@@ -81,6 +85,7 @@ public class TestDatabaseCleanUpService {
 		electionContextRepository.deleteAll();
 		electionEventStateRepository.deleteAll();
 		electionEventRepository.deleteAll();
+		commandRepository.deleteAll();
 	}
 
 }
