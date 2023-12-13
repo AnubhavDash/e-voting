@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.io.IOException;
 import java.security.SignatureException;
 import java.util.Map;
 
@@ -46,6 +46,7 @@ public class ElectionEventConfigService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
+	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	public ElectionEventConfigService(
 			final GenSetupDataService genSetupDataService,
@@ -56,7 +57,8 @@ public class ElectionEventConfigService {
 			final PrimesMappingTableService primesMappingTableService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final EncryptionParametersPayloadService encryptionParametersPayloadService,
-			final ElectionEventDataGeneratorService electionEventDataGeneratorService) {
+			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
+			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
 		this.genSetupDataService = genSetupDataService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
@@ -65,19 +67,19 @@ public class ElectionEventConfigService {
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
+		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
 	}
 
 	/**
 	 * Creates an election event based on the given id and if everything ok, it sets its status to ready.
 	 *
 	 * @param electionEventId identifies the election event to be created. Must be non-null and a valid UUID.
+	 * @param seed            the encryption parameters seed. Must be non-null and a valid seed.
 	 * @return true if the creation was successful, false otherwise.
 	 */
-	public boolean create(final String electionEventId) throws IOException {
+	public boolean create(final String electionEventId, final String seed) {
 		validateUUID(electionEventId);
-
-		// Hardcoded seed for now.
-		final String seed = "NE_20231124_TT05";
+		validateSeed(seed);
 
 		// Generate setup data.
 		final GenSetupDataOutput genSetupDataOutput = genSetupDataService.genSetupData(electionEventId, seed);
@@ -88,6 +90,10 @@ public class ElectionEventConfigService {
 				genSetupDataOutput.getSmallPrimes());
 		encryptionParametersPayload.setSignature(getPayloadSignature(electionEventId, encryptionParametersPayload));
 		encryptionParametersPayloadService.save(electionEventId, encryptionParametersPayload);
+
+		// Create and persist the election event context.
+		electionEventContextPersistenceService.persist(electionEventId, genSetupDataOutput);
+		LOGGER.info("Successfully persisted election event context. [electionEventId: {}]", electionEventId);
 
 		// Persist the setup key pair.
 		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupDataOutput.getSetupKeyPair();

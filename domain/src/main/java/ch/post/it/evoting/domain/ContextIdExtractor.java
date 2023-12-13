@@ -13,7 +13,6 @@ import java.util.Base64;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
-import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
@@ -51,17 +50,6 @@ public class ContextIdExtractor {
 	public static String extract(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 		return electionEventContextPayload.getElectionEventContext().electionEventId();
-	}
-
-	/**
-	 * Extracts the context id for the {@link ControlComponentKeyGenerationRequestPayload}.
-	 *
-	 * @param controlComponentKeyGenerationRequestPayload the payload from which to extract the context id.
-	 * @return the corresponding context id.
-	 */
-	public static String extract(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
-		checkNotNull(controlComponentKeyGenerationRequestPayload);
-		return controlComponentKeyGenerationRequestPayload.electionEventId();
 	}
 
 	/**
@@ -180,7 +168,7 @@ public class ContextIdExtractor {
 		return String.join("-", electionEventId, ballotBoxId);
 	}
 
-	public static String extract(VotingServerConfirmPayload votingServerConfirmPayload) {
+	public static String extract(final VotingServerConfirmPayload votingServerConfirmPayload) {
 		checkNotNull(votingServerConfirmPayload);
 
 		final ContextIds contextIds = votingServerConfirmPayload.getConfirmationKey().contextIds();
@@ -236,7 +224,7 @@ public class ContextIdExtractor {
 		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
 	}
 
-	private static String getConfirmationKeyAsString(BigInteger confirmationKeyValue) {
+	private static String getConfirmationKeyAsString(final BigInteger confirmationKeyValue) {
 		final Hash hash = HashFactory.createHash();
 		return Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
 	}

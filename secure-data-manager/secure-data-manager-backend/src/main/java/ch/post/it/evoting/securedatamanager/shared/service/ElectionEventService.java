@@ -20,10 +20,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.shared.domain.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventRepository;
 
@@ -38,7 +38,7 @@ public class ElectionEventService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventService.class);
 	private final ElectionEventRepository electionEventRepository;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
-	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final boolean isVotingPortalEnabled;
 	private final WebClientFactory webClientFactory;
 
@@ -46,18 +46,18 @@ public class ElectionEventService {
 			final ElectionEventRepository electionEventRepository,
 			final WebClientFactory webClientFactory,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
-			final EncryptionParametersPayloadService encryptionParametersPayloadService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.electionEventRepository = electionEventRepository;
 		this.webClientFactory = webClientFactory;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
-		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
-	 * Requests the Control Components keys for an election event based on the given id.
+	 * Uploads the election event context and requests the Control Components keys for an election event based on the given id.
 	 *
 	 * @param electionEventId identifies the election event for which Control Components keys are requested.
 	 * @throws CCKeysAlreadyExistException if Control Components keys already exist.
@@ -72,16 +72,16 @@ public class ElectionEventService {
 					String.format("The Control Components keys already exist for this election event. [electionEventId: %s]", electionEventId));
 		}
 
-		final GqGroup gqGroup = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);
-		final ControlComponentKeyGenerationRequestPayload requestPayload = new ControlComponentKeyGenerationRequestPayload(electionEventId, gqGroup);
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = webClientFactory.getWebClient(
-						String.format("Request for the Control Components keys failed. [electionEventId: %s]", electionEventId))
+						String.format("Upload Election Event Context and request for the Control Components keys failed. [electionEventId: %s]",
+								electionEventId))
 				.post()
 				.uri(uriBuilder -> uriBuilder.path("api/v1/configuration/setupvoting/keygeneration/electionevent/{electionEventId}")
 						.build(electionEventId))
 				.accept(MediaType.APPLICATION_JSON)
-				.body(Mono.just(requestPayload), ControlComponentKeyGenerationRequestPayload.class)
+				.body(Mono.just(electionEventContextPayload), ElectionEventContextPayload.class)
 				.retrieve()
 				.bodyToFlux(ControlComponentPublicKeysPayload.class)
 				.collectList()
@@ -91,7 +91,9 @@ public class ElectionEventService {
 				"Response of the request for the Control Components keys body is null. [electionEventId: %s]",
 				electionEventId);
 
-		LOGGER.info("Successfully retrieved control component public keys payloads. [electionEventId: {}]", electionEventId);
+		LOGGER.info(
+				"Successfully uploaded the election event context payload and retrieved control component public keys payloads. [electionEventId: {}]",
+				electionEventId);
 
 		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentConstants.NODE_IDS.size(),
 				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
@@ -108,7 +110,8 @@ public class ElectionEventService {
 
 		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getElectionEventId().equals(electionEventId),
 				"The controlComponentPublicKeysPayload's election event id must correspond to the election event id of the request"));
-		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getEncryptionGroup().equals(gqGroup),
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		controlComponentPublicKeysPayloads.forEach(payload -> checkState(payload.getEncryptionGroup().equals(encryptionGroup),
 				"The controlComponentPublicKeysPayload's group must correspond to the group stored by the secure-data-manager."));
 
 		controlComponentPublicKeysPayloads.forEach(controlComponentPublicKeysService::save);

@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
@@ -19,7 +18,6 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
-import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextUploadService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.KeyGenerationService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.LongVoteCastReturnCodesAllowListService;
@@ -35,7 +33,6 @@ public class MessageConsumerConfiguration {
 	private final MixDecryptOnlineService mixDecryptOnlineService;
 	private final ChoiceReturnCodesService choiceReturnCodesService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
-	private final ElectionEventContextUploadService electionEventContextUploadService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService;
 	private final VoteCastReturnCodeService voteCastReturnCodeService;
@@ -45,7 +42,6 @@ public class MessageConsumerConfiguration {
 			final MixDecryptOnlineService mixDecryptOnlineService,
 			final ChoiceReturnCodesService choiceReturnCodesService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
-			final ElectionEventContextUploadService electionEventContextUploadService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService,
 			final VoteCastReturnCodeService voteCastReturnCodeService) {
@@ -53,7 +49,6 @@ public class MessageConsumerConfiguration {
 		this.mixDecryptOnlineService = mixDecryptOnlineService;
 		this.choiceReturnCodesService = choiceReturnCodesService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
-		this.electionEventContextUploadService = electionEventContextUploadService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 		this.longVoteCastReturnCodesAllowListService = longVoteCastReturnCodesAllowListService;
 		this.voteCastReturnCodeService = voteCastReturnCodeService;
@@ -65,7 +60,6 @@ public class MessageConsumerConfiguration {
 				keyGenerationConfiguration(),
 				controlComponentMixDecOnline(),
 				genEncLongCodeSharesConfiguration(),
-				electionEventContextPayloadConfiguration(),
 				setupComponentLVCCAllowListConfiguration(),
 				controlComponentLCCSharePayloadConfiguration(),
 				controlComponentPartialDecryptPayloadConfiguration(),
@@ -153,16 +147,6 @@ public class MessageConsumerConfiguration {
 				encryptedLongReturnCodeSharesService::onResponse,
 				encryptedLongReturnCodeSharesService::deserialize,
 				false);
-	}
-
-	private MessageConsumer.Configuration<ElectionContextResponsePayload> electionEventContextPayloadConfiguration() {
-		return new MessageConsumer.Configuration<>(
-				ElectionContextResponsePayload.class,
-				Context.CONFIGURATION_ELECTION_CONTEXT,
-				electionEventContextUploadService::extractMessageData,
-				electionEventContextUploadService::onResponse,
-				electionEventContextUploadService::deserializePayload,
-				true);
 	}
 
 	private MessageConsumer.Configuration<LongVoteCastReturnCodesAllowListResponsePayload> setupComponentLVCCAllowListConfiguration() {

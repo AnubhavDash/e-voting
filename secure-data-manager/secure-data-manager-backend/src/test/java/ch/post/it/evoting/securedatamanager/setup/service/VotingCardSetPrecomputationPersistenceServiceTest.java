@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
@@ -59,7 +58,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
@@ -209,11 +207,10 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 					+ "\"ballot\": { \"id\": \"" + BALLOT_ID + "\"}, \"electoralBoard\": { \"id\": \"hhhbd34dcf6e4de4b771a92fa38abhhh\"}"
 					+ "}"
 					+ "]}";
-			final Ballot ballot = genBallot(ELECTION_EVENT_ID, BALLOT_ID);
 
 			assertDoesNotThrow(
 					() -> votingCardSetPrecomputationPersistenceService.persistPrecomputationPayloads(precomputeContext, genVerDatOutputs,
-							BALLOT_ID, BALLOT_ALIAS, ballotBoxesByElectionEvent, ballot));
+							BALLOT_ID, BALLOT_ALIAS, ballotBoxesByElectionEvent));
 
 			verify(setupComponentVerificationDataPayloadFileRepository, times(genVerDatOutputs.size())).store(any());
 			verify(verificationCardSecretKeyPayloadService).save(any());

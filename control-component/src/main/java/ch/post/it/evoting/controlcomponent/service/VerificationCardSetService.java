@@ -18,6 +18,8 @@ import ch.post.it.evoting.controlcomponent.domain.LVCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.VerificationCardSetRepository;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
 @Service
 public class VerificationCardSetService {
@@ -71,24 +73,17 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	public VerificationCardSetEntity getOrCreateVerificationCardSet(final String electionEventId, final String verificationCardSetId) {
+	public void saveFromContext(final ElectionEventContext electionEventContext) {
+		checkNotNull(electionEventContext);
 
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventContext.electionEventId());
+		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
+		final List<VerificationCardSetEntity> verificationCardSetEntities = verificationCardSetContexts.stream()
+				.map(VerificationCardSetContext::getVerificationCardSetId)
+				.map(verificationCardSetId -> new VerificationCardSetEntity(verificationCardSetId, electionEventEntity))
+				.toList();
 
-		if (exists(verificationCardSetId)) {
-			LOGGER.debug("Found existing verification card set. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-					verificationCardSetId);
-			return getVerificationCardSet(verificationCardSetId);
-		} else {
-			// Create a new verification card set.
-			final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-			final VerificationCardSetEntity newVerificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-			final VerificationCardSetEntity savedVerificationCardSetEntity = save(newVerificationCardSetEntity);
-			LOGGER.debug("New verification card set saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
-
-			return savedVerificationCardSetEntity;
-		}
+		verificationCardSetRepository.saveAll(verificationCardSetEntities);
 	}
 
 	/**

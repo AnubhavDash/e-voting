@@ -48,11 +48,9 @@ import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.PCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCAlgorithm;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCContext;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCAlgorithm;
@@ -371,15 +369,10 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		);
 
 		// Save election event. The election must be in the CONFIGURED state for this processor.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
+		electionEventService.save(electionEventId, gqGroup);
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
 
-		// Save verification card sets.
-		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-			verificationCardSetService.save(verificationCardSetEntity);
-		});
+		// Save election event context.
 		electionContextService.save(electionEventContext);
 
 		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();

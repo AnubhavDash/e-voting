@@ -7,13 +7,13 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -53,8 +53,8 @@ class ElectionContextServiceTest {
 		when(electionEventContext.startTime()).thenReturn(LocalDateTime.now());
 		when(electionEventContext.finishTime()).thenReturn(LocalDateTime.now().plusDays(2));
 
-		final GqGroup encryptionParameters = GroupTestData.getGqGroup();
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionParameters);
+		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 
 		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
@@ -62,13 +62,13 @@ class ElectionContextServiceTest {
 				.setFinishTime(electionEventContext.finishTime()).build();
 
 		final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
-		when(ballotBoxService.saveFromContexts(any())).thenReturn(Collections.emptyList());
+		doNothing().when(ballotBoxService).saveFromContexts(any());
 
 		when(electionContextRepository.save(any())).thenReturn(new ElectionContextEntity());
 		when(electionContextRepository.findByElectionEventId(electionEventContext.electionEventId()))
 				.thenReturn(Optional.ofNullable(electionContextEntity));
 		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
-		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionParameters);
+		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionGroup);
 
 		electionContextService = new ElectionContextService(ballotBoxService, electionEventService, electionContextRepository,
 				verificationCardSetService, new PrimesMappingTableAlgorithms());

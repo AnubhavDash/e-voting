@@ -27,13 +27,10 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetSignService.class);
 
-	final ElectionEventContextPersistenceService electionEventContextPersistenceService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public VotingCardSetSignService(
-			final ElectionEventContextPersistenceService electionEventContextPersistenceService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
@@ -48,9 +45,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.GENERATED);
 		checkState(votingCardSetRepository.findAllVotingCardSetIds(electionEventId).size() == votingCardSetIds.size(),
 				"The voting card sets are not all generated. [electionEventId: %s, votingCardSetIds: %s]", electionEventId, votingCardSetIds);
-
-		electionEventContextPersistenceService.persist(electionEventId);
-		LOGGER.info("Successfully persisted election event context. [electionEventId: {}]", electionEventId);
 
 		votingCardSetIds.stream().parallel()
 				.forEach(votingCardSetId -> {

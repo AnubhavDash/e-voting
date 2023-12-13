@@ -9,6 +9,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 
 @Service
 public class ElectionContextService {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionContextService.class);
 
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventService electionEventService;
@@ -47,7 +51,8 @@ public class ElectionContextService {
 		checkNotNull(electionEventContext);
 
 		// Save election event context entity.
-		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventContext.electionEventId());
+		final String electionEventId = electionEventContext.electionEventId();
+		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
 
 		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
@@ -55,9 +60,14 @@ public class ElectionContextService {
 				.setFinishTime(electionEventContext.finishTime())
 				.build();
 		electionContextRepository.save(electionContextEntity);
+		LOGGER.info("Saved election context entity. [electionEventId: {}]", electionEventId);
+
+		verificationCardSetService.saveFromContext(electionEventContext);
+		LOGGER.info("Saved verification card set entities. [electionEventId: {}]", electionEventId);
 
 		// Save ballot box entities.
 		ballotBoxService.saveFromContexts(electionEventContext.verificationCardSetContexts());
+		LOGGER.info("Saved ballot box entities. [electionEventId: {}]", electionEventId);
 	}
 
 	@Transactional

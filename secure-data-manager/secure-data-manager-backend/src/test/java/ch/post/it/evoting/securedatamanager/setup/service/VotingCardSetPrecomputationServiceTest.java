@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
-import static ch.post.it.evoting.domain.ElectionSetupUtils.genBallot;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SIGNING_KEY_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -79,8 +78,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	@Mock
-	private BallotConfigService ballotConfigService;
-	@Mock
 	private GenVerDatService genVerDatService;
 	@Mock
 	private IdleStatusService idleStatusService;
@@ -139,7 +136,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 								random.genRandomString(ID_LENGTH, base16Alphabet),
 								random.genRandomString(ID_LENGTH, base16Alphabet))));
 
-		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPrecomputationPayloads(any(), any(), any(), any(), any(), any());
+		doNothing().when(votingCardSetPrecomputationPersistenceService).persistPrecomputationPayloads(any(), any(), any(), any(), any());
 
 		assertDoesNotThrow(
 				() -> votingCardSetPrecomputationService.precomputeVotingCardSet(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID));
@@ -182,7 +179,6 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(votingCardSetRepository.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 		when(votingCardSetRepository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(10);
 		when(votingCardSetRepository.getBallotBoxId(any())).thenReturn(BALLOT_BOX_ID);
-		when(ballotConfigService.getBallot(ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(genBallot(ELECTION_EVENT_ID, BALLOT_ID));
 	}
 
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {

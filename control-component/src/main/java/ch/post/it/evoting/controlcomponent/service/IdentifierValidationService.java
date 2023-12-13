@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.service;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,9 +19,12 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 public class IdentifierValidationService {
 
 	private final VerificationCardService verificationCardService;
+	private final VerificationCardSetService verificationCardSetService;
 
-	public IdentifierValidationService(final VerificationCardService verificationCardService) {
+	public IdentifierValidationService(final VerificationCardService verificationCardService,
+			final VerificationCardSetService verificationCardSetService) {
 		this.verificationCardService = verificationCardService;
+		this.verificationCardSetService = verificationCardSetService;
 	}
 
 	/**
@@ -47,5 +51,25 @@ public class IdentifierValidationService {
 		checkArgument(verificationCardSetEntity.getVerificationCardSetId().equals(verificationCardSetId),
 				"Verification card and verification card set are not consistent. [verificationCardId: %s, verificationCardSetId: %s]",
 				verificationCardId, verificationCardSetId);
+	}
+
+	/**
+	 * Validates that the given election event id and verification card set id are stored in the database
+	 *
+	 * @param electionEventId       the election event id to be validated. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id to be validated. Must be non-null and a valid UUID.
+	 */
+	@Transactional
+	public void validateIds(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
+		// Check for the existence of the electionEventId and verificationCardSetId
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final ElectionEventEntity electionEventEntity = verificationCardSetEntity.getElectionEventEntity();
+
+		checkArgument(electionEventEntity.getElectionEventId().equals(electionEventId),
+				"Verification card set and election event are not consistent. [verificationCardSetId: %s, electionEventId: %s]",
+				verificationCardSetId, electionEventId);
 	}
 }

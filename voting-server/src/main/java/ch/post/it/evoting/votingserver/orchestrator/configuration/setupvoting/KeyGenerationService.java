@@ -5,47 +5,76 @@ package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 
 import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
+import ch.post.it.evoting.votingserver.processor.ElectionEventContextService;
 
 @Service
 public class KeyGenerationService {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationService.class);
+
 	private final CommandFacade commandFacade;
 	private final ResponseCompletionService responseCompletionService;
+	private final ElectionEventContextService electionEventContextService;
 	private final MessageProducer messageProducer;
 	private final Serializer serializer;
 
 	public KeyGenerationService(
 			final CommandFacade commandFacade,
 			final ResponseCompletionService responseCompletionService,
+			final ElectionEventContextService electionEventContextService,
 			final MessageProducer messageProducer,
 			final Serializer serializer) {
 		this.commandFacade = commandFacade;
 		this.responseCompletionService = responseCompletionService;
+		this.electionEventContextService = electionEventContextService;
 		this.messageProducer = messageProducer;
 		this.serializer = serializer;
 	}
 
+	/**
+	 * Saves the election event context, uploads it to the control components and generates the CC Keys.
+	 *
+	 * @param electionEventContextPayload the request payload. Must be non null.
+	 * @throws NullPointerException             if {@code electionEventContextPayload} is null.
+	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload.
+	 * @throws IllegalArgumentException         if the election event finish date is in the past.
+	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
+	 * @throws UncheckedIOException             if an error occurs while serializing the election event context.
+	 */
 	@Transactional
-	public String onRequest(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
-		checkNotNull(controlComponentKeyGenerationRequestPayload);
-		return messageProducer.sendMessage(controlComponentKeyGenerationRequestPayload);
+	public String onRequest(final ElectionEventContextPayload electionEventContextPayload) {
+		checkNotNull(electionEventContextPayload);
+
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+		electionEventContextService.saveElectionEventContext(electionEventContextPayload);
+
+		final String correlationId = messageProducer.sendMessage(electionEventContextPayload);
+
+		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}, correlationId: {}]",
+				electionEventId, correlationId);
+
+		return correlationId;
 	}
 
 	public List<ControlComponentPublicKeysPayload> waitForResponse(final String correlationId) {
@@ -70,6 +99,10 @@ public class KeyGenerationService {
 				.toList();
 
 		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
+
+		final String electionEventId = lastReceivedControlComponentPublicKeysPayload.getElectionEventId();
+		LOGGER.info("Successfully uploaded election event context and requested CC keys. [electionEventId: {}, correlationId: {}]",
+				electionEventId, correlationId);
 	}
 
 	public MessageConsumer.MessageData extractMessageData(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {

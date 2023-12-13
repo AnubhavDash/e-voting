@@ -12,8 +12,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.google.common.collect.Lists;
-
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
@@ -55,7 +53,7 @@ public class BallotBoxService {
 	}
 
 	@Transactional
-	public List<BallotBoxEntity> saveFromContexts(final List<VerificationCardSetContext> verificationCardSetContexts) {
+	public void saveFromContexts(final List<VerificationCardSetContext> verificationCardSetContexts) {
 		checkNotNull(verificationCardSetContexts);
 
 		final List<BallotBoxEntity> ballotBoxEntities = verificationCardSetContexts.stream()
@@ -74,7 +72,7 @@ public class BallotBoxService {
 							.build();
 				}).toList();
 
-		return Lists.newArrayList(ballotBoxRepository.saveAll(ballotBoxEntities));
+		ballotBoxRepository.saveAll(ballotBoxEntities);
 	}
 
 	@Transactional

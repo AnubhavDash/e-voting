@@ -33,10 +33,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareOutput;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
@@ -66,7 +64,6 @@ import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
@@ -109,16 +106,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends ArtemisSupport {
 		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
 
 		// Save election event. The election must be in the CONFIGURED state for this processor.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
+		electionEventService.save(electionEventId, gqGroup);
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
-
-		// Save verification card sets.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-			verificationCardSetService.save(verificationCardSetEntity);
-		});
 
 		// Save election event context.
 		electionContextService.save(electionEventContext);

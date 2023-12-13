@@ -3,15 +3,15 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-
-import java.io.IOException;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,7 +42,8 @@ public class ElectionEventSetupController {
 	/**
 	 * Runs the securization of an election event.
 	 *
-	 * @param electionEventId the election event id.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param seed            the encryption parameters seed. Must be non-null and a valid seed.
 	 */
 	@PostMapping(value = "/{electionEventId}", produces = "application/json")
 	@Operation(summary = "Secure election event", description = "Service to secure an election event.")
@@ -50,11 +51,15 @@ public class ElectionEventSetupController {
 	public ResponseEntity<String> secureElectionEvent(
 			@Parameter(ref = "String", required = true)
 			@PathVariable
-			final String electionEventId) throws IOException {
+			final String electionEventId,
+			@Parameter(ref = "seed", required = true)
+			@RequestBody
+			final String seed) {
 
 		validateUUID(electionEventId);
+		validateSeed(seed);
 
-		final boolean result = electionEventConfigService.create(electionEventId);
+		final boolean result = electionEventConfigService.create(electionEventId, seed);
 		if (result) {
 			return new ResponseEntity<>(HttpStatus.CREATED);
 		}

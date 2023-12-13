@@ -41,7 +41,6 @@ import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodesPayl
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -117,13 +116,12 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	 * Persists the payloads containing the information from the output of the GenVerDat algorithm.
 	 */
 	public void persistPrecomputationPayloads(final VerificationCardSet precomputeContext, final List<GenVerDatOutput> genVerDatOutputs,
-			final String ballotId, final String ballotAlias, final String ballotBoxesByElectionEvent, final Ballot ballot) {
+			final String ballotId, final String ballotAlias, final String ballotBoxesByElectionEvent) {
 		checkNotNull(precomputeContext);
 		checkNotNull(genVerDatOutputs);
 		validateUUID(ballotId);
 		checkNotNull(ballotAlias);
 		checkNotNull(ballotBoxesByElectionEvent);
-		checkNotNull(ballot);
 
 		final String electionEventId = precomputeContext.electionEventId();
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();

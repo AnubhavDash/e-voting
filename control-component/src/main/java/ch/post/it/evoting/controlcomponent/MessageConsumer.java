@@ -14,7 +14,6 @@ import java.util.function.Function;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
-import jakarta.persistence.PersistenceException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,7 +57,7 @@ public class MessageConsumer {
 	}
 
 	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
-	@Retryable(retryFor = PersistenceException.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
+	@Retryable(retryFor = Exception.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
 	@JmsListener(destination = CONTROL_COMPONENT + "${nodeID}", concurrency = "4")
 	@Transactional
 	public <T, U> void onMessage(final Message message) throws JMSException {
@@ -121,8 +120,7 @@ public class MessageConsumer {
 
 		final int retryNumber = retryContext.getRetryCount();
 		if (retryNumber != 0) {
-			LOGGER.warn(
-					"Above SQL Error 23505 is expected. Retrying operation. [retryNumber: {}, contextId: {}, nodeId: {}, correlationId: {}, payloadName: {}]",
+			LOGGER.warn("Retrying operation on message consumption. [retryNumber: {}, contextId: {}, nodeId: {}, correlationId: {}, payloadName: {}]",
 					retryNumber, contextId, nodeId, correlationId, payloadName);
 		}
 	}

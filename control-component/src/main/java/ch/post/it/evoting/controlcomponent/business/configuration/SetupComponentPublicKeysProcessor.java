@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -19,9 +20,13 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
+import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
+import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
+import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
@@ -39,6 +44,9 @@ public class SetupComponentPublicKeysProcessor {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentPublicKeysProcessor.class);
 
+	private final BallotBoxService ballotBoxService;
+	private final VerificationCardService verificationCardService;
+	private final VerificationCardSetService verificationCardSetService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
@@ -49,11 +57,17 @@ public class SetupComponentPublicKeysProcessor {
 	private int nodeId;
 
 	public SetupComponentPublicKeysProcessor(
+			final BallotBoxService ballotBoxService,
+			final VerificationCardService verificationCardService,
+			final VerificationCardSetService verificationCardSetService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final VerifySetupComponentPublicKeysService verifySetupComponentPublicKeysService,
 			final ObjectMapper objectMapper) {
+		this.ballotBoxService = ballotBoxService;
+		this.verificationCardService = verificationCardService;
+		this.verificationCardSetService = verificationCardSetService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
@@ -65,8 +79,25 @@ public class SetupComponentPublicKeysProcessor {
 		checkNotNull(setupComponentPublicKeysPayload);
 
 		verifyPayloadSignature(setupComponentPublicKeysPayload);
-		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
+
+		// Verify number of saved verification cards.
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
+		verificationCardSetService.findAllByElectionEventId(electionEventId).stream()
+				.parallel()
+				.forEach(verificationCardSetEntity -> {
+					final String verificationCardSetId = verificationCardSetEntity.getVerificationCardSetId();
+					final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
+					final int numberOfVerificationCards = ballotBoxEntity.getNumberOfVotingCards();
+					final int savedNumberOfVerificationCards = verificationCardService.countNumberOfVotingCards(electionEventId,
+							verificationCardSetId);
+
+					checkArgument(numberOfVerificationCards == savedNumberOfVerificationCards,
+							"The number of verification cards should be equal to the one saved for the given election event and verification card set id. "
+									+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfVerificationCards: %s, savedNumberOfVerificationCards: %s]",
+							electionEventId, nodeId, verificationCardSetId, numberOfVerificationCards, savedNumberOfVerificationCards);
+				});
+
+		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 
 		return createSetupComponentPublicKeysResponse(electionEventId, setupComponentPublicKeys);
 	}
@@ -121,7 +152,7 @@ public class SetupComponentPublicKeysProcessor {
 		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 		try {
 			return objectMapper.readValue(bytesCopy, SetupComponentPublicKeysPayload.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
@@ -130,7 +161,7 @@ public class SetupComponentPublicKeysProcessor {
 		checkNotNull(setupComponentPublicKeysResponsePayload);
 		try {
 			return objectMapper.writeValueAsBytes(setupComponentPublicKeysResponsePayload);
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(e);
 		}
 	}

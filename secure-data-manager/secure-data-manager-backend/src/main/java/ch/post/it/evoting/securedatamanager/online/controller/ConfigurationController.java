@@ -6,8 +6,6 @@ package ch.post.it.evoting.securedatamanager.online.controller;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,8 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.online.service.BallotUploadService;
 import ch.post.it.evoting.securedatamanager.online.service.ElectoralBoardsUploadService;
 import ch.post.it.evoting.securedatamanager.online.service.VotingCardSetUploadService;
-import ch.post.it.evoting.securedatamanager.shared.domain.Status;
-import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 
@@ -42,7 +38,6 @@ public class ConfigurationController {
 
 	private final BallotBoxService ballotBoxService;
 	private final BallotUploadService ballotUploadService;
-	private final VotingCardSetRepository votingCardSetRepository;
 	private final VotingCardSetUploadService votingCardSetUploadService;
 	private final ElectoralBoardsUploadService electoralBoardsUploadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -51,7 +46,6 @@ public class ConfigurationController {
 	public ConfigurationController(
 			final BallotUploadService ballotUploadService,
 			final BallotBoxService ballotBoxService,
-			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadService votingCardSetUploadService,
 			final ElectoralBoardsUploadService electoralBoardsUploadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
@@ -59,7 +53,6 @@ public class ConfigurationController {
 			final boolean isVotingPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotUploadService = ballotUploadService;
-		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetUploadService = votingCardSetUploadService;
 		this.electoralBoardsUploadService = electoralBoardsUploadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -87,23 +80,9 @@ public class ConfigurationController {
 	}
 
 	private void uploadElectionConfiguration(final String electionEventId) {
-		// The control-components need all voting card sets to be computed before uploading the election event context.
-		final List<String> signedVotingCardSetIds = votingCardSetRepository.findAllVotingCardSetIdsByStatus(electionEventId, Status.SIGNED);
-		checkState(signedVotingCardSetIds.size() == votingCardSetRepository.findAllVotingCardSetIds(electionEventId).size(),
-				"Some voting card sets are not signed yet. Uploading nothing. [electionEventId: %s]", electionEventId);
 		checkState(electionEventContextPayloadService.exist(electionEventId), "Election event context does not exist yet. [electionEventId: {}]");
 
 		LOGGER.debug("Uploading the election configuration. [electionEventId: {}]", electionEventId);
-
-		if (!electionEventContextPayloadService.isElectionEventContextUploaded(electionEventId)) {
-			electionEventContextPayloadService.uploadElectionEventContextData(electionEventId);
-			upload(electionEventId);
-		} else {
-			upload(electionEventId);
-		}
-	}
-
-	private void upload(final String electionEventId) {
 		LOGGER.debug("Uploading ballots");
 		ballotUploadService.uploadSynchronizableBallots(electionEventId);
 		LOGGER.debug("Uploading ballot boxes");

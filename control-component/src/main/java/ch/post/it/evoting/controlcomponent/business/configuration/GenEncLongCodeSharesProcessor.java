@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.PCCAllowListEntryEntity;
@@ -33,10 +34,13 @@ import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.Ge
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenEncLongCodeSharesContext;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenEncLongCodeSharesInput;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenEncLongCodeSharesOutput;
+import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
+import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.PCCAllowListEntryService;
+import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -61,12 +65,15 @@ public class GenEncLongCodeSharesProcessor {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenEncLongCodeSharesProcessor.class);
 
 	private final ObjectMapper objectMapper;
+	private final BallotBoxService ballotBoxService;
 	private final ElectionEventService electionEventService;
+	private final VerificationCardService verificationCardService;
 	private final PCCAllowListEntryService pccAllowListEntryService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final VerificationCardSetService verificationCardSetService;
+	private final IdentifierValidationService identifierValidationService;
 	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 
 	@Value("${nodeID}")
@@ -74,34 +81,40 @@ public class GenEncLongCodeSharesProcessor {
 
 	public GenEncLongCodeSharesProcessor(
 			final ObjectMapper objectMapper,
+			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
+			final VerificationCardService verificationCardService,
 			final PCCAllowListEntryService pccAllowListEntryService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final VerificationCardSetService verificationCardSetService,
+			final IdentifierValidationService identifierValidationService,
 			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm) {
 		this.objectMapper = objectMapper;
+		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
+		this.verificationCardService = verificationCardService;
 		this.pccAllowListEntryService = pccAllowListEntryService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventStateService = electionEventStateService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.verificationCardSetService = verificationCardSetService;
+		this.identifierValidationService = identifierValidationService;
 		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 	}
 
-	public ControlComponentCodeSharesPayload genEncLongCodeSharesPayload(
-			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+	public ControlComponentCodeSharesPayload onRequest(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 		checkNotNull(setupComponentVerificationDataPayload);
 
 		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
 		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
-		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
-				electionEventId);
-		checkArgument(chunkId == setupComponentVerificationDataPayload.getChunkId(), "The given payload does not correspond to the given chunkId");
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+		checkState(setupComponentVerificationDataPayload.getEncryptionGroup().equals(encryptionGroup),
+				"The group of te setup component verification data payload must be equal to the encryption group.");
+		identifierValidationService.validateIds(electionEventId, verificationCardSetId);
 
 		// Validate election event state.
 		final ElectionEventState expectedState = ElectionEventState.INITIAL;
@@ -111,16 +124,12 @@ public class GenEncLongCodeSharesProcessor {
 				nodeId, expectedState, electionEventState);
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
-		final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
 
 		// Sanity check the partial Choice Return Codes allow list before saving.
 		final List<String> payloadValidatedAllowList = validateAllowList(setupComponentVerificationDataPayload);
 
-		// Save verification card set if not existing.
-		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getOrCreateVerificationCardSet(electionEventId,
-				verificationCardSetId);
-
 		// Save allow list chunk.
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
 		final List<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = payloadValidatedAllowList.stream()
 				.map(partialChoiceCode -> new PCCAllowListEntryEntity(verificationCardSetEntity, partialChoiceCode, chunkId)).toList();
 		pccAllowListEntryService.saveAll(partialChoiceReturnCodeAllowList);
@@ -130,17 +139,28 @@ public class GenEncLongCodeSharesProcessor {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes = getEncryptedHashedPartialChoiceReturnCodes(
 				setupComponentVerificationDataPayload);
 
+		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(verificationCardSetEntity);
+		final int numberOfVerificationCards = ballotBoxEntity.getNumberOfVotingCards();
+
+		final int savedNumberOfVerificationCards = verificationCardService.countNumberOfVotingCards(electionEventId, verificationCardSetId);
+		final List<String> verificationCardIdsToSave = getVerificationCardIds(setupComponentVerificationDataPayload);
+		checkArgument(numberOfVerificationCards >= savedNumberOfVerificationCards + verificationCardIdsToSave.size(),
+				"The number of verification cards saved + the number of verification cards to save must not exceed the number of verification cards for the given election event and verification card set id. "
+						+ "[electionEventId: %s, nodeId: %s, verificationCardSetId: %s, numberOfVerificationCards: %s, savedNumberOfVerificationCards: %s, numberOfVerificationCardIdsToSave: %s]",
+				electionEventId, nodeId, verificationCardSetId, numberOfVerificationCards, savedNumberOfVerificationCards,
+				verificationCardIdsToSave.size());
+
 		final GenEncLongCodeSharesContext genEncLongCodeSharesContext = new GenEncLongCodeSharesContext.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setEncryptionGroup(gqGroup)
+				.setEncryptionGroup(encryptionGroup)
 				.setNodeId(nodeId)
 				.setNumberOfVotingOptions(encryptedHashedPartialChoiceReturnCodes.getElementSize())
 				.build();
 
 		final GenEncLongCodeSharesInput genEncLongCodeSharesInput = new GenEncLongCodeSharesInput.Builder()
 				.returnCodesGenerationSecretKey(ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey())
-				.verificationCardIds(getVerificationCardIDs(setupComponentVerificationDataPayload))
+				.verificationCardIds(verificationCardIdsToSave)
 				.verificationCardPublicKeys(getVerificationCardPublicKeys(setupComponentVerificationDataPayload))
 				.encryptedHashedPartialChoiceReturnCodes(encryptedHashedPartialChoiceReturnCodes)
 				.encryptedHashedConfirmationKeys(getEncryptedHashedConfirmationKeys(setupComponentVerificationDataPayload))
@@ -149,8 +169,8 @@ public class GenEncLongCodeSharesProcessor {
 		final GenEncLongCodeSharesOutput genEncLongCodeSharesOutput = genEncLongCodeSharesAlgorithm.genEncLongCodeShares(genEncLongCodeSharesContext,
 				genEncLongCodeSharesInput);
 
-		return toControlComponentCodeSharesPayload(electionEventId,
-				verificationCardSetId, gqGroup, setupComponentVerificationDataPayload, genEncLongCodeSharesOutput);
+		return toControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, encryptionGroup, setupComponentVerificationDataPayload,
+				genEncLongCodeSharesOutput);
 	}
 
 	public boolean validateSignature(final SetupComponentVerificationDataPayload payload) {
@@ -210,7 +230,7 @@ public class GenEncLongCodeSharesProcessor {
 	private ControlComponentCodeSharesPayload toControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId,
 			final GqGroup gqGroup, final SetupComponentVerificationDataPayload payload, final GenEncLongCodeSharesOutput output) {
 
-		final List<String> vc = getVerificationCardIDs(payload);
+		final List<String> vc = getVerificationCardIds(payload);
 
 		checkArgument(vc.size() == output.getExponentiatedEncryptedHashedPartialChoiceReturnCodes().size());
 
@@ -245,7 +265,7 @@ public class GenEncLongCodeSharesProcessor {
 		return controlComponentCodeSharesPayload;
 	}
 
-	private List<String> getVerificationCardIDs(final SetupComponentVerificationDataPayload payload) {
+	private List<String> getVerificationCardIds(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
 		return returnCodeGenerationInputs.stream().parallel()

@@ -27,7 +27,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.ElectionEventContextUploadService;
 
 class ElectionEventContextServiceTest {
 
@@ -44,11 +43,9 @@ class ElectionEventContextServiceTest {
 		final ElectionEventService electionEventService = mock(ElectionEventService.class);
 		final VerificationCardSetService verificationCardSetService = mock(VerificationCardSetService.class);
 		final ElectionEventContextRepository electionEventContextRepository = mock(ElectionEventContextRepository.class);
-		final ElectionEventContextUploadService electionEventContextUploadService = mock(ElectionEventContextUploadService.class);
 
 		electionEventContextService = new ElectionEventContextService(electionEventService, verificationCardSetService,
-				electionEventContextRepository,
-				electionEventContextUploadService);
+				electionEventContextRepository);
 	}
 
 	@BeforeEach

@@ -216,7 +216,7 @@ class ImportExportFileSystemServiceTest {
 		initializeSourceDirectory(baseDirectory, List.of());
 	}
 
-	private void initializeSourceDirectory(final Path baseDirectory, List<SyncExportPhase> phases) {
+	private void initializeSourceDirectory(final Path baseDirectory, final List<SyncExportPhase> phases) {
 		files.stream()
 				.filter(file -> file.phases() == null || phases.isEmpty() || phases.stream().anyMatch(phase -> file.phases().contains(phase)))
 				.map(file -> file.sdmPath() + file.fileName())
@@ -349,7 +349,7 @@ class ImportExportFileSystemServiceTest {
 
 				new FileExportInformation(electionEventDirectory, CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD,
 						setup,
-						List.of(SyncExportPhase.AFTER_GENERATE_SIGN, SyncExportPhase.AFTER_MIX_DOWNLOAD),
+						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT)
 		);
 	}
@@ -475,11 +475,12 @@ class ImportExportFileSystemServiceTest {
 			this(sdmPath, fileName, null, null, null);
 		}
 
-		public FileExportInformation(String sdmPath, String fileName, List<SyncExportPhase> phases) {
+		public FileExportInformation(final String sdmPath, final String fileName, final List<SyncExportPhase> phases) {
 			this(sdmPath, fileName, null, phases, null);
 		}
 
-		public FileExportInformation(String sdmPath, String fileName, String verifierPath, VerifierExportType verifierExportType) {
+		public FileExportInformation(final String sdmPath, final String fileName, final String verifierPath,
+				final VerifierExportType verifierExportType) {
 			this(sdmPath, fileName, verifierPath, null, verifierExportType);
 		}
 	}

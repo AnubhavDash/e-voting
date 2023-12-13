@@ -125,9 +125,8 @@ public class VotingCardSetServiceTestSpringConfig {
 
 	@Bean
 	public VotingCardSetSignService votingCardSetSignService(
-			final ElectionEventContextPersistenceService electionEventContextPersistenceService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetSignService(electionEventContextPersistenceService, configurationEntityStatusService);
+		return new VotingCardSetSignService(configurationEntityStatusService);
 	}
 
 	@Bean

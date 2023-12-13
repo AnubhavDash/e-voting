@@ -3,12 +3,14 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 
 import org.slf4j.Logger;
@@ -18,14 +20,16 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -37,6 +41,7 @@ public class KeyGenerationProcessor {
 	private final ObjectMapper objectMapper;
 	private final KeyGenerationService keyGenerationService;
 	private final ElectionEventService electionEventService;
+	private final ElectionContextService electionContextService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Value("${nodeID}")
@@ -45,32 +50,37 @@ public class KeyGenerationProcessor {
 	KeyGenerationProcessor(final ObjectMapper objectMapper,
 			final KeyGenerationService keyGenerationService,
 			final ElectionEventService electionEventService,
+			final ElectionContextService electionContextService,
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.keyGenerationService = keyGenerationService;
 		this.electionEventService = electionEventService;
+		this.electionContextService = electionContextService;
 		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
-	public ControlComponentPublicKeysPayload generateKeysPayload(
-			final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
-		checkNotNull(controlComponentKeyGenerationRequestPayload);
+	public ControlComponentPublicKeysPayload onRequest(final ElectionEventContextPayload electionEventContextPayload) {
+		checkNotNull(electionEventContextPayload);
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final String electionEventId = electionEventContext.electionEventId();
 
-		final String electionEventId = controlComponentKeyGenerationRequestPayload.electionEventId();
+		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
+				"The election event period should not be finished yet. [electionEventId: %s, nodeId: %s]", electionEventId, nodeId);
 
-		// Validate election does not already exist.
-		checkState(!electionEventService.exists(electionEventId), "The election already exists. [electionEventId: %s]", electionEventId);
-
-		// Save the encryption parameters.
-		electionEventService.save(electionEventId, controlComponentKeyGenerationRequestPayload.encryptionParameters());
+		// Save the encryption group.
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		electionEventService.save(electionEventId, encryptionGroup);
 		LOGGER.info("Saved encryption parameters. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
+		// Save the election event context.
+		electionContextService.save(electionEventContext);
+		LOGGER.info("Saved election event context. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
+
 		// Generate ccrj and ccmj keys.
-		final GqGroup encryptionParameters = controlComponentKeyGenerationRequestPayload.encryptionParameters();
-		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionParameters);
+		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionGroup);
 
 		// Create and sign payload.
-		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
+		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionGroup,
 				electionEventId, controlComponentPublicKeys);
 		controlComponentPublicKeysPayload.setSignature(generateResponsePayloadSignature(controlComponentPublicKeysPayload));
 
@@ -79,16 +89,14 @@ public class KeyGenerationProcessor {
 		return controlComponentPublicKeysPayload;
 	}
 
-	public ControlComponentKeyGenerationRequestPayload deserializeRequest(final byte[] messageBytes) {
+	public ElectionEventContextPayload deserializeRequest(final byte[] messageBytes) {
 		checkNotNull(messageBytes);
 		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
-
 		try {
-			return objectMapper.readValue(messageBytesCopy, ControlComponentKeyGenerationRequestPayload.class);
+			return objectMapper.readValue(messageBytesCopy, ElectionEventContextPayload.class);
 		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to deserialize Control Component Key Generation Request Payload", e);
+			throw new UncheckedIOException("Unable to deserialize Election Event Context payload", e);
 		}
-
 	}
 
 	public byte[] serializeResponse(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
@@ -101,11 +109,28 @@ public class KeyGenerationProcessor {
 
 	}
 
-	public boolean validateSignature(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
-		checkNotNull(controlComponentKeyGenerationRequestPayload);
+	public boolean verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
+		checkNotNull(electionEventContextPayload);
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
-		// The controlComponentKeyGenerationRequestPayload does not contain any signature to be validated.
-		return true;
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
+
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s, nodeId: %s]",
+				electionEventId, nodeId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
+
+		final boolean isSignatureValid;
+		try {
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload, additionalContextData,
+					signature.signatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s, nodeId: %s]",
+							electionEventId, nodeId));
+		}
+
+		return isSignatureValid;
 	}
 
 	private CryptoPrimitivesSignature generateResponsePayloadSignature(final ControlComponentPublicKeysPayload payload) {

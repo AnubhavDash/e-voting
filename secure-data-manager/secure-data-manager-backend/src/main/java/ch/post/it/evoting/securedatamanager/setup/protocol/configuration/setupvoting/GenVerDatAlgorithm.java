@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToInte
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BCK_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.SVK_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -39,12 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.setup.service.BallotConfigService;
-import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
-import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Implements the GenVerDat algorithm described in the cryptographic protocol.
@@ -55,79 +52,68 @@ public class GenVerDatAlgorithm {
 
 	private final ElGamal elGamal;
 	private final Hash hash;
-	private final BallotConfigService ballotConfigService;
 	private final Random random;
-	private final BallotBoxService ballotBoxService;
 	private final Base64 base64;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	public GenVerDatAlgorithm(
 			final ElGamal elGamal,
 			final Hash hash,
-			final BallotConfigService ballotConfigService,
 			final Random random,
-			final BallotBoxService ballotBoxService,
-			final Base64 base64) {
+			final Base64 base64,
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.elGamal = elGamal;
 		this.hash = hash;
-		this.ballotConfigService = ballotConfigService;
 		this.random = random;
-		this.ballotBoxService = ballotBoxService;
 		this.base64 = base64;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
 	 * Initialize the control components' computation of the return codes.
 	 *
-	 * @param eligibleVoters       N<sub>E</sub>, the number of eligible voters. Must be strictly greater than 0.
-	 * @param encodedVotingOptions p&#771;, the encoded voting options as prime numbers. Must be non-null.
-	 * @param verificationCardSet  the corresponding verification card set. Must be non-null.
-	 * @param setupPublicKey       pk<sub>setup</sub>, the setup public key. Must be non-null.
+	 * @param electionEventId    ee, the election event id. Must be non-null and a valid UUID.
+	 * @param setupPublicKey     pk<sub>setup</sub>, the setup public key. Must be non-null.
+	 * @param eligibleVoters     N<sub>E</sub>, the number of eligible voters. Must be strictly greater than 0.
+	 * @param primesMappingTable pTable, the primes mapping table. Must be non-null.
 	 * @return the generated verification data as a {@link GenVerDatOutput}.
-	 * @throws NullPointerException      if any non-nullable input is null.
-	 * @throws FailedValidationException if
-	 *                                   <ul>
-	 *                                    	<li>{@code actualVotingOptions} is not a valid xs:token or a concatenation of two valid xs:token joined
-	 *                                    		with {@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}.</li>
-	 *                                    	<li>{@code semanticInformation} is not a valid non blank UTF8 string.</li>
-	 *                                   </ul>
-	 * @throws IllegalArgumentException  if
-	 *                                   <ul>
-	 *                                       <li>{@code encodedVotingOptions}, {@code actualVotingOptions} or {@code semanticInformation} contains any null element.</li>
-	 *                                       <li>{@code encodedVotingOptions}, {@code actualVotingOptions} and {@code semanticInformation} do not have the same size.</li>
-	 *                                       <li>{@code eligibleVoters} is not strictly greater than 0.</li>
-	 *                                       <li>The number of voting options is greater than the secret key length.</li>
-	 *                                   </ul>
+	 * @throws NullPointerException     if any non-nullable input is null.
+	 * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>{@code eligibleVoters} is not strictly greater than 0.</li>
+	 *                                      <li>The number of voting options is greater than the secret key length.</li>
+	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
-			final VerificationCardSet verificationCardSet, final ElGamalMultiRecipientPublicKey setupPublicKey) {
-
+	public GenVerDatOutput genVerDat(final String electionEventId, final ElGamalMultiRecipientPublicKey setupPublicKey, final int eligibleVoters,
+			final PrimesMappingTable primesMappingTable) {
+		checkNotNull(setupPublicKey);
+		checkNotNull(primesMappingTable);
 		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
-		final int N_E = eligibleVoters;
 
-		checkNotNull(encodedVotingOptions);
+		checkArgument(setupPublicKey.getGroup().equals(primesMappingTable.getEncryptionGroup()),
+				"The context and input must have the same encryption group.");
 
-		final List<PrimeGqElement> p_tilde = encodedVotingOptions;
-
-		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
-		final GqGroup gqGroup = setupPublicKey.getGroup();
-		final String ee = checkNotNull(verificationCardSet).electionEventId();
+		// Context.
+		final GqGroup p_q_g = setupPublicKey.getGroup();
+		final String ee = validateUUID(electionEventId);
+		final ElGamalMultiRecipientPublicKey pk_setup = setupPublicKey;
 		final int l_BCK = BCK_LENGTH;
 		final int l_ID = ID_LENGTH;
 		final int l_SVK = SVK_LENGTH;
 		final Alphabet A_base16 = Base16Alphabet.getInstance();
 		final Alphabet A_SVK = StartVotingKeyAlphabet.getInstance();
-		final int n = p_tilde.size();
-		final int omega = pk_setup.size();
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(p_q_g);
+
+		// Input.
+		final int N_E = eligibleVoters;
+		final PrimesMappingTable pTable = primesMappingTable;
 
 		// Require.
-		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup public key length.");
-
-		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(verificationCardSet));
-		final List<String> tau = IntStream.range(0, n)
-				.mapToObj(combinedCorrectnessInformation::getCorrectnessIdForVotingOptionIndex)
-				.toList();
+		final int n = pTable.size();
+		final int n_max = pk_setup.size();
+		checkArgument(n <= n_max, "The number of voting options must be smaller than or equal to the setup public key length. [n: %s, n_max: %s]", n,
+				n_max);
 
 		// Output variables.
 		record VerificationData(String vc_id,
@@ -140,11 +126,14 @@ public class GenVerDatAlgorithm {
 		}
 
 		// Algorithm.
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(primesMappingTable, List.of());
+		final List<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable, List.of());
+
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
 					final String vc_id = random.genRandomString(l_ID, A_base16);
 					final String SVK_id = random.genRandomString(l_SVK, A_SVK);
-					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
+					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(p_q_g, 1, random);
 
 					// Compute hpCC_id.
 					final List<GqElement> hpCC_id_elements = new ArrayList<>();
@@ -153,7 +142,7 @@ public class GenVerDatAlgorithm {
 					for (int k = 0; k < n; k++) {
 						final PrimeGqElement p_k_tilde = p_tilde.get(k);
 						final GqElement pCC_id_k = p_k_tilde.exponentiate(k_id);
-						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
+						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), p_q_g);
 						final String ci = tau.get(k);
 						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(ci));
@@ -164,7 +153,7 @@ public class GenVerDatAlgorithm {
 					final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(GroupVector.from(hpCC_id_elements));
 
 					// Compute c_pCC_id.
-					final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
+					final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(p_q_g.getQ()), zqGroup);
 					final ElGamalMultiRecipientCiphertext c_pCC_id = elGamal.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
 
 					// Generate BCK_id.
@@ -175,13 +164,13 @@ public class GenVerDatAlgorithm {
 					} while (stringToInteger(BCK_id).equals(BigInteger.ZERO));
 
 					// Compute c_ck_id.
-					final GqElement hBCK_id = hash.hashAndSquare(stringToInteger(BCK_id), gqGroup);
+					final GqElement hBCK_id = hash.hashAndSquare(stringToInteger(BCK_id), p_q_g);
 					final GqElement CK_id = hBCK_id.exponentiate(k_id);
 
 					final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
-							GroupVector.of(hash.hashAndSquare(CK_id.getValue(), gqGroup)));
+							GroupVector.of(hash.hashAndSquare(CK_id.getValue(), p_q_g)));
 
-					final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
+					final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(p_q_g.getQ()), zqGroup);
 					final ElGamalMultiRecipientCiphertext c_ck_id = elGamal.getCiphertext(hCK_id, hCKExponent, pk_setup);
 
 					return new VerificationData(vc_id, SVK_id, K_id_k_id, L_pCC_id, BCK_id, c_pCC_id, c_ck_id);
@@ -225,11 +214,6 @@ public class GenVerDatAlgorithm {
 		Collections.sort(toOrder);
 
 		return toOrder;
-	}
-
-	private Ballot getBallot(final VerificationCardSet precomputeContext) {
-		final String ballotId = ballotBoxService.getBallotId(precomputeContext.ballotBoxId());
-		return ballotConfigService.getBallot(precomputeContext.electionEventId(), ballotId);
 	}
 
 }

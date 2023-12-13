@@ -13,7 +13,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.security.SignatureException;
 import java.util.Map;
 
@@ -43,10 +42,10 @@ import ch.post.it.evoting.securedatamanager.shared.service.EncryptionParametersP
 @ExtendWith(MockitoExtension.class)
 class ElectionEventConfigServiceTest {
 
+	public static final String SEED = "NE_20231124_TT05";
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
-
 	private static GenSetupDataOutput genSetupDataOutput;
 
 	@Mock
@@ -63,6 +62,8 @@ class ElectionEventConfigServiceTest {
 	private SignatureKeystore<Alias> signatureKeystore;
 	@Mock
 	private ElectionEventDataGeneratorService electionEventDataGeneratorService;
+	@Mock
+	private ElectionEventContextPersistenceService electionEventContextPersistenceService;
 
 	private ElectionEventConfigService electionEventConfigService;
 
@@ -70,7 +71,7 @@ class ElectionEventConfigServiceTest {
 	void setUp() {
 		electionEventConfigService = new ElectionEventConfigService(genSetupDataService, setupKeyPairService, mock(ElectionEventRepository.class),
 				signatureKeystore, primesMappingTableService, configurationEntityStatusService, encryptionParametersPayloadService,
-				electionEventDataGeneratorService);
+				electionEventDataGeneratorService, electionEventContextPersistenceService);
 	}
 
 	@BeforeAll
@@ -90,31 +91,33 @@ class ElectionEventConfigServiceTest {
 
 	@DisplayName("executing create(), with an unsuccessful election event generation, returns an unsuccessful response.")
 	@Test
-	void createElectionEventGenerateFails() throws IOException, SignatureException {
+	void createElectionEventGenerateFails() throws SignatureException {
 		when(genSetupDataService.genSetupData(anyString(), anyString())).thenReturn(genSetupDataOutput);
 
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(new byte[] { 1, 0 });
 		doNothing().when(encryptionParametersPayloadService).save(anyString(), any());
 		doNothing().when(setupKeyPairService).save(anyString(), any());
+		doNothing().when(electionEventContextPersistenceService).persist(anyString(), any());
 
 		when(electionEventDataGeneratorService.generate(anyString())).thenReturn(false);
 
-		assertFalse(electionEventConfigService.create(ELECTION_EVENT_ID));
+		assertFalse(electionEventConfigService.create(ELECTION_EVENT_ID, SEED));
 	}
 
 	@DisplayName("executing create(), with a successful election event generation, returns a successful response and write the related file.")
 	@Test
-	void create() throws IOException, SignatureException {
+	void create() throws SignatureException {
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(new byte[] { 1, 0 });
 		doNothing().when(encryptionParametersPayloadService).save(anyString(), any());
 		when(genSetupDataService.genSetupData(anyString(), anyString())).thenReturn(genSetupDataOutput);
 		when(configurationEntityStatusService.update(anyString(), anyString(), any())).thenReturn("");
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
+		doNothing().when(electionEventContextPersistenceService).persist(anyString(), any());
 
 		when(electionEventDataGeneratorService.generate(anyString())).thenReturn(true);
 
-		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID));
+		assertTrue(electionEventConfigService.create(ELECTION_EVENT_ID, SEED));
 	}
 
 }

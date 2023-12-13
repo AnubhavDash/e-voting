@@ -28,7 +28,6 @@ import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
@@ -50,7 +49,6 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationService.class);
 
 	private final ExecutorService executorService;
-	private final BallotConfigService ballotConfigService;
 	private final GenVerDatService genVerDatService;
 	private final IdleStatusService idleStatusService;
 	private final ElectionEventService electionEventService;
@@ -66,7 +64,6 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	@Autowired
 	public VotingCardSetPrecomputationService(
 			final ExecutorService executorService,
-			final BallotConfigService ballotConfigService,
 			final GenVerDatService genVerDatService,
 			final IdleStatusService idleStatusService,
 			final ElectionEventService electionEventService,
@@ -76,7 +73,6 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService) {
 		this.executorService = executorService;
-		this.ballotConfigService = ballotConfigService;
 		this.genVerDatService = genVerDatService;
 		this.idleStatusService = idleStatusService;
 		this.electionEventService = electionEventService;
@@ -201,11 +197,10 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final String ballotBoxesByElectionEvent = ballotBoxService.listByElectionEvent(electionEventId);
 		final String ballotId = ballotBoxService.getBallotId(precomputeContext.ballotBoxId());
 		final String ballotAlias = ballotBoxService.listAliases(ballotId).get(0);
-		final Ballot ballot = ballotConfigService.getBallot(precomputeContext.electionEventId(), ballotId);
 
 		// Build and persist payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
 		votingCardSetPrecomputationPersistenceService.persistPrecomputationPayloads(precomputeContext, genVerDatOutputs, ballotId, ballotAlias,
-				ballotBoxesByElectionEvent, ballot);
+				ballotBoxesByElectionEvent);
 
 		LOGGER.info("Successfully generated voting cards. [numberGenerated: {}, electionEventId: {}, verificationCardSetId: {}, votingCardSetId: {}]",
 				numberOfVotingCardsToGenerate, electionEventId, verificationCardSetId, votingCardSetId);

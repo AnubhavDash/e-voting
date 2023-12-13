@@ -34,8 +34,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.repository.KeystoreRepository;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
@@ -52,7 +50,6 @@ import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCod
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -98,15 +95,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 		electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
 
 		// Save election event.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
-
-		// Save verification card sets.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-			verificationCardSetService.save(verificationCardSetEntity);
-		});
+		electionEventService.save(electionEventId, gqGroup);
 
 		// Save election event context.
 		electionContextService.save(electionEventContext);

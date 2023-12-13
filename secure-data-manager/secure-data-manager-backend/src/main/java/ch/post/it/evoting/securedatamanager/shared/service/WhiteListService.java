@@ -85,7 +85,7 @@ public class WhiteListService {
 				/*election root*/
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json",
 						SyncExportPhase.AFTER_CC_KEYS_COMPUTE_DOWNLOAD),
-				createEntry(electionEventDirectory + "electionEventContextPayload\\.json", SyncExportPhase.AFTER_GENERATE_SIGN,
+				createEntry(electionEventDirectory + "electionEventContextPayload\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),

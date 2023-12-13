@@ -6,6 +6,7 @@ package ch.post.it.evoting.controlcomponent.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -14,7 +15,6 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
-import java.util.Collections;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -50,13 +50,13 @@ class SetupComponentPublicKeysServiceTest {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL setupComponentPublicKeysPayloadUrl = SetupComponentPublicKeysServiceTest.class.getResource(
 				"/configuration/setupkeys/setup-component-public-keys-payload.json");
-		final GqGroup encryptionParameters;
+		final GqGroup encryptionGroup;
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = mapper.readValue(setupComponentPublicKeysPayloadUrl,
 				SetupComponentPublicKeysPayload.class);
 		setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
-		encryptionParameters = setupComponentPublicKeysPayload.getEncryptionGroup();
+		encryptionGroup = setupComponentPublicKeysPayload.getEncryptionGroup();
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionParameters);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
 
 		final SetupComponentPublicKeysEntity electionContextEntity = new SetupComponentPublicKeysEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
@@ -71,8 +71,8 @@ class SetupComponentPublicKeysServiceTest {
 		when(SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY.findByElectionEventId(electionEventId)).thenReturn(
 				Optional.ofNullable(electionContextEntity));
 		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
-		when(ballotBoxService.saveFromContexts(any())).thenReturn(Collections.emptyList());
-		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionParameters);
+		doNothing().when(ballotBoxService).saveFromContexts(any());
+		when(electionEventService.getEncryptionGroup(any())).thenReturn(encryptionGroup);
 
 		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, electionEventService, SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY);
 	}

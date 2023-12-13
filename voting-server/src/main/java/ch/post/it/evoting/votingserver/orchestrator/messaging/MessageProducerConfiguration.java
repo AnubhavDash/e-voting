@@ -12,7 +12,6 @@ import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIdExtractor;
-import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
@@ -29,7 +28,6 @@ public class MessageProducerConfiguration {
 	@Bean
 	public List<MessageProducer.Configuration<?>> messageProducerConfigurations() {
 		return List.of(
-				electionEventContextPayloadConfiguration(),
 				setupComponentLVCCAllowListConfiguration(),
 				controlComponentMixDecOnlineConfiguration(),
 				setupComponentPublicKeyPayloadConfiguration(),
@@ -87,15 +85,6 @@ public class MessageProducerConfiguration {
 				true);
 	}
 
-	private MessageProducer.Configuration<ElectionEventContextPayload> electionEventContextPayloadConfiguration() {
-		return new MessageProducer.Configuration<>(
-				ElectionEventContextPayload.class,
-				Context.CONFIGURATION_ELECTION_CONTEXT,
-				ContextIdExtractor::extract,
-				CONTROL_COMPONENT,
-				true);
-	}
-
 	private MessageProducer.Configuration<SetupComponentLVCCAllowListPayload> setupComponentLVCCAllowListConfiguration() {
 		return new MessageProducer.Configuration<>(
 				SetupComponentLVCCAllowListPayload.class,
@@ -123,9 +112,9 @@ public class MessageProducerConfiguration {
 				true);
 	}
 
-	private MessageProducer.Configuration<ControlComponentKeyGenerationRequestPayload> controlComponentKeyGenerationRequestPayloadConfiguration() {
+	private MessageProducer.Configuration<ElectionEventContextPayload> controlComponentKeyGenerationRequestPayloadConfiguration() {
 		return new MessageProducer.Configuration<>(
-				ControlComponentKeyGenerationRequestPayload.class,
+				ElectionEventContextPayload.class,
 				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
 				ContextIdExtractor::extract,
 				CONTROL_COMPONENT,

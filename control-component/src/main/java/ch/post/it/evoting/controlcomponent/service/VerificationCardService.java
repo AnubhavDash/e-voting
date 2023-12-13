@@ -75,7 +75,7 @@ public class VerificationCardService {
 	}
 
 	@Transactional
-	public int numberOfVotingCards(final String electionEventId, final String verificationCardSetId) {
+	public int countNumberOfVotingCards(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 		validateUUID(electionEventId);
 

@@ -25,7 +25,6 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
@@ -103,21 +102,13 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
 		LOGGER.info("Election event saved.");
 
-		// Save verification card sets.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
-		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-			verificationCardSetService.save(verificationCardSetEntity);
-		});
-		LOGGER.info("Verification card sets saved.");
-
 		// Save election context
 		electionContextService.save(electionEventContext);
 		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		LOGGER.info("Election event context and public keys saved.");
 
 		// Save cards.
+		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();
 		final List<VerificationCard> verificationCards = verificationCardIds.stream()
 				.map(verificationCardId -> new VerificationCard(verificationCardId, verificationCardSetId, elGamalGenerator.genRandomPublicKey(1)))

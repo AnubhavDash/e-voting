@@ -132,7 +132,9 @@ export default angular
                 'success',
               ),
             );
-            $http.post(endpoints.host() + url).then(
+            // Hardcoded seed for now, validation done in the backend.
+            const seed = 'NE_20231124_TT05';
+            $http.post(endpoints.host() + url, seed).then(
               function () {
                 $http.get(endpoints.host() + url).then(function () {
                   $scope.progressFinish($scope.selectedElectionEvent.id);

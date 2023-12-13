@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.io.IOException;
 import java.security.SignatureException;
 import java.util.UUID;
-import java.util.stream.IntStream;
 
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
@@ -33,16 +32,8 @@ import ch.post.it.evoting.controlcomponent.ArtemisSupport;
 import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.domain.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -51,8 +42,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-@DisplayName("ElectionContextProcessor consuming")
-class ElectionContextProcessorIT extends ArtemisSupport {
+@DisplayName("KeyGenerationProcessor consuming")
+class KeyGenerationProcessorIT extends ArtemisSupport {
 
 	private static final Random RANDOM = RandomFactory.createRandom();
 
@@ -66,15 +57,6 @@ class ElectionContextProcessorIT extends ArtemisSupport {
 
 	@Autowired
 	private ObjectMapper objectMapper;
-
-	@Autowired
-	private ElectionEventService electionEventService;
-
-	@Autowired
-	private VerificationCardSetService verificationCardSetService;
-
-	@Autowired
-	private VerificationCardService verificationCardService;
 
 	@Autowired
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
@@ -91,8 +73,6 @@ class ElectionContextProcessorIT extends ArtemisSupport {
 		sdmSigner.sign(electionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
 
 		electionContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
-
-		saveInDatabase(electionEventContextPayload, false);
 
 		// Modified request payload.
 		final ElectionEventContext modifiedElectionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, encryptionGroup, 1, 10);
@@ -111,8 +91,6 @@ class ElectionContextProcessorIT extends ArtemisSupport {
 		sdmSigner.sign(invalidElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(otherElectionEventId));
 
 		invalidElectionContextPayloadBytes = objectMapper.writeValueAsBytes(invalidElectionEventContextPayload);
-
-		saveInDatabase(invalidElectionEventContextPayload, true);
 	}
 
 	@AfterEach
@@ -213,43 +191,4 @@ class ElectionContextProcessorIT extends ArtemisSupport {
 		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
 	}
-
-	@Test
-	@DisplayName("a payload with invalid number of verification card IDs does not save request/response and sends null response")
-	void sendNullResponseWithInvalidElectionEventContext() {
-		// Send to request queue the ElectionContextPayload.
-		final String correlationId = UUID.randomUUID().toString();
-		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, invalidElectionContextPayloadBytes, jsmMessage -> {
-			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, ElectionEventContextPayload.class.getName());
-			return jsmMessage;
-		});
-
-		// Verifications.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
-		assertNull(responseMessage);
-	}
-
-	private void saveInDatabase(final ElectionEventContextPayload electionEventContextPayload, final boolean invalid) {
-		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		final String electionEventId = electionEventContext.electionEventId();
-
-		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
-
-		electionEventContext.verificationCardSetContexts().forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-					savedElectionEventEntity);
-			verificationCardSetService.save(verificationCardSetEntity);
-
-			final int numberOfVotingCards = invalid ? 10 : verificationCardSetContext.getNumberOfVotingCards();
-			IntStream.range(0, numberOfVotingCards).forEach(i -> {
-				final VerificationCard verificationCard = new VerificationCard(RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
-						verificationCardSetId, new ElGamalMultiRecipientPublicKey(GroupVector.of(encryptionGroup.getGenerator())));
-				verificationCardService.save(verificationCard);
-			});
-		});
-	}
-
 }
