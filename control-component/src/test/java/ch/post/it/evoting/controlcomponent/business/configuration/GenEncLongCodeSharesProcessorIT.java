@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
-import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -147,7 +147,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, requestPayloadBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
 			return jsmMessage;
 		});
 
@@ -202,13 +202,13 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		final String correlationId0 = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, requestPayloadBytes0, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId0);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
 			return jsmMessage;
 		});
 		final String correlationId1 = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, requestPayloadBytes1, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId1);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentVerificationDataPayload.class.getName());
 			return jsmMessage;
 		});
 

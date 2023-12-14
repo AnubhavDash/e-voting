@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponent.business.voting;
 
-import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -137,7 +137,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, objectMapper.writeValueAsBytes(votingServerConfirmPayload), jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, votingServerConfirmPayload.getClass().getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, votingServerConfirmPayload.getClass().getName());
 			return jsmMessage;
 		});
 

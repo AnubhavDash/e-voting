@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.business.tally;
 
-import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -120,7 +120,7 @@ class MixDecryptMessagingCC4ITCase extends MixDecryptMessagingTestBase {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_4, requestBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, MixDecryptOnlineRequestPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, MixDecryptOnlineRequestPayload.class.getName());
 			return jsmMessage;
 		});
 

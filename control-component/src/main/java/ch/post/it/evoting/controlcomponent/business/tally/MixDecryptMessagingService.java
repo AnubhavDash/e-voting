@@ -50,6 +50,12 @@ public class MixDecryptMessagingService {
 
 	public MixDecryptOnlineResponsePayload generateMixDecryptOnlineResponsePayload(
 			final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
+		checkNotNull(mixDecryptOnlineRequestPayload);
+
+		checkState(mixDecryptOnlineRequestPayload.nodeId() == nodeId,
+				"The payload is not intended for the current control component. [nodeId: {}, payloadNodeId: {}]", nodeId,
+				mixDecryptOnlineRequestPayload.nodeId());
+
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 
@@ -93,6 +99,8 @@ public class MixDecryptMessagingService {
 	}
 
 	public boolean verifySignature(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
+		checkNotNull(mixDecryptOnlineRequestPayload);
+
 		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(payload -> {
 			final int payloadNodeId = payload.getNodeId();
 			final String electionEventId = payload.getElectionEventId();

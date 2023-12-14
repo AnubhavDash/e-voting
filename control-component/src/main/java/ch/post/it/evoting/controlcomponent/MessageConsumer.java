@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -22,16 +23,12 @@ import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.commandmessaging.Context;
 
 @Component
 public class MessageConsumer {
-
-	@VisibleForTesting
-	public static final String MESSAGE_TYPE = "message_type";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MessageConsumer.class);
 
@@ -57,7 +54,7 @@ public class MessageConsumer {
 	public <T, U> void onMessage(final Message message) throws JMSException {
 		try {
 			checkNotNull(message);
-			final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_TYPE));
+			final String requestMessageType = checkNotNull(message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
 			final String correlationId = checkNotNull(message.getJMSCorrelationID());
 
 			LOGGER.info("Received new request. [requestMessageType: {}, correlationId: {}, nodeId: {}]", requestMessageType, correlationId, nodeId);
@@ -92,7 +89,7 @@ public class MessageConsumer {
 
 			jmsTemplate.convertAndSend(VOTING_SERVER, responseAsBytes, jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
-				jmsMessage.setStringProperty(MESSAGE_TYPE, responseMessageTypeName);
+				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, responseMessageTypeName);
 				return jmsMessage;
 			});
 

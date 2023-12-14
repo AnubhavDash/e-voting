@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.messaging;
 
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -91,7 +92,7 @@ public class MessageProducer {
 		nodes.forEach(nodeId ->
 				jmsTemplate.convertAndSend(queuePattern + nodeId, payload, jmsMessage -> {
 					jmsMessage.setJMSCorrelationID(correlationId);
-					jmsMessage.setStringProperty("message_type", msg.getClass().getName());
+					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
 					return jmsMessage;
 				})
 		);

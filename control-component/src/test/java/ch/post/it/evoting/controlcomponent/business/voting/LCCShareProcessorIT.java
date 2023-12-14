@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponent.business.voting;
 
-import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.createPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -197,7 +197,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
 
@@ -221,7 +221,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
 
@@ -243,7 +243,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
 
@@ -265,7 +265,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedCCPartialDecryptPayloadBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
 
@@ -284,7 +284,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, combinedControlComponentPartialDecryptPayloadBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
 

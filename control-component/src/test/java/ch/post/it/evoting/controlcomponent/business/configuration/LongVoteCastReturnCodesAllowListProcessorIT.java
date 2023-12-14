@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
-import static ch.post.it.evoting.controlcomponent.MessageConsumer.MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -121,7 +121,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends ArtemisSupport {
 		final String correlationId = UUID.randomUUID().toString();
 		jmsTemplate.convertAndSend(CONTROL_COMPONENT_QUEUE_1, longVoteCastReturnCodesAllowListPayloadBytes, jsmMessage -> {
 			jsmMessage.setJMSCorrelationID(correlationId);
-			jsmMessage.setStringProperty(MESSAGE_TYPE, SetupComponentLVCCAllowListPayload.class.getName());
+			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, SetupComponentLVCCAllowListPayload.class.getName());
 			return jsmMessage;
 		});
 
