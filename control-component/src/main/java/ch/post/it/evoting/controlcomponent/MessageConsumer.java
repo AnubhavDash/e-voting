@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Function;
 
 import jakarta.jms.JMSException;
@@ -20,10 +19,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
-import org.springframework.retry.RetryContext;
-import org.springframework.retry.annotation.Backoff;
-import org.springframework.retry.annotation.Retryable;
-import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,7 +52,6 @@ public class MessageConsumer {
 	}
 
 	@SuppressWarnings("java:S2139") // Disable this rule to ensure, on purpose, that the exception is logged.
-	@Retryable(retryFor = Exception.class, maxAttempts = 2, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
 	@JmsListener(destination = CONTROL_COMPONENT + "${nodeID}", concurrency = "4")
 	@Transactional
 	public <T, U> void onMessage(final Message message) throws JMSException {
@@ -83,8 +77,6 @@ public class MessageConsumer {
 			final Function<T, U> exactlyOnceTask = configuration.exactlyOnceTask();
 			final Function<U, byte[]> responseSerializer = configuration.responseSerializer();
 
-			retryLogging(contextId, correlationId, payload);
-
 			// Exactly once process the payload.
 			final ExactlyOnceCommand<U> exactlyOnceCommand = new ExactlyOnceCommand.Builder<U>()
 					.setCorrelationId(correlationId)
@@ -109,19 +101,6 @@ public class MessageConsumer {
 		} catch (final Exception e) {
 			LOGGER.error("Unable to consume message.", e);
 			throw e;
-		}
-	}
-
-	private <T> void retryLogging(final String contextId, final String correlationId, final T payload) {
-		final RetryContext retryContext = RetrySynchronizationManager.getContext();
-		final String payloadName = payload.getClass().getName();
-		checkState(Objects.nonNull(retryContext), "The retry context cannot be null. [contextId: {}, nodeId: {}, correlationId: {}, payloadName: {}]",
-				contextId, nodeId, correlationId, payloadName);
-
-		final int retryNumber = retryContext.getRetryCount();
-		if (retryNumber != 0) {
-			LOGGER.warn("Retrying operation on message consumption. [retryNumber: {}, contextId: {}, nodeId: {}, correlationId: {}, payloadName: {}]",
-					retryNumber, contextId, nodeId, correlationId, payloadName);
 		}
 	}
 

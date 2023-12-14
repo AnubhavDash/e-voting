@@ -50,7 +50,6 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 	private ElectionEventContextPayload electionEventContextPayload;
 	private byte[] electionContextPayloadBytes;
 	private byte[] modifiedElectionContextPayloadBytes;
-	private byte[] invalidElectionContextPayloadBytes;
 
 	@Autowired
 	private JmsTemplate jmsTemplate;
@@ -80,17 +79,6 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 				modifiedElectionEventContext);
 		sdmSigner.sign(modifiedElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
 		modifiedElectionContextPayloadBytes = objectMapper.writeValueAsBytes(modifiedElectionEventContextPayload);
-
-		// Invalid request payload.
-		final String otherElectionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		final ElectionEventContext invalidElectionEventContext = ElectionSetupUtils.genElectionEventContext(otherElectionEventId,
-				encryptionGroup, 1, 1);
-		final ElectionEventContextPayload invalidElectionEventContextPayload = new ElectionEventContextPayload(encryptionGroup,
-				invalidElectionEventContext);
-
-		sdmSigner.sign(invalidElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(otherElectionEventId));
-
-		invalidElectionContextPayloadBytes = objectMapper.writeValueAsBytes(invalidElectionEventContextPayload);
 	}
 
 	@AfterEach
