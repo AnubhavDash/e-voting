@@ -40,7 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
@@ -65,7 +65,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
 	@Autowired
-	private MessageProducer messageProducer;
+	private MessageHandler messageHandler;
 	@Autowired
 	private CommandService commandService;
 	@Autowired
@@ -83,7 +83,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		electionEventServiceMock = mock(ElectionEventService.class);
 		choiceReturnCodesService = new ChoiceReturnCodesService(extractCRCAlgorithm, electionEventServiceMock,
 				verificationCardService, signatureKeystoreService, returnCodesMappingTableSupplier, primesMappingTableAlgorithms,
-				responseCompletionService, messageProducer, commandService, serializer, workflowShelfService);
+				responseCompletionService, messageHandler, commandService, serializer, workflowShelfService);
 	}
 
 	@Test

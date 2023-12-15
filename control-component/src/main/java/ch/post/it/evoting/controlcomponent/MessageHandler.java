@@ -28,9 +28,9 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.commandmessaging.Context;
 
 @Component
-public class MessageConsumer {
+public class MessageHandler {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(MessageConsumer.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(MessageHandler.class);
 
 	private final List<Configuration<?, ?>> configurations;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
@@ -39,7 +39,7 @@ public class MessageConsumer {
 	@Value("${nodeID}")
 	private int nodeId;
 
-	MessageConsumer(
+	MessageHandler(
 			final List<Configuration<?, ?>> configurations,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final JmsTemplate jmsTemplate) {

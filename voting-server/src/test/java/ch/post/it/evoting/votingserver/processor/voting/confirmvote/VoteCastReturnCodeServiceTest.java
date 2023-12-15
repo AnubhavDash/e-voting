@@ -54,7 +54,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
@@ -90,7 +90,7 @@ class VoteCastReturnCodeServiceTest {
 	private static VerificationCardService verificationCardService;
 	private static WorkflowShelfService workflowShelfService;
 	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
-	private static MessageProducer messageProducer;
+	private static MessageHandler messageHandler;
 	private static CommandFacade commandFacade;
 	private static ResponseCompletionService responseCompletionService;
 	private ContextIds contextIds;
@@ -115,14 +115,14 @@ class VoteCastReturnCodeServiceTest {
 				returnCodesMappingTableRepository, 10);
 		final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier = new ReturnCodesMappingTableSupplier(returnCodesMappingTableService);
 
-		messageProducer = mock(MessageProducer.class);
+		messageHandler = mock(MessageHandler.class);
 
 		commandFacade = mock(CommandFacade.class);
 		workflowShelfService = mock(WorkflowShelfService.class);
 		responseCompletionService = mock(ResponseCompletionService.class);
 
 		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
-				signatureKeystoreService, returnCodesMappingTableSupplier, messageProducer, commandFacade, serializer, workflowShelfService,
+				signatureKeystoreService, returnCodesMappingTableSupplier, messageHandler, commandFacade, serializer, workflowShelfService,
 				responseCompletionService);
 	}
 
@@ -159,14 +159,14 @@ class VoteCastReturnCodeServiceTest {
 
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
-		when(messageProducer.generateCorrelationId()).thenReturn(FIRST_CORRELATION_ID).thenReturn(SECOND_CORRELATION_ID);
+		when(messageHandler.generateCorrelationId()).thenReturn(FIRST_CORRELATION_ID).thenReturn(SECOND_CORRELATION_ID);
 
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload1 = getControlComponenthlVCCPayload(1, encryptionGroup);
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload2 = getControlComponenthlVCCPayload(2, encryptionGroup);
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload3 = getControlComponenthlVCCPayload(3, encryptionGroup);
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload4 = getControlComponenthlVCCPayload(4, encryptionGroup);
 
-		when(messageProducer.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
+		when(messageHandler.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onControlComponenthlVCCPayload(FIRST_CORRELATION_ID, controlComponenthlVCCPayload4);
 			return true;
 		});
@@ -220,7 +220,7 @@ class VoteCastReturnCodeServiceTest {
 
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		when(messageProducer.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
+		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
 			return true;
 		});
@@ -269,7 +269,7 @@ class VoteCastReturnCodeServiceTest {
 				verificationCardSetId, verificationCardId, 4, encryptionGroup, longVoteCastReturnCodesShare4, true,
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
 
-		when(messageProducer.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
+		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
 			return true;
 		});
@@ -326,7 +326,7 @@ class VoteCastReturnCodeServiceTest {
 
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
 
-		when(messageProducer.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
+		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
 			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
 			return true;
 		});

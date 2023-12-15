@@ -19,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 
 @Service
@@ -28,15 +27,15 @@ public class EncryptedLongReturnCodeSharesService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.class);
 
-	private final MessageProducer messageProducer;
+	private final MessageHandler messageHandler;
 	private final EncLongCodeShareRepository encLongCodeShareRepository;
 	private final Serializer serializer;
 
 	public EncryptedLongReturnCodeSharesService(
-			final MessageProducer messageProducer,
+			final MessageHandler messageHandler,
 			final EncLongCodeShareRepository encLongCodeShareRepository,
 			final Serializer serializer) {
-		this.messageProducer = messageProducer;
+		this.messageHandler = messageHandler;
 		this.encLongCodeShareRepository = encLongCodeShareRepository;
 		this.serializer = serializer;
 	}
@@ -113,7 +112,7 @@ public class EncryptedLongReturnCodeSharesService {
 	public void onRequest(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 		checkNotNull(setupComponentVerificationDataPayload);
 
-		messageProducer.sendMessage(setupComponentVerificationDataPayload);
+		messageHandler.sendMessage(setupComponentVerificationDataPayload);
 	}
 
 	@Transactional
@@ -128,13 +127,13 @@ public class EncryptedLongReturnCodeSharesService {
 		LOGGER.info("Received and saved EncLongCodeShares calculation response. [contextId: {}, correlationId: {}]", contextId, correlationId);
 	}
 
-	public MessageConsumer.MessageData extractMessageData(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+	public MessageHandler.ResponseMessageData extractMessageData(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
 		checkNotNull(controlComponentCodeSharesPayload);
 
 		final int nodeId = controlComponentCodeSharesPayload.getNodeId();
 		final String contextId = getContextId(controlComponentCodeSharesPayload);
 
-		return new MessageConsumer.MessageData(controlComponentCodeSharesPayload.getElectionEventId(), nodeId, contextId);
+		return new MessageHandler.ResponseMessageData(controlComponentCodeSharesPayload.getElectionEventId(), nodeId, contextId);
 	}
 
 	public ControlComponentCodeSharesPayload deserialize(final byte[] messageBytes) {

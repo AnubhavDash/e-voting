@@ -49,7 +49,7 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 
 @DisplayName("EncryptedLongReturnCodeSharesService calling")
@@ -59,7 +59,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
 
-	private static MessageProducer messageProducer;
+	private static MessageHandler messageHandler;
 	private static ObjectMapper objectMapper;
 	private static EncLongCodeShareRepository encLongCodeShareRepository;
 	private static EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
@@ -72,10 +72,10 @@ class EncryptedLongReturnCodeSharesServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		messageProducer = mock(MessageProducer.class);
+		messageHandler = mock(MessageHandler.class);
 		objectMapper = DomainObjectMapper.getNewInstance();
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
-		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageProducer, encLongCodeShareRepository,
+		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageHandler, encLongCodeShareRepository,
 				new Serializer(objectMapper));
 	}
 
@@ -110,7 +110,7 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	@Test
 	void computeGenEncLongCodeSharesWithValidArgumentsDoesNotThrow() {
 		assertDoesNotThrow(() -> encryptedLongReturnCodeSharesService.onRequest(setupComponentVerificationDataPayload));
-		verify(messageProducer, times(1)).sendMessage(any());
+		verify(messageHandler, times(1)).sendMessage(any());
 	}
 
 	@DisplayName("getEncLongCodeShares with null arguments throws a NullPointerException")

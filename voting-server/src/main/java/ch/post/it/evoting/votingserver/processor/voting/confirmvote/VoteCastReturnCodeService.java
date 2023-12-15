@@ -39,8 +39,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
@@ -64,7 +63,7 @@ public class VoteCastReturnCodeService {
 	private final VerificationCardService verificationCardService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
-	private final MessageProducer messageProducer;
+	private final MessageHandler messageHandler;
 	private final CommandFacade commandFacade;
 	private final Serializer serializer;
 	private final WorkflowShelfService workflowShelfService;
@@ -76,7 +75,7 @@ public class VoteCastReturnCodeService {
 			final VerificationCardService verificationCardService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
-			final MessageProducer messageProducer,
+			final MessageHandler messageHandler,
 			final CommandFacade commandFacade,
 			final Serializer serializer,
 			final WorkflowShelfService workflowShelfService,
@@ -86,7 +85,7 @@ public class VoteCastReturnCodeService {
 		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
-		this.messageProducer = messageProducer;
+		this.messageHandler = messageHandler;
 		this.commandFacade = commandFacade;
 		this.serializer = serializer;
 		this.workflowShelfService = workflowShelfService;
@@ -124,13 +123,13 @@ public class VoteCastReturnCodeService {
 		// Create VotingServerConfirmPayload to send.
 		final VotingServerConfirmPayload votingServerConfirmPayload = createVotingServerConfirmPayload(contextIds, confirmationKey);
 
-		final String correlationId = messageProducer.generateCorrelationId();
+		final String correlationId = messageHandler.generateCorrelationId();
 
 		final ShelfElement shelfElement = new ShelfElement(correlationId, contextIds, encryptionGroup);
 		workflowShelfService.pushToShelf(correlationId, shelfElement);
 
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
-		messageProducer.sendMessage(votingServerConfirmPayload, correlationId);
+		messageHandler.sendMessage(votingServerConfirmPayload, correlationId);
 
 		return correlationId;
 	}
@@ -156,13 +155,13 @@ public class VoteCastReturnCodeService {
 		LOGGER.info("Received Long Vote Cast Return Codes Share hashes [electionEventId : {}, verificationCardSetId : {}, verificationCardId : {}]",
 				electionEventId, verificationCardSetId, verificationCardId);
 
-		final String newCorrelationId = messageProducer.generateCorrelationId();
+		final String newCorrelationId = messageHandler.generateCorrelationId();
 		workflowShelfService.pushToShelf(newCorrelationId, shelfElement);
 
 		final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload = new ControlComponenthlVCCRequestPayload(
 				controlComponenthlVCCPayloads);
 
-		messageProducer.sendMessage(controlComponenthlVCCRequestPayload, newCorrelationId);
+		messageHandler.sendMessage(controlComponenthlVCCRequestPayload, newCorrelationId);
 	}
 
 	@Transactional
@@ -303,19 +302,19 @@ public class VoteCastReturnCodeService {
 		}
 	}
 
-	public MessageConsumer.MessageData extractMessageData(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
+	public MessageHandler.ResponseMessageData extractMessageData(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
 		checkNotNull(controlComponenthlVCCPayload);
 		final String electionEventId = controlComponenthlVCCPayload.getConfirmationKey().contextIds().electionEventId();
 		final int nodeId = controlComponenthlVCCPayload.getNodeId();
-		return new MessageConsumer.MessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponenthlVCCPayload));
+		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponenthlVCCPayload));
 	}
 
-	public MessageConsumer.MessageData extractMessageData(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
+	public MessageHandler.ResponseMessageData extractMessageData(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
 		checkNotNull(controlComponentlVCCSharePayload);
 		final String electionEventId = controlComponentlVCCSharePayload.getElectionEventId();
 		final int nodeId = controlComponentlVCCSharePayload.getNodeId();
 
-		return new MessageConsumer.MessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentlVCCSharePayload));
+		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentlVCCSharePayload));
 	}
 
 	@VisibleForTesting

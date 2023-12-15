@@ -17,8 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 
@@ -27,14 +26,14 @@ public class LongVoteCastReturnCodesAllowListService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(LongVoteCastReturnCodesAllowListService.class);
 	private final Serializer serializer;
-	private final MessageProducer messageProducer;
+	private final MessageHandler messageHandler;
 
 	private final ResponseCompletionService responseCompletionService;
 
-	public LongVoteCastReturnCodesAllowListService(final Serializer serializer, MessageProducer messageProducer,
+	public LongVoteCastReturnCodesAllowListService(final Serializer serializer, MessageHandler messageHandler,
 			ResponseCompletionService responseCompletionService) {
 		this.serializer = serializer;
-		this.messageProducer = messageProducer;
+		this.messageHandler = messageHandler;
 		this.responseCompletionService = responseCompletionService;
 	}
 
@@ -50,7 +49,7 @@ public class LongVoteCastReturnCodesAllowListService {
 
 		final String contextId = ContextIdExtractor.extract(setupComponentLVCCAllowListPayload);
 
-		final String correlationId = messageProducer.sendMessage(setupComponentLVCCAllowListPayload);
+		final String correlationId = messageHandler.sendMessage(setupComponentLVCCAllowListPayload);
 
 		LOGGER.info("Sent the long vote cast return codes allow list for upload. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
@@ -75,11 +74,11 @@ public class LongVoteCastReturnCodesAllowListService {
 		responseCompletionService.notifyCompleted(correlationId);
 	}
 
-	public MessageConsumer.MessageData extractMessageData(
+	public MessageHandler.ResponseMessageData extractMessageData(
 			final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
 		checkNotNull(longVoteCastReturnCodesAllowListResponsePayload);
 
-		return new MessageConsumer.MessageData(longVoteCastReturnCodesAllowListResponsePayload.electionEventId(),
+		return new MessageHandler.ResponseMessageData(longVoteCastReturnCodesAllowListResponsePayload.electionEventId(),
 				longVoteCastReturnCodesAllowListResponsePayload.nodeId(),
 				ContextIdExtractor.extract(longVoteCastReturnCodesAllowListResponsePayload));
 	}

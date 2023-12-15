@@ -20,8 +20,7 @@ import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
@@ -36,19 +35,19 @@ public class KeyGenerationService {
 	private final CommandFacade commandFacade;
 	private final ResponseCompletionService responseCompletionService;
 	private final ElectionEventContextService electionEventContextService;
-	private final MessageProducer messageProducer;
+	private final MessageHandler messageHandler;
 	private final Serializer serializer;
 
 	public KeyGenerationService(
 			final CommandFacade commandFacade,
 			final ResponseCompletionService responseCompletionService,
 			final ElectionEventContextService electionEventContextService,
-			final MessageProducer messageProducer,
+			final MessageHandler messageHandler,
 			final Serializer serializer) {
 		this.commandFacade = commandFacade;
 		this.responseCompletionService = responseCompletionService;
 		this.electionEventContextService = electionEventContextService;
-		this.messageProducer = messageProducer;
+		this.messageHandler = messageHandler;
 		this.serializer = serializer;
 	}
 
@@ -69,7 +68,7 @@ public class KeyGenerationService {
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		electionEventContextService.saveElectionEventContext(electionEventContextPayload);
 
-		final String correlationId = messageProducer.sendMessage(electionEventContextPayload);
+		final String correlationId = messageHandler.sendMessage(electionEventContextPayload);
 
 		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}, correlationId: {}]",
 				electionEventId, correlationId);
@@ -105,11 +104,11 @@ public class KeyGenerationService {
 				electionEventId, correlationId);
 	}
 
-	public MessageConsumer.MessageData extractMessageData(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
+	public MessageHandler.ResponseMessageData extractMessageData(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
 		checkNotNull(controlComponentPublicKeysPayload);
 
 		final String contextId = controlComponentPublicKeysPayload.getElectionEventId();
-		return new MessageConsumer.MessageData(controlComponentPublicKeysPayload.getElectionEventId(),
+		return new MessageHandler.ResponseMessageData(controlComponentPublicKeysPayload.getElectionEventId(),
 				controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId(), contextId);
 	}
 

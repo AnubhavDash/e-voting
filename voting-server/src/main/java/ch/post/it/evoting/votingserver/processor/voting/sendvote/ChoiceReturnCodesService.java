@@ -43,8 +43,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
@@ -69,7 +68,7 @@ public class ChoiceReturnCodesService {
 	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final ResponseCompletionService responseCompletionService;
-	private final MessageProducer messageProducer;
+	private final MessageHandler messageHandler;
 	private final CommandService commandService;
 	private final Serializer serializer;
 	private final WorkflowShelfService workflowShelfService;
@@ -82,7 +81,7 @@ public class ChoiceReturnCodesService {
 			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final ResponseCompletionService responseCompletionService,
-			final MessageProducer messageProducer,
+			final MessageHandler messageHandler,
 			final CommandService commandService,
 			final Serializer serializer,
 			final WorkflowShelfService workflowShelfService) {
@@ -93,7 +92,7 @@ public class ChoiceReturnCodesService {
 		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.responseCompletionService = responseCompletionService;
-		this.messageProducer = messageProducer;
+		this.messageHandler = messageHandler;
 		this.commandService = commandService;
 		this.serializer = serializer;
 		this.workflowShelfService = workflowShelfService;
@@ -123,11 +122,11 @@ public class ChoiceReturnCodesService {
 		final CryptoPrimitivesSignature signature = getPayloadSignature(contextIds, votingServerEncryptedVotePayload);
 		votingServerEncryptedVotePayload.setSignature(signature);
 
-		final String correlationId = messageProducer.generateCorrelationId();
+		final String correlationId = messageHandler.generateCorrelationId();
 		final ContextShelf contextShelf = new ContextShelf(correlationId, contextIds, encryptionGroup);
 		workflowShelfService.pushToShelf(correlationId, contextShelf);
 
-		messageProducer.sendMessage(votingServerEncryptedVotePayload, correlationId);
+		messageHandler.sendMessage(votingServerEncryptedVotePayload, correlationId);
 
 		return correlationId;
 	}
@@ -157,11 +156,11 @@ public class ChoiceReturnCodesService {
 		final CombinedControlComponentPartialDecryptPayload combinedPCCPayloads = new CombinedControlComponentPartialDecryptPayload(
 				controlComponentPartialDecryptPayloads);
 
-		final String newCorrelationId = messageProducer.generateCorrelationId();
+		final String newCorrelationId = messageHandler.generateCorrelationId();
 		workflowShelfService.pushToShelf(newCorrelationId, contextShelf);
 
 		// Ask the control components to compute the Long Choice Return Codes shares. The DecryptPCC_j will be done at same time by the CCs.
-		messageProducer.sendMessage(combinedPCCPayloads, newCorrelationId);
+		messageHandler.sendMessage(combinedPCCPayloads, newCorrelationId);
 	}
 
 	@Transactional
@@ -290,13 +289,13 @@ public class ChoiceReturnCodesService {
 		}
 	}
 
-	public MessageConsumer.MessageData getMessageData(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
+	public MessageHandler.ResponseMessageData getMessageData(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
 		checkNotNull(controlComponentPartialDecryptPayload);
 
 		final String electionEventId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds().electionEventId();
 		final int nodeId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
 
-		return new MessageConsumer.MessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentPartialDecryptPayload));
+		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentPartialDecryptPayload));
 	}
 
 	public ControlComponentPartialDecryptPayload deserializePartialDecryptPayload(byte[] bytes) {
@@ -307,13 +306,13 @@ public class ChoiceReturnCodesService {
 		return serializer.deserialize(bytesCopy, ControlComponentPartialDecryptPayload.class);
 	}
 
-	public MessageConsumer.MessageData getMessageData(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
+	public MessageHandler.ResponseMessageData getMessageData(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
 		checkNotNull(controlComponentLCCSharePayload);
 
 		final String electionEventId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().electionEventId();
 		final int nodeId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().nodeId();
 
-		return new MessageConsumer.MessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentLCCSharePayload));
+		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentLCCSharePayload));
 	}
 
 	public ControlComponentLCCSharePayload deserializeLCCSharePayload(byte[] bytes) {

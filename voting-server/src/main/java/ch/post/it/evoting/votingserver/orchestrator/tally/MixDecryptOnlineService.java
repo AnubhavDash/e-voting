@@ -20,8 +20,7 @@ import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 
 @Service
@@ -29,16 +28,16 @@ public class MixDecryptOnlineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);
 	private final Serializer serializer;
-	private final MessageProducer messageProducer;
+	private final MessageHandler messageHandler;
 	private final MixnetPayloadService mixnetPayloadService;
 
 	public MixDecryptOnlineService(
 			final Serializer serializer,
-			final MessageProducer messageProducer,
+			final MessageHandler messageHandler,
 			final MixnetPayloadService mixnetPayloadService
 	) {
 		this.serializer = serializer;
-		this.messageProducer = messageProducer;
+		this.messageHandler = messageHandler;
 		this.mixnetPayloadService = mixnetPayloadService;
 	}
 
@@ -55,7 +54,7 @@ public class MixDecryptOnlineService {
 
 		LOGGER.info("Starting mixing. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		messageProducer.sendMessage(mixDecryptOnlineRequestPayload, initialNodeId);
+		messageHandler.sendMessage(mixDecryptOnlineRequestPayload, initialNodeId);
 	}
 
 	@Transactional
@@ -91,7 +90,7 @@ public class MixDecryptOnlineService {
 			final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxId,
 					nextNodeId, shufflePayloads);
 
-			messageProducer.sendMessage(mixDecryptOnlineRequestPayload, correlationId, nextNodeId);
+			messageHandler.sendMessage(mixDecryptOnlineRequestPayload, correlationId, nextNodeId);
 			LOGGER.info("Sent next mixing request to node {} [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nextNodeId, electionEventId,
 					ballotBoxId, correlationId);
 
@@ -104,11 +103,11 @@ public class MixDecryptOnlineService {
 		}
 	}
 
-	public MessageConsumer.MessageData extractMessageData(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
+	public MessageHandler.ResponseMessageData extractMessageData(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
 		checkNotNull(mixDecryptOnlineResponsePayload);
 
 		final String contextId = getContextId(mixDecryptOnlineResponsePayload);
-		return new MessageConsumer.MessageData(mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getElectionEventId(),
+		return new MessageHandler.ResponseMessageData(mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getElectionEventId(),
 				mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getNodeId(), contextId);
 	}
 

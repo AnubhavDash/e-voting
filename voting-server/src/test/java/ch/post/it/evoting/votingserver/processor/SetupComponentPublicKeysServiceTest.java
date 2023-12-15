@@ -26,7 +26,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicK
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 
 @DisplayName("ElectionEventContextServiceTest")
@@ -34,7 +34,7 @@ class SetupComponentPublicKeysServiceTest {
 
 	private static final SetupComponentPublicKeysRepository SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY = mock(SetupComponentPublicKeysRepository.class);
 	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
-	private static final MessageProducer MESSAGE_PRODUCER = mock(MessageProducer.class);
+	private static final MessageHandler MESSAGE_HANDLER = mock(MessageHandler.class);
 	private static final Serializer SERIALIZER = mock(Serializer.class);
 	private static SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
@@ -51,7 +51,7 @@ class SetupComponentPublicKeysServiceTest {
 		setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 		electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, ELECTION_EVENT_SERVICE,
-				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, MESSAGE_PRODUCER, SERIALIZER);
+				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, MESSAGE_HANDLER, SERIALIZER);
 
 		electionEventEntity = new ElectionEventEntity(electionEventId, setupComponentPublicKeysPayload.getEncryptionGroup());
 		final byte[] electionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey());

@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver;
 
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer.MESSAGE_TYPE;
 import static com.google.common.base.Preconditions.checkState;
 import static org.awaitility.Awaitility.await;
 
@@ -83,7 +83,7 @@ public class BroadcastIntegrationTestService {
 
 			jmsTemplate.convertAndSend(responseQueue, payloadBytes, jmsMessage -> {
 				jmsMessage.setJMSCorrelationID(correlationId);
-				jmsMessage.setStringProperty(MESSAGE_TYPE, payloadClass);
+				jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, payloadClass);
 				return jmsMessage;
 			});
 

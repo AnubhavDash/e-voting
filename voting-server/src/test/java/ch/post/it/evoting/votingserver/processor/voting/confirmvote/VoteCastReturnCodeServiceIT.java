@@ -55,7 +55,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.votingserver.ArtemisSupport;
 import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
-import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageProducer;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
@@ -85,7 +85,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 	@Autowired
-	private MessageProducer messageProducer;
+	private MessageHandler messageHandler;
 	@Autowired
 	private CommandFacade commandFacade;
 	@Autowired
@@ -124,7 +124,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		doReturn(5).when(verificationCardService).incrementConfirmationAttempts(any());
 
 		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
-				signatureKeystore, returnCodesMappingTableSupplier, messageProducer, commandFacade, serializer, workflowShelfService,
+				signatureKeystore, returnCodesMappingTableSupplier, messageHandler, commandFacade, serializer, workflowShelfService,
 				responseCompletionService);
 	}
 

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.tally;
 
-import static ch.post.it.evoting.votingserver.orchestrator.messaging.MessageConsumer.MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -223,7 +223,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 				final String routingKey = SharedQueue.VOTING_SERVER;
 				jmsTemplate.convertAndSend(routingKey, responsePayload, jmsMessage -> {
 					jmsMessage.setJMSCorrelationID(correlationId);
-					jmsMessage.setStringProperty(MESSAGE_TYPE, MixDecryptOnlineResponsePayload.class.getName());
+					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, MixDecryptOnlineResponsePayload.class.getName());
 					return jmsMessage;
 				});
 				LOGGER.debug("Response sent. [correlationId: {}]", correlationId);
