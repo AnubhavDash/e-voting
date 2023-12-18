@@ -53,6 +53,7 @@ import ch.post.it.evoting.securedatamanager.shared.domain.Status;
 import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.shared.service.VotingCardSetServiceTestBase;
@@ -86,7 +87,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private BallotBoxService ballotBoxService;
 	@Mock
-	private EncryptionParametersConfigService encryptionParametersConfigService;
+	private ElectionEventContextPayloadService electionEventContextPayloadService;
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
@@ -116,7 +117,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
 		doReturn(null).when(configurationEntityStatusService).update(any(), any(), any());
 
-		when(encryptionParametersConfigService.loadEncryptionGroup(any())).thenReturn(gqGroup);
+		when(electionEventContextPayloadService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 
 		when(genVerDatService.genVerDat(any(), anyInt())).thenReturn(
 				List.of(getGenVerDatOutput(

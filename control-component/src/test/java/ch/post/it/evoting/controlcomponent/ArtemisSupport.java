@@ -16,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.annotation.DirtiesContext;
@@ -32,6 +33,7 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 @SpringBootTest(properties = { "application.bootstrap.enabled=true" })
 public abstract class ArtemisSupport {
 
+	protected static final String DEAD_LETTER_QUEUE = "DLQ";
 	protected static final String VOTING_SERVER_QUEUE = VOTING_SERVER;
 	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT + "1";
 	protected static final String CONTROL_COMPONENT_QUEUE_2 = CONTROL_COMPONENT + "2";
@@ -47,7 +49,11 @@ public abstract class ArtemisSupport {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ArtemisSupport.class);
 
 	@Autowired
-	private JmsTemplate jmsTemplate;
+	protected JmsTemplate jmsTemplate;
+
+	@Autowired
+	@Qualifier("dlqListenerJmsTemplate")
+	protected JmsTemplate dlqListenerJmsTemplate;
 
 	@BeforeAll
 	static void startContainer() {

@@ -7,7 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_BALLOT_JSON;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
-import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD;
 import static ch.post.it.evoting.securedatamanager.shared.Constants.CONFIG_SETUP_COMPONENT_ADMIN_BOARD_HASHES_PAYLOAD;
@@ -305,10 +304,6 @@ class ImportExportFileSystemServiceTest {
 
 		return List.of(
 				new FileExportInformation(input, CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED,
-						setup,
-						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
-						VerifierExportType.CONTEXT),
-				new FileExportInformation(input, CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON,
 						setup,
 						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT),

@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.service.EncryptionParametersPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.PathResolver;
 
 /**
@@ -35,15 +35,15 @@ public class SetupKeyPairFileRepository {
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
-	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public SetupKeyPairFileRepository(
 			final ObjectMapper objectMapper,
 			final PathResolver pathResolver,
-			final EncryptionParametersPayloadService encryptionParametersPayloadService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
-		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -100,7 +100,7 @@ public class SetupKeyPairFileRepository {
 			return Optional.empty();
 		}
 
-		final GqGroup encryptionGroup = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 
 		try {
 			return Optional.of(objectMapper.reader()

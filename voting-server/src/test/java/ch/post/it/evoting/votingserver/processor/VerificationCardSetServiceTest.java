@@ -4,7 +4,7 @@
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContext;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,7 +12,6 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
 import java.security.SecureRandom;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,12 +24,9 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -59,7 +55,7 @@ class VerificationCardSetServiceTest {
 	@BeforeEach
 	void setup() {
 		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final VerificationCardSetContext verificationCardSetContext = generateVerificationCardSetContext();
+		final VerificationCardSetContext verificationCardSetContext = genVerificationCardSetContext();
 		verificationCardSetContexts = List.of(verificationCardSetContext);
 	}
 
@@ -121,34 +117,5 @@ class VerificationCardSetServiceTest {
 				() -> verificationCardSetService.getVerificationCardSetEntity(verificationCardSetId));
 		final String expectedErrorMessage = String.format("Verification card set not found. [verificationCardSetId: %s]", verificationCardSetId);
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
-	}
-
-	private static VerificationCardSetContext generateVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetAlias = String.join("_", verificationCardSetId, "alias");
-		final String verificationCardSetDescription = String.join("_", verificationCardSetId, "description");
-		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final LocalDateTime now = LocalDateTime.now();
-		final LocalDateTime ballotBoxStartTime = now.minusDays(1);
-		final LocalDateTime ballotBoxFinishTime = now.plusWeeks(2);
-		final int numberOfWriteInFields = SECURE_RANDOM.nextInt(1, 3);
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP,
-				numberOfWriteInFields);
-		final int numberOfVotingCards = SECURE_RANDOM.nextInt(1, 20);
-		final int gracePeriod = SECURE_RANDOM.nextInt(0, 901);
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(GQ_GROUP, 3);
-		return new VerificationCardSetContext.Builder()
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardSetAlias(verificationCardSetAlias)
-				.setVerificationCardSetDescription(verificationCardSetDescription)
-				.setBallotBoxId(ballotBoxId)
-				.setBallotBoxStartTime(ballotBoxStartTime)
-				.setBallotBoxFinishTime(ballotBoxFinishTime)
-				.setTestBallotBox(true)
-				.setNumberOfVotingCards(numberOfVotingCards)
-				.setGracePeriod(gracePeriod)
-				.setPrimesMappingTable(primesMappingTable)
-				.setListOfWriteInOptions(listOfWriteInOptions)
-				.build();
 	}
 }

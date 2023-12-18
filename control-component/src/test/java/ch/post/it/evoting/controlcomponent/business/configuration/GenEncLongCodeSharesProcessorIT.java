@@ -32,7 +32,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
-import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -68,9 +67,6 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 	private static SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
 
 	private final String electionEventId = "7E6225DF3A10F4A5D63D76EA7E0E7916";
-
-	@Autowired
-	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private PCCAllowListEntryService pCCAllowListEntryService;

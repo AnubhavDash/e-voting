@@ -34,6 +34,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineAlgorithm;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineContext;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineInput;
@@ -50,21 +51,21 @@ public class MixDecOfflineService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecOfflineService.class);
 
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
-	private final EncryptionParametersTallyService encryptionParametersTallyService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 	private final IdentifierValidationService identifierValidationService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
-			final EncryptionParametersTallyService encryptionParametersTallyService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
 			final IdentifierValidationService identifierValidationService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
-		this.encryptionParametersTallyService = encryptionParametersTallyService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 		this.identifierValidationService = identifierValidationService;
@@ -103,7 +104,7 @@ public class MixDecOfflineService {
 		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
 
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
-		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getCiphertexts();
 

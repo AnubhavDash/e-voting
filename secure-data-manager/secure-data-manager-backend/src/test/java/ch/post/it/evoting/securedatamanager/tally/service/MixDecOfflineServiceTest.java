@@ -41,6 +41,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineAlgorithm;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineOutput;
@@ -56,7 +57,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	private static PrimesMappingTable primesMappingTable;
 	final List<char[]> ELECTORAL_BOARD_PASSWORDS = List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray());
 	private MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
-	private EncryptionParametersTallyService encryptionParametersTallyService;
+	private ElectionEventContextPayloadService electionEventContextPayloadService;
 	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;
 	private MixDecOfflineService mixDecOfflineService;
 	private ElectionEventService electionEventService;
@@ -74,7 +75,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 	void setUp() {
 		final TallyComponentShufflePayloadFileRepository finalPayloadFileRepository = mock(TallyComponentShufflePayloadFileRepository.class);
 		mixDecOfflineAlgorithm = mock(MixDecOfflineAlgorithm.class);
-		encryptionParametersTallyService = mock(EncryptionParametersTallyService.class);
+		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		signatureKeystoreSdmTallyService = mock(SignatureKeystore.class);
 		electionEventService = mock(ElectionEventService.class);
 		ballotBoxService = mock(BallotBoxService.class);
@@ -83,7 +84,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
 		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(1);
 
-		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, encryptionParametersTallyService, mixDecOfflineAlgorithm,
+		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, electionEventContextPayloadService, mixDecOfflineAlgorithm,
 				signatureKeystoreSdmTallyService, identifierValidationService, primesMappingTableAlgorithms);
 	}
 
@@ -108,13 +109,13 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 		final MixDecOfflineOutput mixDecOfflineOutput = new MixDecOfflineOutput(verifiableShuffle, decryptedVotes, decryptionProofs);
 		when(mixDecOfflineAlgorithm.mixDecOffline(any(), any())).thenReturn(mixDecOfflineOutput);
-		when(encryptionParametersTallyService.loadEncryptionGroup(electionEventId)).thenReturn(gqGroup);
+		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(gqGroup);
 		when(signatureKeystoreSdmTallyService.generateSignature(any(), any())).thenThrow(SignatureException.class);
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 		when(ballotBoxService.getBallotBoxesId(electionEventId)).thenReturn(List.of(ballotBoxId));
 		when(ballotBoxService.getBallotId(ballotBoxId)).thenReturn(ballotId);
 
-		IllegalStateException ex = assertThrows(IllegalStateException.class,
+		final IllegalStateException ex = assertThrows(IllegalStateException.class,
 				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, primesMappingTable, lastPayload,
 						ELECTORAL_BOARD_PASSWORDS));
 

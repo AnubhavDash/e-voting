@@ -34,6 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.setup.domain.EncryptedNodeLongReturnCodeSharesChunk;
@@ -66,7 +67,6 @@ public class VotingCardSetDataGenerationService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final PrimesMappingTableService primesMappingTableService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
-	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
@@ -81,7 +81,6 @@ public class VotingCardSetDataGenerationService {
 			final VotingCardSetRepository votingCardSetRepository,
 			final PrimesMappingTableService primesMappingTableService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final NodeContributionsResponsesService nodeContributionsResponsesService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
@@ -93,7 +92,6 @@ public class VotingCardSetDataGenerationService {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.primesMappingTableService = primesMappingTableService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
-		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -119,7 +117,8 @@ public class VotingCardSetDataGenerationService {
 				"The given voting card set ID does not belong to the given election event ID. [votingCardSetId: %s, electionEventId: %s]",
 				votingCardSetId, electionEventId);
 
-		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 		final String verificationCardSetId = getVerificationCardSetId(electionEventId, votingCardSetId);
 
 		// Load Setup secret key
@@ -187,7 +186,7 @@ public class VotingCardSetDataGenerationService {
 				})
 				.toList();
 
-		final int numberOfEligibleVoters = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
+		final int numberOfEligibleVoters = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts()
 				.stream()
 				.filter(verificationCardSetContext -> verificationCardSetContext.getVerificationCardSetId().equals(verificationCardSetId))

@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestClassOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.jms.core.JmsTemplate;
 import org.springframework.test.context.TestPropertySource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -50,9 +49,6 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 
 	private static final int NODE_ID_3 = 3;
 	private static final String electionEventId = electionEventContext.electionEventId();
-
-	@Autowired
-	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;

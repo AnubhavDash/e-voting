@@ -75,6 +75,7 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.shared.repository.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.service.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.SetupComponentVoterAuthenticationPayloadService;
@@ -115,7 +116,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	@Mock
 	private ElectionEventService electionEventService;
 	@Mock
-	private EncryptionParametersConfigService encryptionParametersConfigService;
+	private ElectionEventContextPayloadService electionEventContextPayloadService;
 	@Mock
 	private SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	@Mock
@@ -134,7 +135,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 	void setUp() {
 		votingCardSetPrecomputationPersistenceService = new VotingCardSetPrecomputationPersistenceService(
 				electionEventService,
-				encryptionParametersConfigService,
+				electionEventContextPayloadService,
 				cantonConfigConfigService,
 				setupComponentVerificationDataPayloadFileRepository,
 				signatureKeystoreService,
@@ -166,7 +167,7 @@ class VotingCardSetPrecomputationPersistenceServiceTest extends VotingCardSetSer
 			generator.initialize(SIGNING_KEY_LENGTH);
 
 			when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
-			when(encryptionParametersConfigService.loadEncryptionGroup(any())).thenReturn(gqGroup);
+			when(electionEventContextPayloadService.loadEncryptionGroup(any())).thenReturn(gqGroup);
 			when(cantonConfigConfigService.load(ELECTION_EVENT_ID)).thenReturn(getConfiguration());
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).remove(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 			doNothing().when(setupComponentVerificationDataPayloadFileRepository).store(any());

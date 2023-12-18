@@ -4,10 +4,9 @@
 package ch.post.it.evoting.controlcomponent.business.tally;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 
 import java.math.BigInteger;
-import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -23,14 +22,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
-import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
 import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -40,7 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -54,7 +50,6 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -91,15 +86,13 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 			@Autowired
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			@Autowired
-			final VerificationCardSetService verificationCardSetService,
-			@Autowired
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			@Autowired
 			final VerificationCardService verificationCardService) {
 
 		// Save election event.
 		final String electionEventId = electionEventContext.electionEventId();
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
+		electionEventService.save(electionEventId, gqGroup);
 		LOGGER.info("Election event saved.");
 
 		// Save election context
@@ -135,14 +128,14 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 				16);
 		gqGroup = new GqGroup(p, q, g);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final int l = 2;
+		final int l = 4;
 
 		// Generate key pairs for each control-component.
 		ccmjElectionKeyPairs = IntStream.rangeClosed(1, 4)
 				.mapToObj(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, random))
 				.toList();
 
-		electionEventContext = genElectionEventContext();
+		electionEventContext = genElectionEventContext(gqGroup, 2);
 		setupComponentPublicKeys = genSetupComponentPublicKeys(l);
 
 		verificationCardIds = IntStream.range(0, NUMBER_OF_VERIFICATION_CARDS)
@@ -159,47 +152,6 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 				})
 				.toList();
 		LOGGER.info("Election data generated.");
-	}
-
-	private static ElectionEventContext genElectionEventContext() {
-		final int size = 2;
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				gqGroup, size);
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(smallPrimeGroupMembers);
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(smallPrimeGroupMembers.get(0));
-
-		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, NUMBER_OF_VERIFICATION_CARD_SETS)
-				.mapToObj(i -> {
-					final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-					final String verificationCardSetAlias = verificationCardSetId + "_alias";
-					final String verificationCardSetDescription = verificationCardSetId + "_description";
-					final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
-					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
-
-					return new VerificationCardSetContext.Builder()
-							.setVerificationCardSetId(verificationCardSetId)
-							.setVerificationCardSetAlias(verificationCardSetAlias)
-							.setVerificationCardSetDescription(verificationCardSetDescription)
-							.setBallotBoxId(ballotBoxId)
-							.setBallotBoxStartTime(ballotBoxStartTime)
-							.setBallotBoxFinishTime(ballotBoxFinishTime)
-							.setTestBallotBox(true)
-							.setNumberOfVotingCards(NUMBER_OF_VERIFICATION_CARDS)
-							.setGracePeriod(900)
-							.setPrimesMappingTable(primesMappingTable)
-							.setListOfWriteInOptions(listOfWriteInOptions).build();
-				})
-				.toList();
-
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String electionEventAlias = electionEventId + "_alias";
-		final String electionEventDescription = electionEventId + "_description";
-		final LocalDateTime startTime = LocalDateTime.now().minusMinutes(15);
-		final LocalDateTime finishTime = startTime.plusWeeks(1);
-
-		return new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-				finishTime);
 	}
 
 	private static SetupComponentPublicKeys genSetupComponentPublicKeys(final int l) {

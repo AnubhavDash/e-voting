@@ -23,25 +23,25 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
  * <ul>
  * <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public keys.</li>
  * <li>(π<sub>ELpk,1</sub>, π<sub>ELpk,2</sub>, π<sub>ELpk,3</sub>, π<sub>ELpk,4</sub>), the Schnorr proofs.</li>
- * <li>δ - 1, the maximum number of write-ins in all verification card sets.</li>
+ * <li>δ, the maximum number of write-ins + 1 in all verification card sets.</li>
  * <li>(PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members.</li>
  * </ul>
  */
 public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKeys,
 								GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmjSchnorrProofs,
-								int maxWriteInsInAllVerificationCardSets,
+								int maxWriteInsPlusOneInAllVerificationCardSets,
 								List<char[]> electoralBoardMembersPasswords) {
 
 	/**
 	 * Constructor for a SetupTallyEBInput.
 	 *
-	 * @param ccmjElectionPublicKeys               (EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election
-	 *                                             public keys as a {@link GroupVector}. Non-null.
-	 * @param ccmjSchnorrProofs                    π<sub>EL<sub>pk, j</sub></sub> , the schnorr proofs as a {@link GroupVector}. Non-null.
-	 * @param maxWriteInsInAllVerificationCardSets δ - 1, the maximum number of write-ins in all verification card sets. Non-negative.
-	 * @param electoralBoardMembersPasswords       (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members. Non-null.
-	 *                                             Each password must be at least 12 characters long, must contain at least one upper case letter, one
-	 *                                             lower case letter, one special character and one digit.
+	 * @param ccmjElectionPublicKeys                      (EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM
+	 *                                                    election public keys as a {@link GroupVector}. Non-null.
+	 * @param ccmjSchnorrProofs                           π<sub>EL<sub>pk, j</sub></sub> , the schnorr proofs as a {@link GroupVector}. Non-null.
+	 * @param maxWriteInsPlusOneInAllVerificationCardSets δ, the maximum number of write-ins + 1 in all verification card sets. Strictly positive.
+	 * @param electoralBoardMembersPasswords              (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members.
+	 *                                                    Non-null. Each password must be at least 12 characters long, must contain at least one upper
+	 *                                                    case letter, one lower case letter, one special character and one digit.
 	 * @throws NullPointerException     if any of the input parameters is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
@@ -61,8 +61,8 @@ public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGr
 				"There must be as many Schnorr proofs as CCMj election public keys.");
 		checkArgument(ccmjElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly 4 CCM election public keys.");
 
-		checkArgument(maxWriteInsInAllVerificationCardSets >= 0,
-				"The maximum number of write-ins in all verification card sets must be a non-negative number.");
+		checkArgument(maxWriteInsPlusOneInAllVerificationCardSets > 0,
+				"The maximum number of write-ins + 1 in all verification card sets must be strictly positive.");
 
 		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
 		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();

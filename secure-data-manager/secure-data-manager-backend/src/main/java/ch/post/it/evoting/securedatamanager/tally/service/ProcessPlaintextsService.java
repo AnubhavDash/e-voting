@@ -32,6 +32,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsOutput;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 
 /**
  * Handles the processing plaintexts step of the offline mixing.
@@ -45,17 +46,17 @@ public class ProcessPlaintextsService {
 	private final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final TallyComponentVotesService tallyComponentVotesService;
-	private final EncryptionParametersTallyService encryptionParametersTallyService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ProcessPlaintextsService(final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final TallyComponentVotesService tallyComponentVotesService,
-			final EncryptionParametersTallyService encryptionParametersTallyService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.processPlaintextsAlgorithm = processPlaintextsAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.tallyComponentVotesService = tallyComponentVotesService;
-		this.encryptionParametersTallyService = encryptionParametersTallyService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -83,7 +84,7 @@ public class ProcessPlaintextsService {
 		checkArgument(tallyComponentShufflePayload.getEncryptionGroup().equals(primesMappingTable.getEncryptionGroup()),
 				"The tally component shuffle payload and primes mapping table must have the same group.");
 
-		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(encryptionGroup, electionEventId, ballotBoxId, primesMappingTable);
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = tallyComponentShufflePayload.getVerifiablePlaintextDecryption()
 				.getDecryptedVotes();

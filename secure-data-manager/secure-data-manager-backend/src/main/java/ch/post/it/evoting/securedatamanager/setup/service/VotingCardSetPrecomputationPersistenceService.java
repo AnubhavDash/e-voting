@@ -61,6 +61,7 @@ import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.shared.repository.SetupComponentVerificationDataPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 import ch.post.it.evoting.securedatamanager.shared.service.SetupComponentTallyDataPayloadService;
@@ -77,7 +78,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetPrecomputationPersistenceService.class);
 
 	private final ElectionEventService electionEventService;
-	private final EncryptionParametersConfigService encryptionParametersConfigService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final CantonConfigConfigService cantonConfigConfigService;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -89,7 +90,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 	public VotingCardSetPrecomputationPersistenceService(
 			final ElectionEventService electionEventService,
-			final EncryptionParametersConfigService encryptionParametersConfigService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final CantonConfigConfigService cantonConfigConfigService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			@Qualifier("keystoreServiceSdmConfig")
@@ -101,7 +102,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 			final GetVoterAuthenticationDataAlgorithm getVoterAuthenticationDataAlgorithm) {
 
 		this.electionEventService = electionEventService;
-		this.encryptionParametersConfigService = encryptionParametersConfigService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.cantonConfigConfigService = cantonConfigConfigService;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -128,7 +129,7 @@ public class VotingCardSetPrecomputationPersistenceService extends BaseVotingCar
 
 		checkArgument(electionEventService.exists(electionEventId), "The election event id of the given context does not exist.");
 
-		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(precomputeContext.electionEventId());
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(precomputeContext.electionEventId());
 		// Load the configuration-anonymized
 		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
 

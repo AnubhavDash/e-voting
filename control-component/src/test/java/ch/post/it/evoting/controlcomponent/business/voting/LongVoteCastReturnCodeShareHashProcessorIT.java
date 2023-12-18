@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -20,12 +21,10 @@ import jakarta.jms.Message;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
-import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
@@ -35,7 +34,6 @@ import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -47,7 +45,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
@@ -57,6 +54,7 @@ import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
@@ -66,9 +64,6 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 
 	private static ContextIds contextIds;
 	private static VotingServerConfirmPayload votingServerConfirmPayload;
-
-	@Autowired
-	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -82,18 +77,16 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
-			final VerificationCardSetService verificationCardSetService,
-			@Autowired
 			final VerificationCardService verificationCardService,
 			@Autowired
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			@Autowired
 			final VerificationCardStateService verificationCardStateService) throws IOException, SignatureException {
 
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
-
-		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
+		final ElectionEventContext electionEventContext = genElectionEventContext();
+		final String electionEventId = electionEventContext.electionEventId();
+		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
+		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 
 		// Save election event. The election must be in the CONFIGURED state for this processor.
 		electionEventService.save(electionEventId, gqGroup);
@@ -112,7 +105,7 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 
 		// Create verification card.
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 

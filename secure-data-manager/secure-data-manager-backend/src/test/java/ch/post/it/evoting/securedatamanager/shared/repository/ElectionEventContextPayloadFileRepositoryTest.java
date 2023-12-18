@@ -3,8 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.repository;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,15 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,90 +30,49 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.shared.service.PathResolver;
 
 @DisplayName("ElectionEventContextPayloadFileRepository")
 class ElectionEventContextPayloadFileRepositoryTest {
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ID = "2A2A43FA609D165FE03A2BBB9B5ED49C";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ALIAS = "Post_E2E_DEV";
-	private static final String EXISTING_ELECTION_EVENT_DESCRIPTION = "Urnengang Template";
-	private static final Random RANDOM = RandomFactory.createRandom();
+	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	protected static GqGroup gqGroup;
-	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
+	private static String electionEventId;
+	private static String unsignedElectionEventId;
 	private static ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	static void setUpAll(
+			@TempDir
+			final Path tempDir) throws IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		gqGroup = GroupTestData.getLargeGqGroup();
 
-		final Path path = Paths.get(
-				Objects.requireNonNull(ElectionEventContextPayloadFileRepositoryTest.class.getClassLoader()
-								.getResource("ElectionEventContextPayloadFileRepositoryTest/"))
-						.toURI());
-		pathResolver = new PathResolver(path.toString());
+		final ElectionEventContextPayload electionEventContextPayload = genElectionEventContextPayload();
+		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(electionEventContextPayload)));
+		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+
+		final ElectionEventContextPayload unsignedElectionEventContextPayload = genElectionEventContextPayload();
+		unsignedElectionEventId = unsignedElectionEventContextPayload.getElectionEventContext().electionEventId();
+
+		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
+		Files.createDirectories(tempDir.resolve("sdm/config").resolve(unsignedElectionEventId));
+
+		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+
 		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
-	}
 
-	private ElectionEventContextPayload validElectionEventContextPayload() {
-		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
-
-		IntStream.rangeClosed(1, 2).forEach((i) -> verificationCardSetContexts.add(generatedVerificationCardSetContext()));
-
-		final LocalDateTime startTime = LocalDateTime.now().minusMinutes(15);
-		final LocalDateTime finishTime = startTime.plusWeeks(1);
-
-		final ElectionEventContext electionEventContext = new ElectionEventContext(EXISTING_ELECTION_EVENT_ID, EXISTING_ELECTION_EVENT_ALIAS,
-				EXISTING_ELECTION_EVENT_DESCRIPTION, verificationCardSetContexts, startTime, finishTime);
-
-		return new ElectionEventContextPayload(gqGroup, electionEventContext);
-	}
-
-	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetAlias = verificationCardSetId + "_alias";
-		final String verificationCardSetDescription = verificationCardSetId + "_description";
-		final String ballotBoxId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		final LocalDateTime startTime = LocalDateTime.now();
-		final LocalDateTime finishTime = startTime.plusDays(1);
-		final boolean testBallotBox = Math.random() < 0.5;
-		final int numberOfVotingCards = 10;
-		final int gracePeriod = 900;
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 2, 2);
-		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(
-				primesMappingTable);
-
-		return new VerificationCardSetContext.Builder()
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardSetAlias(verificationCardSetAlias)
-				.setVerificationCardSetDescription(verificationCardSetDescription)
-				.setBallotBoxId(ballotBoxId)
-				.setBallotBoxStartTime(startTime)
-				.setBallotBoxFinishTime(finishTime)
-				.setTestBallotBox(testBallotBox)
-				.setNumberOfVotingCards(numberOfVotingCards)
-				.setGracePeriod(gracePeriod)
-				.setPrimesMappingTable(primesMappingTable)
-				.setListOfWriteInOptions(listOfWriteInOptions)
-				.build();
+		electionEventContextPayloadFileRepository.save(electionEventContextPayload);
+		electionEventContextPayloadFileRepository.save(unsignedElectionEventContextPayload);
 	}
 
 	@Nested
@@ -136,15 +89,15 @@ class ElectionEventContextPayloadFileRepositoryTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID));
-
+			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
 			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+
 			electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
 		}
 
 		@BeforeEach
 		void setUp() {
-			electionEventContextPayload = validElectionEventContextPayload();
+			electionEventContextPayload = genElectionEventContextPayload(electionEventId);
 		}
 
 		@Test
@@ -170,9 +123,9 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(electionEventContextPayload));
 
-			final Path electionEventContextPath = pathResolver.resolveElectionEventPath(EXISTING_ELECTION_EVENT_ID).resolve(PAYLOAD_FILE_NAME);
+			final Path electionEventContextPath = pathResolver.resolveElectionEventPath(electionEventId).resolve(PAYLOAD_FILE_NAME);
 			final String errorMessage = String.format(
-					"Failed to serialize election event context payload. [electionEventId: %s, path: %s]", EXISTING_ELECTION_EVENT_ID,
+					"Failed to serialize election event context payload. [electionEventId: %s, path: %s]", electionEventId,
 					electionEventContextPath);
 
 			assertEquals(errorMessage, exception.getMessage());
@@ -188,7 +141,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for existing election event context payload returns true")
 		void existingElectionEventContext() {
-			assertTrue(electionEventContextPayloadFileRepository.existsById(EXISTING_ELECTION_EVENT_ID));
+			assertTrue(electionEventContextPayloadFileRepository.existsById(electionEventId));
 		}
 
 		@Test
@@ -200,7 +153,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for non existing election event context payload returns false")
 		void nonExistingElectionEventContext() {
-			assertFalse(electionEventContextPayloadFileRepository.existsById(NON_EXISTING_ELECTION_EVENT_ID));
+			final String nonExistingElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			assertFalse(electionEventContextPayloadFileRepository.existsById(nonExistingElectionEventId));
 		}
 
 	}
@@ -213,27 +167,20 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for existing election event context payload returns it")
 		void existingElectionEventContext() {
-			assertTrue(electionEventContextPayloadFileRepository.findById(EXISTING_ELECTION_EVENT_ID).isPresent());
+			assertTrue(electionEventContextPayloadFileRepository.findById(electionEventId).isPresent());
 		}
 
 		@Test
 		@DisplayName("for non existing election event context payload return empty optional")
 		void nonExistingElectionEventContext() {
-			assertFalse(electionEventContextPayloadFileRepository.findById(NON_EXISTING_ELECTION_EVENT_ID).isPresent());
+			final String nonExistingElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			assertFalse(electionEventContextPayloadFileRepository.findById(nonExistingElectionEventId).isPresent());
 		}
 
 		@Test
-		@DisplayName("for corrupted election event context payload throws UncheckedIOException")
+		@DisplayName("for corrupted election event context payload throws NullPointerException")
 		void corruptedElectionEventContext() {
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-					() -> electionEventContextPayloadFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID));
-
-			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID);
-			final Path electionEventContextPath = electionEventPath.resolve(PAYLOAD_FILE_NAME);
-			final String errorMessage = String.format("Failed to deserialize election event context payload. [electionEventId: %s, path: %s]",
-					CORRUPTED_ELECTION_EVENT_ID, electionEventContextPath);
-
-			assertEquals(errorMessage, exception.getMessage());
+			assertThrows(NullPointerException.class, () -> electionEventContextPayloadFileRepository.findById(unsignedElectionEventId));
 		}
 
 	}

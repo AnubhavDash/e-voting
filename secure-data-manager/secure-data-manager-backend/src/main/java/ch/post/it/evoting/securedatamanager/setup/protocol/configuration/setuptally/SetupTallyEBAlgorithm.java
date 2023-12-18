@@ -88,7 +88,7 @@ public class SetupTallyEBAlgorithm {
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmjElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk_vector = input.ccmjSchnorrProofs();
-		final int delta = input.maxWriteInsInAllVerificationCardSets() + 1;
+		final int delta = input.maxWriteInsPlusOneInAllVerificationCardSets();
 		final List<HashableByteArray> PW = input.electoralBoardMembersPasswords().stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
 				.toList();

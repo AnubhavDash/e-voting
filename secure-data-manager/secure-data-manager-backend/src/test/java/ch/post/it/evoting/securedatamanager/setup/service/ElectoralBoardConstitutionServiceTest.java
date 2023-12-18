@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.service;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -49,7 +50,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -97,7 +97,6 @@ class ElectoralBoardConstitutionServiceTest {
 
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
-	private static final EncryptionParametersConfigService encryptionParametersConfigServiceMock = mock(EncryptionParametersConfigService.class);
 
 	private static final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
 			mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
@@ -156,11 +155,8 @@ class ElectoralBoardConstitutionServiceTest {
 				objectMapper, pathResolver);
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
-		final ElectionEventContextPayload electionEventContextPayload = mock(ElectionEventContextPayload.class);
-		final ElectionEventContext electionEventContext = mock(ElectionEventContext.class);
-		when(electionEventContext.getMaxNumberOfWriteInFields()).thenReturn(2);
-		when(electionEventContextPayload.getElectionEventContext()).thenReturn(electionEventContext);
-		when(electionEventContextPayloadService.load(any())).thenReturn(electionEventContextPayload);
+		final ElectionEventContextPayload electionEventContextPayload = genElectionEventContextPayload(
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup());
 
 		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = new SetupComponentPublicKeysPayloadService(
 				setupComponentPublicKeysPayloadFileRepository);
@@ -177,13 +173,11 @@ class ElectoralBoardConstitutionServiceTest {
 				setupComponentPublicKeysPayloadService, signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
-		when(encryptionParametersConfigServiceMock.loadEncryptionGroup(ELECTION_EVENT_ID)).thenReturn(
-				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup());
+		when(electionEventContextPayloadService.load(ELECTION_EVENT_ID)).thenReturn(electionEventContextPayload);
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock,
-				encryptionParametersConfigServiceMock, electionEventContextPayloadService);
+				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock, electionEventContextPayloadService);
 	}
 
 	@Test

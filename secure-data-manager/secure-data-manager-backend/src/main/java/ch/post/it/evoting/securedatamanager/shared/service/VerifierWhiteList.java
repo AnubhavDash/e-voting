@@ -53,7 +53,6 @@ public final class VerifierWhiteList {
 					createEntry(join(electionEventFolder, "setupComponentPublicKeysPayload\\.json"), setupPath, false),
 
 					createEntry(join(inputFolder, "configuration-anonymized\\.xml"), setupPath, false),
-					createEntry(join(inputFolder, "encryptionParametersPayload\\.json"), setupPath, false),
 
 					createEntry(join(voteVerificationFolder, "setupComponentTallyDataPayload\\.json"), verificationCardSetsPath, true)
 			);

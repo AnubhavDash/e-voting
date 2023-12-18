@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -24,21 +25,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
-import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -52,9 +48,6 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 	private byte[] modifiedElectionContextPayloadBytes;
 
 	@Autowired
-	private JmsTemplate jmsTemplate;
-
-	@Autowired
 	private ObjectMapper objectMapper;
 
 	@Autowired
@@ -64,9 +57,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 	void setUp() throws IOException, SignatureException {
 		// Request payload.
 		final String electionEventId = RANDOM.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
-		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, encryptionGroup, 1, 10);
-		electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, electionEventContext);
+		electionEventContextPayload = genElectionEventContextPayload(electionEventId);
 
 		final TestSigner sdmSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.SDM_CONFIG);
 		sdmSigner.sign(electionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
@@ -74,9 +65,7 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 		electionContextPayloadBytes = objectMapper.writeValueAsBytes(electionEventContextPayload);
 
 		// Modified request payload.
-		final ElectionEventContext modifiedElectionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, encryptionGroup, 1, 10);
-		final ElectionEventContextPayload modifiedElectionEventContextPayload = new ElectionEventContextPayload(encryptionGroup,
-				modifiedElectionEventContext);
+		final ElectionEventContextPayload modifiedElectionEventContextPayload = genElectionEventContextPayload(electionEventId);
 		sdmSigner.sign(modifiedElectionEventContextPayload, ChannelSecurityContextData.electionEventContext(electionEventId));
 		modifiedElectionContextPayloadBytes = objectMapper.writeValueAsBytes(modifiedElectionEventContextPayload);
 	}
@@ -150,16 +139,19 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			return jsmMessage;
 		});
 		final Message secondResponseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
 		assertNotNull(firstResponseMessage);
 		assertEquals(correlationId, firstResponseMessage.getJMSCorrelationID());
 		assertNull(secondResponseMessage);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 
 	@Test
 	@DisplayName("a payload with invalid signature sends null response and does not save ElectionEventContext")
-	void sendNullResponseWithInvalidSignature() throws IOException, SignatureException {
+	void sendNullResponseWithInvalidSignature() throws IOException, SignatureException, JMSException {
 		// Resign with wrong alias.
 		final TestSigner wrongSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.SDM_TALLY);
 		wrongSigner.sign(electionEventContextPayload,
@@ -175,8 +167,12 @@ class KeyGenerationProcessorIT extends ArtemisSupport {
 			return jsmMessage;
 		});
 
-		// Verifications.
 		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
+
+		// Verifications.
 		assertNull(responseMessage);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 }

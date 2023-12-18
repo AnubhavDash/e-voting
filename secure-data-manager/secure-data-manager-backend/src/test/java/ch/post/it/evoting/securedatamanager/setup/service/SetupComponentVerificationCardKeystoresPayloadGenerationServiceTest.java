@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.service;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContextWithIds;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -22,7 +23,6 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -243,24 +243,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			when(setupComponentTallyDataPayloadService.load(anyString(), anyString())).thenReturn(setupComponentTallyDataPayload);
 			when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-			final String verificationCardSetAlias = verificationCardSetId + "_alias";
-			final String verificationCardSetDescription = verificationCardSetId + "_description";
-			final LocalDateTime startTime = LocalDateTime.now();
-			final LocalDateTime finishTime = startTime.plusDays(5);
-
-			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext.Builder()
-					.setVerificationCardSetId(verificationCardSetId)
-					.setVerificationCardSetAlias(verificationCardSetAlias)
-					.setVerificationCardSetDescription(verificationCardSetDescription)
-					.setBallotBoxId(ballotBoxId)
-					.setBallotBoxStartTime(startTime)
-					.setBallotBoxFinishTime(finishTime)
-					.setTestBallotBox(true)
-					.setNumberOfVotingCards(10)
-					.setGracePeriod(900)
-					.setPrimesMappingTable(primesMappingTable)
-					.setListOfWriteInOptions(listOfWriteInOptions)
-					.build();
+			final VerificationCardSetContext verificationCardSetContext = genVerificationCardSetContextWithIds(verificationCardSetId, ballotBoxId);
 
 			when(electionEventContextPayloadService.load(electionEventId).getElectionEventContext().verificationCardSetContexts()).thenReturn(
 					List.of(verificationCardSetContext));

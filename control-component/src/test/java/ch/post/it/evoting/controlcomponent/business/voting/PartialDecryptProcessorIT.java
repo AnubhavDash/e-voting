@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -17,6 +18,7 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.security.SignatureException;
 import java.util.UUID;
 
@@ -30,12 +32,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.ArtemisSupport;
-import ch.post.it.evoting.controlcomponent.ElectionSetupUtils;
 import ch.post.it.evoting.controlcomponent.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponent.TestSigner;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
@@ -44,7 +44,7 @@ import ch.post.it.evoting.controlcomponent.service.ElectionContextService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardService;
-import ch.post.it.evoting.controlcomponent.service.VerificationCardSetService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -53,19 +53,21 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @DisplayName("PartialDecryptProcessor consuming")
@@ -73,25 +75,13 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
-	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
-	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
-
 	private byte[] encryptedVotePayloadBytes;
-
-	@Autowired
-	private JmsTemplate jmsTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
 
 	@Autowired
 	private ElectionEventService electionEventService;
-
-	@Autowired
-	private VerificationCardSetService verificationCardSetService;
 
 	@Autowired
 	private VerificationCardService verificationCardService;
@@ -115,9 +105,14 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 	void setUp() throws IOException, SignatureException {
 		reset(signatureKeystoreService, partialDecryptService);
 
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final ElectionEventContext electionEventContext = genElectionEventContext();
+		final String electionEventId = electionEventContext.electionEventId();
+		final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().get(0);
+		final GqGroup gqGroup = verificationCardSetContext.getPrimesMappingTable().getEncryptionGroup();
 
-		final ElectionEventContext electionEventContext = ElectionSetupUtils.genElectionEventContext(electionEventId, gqGroup, 1, 1);
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
+		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 
 		// Save election event. The election must be in the CONFIGURED state for this processor.
 		electionEventService.save(electionEventId, gqGroup);
@@ -128,13 +123,13 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		// Create verification card.
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).getVerificationCardSetId();
+		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 
 		// Request payload.
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final EncryptedVerifiableVote encryptedVerifiableVote = ElectionSetupUtils.genEncryptedVerifiableVote(contextIds, gqGroup);
+		final EncryptedVerifiableVote encryptedVerifiableVote = genEncryptedVerifiableVote(contextIds, gqGroup);
 
 		final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
 				encryptedVerifiableVote);
@@ -178,7 +173,7 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("problem verifying VotingServerEncryptedVotePayload signature sends null message")
-	void problemVerifyingPayloadSignatureSendsNullMessage() throws SignatureException {
+	void problemVerifyingPayloadSignatureSendsNullMessage() throws SignatureException, JMSException {
 		doThrow(SignatureException.class).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
@@ -191,11 +186,14 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		// There should not be any response.
 		assertNull(jmsTemplate.receive(VOTING_SERVER_QUEUE));
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 
 	@Test
 	@DisplayName("invalid VotingServerEncryptedVotePayload signature sends null message")
-	void invalidPayloadSignatureSendsNullMessage() throws SignatureException {
+	void invalidPayloadSignatureSendsNullMessage() throws SignatureException, JMSException {
 		doReturn(false).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
@@ -208,6 +206,30 @@ class PartialDecryptProcessorIT extends ArtemisSupport {
 
 		// There should not be any response.
 		assertNull(jmsTemplate.receive(VOTING_SERVER_QUEUE));
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 
+	private EncryptedVerifiableVote genEncryptedVerifiableVote(final ContextIds contextIds, final GqGroup gqGroup) {
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+
+		final int numberOfWriteInsPlusOne = 1;
+		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne);
+		final GqGroup encryptionGroup = encryptedVote.getGroup();
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(encryptionGroup);
+		final BigInteger exponentValue = RandomFactory.createRandom().genRandomInteger(encryptionGroup.getQ());
+		final ZqElement exponent = ZqElement.create(exponentValue, zqGroup);
+		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(exponent);
+		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
+
+		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementMember());
+		final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementVector(2));
+		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne);
+
+		return new EncryptedVerifiableVote(contextIds, encryptedVote, encryptedPartialChoiceReturnCodes, exponentiatedEncryptedVote,
+				exponentiationProof, plaintextEqualityProof);
+	}
 }

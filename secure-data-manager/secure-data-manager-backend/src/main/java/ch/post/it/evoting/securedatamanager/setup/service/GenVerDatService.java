@@ -26,6 +26,7 @@ import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvo
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 
 /**
@@ -41,7 +42,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	private final ElectionEventService electionEventService;
 	private final SetupKeyPairService setupKeyPairService;
 	private final PrimesMappingTableService primesMappingTableService;
-	private final EncryptionParametersConfigService encryptionParametersConfigService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	@Value("${choiceCodeGenerationChunkSize:100}")
 	private int chunkSize;
@@ -52,12 +53,12 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			final ElectionEventService electionEventService,
 			final SetupKeyPairService setupKeyPairService,
 			final PrimesMappingTableService primesMappingTableService,
-			final EncryptionParametersConfigService encryptionParametersConfigService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.genVerDatAlgorithm = genVerDatAlgorithm;
 		this.electionEventService = electionEventService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.primesMappingTableService = primesMappingTableService;
-		this.encryptionParametersConfigService = encryptionParametersConfigService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -74,7 +75,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		checkArgument(electionEventService.exists(electionEventId), "The election event id does not exist.");
 
 		// Get the setup public key.
-		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 		final ElGamalMultiRecipientPublicKey setupPublicKey = setupKeyPairService.load(electionEventId).getPublicKey();
 		checkState(encryptionGroup.equals(setupPublicKey.getGroup()), "The group of the setup public key must be equal to the encryption group.");
 

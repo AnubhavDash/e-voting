@@ -36,6 +36,7 @@ import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.service.IdleStatusService;
 
@@ -54,7 +55,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final ElectionEventService electionEventService;
 	private final BallotBoxService ballotBoxService;
 	private final SetupKeyPairService setupKeyPairService;
-	private final EncryptionParametersConfigService encryptionParametersConfigService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService;
 
@@ -69,7 +70,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final ElectionEventService electionEventService,
 			final BallotBoxService ballotBoxService,
 			final SetupKeyPairService setupKeyPairService,
-			final EncryptionParametersConfigService encryptionParametersConfigService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService) {
 		this.executorService = executorService;
@@ -78,7 +79,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		this.electionEventService = electionEventService;
 		this.ballotBoxService = ballotBoxService;
 		this.setupKeyPairService = setupKeyPairService;
-		this.encryptionParametersConfigService = encryptionParametersConfigService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetPrecomputationPersistenceService = votingCardSetPrecomputationPersistenceService;
 	}
@@ -98,8 +99,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		LOGGER.info("Found voting card sets to pre-compute. [electionEventId: {}, amount: {}]", electionEventId, votingCardSetIds.size());
 
 		// Get the encryption parameters' encryption group and small primes.
-		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = encryptionParametersConfigService.loadSmallPrimes(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = electionEventContextPayloadService.loadSmallPrimes(electionEventId);
 
 		// Get the setup public key
 		final ElGamalMultiRecipientPublicKey setupPublicKey = setupKeyPairService.load(electionEventId).getPublicKey();
@@ -190,7 +191,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 		final List<GenVerDatOutput> genVerDatOutputs = genVerDatService.genVerDat(precomputeContext, numberOfVotingCardsToGenerate);
 
-		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(precomputeContext.electionEventId());
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(precomputeContext.electionEventId());
 		checkState(genVerDatOutputs.stream().parallel().map(GenVerDatOutput::getGroup).allMatch(group -> group.equals(encryptionGroup)),
 				"The group from the GenVerDat outputs does not correspond to the encryption group.");
 

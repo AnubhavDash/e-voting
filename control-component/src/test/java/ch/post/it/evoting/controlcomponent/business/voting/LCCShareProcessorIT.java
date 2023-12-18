@@ -9,6 +9,8 @@ import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqEle
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContext;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.createPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -21,7 +23,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.security.SignatureException;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -38,7 +39,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.jms.core.JmsTemplate;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -143,8 +143,6 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	@Autowired
 	private ObjectMapper objectMapper;
 	@Autowired
-	private JmsTemplate jmsTemplate;
-	@Autowired
 	private ElectionEventStateService electionEventStateService;
 	@Autowired
 	private PartiallyDecryptedPCCService partiallyDecryptedPCCService;
@@ -209,7 +207,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("a request with duplicated partial choice return codes writes to exception queue")
-	void duplicatePartialChoiceReturnCodes() throws IOException {
+	void duplicatePartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions - 1);
 		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.get(0));
@@ -225,14 +223,18 @@ class LCCShareProcessorIT extends ArtemisSupport {
 			return jsmMessage;
 		});
 
-		// Verifications.
 		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
+
+		// Verifications.
 		assertNull(responseMessage);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 
 	@Test
 	@DisplayName("a request with too few partial choice return codes writes to exception queue")
-	void tooFewPartialChoiceReturnCodes() throws IOException {
+	void tooFewPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions - 1);
 		doReturn(pCC).when(decryptPCCAlgorithm).decryptPCC(any(), any());
@@ -246,15 +248,18 @@ class LCCShareProcessorIT extends ArtemisSupport {
 			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 
 	@Test
 	@DisplayName("a request with too many partial choice return codes writes to exception queue")
-	void tooManyPartialChoiceReturnCodes() throws IOException {
+	void tooManyPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions + 1);
 		doReturn(pCC).when(decryptPCCAlgorithm).decryptPCC(any(), any());
@@ -268,15 +273,18 @@ class LCCShareProcessorIT extends ArtemisSupport {
 			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 
 	@Test
 	@DisplayName("a request with an invalid combination of voting options (two voting options from the same question) writes to the exception queue")
-	void twoPccForSameQuestion() throws IOException {
+	void twoPccForSameQuestion() throws IOException, JMSException {
 		// Selected voting options: Q1_YES, Q1_NO, D
 		final byte[] combinedControlComponentPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 1, 9);
 
@@ -287,10 +295,13 @@ class LCCShareProcessorIT extends ArtemisSupport {
 			jsmMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, CombinedControlComponentPartialDecryptPayload.class.getName());
 			return jsmMessage;
 		});
+		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+		final Message dlqResponseMessage = dlqListenerJmsTemplate.receive(DEAD_LETTER_QUEUE);
 
 		// Verifications.
-		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
 		assertNull(responseMessage);
+		assertNotNull(dlqResponseMessage);
+		assertEquals(correlationId, dlqResponseMessage.getJMSCorrelationID());
 	}
 
 	/**
@@ -326,41 +337,10 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final PrimesMappingTable primesMappingTable = createPrimesMappingTable(actualVotingOptions, encodedVotingOptions, semanticInformation,
 				correctnessInformation);
 
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of();
-		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, 1)
-				.mapToObj(i -> {
-					final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-					final String verificationCardSetAlias = verificationCardSetId + "_alias";
-					final String verificationCardSetDescription = verificationCardSetId + "_description";
-					final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-					final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
-					final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(1);
-
-					return new VerificationCardSetContext.Builder()
-							.setVerificationCardSetId(verificationCardSetId)
-							.setVerificationCardSetAlias(verificationCardSetAlias)
-							.setVerificationCardSetDescription(verificationCardSetDescription)
-							.setBallotBoxId(ballotBoxId)
-							.setBallotBoxStartTime(ballotBoxStartTime)
-							.setBallotBoxFinishTime(ballotBoxFinishTime)
-							.setTestBallotBox(true)
-							.setNumberOfVotingCards(numberOfVoters)
-							.setGracePeriod(0)
-							.setPrimesMappingTable(primesMappingTable)
-							.setListOfWriteInOptions(listOfWriteInOptions).build();
-
-				})
-				.toList();
-
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String electionEventAlias = electionEventId + "_alias";
-		final String electionEventDescription = electionEventId + "_description";
-		final LocalDateTime startTime = LocalDateTime.now().minusMinutes(15);
-		final LocalDateTime finishTime = startTime.plusWeeks(1);
-
-		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
-				verificationCardSetContexts, startTime,
-				finishTime);
+		final List<VerificationCardSetContext> verificationCardSetContexts = List.of(
+				genVerificationCardSetContext(primesMappingTable, numberOfVoters));
+		final ElectionEventContext electionEventContext = genElectionEventContext(verificationCardSetContexts);
+		final String electionEventId = electionEventContext.electionEventId();
 
 		final List<CorrectnessInformation> correctnessInformationList = List.of(
 				new CorrectnessInformation("question1", 1, 3, List.of()),

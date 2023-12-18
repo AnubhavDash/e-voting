@@ -58,6 +58,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.G
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
 import ch.post.it.evoting.securedatamanager.shared.repository.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.repository.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 
 /**
  * Handles the verifying steps of the offline mixing: verifying voting client proofs and verifying mixing and decryption.
@@ -75,7 +76,7 @@ public class VerifyMixOfflineService {
 	private final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
 	private final IdentifierValidationService identifierValidationService;
-	private final EncryptionParametersTallyService encryptionParametersTallyService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	VerifyMixOfflineService(
@@ -87,7 +88,7 @@ public class VerifyMixOfflineService {
 			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm,
 			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm,
 			final IdentifierValidationService identifierValidationService,
-			final EncryptionParametersTallyService encryptionParametersTallyService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
@@ -96,7 +97,7 @@ public class VerifyMixOfflineService {
 		this.verifyMixDecOfflineAlgorithm = verifyMixDecOfflineAlgorithm;
 		this.verifyVotingClientProofsAlgorithm = verifyVotingClientProofsAlgorithm;
 		this.identifierValidationService = identifierValidationService;
-		this.encryptionParametersTallyService = encryptionParametersTallyService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
@@ -149,7 +150,7 @@ public class VerifyMixOfflineService {
 								ballotId, ballotBoxId)));
 
 		// Verify mixnet payloads consistency.
-		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 		verifyConsistency(encryptionGroup, controlComponentBallotBoxPayloads, controlComponentShufflePayloads);
 
 		// After consistency checks, we know all payloads have the same votes, so we can pick one (first here).
@@ -227,7 +228,7 @@ public class VerifyMixOfflineService {
 				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
 
 		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
-				.setEncryptionGroup(encryptionParametersTallyService.loadEncryptionGroup(electionEventId))
+				.setEncryptionGroup(electionEventContextPayloadService.loadEncryptionGroup(electionEventId))
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())

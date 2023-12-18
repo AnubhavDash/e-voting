@@ -3,22 +3,27 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.repository;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.securedatamanager.shared.repository.SetupComponentPublicKeysPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doCallRealMethod;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.spy;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -35,8 +40,11 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
@@ -44,33 +52,36 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.service.PathResolver;
 
 @DisplayName("SetupComponentPublicKeysPayloadFileRepository")
 class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
-	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String EXISTING_ELECTION_EVENT_ID = "9AD0F60439FC76C1B4CED16E6707343A";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514BD34DCF6E4DE4B771A92FA3849D3D";
+	private static final Random random = RandomFactory.createRandom();
+	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String NON_EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final String EXISTING_ELECTION_EVENT_ID = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
 	private static SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
-		objectMapper = DomainObjectMapper.getNewInstance();
+	static void setUpAll(
+			@TempDir
+			final Path tempDir) throws IOException {
+		objectMapper = spy(DomainObjectMapper.getNewInstance());
 
-		final Path path = Paths.get(
-				Objects.requireNonNull(SetupComponentPublicKeysPayloadFileRepositoryTest.class.getClassLoader()
-								.getResource("SetupComponentPublicKeysPayloadFileRepositoryTest/"))
-						.toURI());
-		pathResolver = new PathResolver(path.toString());
+		Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID));
+		pathResolver = new PathResolver(tempDir.toString());
 		setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
+
+		setupComponentPublicKeysPayloadFileRepository.save(validSetupComponentPublicKeysPayload());
 	}
 
-	private SetupComponentPublicKeysPayload validSetupComponentPublicKeysPayload() {
+	private static SetupComponentPublicKeysPayload validSetupComponentPublicKeysPayload() {
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
 
 		NODE_IDS.forEach((nodeId) -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
@@ -94,10 +105,14 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeys(combinedControlComponentPublicKeys,
 				electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesPublicKey);
 
-		return new SetupComponentPublicKeysPayload(electionPublicKey.getGroup(), EXISTING_ELECTION_EVENT_ID, setupComponentPublicKeys);
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(electionPublicKey.getGroup(),
+				EXISTING_ELECTION_EVENT_ID, setupComponentPublicKeys);
+		setupComponentPublicKeysPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(setupComponentPublicKeysPayload)));
+
+		return setupComponentPublicKeysPayload;
 	}
 
-	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {
+	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {
 		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
 		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(2);
@@ -194,7 +209,9 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
 		@Test
 		@DisplayName("for existing election event context payload returns it")
-		void existingElectionEventContext() {
+		void existingElectionEventContext() throws IOException {
+			doCallRealMethod().when(objectMapper).readValue((File) any(), eq(SetupComponentPublicKeysPayload.class));
+			
 			assertTrue(setupComponentPublicKeysPayloadFileRepository.findById(EXISTING_ELECTION_EVENT_ID).isPresent());
 		}
 
@@ -206,14 +223,16 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
 		@Test
 		@DisplayName("for corrupted election event context payload throws UncheckedIOException")
-		void corruptedElectionEventContext() {
-			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-					() -> setupComponentPublicKeysPayloadFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID));
+		void corruptedElectionEventContext() throws IOException {
+			doThrow(IOException.class).when(objectMapper).readValue((File) any(), eq(SetupComponentPublicKeysPayload.class));
 
-			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID);
+			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+					() -> setupComponentPublicKeysPayloadFileRepository.findById(EXISTING_ELECTION_EVENT_ID));
+
+			final Path electionEventPath = pathResolver.resolveElectionEventPath(EXISTING_ELECTION_EVENT_ID);
 			final Path setupComponentPublicKeysPath = electionEventPath.resolve(PAYLOAD_FILE_NAME);
 			final String errorMessage = String.format("Failed to deserialize setup component public keys payload. [electionEventId: %s, path: %s]",
-					CORRUPTED_ELECTION_EVENT_ID, setupComponentPublicKeysPath);
+					EXISTING_ELECTION_EVENT_ID, setupComponentPublicKeysPath);
 
 			assertEquals(errorMessage, exception.getMessage());
 		}

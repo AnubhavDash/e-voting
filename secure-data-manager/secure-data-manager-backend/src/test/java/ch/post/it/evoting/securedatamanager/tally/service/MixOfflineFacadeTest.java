@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.tally.service;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContextWithIds;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatCode;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -37,12 +37,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -65,6 +61,7 @@ class MixOfflineFacadeTest {
 
 	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 	private static ElectionEventContextPayload electionEventContextPayload;
+	private static GqGroup encryptionGroup;
 	@Mock
 	private IdentifierValidationService identifierValidationService;
 
@@ -87,9 +84,6 @@ class MixOfflineFacadeTest {
 	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	@Mock
-	private EncryptionParametersTallyService encryptionParametersTallyService;
-
-	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;
 
 	@Mock
@@ -107,6 +101,7 @@ class MixOfflineFacadeTest {
 		final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
 		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
+		encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 	}
 
 	@Nested
@@ -124,7 +119,7 @@ class MixOfflineFacadeTest {
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
 			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
 					controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystoreSdmTallyService,
-					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService,
+					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, electionEventContextPayloadService,
 					primesMappingTableAlgorithms);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, electionEventContextPayloadService,
@@ -227,9 +222,9 @@ class MixOfflineFacadeTest {
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts())
 					.thenReturn(List.of(
-							createVerificationCardSet(ID_3),
-							createVerificationCardSet(ID_1),
-							createVerificationCardSet(ID_2)
+							genVerificationCardSetContextWithIds(ANY_ID, ID_3),
+							genVerificationCardSetContextWithIds(ANY_ID, ID_1),
+							genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 					));
 
 			// when
@@ -245,9 +240,9 @@ class MixOfflineFacadeTest {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_2, ID_3, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
-					createVerificationCardSet(ID_3),
-					createVerificationCardSet(ID_1),
-					createVerificationCardSet(ID_2)
+					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_1),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
 			// when
@@ -267,9 +262,9 @@ class MixOfflineFacadeTest {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_0, ID_3));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
-					createVerificationCardSet(ID_3),
-					createVerificationCardSet(ID_1),
-					createVerificationCardSet(ID_2)
+					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_1),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
 			// when
@@ -289,10 +284,10 @@ class MixOfflineFacadeTest {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_3, ID_2));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
-					createVerificationCardSet(ID_3),
-					createVerificationCardSet(ID_1),
-					createVerificationCardSet(ID_0),
-					createVerificationCardSet(ID_2)
+					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_1),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_0),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
 			// when
@@ -312,10 +307,10 @@ class MixOfflineFacadeTest {
 			// given
 			when(ballotBoxService.getBallotBoxesId(any())).thenReturn(List.of(ID_1, ID_3, ID_0, ID_2));
 			when(electionEventContextPayloadService.load(anyString()).getElectionEventContext().verificationCardSetContexts()).thenReturn(List.of(
-					createVerificationCardSet(ID_3),
-					createVerificationCardSet(ID_1),
-					createVerificationCardSet(ID_3),
-					createVerificationCardSet(ID_2)
+					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_1),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_3),
+					genVerificationCardSetContextWithIds(ANY_ID, ID_2)
 			));
 
 			// when
@@ -327,30 +322,6 @@ class MixOfflineFacadeTest {
 					.hasMessage(
 							"There are duplicate values. [electionEventId: %s, contextContent: %s]",
 							ANY_ID, List.of(ID_3, ID_1, ID_3, ID_2));
-		}
-
-		private VerificationCardSetContext createVerificationCardSet(final String uuid) {
-			final String verificationCardSetAlias = ANY_ID + "_alias";
-			final String verificationCardSetDescription = ANY_ID + "_description";
-			final LocalDateTime startTime = LocalDateTime.now();
-			final LocalDateTime finishTime = startTime.plusDays(5);
-			final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(encryptionGroup, 2, 2);
-			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(
-					primesMappingTable);
-
-			return new VerificationCardSetContext.Builder()
-					.setVerificationCardSetId(ANY_ID)
-					.setVerificationCardSetAlias(verificationCardSetAlias)
-					.setVerificationCardSetDescription(verificationCardSetDescription)
-					.setBallotBoxId(uuid)
-					.setBallotBoxStartTime(startTime)
-					.setBallotBoxFinishTime(finishTime)
-					.setTestBallotBox(false)
-					.setNumberOfVotingCards(1)
-					.setGracePeriod(1)
-					.setPrimesMappingTable(primesMappingTable)
-					.setListOfWriteInOptions(listOfWriteInOptions).build();
 		}
 	}
 

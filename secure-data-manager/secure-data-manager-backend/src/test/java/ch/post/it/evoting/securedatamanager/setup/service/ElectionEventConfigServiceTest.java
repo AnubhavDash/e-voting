@@ -13,7 +13,6 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.security.SignatureException;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -30,13 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.service.EncryptionParametersPayloadService;
 
 @DisplayName("An electionEventService")
 @ExtendWith(MockitoExtension.class)
@@ -57,10 +53,6 @@ class ElectionEventConfigServiceTest {
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
-	private EncryptionParametersPayloadService encryptionParametersPayloadService;
-	@Mock
-	private SignatureKeystore<Alias> signatureKeystore;
-	@Mock
 	private ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	@Mock
 	private ElectionEventContextPersistenceService electionEventContextPersistenceService;
@@ -70,8 +62,8 @@ class ElectionEventConfigServiceTest {
 	@BeforeEach
 	void setUp() {
 		electionEventConfigService = new ElectionEventConfigService(genSetupDataService, setupKeyPairService, mock(ElectionEventRepository.class),
-				signatureKeystore, primesMappingTableService, configurationEntityStatusService, encryptionParametersPayloadService,
-				electionEventDataGeneratorService, electionEventContextPersistenceService);
+				primesMappingTableService, configurationEntityStatusService, electionEventDataGeneratorService,
+				electionEventContextPersistenceService);
 	}
 
 	@BeforeAll
@@ -91,13 +83,11 @@ class ElectionEventConfigServiceTest {
 
 	@DisplayName("executing create(), with an unsuccessful election event generation, returns an unsuccessful response.")
 	@Test
-	void createElectionEventGenerateFails() throws SignatureException {
+	void createElectionEventGenerateFails() {
 		when(genSetupDataService.genSetupData(anyString(), anyString())).thenReturn(genSetupDataOutput);
 
-		when(signatureKeystore.generateSignature(any(), any())).thenReturn(new byte[] { 1, 0 });
-		doNothing().when(encryptionParametersPayloadService).save(anyString(), any());
 		doNothing().when(setupKeyPairService).save(anyString(), any());
-		doNothing().when(electionEventContextPersistenceService).persist(anyString(), any());
+		doNothing().when(electionEventContextPersistenceService).persist(anyString(), anyString(), any());
 
 		when(electionEventDataGeneratorService.generate(anyString())).thenReturn(false);
 
@@ -106,14 +96,12 @@ class ElectionEventConfigServiceTest {
 
 	@DisplayName("executing create(), with a successful election event generation, returns a successful response and write the related file.")
 	@Test
-	void create() throws SignatureException {
-		when(signatureKeystore.generateSignature(any(), any())).thenReturn(new byte[] { 1, 0 });
-		doNothing().when(encryptionParametersPayloadService).save(anyString(), any());
+	void create() {
 		when(genSetupDataService.genSetupData(anyString(), anyString())).thenReturn(genSetupDataOutput);
 		when(configurationEntityStatusService.update(anyString(), anyString(), any())).thenReturn("");
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
-		doNothing().when(electionEventContextPersistenceService).persist(anyString(), any());
+		doNothing().when(electionEventContextPersistenceService).persist(anyString(), anyString(), any());
 
 		when(electionEventDataGeneratorService.generate(anyString())).thenReturn(true);
 

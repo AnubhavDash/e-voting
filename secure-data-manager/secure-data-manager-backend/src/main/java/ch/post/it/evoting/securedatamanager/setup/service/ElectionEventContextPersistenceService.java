@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -31,7 +32,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.repository.BallotBoxRepository;
@@ -49,7 +49,6 @@ public class ElectionEventContextPersistenceService {
 	private final ElectionEventService electionEventService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectionEventContextPersistenceService(
@@ -58,13 +57,11 @@ public class ElectionEventContextPersistenceService {
 			final VotingCardSetRepository votingCardSetRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventService = electionEventService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
@@ -72,10 +69,12 @@ public class ElectionEventContextPersistenceService {
 	 * Persists the election event context.
 	 *
 	 * @param electionEventId    the election event id for which to persist the context. Must be non-null and a valid UUID.
+	 * @param seed               the encryption parameters seed. Must be non-null and a valid seed.
 	 * @param genSetupDataOutput the output of the GenSetupData algorithm as a {@link GenSetupDataOutput}. Must be non-null.
 	 */
-	public void persist(final String electionEventId, final GenSetupDataOutput genSetupDataOutput) {
+	public void persist(final String electionEventId, final String seed, final GenSetupDataOutput genSetupDataOutput) {
 		validateUUID(electionEventId);
+		validateSeed(seed);
 		checkNotNull(genSetupDataOutput);
 
 		LOGGER.debug("Building Verification Card Set Contexts... [electionEventId: {}]", electionEventId);
@@ -88,11 +87,17 @@ public class ElectionEventContextPersistenceService {
 		final String electionEventDescription = electionEventService.getElectionEventDescription(electionEventId);
 		final LocalDateTime startTime = electionEventService.getDateFrom(electionEventId);
 		final LocalDateTime finishTime = electionEventService.getDateTo(electionEventId);
+		final int maximumNumberOfVotingOptions = genSetupDataOutput.getMaximumNumberOfVotingOptions();
+		final int maximumNumberOfSelections = genSetupDataOutput.getMaximumNumberOfSelections();
+		final int maximumNumberOfWriteInsPlusOne = genSetupDataOutput.getMaximumNumberOfWriteInsPlusOne();
+		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
+				verificationCardSetContexts, startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections,
+				maximumNumberOfWriteInsPlusOne);
 
 		final GqGroup encryptionGroup = genSetupDataOutput.getEncryptionGroup();
-		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
-				verificationCardSetContexts, startTime, finishTime);
-		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(encryptionGroup, electionEventContext);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = genSetupDataOutput.getSmallPrimes();
+		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
+				electionEventContext);
 		electionEventContextPayloadService.save(electionEventContextPayload);
 
 		LOGGER.info("Built and persisted the election event context payload. [electionEventId: {}]", electionEventId);
@@ -127,9 +132,6 @@ public class ElectionEventContextPersistenceService {
 
 					final PrimesMappingTable primesMappingTable = primesMappingTables.get(verificationCardSetId);
 
-					final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(
-							primesMappingTable);
-
 					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
 					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
 
@@ -153,15 +155,16 @@ public class ElectionEventContextPersistenceService {
 							.setNumberOfVotingCards(numberOfVotingCards)
 							.setGracePeriod(gracePeriod)
 							.setPrimesMappingTable(primesMappingTable)
-							.setListOfWriteInOptions(listOfWriteInOptions)
 							.build();
 				})
 				.toList();
 	}
 
-	private ElectionEventContextPayload createElectionEventContextPayload(final GqGroup group, final ElectionEventContext electionEventContext) {
+	private ElectionEventContextPayload createElectionEventContextPayload(final GqGroup group, final String seed,
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimes, final ElectionEventContext electionEventContext) {
 		final String electionEventId = electionEventContext.electionEventId();
-		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(group, electionEventContext);
+		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(group, seed, smallPrimes,
+				electionEventContext);
 
 		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 

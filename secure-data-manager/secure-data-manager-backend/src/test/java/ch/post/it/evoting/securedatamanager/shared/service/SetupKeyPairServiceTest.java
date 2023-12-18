@@ -3,16 +3,19 @@
  */
 package ch.post.it.evoting.securedatamanager.shared.service;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.SecureRandom;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,44 +30,52 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.repository.SetupKeyPairFileRepository;
 import ch.post.it.evoting.securedatamanager.setup.service.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.shared.Constants;
-import ch.post.it.evoting.securedatamanager.shared.repository.EncryptionParametersPayloadFileRepository;
 
 @DisplayName("SetupKeyPairService")
 class SetupKeyPairServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
-	private static final String WRONG_ELECTION_EVENT_ID = "ce658216a38b421b943457846c6a68f9";
 	private static final String INVALID_ELECTION_EVENT_ID = "invalidId";
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
-
+	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static String electionEventId;
 	private static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
 	private static SetupKeyPairService setupKeyPairService;
-	private static EncryptionParametersPayloadService encryptionParametersPayloadService;
+	private static ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
-		final Path path = Paths.get(SetupKeyPairServiceTest.class.getResource("/setupKeyPairTest/").toURI());
-
+	static void setUpAll(
+			@TempDir
+			final Path tempDir) throws URISyntaxException, IOException {
 		gqGroup = GroupTestData.getGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
-		final PathResolver pathResolver = new PathResolver(path.toString());
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		encryptionParametersPayloadService = new EncryptionParametersPayloadService(
-				new EncryptionParametersPayloadFileRepository(pathResolver, objectMapper));
+		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
+		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+
+		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
+		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
 		final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-				encryptionParametersPayloadService);
+				electionEventContextPayloadService);
 		setupKeyPairService = new SetupKeyPairService(setupKeyPairFileRepository);
+
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+		final ElGamalMultiRecipientKeyPair setupKeyPair = elGamalGenerator.genRandomKeyPair(10);
+
+		setupKeyPairService.save(electionEventId, setupKeyPair);
 	}
 
 	@Nested
@@ -80,12 +91,12 @@ class SetupKeyPairServiceTest {
 				@TempDir
 				final Path tempDir) throws IOException {
 
-			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
+			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
 
 			final PathResolver pathResolver = new PathResolver(tempDir.toString());
 
 			final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-					encryptionParametersPayloadService);
+					electionEventContextPayloadService);
 			setupKeyPairServiceTempDir = new SetupKeyPairService(setupKeyPairFileRepository);
 		}
 
@@ -98,7 +109,7 @@ class SetupKeyPairServiceTest {
 		@Test
 		@DisplayName("a valid key pair does not throw")
 		void saveValidKeyPair() {
-			assertDoesNotThrow(() -> setupKeyPairServiceTempDir.save(ELECTION_EVENT_ID, setupKeyPair));
+			assertDoesNotThrow(() -> setupKeyPairServiceTempDir.save(electionEventId, setupKeyPair));
 		}
 
 		@Test
@@ -110,7 +121,7 @@ class SetupKeyPairServiceTest {
 		@Test
 		@DisplayName("with null setup key pair throws NullPointerException")
 		void saveNullSetupKeyPair() {
-			assertThrows(NullPointerException.class, () -> setupKeyPairServiceTempDir.save(ELECTION_EVENT_ID, null));
+			assertThrows(NullPointerException.class, () -> setupKeyPairServiceTempDir.save(electionEventId, null));
 		}
 
 	}
@@ -123,7 +134,7 @@ class SetupKeyPairServiceTest {
 		@Test
 		@DisplayName("existing key pair returns it")
 		void loadExistingKeyPair() {
-			assertNotNull(setupKeyPairService.load(ELECTION_EVENT_ID));
+			assertNotNull(setupKeyPairService.load(electionEventId));
 		}
 
 		@Test
@@ -135,10 +146,11 @@ class SetupKeyPairServiceTest {
 		@Test
 		@DisplayName("non existing key pair throws IllegalArgumentException")
 		void loadNonExistingKeyPair() {
+			final String wrongElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> setupKeyPairService.load(WRONG_ELECTION_EVENT_ID));
+					() -> setupKeyPairService.load(wrongElectionEventId));
 
-			final String errorMessage = String.format("Setup key pair not found. [electionEventId: %s]", WRONG_ELECTION_EVENT_ID);
+			final String errorMessage = String.format("Setup key pair not found. [electionEventId: %s]", wrongElectionEventId);
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}
 

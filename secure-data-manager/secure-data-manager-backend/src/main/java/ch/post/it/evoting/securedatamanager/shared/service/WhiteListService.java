@@ -93,8 +93,6 @@ public class WhiteListService {
 				/*customer directory*/
 				createEntry(customer + "input/configuration-anonymized\\.xml", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
 						SyncExportPhase.AFTER_MIX_DOWNLOAD),
-				createEntry(customer + "input/encryptionParametersPayload\\.json", SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE,
-						SyncExportPhase.AFTER_MIX_DOWNLOAD),
 
 				/*offline directory*/
 				createEntry(offline + "setupComponentElectoralBoardHashesPayload\\.json", SyncExportPhase.AFTER_ELECTORAL_BOARD_SIGN,

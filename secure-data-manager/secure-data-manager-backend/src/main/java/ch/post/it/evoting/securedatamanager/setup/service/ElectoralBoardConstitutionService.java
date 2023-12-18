@@ -23,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBContext;
@@ -44,7 +45,6 @@ public class ElectoralBoardConstitutionService {
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
 	private final ElectionEventService electionEventService;
-	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectoralBoardConstitutionService(
@@ -54,7 +54,6 @@ public class ElectoralBoardConstitutionService {
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
 			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
 			final ElectionEventService electionEventService,
-			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.genVerCardSetKeysAlgorithm = genVerCardSetKeysAlgorithm;
@@ -62,7 +61,6 @@ public class ElectoralBoardConstitutionService {
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
 		this.electionEventService = electionEventService;
-		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
@@ -104,7 +102,8 @@ public class ElectoralBoardConstitutionService {
 
 		LOGGER.debug("Loaded control component public keys. [electionEventId: {}]", electionEventId);
 
-		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKey = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
@@ -121,11 +120,10 @@ public class ElectoralBoardConstitutionService {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmjSchnorrProofs = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
-		final int maximumNumberOfWriteIns = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
-				.getMaxNumberOfWriteInFields();
+		final int maximumNumberOfWriteInsPlusOne = electionEventContextPayload.getElectionEventContext().maximumNumberOfWriteInsPlusOne();
 
 		final SetupTallyEBContext setupTallyEBContext = new SetupTallyEBContext(encryptionGroup, electionEventId);
-		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmjElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteIns,
+		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmjElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteInsPlusOne,
 				passwords);
 
 		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);

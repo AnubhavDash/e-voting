@@ -55,8 +55,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 class SetupTallyEBAlgorithmTest {
 
 	private static final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
-	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 1;
-	private static final int DELTA = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS + 1;
+	private static final int MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS = 2;
+	private static final int DELTA = MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS;
 
 	private static final String ELECTION_EVENT_ID = "b5f8fddd30234a12bb3b544af46d4fc4";
 	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
@@ -111,7 +111,8 @@ class SetupTallyEBAlgorithmTest {
 	void validParamDoesNotThrow() {
 
 		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
-		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
+				MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
 				passwords);
 
 		assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
@@ -131,7 +132,7 @@ class SetupTallyEBAlgorithmTest {
 		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
 		final SetupTallyEBInput input =
 				new SetupTallyEBInput(ccmElectionPublicKeys, invalidSchnorrProofs,
-						MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords);
+						MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS, passwords);
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
@@ -143,7 +144,8 @@ class SetupTallyEBAlgorithmTest {
 	@DisplayName("a valid SetupTallyEBInput returns a non-null SetupTallyEBOutput with expected content.")
 	void nonNullOutput() {
 		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
-		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
+				MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
 				passwords);
 
 		final SetupTallyEBOutput output = assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
@@ -161,7 +163,8 @@ class SetupTallyEBAlgorithmTest {
 	void crossGroupChecksFailures() {
 		final SetupTallyEBContext context = new SetupTallyEBContext(GroupTestData.getGqGroup(), ELECTION_EVENT_ID);
 
-		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
+				MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
 				passwords);
 
 		final IllegalArgumentException illegalArgumentException =
@@ -175,7 +178,8 @@ class SetupTallyEBAlgorithmTest {
 	@DisplayName("a null parameter throws a NullPointerException.")
 	void nullParamThrowsANullPointer() {
 		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
-		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs,
+				MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
 				passwords);
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> setupTallyEBAlgorithm.setupTallyEB(context, null)),
@@ -207,7 +211,7 @@ class SetupTallyEBAlgorithmTest {
 		@DisplayName("null election public keys throws a NullPointerException.")
 		void nullEPKThrowsANullPointer() {
 			assertThrows(NullPointerException.class,
-					() -> new SetupTallyEBInput(null, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords));
+					() -> new SetupTallyEBInput(null, schnorrProofs, MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS, passwords));
 		}
 
 		@Test
@@ -224,7 +228,7 @@ class SetupTallyEBAlgorithmTest {
 					new ElGamalMultiRecipientPublicKey(otherGqGroupGenerator.genRandomGqElementVector(otherSize)));
 
 			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeysOtherSize, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+					() -> new SetupTallyEBInput(ccmElectionPublicKeysOtherSize, schnorrProofs, MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
 							passwords));
 		}
 
@@ -242,7 +246,8 @@ class SetupTallyEBAlgorithmTest {
 					GroupVector.of(ccmElectionPublicKey1, ccmElectionPublicKey2, ccmElectionPublicKey3);
 
 			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(smallCcmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords));
+					() -> new SetupTallyEBInput(smallCcmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
+							passwords));
 
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4 =
 					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(MU));
@@ -253,7 +258,8 @@ class SetupTallyEBAlgorithmTest {
 					GroupVector.of(ccmElectionPublicKey1, ccmElectionPublicKey2, ccmElectionPublicKey3, ccmElectionPublicKey4, ccmElectionPublicKey5);
 
 			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(bigCcmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords));
+					() -> new SetupTallyEBInput(bigCcmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
+							passwords));
 		}
 
 		@Test
@@ -270,7 +276,7 @@ class SetupTallyEBAlgorithmTest {
 		@DisplayName("a null list of passwords of k electoral board members throws a NullPointerException.")
 		void nullPasswordsThrowsANullPointer() {
 			assertThrows(NullPointerException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, null));
+					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS, null));
 		}
 
 		@Test
@@ -279,7 +285,8 @@ class SetupTallyEBAlgorithmTest {
 			final List<char[]> nonValidK = Stream.of("Password_ElectoralBoard1".toCharArray()).map(char[].class::cast).toList();
 
 			assertThrows(IllegalArgumentException.class,
-					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, nonValidK));
+					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS,
+							nonValidK));
 		}
 	}
 
