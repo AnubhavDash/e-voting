@@ -70,6 +70,7 @@ export interface CandidateDetail {
 	candidateType_attribute1?: string;
 	candidateType_attribute2?: string;
 	candidateType_attribute3?: string;
+	candidateType_attribute4?: string;
 	candidateType_positionOnList?: string;
 	text?: string;
 }

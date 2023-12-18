@@ -12,7 +12,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static java.util.function.Predicate.not;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -38,16 +37,14 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePosi
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateTextInformationType.CandidateTextInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DisplayLineInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType.ElectionDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.IncumbentTextInfoType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListUnionDescriptionType.ListUnionDescriptionInfo;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListUnionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
@@ -118,12 +115,13 @@ public class TranslationsFactory {
 						ElectionGroupBallotType::getDomainOfInfluence,
 						Collectors.flatMapping(
 								electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream()
-											.flatMap(electionInformationType -> {
-												final ElectionTypeAttributeIds electionTypeAttributeIds = checkNotNull(electionTypeAttributeIdsMap
-														.get(electionInformationType.getElection().getElectionIdentification()));
-												return createElectionTranslations(electionInformationType, domainOfInfluenceToContests, electionTypeAttributeIds,
-														electionGroupBallotType.getDomainOfInfluence());
-											}),
+										.flatMap(electionInformationType -> {
+											final ElectionTypeAttributeIds electionTypeAttributeIds = checkNotNull(electionTypeAttributeIdsMap
+													.get(electionInformationType.getElection().getElectionIdentification()));
+											return createElectionTranslations(electionInformationType, domainOfInfluenceToContests,
+													electionTypeAttributeIds,
+													electionGroupBallotType.getDomainOfInfluence());
+										}),
 								Collectors.toList())
 				));
 
@@ -189,7 +187,7 @@ public class TranslationsFactory {
 									// create a list text
 									final String listAttributeId = listAttributeIdsMap.get(listType.getListIdentification());
 									return (ObjectNode) textsListsElection
-											.set(listAttributeId, createElectionTranslationTextList(electionInformationType, listType, languageType));
+											.set(listAttributeId, createElectionTranslationTextList(listType, languageType));
 								})
 								.reduce(objectMapper.createObjectNode(), ObjectNode::setAll));
 					} else {
@@ -266,56 +264,68 @@ public class TranslationsFactory {
 	}
 
 	private static ArrayNode createGenericElectionTranslationTextCandidate(final CandidateType candidateType, final LanguageType languageType) {
-		final String candidateTypeAttribute1 = String.join(" ", candidateType.getReferenceOnPosition(), candidateType.getFamilyName(),
-				candidateType.getCallName());
-
-		final String candidateTypeAttribute2 = getInLanguage(languageType, candidateType.getCandidateText().getCandidateTextInfo(),
-				CandidateTextInfo::getLanguage, CandidateTextInfo::getCandidateText);
-
-		final String candidateTypeAttribute3 = candidateType.getIncumbent().isIncumbent()
-				? getInLanguage(languageType, candidateType.getIncumbent().getIncumbentText().getIncumbentTextInfo(),
-				IncumbentTextInfoType::getLanguage, IncumbentTextInfoType::getIncumbentText)
-				: "";
-
 		final ArrayNode textCandidate = objectMapper.createArrayNode();
+
+		final String candidateTypeAttribute1 = candidateType.getDisplayCandidateLine1().getDisplayLineInfo().stream()
+				.filter(displayLineInfo -> displayLineInfo.getLanguage().equals(languageType))
+				.map(DisplayLineInformationType.DisplayLineInfo::getDisplayLineText)
+				.collect(MoreCollectors.onlyElement());
 		textCandidate.addObject().put(JsonConstants.CANDIDATE_TYPE_ATTRIBUTE_1, candidateTypeAttribute1);
+
+		final String candidateTypeAttribute2 = candidateType.getDisplayCandidateLine2().getDisplayLineInfo().stream()
+				.filter(displayLineInfo -> displayLineInfo.getLanguage().equals(languageType))
+				.map(DisplayLineInformationType.DisplayLineInfo::getDisplayLineText)
+				.collect(MoreCollectors.onlyElement());
 		textCandidate.addObject().put(JsonConstants.CANDIDATE_TYPE_ATTRIBUTE_2, candidateTypeAttribute2);
+
+		final String candidateTypeAttribute3;
+		if (candidateType.getDisplayCandidateLine3() != null) {
+			candidateTypeAttribute3 = candidateType.getDisplayCandidateLine3().getDisplayLineInfo().stream()
+					.filter(displayLineInfo -> displayLineInfo.getLanguage().equals(languageType))
+					.map(DisplayLineInformationType.DisplayLineInfo::getDisplayLineText)
+					.collect(MoreCollectors.onlyElement());
+		} else {
+			candidateTypeAttribute3 = "";
+		}
 		textCandidate.addObject().put(JsonConstants.CANDIDATE_TYPE_ATTRIBUTE_3, candidateTypeAttribute3);
+
+		final String candidateTypeAttribute4;
+		if (candidateType.getDisplayCandidateLine4() != null) {
+			candidateTypeAttribute4 = candidateType.getDisplayCandidateLine4().getDisplayLineInfo().stream()
+					.filter(displayLineInfo -> displayLineInfo.getLanguage().equals(languageType))
+					.map(DisplayLineInformationType.DisplayLineInfo::getDisplayLineText)
+					.collect(MoreCollectors.onlyElement());
+		} else {
+			candidateTypeAttribute4 = "";
+		}
+		textCandidate.addObject().put(JsonConstants.CANDIDATE_TYPE_ATTRIBUTE_4, candidateTypeAttribute4);
 
 		return textCandidate;
 	}
 
-	private static ArrayNode createElectionTranslationTextList(final ElectionInformationType electionInformationType, final ListType listType,
-			final LanguageType languageType) {
-		final String listDescription = getInLanguage(languageType, listType.getListDescription().getListDescriptionInfo(),
-				ListDescriptionInfo::getLanguage, ListDescriptionInfo::getListDescription);
-		final String listTypeAttribute1 = String.join(" ", listType.getListIndentureNumber(), listDescription);
-		final ArrayNode textList = objectMapper.createArrayNode()
-				.add(objectMapper.createObjectNode().put(JsonConstants.LIST_TYPE_ATTRIBUTE_1, listTypeAttribute1));
+	private static ArrayNode createElectionTranslationTextList(final ListType listType, final LanguageType languageType) {
+		final String listTypeAttribute1 = listType.getDisplayListLine1().getDisplayLineInfo().stream()
+				.filter(displayLineInfo -> displayLineInfo.getLanguage().equals(languageType))
+				.map(DisplayLineInformationType.DisplayLineInfo::getDisplayLineText)
+				.collect(MoreCollectors.onlyElement());
+		final ArrayNode arrayNode = objectMapper.createArrayNode().add(objectMapper.createObjectNode().put(JsonConstants.LIST_TYPE_ATTRIBUTE_1, listTypeAttribute1));
 
-		final String listIdentification = listType.getListIdentification();
-		final List<ListUnionType> listUnionTypes = electionInformationType.getListUnion();
-		if (!listUnionTypes.isEmpty()) {
-			textList.add(createElectionTranslationTextListUnion(JsonConstants.LIST_TYPE_APPARENTMENT, BigInteger.ONE, listUnionTypes,
-					listIdentification, languageType));
-			textList.add(createElectionTranslationTextListUnion(JsonConstants.LIST_TYPE_SOUS_APPARENTMENT, BigInteger.TWO, listUnionTypes,
-					listIdentification, languageType));
+		if (listType.getDisplayListLine2() != null) {
+		final String listTypeAttribute2 = listType.getDisplayListLine2().getDisplayLineInfo().stream()
+				.filter(displayLineInfo -> displayLineInfo.getLanguage().equals(languageType))
+				.map(DisplayLineInformationType.DisplayLineInfo::getDisplayLineText)
+				.collect(MoreCollectors.onlyElement());
+			arrayNode.add(objectMapper.createObjectNode().put(JsonConstants.LIST_TYPE_APPARENTMENT, listTypeAttribute2));
 		}
 
-		return textList;
-	}
-
-	private static ObjectNode createElectionTranslationTextListUnion(final String listUnionAttribute, final BigInteger listUnionType,
-			final List<ListUnionType> listUnionTypes, final String listIdentification, final LanguageType languageType) {
-		final String unionDescription = listUnionTypes.stream()
-				.filter(type -> type.getListUnionType().equals(listUnionType))
-				.filter(listUnion -> listUnion.getReferencedList().stream().anyMatch(listIdentification::equals))
-				.map(listUnion -> getInLanguage(languageType, listUnion.getListUnionDescription().getListUnionDescriptionInfo(),
-						ListUnionDescriptionInfo::getLanguage, ListUnionDescriptionInfo::getListUnionDescription))
-				.findAny()
-				.orElse("");
-		return objectMapper.createObjectNode()
-				.put(listUnionAttribute, unionDescription);
+		if (listType.getDisplayListLine3() != null) {
+			final String listTypeAttribute3 = listType.getDisplayListLine3().getDisplayLineInfo().stream()
+					.filter(displayLineInfo -> displayLineInfo.getLanguage().equals(languageType))
+					.map(DisplayLineInformationType.DisplayLineInfo::getDisplayLineText)
+					.collect(MoreCollectors.onlyElement());
+			arrayNode.add(objectMapper.createObjectNode().put(JsonConstants.LIST_TYPE_SOUS_APPARENTMENT, listTypeAttribute3));
+		}
+		return arrayNode;
 	}
 
 	private static ObjectNode createElectionTranslationTextContest(final ElectionInformationType electionInformationType,

@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <configuration xmlns="http://www.evoting.ch/xmlns/config/5">
   <header>
-    <fileDate>2023-05-30T15:57:47.053+02:00</fileDate>
+    <fileDate>2023-11-29T17:21:56.975+01:00</fileDate>
     <voterTotal>43</voterTotal>
   </header>
   <contest>
@@ -51,274 +51,7 @@
       <keyName>birthDate</keyName>
     </extendedAuthenticationKeys>
     <electionGroupBallot>
-      <electionGroupIdentification>3c9ace8b-f2f3-375e-a545-22111985c52f</electionGroupIdentification>
-      <domainOfInfluence>doid-ct1-mu</domainOfInfluence>
-      <electionGroupDescription>
-        <electionGroupDescriptionInfo>
-          <language>de</language>
-          <electionGroupDescriptionShort>Beispielwahl mit Write-Ins</electionGroupDescriptionShort>
-          <electionGroupDescription>Beispielwahl mit Write-Ins</electionGroupDescription>
-        </electionGroupDescriptionInfo>
-        <electionGroupDescriptionInfo>
-          <language>fr</language>
-          <electionGroupDescriptionShort>Election d'exemple avec Write-Ins</electionGroupDescriptionShort>
-          <electionGroupDescription>Election d'exemple avec Write-Ins</electionGroupDescription>
-        </electionGroupDescriptionInfo>
-        <electionGroupDescriptionInfo>
-          <language>it</language>
-          <electionGroupDescriptionShort>Elezioni d'esempio con Write-Ins</electionGroupDescriptionShort>
-          <electionGroupDescription>Elezioni d'esempio con Write-Ins</electionGroupDescription>
-        </electionGroupDescriptionInfo>
-        <electionGroupDescriptionInfo>
-          <language>rm</language>
-          <electionGroupDescriptionShort>Elecziuns d'exempel cun Write-Ins</electionGroupDescriptionShort>
-          <electionGroupDescription>Elecziuns d'exempel cun Write-Ins</electionGroupDescription>
-        </electionGroupDescriptionInfo>
-      </electionGroupDescription>
-      <electionGroupPosition>1</electionGroupPosition>
-      <electionInformation>
-        <election>
-          <electionIdentification>b1d85030-9104-48e6-9108-94cf16b8aad8</electionIdentification>
-          <typeOfElection>2</typeOfElection>
-          <electionDescription>
-            <electionDescriptionInfo>
-              <language>de</language>
-              <electionDescriptionShort>Beispielwahl mit Write-Ins</electionDescriptionShort>
-              <electionDescription>Beispielwahl mit Write-Ins</electionDescription>
-            </electionDescriptionInfo>
-            <electionDescriptionInfo>
-              <language>fr</language>
-              <electionDescriptionShort>Election d'exemple avec Write-Ins</electionDescriptionShort>
-              <electionDescription>Election d'exemple avec Write-Ins</electionDescription>
-            </electionDescriptionInfo>
-            <electionDescriptionInfo>
-              <language>it</language>
-              <electionDescriptionShort>Elezioni d'esempio con Write-Ins</electionDescriptionShort>
-              <electionDescription>Elezioni d'esempio con Write-Ins</electionDescription>
-            </electionDescriptionInfo>
-            <electionDescriptionInfo>
-              <language>rm</language>
-              <electionDescriptionShort>Elecziuns d'exempel cun Write-Ins</electionDescriptionShort>
-              <electionDescription>Elecziuns d'exempel cun Write-Ins</electionDescription>
-            </electionDescriptionInfo>
-          </electionDescription>
-          <electionPosition>1</electionPosition>
-          <numberOfMandates>1</numberOfMandates>
-          <writeInsAllowed>true</writeInsAllowed>
-          <candidateAccumulation>1</candidateAccumulation>
-          <minimalCandidateSelectionInList>1</minimalCandidateSelectionInList>
-        </election>
-        <candidate>
-          <candidateIdentification>9bfe1f69-6d35-4966-b281-a5dc39655e3a</candidateIdentification>
-          <mrMrs>1</mrMrs>
-          <familyName>Rot</familyName>
-          <firstName>Doris</firstName>
-          <callName>Doris</callName>
-          <candidateText>
-            <candidateTextInfo>
-              <language>de</language>
-              <candidateText>29.11.1961, Wil</candidateText>
-            </candidateTextInfo>
-            <candidateTextInfo>
-              <language>fr</language>
-              <candidateText>29.11.1961, Wil</candidateText>
-            </candidateTextInfo>
-            <candidateTextInfo>
-              <language>it</language>
-              <candidateText>29.11.1961, Wil</candidateText>
-            </candidateTextInfo>
-            <candidateTextInfo>
-              <language>rm</language>
-              <candidateText>29.11.1961, Wil</candidateText>
-            </candidateTextInfo>
-          </candidateText>
-          <dateOfBirth>1961-11-29</dateOfBirth>
-          <sex>2</sex>
-          <incumbent>
-            <incumbent>false</incumbent>
-          </incumbent>
-          <dwellingAddress>
-            <swissZipCode>9500</swissZipCode>
-            <town>Wil</town>
-          </dwellingAddress>
-          <swiss>
-            <origin>?</origin>
-          </swiss>
-          <occupationalTitle>
-            <occupationalTitleInfo>
-              <language>de</language>
-              <occupationalTitle>Kandidatin</occupationalTitle>
-            </occupationalTitleInfo>
-            <occupationalTitleInfo>
-              <language>fr</language>
-              <occupationalTitle>Candidate</occupationalTitle>
-            </occupationalTitleInfo>
-            <occupationalTitleInfo>
-              <language>it</language>
-              <occupationalTitle>Candidata</occupationalTitle>
-            </occupationalTitleInfo>
-            <occupationalTitleInfo>
-              <language>rm</language>
-              <occupationalTitle>Candidata</occupationalTitle>
-            </occupationalTitleInfo>
-          </occupationalTitle>
-          <position>1</position>
-          <referenceOnPosition>1</referenceOnPosition>
-          <partyAffiliation>
-            <partyAffiliationInfo>
-              <language>de</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-            <partyAffiliationInfo>
-              <language>fr</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-            <partyAffiliationInfo>
-              <language>it</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-            <partyAffiliationInfo>
-              <language>rm</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-          </partyAffiliation>
-          <eligibility>explicit</eligibility>
-        </candidate>
-        <candidate>
-          <candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
-          <mrMrs>2</mrMrs>
-          <familyName>Gelb</familyName>
-          <firstName>Henry</firstName>
-          <callName>Henry</callName>
-          <candidateText>
-            <candidateTextInfo>
-              <language>de</language>
-              <candidateText>29.11.1954, Wil</candidateText>
-            </candidateTextInfo>
-            <candidateTextInfo>
-              <language>fr</language>
-              <candidateText>29.11.1954, Wil</candidateText>
-            </candidateTextInfo>
-            <candidateTextInfo>
-              <language>it</language>
-              <candidateText>29.11.1954, Wil</candidateText>
-            </candidateTextInfo>
-            <candidateTextInfo>
-              <language>rm</language>
-              <candidateText>29.11.1954, Wil</candidateText>
-            </candidateTextInfo>
-          </candidateText>
-          <dateOfBirth>1954-11-29</dateOfBirth>
-          <sex>1</sex>
-          <incumbent>
-            <incumbent>false</incumbent>
-          </incumbent>
-          <dwellingAddress>
-            <swissZipCode>9500</swissZipCode>
-            <town>Wil</town>
-          </dwellingAddress>
-          <swiss>
-            <origin>?</origin>
-          </swiss>
-          <occupationalTitle>
-            <occupationalTitleInfo>
-              <language>de</language>
-              <occupationalTitle>Kandidat</occupationalTitle>
-            </occupationalTitleInfo>
-            <occupationalTitleInfo>
-              <language>fr</language>
-              <occupationalTitle>Candidat</occupationalTitle>
-            </occupationalTitleInfo>
-            <occupationalTitleInfo>
-              <language>it</language>
-              <occupationalTitle>Candidato</occupationalTitle>
-            </occupationalTitleInfo>
-            <occupationalTitleInfo>
-              <language>rm</language>
-              <occupationalTitle>Candidat</occupationalTitle>
-            </occupationalTitleInfo>
-          </occupationalTitle>
-          <position>2</position>
-          <referenceOnPosition>2</referenceOnPosition>
-          <partyAffiliation>
-            <partyAffiliationInfo>
-              <language>de</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-            <partyAffiliationInfo>
-              <language>fr</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-            <partyAffiliationInfo>
-              <language>it</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-            <partyAffiliationInfo>
-              <language>rm</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
-            </partyAffiliationInfo>
-          </partyAffiliation>
-          <eligibility>explicit</eligibility>
-        </candidate>
-        <list>
-          <listIdentification>3c9ace8b-f2f3-375e-a545-22111985c52f</listIdentification>
-          <listIndentureNumber>99</listIndentureNumber>
-          <listDescription>
-            <listDescriptionInfo>
-              <language>de</language>
-              <listDescriptionShort>Leer</listDescriptionShort>
-              <listDescription>Leere Liste</listDescription>
-            </listDescriptionInfo>
-            <listDescriptionInfo>
-              <language>fr</language>
-              <listDescriptionShort>Leer</listDescriptionShort>
-              <listDescription>Leere Liste</listDescription>
-            </listDescriptionInfo>
-            <listDescriptionInfo>
-              <language>it</language>
-              <listDescriptionShort>Leer</listDescriptionShort>
-              <listDescription>Leere Liste</listDescription>
-            </listDescriptionInfo>
-            <listDescriptionInfo>
-              <language>rm</language>
-              <listDescriptionShort>Leer</listDescriptionShort>
-              <listDescription>Leere Liste</listDescription>
-            </listDescriptionInfo>
-          </listDescription>
-          <listOrderOfPrecedence>99</listOrderOfPrecedence>
-          <listEmpty>true</listEmpty>
-          <candidatePosition>
-            <candidateListIdentification>7a31df2c-f3fe-3187-8e3f-a88e31582a64</candidateListIdentification>
-            <positionOnList>1</positionOnList>
-            <candidateReferenceOnPosition>99.01</candidateReferenceOnPosition>
-            <candidateTextOnPosition>
-              <candidateTextInfo>
-                <language>de</language>
-                <candidateText>Kein Name ausgewählt</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>fr</language>
-                <candidateText>Aucun nom sélectionné</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>it</language>
-                <candidateText>Nessun nominativo selezionato</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>rm</language>
-                <candidateText>Nagin num selecziunà</candidateText>
-              </candidateTextInfo>
-            </candidateTextOnPosition>
-          </candidatePosition>
-        </list>
-        <writeInCandidate>
-          <writeInCandidateIdentification>8541d316-9e3a-356d-a572-db9b0ac8e861</writeInCandidateIdentification>
-          <position>1</position>
-        </writeInCandidate>
-      </electionInformation>
-    </electionGroupBallot>
-    <electionGroupBallot>
-      <electionGroupIdentification>88596f18-97f2-3050-b346-482e0deee7a7</electionGroupIdentification>
+      <electionGroupIdentification>nrw_test</electionGroupIdentification>
       <domainOfInfluence>doid-ch1-mu</domainOfInfluence>
       <electionGroupDescription>
         <electionGroupDescriptionInfo>
@@ -345,7 +78,7 @@
       <electionGroupPosition>2</electionGroupPosition>
       <electionInformation>
         <election>
-          <electionIdentification>01904d8c-8a10-4998-aecd-377f2688e3fa</electionIdentification>
+          <electionIdentification>nrw_test</electionIdentification>
           <typeOfElection>1</typeOfElection>
           <electionDescription>
             <electionDescriptionInfo>
@@ -372,7 +105,7 @@
           <electionPosition>1</electionPosition>
           <numberOfMandates>6</numberOfMandates>
           <writeInsAllowed>false</writeInsAllowed>
-          <candidateAccumulation>2</candidateAccumulation>
+          <candidateAccumulation>1</candidateAccumulation>
           <minimalCandidateSelectionInList>1</minimalCandidateSelectionInList>
         </election>
         <candidate>
@@ -406,7 +139,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -431,6 +164,60 @@
           </swiss>
           <referenceOnPosition>01a.01</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01a.01 Eins Anton</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01a.01 Eins Anton</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01a.01 Eins Anton</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01a.01 Eins Anton</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1982, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1982, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1982, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1982, St.Gallen</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>d396ab8f-3c5f-4a88-81bc-494dba014287</candidateIdentification>
@@ -463,7 +250,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -488,6 +275,60 @@
           </swiss>
           <referenceOnPosition>01a.02</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01a.02 Zwei Beat</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01a.02 Zwei Beat</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01a.02 Zwei Beat</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01a.02 Zwei Beat</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1952, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1952, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1952, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1952, St.Gallen</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>d113bd2d-10aa-4519-89e9-ad7b49eafa76</candidateIdentification>
@@ -520,7 +361,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -545,6 +386,60 @@
           </swiss>
           <referenceOnPosition>01a.03</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01a.03 Drei Christine</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01a.03 Drei Christine</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01a.03 Drei Christine</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01a.03 Drei Christine</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1965, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1965, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1965, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1965, St.Gallen</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>1da9fbd3-07a5-4d9e-b3c1-2342a07684f2</candidateIdentification>
@@ -577,7 +472,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -602,6 +497,60 @@
           </swiss>
           <referenceOnPosition>01a.04</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01a.04 Vier Dagmar</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01a.04 Vier Dagmar</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01a.04 Vier Dagmar</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01a.04 Vier Dagmar</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1968, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1968, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1968, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1968, St.Gallen</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>f74aacda-e4f1-493e-95b8-0984f0f18d89</candidateIdentification>
@@ -634,7 +583,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -659,6 +608,60 @@
           </swiss>
           <referenceOnPosition>01a.05</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01a.05 Fünf Eberhard</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01a.05 Fünf Eberhard</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01a.05 Fünf Eberhard</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01a.05 Fünf Eberhard</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1992, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1992, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1992, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1992, St.Gallen</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>ed9f8446-fb14-4927-b5ec-b4db51cb77b1</candidateIdentification>
@@ -698,6 +701,42 @@
           </swiss>
           <referenceOnPosition>01a.06</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01a.06 Sechs Franziska</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01a.06 Sechs Franziska</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01a.06 Sechs Franziska</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01a.06 Sechs Franziska</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>29.01.1970, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>29.01.1970, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>29.01.1970, St.Gallen</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>29.01.1970, St.Gallen</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>6eb5e01e-755a-4794-9781-b76a32e7175c</candidateIdentification>
@@ -730,7 +769,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -755,6 +794,60 @@
           </swiss>
           <referenceOnPosition>02a.01</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>02a.01 Dreizehn Maximilian</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>02a.01 Dreizehn Maximilian</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>02a.01 Dreizehn Maximilian</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>02a.01 Dreizehn Maximilian</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4</candidateIdentification>
@@ -787,7 +880,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -812,6 +905,60 @@
           </swiss>
           <referenceOnPosition>02a.02</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>02a.02 Vierzehn Nina</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>02a.02 Vierzehn Nina</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>02a.02 Vierzehn Nina</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>02a.02 Vierzehn Nina</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1967, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1967, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1967, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1967, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>93d09b22-5b53-46cd-97c3-ae9cb122eab0</candidateIdentification>
@@ -851,6 +998,42 @@
           </swiss>
           <referenceOnPosition>02a.03</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>02a.03 Fünfzehn Orhan</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>02a.03 Fünfzehn Orhan</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>02a.03 Fünfzehn Orhan</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>02a.03 Fünfzehn Orhan</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1963, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1963, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1963, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1963, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd</candidateIdentification>
@@ -890,6 +1073,42 @@
           </swiss>
           <referenceOnPosition>02a.04</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>02a.04 Sechszehn Patrick</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>02a.04 Sechszehn Patrick</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>02a.04 Sechszehn Patrick</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>02a.04 Sechszehn Patrick</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1977, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1977, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1977, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1977, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>8c12fee2-619f-47e1-82dd-cd4314c95807</candidateIdentification>
@@ -929,6 +1148,42 @@
           </swiss>
           <referenceOnPosition>02a.05</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>02a.05 Siebzehn Qadira</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>02a.05 Siebzehn Qadira</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>02a.05 Siebzehn Qadira</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>02a.05 Siebzehn Qadira</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1970, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1970, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1970, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1970, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>f5074d62-71f3-4a0e-9fb5-82cb03d4751e</candidateIdentification>
@@ -968,6 +1223,42 @@
           </swiss>
           <referenceOnPosition>02a.06</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>02a.06 Achtzehn Rolf</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>02a.06 Achtzehn Rolf</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>02a.06 Achtzehn Rolf</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>02a.06 Achtzehn Rolf</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1968, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1968, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1968, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1968, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>e5b16bd6-815b-4e02-8e9e-04064a19b6d0</candidateIdentification>
@@ -1007,6 +1298,42 @@
           </swiss>
           <referenceOnPosition>10.01</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>10.01 Neunzehn Elena</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>10.01 Neunzehn Elena</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>10.01 Neunzehn Elena</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>10.01 Neunzehn Elena</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1975, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1975, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1975, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1975, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>3a89019a-87ba-45b6-ac92-501ace75d05f</candidateIdentification>
@@ -1039,7 +1366,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -1064,6 +1391,60 @@
           </swiss>
           <referenceOnPosition>03a.01</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>03a.01 Zwanzig Friedrich</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>03a.01 Zwanzig Friedrich</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>03a.01 Zwanzig Friedrich</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>03a.01 Zwanzig Friedrich</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1964, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>cdd0f070-a3a2-4a89-b525-fa19825d1305</candidateIdentification>
@@ -1096,7 +1477,7 @@
             <incumbentText>
               <incumbentTextInfo>
                 <language>de</language>
-                <incumbentText>Bisher</incumbentText>
+                <incumbentText>bisher</incumbentText>
               </incumbentTextInfo>
               <incumbentTextInfo>
                 <language>fr</language>
@@ -1121,6 +1502,60 @@
           </swiss>
           <referenceOnPosition>03a.02</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>03a.02 Einundzwanzig Gerda</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>03a.02 Einundzwanzig Gerda</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>03a.02 Einundzwanzig Gerda</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>03a.02 Einundzwanzig Gerda</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1960, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1960, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1960, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1960, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+          <displayCandidateLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>bisher</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>sortant/e</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>uscente</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>uscant</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine3>
         </candidate>
         <candidate>
           <candidateIdentification>1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870</candidateIdentification>
@@ -1160,6 +1595,42 @@
           </swiss>
           <referenceOnPosition>03a.03</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>03a.03 Zweiundzwanzig Horst</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>03a.03 Zweiundzwanzig Horst</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>03a.03 Zweiundzwanzig Horst</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>03a.03 Zweiundzwanzig Horst</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1986, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1986, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1986, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1986, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>9b175406-327d-42a2-9979-fcefb95e7620</candidateIdentification>
@@ -1199,6 +1670,42 @@
           </swiss>
           <referenceOnPosition>03a.04</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>03a.04 Dreiundzwanzig Ines</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>03a.04 Dreiundzwanzig Ines</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>03a.04 Dreiundzwanzig Ines</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>03a.04 Dreiundzwanzig Ines</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1957, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1957, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1957, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1957, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>04998ee9-33ce-4aae-beec-5fa4159e1ec0</candidateIdentification>
@@ -1238,6 +1745,42 @@
           </swiss>
           <referenceOnPosition>03a.05</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>03a.05 Vierundzwanzig Jack</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>03a.05 Vierundzwanzig Jack</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>03a.05 Vierundzwanzig Jack</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>03a.05 Vierundzwanzig Jack</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>25d225ee-2a75-49ac-b8f5-18a1be37f574</candidateIdentification>
@@ -1277,6 +1820,42 @@
           </swiss>
           <referenceOnPosition>03a.06</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>03a.06 Fünfundzwanzig Klara</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>03a.06 Fünfundzwanzig Klara</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>03a.06 Fünfundzwanzig Klara</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>03a.06 Fünfundzwanzig Klara</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1981, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1981, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1981, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1981, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <candidate>
           <candidateIdentification>ff671047-7e0f-4198-974f-0041a55f1c70</candidateIdentification>
@@ -1316,6 +1895,42 @@
           </swiss>
           <referenceOnPosition>10.02</referenceOnPosition>
           <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>10.02 Acht Hilde</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>10.02 Acht Hilde</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>10.02 Acht Hilde</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>10.02 Acht Hilde</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01.01.1984, ?</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
         </candidate>
         <list>
           <listIdentification>244ab111-a5d4-4090-bed3-79f850a27fa1</listIdentification>
@@ -1488,6 +2103,42 @@
               </candidateTextInfo>
             </candidateTextOnPosition>
           </candidatePosition>
+          <displayListLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>01a Partei 01</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>01a Partei 01</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>01a Partei 01</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>01a Partei 01</displayLineText>
+            </displayLineInfo>
+          </displayListLine1>
+          <displayListLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>Apparentement 1 : Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>Lista unita 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>Glista unida 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+          </displayListLine2>
         </list>
         <list>
           <listIdentification>50504845-5222-4e70-8d34-f812fce04009</listIdentification>
@@ -1660,6 +2311,60 @@
               </candidateTextInfo>
             </candidateTextOnPosition>
           </candidatePosition>
+          <displayListLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>02a Partei 02</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>02a Partei 02</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>02a Partei 02</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>02a Partei 02</displayLineText>
+            </displayLineInfo>
+          </displayListLine1>
+          <displayListLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>Apparentement 1 : Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>Lista unita 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>Glista unida 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+          </displayListLine2>
+          <displayListLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>Vereinigte Subliste 1a: Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>Sous-apparentement 1a : Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>Sublistino unito 1a: Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>Sutglista unida 1a: Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+          </displayListLine3>
         </list>
         <list>
           <listIdentification>9ef97382-006e-4e3d-b079-1b7e53da339b</listIdentification>
@@ -1832,6 +2537,60 @@
               </candidateTextInfo>
             </candidateTextOnPosition>
           </candidatePosition>
+          <displayListLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>03a Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>03a Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>03a Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>03a Partei 03</displayLineText>
+            </displayLineInfo>
+          </displayListLine1>
+          <displayListLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>Vereinigte Liste 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>Apparentement 1 : Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>Lista unita 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>Glista unida 1: Partei 01 - Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+          </displayListLine2>
+          <displayListLine3>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>Vereinigte Subliste 1a: Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>Sous-apparentement 1a : Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>Sublistino unito 1a: Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>Sutglista unida 1a: Partei 02 - Partei 03</displayLineText>
+            </displayLineInfo>
+          </displayListLine3>
         </list>
         <list>
           <listIdentification>97e7687a-9ce7-4724-91bb-17396344b50c</listIdentification>
@@ -1908,54 +2667,24 @@
               </candidateTextInfo>
             </candidateTextOnPosition>
           </candidatePosition>
-          <candidatePosition>
-            <candidateListIdentification>45364b88-caa2-375d-9d28-90ece22d18a9</candidateListIdentification>
-            <positionOnList>3</positionOnList>
-            <candidateReferenceOnPosition>10.02</candidateReferenceOnPosition>
-            <candidateIdentification>ff671047-7e0f-4198-974f-0041a55f1c70</candidateIdentification>
-            <candidateTextOnPosition>
-              <candidateTextInfo>
-                <language>de</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>fr</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>it</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>rm</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-            </candidateTextOnPosition>
-          </candidatePosition>
-          <candidatePosition>
-            <candidateListIdentification>8f1a8aa8-a7fb-349e-aadc-a326e95765b9</candidateListIdentification>
-            <positionOnList>4</positionOnList>
-            <candidateReferenceOnPosition>10.01</candidateReferenceOnPosition>
-            <candidateIdentification>e5b16bd6-815b-4e02-8e9e-04064a19b6d0</candidateIdentification>
-            <candidateTextOnPosition>
-              <candidateTextInfo>
-                <language>de</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>fr</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>it</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-              <candidateTextInfo>
-                <language>rm</language>
-                <candidateText>01.01.1975, ?</candidateText>
-              </candidateTextInfo>
-            </candidateTextOnPosition>
-          </candidatePosition>
+          <displayListLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>10 Partei 10</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>10 Partei 10</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>10 Partei 10</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>10 Partei 10</displayLineText>
+            </displayLineInfo>
+          </displayListLine1>
         </list>
         <list>
           <listIdentification>99</listIdentification>
@@ -2122,6 +2851,24 @@
               </candidateTextInfo>
             </candidateTextOnPosition>
           </candidatePosition>
+          <displayListLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>99 Wahlzettel ohne Parteibezeichnung</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>99 Wahlzettel ohne Parteibezeichnung</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>99 Wahlzettel ohne Parteibezeichnung</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>99 Wahlzettel ohne Parteibezeichnung</displayLineText>
+            </displayLineInfo>
+          </displayListLine1>
         </list>
         <listUnion>
           <listUnionIdentification>9bf162c8-0fc3-41ab-8aa3-2bde4d8cd26a</listUnionIdentification>
@@ -2174,9 +2921,366 @@
         </listUnion>
       </electionInformation>
     </electionGroupBallot>
+    <electionGroupBallot>
+      <electionGroupIdentification>majorz_test</electionGroupIdentification>
+      <domainOfInfluence>doid-ct1-mu</domainOfInfluence>
+      <electionGroupDescription>
+        <electionGroupDescriptionInfo>
+          <language>de</language>
+          <electionGroupDescriptionShort>Beispielwahl mit Write-Ins</electionGroupDescriptionShort>
+          <electionGroupDescription>Beispielwahl mit Write-Ins</electionGroupDescription>
+        </electionGroupDescriptionInfo>
+        <electionGroupDescriptionInfo>
+          <language>fr</language>
+          <electionGroupDescriptionShort>Election d'exemple avec Write-Ins</electionGroupDescriptionShort>
+          <electionGroupDescription>Election d'exemple avec Write-Ins</electionGroupDescription>
+        </electionGroupDescriptionInfo>
+        <electionGroupDescriptionInfo>
+          <language>it</language>
+          <electionGroupDescriptionShort>Elezioni d'esempio con Write-Ins</electionGroupDescriptionShort>
+          <electionGroupDescription>Elezioni d'esempio con Write-Ins</electionGroupDescription>
+        </electionGroupDescriptionInfo>
+        <electionGroupDescriptionInfo>
+          <language>rm</language>
+          <electionGroupDescriptionShort>Elecziuns d'exempel cun Write-Ins</electionGroupDescriptionShort>
+          <electionGroupDescription>Elecziuns d'exempel cun Write-Ins</electionGroupDescription>
+        </electionGroupDescriptionInfo>
+      </electionGroupDescription>
+      <electionGroupPosition>3</electionGroupPosition>
+      <electionInformation>
+        <election>
+          <electionIdentification>majorz_test</electionIdentification>
+          <typeOfElection>2</typeOfElection>
+          <electionDescription>
+            <electionDescriptionInfo>
+              <language>de</language>
+              <electionDescriptionShort>Beispielwahl mit Write-Ins</electionDescriptionShort>
+              <electionDescription>Beispielwahl mit Write-Ins</electionDescription>
+            </electionDescriptionInfo>
+            <electionDescriptionInfo>
+              <language>fr</language>
+              <electionDescriptionShort>Election d'exemple avec Write-Ins</electionDescriptionShort>
+              <electionDescription>Election d'exemple avec Write-Ins</electionDescription>
+            </electionDescriptionInfo>
+            <electionDescriptionInfo>
+              <language>it</language>
+              <electionDescriptionShort>Elezioni d'esempio con Write-Ins</electionDescriptionShort>
+              <electionDescription>Elezioni d'esempio con Write-Ins</electionDescription>
+            </electionDescriptionInfo>
+            <electionDescriptionInfo>
+              <language>rm</language>
+              <electionDescriptionShort>Elecziuns d'exempel cun Write-Ins</electionDescriptionShort>
+              <electionDescription>Elecziuns d'exempel cun Write-Ins</electionDescription>
+            </electionDescriptionInfo>
+          </electionDescription>
+          <electionPosition>1</electionPosition>
+          <numberOfMandates>1</numberOfMandates>
+          <writeInsAllowed>true</writeInsAllowed>
+          <candidateAccumulation>1</candidateAccumulation>
+          <minimalCandidateSelectionInList>1</minimalCandidateSelectionInList>
+        </election>
+        <candidate>
+          <candidateIdentification>9bfe1f69-6d35-4966-b281-a5dc39655e3a</candidateIdentification>
+          <mrMrs>1</mrMrs>
+          <familyName>Rot</familyName>
+          <firstName>Doris</firstName>
+          <callName>Doris</callName>
+          <candidateText>
+            <candidateTextInfo>
+              <language>de</language>
+              <candidateText>29.11.1961, Wil</candidateText>
+            </candidateTextInfo>
+            <candidateTextInfo>
+              <language>fr</language>
+              <candidateText>29.11.1961, Wil</candidateText>
+            </candidateTextInfo>
+            <candidateTextInfo>
+              <language>it</language>
+              <candidateText>29.11.1961, Wil</candidateText>
+            </candidateTextInfo>
+            <candidateTextInfo>
+              <language>rm</language>
+              <candidateText>29.11.1961, Wil</candidateText>
+            </candidateTextInfo>
+          </candidateText>
+          <dateOfBirth>1961-11-29</dateOfBirth>
+          <sex>2</sex>
+          <incumbent>
+            <incumbent>false</incumbent>
+          </incumbent>
+          <dwellingAddress>
+            <swissZipCode>9500</swissZipCode>
+            <town>Wil</town>
+          </dwellingAddress>
+          <swiss>
+            <origin>?</origin>
+          </swiss>
+          <occupationalTitle>
+            <occupationalTitleInfo>
+              <language>de</language>
+              <occupationalTitle>Kandidatin</occupationalTitle>
+            </occupationalTitleInfo>
+            <occupationalTitleInfo>
+              <language>fr</language>
+              <occupationalTitle>Candidate</occupationalTitle>
+            </occupationalTitleInfo>
+            <occupationalTitleInfo>
+              <language>it</language>
+              <occupationalTitle>Candidata</occupationalTitle>
+            </occupationalTitleInfo>
+            <occupationalTitleInfo>
+              <language>rm</language>
+              <occupationalTitle>Candidata</occupationalTitle>
+            </occupationalTitleInfo>
+          </occupationalTitle>
+          <position>1</position>
+          <referenceOnPosition>1</referenceOnPosition>
+          <partyAffiliation>
+            <partyAffiliationInfo>
+              <language>de</language>
+              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+            <partyAffiliationInfo>
+              <language>fr</language>
+              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+            <partyAffiliationInfo>
+              <language>it</language>
+              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+            <partyAffiliationInfo>
+              <language>rm</language>
+              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+          </partyAffiliation>
+          <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>1 Rot Doris</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>1 Rot Doris</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>1 Rot Doris</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>1 Rot Doris</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>29.11.1961, Wil</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>29.11.1961, Wil</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>29.11.1961, Wil</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>29.11.1961, Wil</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+        </candidate>
+        <candidate>
+          <candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
+          <mrMrs>2</mrMrs>
+          <familyName>Gelb</familyName>
+          <firstName>Henry</firstName>
+          <callName>Henry</callName>
+          <candidateText>
+            <candidateTextInfo>
+              <language>de</language>
+              <candidateText>29.11.1954, Wil</candidateText>
+            </candidateTextInfo>
+            <candidateTextInfo>
+              <language>fr</language>
+              <candidateText>29.11.1954, Wil</candidateText>
+            </candidateTextInfo>
+            <candidateTextInfo>
+              <language>it</language>
+              <candidateText>29.11.1954, Wil</candidateText>
+            </candidateTextInfo>
+            <candidateTextInfo>
+              <language>rm</language>
+              <candidateText>29.11.1954, Wil</candidateText>
+            </candidateTextInfo>
+          </candidateText>
+          <dateOfBirth>1954-11-29</dateOfBirth>
+          <sex>1</sex>
+          <incumbent>
+            <incumbent>false</incumbent>
+          </incumbent>
+          <dwellingAddress>
+            <swissZipCode>9500</swissZipCode>
+            <town>Wil</town>
+          </dwellingAddress>
+          <swiss>
+            <origin>?</origin>
+          </swiss>
+          <occupationalTitle>
+            <occupationalTitleInfo>
+              <language>de</language>
+              <occupationalTitle>Kandidat</occupationalTitle>
+            </occupationalTitleInfo>
+            <occupationalTitleInfo>
+              <language>fr</language>
+              <occupationalTitle>Candidat</occupationalTitle>
+            </occupationalTitleInfo>
+            <occupationalTitleInfo>
+              <language>it</language>
+              <occupationalTitle>Candidato</occupationalTitle>
+            </occupationalTitleInfo>
+            <occupationalTitleInfo>
+              <language>rm</language>
+              <occupationalTitle>Candidat</occupationalTitle>
+            </occupationalTitleInfo>
+          </occupationalTitle>
+          <position>2</position>
+          <referenceOnPosition>2</referenceOnPosition>
+          <partyAffiliation>
+            <partyAffiliationInfo>
+              <language>de</language>
+              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+            <partyAffiliationInfo>
+              <language>fr</language>
+              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+            <partyAffiliationInfo>
+              <language>it</language>
+              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+            <partyAffiliationInfo>
+              <language>rm</language>
+              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+            </partyAffiliationInfo>
+          </partyAffiliation>
+          <eligibility>explicit</eligibility>
+          <displayCandidateLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>2 Gelb Henry</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>2 Gelb Henry</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>2 Gelb Henry</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>2 Gelb Henry</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine1>
+          <displayCandidateLine2>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>29.11.1954, Wil</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>29.11.1954, Wil</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>29.11.1954, Wil</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>29.11.1954, Wil</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine2>
+        </candidate>
+        <list>
+          <listIdentification>ca127938-5e2f-372f-8a4e-a0cb1da35b3b</listIdentification>
+          <listIndentureNumber>99</listIndentureNumber>
+          <listDescription>
+            <listDescriptionInfo>
+              <language>de</language>
+              <listDescriptionShort>Leer</listDescriptionShort>
+              <listDescription>Leere Liste</listDescription>
+            </listDescriptionInfo>
+            <listDescriptionInfo>
+              <language>fr</language>
+              <listDescriptionShort>Leer</listDescriptionShort>
+              <listDescription>Leere Liste</listDescription>
+            </listDescriptionInfo>
+            <listDescriptionInfo>
+              <language>it</language>
+              <listDescriptionShort>Leer</listDescriptionShort>
+              <listDescription>Leere Liste</listDescription>
+            </listDescriptionInfo>
+            <listDescriptionInfo>
+              <language>rm</language>
+              <listDescriptionShort>Leer</listDescriptionShort>
+              <listDescription>Leere Liste</listDescription>
+            </listDescriptionInfo>
+          </listDescription>
+          <listOrderOfPrecedence>99</listOrderOfPrecedence>
+          <listEmpty>true</listEmpty>
+          <candidatePosition>
+            <candidateListIdentification>1cde3adc-d3b8-3077-95b4-21ac2958a8fe</candidateListIdentification>
+            <positionOnList>1</positionOnList>
+            <candidateReferenceOnPosition>99.01</candidateReferenceOnPosition>
+            <candidateTextOnPosition>
+              <candidateTextInfo>
+                <language>de</language>
+                <candidateText>Kein Name ausgewählt</candidateText>
+              </candidateTextInfo>
+              <candidateTextInfo>
+                <language>fr</language>
+                <candidateText>Aucun nom sélectionné</candidateText>
+              </candidateTextInfo>
+              <candidateTextInfo>
+                <language>it</language>
+                <candidateText>Nessun nominativo selezionato</candidateText>
+              </candidateTextInfo>
+              <candidateTextInfo>
+                <language>rm</language>
+                <candidateText>Nagin num selecziunà</candidateText>
+              </candidateTextInfo>
+            </candidateTextOnPosition>
+          </candidatePosition>
+          <displayListLine1>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>99 Leere Liste</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>99 Leere Liste</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>99 Leere Liste</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>99 Leere Liste</displayLineText>
+            </displayLineInfo>
+          </displayListLine1>
+        </list>
+        <writeInCandidate>
+          <writeInCandidateIdentification>f71ffce9-78c9-3621-895b-aebcc0849ad1</writeInCandidateIdentification>
+          <position>1</position>
+        </writeInCandidate>
+      </electionInformation>
+    </electionGroupBallot>
     <voteInformation>
       <vote>
-        <voteIdentification>4151943c-0b78-4c96-b46e-3f209e65dc2c</voteIdentification>
+        <voteIdentification>ch_test</voteIdentification>
         <domainOfInfluence>doid-ch1-mu</domainOfInfluence>
         <voteDescription>
           <voteDescriptionInfo>
@@ -2339,24 +3443,24 @@
             <standardQuestion>
               <questionIdentification>16f99be5-0ce6-4a81-ae8b-1817ceecaebc</questionIdentification>
               <questionPosition>2</questionPosition>
-              <questionNumber>2</questionNumber>
+              <questionNumber>2a</questionNumber>
               <answerType>2</answerType>
               <ballotQuestion>
                 <ballotQuestionInfo>
                   <language>de</language>
-                  <ballotQuestion>2a. Wollen Sie den Vorschlag annehmen?</ballotQuestion>
+                  <ballotQuestion>Wollen Sie den Vorschlag annehmen?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>fr</language>
-                  <ballotQuestion>2a. Acceptez-vous la deuxième proposition ?</ballotQuestion>
+                  <ballotQuestion>Acceptez-vous la deuxième proposition ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>it</language>
-                  <ballotQuestion>2a. Accettare la seconda proposta ?</ballotQuestion>
+                  <ballotQuestion>Accettare la seconda proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>rm</language>
-                  <ballotQuestion>2a. Acceptar la segunda proposta ?</ballotQuestion>
+                  <ballotQuestion>Acceptar la segunda proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
               </ballotQuestion>
               <answer>
@@ -2427,24 +3531,24 @@
             <standardQuestion>
               <questionIdentification>b173aebb-7b2c-476a-97fa-c81d640e498a</questionIdentification>
               <questionPosition>3</questionPosition>
-              <questionNumber>3</questionNumber>
+              <questionNumber>2b</questionNumber>
               <answerType>2</answerType>
               <ballotQuestion>
                 <ballotQuestionInfo>
                   <language>de</language>
-                  <ballotQuestion>2b. Wollen Sie den Gegenvorschlag annehmen?</ballotQuestion>
+                  <ballotQuestion>Wollen Sie den Gegenvorschlag annehmen?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>fr</language>
-                  <ballotQuestion>2b. Acceptez-vous la contre proposition ?</ballotQuestion>
+                  <ballotQuestion>Acceptez-vous la contre proposition ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>it</language>
-                  <ballotQuestion>2b. Accettare la contra proposta ?</ballotQuestion>
+                  <ballotQuestion>Accettare la contra proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>rm</language>
-                  <ballotQuestion>2b. Acceptar la cuntra proposta ?</ballotQuestion>
+                  <ballotQuestion>Acceptar la cuntra proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
               </ballotQuestion>
               <answer>
@@ -2515,24 +3619,24 @@
             <tieBreakQuestion>
               <questionIdentification>1129f74b-1e49-4636-9731-84dba618bec6</questionIdentification>
               <questionPosition>4</questionPosition>
-              <questionNumber>4</questionNumber>
+              <questionNumber>2c</questionNumber>
               <answerType>4</answerType>
               <ballotQuestion>
                 <ballotQuestionInfo>
                   <language>de</language>
-                  <ballotQuestion>2c. Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?</ballotQuestion>
+                  <ballotQuestion>Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>fr</language>
-                  <ballotQuestion>2c. En cas d'égalité : voulez-vous accepter la proposition ou la contre-proposition ?</ballotQuestion>
+                  <ballotQuestion>En cas d'égalité : voulez-vous accepter la proposition ou la contre-proposition ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>it</language>
-                  <ballotQuestion>2c. In caso di parità di voti: volete accettare la proposta o la controproposta?</ballotQuestion>
+                  <ballotQuestion>In caso di parità di voti: volete accettare la proposta o la controproposta?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>rm</language>
-                  <ballotQuestion>2c. En connex cun l’egualitad: vulais Vus acceptar la proposta u la cuntraproposta?</ballotQuestion>
+                  <ballotQuestion>En connex cun l’egualitad: vulais Vus acceptar la proposta u la cuntraproposta?</ballotQuestion>
                 </ballotQuestionInfo>
               </ballotQuestion>
               <answer>
@@ -2709,31 +3813,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 1</officialName>
-        <firstName>Testurne 1 Leer</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AM</residenceCountryId>
-        <municipality>
-          <municipalityId>1111</municipalityId>
-          <municipalityName>Testingen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 1 Leer</firstName>
-          <lastName>Nachname 1</lastName>
-          <street>Strasse</street>
-          <houseNumber>1</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AM</country>
-          <countryNameShort>Armenia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>OVERSEA</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>200001</voterIdentification>
@@ -2746,31 +3825,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 1</officialName>
-        <firstName>Testurne 2 Voll</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>1111</municipalityId>
-          <municipalityName>Testingen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 2 Voll</firstName>
-          <lastName>Nachname 1</lastName>
-          <street>Strasse</street>
-          <houseNumber>2</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AM</country>
-          <countryNameShort>Armenia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>200002</voterIdentification>
@@ -2783,31 +3837,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 2</officialName>
-        <firstName>Testurne 2 Voll</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>1111</municipalityId>
-          <municipalityName>Testingen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 2 Voll</firstName>
-          <lastName>Nachname 2</lastName>
-          <street>Strasse</street>
-          <houseNumber>2</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AM</country>
-          <countryNameShort>Armenia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>200003</voterIdentification>
@@ -2820,31 +3849,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 3</officialName>
-        <firstName>Testurne 2 Voll</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>1111</municipalityId>
-          <municipalityName>Testingen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 2 Voll</firstName>
-          <lastName>Nachname 3</lastName>
-          <street>Strasse</street>
-          <houseNumber>3</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AM</country>
-          <countryNameShort>Armenia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>200004</voterIdentification>
@@ -2857,31 +3861,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 4</officialName>
-        <firstName>Testurne 2 Voll</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>1111</municipalityId>
-          <municipalityName>Testingen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 2 Voll</firstName>
-          <lastName>Nachname 4</lastName>
-          <street>Strasse</street>
-          <houseNumber>4</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AM</country>
-          <countryNameShort>Armenia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>200005</voterIdentification>
@@ -2894,31 +3873,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 5</officialName>
-        <firstName>Testurne 2 Voll</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>1111</municipalityId>
-          <municipalityName>Testingen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 2 Voll</firstName>
-          <lastName>Nachname 5</lastName>
-          <street>Strasse</street>
-          <houseNumber>5</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AM</country>
-          <countryNameShort>Armenia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>300001</voterIdentification>
@@ -2931,31 +3885,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 1</officialName>
-        <firstName>Testurne 3 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>3333</municipalityId>
-          <municipalityName>Testhagen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 3 Unspezifisch</firstName>
-          <lastName>Nachname 1</lastName>
-          <street>Strasse</street>
-          <houseNumber>1</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>300002</voterIdentification>
@@ -2968,31 +3897,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 2</officialName>
-        <firstName>Testurne 3 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>3333</municipalityId>
-          <municipalityName>Testhagen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 3 Unspezifisch</firstName>
-          <lastName>Nachname 2</lastName>
-          <street>Strasse</street>
-          <houseNumber>2</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>300003</voterIdentification>
@@ -3005,31 +3909,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 3</officialName>
-        <firstName>Testurne 3 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>3333</municipalityId>
-          <municipalityName>Testhagen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 3 Unspezifisch</firstName>
-          <lastName>Nachname 3</lastName>
-          <street>Strasse</street>
-          <houseNumber>3</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>300004</voterIdentification>
@@ -3042,31 +3921,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 4</officialName>
-        <firstName>Testurne 3 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>3333</municipalityId>
-          <municipalityName>Testhagen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 3 Unspezifisch</firstName>
-          <lastName>Nachname 4</lastName>
-          <street>Strasse</street>
-          <houseNumber>4</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>300005</voterIdentification>
@@ -3079,31 +3933,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSRESIDENT</voterType>
-      <person>
-        <officialName>Nachname 5</officialName>
-        <firstName>Testurne 3 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>CH</residenceCountryId>
-        <municipality>
-          <municipalityId>3333</municipalityId>
-          <municipalityName>Testhagen</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 3 Unspezifisch</firstName>
-          <lastName>Nachname 5</lastName>
-          <street>Strasse</street>
-          <houseNumber>5</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>SWITZERLAND</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400001</voterIdentification>
@@ -3116,31 +3945,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 1</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 1</lastName>
-          <street>Strasse</street>
-          <houseNumber>11</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400002</voterIdentification>
@@ -3153,31 +3957,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 2</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 2</lastName>
-          <street>Strasse</street>
-          <houseNumber>12</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400003</voterIdentification>
@@ -3190,31 +3969,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 3</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 3</lastName>
-          <street>Strasse</street>
-          <houseNumber>13</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400004</voterIdentification>
@@ -3227,31 +3981,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 4</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 4</lastName>
-          <street>Strasse</street>
-          <houseNumber>14</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400005</voterIdentification>
@@ -3264,31 +3993,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 5</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 5</lastName>
-          <street>Strasse</street>
-          <houseNumber>15</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400006</voterIdentification>
@@ -3301,31 +4005,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 6</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 6</lastName>
-          <street>Strasse</street>
-          <houseNumber>16</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400007</voterIdentification>
@@ -3338,31 +4017,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 7</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 7</lastName>
-          <street>Strasse</street>
-          <houseNumber>17</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400008</voterIdentification>
@@ -3375,31 +4029,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 8</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 8</lastName>
-          <street>Strasse</street>
-          <houseNumber>18</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400009</voterIdentification>
@@ -3412,31 +4041,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 9</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 9</lastName>
-          <street>Strasse</street>
-          <houseNumber>19</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400010</voterIdentification>
@@ -3449,31 +4053,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 10</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>AD</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 10</lastName>
-          <street>Strasse</street>
-          <houseNumber>20</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>AD</country>
-          <countryNameShort>Andorra</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400011</voterIdentification>
@@ -3486,31 +4065,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 11</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 11</lastName>
-          <street>Strasse</street>
-          <houseNumber>1</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400012</voterIdentification>
@@ -3523,31 +4077,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 12</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 12</lastName>
-          <street>Strasse</street>
-          <houseNumber>2</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400013</voterIdentification>
@@ -3560,31 +4089,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 13</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 13</lastName>
-          <street>Strasse</street>
-          <houseNumber>3</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400014</voterIdentification>
@@ -3597,31 +4101,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 14</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 14</lastName>
-          <street>Strasse</street>
-          <houseNumber>4</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400015</voterIdentification>
@@ -3634,31 +4113,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 15</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 15</lastName>
-          <street>Strasse</street>
-          <houseNumber>5</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400016</voterIdentification>
@@ -3671,31 +4125,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 16</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 16</lastName>
-          <street>Strasse</street>
-          <houseNumber>6</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400017</voterIdentification>
@@ -3708,31 +4137,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 17</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 17</lastName>
-          <street>Strasse</street>
-          <houseNumber>7</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400018</voterIdentification>
@@ -3745,31 +4149,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 18</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 18</lastName>
-          <street>Strasse</street>
-          <houseNumber>8</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400019</voterIdentification>
@@ -3782,31 +4161,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 19</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 19</lastName>
-          <street>Strasse</street>
-          <houseNumber>9</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400020</voterIdentification>
@@ -3819,31 +4173,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 20</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 20</lastName>
-          <street>Strasse</street>
-          <houseNumber>10</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400021</voterIdentification>
@@ -3856,31 +4185,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 21</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 21</lastName>
-          <street>Strasse</street>
-          <houseNumber>11</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400022</voterIdentification>
@@ -3893,31 +4197,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 22</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 22</lastName>
-          <street>Strasse</street>
-          <houseNumber>12</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400023</voterIdentification>
@@ -3930,31 +4209,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 23</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 23</lastName>
-          <street>Strasse</street>
-          <houseNumber>13</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400024</voterIdentification>
@@ -3967,31 +4221,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 24</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 24</lastName>
-          <street>Strasse</street>
-          <houseNumber>14</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400025</voterIdentification>
@@ -4004,31 +4233,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 25</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 25</lastName>
-          <street>Strasse</street>
-          <houseNumber>15</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400026</voterIdentification>
@@ -4041,31 +4245,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 26</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 26</lastName>
-          <street>Strasse</street>
-          <houseNumber>16</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400027</voterIdentification>
@@ -4078,31 +4257,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 27</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 27</lastName>
-          <street>Strasse</street>
-          <houseNumber>17</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400028</voterIdentification>
@@ -4115,31 +4269,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 28</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 28</lastName>
-          <street>Strasse</street>
-          <houseNumber>18</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400029</voterIdentification>
@@ -4152,31 +4281,6 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 29</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 29</lastName>
-          <street>Strasse</street>
-          <houseNumber>19</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400030</voterIdentification>
@@ -4189,31 +4293,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 30</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>BY</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 30</lastName>
-          <street>Strasse</street>
-          <houseNumber>20</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>BY</country>
-          <countryNameShort>Belorussia</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>EUROPE</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400031</voterIdentification>
@@ -4226,31 +4305,6 @@
       </extendedAuthenticationKeys>
       <sex>MALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 31</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>1</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>DZ</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>2</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 31</lastName>
-          <street>Strasse</street>
-          <houseNumber>1</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>DZ</country>
-          <countryNameShort>Algeria</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>OVERSEA</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
     <voter>
       <voterIdentification>400032</voterIdentification>
@@ -4263,32 +4317,7 @@
       </extendedAuthenticationKeys>
       <sex>FEMALE</sex>
       <voterType>SWISSABROAD</voterType>
-      <person>
-        <officialName>Nachname 32</officialName>
-        <firstName>Testurne 4 Unspezifisch</firstName>
-        <sex>2</sex>
-        <dateOfBirth>1944-06-01</dateOfBirth>
-        <languageOfCorrespondance>de</languageOfCorrespondance>
-        <residenceCountryId>DZ</residenceCountryId>
-        <municipality>
-          <municipalityId>4444</municipalityId>
-          <municipalityName>Teststadt</municipalityName>
-        </municipality>
-        <physicalAddress>
-          <mrMrs>1</mrMrs>
-          <firstName>Testurne 4 Unspezifisch</firstName>
-          <lastName>Nachname 32</lastName>
-          <street>Strasse</street>
-          <houseNumber>2</houseNumber>
-          <zipCode>1111</zipCode>
-          <town>Testingen</town>
-          <country>DZ</country>
-          <countryNameShort>Algeria</countryNameShort>
-          <belowNameLine>Adresszeile 1</belowNameLine>
-          <frankingArea>OVERSEA</frankingArea>
-        </physicalAddress>
-      </person>
     </voter>
   </register>
-  <signature>AKEdoPILxOQobVMozo5Kf+cCMKn39sw0lYvgLaQXlOiYhZteL4LY1B6l5fYaD6yokF4OAHUAKeg8UvsjDky4V5VRpkl5Vs/hl5aJkQvn0OVzPKhgI0pDZ0n4MjCN6KNGWUAjfLshNpsBTNHR7kmMCGLoWymqkedkH5sNNHfVgNz2TgdwvrzZIa7JZGj7dmT5Wl33Sq6YkiUzgLKTWzNhPH2yXJKyVmM0HH6amJGMNuDrOn8vK1XkuscXlGikru3IstoFp2Gl6j5U6gpoCTD9EYBbVq4neGOzVebNjHBCnw82dtPBUwC5ci2ruo4zdwEEYn6qlL67mhAew24AAl5esQedz41VNhhhqlMcbqFYefDqY7fhVWYCOf4o5bKlWiXv4OZKvtYMHEQSaYkE2H+47b2wXAddFXDcjYRw/6keY6nfC1sYNpLkEOfOUQIIVNvnfZVKuXqdjrMoLBIemEEto1M7115Xk/qVJN98mRbpiEi8RgrSewemYd20junrd5pw</signature>
+  <signature>U1fQlewhMDshy3zEbiOikd6NcI3mDzLuCJDHODKrXIzYhLxsD/kDRYndFFOL9hL22jZRzrTVQ0z01Q7e6lYMGaiKzOJc0RATHtV/LHb+dHD0LvdTma1MTKptl1+1dfLKuZIx012Ce5bQJuOX4auoWZE7EhBqfKt2Rov+4qE38MmvOdeEqfUfDd1o4z/rnckXaZMQmZojjkR3eSjILry43XlqAeqnokuVkihNkZY/nYWjX/LsR0hKcqsu/j4dXsbuOAh80A41doZwYbljWBqYxltch72hPfxzVfDZ2kxQiuxtJw+OTpbqFw91bNgf8JLd0850QI2dYhvmKrdfFbjlwq6eDQ680mbcsYvdBIDCgFx/UkmKkwriIVvK5rAjnKrAwVaoKW5ct/xyOOWAM6a8LX+ndkYvm4ArNJ9zUYk34UPMfIt+RwZRt9lLeNR3xxccQM1q76TuTvR0WeoBgdNeg5GAEqxfBpqlERpTuxN3un703RQzg+j6u64jjm9916MB</signature>
 </configuration>

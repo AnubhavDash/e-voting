@@ -64,6 +64,7 @@ public final class JsonConstants {
 	public static final String CANDIDATE_TYPE_ATTRIBUTE_1 = CANDIDATE_TYPE_ATTRIBUTE + 1;
 	public static final String CANDIDATE_TYPE_ATTRIBUTE_2 = CANDIDATE_TYPE_ATTRIBUTE + 2;
 	public static final String CANDIDATE_TYPE_ATTRIBUTE_3 = CANDIDATE_TYPE_ATTRIBUTE + 3;
+	public static final String CANDIDATE_TYPE_ATTRIBUTE_4 = CANDIDATE_TYPE_ATTRIBUTE + 4;
 	public static final String CANDIDATE_TYPE_INITIAL_ACCUMULATION = "candidateType_initialAccumulation";
 	public static final String CANDIDATE_TYPE_POSITION_ON_LIST = "candidateType_positionOnList";
 	public static final String TITLE = "title";
