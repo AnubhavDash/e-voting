@@ -135,30 +135,4 @@ public class EncryptedLongReturnCodeSharesController {
 				.publishOn(Schedulers.single());
 	}
 
-	@GetMapping("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/download")
-	public ResponseEntity<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(
-			@PathVariable
-			final String electionEventId,
-			@PathVariable
-			final String verificationCardSetId,
-			@PathVariable
-			final int chunkId) {
-
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		checkArgument(chunkId >= 0);
-
-		LOGGER.debug(
-				"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
-				electionEventId, verificationCardSetId, chunkId);
-
-		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = encryptedLongReturnCodeSharesService.getEncLongCodeShares(
-				electionEventId, verificationCardSetId, chunkId);
-
-		LOGGER.info("Retrieved control component code shares payload for download. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
-				electionEventId, verificationCardSetId, chunkId);
-
-		return new ResponseEntity<>(controlComponentCodeSharesPayloads, HttpStatus.OK);
-	}
-
 }
