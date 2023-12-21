@@ -1,13 +1,26 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, ElementRef, Input, OnDestroy, OnInit, ViewChild,} from '@angular/core';
-import {AbstractControl, FormControl, ValidationErrors, ValidatorFn, Validators,} from '@angular/forms';
-import {Store} from '@ngrx/store';
-import {FAQService} from '@vp/feature-faq';
-import {getDefinedWriteInAlphabet} from '@vp/ui-state';
-import {FAQSection} from '@vp/util-types';
-import {Subscription} from 'rxjs';
+import {
+	Component,
+	ElementRef,
+	Input,
+	OnDestroy,
+	OnInit,
+	ViewChild,
+} from '@angular/core';
+import {
+	AbstractControl,
+	FormControl,
+	ValidationErrors,
+	ValidatorFn,
+	Validators,
+} from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { FAQService } from '@vp/feature-faq';
+import { getDefinedWriteInAlphabet } from '@vp/ui-state';
+import { FAQSection } from '@vp/util-types';
+import { Subscription } from 'rxjs';
 
 @Component({
 	selector: 'vp-candidate-write-in',
@@ -34,7 +47,7 @@ export class CandidateWriteInComponent implements OnInit, OnDestroy {
 	private get writeInValidator(): ValidatorFn {
 		return (control: AbstractControl): ValidationErrors | null => {
 			// Control value length is checked to prevent regex DoS attack
-			const writeInFormat = /^(\S+)\s(\S+)$/;
+			const writeInFormat = /^\S+\s\S.*$/;
 			if (
 				!control.value ||
 				control.value.length > this.writeInMaxLength ||
