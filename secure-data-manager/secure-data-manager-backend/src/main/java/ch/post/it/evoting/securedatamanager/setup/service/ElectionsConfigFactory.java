@@ -375,15 +375,13 @@ public class ElectionsConfigFactory {
 				.map(ContestWithPosition::contest)
 				.toList();
 
-		final Ballot ballot = new Ballot.BallotBuilder()
-				.setId(ballotId.get(JsonConstants.BALLOT).get(JsonConstants.ID).asText())
-				.setDefaultTitle(Ballot.PREFIX + authorizationType.getAuthorizationName())
-				.setDefaultDescription(Ballot.PREFIX + authorizationType.getAuthorizationAlias())
-				.setAlias(Ballot.PREFIX + index)
-				.setStatus(STATUS_LOCKED)
-				.setElectionEvent(electionEvent)
-				.setContests(contests)
-				.build();
+		final Ballot ballot = new Ballot(ballotId.get(JsonConstants.BALLOT).get(JsonConstants.ID).asText(),
+				Ballot.PREFIX + authorizationType.getAuthorizationName(),
+				Ballot.PREFIX + authorizationType.getAuthorizationAlias(),
+				Ballot.PREFIX + index,
+				STATUS_LOCKED,
+				electionEvent,
+				contests);
 
 		final JsonNode ballotNode;
 		try {

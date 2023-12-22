@@ -41,6 +41,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DisplayLineIn
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType.ElectionDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionRulesExplanationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
@@ -333,10 +334,15 @@ public class TranslationsFactory {
 		final ElectionType electionType = electionInformationType.getElection();
 		final String electionDescription = getInLanguage(languageType, electionType.getElectionDescription().getElectionDescriptionInfo(),
 				ElectionDescriptionInfo::getLanguage, ElectionDescriptionInfo::getElectionDescription);
+		final boolean hasElectionRulesExplanation = electionType.getElectionRulesExplanation() != null;
+		final String electionRulesExplanation = hasElectionRulesExplanation ?
+				getInLanguage(languageType, electionType.getElectionRulesExplanation().getDisplayLineInfo(),
+						ElectionRulesExplanationType.DisplayLineInfo::getLanguage, ElectionRulesExplanationType.DisplayLineInfo::getDisplayLineText) :
+				null;
 		final ObjectNode textContest = objectMapper.createObjectNode()
 				.put(JsonConstants.TITLE, electionDescription)
 				.put(JsonConstants.DESCRIPTION, electionDescription)
-				.put(JsonConstants.HOW_TO_VOTE, (String) null);
+				.put(JsonConstants.HOW_TO_VOTE, electionRulesExplanation);
 
 		final ObjectNode attributeKeys = objectMapper.createObjectNode();
 		attributeKeys.setAll(IntStream.range(1, 4)
