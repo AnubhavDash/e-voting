@@ -109,7 +109,7 @@ find_file_selection=" -not -path "*/.m2/*" -not -path "*/archive-tmp/*" -a
 -o -name "voting-server-*-runnable.jar"
 -o -name "secure-data-manager-package*.zip"
 -o -name "voter-portal-*.zip"
--o -name "config-cryptographic-parameters-tool-*.jar"
+-o -name "direct-trust-tool-*.jar"
 -o -name "xml-signature-*.jar"
 -o -wholename "*/voter-portal/dist/crypto.ov-api.js"
 -o -wholename "*/voter-portal/dist/crypto.ov-worker.js"

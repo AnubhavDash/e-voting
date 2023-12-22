@@ -22,8 +22,8 @@
 	<properties>
 		<!-- Internal properties -->
 		<!-- versions -->
-		<config-cryptographic-parameters-tool.version>${project.version}</config-cryptographic-parameters-tool.version>
 		<control-component.version>${project.version}</control-component.version>
+		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
 		<command-messaging.version>${project.version}</command-messaging.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
