@@ -178,8 +178,7 @@ public class BroadcastIntegrationTestService {
 	 * Wait with timeout for broadcast request to have been saved
 	 */
 	public void awaitBroadcastRequestsSaved(final String correlationId, final long timeout, final TimeUnit unit) {
-		await().pollDelay(1, TimeUnit.SECONDS) // we have at minimum to wait for the database commit to avoid having the response coming before
-				.atMost(timeout, unit)
+		await().atMost(timeout, unit)
 				.until(() -> correlationCache.getIfPresent(correlationId) != null);
 	}
 }

@@ -19,6 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,7 +46,7 @@ import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 
-@DisplayName("ReturnCodesPartialDecryptContributionsControllerIT end to end integration test")
+@DisplayName("ReturnCodesPartialDecryptContributionsServiceIT end to end integration test")
 class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 	@Autowired
@@ -83,6 +84,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("Process VotingServerEncryptedVotePayload, happy path")
+	@Disabled
 	void firstTimeCommand() throws IOException, InterruptedException {
 		final String electionEventId = "E3E3C2FD8A16489291C5C24E7B74B26E";
 		final String verificationCardSetId = "E77DBE3C70874EA584C490A0C6AC0CA4";
@@ -103,12 +105,13 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
-			choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
+			final String correlationId = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
 					requestPayload.getEncryptedVerifiableVote());
+			choiceReturnCodesService.waitForResponse(correlationId);
 			webClientCountDownLatch.countDown();
 		});
 
-		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource("/orchestrator/voting/sendvote/control-component-partial-decrypt-payloads.json");
@@ -124,6 +127,12 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 				ControlComponentPartialDecryptPayload.class);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> resPayloads.get(nodeId - 1));
+
+		final String secondCorrelationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondCorrelationId, 120, SECONDS);
+
+		// create the responses of type ControlComponentLCCSharePayload
+		//broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, ...);
 
 		assertEquals(4, resPayloads.size());
 

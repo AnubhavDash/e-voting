@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class VerificationCardStateEntityTest {
 
 	@Test
-	void updateStateDoesNotThrow() {
+	void updateStateDoesNotThrow() throws InterruptedException {
 		final VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity();
 		final LocalDateTime initialStateDate = verificationCardStateEntity.getStateDate();
 
@@ -24,8 +23,9 @@ class VerificationCardStateEntityTest {
 
 		assertNotEquals(sent, verificationCardStateEntity.getState());
 
-		assertDoesNotThrow(() -> verificationCardStateEntity.updateState(sent));
+		Thread.sleep(100); //force waiting a bit to ensure the LocalDateTime.now will give another value
 
+		verificationCardStateEntity.updateState(sent);
 		assertEquals(sent, verificationCardStateEntity.getState());
 		assertTrue(initialStateDate.isBefore(verificationCardStateEntity.getStateDate()));
 	}

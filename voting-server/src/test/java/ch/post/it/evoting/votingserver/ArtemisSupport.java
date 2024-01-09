@@ -4,10 +4,12 @@
 package ch.post.it.evoting.votingserver;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 
 import java.nio.file.Path;
 
+import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
 import org.junit.jupiter.api.AfterEach;
@@ -32,8 +34,6 @@ import org.testcontainers.images.builder.ImageFromDockerfile;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class ArtemisSupport {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ArtemisSupport.class);
-
 	protected static final String CONTROL_COMPONENT_QUEUE_1 = CONTROL_COMPONENT + "1";
 	protected static final String CONTROL_COMPONENT_QUEUE_2 = CONTROL_COMPONENT + "2";
 	protected static final String CONTROL_COMPONENT_QUEUE_3 = CONTROL_COMPONENT + "3";
@@ -44,6 +44,8 @@ public abstract class ArtemisSupport {
 					.withFileFromPath(".", Path.of(System.getProperty("user.dir")).resolveSibling("message-broker"))
 					.withBuildArg("DOCKER_REGISTRY", System.getProperty("docker.registry")))
 			.withExposedPorts(61616, 8161);
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(ArtemisSupport.class);
 
 	@Autowired
 	private JmsTemplate jmsTemplate;
@@ -60,7 +62,7 @@ public abstract class ArtemisSupport {
 	}
 
 	@AfterEach
-	void cleanQueues() {
+	void cleanQueues() throws JMSException {
 		final String[] queues = {
 				CONTROL_COMPONENT_QUEUE_1,
 				CONTROL_COMPONENT_QUEUE_2,
@@ -77,7 +79,11 @@ public abstract class ArtemisSupport {
 			Message message;
 			do {
 				message = jmsTemplateCopy.receive(queue);
-				LOGGER.info("Check if empty. [queue: {} {}]", queue, message == null);
+				if (message != null) {
+					LOGGER.error("Queue not empty. [queue: {} messageType: {}]", queue, message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+				} else {
+					LOGGER.info("Queue is empty. [queue: {}]", queue);
+				}
 			} while (message != null);
 		}
 	}
