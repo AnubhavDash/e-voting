@@ -51,7 +51,7 @@ import ch.post.it.evoting.securedatamanager.tally.repository.TallyComponentVotes
 @ExtendWith(MockitoExtension.class)
 class TallyComponentFilesServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "F00DAFC05B51F2F368601F3DDDD3BF0B";
+	private static final String ELECTION_EVENT_ID = "8519622DE721BD4BF4AE8062DE74DA4E";
 	private static final String CONTEST_IDENTIFICATION = "Post_E2E_DEV";
 	private static final XmlNormalizer XML_NORMALIZER = new XmlNormalizer();
 	private static final Hash hash = HashFactory.createHash();
@@ -85,10 +85,10 @@ class TallyComponentFilesServiceTest {
 		}
 
 		final List<BallotBox> ballotBoxes = List.of(
-				new BallotBox("0FFA90E272472A089E979CF6CD32363E", "D5C305741C1F02440934A42E5F852848"),
-				new BallotBox("8D76AA1403A60654799AB997193311CE", "B0A3812423C7E106C1326DA1FB626B79"),
-				new BallotBox("137F340B4BE9F9DA36F975AECA580131", "9CEF74331ECBB791AD4D2745FF9777C8"),
-				new BallotBox("E4B95DF5ED151361DD27ED18A5238093", "0428E8EF16276480729E98036738B0F3"));
+				new BallotBox("6C54B584137019953B77159BF1C2BA2A", "EC5F7A766CBD6E94A79C00425172C5F6"),
+				new BallotBox("8BBDF1D7A719878265145D5A442D6B3A", "CEAB09B48DB3D1111E547BF473B59AF2"),
+				new BallotBox("79E9D7542121A543868FD0A39C9710BD", "C1E5DEE08C973765C325B30E5B5FC064"),
+				new BallotBox("EDADFDBB25C066FB1FA0D6BB9D937CB2", "FA73CAE7B5ACD2886398FEC01190A5C2"));
 
 		ballotBoxes.forEach(
 				ballotBox -> when(pathResolverMock.resolveBallotBoxPath(ELECTION_EVENT_ID, ballotBox.ballotId, ballotBox.ballotBoxId)).thenReturn(

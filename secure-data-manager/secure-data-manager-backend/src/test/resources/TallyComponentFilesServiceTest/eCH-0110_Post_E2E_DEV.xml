@@ -2,25 +2,25 @@
 <eCH-0110:delivery xmlns:eCH-0110="http://www.ech.ch/xmlns/eCH-0110/4" xmlns:eCH-0008="http://www.ech.ch/xmlns/eCH-0008/3" xmlns:eCH-0010="http://www.ech.ch/xmlns/eCH-0010/6" xmlns:eCH-0044="http://www.ech.ch/xmlns/eCH-0044/4" xmlns:eCH-0058="http://www.ech.ch/xmlns/eCH-0058/5" xmlns:eCH-0155="http://www.ech.ch/xmlns/eCH-0155/4" xmlns:eCH-0222="http://www.ech.ch/xmlns/eCH-0222/1">
   <eCH-0110:deliveryHeader>
     <eCH-0058:senderId>http://www.post.ch</eCH-0058:senderId>
-    <eCH-0058:messageId>F00DAFC05B51F2F368601F3DDDD3BF0B</eCH-0058:messageId>
+    <eCH-0058:messageId>8519622DE721BD4BF4AE8062DE74DA4E</eCH-0058:messageId>
     <eCH-0058:messageType>http://www.post.ch</eCH-0058:messageType>
     <eCH-0058:sendingApplication>
       <eCH-0058:manufacturer>SwissPost</eCH-0058:manufacturer>
       <eCH-0058:product>E-Voting</eCH-0058:product>
       <eCH-0058:productVersion>1</eCH-0058:productVersion>
     </eCH-0058:sendingApplication>
-    <eCH-0058:messageDate>2023-11-29T17:43:36.639807500</eCH-0058:messageDate>
+    <eCH-0058:messageDate>2024-01-08T17:13:08.205943400</eCH-0058:messageDate>
     <eCH-0058:action>1</eCH-0058:action>
     <eCH-0058:testDeliveryFlag>false</eCH-0058:testDeliveryFlag>
   </eCH-0110:deliveryHeader>
   <eCH-0110:resultDelivery>
     <eCH-0110:reportingBody>
       <eCH-0110:reportingBodyIdentification>SwissPost</eCH-0110:reportingBodyIdentification>
-      <eCH-0110:creationDateTime>2023-11-29T17:43:36.645399300</eCH-0110:creationDateTime>
+      <eCH-0110:creationDateTime>2024-01-08T17:13:08.211429100</eCH-0110:creationDateTime>
     </eCH-0110:reportingBody>
     <eCH-0110:contestInformation>
       <eCH-0155:contestIdentification>Post_E2E_DEV</eCH-0155:contestIdentification>
-      <eCH-0155:contestDate>2022-11-25</eCH-0155:contestDate>
+      <eCH-0155:contestDate>2027-11-25</eCH-0155:contestDate>
       <eCH-0155:contestDescription>
         <eCH-0155:contestDescriptionInfo>
           <eCH-0155:language>DE</eCH-0155:language>
@@ -40,8 +40,8 @@
         </eCH-0155:contestDescriptionInfo>
       </eCH-0155:contestDescription>
       <eCH-0155:eVotingPeriod>
-        <eCH-0155:eVotingPeriodFrom>2022-12-14T07:00:00+01:00</eCH-0155:eVotingPeriodFrom>
-        <eCH-0155:eVotingPeriodTill>2023-12-14T23:00:00+01:00</eCH-0155:eVotingPeriodTill>
+        <eCH-0155:eVotingPeriodFrom>2023-12-06T07:00:00+01:00</eCH-0155:eVotingPeriodFrom>
+        <eCH-0155:eVotingPeriodTill>2027-11-25T23:00:00+01:00</eCH-0155:eVotingPeriodTill>
       </eCH-0155:eVotingPeriod>
     </eCH-0110:contestInformation>
     <eCH-0110:countingCircleResults>
@@ -124,18 +124,22 @@
             <eCH-0110:question>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Erster Vorschlag</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>Wollen Sie den ersten Vorschlag annehmen?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>FR</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Première Proposition</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>Acceptez-vous la première proposition ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>IT</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Prima Proposta</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>accettate la prima proposta ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>RM</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Emprima Proposta</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>acceptar l’emprima proposta ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
             </eCH-0110:question>
@@ -199,18 +203,22 @@
               <eCH-0110:question>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
-                  <eCH-0155:ballotQuestion>Wollen Sie den Vorschlag annehmen?</eCH-0155:ballotQuestion>
+                  <eCH-0155:ballotQuestionTitle>Zweiter Vorschlag</eCH-0155:ballotQuestionTitle>
+                  <eCH-0155:ballotQuestion>Wollen Sie den zweiten Vorschlag annehmen?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Deuxième Proposition</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptez-vous la deuxième proposition ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Seconda Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Accettare la seconda proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Segunda Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptar la segunda proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
               </eCH-0110:question>
@@ -232,18 +240,22 @@
               <eCH-0110:question>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Gegenvorschlag</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Wollen Sie den Gegenvorschlag annehmen?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Contre Proposition</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptez-vous la contre proposition ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Contra Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Accettare la contra proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Cuntra Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptar la cuntra proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
               </eCH-0110:question>
@@ -265,18 +277,22 @@
               <eCH-0110:tieBreakQuestion>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>Bei Gleichstand</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>En cas d'égalité</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>En cas d'égalité : voulez-vous accepter la proposition ou la contre-proposition ?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>In caso di parità di voti</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>In caso di parità di voti: volete accettare la proposta o la controproposta?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>En connex cun l’egualitad</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>En connex cun l’egualitad: vulais Vus acceptar la proposta u la cuntraproposta?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
               </eCH-0110:tieBreakQuestion>
@@ -2164,18 +2180,22 @@
             <eCH-0110:question>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Erster Vorschlag</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>Wollen Sie den ersten Vorschlag annehmen?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>FR</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Première Proposition</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>Acceptez-vous la première proposition ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>IT</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Prima Proposta</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>accettate la prima proposta ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>RM</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Emprima Proposta</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>acceptar l’emprima proposta ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
             </eCH-0110:question>
@@ -2239,18 +2259,22 @@
               <eCH-0110:question>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
-                  <eCH-0155:ballotQuestion>Wollen Sie den Vorschlag annehmen?</eCH-0155:ballotQuestion>
+                  <eCH-0155:ballotQuestionTitle>Zweiter Vorschlag</eCH-0155:ballotQuestionTitle>
+                  <eCH-0155:ballotQuestion>Wollen Sie den zweiten Vorschlag annehmen?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Deuxième Proposition</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptez-vous la deuxième proposition ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Seconda Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Accettare la seconda proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Segunda Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptar la segunda proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
               </eCH-0110:question>
@@ -2272,18 +2296,22 @@
               <eCH-0110:question>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Gegenvorschlag</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Wollen Sie den Gegenvorschlag annehmen?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Contre Proposition</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptez-vous la contre proposition ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Contra Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Accettare la contra proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Cuntra Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptar la cuntra proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
               </eCH-0110:question>
@@ -2305,18 +2333,22 @@
               <eCH-0110:tieBreakQuestion>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>Bei Gleichstand</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>En cas d'égalité</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>En cas d'égalité : voulez-vous accepter la proposition ou la contre-proposition ?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>In caso di parità di voti</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>In caso di parità di voti: volete accettare la proposta o la controproposta?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>En connex cun l’egualitad</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>En connex cun l’egualitad: vulais Vus acceptar la proposta u la cuntraproposta?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
               </eCH-0110:tieBreakQuestion>
@@ -4286,7 +4318,7 @@
         <eCH-0155:countingCircleName>CH_Testurne3</eCH-0155:countingCircleName>
       </eCH-0110:countingCircle>
       <eCH-0110:votingCardsInformation>
-        <eCH-0110:countOfReceivedValidVotingCardsTotal>0</eCH-0110:countOfReceivedValidVotingCardsTotal>
+        <eCH-0110:countOfReceivedValidVotingCardsTotal>2</eCH-0110:countOfReceivedValidVotingCardsTotal>
         <eCH-0110:countOfReceivedInvalidVotingCardsTotal>0</eCH-0110:countOfReceivedInvalidVotingCardsTotal>
       </eCH-0110:votingCardsInformation>
       <eCH-0110:electionGroupResults>
@@ -4319,10 +4351,10 @@
           <eCH-0110:countOfVotersTotal>5</eCH-0110:countOfVotersTotal>
         </eCH-0110:countOfVotersInformation>
         <eCH-0110:countOfReceivedBallotsTotal>
-          <eCH-0110:total>0</eCH-0110:total>
+          <eCH-0110:total>2</eCH-0110:total>
         </eCH-0110:countOfReceivedBallotsTotal>
         <eCH-0110:countOfAccountedBallots>
-          <eCH-0110:total>0</eCH-0110:total>
+          <eCH-0110:total>2</eCH-0110:total>
         </eCH-0110:countOfAccountedBallots>
         <eCH-0110:countOfUnaccountedBallots>
           <eCH-0110:total>0</eCH-0110:total>
@@ -4396,10 +4428,10 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>2</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -4452,7 +4484,7 @@
         <eCH-0155:countingCircleName>CH_Testurne4</eCH-0155:countingCircleName>
       </eCH-0110:countingCircle>
       <eCH-0110:votingCardsInformation>
-        <eCH-0110:countOfReceivedValidVotingCardsTotal>1</eCH-0110:countOfReceivedValidVotingCardsTotal>
+        <eCH-0110:countOfReceivedValidVotingCardsTotal>8</eCH-0110:countOfReceivedValidVotingCardsTotal>
         <eCH-0110:countOfReceivedInvalidVotingCardsTotal>0</eCH-0110:countOfReceivedInvalidVotingCardsTotal>
       </eCH-0110:votingCardsInformation>
       <eCH-0110:voteResults>
@@ -4507,16 +4539,16 @@
             </eCH-0155:ballotDescriptionInfo>
           </eCH-0110:ballotDescription>
           <eCH-0110:countOfReceivedBallotsTotal>
-            <eCH-0110:total>1</eCH-0110:total>
+            <eCH-0110:total>8</eCH-0110:total>
           </eCH-0110:countOfReceivedBallotsTotal>
           <eCH-0110:countOfAccountedBallotsTotal>
-            <eCH-0110:total>1</eCH-0110:total>
+            <eCH-0110:total>5</eCH-0110:total>
           </eCH-0110:countOfAccountedBallotsTotal>
           <eCH-0110:countOfUnaccountedBallotsTotal>
-            <eCH-0110:total>0</eCH-0110:total>
+            <eCH-0110:total>3</eCH-0110:total>
           </eCH-0110:countOfUnaccountedBallotsTotal>
           <eCH-0110:countOfUnaccountedBlankBallots>
-            <eCH-0110:total>0</eCH-0110:total>
+            <eCH-0110:total>3</eCH-0110:total>
           </eCH-0110:countOfUnaccountedBlankBallots>
           <eCH-0110:countOfUnaccountedInvalidBallots>
             <eCH-0110:total>0</eCH-0110:total>
@@ -4526,32 +4558,36 @@
             <eCH-0110:question>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>DE</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Erster Vorschlag</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>Wollen Sie den ersten Vorschlag annehmen?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>FR</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Première Proposition</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>Acceptez-vous la première proposition ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>IT</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Prima Proposta</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>accettate la prima proposta ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
               <eCH-0155:ballotQuestionInfo>
                 <eCH-0155:language>RM</eCH-0155:language>
+                <eCH-0155:ballotQuestionTitle>Emprima Proposta</eCH-0155:ballotQuestionTitle>
                 <eCH-0155:ballotQuestion>acceptar l’emprima proposta ?</eCH-0155:ballotQuestion>
               </eCH-0155:ballotQuestionInfo>
             </eCH-0110:question>
             <eCH-0110:countOfAnswerYes>
-              <eCH-0110:total>1</eCH-0110:total>
+              <eCH-0110:total>3</eCH-0110:total>
             </eCH-0110:countOfAnswerYes>
             <eCH-0110:countOfAnswerNo>
-              <eCH-0110:total>0</eCH-0110:total>
+              <eCH-0110:total>2</eCH-0110:total>
             </eCH-0110:countOfAnswerNo>
             <eCH-0110:countOfAnswerInvalid>
               <eCH-0110:total>0</eCH-0110:total>
             </eCH-0110:countOfAnswerInvalid>
             <eCH-0110:countOfAnswerEmpty>
-              <eCH-0110:total>0</eCH-0110:total>
+              <eCH-0110:total>3</eCH-0110:total>
             </eCH-0110:countOfAnswerEmpty>
           </eCH-0110:standardBallot>
         </eCH-0110:ballotResult>
@@ -4581,16 +4617,16 @@
             </eCH-0155:ballotDescriptionInfo>
           </eCH-0110:ballotDescription>
           <eCH-0110:countOfReceivedBallotsTotal>
-            <eCH-0110:total>1</eCH-0110:total>
+            <eCH-0110:total>8</eCH-0110:total>
           </eCH-0110:countOfReceivedBallotsTotal>
           <eCH-0110:countOfAccountedBallotsTotal>
-            <eCH-0110:total>1</eCH-0110:total>
+            <eCH-0110:total>6</eCH-0110:total>
           </eCH-0110:countOfAccountedBallotsTotal>
           <eCH-0110:countOfUnaccountedBallotsTotal>
-            <eCH-0110:total>0</eCH-0110:total>
+            <eCH-0110:total>2</eCH-0110:total>
           </eCH-0110:countOfUnaccountedBallotsTotal>
           <eCH-0110:countOfUnaccountedBlankBallots>
-            <eCH-0110:total>0</eCH-0110:total>
+            <eCH-0110:total>2</eCH-0110:total>
           </eCH-0110:countOfUnaccountedBlankBallots>
           <eCH-0110:countOfUnaccountedInvalidBallots>
             <eCH-0110:total>0</eCH-0110:total>
@@ -4601,32 +4637,36 @@
               <eCH-0110:question>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
-                  <eCH-0155:ballotQuestion>Wollen Sie den Vorschlag annehmen?</eCH-0155:ballotQuestion>
+                  <eCH-0155:ballotQuestionTitle>Zweiter Vorschlag</eCH-0155:ballotQuestionTitle>
+                  <eCH-0155:ballotQuestion>Wollen Sie den zweiten Vorschlag annehmen?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Deuxième Proposition</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptez-vous la deuxième proposition ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Seconda Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Accettare la seconda proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Segunda Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptar la segunda proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
               </eCH-0110:question>
               <eCH-0110:countOfAnswerYes>
-                <eCH-0110:total>1</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfAnswerYes>
               <eCH-0110:countOfAnswerNo>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfAnswerNo>
               <eCH-0110:countOfAnswerInvalid>
                 <eCH-0110:total>0</eCH-0110:total>
               </eCH-0110:countOfAnswerInvalid>
               <eCH-0110:countOfAnswerEmpty>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfAnswerEmpty>
             </eCH-0110:questionInformation>
             <eCH-0110:questionInformation>
@@ -4634,32 +4674,36 @@
               <eCH-0110:question>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Gegenvorschlag</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Wollen Sie den Gegenvorschlag annehmen?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Contre Proposition</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptez-vous la contre proposition ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Contra Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Accettare la contra proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
                 <eCH-0155:ballotQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:ballotQuestionTitle>Cuntra Proposta</eCH-0155:ballotQuestionTitle>
                   <eCH-0155:ballotQuestion>Acceptar la cuntra proposta ?</eCH-0155:ballotQuestion>
                 </eCH-0155:ballotQuestionInfo>
               </eCH-0110:question>
               <eCH-0110:countOfAnswerYes>
-                <eCH-0110:total>1</eCH-0110:total>
+                <eCH-0110:total>4</eCH-0110:total>
               </eCH-0110:countOfAnswerYes>
               <eCH-0110:countOfAnswerNo>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>1</eCH-0110:total>
               </eCH-0110:countOfAnswerNo>
               <eCH-0110:countOfAnswerInvalid>
                 <eCH-0110:total>0</eCH-0110:total>
               </eCH-0110:countOfAnswerInvalid>
               <eCH-0110:countOfAnswerEmpty>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>1</eCH-0110:total>
               </eCH-0110:countOfAnswerEmpty>
             </eCH-0110:questionInformation>
             <eCH-0110:tieBreak>
@@ -4667,18 +4711,22 @@
               <eCH-0110:tieBreakQuestion>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>DE</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>Bei Gleichstand</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>FR</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>En cas d'égalité</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>En cas d'égalité : voulez-vous accepter la proposition ou la contre-proposition ?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>IT</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>In caso di parità di voti</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>In caso di parità di voti: volete accettare la proposta o la controproposta?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
                 <eCH-0155:tieBreakQuestionInfo>
                   <eCH-0155:language>RM</eCH-0155:language>
+                  <eCH-0155:tieBreakQuestionTitle>En connex cun l’egualitad</eCH-0155:tieBreakQuestionTitle>
                   <eCH-0155:tieBreakQuestion>En connex cun l’egualitad: vulais Vus acceptar la proposta u la cuntraproposta?</eCH-0155:tieBreakQuestion>
                 </eCH-0155:tieBreakQuestionInfo>
               </eCH-0110:tieBreakQuestion>
@@ -4686,18 +4734,18 @@
                 <eCH-0110:total>0</eCH-0110:total>
               </eCH-0110:countOfAnswerInvalid>
               <eCH-0110:countOfAnswerEmpty>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfAnswerEmpty>
               <eCH-0110:countInFavourOf>
                 <eCH-0110:questionIdentification>16f99be5-0ce6-4a81-ae8b-1817ceecaebc</eCH-0110:questionIdentification>
                 <eCH-0110:countOfValidAnswers>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfValidAnswers>
               </eCH-0110:countInFavourOf>
               <eCH-0110:countInFavourOf>
                 <eCH-0110:questionIdentification>b173aebb-7b2c-476a-97fa-c81d640e498a</eCH-0110:questionIdentification>
                 <eCH-0110:countOfValidAnswers>
-                  <eCH-0110:total>1</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfValidAnswers>
               </eCH-0110:countInFavourOf>
             </eCH-0110:tieBreak>
@@ -4734,10 +4782,10 @@
           <eCH-0110:countOfVotersTotal>32</eCH-0110:countOfVotersTotal>
         </eCH-0110:countOfVotersInformation>
         <eCH-0110:countOfReceivedBallotsTotal>
-          <eCH-0110:total>1</eCH-0110:total>
+          <eCH-0110:total>8</eCH-0110:total>
         </eCH-0110:countOfReceivedBallotsTotal>
         <eCH-0110:countOfAccountedBallots>
-          <eCH-0110:total>1</eCH-0110:total>
+          <eCH-0110:total>8</eCH-0110:total>
         </eCH-0110:countOfAccountedBallots>
         <eCH-0110:countOfUnaccountedBallots>
           <eCH-0110:total>0</eCH-0110:total>
@@ -4779,7 +4827,7 @@
           </eCH-0110:election>
           <eCH-0110:proportionalElection>
             <eCH-0110:countOfChangedBallotsWithPartyAffiliation>
-              <eCH-0110:total>1</eCH-0110:total>
+              <eCH-0110:total>8</eCH-0110:total>
             </eCH-0110:countOfChangedBallotsWithPartyAffiliation>
             <eCH-0110:countOfChangedBallotsWithoutPartyAffiliation>
               <eCH-0110:total>0</eCH-0110:total>
@@ -4815,19 +4863,19 @@
                 </eCH-0110:listDescription>
               </eCH-0110:listInformation>
               <eCH-0110:countOfChangedBallots>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfChangedBallots>
               <eCH-0110:countOfUnchangedBallots>
                 <eCH-0110:total>0</eCH-0110:total>
               </eCH-0110:countOfUnchangedBallots>
               <eCH-0110:countOfCandidateVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>13</eCH-0110:total>
               </eCH-0110:countOfCandidateVotes>
               <eCH-0110:countOfAdditionalVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>4</eCH-0110:total>
               </eCH-0110:countOfAdditionalVotes>
               <eCH-0110:countOfPartyVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>17</eCH-0110:total>
               </eCH-0110:countOfPartyVotes>
             </eCH-0110:list>
             <eCH-0110:list>
@@ -4858,19 +4906,19 @@
                 </eCH-0110:listDescription>
               </eCH-0110:listInformation>
               <eCH-0110:countOfChangedBallots>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfChangedBallots>
               <eCH-0110:countOfUnchangedBallots>
                 <eCH-0110:total>0</eCH-0110:total>
               </eCH-0110:countOfUnchangedBallots>
               <eCH-0110:countOfCandidateVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>11</eCH-0110:total>
               </eCH-0110:countOfCandidateVotes>
               <eCH-0110:countOfAdditionalVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfAdditionalVotes>
               <eCH-0110:countOfPartyVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>13</eCH-0110:total>
               </eCH-0110:countOfPartyVotes>
             </eCH-0110:list>
             <eCH-0110:list>
@@ -4907,13 +4955,13 @@
                 <eCH-0110:total>0</eCH-0110:total>
               </eCH-0110:countOfUnchangedBallots>
               <eCH-0110:countOfCandidateVotes>
-                <eCH-0110:total>5</eCH-0110:total>
+                <eCH-0110:total>9</eCH-0110:total>
               </eCH-0110:countOfCandidateVotes>
               <eCH-0110:countOfAdditionalVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfAdditionalVotes>
               <eCH-0110:countOfPartyVotes>
-                <eCH-0110:total>5</eCH-0110:total>
+                <eCH-0110:total>11</eCH-0110:total>
               </eCH-0110:countOfPartyVotes>
             </eCH-0110:list>
             <eCH-0110:list>
@@ -4944,19 +4992,19 @@
                 </eCH-0110:listDescription>
               </eCH-0110:listInformation>
               <eCH-0110:countOfChangedBallots>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>3</eCH-0110:total>
               </eCH-0110:countOfChangedBallots>
               <eCH-0110:countOfUnchangedBallots>
                 <eCH-0110:total>0</eCH-0110:total>
               </eCH-0110:countOfUnchangedBallots>
               <eCH-0110:countOfCandidateVotes>
-                <eCH-0110:total>1</eCH-0110:total>
+                <eCH-0110:total>5</eCH-0110:total>
               </eCH-0110:countOfCandidateVotes>
               <eCH-0110:countOfAdditionalVotes>
-                <eCH-0110:total>0</eCH-0110:total>
+                <eCH-0110:total>2</eCH-0110:total>
               </eCH-0110:countOfAdditionalVotes>
               <eCH-0110:countOfPartyVotes>
-                <eCH-0110:total>1</eCH-0110:total>
+                <eCH-0110:total>7</eCH-0110:total>
               </eCH-0110:countOfPartyVotes>
             </eCH-0110:list>
             <eCH-0110:list>
@@ -5044,7 +5092,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5053,7 +5101,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5074,7 +5122,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>2</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5118,7 +5166,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5136,7 +5184,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5148,7 +5196,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>3</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5210,7 +5258,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5222,7 +5270,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5257,7 +5305,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5296,7 +5344,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5331,7 +5379,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5340,7 +5388,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5349,7 +5397,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5358,7 +5406,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5370,7 +5418,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>5</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5432,7 +5480,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5444,7 +5492,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5479,7 +5527,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5506,7 +5554,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5518,7 +5566,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>3</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5562,7 +5610,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5571,7 +5619,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5580,7 +5628,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5592,7 +5640,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>5</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5784,7 +5832,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5814,7 +5862,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5849,7 +5897,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5858,7 +5906,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5888,7 +5936,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>2</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -5941,7 +5989,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5950,7 +5998,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -5962,7 +6010,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>3</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -6006,7 +6054,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6015,7 +6063,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>1</eCH-0110:total>
+                  <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6024,7 +6072,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6036,7 +6084,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>3</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -6089,7 +6137,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>1</eCH-0110:total>
+                  <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6110,7 +6158,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -6145,7 +6193,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6163,7 +6211,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>1</eCH-0110:total>
+                  <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6219,7 +6267,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6228,7 +6276,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6237,7 +6285,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>1</eCH-0110:total>
+                  <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6258,7 +6306,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>2</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -6311,7 +6359,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>1</eCH-0110:total>
+                  <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6320,7 +6368,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6332,7 +6380,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>2</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -6367,7 +6415,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>1</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6406,7 +6454,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>0</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
             <eCH-0110:candidate>
               <eCH-0110:candidateInformation>
@@ -6459,7 +6507,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>1</eCH-0110:total>
+                  <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6468,7 +6516,7 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromUnchangedBallots>
                 <eCH-0110:countOfvotesFromChangedBallots>
-                  <eCH-0110:total>0</eCH-0110:total>
+                  <eCH-0110:total>2</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
               <eCH-0110:listResults>
@@ -6480,14 +6528,14 @@
                   <eCH-0110:total>0</eCH-0110:total>
                 </eCH-0110:countOfvotesFromChangedBallots>
               </eCH-0110:listResults>
-              <eCH-0110:countOfVotesTotal>1</eCH-0110:countOfVotesTotal>
+              <eCH-0110:countOfVotesTotal>2</eCH-0110:countOfVotesTotal>
             </eCH-0110:candidate>
           </eCH-0110:proportionalElection>
         </eCH-0110:electionResults>
       </eCH-0110:electionGroupResults>
     </eCH-0110:countingCircleResults>
     <eCH-0110:extension>
-      <signature>kTlpKntZaUn313w9kIil7O7bGqLI+v2umjdg0+i6hWby1Ed9wq1FDWxKeStq5BT0SStZyHKqK3fWtpJjlbZCfWevXxS0XO3fPQUkRRJ+CNlVc0cDmdwarcE8dO/dX5t+YCRoYmG8nxkL2wxqB2Fkh8DuzeOA5Xem8XTOywwTd1qvVQ8wF5I6XyOBHfmNI8lT2s4X1Px8o/2E6aAclVKMRu3BXwYYD7HC/4aOe9GfZ/B3aJInWPIaE/b8M9XqDLCxFyqKrNMS9ZEAKjJHSYX4Xec246Br3Zuv/pIuAQ/3XeqjTuMjHv5DTaEuFKp6g1p0dO8H9jMukYeUeJq8G3ogcciDdaoAhK6pEOhO26ilyoExHla3v4BAG6t13WaHZ7u+iKkvp8YXB6StZFdy0qfQvlj2R/36Ho9mkeZzku2ryipm0OetGZ9IKAqgfHlTxwrDCeJRTFuHcI4ZUlWpXck0xkzmLdr3WMg5HyElac+3Zxa+y/OZPVj4yC4Pg88qo8R1</signature>
+      <signature>PJs4xNXZytiwsvGNNxHoiIcrxD25fJ78dkF1Z1k74ko1rNBy2zT6QMJQlIKI2HiKmuhDWqhlFnnT9oOHyJxXUDfUHEqskRvd06IG+aXh3v7+L90l3R3Je9hIGGDzxPfnPrKTmh3aX3O6xqZV2GqTVB60Zp76i9Jmn7z+O/k2V05742y/uDIcgpytszsd/HamCs1n6O4Z25Cg/5SXrDvDJmwD2gnqEhoD6kPThQUepk03U9iuxGznf1FX/NskZYf/2GLrB67B6gD7+raIn4zTc8/lbnYTx4/XzKG5yuVW8aW1GgiIPl04Yqd7A4unc6Im1aKlKlIcGY95U8nk/6mUHKOTozHZQo0TkVw20jEhtepYdxzaZ+xEwtKPXBOmfRD7zzBBRJA60YqKGdffAe8C5Fg4ZAob8HPc48jsDWCYTyOjn059KjlZa8Sh/biveK0rqadGuOlm3XEQ+OF4bx6ekcXYagWXluS70qi74rDyXLdTce2xYU9GjPZTDZwaNSKZ</signature>
     </eCH-0110:extension>
   </eCH-0110:resultDelivery>
 </eCH-0110:delivery>

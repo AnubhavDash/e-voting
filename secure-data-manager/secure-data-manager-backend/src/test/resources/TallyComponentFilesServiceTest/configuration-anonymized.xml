@@ -1,13 +1,13 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <configuration xmlns="http://www.evoting.ch/xmlns/config/5">
   <header>
-    <fileDate>2023-11-29T17:21:56.975+01:00</fileDate>
+    <fileDate>2023-12-18T17:28:20.911+01:00</fileDate>
     <voterTotal>43</voterTotal>
   </header>
   <contest>
     <contestIdentification>Post_E2E_DEV</contestIdentification>
     <contestDefaultLanguage>de</contestDefaultLanguage>
-    <contestDate>2022-11-25</contestDate>
+    <contestDate>2027-11-25</contestDate>
     <contestDescription>
       <contestDescriptionInfo>
         <language>de</language>
@@ -26,8 +26,8 @@
         <contestDescription>Urnengang Template (rm)</contestDescription>
       </contestDescriptionInfo>
     </contestDescription>
-    <evotingFromDate>2022-12-14T07:00:00+01:00</evotingFromDate>
-    <evotingToDate>2023-12-14T23:00:00+01:00</evotingToDate>
+    <evotingFromDate>2023-12-06T07:00:00+01:00</evotingFromDate>
+    <evotingToDate>2027-11-25T23:00:00+01:00</evotingToDate>
     <adminBoard>
       <adminBoardIdentification>Post_E2E_DEV</adminBoardIdentification>
       <adminBoardName>Post_E2E_DEV</adminBoardName>
@@ -3038,19 +3038,23 @@
           <partyAffiliation>
             <partyAffiliationInfo>
               <language>de</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+              <partyAffiliationShort>RP</partyAffiliationShort>
+              <partyAffiliationLong>Rote Partei</partyAffiliationLong>
             </partyAffiliationInfo>
             <partyAffiliationInfo>
               <language>fr</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+              <partyAffiliationShort>RP</partyAffiliationShort>
+              <partyAffiliationLong>Rote Partei</partyAffiliationLong>
             </partyAffiliationInfo>
             <partyAffiliationInfo>
               <language>it</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+              <partyAffiliationShort>RP</partyAffiliationShort>
+              <partyAffiliationLong>Rote Partei</partyAffiliationLong>
             </partyAffiliationInfo>
             <partyAffiliationInfo>
               <language>rm</language>
-              <partyAffiliationShort>Rote Partei</partyAffiliationShort>
+              <partyAffiliationShort>RP</partyAffiliationShort>
+              <partyAffiliationLong>Rote Partei</partyAffiliationLong>
             </partyAffiliationInfo>
           </partyAffiliation>
           <eligibility>explicit</eligibility>
@@ -3090,6 +3094,24 @@
               <displayLineText>29.11.1961, Wil</displayLineText>
             </displayLineInfo>
           </displayCandidateLine2>
+          <displayCandidateLine4>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>Rote Partei</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>Rote Partei</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>Rote Partei</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>Rote Partei</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine4>
         </candidate>
         <candidate>
           <candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
@@ -3150,19 +3172,23 @@
           <partyAffiliation>
             <partyAffiliationInfo>
               <language>de</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+              <partyAffiliationShort>GP</partyAffiliationShort>
+              <partyAffiliationLong>Gelbe Partei</partyAffiliationLong>
             </partyAffiliationInfo>
             <partyAffiliationInfo>
               <language>fr</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+              <partyAffiliationShort>GP</partyAffiliationShort>
+              <partyAffiliationLong>Gelbe Partei</partyAffiliationLong>
             </partyAffiliationInfo>
             <partyAffiliationInfo>
               <language>it</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+              <partyAffiliationShort>GP</partyAffiliationShort>
+              <partyAffiliationLong>Gelbe Partei</partyAffiliationLong>
             </partyAffiliationInfo>
             <partyAffiliationInfo>
               <language>rm</language>
-              <partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
+              <partyAffiliationShort>GP</partyAffiliationShort>
+              <partyAffiliationLong>Gelbe Partei</partyAffiliationLong>
             </partyAffiliationInfo>
           </partyAffiliation>
           <eligibility>explicit</eligibility>
@@ -3202,6 +3228,24 @@
               <displayLineText>29.11.1954, Wil</displayLineText>
             </displayLineInfo>
           </displayCandidateLine2>
+          <displayCandidateLine4>
+            <displayLineInfo>
+              <language>de</language>
+              <displayLineText>Gelbe Partei</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>fr</language>
+              <displayLineText>Gelbe Partei</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>it</language>
+              <displayLineText>Gelbe Partei</displayLineText>
+            </displayLineInfo>
+            <displayLineInfo>
+              <language>rm</language>
+              <displayLineText>Gelbe Partei</displayLineText>
+            </displayLineInfo>
+          </displayCandidateLine4>
         </candidate>
         <list>
           <listIdentification>ca127938-5e2f-372f-8a4e-a0cb1da35b3b</listIdentification>
@@ -3333,18 +3377,22 @@
             <ballotQuestion>
               <ballotQuestionInfo>
                 <language>de</language>
+                <ballotQuestionTitle>Erster Vorschlag</ballotQuestionTitle>
                 <ballotQuestion>Wollen Sie den ersten Vorschlag annehmen?</ballotQuestion>
               </ballotQuestionInfo>
               <ballotQuestionInfo>
                 <language>fr</language>
+                <ballotQuestionTitle>Première Proposition</ballotQuestionTitle>
                 <ballotQuestion>Acceptez-vous la première proposition ?</ballotQuestion>
               </ballotQuestionInfo>
               <ballotQuestionInfo>
                 <language>it</language>
+                <ballotQuestionTitle>Prima Proposta</ballotQuestionTitle>
                 <ballotQuestion>accettate la prima proposta ?</ballotQuestion>
               </ballotQuestionInfo>
               <ballotQuestionInfo>
                 <language>rm</language>
+                <ballotQuestionTitle>Emprima Proposta</ballotQuestionTitle>
                 <ballotQuestion>acceptar l’emprima proposta ?</ballotQuestion>
               </ballotQuestionInfo>
             </ballotQuestion>
@@ -3448,18 +3496,22 @@
               <ballotQuestion>
                 <ballotQuestionInfo>
                   <language>de</language>
-                  <ballotQuestion>Wollen Sie den Vorschlag annehmen?</ballotQuestion>
+                  <ballotQuestionTitle>Zweiter Vorschlag</ballotQuestionTitle>
+                  <ballotQuestion>Wollen Sie den zweiten Vorschlag annehmen?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>fr</language>
+                  <ballotQuestionTitle>Deuxième Proposition</ballotQuestionTitle>
                   <ballotQuestion>Acceptez-vous la deuxième proposition ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>it</language>
+                  <ballotQuestionTitle>Seconda Proposta</ballotQuestionTitle>
                   <ballotQuestion>Accettare la seconda proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>rm</language>
+                  <ballotQuestionTitle>Segunda Proposta</ballotQuestionTitle>
                   <ballotQuestion>Acceptar la segunda proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
               </ballotQuestion>
@@ -3536,18 +3588,22 @@
               <ballotQuestion>
                 <ballotQuestionInfo>
                   <language>de</language>
+                  <ballotQuestionTitle>Gegenvorschlag</ballotQuestionTitle>
                   <ballotQuestion>Wollen Sie den Gegenvorschlag annehmen?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>fr</language>
+                  <ballotQuestionTitle>Contre Proposition</ballotQuestionTitle>
                   <ballotQuestion>Acceptez-vous la contre proposition ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>it</language>
+                  <ballotQuestionTitle>Contra Proposta</ballotQuestionTitle>
                   <ballotQuestion>Accettare la contra proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>rm</language>
+                  <ballotQuestionTitle>Cuntra Proposta</ballotQuestionTitle>
                   <ballotQuestion>Acceptar la cuntra proposta ?</ballotQuestion>
                 </ballotQuestionInfo>
               </ballotQuestion>
@@ -3624,18 +3680,22 @@
               <ballotQuestion>
                 <ballotQuestionInfo>
                   <language>de</language>
+                  <ballotQuestionTitle>Bei Gleichstand</ballotQuestionTitle>
                   <ballotQuestion>Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>fr</language>
+                  <ballotQuestionTitle>En cas d'égalité</ballotQuestionTitle>
                   <ballotQuestion>En cas d'égalité : voulez-vous accepter la proposition ou la contre-proposition ?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>it</language>
+                  <ballotQuestionTitle>In caso di parità di voti</ballotQuestionTitle>
                   <ballotQuestion>In caso di parità di voti: volete accettare la proposta o la controproposta?</ballotQuestion>
                 </ballotQuestionInfo>
                 <ballotQuestionInfo>
                   <language>rm</language>
+                  <ballotQuestionTitle>En connex cun l’egualitad</ballotQuestionTitle>
                   <ballotQuestion>En connex cun l’egualitad: vulais Vus acceptar la proposta u la cuntraproposta?</ballotQuestion>
                 </ballotQuestionInfo>
               </ballotQuestion>
@@ -3714,8 +3774,8 @@
       <authorizationName>CH_Testurne1</authorizationName>
       <authorizationAlias>516e2551-ee42-3401-9988-7dfebd0ac0c0</authorizationAlias>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2022-12-14T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2023-12-14T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -3734,8 +3794,8 @@
       <authorizationName>CH_Testurne2</authorizationName>
       <authorizationAlias>ec1ce02e-9b9b-3756-8d99-5bfd68678f6b</authorizationAlias>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2022-12-14T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2023-12-14T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -3765,8 +3825,8 @@
       <authorizationName>CH_Testurne3</authorizationName>
       <authorizationAlias>7228df42-9812-3434-a123-7af149a88672</authorizationAlias>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2022-12-14T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2023-12-14T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -3785,8 +3845,8 @@
       <authorizationName>CH_Testurne4</authorizationName>
       <authorizationAlias>88ac0932-b73a-3d2b-b04a-44a16176a5e9</authorizationAlias>
       <authorizationTest>true</authorizationTest>
-      <authorizationFromDate>2022-12-14T07:00:00+01:00</authorizationFromDate>
-      <authorizationToDate>2023-12-14T23:00:00+01:00</authorizationToDate>
+      <authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
+      <authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
       <authorizationGracePeriod>900</authorizationGracePeriod>
       <authorizationObject>
         <domainOfInfluence>
@@ -4319,5 +4379,5 @@
       <voterType>SWISSABROAD</voterType>
     </voter>
   </register>
-  <signature>U1fQlewhMDshy3zEbiOikd6NcI3mDzLuCJDHODKrXIzYhLxsD/kDRYndFFOL9hL22jZRzrTVQ0z01Q7e6lYMGaiKzOJc0RATHtV/LHb+dHD0LvdTma1MTKptl1+1dfLKuZIx012Ce5bQJuOX4auoWZE7EhBqfKt2Rov+4qE38MmvOdeEqfUfDd1o4z/rnckXaZMQmZojjkR3eSjILry43XlqAeqnokuVkihNkZY/nYWjX/LsR0hKcqsu/j4dXsbuOAh80A41doZwYbljWBqYxltch72hPfxzVfDZ2kxQiuxtJw+OTpbqFw91bNgf8JLd0850QI2dYhvmKrdfFbjlwq6eDQ680mbcsYvdBIDCgFx/UkmKkwriIVvK5rAjnKrAwVaoKW5ct/xyOOWAM6a8LX+ndkYvm4ArNJ9zUYk34UPMfIt+RwZRt9lLeNR3xxccQM1q76TuTvR0WeoBgdNeg5GAEqxfBpqlERpTuxN3un703RQzg+j6u64jjm9916MB</signature>
+  <signature>HTZNTeVxFy4OFH374P2sdnqZTBFG1mZFUrS77dOlQtKd8iKS5bTb3Cw3r6Jhc/uSunr+IdaeRAWX/xHTRq7YHkFKDK8OoUzcF23oI70REmNwsfNhF5g2J63UkYMes573AQuqw/nYhWTLhZBvhfmbkDfGf5WzNjF/8JDKqA5RHUQc4Q6RpHojz6/lzxx6mGVrSZ/5zeuJNfb/CQ3FZS7V7OCphE5HTROYpu/irElJOKRFEo3ikeZ9FkcvJ0YkNZIr3E42xlToLm6uwe/eTz6eheqcShNJX1tusuhNRRdnWzZhk5EQnxHTShNBlNJKonBEMaK6zzaCyFXWXntuRSrn/aOiC900Wf8eeOmIl7a2ivKOL7NalliZ0W+yWxmveIC6FPCuDgkOrGepUAjLpNbfpZ45JH9UDWiYGXrCaVlQmo/nJ3ddwyY8JiJASOcElZPfLOTZlCLq1JIxWCGbJVqE3CW1ZtiXYJDBTrxFwkyjiHkr24Kh5kiNzVMQPe10AZ/V</signature>
 </configuration>
