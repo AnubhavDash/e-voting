@@ -3,12 +3,15 @@
  */
 package ch.post.it.evoting.votingserver.processor;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,10 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -80,12 +83,15 @@ public class SetupComponentPublicKeysService {
 		messageHandler.sendMessage(setupComponentPublicKeysPayload, correlationId);
 	}
 
-	public void onResponse(final String correlationId, final SetupComponentPublicKeysResponsePayload lastSetupComponentPublicKeysResponsePayload) {
+	public void onResponse(final String correlationId, final List<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(lastSetupComponentPublicKeysResponsePayload);
+		checkNotNull(setupComponentPublicKeysResponsePayloads);
+		final List<SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloadsCopy = setupComponentPublicKeysResponsePayloads.stream()
+				.map(Preconditions::checkNotNull).toList();
+		checkArgument(setupComponentPublicKeysResponsePayloadsCopy.size() == NODE_IDS.size());
 
-		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]",
-				lastSetupComponentPublicKeysResponsePayload.electionEventId());
+		final String electionEventId = setupComponentPublicKeysResponsePayloadsCopy.get(0).electionEventId();
+		LOGGER.info("Setup component public keys successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
 	}
 
 	/**
@@ -155,13 +161,10 @@ public class SetupComponentPublicKeysService {
 				serializedElectoralBoardSchnorrProofs, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey);
 	}
 
-	public MessageHandler.ResponseMessageData extractMessageData(SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
+	public int extractNodeId(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
 		checkNotNull(setupComponentPublicKeysResponsePayload);
 
-		final String electionEventId = setupComponentPublicKeysResponsePayload.electionEventId();
-		final int nodeId = setupComponentPublicKeysResponsePayload.nodeId();
-
-		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(setupComponentPublicKeysResponsePayload));
+		return setupComponentPublicKeysResponsePayload.nodeId();
 	}
 
 	public SetupComponentPublicKeysResponsePayload deserialize(final byte[] bytes) {

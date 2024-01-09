@@ -3,16 +3,20 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
@@ -30,8 +34,10 @@ public class LongVoteCastReturnCodesAllowListService {
 
 	private final ResponseCompletionService responseCompletionService;
 
-	public LongVoteCastReturnCodesAllowListService(final Serializer serializer, MessageHandler messageHandler,
-			ResponseCompletionService responseCompletionService) {
+	public LongVoteCastReturnCodesAllowListService(
+			final Serializer serializer,
+			final MessageHandler messageHandler,
+			final ResponseCompletionService responseCompletionService) {
 		this.serializer = serializer;
 		this.messageHandler = messageHandler;
 		this.responseCompletionService = responseCompletionService;
@@ -63,24 +69,25 @@ public class LongVoteCastReturnCodesAllowListService {
 
 	@Transactional
 	public void onResponse(final String correlationId,
-			final LongVoteCastReturnCodesAllowListResponsePayload lastLongVoteCastReturnCodesAllowListResponsePayload) {
+			final List<LongVoteCastReturnCodesAllowListResponsePayload> longVoteCastReturnCodesAllowListResponsePayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(lastLongVoteCastReturnCodesAllowListResponsePayload);
+		checkNotNull(longVoteCastReturnCodesAllowListResponsePayloads);
+		final List<LongVoteCastReturnCodesAllowListResponsePayload> longVoteCastReturnCodesAllowListResponsePayloadsCopy = longVoteCastReturnCodesAllowListResponsePayloads.stream()
+				.map(Preconditions::checkNotNull).toList();
+		checkArgument(longVoteCastReturnCodesAllowListResponsePayloadsCopy.size() == NODE_IDS.size());
 
-		final String contextId = ContextIdExtractor.extract(lastLongVoteCastReturnCodesAllowListResponsePayload);
+		final String contextId = ContextIdExtractor.extract(longVoteCastReturnCodesAllowListResponsePayloadsCopy.get(0));
 
 		LOGGER.info("Successfully uploaded long vote cast return codes allow list. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		responseCompletionService.notifyCompleted(correlationId);
 	}
 
-	public MessageHandler.ResponseMessageData extractMessageData(
+	public int extractNodeId(
 			final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload) {
 		checkNotNull(longVoteCastReturnCodesAllowListResponsePayload);
 
-		return new MessageHandler.ResponseMessageData(longVoteCastReturnCodesAllowListResponsePayload.electionEventId(),
-				longVoteCastReturnCodesAllowListResponsePayload.nodeId(),
-				ContextIdExtractor.extract(longVoteCastReturnCodesAllowListResponsePayload));
+		return longVoteCastReturnCodesAllowListResponsePayload.nodeId();
 	}
 
 	public LongVoteCastReturnCodesAllowListResponsePayload deserializePayload(final byte[] messageBytes) {

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
@@ -15,8 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -24,7 +26,6 @@ import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionCompletableFuture;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventContextService;
 
 @Service
@@ -32,19 +33,16 @@ public class KeyGenerationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationService.class);
 
-	private final CommandFacade commandFacade;
 	private final ResponseCompletionService responseCompletionService;
 	private final ElectionEventContextService electionEventContextService;
 	private final MessageHandler messageHandler;
 	private final Serializer serializer;
 
 	public KeyGenerationService(
-			final CommandFacade commandFacade,
 			final ResponseCompletionService responseCompletionService,
 			final ElectionEventContextService electionEventContextService,
 			final MessageHandler messageHandler,
 			final Serializer serializer) {
-		this.commandFacade = commandFacade;
 		this.responseCompletionService = responseCompletionService;
 		this.electionEventContextService = electionEventContextService;
 		this.messageHandler = messageHandler;
@@ -87,29 +85,24 @@ public class KeyGenerationService {
 	}
 
 	@Transactional
-	public void onResponse(final String correlationId, final ControlComponentPublicKeysPayload lastReceivedControlComponentPublicKeysPayload) {
+	public void onResponse(final String correlationId, final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(lastReceivedControlComponentPublicKeysPayload);
+		checkNotNull(controlComponentPublicKeysPayloads);
+		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloadsCopy = controlComponentPublicKeysPayloads.stream()
+				.map(Preconditions::checkNotNull).toList();
+		checkArgument(controlComponentPublicKeysPayloadsCopy.size() == NODE_IDS.size());
 
-		final List<Command> allMessagesWithCorrelationId = commandFacade.getAllNodesResponses(correlationId);
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = allMessagesWithCorrelationId.stream()
-				.map(Command::getResponsePayload)
-				.map(bytes -> serializer.deserialize(bytes, ControlComponentPublicKeysPayload.class))
-				.toList();
+		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloadsCopy);
 
-		responseCompletionService.notifyResponseCompleted(correlationId, controlComponentPublicKeysPayloads);
-
-		final String electionEventId = lastReceivedControlComponentPublicKeysPayload.getElectionEventId();
+		final String electionEventId = controlComponentPublicKeysPayloadsCopy.get(0).getElectionEventId();
 		LOGGER.info("Successfully uploaded election event context and requested CC keys. [electionEventId: {}, correlationId: {}]",
 				electionEventId, correlationId);
 	}
 
-	public MessageHandler.ResponseMessageData extractMessageData(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
+	public int extractNodeId(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload) {
 		checkNotNull(controlComponentPublicKeysPayload);
 
-		final String contextId = controlComponentPublicKeysPayload.getElectionEventId();
-		return new MessageHandler.ResponseMessageData(controlComponentPublicKeysPayload.getElectionEventId(),
-				controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId(), contextId);
+		return controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 	}
 
 	public ControlComponentPublicKeysPayload deserialize(final byte[] messageBytes) {

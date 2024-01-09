@@ -16,6 +16,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.base.Preconditions;
+import com.google.common.collect.MoreCollectors;
+
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
@@ -34,8 +37,7 @@ public class MixDecryptOnlineService {
 	public MixDecryptOnlineService(
 			final Serializer serializer,
 			final MessageHandler messageHandler,
-			final MixnetPayloadService mixnetPayloadService
-	) {
+			final MixnetPayloadService mixnetPayloadService) {
 		this.serializer = serializer;
 		this.messageHandler = messageHandler;
 		this.mixnetPayloadService = mixnetPayloadService;
@@ -58,9 +60,13 @@ public class MixDecryptOnlineService {
 	}
 
 	@Transactional
-	public void onResponse(final String correlationId, final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
+	public void onResponse(final String correlationId, final List<MixDecryptOnlineResponsePayload> mixDecryptOnlineResponsePayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(mixDecryptOnlineResponsePayload);
+		checkNotNull(mixDecryptOnlineResponsePayloads);
+		final List<MixDecryptOnlineResponsePayload> mixDecryptOnlineResponsePayloadsCopy = mixDecryptOnlineResponsePayloads.stream()
+				.map(Preconditions::checkNotNull).toList();
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = mixDecryptOnlineResponsePayloadsCopy.stream()
+				.collect(MoreCollectors.onlyElement());
 
 		final String electionEventId = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getElectionEventId();
 		final String ballotBoxId = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getBallotBoxId();
@@ -103,12 +109,10 @@ public class MixDecryptOnlineService {
 		}
 	}
 
-	public MessageHandler.ResponseMessageData extractMessageData(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
+	public int extractNodeId(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
 		checkNotNull(mixDecryptOnlineResponsePayload);
 
-		final String contextId = getContextId(mixDecryptOnlineResponsePayload);
-		return new MessageHandler.ResponseMessageData(mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getElectionEventId(),
-				mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getNodeId(), contextId);
+		return mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getNodeId();
 	}
 
 	public MixDecryptOnlineResponsePayload deserialize(final byte[] messageBytes) {
@@ -116,14 +120,5 @@ public class MixDecryptOnlineService {
 		final byte[] messageBytesCopy = Arrays.copyOf(messageBytes, messageBytes.length);
 
 		return serializer.deserialize(messageBytesCopy, MixDecryptOnlineResponsePayload.class);
-	}
-
-	private String getContextId(final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload) {
-		checkNotNull(mixDecryptOnlineResponsePayload);
-
-		final String electionEventId = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getElectionEventId();
-		final String ballotBoxId = mixDecryptOnlineResponsePayload.controlComponentBallotBoxPayload().getBallotBoxId();
-
-		return String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 	}
 }

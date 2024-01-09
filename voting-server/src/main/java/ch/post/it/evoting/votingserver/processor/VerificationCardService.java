@@ -153,6 +153,21 @@ public class VerificationCardService {
 		verificationCardStateService.addToListOfSuccessfulAuthenticationChallenges(verificationCard, timeStepT1, authenticationChallenge);
 	}
 
+
+	/**
+	 * Gets the count of unsuccessful confirmation attempts
+
+	 * @param verificationCardId the id of the verification card to update. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if {@code verificationCardId} is null.
+	 * @throws FailedValidationException if {@code verificationCardId} is not a valid UUID.
+	 */
+	@Transactional
+	public int getUnsuccessfulConfirmationAttemptCount(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		return verificationCardStateService.getUnsuccessfulConfirmationAttemptCount(verificationCardId);
+	}
+
 	/**
 	 * Increments the confirmation attempts and updates the verification card state to :
 	 * <li>{@link VerificationCardState#SENT} if there are still some confirmation attempts left.</li>

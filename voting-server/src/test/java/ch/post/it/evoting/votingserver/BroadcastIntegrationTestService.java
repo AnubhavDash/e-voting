@@ -5,33 +5,40 @@ package ch.post.it.evoting.votingserver;
 
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static com.google.common.base.Preconditions.checkState;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.awaitility.Awaitility.await;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.LinkedList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
+import org.mockito.Mockito;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.jms.core.JmsTemplate;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 
-import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandRepository;
-import ch.post.it.evoting.commandmessaging.CommandService;
-import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.InProgressMessageService;
 
 /**
  * Helper class to test broadcasting to CCs.
@@ -40,18 +47,66 @@ import ch.post.it.evoting.commandmessaging.Context;
 public class BroadcastIntegrationTestService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BroadcastIntegrationTestService.class);
-
+	private final LinkedBlockingQueue<String> correlationQueue = new LinkedBlockingQueue<>(20);
+	private final Cache<String, HashMap<Integer, byte[]>> correlationCache = Caffeine.newBuilder().expireAfterWrite(120, TimeUnit.SECONDS)
+			.maximumSize(100)
+			.build();
 	@Autowired
 	private ObjectMapper objectMapper;
 
 	@Autowired
-	private CommandService commandService;
-
-	@Autowired
-	private CommandRepository commandRepository;
-
-	@Autowired
 	private JmsTemplate jmsTemplate;
+
+	@SpyBean
+	private InProgressMessageService inProgressMessageService;
+
+	@PostConstruct
+	public void initialize() {
+		doAnswer(invocation -> {
+			final Object[] args = invocation.getArguments();
+			final String correlationId = (String) args[0];
+			final int nodeId = (int) args[1];
+
+			invocation.callRealMethod();
+			notifyRequestEvent(correlationId, nodeId);
+			return null;
+		}).when(inProgressMessageService).storeRequest(Mockito.anyString(), Mockito.anyInt());
+
+		doAnswer(invocation -> {
+			final Object[] args = invocation.getArguments();
+			final String correlationId = (String) args[0];
+			final int nodeId = (int) args[1];
+			final byte[] payload = (byte[]) args[2];
+
+			invocation.callRealMethod();
+			notifyResponseEvent(correlationId, nodeId, payload);
+			return null;
+		}).when(inProgressMessageService).storeResponse(anyString(), anyInt(), any());
+	}
+
+	private void notifyRequestEvent(final String correlationId, final int nodeId) {
+		checkNotNull(correlationId);
+		checkArgument(NODE_IDS.contains(nodeId));
+
+		if (correlationCache.getIfPresent(correlationId) == null) {
+			correlationCache.put(correlationId, new HashMap<>());
+			correlationQueue.offer(correlationId);
+		}
+	}
+
+	private void notifyResponseEvent(final String correlationId, final int nodeId, final byte[] payload) {
+		checkNotNull(correlationId);
+		checkArgument(NODE_IDS.contains(nodeId));
+		checkNotNull(payload);
+
+		final HashMap<Integer, byte[]> nodeResponses = checkNotNull(correlationCache.getIfPresent(correlationId));
+		nodeResponses.put(nodeId, payload);
+		correlationCache.put(correlationId, nodeResponses);
+	}
+
+	public String waitForNextCorrelationId() throws InterruptedException {
+		return correlationQueue.poll(120, TimeUnit.SECONDS);
+	}
 
 	/**
 	 * Simulate CCs message consumer.
@@ -96,62 +151,34 @@ public class BroadcastIntegrationTestService {
 		}
 	}
 
-	public <T> List<T> getResponsePayloads(final Context context, final String contextId, final Class<T> clazz) {
-		final List<T> result = new LinkedList<>();
-		NODE_IDS.forEach(nodeId -> {
-			final CommandId commandId = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
-			final List<Command> requests = commandService.findSemanticallyIdenticalCommand(commandId);
-			checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "
-					+ "to this test. We should make sure that IT tests on real queues don't run in parallel. ");
-			if (requests.size() == 1 && requests.get(0).getResponsePayload() != null) {
-				try {
-					result.add(objectMapper.readValue(requests.get(0).getResponsePayload(), clazz));
-				} catch (final IOException e) {
-					throw new UncheckedIOException(e);
-				}
-			}
+	public <T> List<T> getResponsePayloads(final String correlationId, final Class<T> clazz) {
 
-		});
-		return result;
+		final HashMap<Integer, byte[]> nodeResponses = checkNotNull(correlationCache.getIfPresent(correlationId));
+		return nodeResponses.values().stream().map(val -> {
+			try {
+				return objectMapper.readValue(val, clazz);
+			} catch (final IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}).toList();
 	}
 
 	/**
 	 * Wait with timeout for broadcast response to have been saved
 	 */
-	public void awaitBroadcastResponseSaved(final Context context, final String contextId, final long timeout, final TimeUnit unit) {
+	public void awaitBroadcastResponseSaved(final String correlationId, final long timeout, final TimeUnit unit) {
 		await().atMost(timeout, unit)
-				.until(() -> NODE_IDS.stream().allMatch(nodeId -> responseSaved(context, contextId, nodeId)));
-	}
-
-	private boolean responseSaved(final Context context, final String contextId, final int nodeId) {
-		final CommandId command = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
-		final List<Command> requests = commandService.findSemanticallyIdenticalCommand(command);
-		checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "
-				+ "to this test. We should make sure that IT tests on real queues don't run in parallel. ");
-		final boolean requestFound = requests.size() == 1;
-		LOGGER.debug("Request found?: {} [Context: {}, contextId:{}, nodeId:{}]", requestFound, context, contextId, nodeId);
-		return requestFound && requests.get(0).getResponsePayload() != null;
+				.until(() -> {
+					final HashMap<Integer, byte[]> nodeResponses = checkNotNull(correlationCache.getIfPresent(correlationId));
+					return nodeResponses.keySet().size() == NODE_IDS.size();
+				});
 	}
 
 	/**
 	 * Wait with timeout for broadcast request to have been saved
 	 */
-	public void awaitBroadcastRequestsSaved(final Context context, final String contextId, final long timeout, final TimeUnit unit) {
+	public void awaitBroadcastRequestsSaved(final String correlationId, final long timeout, final TimeUnit unit) {
 		await().atMost(timeout, unit)
-				.until(() -> NODE_IDS.stream().allMatch(nodeId -> requestSaved(context, contextId, nodeId)));
-	}
-
-	private boolean requestSaved(final Context context, final String contextId, final int nodeId) {
-		final CommandId command = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
-		final List<Command> requests = commandService.findSemanticallyIdenticalCommand(command);
-		checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "
-				+ "to this test. We should make sure that IT tests on real queues don't run in parallel. ");
-		final boolean requestFound = requests.size() == 1;
-		LOGGER.debug("Request found?: {} [Context: {}, contextId:{}, nodeId:{}]", requestFound, context, contextId, nodeId);
-		return requestFound;
-	}
-
-	public void cleanUpOrchestrator() {
-		commandRepository.deleteAll();
+				.until(() -> correlationCache.getIfPresent(correlationId) != null);
 	}
 }

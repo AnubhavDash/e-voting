@@ -64,6 +64,8 @@ class EncryptedLongReturnCodeSharesServiceTest {
 	private static EncLongCodeShareRepository encLongCodeShareRepository;
 	private static EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
+	private static QueuedComputeChunkIdsService queuedComputeChunkIdsService;
+
 	private String electionEventId;
 	private String verificationCardSetId;
 	private int chunkId;
@@ -75,8 +77,9 @@ class EncryptedLongReturnCodeSharesServiceTest {
 		messageHandler = mock(MessageHandler.class);
 		objectMapper = DomainObjectMapper.getNewInstance();
 		encLongCodeShareRepository = mock(EncLongCodeShareRepository.class);
+		queuedComputeChunkIdsService = mock(QueuedComputeChunkIdsService.class);
 		encryptedLongReturnCodeSharesService = new EncryptedLongReturnCodeSharesService(messageHandler, encLongCodeShareRepository,
-				new Serializer(objectMapper));
+				queuedComputeChunkIdsService, new Serializer(objectMapper));
 	}
 
 	@BeforeEach

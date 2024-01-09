@@ -47,12 +47,13 @@ class ControlComponenthlVCCPayloadTest {
 	void serialisationDeserialisationCycleWorks() throws IOException {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final int nodeId = 1;
+		final int unsuccessfulConfirmationAttemptCount = 0;
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement gqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, gqElement);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
 		final ControlComponenthlVCCPayload responsePayload = new ControlComponenthlVCCPayload(encryptionGroup,
-				nodeId, hashLongVoteCastCodeShare, confirmationKey, signature);
+				nodeId, hashLongVoteCastCodeShare, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final ControlComponenthlVCCPayload responsePayloadCycled = objectMapper.readValue(
 				objectMapper.writeValueAsBytes(responsePayload), ControlComponenthlVCCPayload.class);
@@ -67,6 +68,7 @@ class ControlComponenthlVCCPayloadTest {
 		private final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("signature".getBytes(StandardCharsets.UTF_8));
 		private final Integer nodeId = 1;
+		private final int unsuccessfulConfirmationAttemptCount = 0;
 
 		private final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 
@@ -78,13 +80,19 @@ class ControlComponenthlVCCPayloadTest {
 
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(null, nodeId, hashLongVoteCastCodeShare, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(null, nodeId, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount,
+									signature)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, null, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, null, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, null, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, null,
+									unsuccessfulConfirmationAttemptCount,
+									signature)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, null))
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, null))
 			);
 		}
 
@@ -96,9 +104,11 @@ class ControlComponenthlVCCPayloadTest {
 
 			assertAll(
 					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature)),
 					() -> assertThrows(FailedValidationException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, invalidBase64Value, confirmationKey, signature))
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, invalidBase64Value, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature))
 			);
 		}
 
@@ -108,17 +118,23 @@ class ControlComponenthlVCCPayloadTest {
 
 			assertAll(
 					() -> assertThrows(IllegalArgumentException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 0, hashLongVoteCastCodeShare, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 0, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature)),
 					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 1, hashLongVoteCastCodeShare, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 1, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature)),
 					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 2, hashLongVoteCastCodeShare, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 2, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature)),
 					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 3, hashLongVoteCastCodeShare, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 3, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature)),
 					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 4, hashLongVoteCastCodeShare, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 4, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature)),
 					() -> assertThrows(IllegalArgumentException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 5, hashLongVoteCastCodeShare, confirmationKey, signature))
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 5, hashLongVoteCastCodeShare, confirmationKey,
+									unsuccessfulConfirmationAttemptCount, signature))
 			);
 		}
 	}

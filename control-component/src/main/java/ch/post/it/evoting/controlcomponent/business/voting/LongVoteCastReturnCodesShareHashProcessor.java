@@ -96,7 +96,12 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
 
 		// The variable confirmationAttempts is initialized to 0 and incremented for each confirmation attempt.
-		final int contextConfirmationAttempts = verificationCardStateService.getConfirmationAttempts(verificationCardId) + 1;
+		final int contextConfirmationAttempts = verificationCardStateService.getConfirmationAttempts(verificationCardId);
+
+		checkState(contextConfirmationAttempts == votingServerConfirmPayload.getUnsuccessfulConfirmationAttemptCount(),
+				"The unsuccessfulConfirmationAttempts count does not match between payload file and database. [payload: {}, database: {}]",
+				votingServerConfirmPayload.getUnsuccessfulConfirmationAttemptCount(), contextConfirmationAttempts);
+
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId,
 				String.valueOf(contextConfirmationAttempts));
 		LOGGER.info("Received create LVCC share hash request. [contextId: {}]", contextId);
@@ -126,6 +131,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 
 	private ControlComponenthlVCCPayload generateControlComponenthlVCCPayload(final VotingServerConfirmPayload unsignedVotingServerConfirmPayload) {
 		final ConfirmationKey confirmationKey = unsignedVotingServerConfirmPayload.getConfirmationKey();
+		final int unsuccessfulConfirmationAttemptCount = unsignedVotingServerConfirmPayload.getUnsuccessfulConfirmationAttemptCount();
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -152,7 +158,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
 		final ControlComponenthlVCCPayload payload = new ControlComponenthlVCCPayload(encryptionGroup, nodeId,
-				createLVCCShareOutput.hashedLongVoteCastReturnCodeShare(), confirmationKey);
+				createLVCCShareOutput.hashedLongVoteCastReturnCodeShare(), confirmationKey, unsuccessfulConfirmationAttemptCount);
 
 		payload.setSignature(getPayloadSignature(payload));
 		LOGGER.info("Successfully signed Control Component hlVCC payload. [contextIds: {}]", contextIds);

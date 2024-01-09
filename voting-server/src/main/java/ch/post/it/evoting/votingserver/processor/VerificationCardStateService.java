@@ -93,6 +93,20 @@ public class VerificationCardStateService {
 	}
 
 	@Transactional
+	public int getUnsuccessfulConfirmationAttemptCount(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardStateEntity(verificationCardId);
+		final VerificationCardState verificationCardState = verificationCardStateEntity.getState();
+
+		checkState(VerificationCardState.CONFIRMING.equals(verificationCardState),
+				"The current state does not allow to get confirmation attempts. [verificationCardId: %s, verificationCardState: %s]",
+				verificationCardId, verificationCardState);
+
+		return  verificationCardStateEntity.getConfirmationAttempts();
+	}
+
+	@Transactional
 	public int incrementConfirmationAttempts(final String verificationCardId) {
 		validateUUID(verificationCardId);
 

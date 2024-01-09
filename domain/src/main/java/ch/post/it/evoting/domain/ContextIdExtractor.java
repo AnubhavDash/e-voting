@@ -6,13 +6,8 @@ package ch.post.it.evoting.domain;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.math.BigInteger;
 import java.util.Arrays;
-import java.util.Base64;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
@@ -20,7 +15,6 @@ import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
@@ -173,60 +167,26 @@ public class ContextIdExtractor {
 
 		final ContextIds contextIds = votingServerConfirmPayload.getConfirmationKey().contextIds();
 
-		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
-		final String confirmationKeyAsString = getConfirmationKeyAsString(confirmationKeyValue);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
+		final String unsuccessfulConfirmationAttemptCount = String.valueOf(votingServerConfirmPayload.getUnsuccessfulConfirmationAttemptCount());
 
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
-	}
-
-	public static String extract(final ControlComponenthlVCCPayload controlComponenthlVCCPayload) {
-		checkNotNull(controlComponenthlVCCPayload);
-
-		final ContextIds contextIds = controlComponenthlVCCPayload.getConfirmationKey().contextIds();
-
-		final BigInteger confirmationKeyValue = controlComponenthlVCCPayload.getConfirmationKey().element().getValue();
-		final String confirmationKeyAsString = getConfirmationKeyAsString(confirmationKeyValue);
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
-		final String verificationCardId = contextIds.verificationCardId();
-
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
+		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, unsuccessfulConfirmationAttemptCount);
 	}
 
 	public static String extract(final ControlComponenthlVCCRequestPayload controlComponenthlVCCRequestPayload) {
 		checkNotNull(controlComponenthlVCCRequestPayload);
 
-		final ConfirmationKey confirmationKey = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().get(0).getConfirmationKey();
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = controlComponenthlVCCRequestPayload.controlComponenthlVCCPayloads().get(0);
+		final ConfirmationKey confirmationKey = controlComponenthlVCCPayload.getConfirmationKey();
+		final String unsuccessfulConfirmationAttemptCount = String.valueOf(controlComponenthlVCCPayload.getUnsuccessfulConfirmationAttemptCount());
 		final ContextIds contextIds = confirmationKey.contextIds();
 
-		final BigInteger confirmationKeyValue = confirmationKey.element().getValue();
-		final String confirmationKeyAsString = getConfirmationKeyAsString(confirmationKeyValue);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
-	}
-
-	public static String extract(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
-		checkNotNull(controlComponentlVCCSharePayload);
-
-		final ConfirmationKey confirmationKey = controlComponentlVCCSharePayload.getConfirmationKey();
-		final ContextIds contextIds = confirmationKey.contextIds();
-
-		final BigInteger confirmationKeyValue = confirmationKey.element().getValue();
-		final String confirmationKeyAsString = getConfirmationKeyAsString(confirmationKeyValue);
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
-		final String verificationCardId = contextIds.verificationCardId();
-		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString);
-	}
-
-	private static String getConfirmationKeyAsString(final BigInteger confirmationKeyValue) {
-		final Hash hash = HashFactory.createHash();
-		return Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
+		return String.join("-", electionEventId, verificationCardSetId, verificationCardId, unsuccessfulConfirmationAttemptCount);
 	}
 }
 

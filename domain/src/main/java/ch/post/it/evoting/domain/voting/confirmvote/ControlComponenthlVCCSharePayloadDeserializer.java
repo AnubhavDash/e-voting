@@ -32,11 +32,13 @@ public class ControlComponenthlVCCSharePayloadDeserializer extends JsonDeseriali
 		final ConfirmationKey confirmationKey = mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
 
+		final int unsuccessfulConfirmationAttemptCount = mapper.readValue(node.get("unsuccessfulConfirmationAttemptCount").toString(), Integer.class);
+
 		final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey,
-				signature);
+				unsuccessfulConfirmationAttemptCount, signature);
 	}
 }

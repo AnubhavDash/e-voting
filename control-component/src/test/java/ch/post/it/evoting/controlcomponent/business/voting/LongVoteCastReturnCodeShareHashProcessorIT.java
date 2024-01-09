@@ -117,8 +117,9 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends ArtemisSupport {
 		// Generate request payload.
 		final GqElement confirmationKeyElement = new GqGroupGenerator(gqGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, confirmationKeyElement);
+		final int unsuccessfulConfirmationAttemptCount = 0;
 
-		votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey);
+		votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey, unsuccessfulConfirmationAttemptCount);
 
 		final TestSigner votingServerSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.VOTING_SERVER);
 		votingServerSigner.sign(votingServerConfirmPayload,

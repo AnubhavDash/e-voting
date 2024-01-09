@@ -6,10 +6,10 @@ package ch.post.it.evoting.votingserver.orchestrator.messaging;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -29,9 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.SharedQueue;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @Component
 public class MessageHandler {
@@ -39,23 +37,20 @@ public class MessageHandler {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MessageHandler.class);
 
 	private final List<Configuration<?, ?>> configurations;
-	private final AggregatorService aggregatorService;
-	private final CommandFacade commandFacade;
+	private final InProgressMessageService inProgressMessageService;
 	private final JmsTemplate jmsTemplate;
 	private final Serializer serializer;
 
 	public MessageHandler(
-			final AggregatorService aggregatorService,
-			final CommandFacade commandFacade,
 			final JmsTemplate jmsTemplate,
 			final Serializer serializer,
 			@Lazy
-			final List<Configuration<?, ?>> configurations) {
-		this.aggregatorService = aggregatorService;
-		this.commandFacade = commandFacade;
+			final List<Configuration<?, ?>> configurations,
+			final InProgressMessageService inProgressMessageService) {
 		this.jmsTemplate = jmsTemplate;
 		this.serializer = serializer;
 		this.configurations = configurations;
+		this.inProgressMessageService = inProgressMessageService;
 	}
 
 	public String generateCorrelationId() {
@@ -98,16 +93,12 @@ public class MessageHandler {
 			checkState(nodes.size() == 1);
 		}
 
-		final String contextId = configuration.requestContextIdGenerator().apply(msg);
-		final Context context = configuration.context();
-		final String queuePattern = CONTROL_COMPONENT;
-
 		final byte[] payload = serializer.serialize(msg);
 
-		nodes.forEach(nodeId -> commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId));
+		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId));
 
 		nodes.forEach(nodeId ->
-				jmsTemplate.convertAndSend(queuePattern + nodeId, payload, jmsMessage -> {
+				jmsTemplate.convertAndSend(CONTROL_COMPONENT + nodeId, payload, jmsMessage -> {
 					jmsMessage.setJMSCorrelationID(correlationId);
 					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
 					return jmsMessage;
@@ -131,20 +122,34 @@ public class MessageHandler {
 			@SuppressWarnings("unchecked")
 			final Configuration<T, U> configuration = (Configuration<T, U>) getConfiguration(messageType);
 
-			final Context context = configuration.context();
 			final U payload = configuration.responseDeserializer().apply(messageBody);
-			final ResponseMessageData responseMessageData = configuration.responseMessageDataExtractor().apply(payload);
-			final BiConsumer<String, U> responseHandler = configuration.ResponseHandler();
+			final int nodeId = configuration.nodeIdExtractor().apply(payload);
+			final BiConsumer<String, List<U>> responseHandler = configuration.ResponseHandler();
 			final boolean aggregateResults = configuration.aggregateResponseResults();
-			final String contextId = responseMessageData.contextId();
 
-			commandFacade.saveResponse(messageBody, correlationId, contextId, context, responseMessageData.nodeId());
+			inProgressMessageService.storeResponse(correlationId, nodeId, messageBody);
 
 			if (aggregateResults) {
-				aggregatorService.notifyResponseReceived(correlationId, contextId, payload, responseHandler);
+				final int count = inProgressMessageService.countAllInProgressMessagesWithResponsePayload(correlationId);
+				if (count == NODE_IDS.size()) {
+					LOGGER.info("All nodes have returned their contributions. [correlationId: {}]", correlationId);
+					final List<U> payloads = inProgressMessageService.getAllNodesResponses(correlationId).stream()
+							.map(InProgressMessage::getResponsePayload)
+							.map(configuration.responseDeserializer)
+							.sorted(Comparator.comparingInt(configuration.nodeIdExtractor::apply))
+							.toList();
+					checkState(payloads.size() == NODE_IDS.size(),
+							"The number of payloads does not correspond to the number of control component nodes");
+					responseHandler.accept(correlationId, payloads);
+					inProgressMessageService.removeInProgressMessages(correlationId);
+				} else {
+					LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
+				}
 			} else {
-				LOGGER.info("response received. [contextId: {}, correlationId: {}]", contextId, correlationId);
-				responseHandler.accept(correlationId, payload);
+				LOGGER.info("response received. [correlationId: {}]", correlationId);
+
+				responseHandler.accept(correlationId, List.of(payload));
+				inProgressMessageService.removeInProgressMessage(correlationId, nodeId);
 			}
 		} catch (final Exception e) {
 			LOGGER.error("Unable to consume message.", e);
@@ -167,24 +172,12 @@ public class MessageHandler {
 	}
 
 	public record Configuration<T, U>(
-			Context context,
 			Class<T> requestMessageType,
-			Function<T, String> requestContextIdGenerator,
 			boolean broadcastRequest,
 			Class<U> responseMessageType,
-			Function<U, ResponseMessageData> responseMessageDataExtractor,
-			BiConsumer<String, U> ResponseHandler,
-			Function<byte[], U> responseDeserializer,
+			Function<U, Integer> nodeIdExtractor,
+			Function<byte[], U> responseDeserializer, BiConsumer<String, List<U>> ResponseHandler,
 			boolean aggregateResponseResults) {
-	}
-
-	public record ResponseMessageData(String electionEventId, Integer nodeId, String contextId) {
-		public ResponseMessageData {
-			validateUUID(electionEventId);
-			checkNotNull(nodeId);
-			checkState(NODE_IDS.contains(nodeId), "The nodeId does not correspond to a valid one. [nodeId: %s].", nodeId);
-			checkNotNull(contextId);
-		}
 	}
 }
 

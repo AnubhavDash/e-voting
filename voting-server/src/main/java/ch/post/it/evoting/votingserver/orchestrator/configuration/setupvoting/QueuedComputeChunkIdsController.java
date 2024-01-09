@@ -39,7 +39,7 @@ public class QueuedComputeChunkIdsController {
 		LOGGER.debug("Received request for queued compute chunk ids. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 
-		return queuedComputeChunkIdsService.getQueuedComputeChunksIds(electionEventId, verificationCardSetId);
+		return queuedComputeChunkIdsService.getQueuedComputeChunkIds(electionEventId, verificationCardSetId);
 	}
 
 }

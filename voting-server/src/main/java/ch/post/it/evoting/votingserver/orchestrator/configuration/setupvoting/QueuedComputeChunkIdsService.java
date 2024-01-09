@@ -4,34 +4,36 @@
 package ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
-
 @Service
 public class QueuedComputeChunkIdsService {
 
-	private final CommandFacade commandFacade;
+	private final QueuedComputeChunkIdsRepository queuedComputeChunkIdsRepository;
 
-	public QueuedComputeChunkIdsService(final CommandFacade commandFacade) {
-		this.commandFacade = commandFacade;
+	public QueuedComputeChunkIdsService(final QueuedComputeChunkIdsRepository queuedComputeChunkIdsRepository) {
+		this.queuedComputeChunkIdsRepository = queuedComputeChunkIdsRepository;
 	}
 
-	public List<Integer> getQueuedComputeChunksIds(final String electionEventId, final String verificationCardSetId) {
+	public List<Integer> getQueuedComputeChunkIds(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		final String contextIdPrefix = String.join("-", electionEventId, verificationCardSetId);
-
-		return commandFacade.getAllDistinctContextIdsByContextAndContextIdLike(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES,
-						contextIdPrefix).stream()
-				.map(contextId -> contextId.replace(contextIdPrefix + "-", ""))
-				.map(Integer::valueOf)
-				.toList();
+		return queuedComputeChunkIdsRepository.findAllByElectionEventIdAndVerificationCardSetIdOrderByChunkId(electionEventId, verificationCardSetId)
+				.stream().map(QueuedComputeChunkIdsEntity::getChunkId).toList();
 	}
 
+	public void saveQueuedComputeChunkId(final String electionEventId, final String verificationCardSetId, final int chunkId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkArgument(chunkId >= 0);
+
+		final QueuedComputeChunkIdsEntity queuedComputeChunkIdsEntity = new QueuedComputeChunkIdsEntity(electionEventId, verificationCardSetId,
+				chunkId);
+		queuedComputeChunkIdsRepository.save(queuedComputeChunkIdsEntity);
+	}
 }

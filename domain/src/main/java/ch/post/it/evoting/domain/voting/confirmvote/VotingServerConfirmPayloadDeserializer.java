@@ -29,8 +29,10 @@ public class VotingServerConfirmPayloadDeserializer extends JsonDeserializer<Vot
 		final ConfirmationKey payload = mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
 
+		final int unsuccessfulConfirmationAttemptCount = mapper.readValue(node.get("unsuccessfulConfirmationAttemptCount").toString(), Integer.class);
+
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new VotingServerConfirmPayload(encryptionGroup, payload, signature);
+		return new VotingServerConfirmPayload(encryptionGroup, payload, unsuccessfulConfirmationAttemptCount, signature);
 	}
 }

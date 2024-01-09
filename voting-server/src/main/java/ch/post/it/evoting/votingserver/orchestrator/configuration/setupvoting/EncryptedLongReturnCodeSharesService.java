@@ -16,6 +16,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.base.Preconditions;
+import com.google.common.collect.MoreCollectors;
+
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -29,14 +32,17 @@ public class EncryptedLongReturnCodeSharesService {
 
 	private final MessageHandler messageHandler;
 	private final EncLongCodeShareRepository encLongCodeShareRepository;
+	private final QueuedComputeChunkIdsService queuedComputeChunkIdsService;
 	private final Serializer serializer;
 
 	public EncryptedLongReturnCodeSharesService(
 			final MessageHandler messageHandler,
 			final EncLongCodeShareRepository encLongCodeShareRepository,
+			final QueuedComputeChunkIdsService queuedComputeChunkIdsService,
 			final Serializer serializer) {
 		this.messageHandler = messageHandler;
 		this.encLongCodeShareRepository = encLongCodeShareRepository;
+		this.queuedComputeChunkIdsService = queuedComputeChunkIdsService;
 		this.serializer = serializer;
 	}
 
@@ -112,13 +118,20 @@ public class EncryptedLongReturnCodeSharesService {
 	public void onRequest(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
 		checkNotNull(setupComponentVerificationDataPayload);
 
+		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
+
+		queuedComputeChunkIdsService.saveQueuedComputeChunkId(electionEventId, verificationCardSetId, chunkId);
 		messageHandler.sendMessage(setupComponentVerificationDataPayload);
 	}
 
 	@Transactional
-	public void onResponse(final String correlationId, final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+	public void onResponse(final String correlationId, final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(controlComponentCodeSharesPayload);
+		checkNotNull(controlComponentCodeSharesPayloads);
+		final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload = controlComponentCodeSharesPayloads.stream()
+				.map(Preconditions::checkNotNull).collect(MoreCollectors.onlyElement());
 
 		saveControlComponentCodeSharesPayload(controlComponentCodeSharesPayload);
 
@@ -127,13 +140,10 @@ public class EncryptedLongReturnCodeSharesService {
 		LOGGER.info("Received and saved EncLongCodeShares calculation response. [contextId: {}, correlationId: {}]", contextId, correlationId);
 	}
 
-	public MessageHandler.ResponseMessageData extractMessageData(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+	public int extractNodeId(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
 		checkNotNull(controlComponentCodeSharesPayload);
 
-		final int nodeId = controlComponentCodeSharesPayload.getNodeId();
-		final String contextId = getContextId(controlComponentCodeSharesPayload);
-
-		return new MessageHandler.ResponseMessageData(controlComponentCodeSharesPayload.getElectionEventId(), nodeId, contextId);
+		return controlComponentCodeSharesPayload.getNodeId();
 	}
 
 	public ControlComponentCodeSharesPayload deserialize(final byte[] messageBytes) {

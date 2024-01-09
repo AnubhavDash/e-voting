@@ -17,13 +17,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 
 @DisplayName("QueuedComputeChunkIdsService calling")
 class QueuedComputeChunkIdsServiceTest {
@@ -31,7 +29,7 @@ class QueuedComputeChunkIdsServiceTest {
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	private static CommandFacade commandFacade;
+	private static QueuedComputeChunkIdsRepository queuedComputeChunkIdsRepository;
 	private static QueuedComputeChunkIdsService queuedComputeChunkIdsService;
 
 	private String electionEventId;
@@ -39,8 +37,8 @@ class QueuedComputeChunkIdsServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		commandFacade = mock(CommandFacade.class);
-		queuedComputeChunkIdsService = new QueuedComputeChunkIdsService(commandFacade);
+		queuedComputeChunkIdsRepository = mock(QueuedComputeChunkIdsRepository.class);
+		queuedComputeChunkIdsService = new QueuedComputeChunkIdsService(queuedComputeChunkIdsRepository);
 	}
 
 	@BeforeEach
@@ -52,25 +50,25 @@ class QueuedComputeChunkIdsServiceTest {
 	@DisplayName("getQueuedComputeChunksIds with null arguments throws a NullPointerException")
 	@Test
 	void getQueuedComputeChunksIdsWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunksIds(null, verificationCardSetId));
-		assertThrows(NullPointerException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunksIds(electionEventId, null));
+		assertThrows(NullPointerException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunkIds(null, verificationCardSetId));
+		assertThrows(NullPointerException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunkIds(electionEventId, null));
 	}
 
 	@DisplayName("getQueuedComputeChunksIds with non UUIDs throws a FailedValidationException")
 	@Test
 	void getQueuedComputeChunksIdsWithNonUuidsThrows() {
-		assertThrows(FailedValidationException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunksIds("nonUUID", verificationCardSetId));
-		assertThrows(FailedValidationException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunksIds(electionEventId, "nonUUID"));
+		assertThrows(FailedValidationException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunkIds("nonUUID", verificationCardSetId));
+		assertThrows(FailedValidationException.class, () -> queuedComputeChunkIdsService.getQueuedComputeChunkIds(electionEventId, "nonUUID"));
 	}
 
 	@DisplayName("getQueuedComputeChunksIds with valid input returns list of chunk ids")
 	@Test
 	void getQueuedComputeChunksIdsWithValidArgumentsReturns() {
-		final String contextIdPrefix = String.join("-", electionEventId, verificationCardSetId);
-		final List<String> chunks = IntStream.range(0, 20).mapToObj(i -> String.join("-", contextIdPrefix, String.valueOf(i))).toList();
-		doReturn(chunks).when(commandFacade)
-				.getAllDistinctContextIdsByContextAndContextIdLike(Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES, contextIdPrefix);
+		final List<QueuedComputeChunkIdsEntity> chunks = IntStream.range(0, 20).mapToObj(i -> new QueuedComputeChunkIdsEntity(electionEventId, verificationCardSetId, i))
+				.toList();
+		doReturn(chunks).when(queuedComputeChunkIdsRepository)
+				.findAllByElectionEventIdAndVerificationCardSetIdOrderByChunkId(electionEventId, verificationCardSetId);
 		final List<Integer> chunkIds = IntStream.range(0, 20).boxed().toList();
-		assertEquals(chunkIds, queuedComputeChunkIdsService.getQueuedComputeChunksIds(electionEventId, verificationCardSetId));
+		assertEquals(chunkIds, queuedComputeChunkIdsService.getQueuedComputeChunkIds(electionEventId, verificationCardSetId));
 	}
 }

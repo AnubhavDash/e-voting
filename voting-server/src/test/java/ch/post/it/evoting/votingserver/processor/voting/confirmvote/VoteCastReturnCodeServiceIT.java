@@ -10,6 +10,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -18,7 +19,6 @@ import static org.mockito.Mockito.when;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.Base64;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -33,7 +33,6 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.annotation.DirtiesContext;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -59,9 +58,9 @@ import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
 import ch.post.it.evoting.votingserver.processor.VerificationCardService;
+import ch.post.it.evoting.votingserver.processor.VerificationCardStateService;
 import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableSupplier;
 
 class VoteCastReturnCodeServiceIT extends ArtemisSupport {
@@ -81,13 +80,13 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	ExtractVCCAlgorithm extractVCCAlgorithm;
 	@SpyBean
 	VerificationCardService verificationCardService;
+	@SpyBean
+	VerificationCardStateService verificationCardStateService;
 	private VoteCastReturnCodeService voteCastReturnCodeService;
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 	@Autowired
 	private MessageHandler messageHandler;
-	@Autowired
-	private CommandFacade commandFacade;
 	@Autowired
 	private Serializer serializer;
 	@Autowired
@@ -122,9 +121,10 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 		doNothing().when(verificationCardService).saveConfirmingState(any());
 		doNothing().when(verificationCardService).saveConfirmedState(any(), any());
 		doReturn(5).when(verificationCardService).incrementConfirmationAttempts(any());
+		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
 
 		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
-				signatureKeystore, returnCodesMappingTableSupplier, messageHandler, commandFacade, serializer, workflowShelfService,
+				signatureKeystore, returnCodesMappingTableSupplier, messageHandler, serializer, workflowShelfService,
 				responseCompletionService);
 	}
 
@@ -133,18 +133,12 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	@DirtiesContext(methodMode = DirtiesContext.MethodMode.AFTER_METHOD)
 	void happyPath() throws InterruptedException {
 
-		final Context firstContext = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH;
-		final Context secondContext = Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH;
-
 		final CountDownLatch serviceCountDownLatch = new CountDownLatch(1);
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
 
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
-
-		final String contextId = String.join("-",
-				Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("service-pool-"));
 
@@ -155,13 +149,14 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 			voteCastReturnCodeService.waitForResponse(correlationId);
 			serviceCountDownLatch.countDown();
 		});
-
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(firstContext, contextId, 30, SECONDS);
+		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondContext, contextId, 30, SECONDS);
+		correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::generateControlComponentlVCCSharePayload);
@@ -173,19 +168,12 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	@DisplayName("Process create LVCC Share Contributions with wrong verification")
 	@DirtiesContext(methodMode = DirtiesContext.MethodMode.AFTER_METHOD)
 	void verifylVCCShareWithControlComponentlVCCSharePayloadNotVerifiedReturnsBadRequest() throws InterruptedException {
-
-		final Context firstContext = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH;
-		final Context secondContext = Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH;
-
 		final CountDownLatch serviceCountDownLatch = new CountDownLatch(1);
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
 
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
-
-		final String contextId = String.join("-",
-				Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
@@ -198,12 +186,14 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 			serviceCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(firstContext, contextId, 30, SECONDS);
+		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondContext, contextId, 30, SECONDS);
+		correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::generateControlComponentlVCCSharePayloadNotVerified);
@@ -212,13 +202,16 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	}
 
 	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
+		final int unsuccessfulConfirmationAttemptCount = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
-		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey, signature);
+		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey, unsuccessfulConfirmationAttemptCount,
+				signature);
 	}
 
 	private VotingServerConfirmPayload genRequestPayload() {
+		final int unsuccessfulConfirmationAttemptCount = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
-		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, signature);
+		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, unsuccessfulConfirmationAttemptCount, signature);
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {

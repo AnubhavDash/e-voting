@@ -8,8 +8,6 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
@@ -81,118 +79,100 @@ public class MessageHandlerConfiguration {
 
 	private MessageHandler.Configuration<ControlComponenthlVCCRequestPayload, ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH,
 				ControlComponenthlVCCRequestPayload.class,
-				ContextIdExtractor::extract,
 				true,
 				ControlComponentlVCCSharePayload.class,
-				voteCastReturnCodeService::extractMessageData,
-				voteCastReturnCodeService::onControlComponentlVCCSharePayloadResponse,
+				voteCastReturnCodeService::extractNodeId,
 				voteCastReturnCodeService::deserializeControlComponentLVCCSharePayload,
+				voteCastReturnCodeService::onControlComponentlVCCSharePayloadResponse,
 				true);
 	}
 
 	private MessageHandler.Configuration<VotingServerConfirmPayload, ControlComponenthlVCCPayload> controlComponenthlVCCPayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH,
 				VotingServerConfirmPayload.class,
-				ContextIdExtractor::extract,
 				true,
 				ControlComponenthlVCCPayload.class,
-				voteCastReturnCodeService::extractMessageData,
-				voteCastReturnCodeService::onControlComponenthlVCCPayload,
+				voteCastReturnCodeService::extractNodeId,
 				voteCastReturnCodeService::deserializeControlComponenthlVCCPayload,
+				voteCastReturnCodeService::onControlComponenthlVCCPayload,
 				true);
 	}
 
 	private MessageHandler.Configuration<SetupComponentPublicKeysPayload, SetupComponentPublicKeysResponsePayload> setupComponentPublicKeysResponsePayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.CONFIGURATION_SETUP_COMPONENT_PUBLIC_KEYS,
 				SetupComponentPublicKeysPayload.class,
-				ContextIdExtractor::extract,
 				true,
 				SetupComponentPublicKeysResponsePayload.class,
-				setupComponentPublicKeysService::extractMessageData,
-				setupComponentPublicKeysService::onResponse,
+				setupComponentPublicKeysService::extractNodeId,
 				setupComponentPublicKeysService::deserialize,
+				setupComponentPublicKeysService::onResponse,
 				true);
 	}
 
 	private MessageHandler.Configuration<CombinedControlComponentPartialDecryptPayload, ControlComponentLCCSharePayload> controlComponentLCCSharePayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE,
 				CombinedControlComponentPartialDecryptPayload.class,
-				ContextIdExtractor::extract,
 				true,
 				ControlComponentLCCSharePayload.class,
-				choiceReturnCodesService::getMessageData,
-				choiceReturnCodesService::onLongChoiceReturnCodesSharesResponse,
+				choiceReturnCodesService::extractNodeId,
 				choiceReturnCodesService::deserializeLCCSharePayload,
+				choiceReturnCodesService::onLongChoiceReturnCodesSharesResponse,
 				true);
 	}
 
 	private MessageHandler.Configuration<VotingServerEncryptedVotePayload, ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC,
 				VotingServerEncryptedVotePayload.class,
-				ContextIdExtractor::extract,
 				true,
 				ControlComponentPartialDecryptPayload.class,
-				choiceReturnCodesService::getMessageData,
-				choiceReturnCodesService::onPartiallyDecryptPccResponse,
+				choiceReturnCodesService::extractNodeId,
 				choiceReturnCodesService::deserializePartialDecryptPayload,
+				choiceReturnCodesService::onPartiallyDecryptPccResponse,
 				true);
 	}
 
 	private MessageHandler.Configuration<ElectionEventContextPayload, ControlComponentPublicKeysPayload> keyGenerationConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
 				ElectionEventContextPayload.class,
-				ContextIdExtractor::extract,
 				true,
 				ControlComponentPublicKeysPayload.class,
-				keyGenerationService::extractMessageData,
-				keyGenerationService::onResponse,
+				keyGenerationService::extractNodeId,
 				keyGenerationService::deserialize,
+				keyGenerationService::onResponse,
 				true);
 	}
 
 	private MessageHandler.Configuration<MixDecryptOnlineRequestPayload, MixDecryptOnlineResponsePayload> controlComponentMixDecOnline() {
 		return new MessageHandler.Configuration<>(
-				Context.MIXING_TALLY_MIX_DEC_ONLINE,
 				MixDecryptOnlineRequestPayload.class,
-				ContextIdExtractor::extract,
 				false,
 				MixDecryptOnlineResponsePayload.class,
-				mixDecryptOnlineService::extractMessageData,
-				mixDecryptOnlineService::onResponse,
+				mixDecryptOnlineService::extractNodeId,
 				mixDecryptOnlineService::deserialize,
+				mixDecryptOnlineService::onResponse,
 				false);
 	}
 
 	private MessageHandler.Configuration<SetupComponentVerificationDataPayload, ControlComponentCodeSharesPayload> genEncLongCodeSharesConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.CONFIGURATION_RETURN_CODES_GEN_ENC_LONG_CODE_SHARES,
 				SetupComponentVerificationDataPayload.class,
-				ContextIdExtractor::extract,
 				true,
 				ControlComponentCodeSharesPayload.class,
-				encryptedLongReturnCodeSharesService::extractMessageData,
-				encryptedLongReturnCodeSharesService::onResponse,
+				encryptedLongReturnCodeSharesService::extractNodeId,
 				encryptedLongReturnCodeSharesService::deserialize,
+				encryptedLongReturnCodeSharesService::onResponse,
 				false);
 	}
 
 	private MessageHandler.Configuration<SetupComponentLVCCAllowListPayload, LongVoteCastReturnCodesAllowListResponsePayload> setupComponentLVCCAllowListConfiguration() {
 		return new MessageHandler.Configuration<>(
-				Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST,
 				SetupComponentLVCCAllowListPayload.class,
-				ContextIdExtractor::extract,
 				true,
 				LongVoteCastReturnCodesAllowListResponsePayload.class,
-				longVoteCastReturnCodesAllowListService::extractMessageData,
-				longVoteCastReturnCodesAllowListService::onResponse,
+				longVoteCastReturnCodesAllowListService::extractNodeId,
 				longVoteCastReturnCodesAllowListService::deserializePayload,
+				longVoteCastReturnCodesAllowListService::onResponse,
 				true);
 	}
 }

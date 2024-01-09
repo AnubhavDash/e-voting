@@ -13,6 +13,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -28,8 +29,6 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -54,11 +53,12 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.votingserver.common.ConfirmationKeyInvalidException;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.InProgressMessage;
+import ch.post.it.evoting.votingserver.orchestrator.messaging.InProgressMessageService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
 import ch.post.it.evoting.votingserver.orchestrator.shelf.WorkflowShelfService;
-import ch.post.it.evoting.votingserver.orchestrator.voting.CommandFacade;
 import ch.post.it.evoting.votingserver.processor.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.processor.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.processor.ElectionEventService;
@@ -91,8 +91,10 @@ class VoteCastReturnCodeServiceTest {
 	private static WorkflowShelfService workflowShelfService;
 	private static ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 	private static MessageHandler messageHandler;
-	private static CommandFacade commandFacade;
+	private static InProgressMessageService inProgressMessageService;
 	private static ResponseCompletionService responseCompletionService;
+
+	private static VerificationCardStateService verificationCardStateService;
 	private ContextIds contextIds;
 	private GqElement confirmationKey;
 
@@ -104,7 +106,7 @@ class VoteCastReturnCodeServiceTest {
 		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		verificationCardRepository = mock(VerificationCardRepository.class);
 		VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
-		final VerificationCardStateService verificationCardStateService = new VerificationCardStateService(verificationCardStateRepository);
+		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));
 		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5);
 		signatureKeystoreService = mock(SignatureKeystoreService.class);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
@@ -117,12 +119,12 @@ class VoteCastReturnCodeServiceTest {
 
 		messageHandler = mock(MessageHandler.class);
 
-		commandFacade = mock(CommandFacade.class);
+		inProgressMessageService = mock(InProgressMessageService.class);
 		workflowShelfService = mock(WorkflowShelfService.class);
 		responseCompletionService = mock(ResponseCompletionService.class);
 
 		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
-				signatureKeystoreService, returnCodesMappingTableSupplier, messageHandler, commandFacade, serializer, workflowShelfService,
+				signatureKeystoreService, returnCodesMappingTableSupplier, messageHandler, serializer, workflowShelfService,
 				responseCompletionService);
 	}
 
@@ -167,15 +169,19 @@ class VoteCastReturnCodeServiceTest {
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload4 = getControlComponenthlVCCPayload(4, encryptionGroup);
 
 		when(messageHandler.sendMessage(any(), eq(FIRST_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponenthlVCCPayload(FIRST_CORRELATION_ID, controlComponenthlVCCPayload4);
+			voteCastReturnCodeService.onControlComponenthlVCCPayload(FIRST_CORRELATION_ID,
+					List.of(controlComponenthlVCCPayload1,
+							controlComponenthlVCCPayload2,
+							controlComponenthlVCCPayload3,
+							controlComponenthlVCCPayload4));
 			return true;
 		});
 
 		when(workflowShelfService.pullFromShelf(any(), any())).thenReturn(
 				new VoteCastReturnCodeService.ShelfElement(FIRST_CORRELATION_ID, contextIds, encryptionGroup));
 
-		when(commandFacade.getAllNodesResponses(FIRST_CORRELATION_ID)).thenReturn(
-				getControlComponenthlVCCCommands(FIRST_CORRELATION_ID, controlComponenthlVCCPayload1, controlComponenthlVCCPayload2,
+		when(inProgressMessageService.getAllNodesResponses(FIRST_CORRELATION_ID)).thenReturn(
+				getControlComponenthlVCCInProgressMessages(FIRST_CORRELATION_ID, controlComponenthlVCCPayload1, controlComponenthlVCCPayload2,
 						controlComponenthlVCCPayload3,
 						controlComponenthlVCCPayload4));
 	}
@@ -218,15 +224,22 @@ class VoteCastReturnCodeServiceTest {
 		final List<ControlComponentlVCCSharePayload> longVoteCastReturnCodesContributions = List.of(controlComponentlVCCSharePayload1,
 				controlComponentlVCCSharePayload2, controlComponentlVCCSharePayload3, controlComponentlVCCSharePayload4);
 
+		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, List.of(
+					controlComponentlVCCSharePayload1,
+					controlComponentlVCCSharePayload2,
+					controlComponentlVCCSharePayload3,
+					controlComponentlVCCSharePayload4));
 			return true;
 		});
 
-		when(commandFacade.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
-				getControlComponentlVCCShareCommands(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload1, controlComponentlVCCSharePayload2,
+		when(inProgressMessageService.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
+				getControlComponentlVCCShareInProgressMessages(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload1,
+						controlComponentlVCCSharePayload2,
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
@@ -270,17 +283,24 @@ class VoteCastReturnCodeServiceTest {
 				new ConfirmationKey(contextIds, confirmationKey), new CryptoPrimitivesSignature(new byte[] {}));
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, List.of(controlComponentlVCCSharePayload1,
+					controlComponentlVCCSharePayload2,
+					controlComponentlVCCSharePayload3,
+					controlComponentlVCCSharePayload4));
 			return true;
 		});
 
-		when(commandFacade.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
-				getControlComponentlVCCShareCommands(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload1, controlComponentlVCCSharePayload2,
+		when(inProgressMessageService.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
+				getControlComponentlVCCShareInProgressMessages(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload1,
+						controlComponentlVCCSharePayload2,
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
 		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
+
+		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
 
@@ -327,17 +347,26 @@ class VoteCastReturnCodeServiceTest {
 		doReturn(Optional.empty()).when(returnCodesMappingTableRepository).findByHashedLongReturnCode(eq(verificationCardSetId), anyString());
 
 		when(messageHandler.sendMessage(any(), eq(SECOND_CORRELATION_ID))).then(onCall -> {
-			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, controlComponentlVCCSharePayload4);
+			voteCastReturnCodeService.onControlComponentlVCCSharePayloadResponse(SECOND_CORRELATION_ID, List.of(
+					controlComponentlVCCSharePayload1,
+					controlComponentlVCCSharePayload2,
+					controlComponentlVCCSharePayload3,
+					controlComponentlVCCSharePayload4
+			));
 			return true;
 		});
 
-		when(commandFacade.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
-				getControlComponentlVCCShareCommands(FIRST_CORRELATION_ID, controlComponentlVCCSharePayload1, controlComponentlVCCSharePayload2,
+		when(inProgressMessageService.getAllNodesResponses(SECOND_CORRELATION_ID)).thenReturn(
+				getControlComponentlVCCShareInProgressMessages(FIRST_CORRELATION_ID, controlComponentlVCCSharePayload1,
+						controlComponentlVCCSharePayload2,
 						controlComponentlVCCSharePayload3,
 						controlComponentlVCCSharePayload4));
 
 		final List<String> shortChoiceReturnCodes = RANDOM.genUniqueDecimalStrings(4, 5);
 		verificationCardService.saveSentState(verificationCardId, shortChoiceReturnCodes);
+
+		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
+
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> voteCastReturnCodeService.retrieveShortVoteCastCode(contextIds, confirmationKey));
 		final String expectedErrorMessage = String.format(
@@ -360,50 +389,38 @@ class VoteCastReturnCodeServiceTest {
 	}
 
 	private ControlComponenthlVCCPayload getControlComponenthlVCCPayload(final int nodeId, final GqGroup encryptionGroup) {
+		final int unsuccessfulConfirmationAttemptCount = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] { 1, 2, 3 });
 		final ConfirmationKey confKey = new ConfirmationKey(contextIds, confirmationKey);
-		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "1234567890", confKey, signature);
+		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "1234567890", confKey, unsuccessfulConfirmationAttemptCount, signature);
 	}
 
 	@NotNull
-	private static List<Command> getControlComponentlVCCShareCommands(
+	private static List<InProgressMessage> getControlComponentlVCCShareInProgressMessages(
 			final String firstCorrelationId,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload2,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload3,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload4) {
-		return List.of(Command.builder()
-						.commandId(CommandId.builder().nodeId(1).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload1)).build(),
-				Command.builder()
-						.commandId(CommandId.builder().nodeId(2).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload2)).build(),
-				Command.builder()
-						.commandId(CommandId.builder().nodeId(3).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload3)).build(),
-				Command.builder()
-						.commandId(CommandId.builder().nodeId(4).contextId("s").context("sdf").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponentlVCCSharePayload4)).build());
+		return List.of(
+				new InProgressMessage(firstCorrelationId, 1, serializer.serialize(controlComponentlVCCSharePayload1)),
+				new InProgressMessage(firstCorrelationId, 2, serializer.serialize(controlComponentlVCCSharePayload2)),
+				new InProgressMessage(firstCorrelationId, 3, serializer.serialize(controlComponentlVCCSharePayload3)),
+				new InProgressMessage(firstCorrelationId, 4, serializer.serialize(controlComponentlVCCSharePayload4)));
+
 	}
 
 	@NotNull
-	private static List<Command> getControlComponenthlVCCCommands(
+	private static List<InProgressMessage> getControlComponenthlVCCInProgressMessages(
 			final String firstCorrelationId,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload1,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload2,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload3,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload4) {
-		return List.of(Command.builder()
-						.commandId(CommandId.builder().nodeId(1).context("ER").contextId("s").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponenthlVCCPayload1)).build(),
-				Command.builder()
-						.commandId(CommandId.builder().nodeId(2).context("ER").contextId("s").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponenthlVCCPayload2)).build(),
-				Command.builder()
-						.commandId(CommandId.builder().nodeId(3).context("ER").contextId("s").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponenthlVCCPayload3)).build(),
-				Command.builder()
-						.commandId(CommandId.builder().nodeId(4).context("ER").contextId("s").correlationId(firstCorrelationId).build())
-						.responsePayload(serializer.serialize(controlComponenthlVCCPayload4)).build());
+		return List.of(
+				new InProgressMessage(firstCorrelationId, 1, serializer.serialize(controlComponenthlVCCPayload1)),
+				new InProgressMessage(firstCorrelationId, 2, serializer.serialize(controlComponenthlVCCPayload2)),
+				new InProgressMessage(firstCorrelationId, 3, serializer.serialize(controlComponenthlVCCPayload3)),
+				new InProgressMessage(firstCorrelationId, 4, serializer.serialize(controlComponenthlVCCPayload4)));
 	}
 }

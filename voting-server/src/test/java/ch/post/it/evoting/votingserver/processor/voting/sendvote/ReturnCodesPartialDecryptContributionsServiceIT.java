@@ -13,7 +13,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -30,8 +29,6 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.CommandService;
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
@@ -67,8 +64,6 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 	@Autowired
 	private MessageHandler messageHandler;
 	@Autowired
-	private CommandService commandService;
-	@Autowired
 	private Serializer serializer;
 	@Autowired
 	private WorkflowShelfService workflowShelfService;
@@ -83,7 +78,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		electionEventServiceMock = mock(ElectionEventService.class);
 		choiceReturnCodesService = new ChoiceReturnCodesService(extractCRCAlgorithm, electionEventServiceMock,
 				verificationCardService, signatureKeystoreService, returnCodesMappingTableSupplier, primesMappingTableAlgorithms,
-				responseCompletionService, messageHandler, commandService, serializer, workflowShelfService);
+				responseCompletionService, messageHandler, serializer, workflowShelfService);
 	}
 
 	@Test
@@ -93,8 +88,6 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		final String verificationCardSetId = "E77DBE3C70874EA584C490A0C6AC0CA4";
 		final String verificationCardId = "DD4063884C144446A6DFB63C42EB9E86";
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		final Context context = Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC;
 		final String credentialId = "D82843687647805B09E514C46C776FAD";
 
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
@@ -115,7 +108,8 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 			webClientCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
+		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource("/orchestrator/voting/sendvote/control-component-partial-decrypt-payloads.json");
 		final List<ControlComponentPartialDecryptPayload> responsePayloads = objectMapper
@@ -124,9 +118,9 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> responsePayloads.get(nodeId - 1));
 
-		broadcastIntegrationTestService.awaitBroadcastResponseSaved(context, contextId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastResponseSaved(correlationId, 30, SECONDS);
 
-		final List<ControlComponentPartialDecryptPayload> resPayloads = broadcastIntegrationTestService.getResponsePayloads(context, contextId,
+		final List<ControlComponentPartialDecryptPayload> resPayloads = broadcastIntegrationTestService.getResponsePayloads(correlationId,
 				ControlComponentPartialDecryptPayload.class);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> resPayloads.get(nodeId - 1));

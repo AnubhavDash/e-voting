@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
-import java.util.Comparator;
 import java.util.List;
 
 import org.bouncycastle.util.Arrays;
@@ -20,15 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
@@ -69,7 +67,6 @@ public class ChoiceReturnCodesService {
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final ResponseCompletionService responseCompletionService;
 	private final MessageHandler messageHandler;
-	private final CommandService commandService;
 	private final Serializer serializer;
 	private final WorkflowShelfService workflowShelfService;
 
@@ -82,7 +79,6 @@ public class ChoiceReturnCodesService {
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final ResponseCompletionService responseCompletionService,
 			final MessageHandler messageHandler,
-			final CommandService commandService,
 			final Serializer serializer,
 			final WorkflowShelfService workflowShelfService) {
 		this.extractCRCAlgorithm = extractCRCAlgorithm;
@@ -93,7 +89,6 @@ public class ChoiceReturnCodesService {
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.responseCompletionService = responseCompletionService;
 		this.messageHandler = messageHandler;
-		this.commandService = commandService;
 		this.serializer = serializer;
 		this.workflowShelfService = workflowShelfService;
 	}
@@ -133,28 +128,23 @@ public class ChoiceReturnCodesService {
 
 	@Transactional
 	public void onPartiallyDecryptPccResponse(final String correlationId,
-			final ControlComponentPartialDecryptPayload lastControlComponentPartialDecryptPayload) {
+			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(lastControlComponentPartialDecryptPayload);
+		checkNotNull(controlComponentPartialDecryptPayloads);
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloadsCopy = controlComponentPartialDecryptPayloads.stream()
+				.map(Preconditions::checkNotNull).toList();
+		checkArgument(controlComponentPartialDecryptPayloadsCopy.size() == NODE_IDS.size());
 
 		final ContextShelf contextShelf = workflowShelfService.pullFromShelf(correlationId, ContextShelf.class);
 		final ContextIds contextIds = contextShelf.contextIds();
 
-		List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = commandService.findAllCommandsWithCorrelationId(
-						correlationId).stream()
-				.map(Command::getResponsePayload)
-				.map(bytes -> serializer.deserialize(bytes, ControlComponentPartialDecryptPayload.class))
-				.sorted(Comparator.comparingInt(
-						controlComponentPartialDecryptPayload -> controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId()))
-				.toList();
-
 		LOGGER.info("Partial decryptions received from the control-components. [contextIds: {}]", contextIds);
 
-		verifyPCCPayloads(controlComponentPartialDecryptPayloads);
+		verifyPCCPayloads(controlComponentPartialDecryptPayloadsCopy);
 
 		// Combine response payloads.
 		final CombinedControlComponentPartialDecryptPayload combinedPCCPayloads = new CombinedControlComponentPartialDecryptPayload(
-				controlComponentPartialDecryptPayloads);
+				controlComponentPartialDecryptPayloadsCopy);
 
 		final String newCorrelationId = messageHandler.generateCorrelationId();
 		workflowShelfService.pushToShelf(newCorrelationId, contextShelf);
@@ -165,9 +155,12 @@ public class ChoiceReturnCodesService {
 
 	@Transactional
 	public void onLongChoiceReturnCodesSharesResponse(final String correlationId,
-			final ControlComponentLCCSharePayload lastControlComponentLCCSharePayload) {
+			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 		checkNotNull(correlationId);
-		checkNotNull(lastControlComponentLCCSharePayload);
+		checkNotNull(controlComponentLCCSharePayloads);
+		List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloadsCopy = controlComponentLCCSharePayloads.stream()
+				.map(Preconditions::checkNotNull).toList();
+		checkArgument(controlComponentLCCSharePayloadsCopy.size() == NODE_IDS.size());
 
 		final ContextShelf contextShelf = workflowShelfService.pullFromShelf(correlationId, ContextShelf.class);
 		final String rootCorrelationId = contextShelf.rootCorrelationId();
@@ -178,22 +171,16 @@ public class ChoiceReturnCodesService {
 		final String verificationCardId = contextIds.verificationCardId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 
-		List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads = commandService.findAllCommandsWithCorrelationId(correlationId)
-				.stream()
-				.map(Command::getResponsePayload)
-				.map(bytes -> serializer.deserialize(bytes, ControlComponentLCCSharePayload.class))
-				.toList();
-
 		LOGGER.info("Retrieved the long Choice Return Code shares payloads. [contextIds: {}]", contextIds);
 
-		verifySharesPayloadSignatures(contextIds, controlComponentLCCSharePayloads);
+		verifySharesPayloadSignatures(contextIds, controlComponentLCCSharePayloadsCopy);
 
 		// Retrieve short Choice Return Codes by combining CCR shares and looking up the Return Codes Mapping Table.
 		final PrimesMappingTable primesMappingTable = verificationCardService.getPrimesMappingTable(verificationCardId);
 		final List<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(primesMappingTable);
 		final ExtractCRCContext extractCRCContext = new ExtractCRCContext(encryptionGroup, electionEventId, blankCorrectnessInformation);
 
-		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloads);
+		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloadsCopy);
 		final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
 		final ExtractCRCInput extractCRCInput = new ExtractCRCInput(lCCShares, verificationCardId, returnCodesMappingTable);
 
@@ -289,16 +276,13 @@ public class ChoiceReturnCodesService {
 		}
 	}
 
-	public MessageHandler.ResponseMessageData getMessageData(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
+	public int extractNodeId(final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload) {
 		checkNotNull(controlComponentPartialDecryptPayload);
 
-		final String electionEventId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds().electionEventId();
-		final int nodeId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
-
-		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentPartialDecryptPayload));
+		return controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
 	}
 
-	public ControlComponentPartialDecryptPayload deserializePartialDecryptPayload(byte[] bytes) {
+	public ControlComponentPartialDecryptPayload deserializePartialDecryptPayload(final byte[] bytes) {
 		checkNotNull(bytes);
 
 		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
@@ -306,16 +290,13 @@ public class ChoiceReturnCodesService {
 		return serializer.deserialize(bytesCopy, ControlComponentPartialDecryptPayload.class);
 	}
 
-	public MessageHandler.ResponseMessageData getMessageData(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
+	public int extractNodeId(final ControlComponentLCCSharePayload controlComponentLCCSharePayload) {
 		checkNotNull(controlComponentLCCSharePayload);
 
-		final String electionEventId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().electionEventId();
-		final int nodeId = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().nodeId();
-
-		return new MessageHandler.ResponseMessageData(electionEventId, nodeId, ContextIdExtractor.extract(controlComponentLCCSharePayload));
+		return controlComponentLCCSharePayload.getLongChoiceReturnCodesShare().nodeId();
 	}
 
-	public ControlComponentLCCSharePayload deserializeLCCSharePayload(byte[] bytes) {
+	public ControlComponentLCCSharePayload deserializeLCCSharePayload(final byte[] bytes) {
 		checkNotNull(bytes);
 		final byte[] bytesCopy = Arrays.copyOf(bytes, bytes.length);
 
