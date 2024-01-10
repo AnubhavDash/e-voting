@@ -223,6 +223,7 @@
 			this.allowFullBlank = rawData.fullBlank === 'true';
 			this.lists = [];
 			this.listQuestion = {
+				id: '',
 				minChoices: 0,
 				maxChoices: 0,
 				cumul: 1
@@ -232,7 +233,10 @@
 				maxChoices: 0,
 				hasWriteIns: false,
 				fusions: [],
-				cumul: 1
+				cumul: 1,
+				electionGroupIdentification: '',
+				primarySecondaryType: 'STANDARD',
+				implicitlyEligibleCandidateIdentifications: []
 			};
 			newListsAndCandidates.__super__.constructor.call(this, rawData);
 		}

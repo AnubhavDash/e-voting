@@ -58,6 +58,7 @@ export interface Candidate {
 	alias?: string;
 	allIds: string[] | null;
 	allRepresentations: string[] | null;
+	attribute: string;
 	details: CandidateDetail;
 	isBlank: boolean;
 	isWriteIn: boolean;
@@ -82,6 +83,9 @@ export interface CandidatesQuestion {
 	hasWriteIns: boolean;
 	cumul: number;
 	fusions: string[][];
+	electionGroupIdentification: string;
+	primarySecondaryType: 'PRIMARY' | 'SECONDARY' | 'STANDARD';
+	implicitlyEligibleCandidateIdentifications: string[];
 }
 
 export interface Question {

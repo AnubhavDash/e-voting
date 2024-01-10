@@ -60,6 +60,9 @@ module.exports = (function () {
 					hasWriteIns: hasCandidatesWriteIns,
 					fusions: candidateQuestion.fusions || [],
 					cumul: Number(candidateQuestion.accumulation),
+					electionGroupIdentification: candidateQuestion.electionGroupIdentification,
+					primarySecondaryType: candidateQuestion.primarySecondaryType,
+					implicitlyEligibleCandidateIdentifications: candidateQuestion.implicitlyEligibleCandidateIdentifications || []
 				};
 			}
 		} else {

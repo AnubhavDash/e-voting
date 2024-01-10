@@ -1,9 +1,20 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, Input, OnChanges, SimpleChanges, TemplateRef,} from '@angular/core';
-import {TranslateService} from '@ngx-translate/core';
-import {CandidateList, Contest, ContestUserData, ElectionContest,} from '@vp/util-types';
+import {
+	Component,
+	Input,
+	OnChanges,
+	SimpleChanges,
+	TemplateRef,
+} from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import {
+	CandidateList,
+	Contest,
+	ContestUserData,
+	ElectionContest,
+} from '@vp/util-types';
 
 interface IListTemplateContext {
 	list: CandidateList | null;

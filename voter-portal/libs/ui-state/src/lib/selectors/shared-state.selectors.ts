@@ -52,7 +52,7 @@ export const getContestsAndContestsUserData = createSelector(
 	getContestsUserData,
 	(contests, contestsUserData) => ({
 		contests,
-		contestsUserData: contestsUserData,
+		contestsUserData,
 	})
 );
 

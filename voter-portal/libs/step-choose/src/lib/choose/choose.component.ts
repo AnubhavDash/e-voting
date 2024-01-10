@@ -1,22 +1,33 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Component, OnInit} from '@angular/core';
-import {FormArray, FormBuilder, FormGroup} from '@angular/forms';
-import {Store} from '@ngrx/store';
-import {ProcessCancellationService} from '@vp/ui-services';
-import {ChooseActions, getContests, getContestsAndContestsUserData,} from '@vp/ui-state';
-import {CandidatesQuestion, Contest, Question, TemplateType,} from '@vp/util-types';
-import {take} from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import { Store } from '@ngrx/store';
+import { ProcessCancellationService } from '@vp/ui-services';
+import {
+	ChooseActions,
+	getContests,
+	getContestsAndContestsUserData,
+} from '@vp/ui-state';
+import {
+	CandidatesQuestion,
+	Contest,
+	Question,
+	TemplateType,
+} from '@vp/util-types';
+import { debounceTime, take } from 'rxjs/operators';
+import { pipe, Subscription, switchMap } from 'rxjs';
 
 @Component({
 	selector: 'vp-choose',
 	templateUrl: './choose.component.html',
 	styleUrls: ['./choose.component.scss'],
 })
-export class ChooseComponent implements OnInit {
+export class ChooseComponent implements OnInit, OnDestroy {
 	ballotFormGroup!: FormGroup;
 	contests$ = this.store.select(getContests);
+	private subscription!: Subscription;
 
 	constructor(
 		private readonly store: Store,
@@ -25,18 +36,34 @@ export class ChooseComponent implements OnInit {
 	) {}
 
 	ngOnInit() {
-		this.store
+		this.subscription = this.store
 			.select(getContestsAndContestsUserData)
-			.pipe(take(1))
-			.subscribe(({ contests, contestsUserData }) => {
-				this.ballotFormGroup = this.fb.group({
-					contests: this.getContestsFormArray(contests),
-				});
+			.pipe(
+				take(1),
+				switchMap(({ contests, contestsUserData }) => {
+					this.ballotFormGroup = this.fb.group({
+						contests: this.getContestsFormArray(contests),
+					});
 
-				if (contestsUserData) {
-					this.ballotFormGroup.patchValue({ contests: contestsUserData });
-				}
+					if (contestsUserData) {
+						this.ballotFormGroup.patchValue({ contests: contestsUserData });
+					}
+
+					return this.ballotFormGroup.valueChanges;
+				}),
+				debounceTime(1000)
+			)
+			.subscribe((ballotUserData) => {
+				this.store.dispatch(
+					ChooseActions.userDataChanges({
+						ballotUserData,
+					})
+				);
 			});
+	}
+
+	ngOnDestroy() {
+		this.subscription.unsubscribe();
 	}
 
 	confirmCancel() {
@@ -53,11 +80,7 @@ export class ChooseComponent implements OnInit {
 			return;
 		}
 
-		this.store.dispatch(
-			ChooseActions.reviewClicked({
-				ballotUserData: this.ballotFormGroup.value,
-			})
-		);
+		this.store.dispatch(ChooseActions.reviewClicked());
 	}
 
 	getContestFormGroup(index: number): FormGroup {

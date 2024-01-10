@@ -108,9 +108,9 @@ const stateReducer = createReducer(
 		error,
 		loading: false,
 	})),
-	on(ChooseActions.reviewClicked, (state, { ballotUserData: userVote }) => ({
+	on(ChooseActions.userDataChanges, (state, { ballotUserData }) => ({
 		...state,
-		ballotUserData: userVote,
+		ballotUserData,
 	})),
 	on(ReviewActions.sealVoteClicked, (state) => ({
 		...state,

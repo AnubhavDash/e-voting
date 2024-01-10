@@ -82,6 +82,16 @@
 			</p>
 
 			<p
+					*ngIf="isSecondaryElection && !isSelectedInPrimary && !isImplicitlyEligible && !isWriteIn"
+					aria-live="polite"
+					class="visually-hidden"
+					id="candidate-{{candidateIndex}}-not-eligible-in-secondary"
+					role="region"
+			>
+				{{ 'listandcandidates.noteligible.for.secondary.screenreader' | translate }}
+			</p>
+
+			<p
 					*ngIf="!unoccupiedSeat"
 					aria-live="polite"
 					class="visually-hidden"

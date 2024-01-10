@@ -37,7 +37,8 @@ export const StartVotingActions = createActionGroup({
 export const ChooseActions = createActionGroup({
 	source: 'Choose Page',
 	events: {
-		'Review Clicked': props<{ ballotUserData: BallotUserData }>(),
+		'User Data Changes': props<{ ballotUserData: BallotUserData }>(),
+		'Review Clicked': emptyProps(),
 	},
 });
 

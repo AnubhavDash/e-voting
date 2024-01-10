@@ -1,8 +1,15 @@
 /*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
-import {Candidate, CandidateList, Contest, ContestUserData, ElectionContest, TemplateType,} from '@vp/util-types';
-import {RandomItemOrUndefined} from './random';
+import {
+	Candidate,
+	CandidateList,
+	Contest,
+	ContestUserData,
+	ElectionContest,
+	TemplateType,
+} from '@vp/util-types';
+import { RandomItemOrUndefined } from './random';
 
 let contestIndex = 0;
 let candidateIndex = 0;
@@ -85,6 +92,9 @@ export const MockCandidatesContest = (options: {
 		id: `candidate-questions-${contestIndex}`,
 		minChoices: 1,
 		maxChoices: options.numSeats,
+		electionGroupIdentification: '',
+		primarySecondaryType: 'STANDARD',
+		implicitlyEligibleCandidateIdentifications: [],
 	};
 
 	const blankList = MockCandidateList({
@@ -151,6 +161,7 @@ const MockCandidate = (options: {
 		isWriteIn: options.isWriteIn ?? false,
 		allIds: [],
 		allRepresentations: [],
+		attribute: '',
 		details: { text: 'no name selected' },
 	};
 

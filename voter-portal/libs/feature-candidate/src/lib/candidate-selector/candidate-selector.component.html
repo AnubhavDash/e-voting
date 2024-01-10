@@ -34,11 +34,12 @@
 			1- No cumul allowed AND candidate not selected yet
 			2- Cumul allowed AND candidate cumul has not reach the max
 			3- Alliance allowed AND candidate has not been selected in another list
+			4- Candidate is selected in primary election OR candidate is implicitly eligible
 		-->
 		<button
 				(click)="selectCandidate()"
-				*ngIf="!isSelectedOnCurrentPosition && !isAliasSelected && ((!isCandidateSelected) || (isCumulAllowed && candidateCumul < candidateMaxAllowedCumul))"
-				[attr.aria-describedby]="isCumulMessageShown ? 'candidate-cumul-message' : undefined"
+				*ngIf="isSelectable"
+				[attr.aria-describedby]="isCumulMessageShown ? 'candidate-cumul-message' : 'candidate-eligibility-message'"
 				[disabled]="isSelectedOnCurrentPosition"
 				class="btn btn-outline-dark w-100"
 				type="button"
@@ -79,6 +80,7 @@
 		<!-- cases for the div below:
 			1- No cumul allowed AND candidate already selected
 			2- Cumul allowed AND candidate cumul has reach the max
+			3- Secondary election AND candidate not in primary election AND candidate not implicitly eligible
 		-->
 		<button
 				*ngIf="isSelectedOnCurrentPosition || (!isCumulAllowed && isCandidateSelected) || (candidateCumul === candidateMaxAllowedCumul)"
@@ -87,7 +89,7 @@
 				disabled
 				type="button"
 		>
-			{{ 'candidateselection.candidateresult.selected' | translate }}
+			{{ 'candidateselection.candidateresult.noteligible' | translate }}
 		</button>
 
 		<!-- cases for the div below:
@@ -100,6 +102,14 @@
 				disabled
 				type="button"
 		>{{ 'candidateselection.candidateresult.selectedinanotherlist' | translate }}</button>
+
+		<button
+				*ngIf="isSecondaryElection && !isImplicitlyEligible && !isSelectedInPrimaryElection && !isWriteIn"
+				[attr.aria-describedby]="isEligibilityMessageShown ? 'candidate-cumul-message' : undefined"
+				class="btn btn-outline-dark w-100"
+				disabled
+				type="button"
+		>{{ 'candidateselection.candidateresult.noteligible' | translate }}</button>
 
 		<!-- show only if the candidate has some cumul -->
 		<p
@@ -122,6 +132,19 @@
 			<ng-container *ngIf="(candidateCumul === candidateMaxAllowedCumul)">
 				{{ 'candidateselection.candidateresult.maximumcumulreached' | translate }}
 				({{ candidateMaxAllowedCumul }})
+			</ng-container>
+
+		</p>
+
+		<!-- show only if the candidate is eligible -->
+		<p
+				*ngIf="isEligibilityMessageShown"
+				class="small text-muted text-center fst-italic mb-0 mt-1"
+				id="candidate-eligibility-message"
+		>
+
+			<ng-container>
+				{{ 'candidateselection.candidateresult.notinprimary' | translate }}
 			</ng-container>
 
 		</p>
