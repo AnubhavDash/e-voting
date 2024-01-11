@@ -50,7 +50,7 @@
 		<e-voting-libraries.version>1.4.0.48</e-voting-libraries.version>
 		<exec-maven-plugin.version>3.1.0</exec-maven-plugin.version>
 		<flyway-core.version>9.19.4</flyway-core.version>
-		<guava.version>32.1.1-jre</guava.version>
+		<guava.version>33.0.0-jre</guava.version>
 		<hamcrest.version>2.2</hamcrest.version>
 		<httpclient.version>4.5.14</httpclient.version>
 		<jackson.version>2.15.2</jackson.version>
