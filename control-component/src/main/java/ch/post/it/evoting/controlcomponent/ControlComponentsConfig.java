@@ -91,8 +91,8 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm(final ElGamal elGamal) {
-		return new GetMixnetInitialCiphertextsAlgorithm(elGamal);
+	GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm(final Hash hash, final Base64 base64, final ElGamal elGamal) {
+		return new GetMixnetInitialCiphertextsAlgorithm(hash, base64, elGamal);
 	}
 
 	@Bean

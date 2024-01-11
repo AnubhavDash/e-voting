@@ -11,6 +11,7 @@ import java.util.Arrays;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
@@ -21,6 +22,7 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -145,6 +147,24 @@ public class ContextIdExtractor {
 
 	public static String extract(final SetupComponentPublicKeysResponsePayload setupComponentPublicKeysResponsePayload) {
 		return setupComponentPublicKeysResponsePayload.electionEventId();
+	}
+
+	public static String extract(final GetMixnetInitialCiphertextsRequestPayload getMixnetInitialCiphertextsRequestPayload) {
+		checkNotNull(getMixnetInitialCiphertextsRequestPayload);
+
+		final String electionEventId = getMixnetInitialCiphertextsRequestPayload.electionEventId();
+		final String ballotBoxId = getMixnetInitialCiphertextsRequestPayload.ballotBoxId();
+
+		return String.join("-", electionEventId, ballotBoxId);
+	}
+
+	public static String extract(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
+		checkNotNull(controlComponentVotesHashPayload);
+
+		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
+		final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
+
+		return String.join("-", electionEventId, ballotBoxId);
 	}
 
 	/**

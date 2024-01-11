@@ -76,7 +76,7 @@ class MixDecryptMessagingCC1ITCase extends MixDecryptMessagingTestBase {
 	void request() throws IOException, SignatureException, JMSException {
 		// Request payload.
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix,
-				NODE_ID_1, Collections.emptyList());
+				NODE_ID_1, controlComponentVotesHashPayloads, Collections.emptyList());
 
 		final byte[] request = objectMapper.writeValueAsBytes(mixDecryptOnlineRequestPayload);
 
@@ -95,7 +95,7 @@ class MixDecryptMessagingCC1ITCase extends MixDecryptMessagingTestBase {
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 
 		verify(mixDecryptMessagingService, after(5000).times(1)).generateMixDecryptOnlineResponsePayload(any());
-		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
+		verify(mixDecryptService).performMixDecrypt(any(), any(), any(), any());
 		verify(verifyMixDecOnlineAlgorithm, never()).verifyMixDecOnline(any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 

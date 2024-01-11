@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 
 @Service
@@ -28,14 +29,17 @@ public class MixnetPayloadService {
 	private final ObjectMapper objectMapper;
 	private final ShufflePayloadRepository shufflePayloadRepository;
 	private final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository;
+	private final ControlComponentVotesHashPayloadRepository controlComponentVotesHashPayloadRepository;
 
 	public MixnetPayloadService(
 			final ObjectMapper objectMapper,
 			final ShufflePayloadRepository shufflePayloadRepository,
-			final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository) {
+			final ControlComponentBallotBoxPayloadRepository controlComponentBallotBoxPayloadRepository,
+			final ControlComponentVotesHashPayloadRepository controlComponentVotesHashPayloadRepository) {
 		this.objectMapper = objectMapper;
 		this.shufflePayloadRepository = shufflePayloadRepository;
 		this.controlComponentBallotBoxPayloadRepository = controlComponentBallotBoxPayloadRepository;
+		this.controlComponentVotesHashPayloadRepository = controlComponentVotesHashPayloadRepository;
 	}
 
 	@Transactional
@@ -57,6 +61,26 @@ public class MixnetPayloadService {
 				electionEventId, ballotBoxId, nodeId, payload);
 
 		controlComponentBallotBoxPayloadRepository.save(controlComponentBallotBoxPayloadEntity);
+	}
+
+	@Transactional
+	public void saveControlComponentVotesHashPayload(final ControlComponentVotesHashPayload controlComponentVotesHashPayload) {
+		checkNotNull(controlComponentVotesHashPayload);
+
+		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
+		final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
+		final int nodeId = controlComponentVotesHashPayload.getNodeId();
+
+		try {
+			final byte[] payload = objectMapper.writeValueAsBytes(controlComponentVotesHashPayload);
+
+			final ControlComponentVotesHashPayloadEntity controlComponentVotesHashPayloadEntity = new ControlComponentVotesHashPayloadEntity(
+					electionEventId, ballotBoxId, nodeId, payload);
+
+			controlComponentVotesHashPayloadRepository.save(controlComponentVotesHashPayloadEntity);
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to save the Control Component Votes Hash Payload.", e);
+		}
 	}
 
 	@Transactional
@@ -134,6 +158,25 @@ public class MixnetPayloadService {
 						return objectMapper.readValue(bytes, ControlComponentShufflePayload.class);
 					} catch (final IOException e) {
 						throw new UncheckedIOException("Couldn't deserialize a ControlComponentShufflePayload", e);
+					}
+				})
+				.toList();
+	}
+
+	@Transactional
+	public List<ControlComponentVotesHashPayload> getControlComponentVotesHashPayloads(final String electionEventId,
+			final String ballotBoxId) {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
+		return controlComponentVotesHashPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId)
+				.stream()
+				.map(ControlComponentVotesHashPayloadEntity::getControlComponentVotesHashPayload)
+				.map(bytes -> {
+					try {
+						return objectMapper.readValue(bytes, ControlComponentVotesHashPayload.class);
+					} catch (final IOException e) {
+						throw new UncheckedIOException("Couldn't deserialize a ControlComponentVotesHashPayload", e);
 					}
 				})
 				.toList();

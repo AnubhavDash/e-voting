@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.orchestrator.tally;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -22,6 +23,7 @@ import com.google.common.collect.MoreCollectors;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.MessageHandler;
 import ch.post.it.evoting.votingserver.orchestrator.messaging.Serializer;
@@ -43,16 +45,18 @@ public class MixDecryptOnlineService {
 		this.mixnetPayloadService = mixnetPayloadService;
 	}
 
-	@Transactional
-	public void onRequest(final String electionEventId, final String ballotBoxId) {
+	public void onRequest(final String electionEventId, final String ballotBoxId,
+			final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
+		validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads);
+
 		final int initialNodeId = 1;
-		final List<ControlComponentShufflePayload> shufflePayloads = Collections.emptyList();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = Collections.emptyList();
 
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxId,
-				initialNodeId, shufflePayloads);
+				initialNodeId, controlComponentVotesHashPayloads, controlComponentShufflePayloads);
 
 		LOGGER.info("Starting mixing. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
@@ -92,9 +96,12 @@ public class MixDecryptOnlineService {
 			// Prepare request for the next node
 			final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloadsOrderByNodeId(
 					electionEventId, ballotBoxId);
+			final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixnetPayloadService.getControlComponentVotesHashPayloads(
+					electionEventId, ballotBoxId);
+
 			final int nextNodeId = nodeId + 1;
 			final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxId,
-					nextNodeId, shufflePayloads);
+					nextNodeId, controlComponentVotesHashPayloads, shufflePayloads);
 
 			messageHandler.sendMessage(mixDecryptOnlineRequestPayload, correlationId, nextNodeId);
 			LOGGER.info("Sent next mixing request to node {} [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nextNodeId, electionEventId,

@@ -21,6 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -38,6 +39,8 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlComponentVotesHashPayloadGenerator;
 
 /**
  * Tests of MixDecOnlineAlgorithm.
@@ -56,6 +59,8 @@ class MixDecOnlineAlgorithmTest {
 	private int delta;
 	private int mu;
 	private int nodeId;
+	private String encryptedConfirmedVotesHash;
+	private List<String> encryptedConfirmedVotesHashes;
 	private MixDecOnlineAlgorithm mixDecOnlineAlgorithm;
 	private MixDecOnlineContext mixDecOnlineContext;
 	private MixDecOnlineInput mixDecOnlineInput;
@@ -71,7 +76,16 @@ class MixDecOnlineAlgorithmTest {
 		mixDecOnlineAlgorithm = new MixDecOnlineAlgorithm(ballotBoxService, ElGamalFactory.createElGamal(), MixnetFactory.createMixnet(), nodeId,
 				ZeroKnowledgeProofFactory.createZeroKnowledgeProof());
 		mixDecOnlineContext = generateMixDecryptContext(l);
-		mixDecOnlineInput = generateMixDecryptInput(n, l, mu, delta, nodeId);
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = ControlComponentVotesHashPayloadGenerator.generate(
+				mixDecOnlineContext.getElectionEventId(), mixDecOnlineContext.getBallotBoxId());
+		encryptedConfirmedVotesHash = controlComponentVotesHashPayloads.stream()
+				.filter(payload -> payload.getNodeId() == nodeId)
+				.map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash)
+				.collect(MoreCollectors.onlyElement());
+		encryptedConfirmedVotesHashes = controlComponentVotesHashPayloads.stream()
+				.map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash)
+				.toList();
+		mixDecOnlineInput = generateMixDecryptInput(n, l, mu, delta, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 	}
 
 	@Test
@@ -99,7 +113,7 @@ class MixDecOnlineAlgorithmTest {
 	@Test
 	@DisplayName("less than 2 partially decrypted votes throws an IllegalArgumentException")
 	void mixDecOnlineWithLessThanTwoPartiallyEncryptedVotesThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(1, l, delta, mu, nodeId);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(1, l, delta, mu, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(String.format("There must be at least 2 partially decrypted votes. [N_c_hat: %s]",
@@ -109,7 +123,7 @@ class MixDecOnlineAlgorithmTest {
 	@Test
 	@DisplayName("the partially decrypted votes having an element size different from delta_hat throws an IllegalArgumentException")
 	void mixDecryptOnlineWithPartiallyDecryptedVotesBadPhiSizeThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l + 1, mu, delta, nodeId);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l + 1, mu, delta, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(String.format(
@@ -122,7 +136,7 @@ class MixDecOnlineAlgorithmTest {
 	@DisplayName("the partially decrypted votes having an element size greater than delta throws an IllegalArgumentException")
 	void mixDecryptOnlineWithPartiallyDecryptedVotesElementSizeGreaterThanDeltaThrows() {
 		mixDecOnlineContext = generateMixDecryptContext(delta + 1);
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, delta + 1, mu, delta, nodeId);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, delta + 1, mu, delta, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(
@@ -135,7 +149,7 @@ class MixDecOnlineAlgorithmTest {
 	@Test
 	@DisplayName("mu smaller than delta throws an IllegalArgumentException")
 	void mixDecryptOnlineWithMuSmallerThanDeltaThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l, mu, mu + 1, nodeId);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l, mu, mu + 1, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(String.format("The electoral board public key must not have more elements than the CCM election keys. [delta: %s, mu: %s]",
@@ -160,6 +174,8 @@ class MixDecOnlineAlgorithmTest {
 				.setCcmElectionPublicKeys(ccmElectionPublicKeys)
 				.setElectoralBoardPublicKey(electoralBoardPublicKey)
 				.setCcmjElectionSecretKey(ccmjElectionSecretKey)
+				.setEncryptedConfirmedVotesHash(encryptedConfirmedVotesHash)
+				.setEncryptedConfirmedVotesHashes(encryptedConfirmedVotesHashes)
 				.build();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -195,7 +211,8 @@ class MixDecOnlineAlgorithmTest {
 	 * @param n the desired number of partially decrypted votes.
 	 * @return a {@link MixDecOnlineInput}
 	 */
-	private MixDecOnlineInput generateMixDecryptInput(final int n, final int l, final int mu, final int delta, final int nodeId) {
+	private MixDecOnlineInput generateMixDecryptInput(final int n, final int l, final int mu, final int delta, final int nodeId,
+			final String hvc_j, final List<String> hvc) {
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, l);
 		final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(mu);
@@ -209,6 +226,8 @@ class MixDecOnlineAlgorithmTest {
 				.setCcmElectionPublicKeys(GroupVector.from(ccmElectionPublicKeys))
 				.setElectoralBoardPublicKey(electoralBoardPublicKey)
 				.setCcmjElectionSecretKey(ccmjElectionSecretKey)
+				.setEncryptedConfirmedVotesHash(hvc_j)
+				.setEncryptedConfirmedVotesHashes(hvc)
 				.build();
 	}
 }

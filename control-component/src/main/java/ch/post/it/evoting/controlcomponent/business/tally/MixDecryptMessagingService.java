@@ -25,6 +25,7 @@ import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
@@ -59,10 +60,11 @@ public class MixDecryptMessagingService {
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 
+		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads();
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
 
 		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId,
-				controlComponentShufflePayloads);
+				controlComponentVotesHashPayloads, controlComponentShufflePayloads);
 
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
 		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
@@ -101,14 +103,14 @@ public class MixDecryptMessagingService {
 	public boolean verifySignature(final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload) {
 		checkNotNull(mixDecryptOnlineRequestPayload);
 
-		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(payload -> {
-			final int payloadNodeId = payload.getNodeId();
-			final String electionEventId = payload.getElectionEventId();
-			final String ballotBoxId = payload.getBallotBoxId();
+		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(controlComponentShufflePayload -> {
+			final int payloadNodeId = controlComponentShufflePayload.getNodeId();
+			final String electionEventId = controlComponentShufflePayload.getElectionEventId();
+			final String ballotBoxId = controlComponentShufflePayload.getBallotBoxId();
 			final String contextMessage = String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payloadNodeId, electionEventId,
 					ballotBoxId);
 
-			final CryptoPrimitivesSignature signature = payload.getSignature();
+			final CryptoPrimitivesSignature signature = controlComponentShufflePayload.getSignature();
 
 			checkState(signature != null, "The signature of the control component shuffle payload is null. %s", contextMessage);
 
@@ -116,11 +118,40 @@ public class MixDecryptMessagingService {
 
 			final boolean isSignatureValid;
 			try {
-				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId), payload,
-						additionalContextData, signature.signatureContents());
+				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId),
+						controlComponentShufflePayload, additionalContextData, signature.signatureContents());
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(
-						String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
+						String.format("Could not verify the signature of %s. %s", controlComponentShufflePayload.getClass().getSimpleName(),
+								contextMessage));
+			}
+
+			if (!isSignatureValid) {
+				throw new InvalidPayloadSignatureException(ControlComponentShufflePayload.class, contextMessage);
+			}
+		});
+
+		mixDecryptOnlineRequestPayload.controlComponentVotesHashPayloads().forEach(controlComponentVotesHashPayload -> {
+			final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
+			final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
+			final int payloadNodeId = controlComponentVotesHashPayload.getNodeId();
+			final String contextMessage = String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payloadNodeId, electionEventId,
+					ballotBoxId);
+
+			final CryptoPrimitivesSignature signature = controlComponentVotesHashPayload.getSignature();
+
+			checkState(signature != null, "The signature of the control component votes hash payload is null. %s", contextMessage);
+
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentVoteHash(payloadNodeId, electionEventId, ballotBoxId);
+
+			final boolean isSignatureValid;
+			try {
+				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId),
+						controlComponentVotesHashPayload, additionalContextData, signature.signatureContents());
+			} catch (final SignatureException e) {
+				throw new IllegalStateException(
+						String.format("Could not verify the signature of %s. %s", controlComponentVotesHashPayload.getClass().getSimpleName(),
+								contextMessage));
 			}
 
 			if (!isSignatureValid) {

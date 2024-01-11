@@ -26,16 +26,13 @@ public class MixDecryptOnlineController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineController.class);
 
 	private final MixnetPayloadService mixnetPayloadService;
-
-	private final MixDecryptOnlineService mixDecryptOnlineService;
-
+	private final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 
 	public MixDecryptOnlineController(
 			final MixnetPayloadService mixnetPayloadService,
-			final MixDecryptOnlineService mixDecryptOnlineService
-	) {
+			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService) {
 		this.mixnetPayloadService = mixnetPayloadService;
-		this.mixDecryptOnlineService = mixDecryptOnlineService;
+		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
 	}
 
 	/**
@@ -53,7 +50,7 @@ public class MixDecryptOnlineController {
 
 		LOGGER.info("Received mix online request. [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		mixDecryptOnlineService.onRequest(electionEventId, ballotBoxId);
+		getMixnetInitialCiphertextsService.onRequest(electionEventId, ballotBoxId);
 		return new ResponseEntity<>(HttpStatus.ACCEPTED);
 	}
 

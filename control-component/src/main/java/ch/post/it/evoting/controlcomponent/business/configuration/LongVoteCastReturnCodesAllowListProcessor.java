@@ -110,12 +110,6 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		return isSignatureValid;
 	}
 
-	public String getContextId(final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
-		checkNotNull(setupComponentLVCCAllowListPayload);
-		return String.join("-", setupComponentLVCCAllowListPayload.getElectionEventId(),
-				setupComponentLVCCAllowListPayload.getVerificationCardSetId());
-	}
-
 	public SetupComponentLVCCAllowListPayload deserializeRequest(final byte[] bytes) {
 		checkNotNull(bytes);
 		try {

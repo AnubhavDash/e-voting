@@ -94,7 +94,7 @@ class MixDecryptMessagingCC2ITCase extends MixDecryptMessagingTestBase {
 
 		// Send to node 2.
 		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_2,
-				Collections.singletonList(mixDecryptOnlineResponsePayload.controlComponentShufflePayload()));
+				controlComponentVotesHashPayloads, Collections.singletonList(mixDecryptOnlineResponsePayload.controlComponentShufflePayload()));
 		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
 
 		// Sends a request to the processor.
@@ -112,9 +112,9 @@ class MixDecryptMessagingCC2ITCase extends MixDecryptMessagingTestBase {
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 
 		verify(mixDecryptMessagingService, after(5000).times(1)).generateMixDecryptOnlineResponsePayload(any());
-		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
+		verify(mixDecryptService).performMixDecrypt(any(), any(), any(), any());
 		verify(verifyMixDecOnlineAlgorithm).verifyMixDecOnline(any(), any());
-		verify(signatureKeystoreService, times(1)).verifySignature(any(), any(), any(), any());
+		verify(signatureKeystoreService, times(5)).verifySignature(any(), any(), any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.

@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Configuration;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
+import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
@@ -22,6 +23,7 @@ import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.configuration.ControlComponentPublicKeysPayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -29,6 +31,7 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.KeyGenerationService;
 import ch.post.it.evoting.votingserver.orchestrator.configuration.setupvoting.LongVoteCastReturnCodesAllowListService;
+import ch.post.it.evoting.votingserver.orchestrator.tally.GetMixnetInitialCiphertextsService;
 import ch.post.it.evoting.votingserver.orchestrator.tally.MixDecryptOnlineService;
 import ch.post.it.evoting.votingserver.processor.SetupComponentPublicKeysService;
 import ch.post.it.evoting.votingserver.processor.voting.confirmvote.VoteCastReturnCodeService;
@@ -40,23 +43,26 @@ public class MessageHandlerConfiguration {
 	private final KeyGenerationService keyGenerationService;
 	private final MixDecryptOnlineService mixDecryptOnlineService;
 	private final ChoiceReturnCodesService choiceReturnCodesService;
+	private final VoteCastReturnCodeService voteCastReturnCodeService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
+	private final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService;
-	private final VoteCastReturnCodeService voteCastReturnCodeService;
 
 	public MessageHandlerConfiguration(
 			final KeyGenerationService keyGenerationService,
 			final MixDecryptOnlineService mixDecryptOnlineService,
 			final ChoiceReturnCodesService choiceReturnCodesService,
+			final VoteCastReturnCodeService voteCastReturnCodeService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
+			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
-			final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService,
-			final VoteCastReturnCodeService voteCastReturnCodeService) {
+			final LongVoteCastReturnCodesAllowListService longVoteCastReturnCodesAllowListService) {
 		this.keyGenerationService = keyGenerationService;
 		this.mixDecryptOnlineService = mixDecryptOnlineService;
 		this.choiceReturnCodesService = choiceReturnCodesService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
+		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 		this.longVoteCastReturnCodesAllowListService = longVoteCastReturnCodesAllowListService;
 		this.voteCastReturnCodeService = voteCastReturnCodeService;
@@ -73,7 +79,8 @@ public class MessageHandlerConfiguration {
 				controlComponentPartialDecryptPayloadConfiguration(),
 				setupComponentPublicKeysResponsePayloadConfiguration(),
 				controlComponenthlVCCPayloadConfiguration(),
-				controlComponentlVCCSharePayloadConfiguration()
+				controlComponentlVCCSharePayloadConfiguration(),
+				getMixnetInitialCiphertextsConfiguration()
 		);
 	}
 
@@ -173,6 +180,17 @@ public class MessageHandlerConfiguration {
 				longVoteCastReturnCodesAllowListService::extractNodeId,
 				longVoteCastReturnCodesAllowListService::deserializePayload,
 				longVoteCastReturnCodesAllowListService::onResponse,
+				true);
+	}
+
+	private MessageHandler.Configuration<GetMixnetInitialCiphertextsRequestPayload, ControlComponentVotesHashPayload> getMixnetInitialCiphertextsConfiguration() {
+		return new MessageHandler.Configuration<>(
+				GetMixnetInitialCiphertextsRequestPayload.class,
+				true,
+				ControlComponentVotesHashPayload.class,
+				getMixnetInitialCiphertextsService::extractNodeId,
+				getMixnetInitialCiphertextsService::deserialize,
+				getMixnetInitialCiphertextsService::onResponse,
 				true);
 	}
 }

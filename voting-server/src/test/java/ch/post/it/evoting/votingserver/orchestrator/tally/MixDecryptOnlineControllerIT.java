@@ -3,13 +3,20 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.tally;
 
+import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.votingserver.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
+import static ch.post.it.evoting.votingserver.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
+import java.security.SignatureException;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -42,21 +49,30 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.SharedQueue;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
+import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.votingserver.ArtemisSupport;
+import ch.post.it.evoting.votingserver.BroadcastIntegrationTestService;
+import ch.post.it.evoting.votingserver.TestSigner;
 
 @DisplayName("MixDecryptOnlineController end to end integration test")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class MixDecryptOnlineControllerIT extends ArtemisSupport {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineControllerIT.class);
+	private static final Random random = RandomFactory.createRandom();
 	private static final String electionEventId = "9AD0F60439FC76C1B4CED16E6707343A";
 	private static final String ballotBoxId = "B6494D164CF23FA8CE468C175ADAAE01";
 	private static final String MIX_DEC_ONLINE_PATH = "tally/mixonline";
@@ -80,6 +96,9 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 
 	@Autowired
 	private ShufflePayloadRepository shufflePayloadRepository;
+
+	@Autowired
+	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 
 	@Autowired
 	private JmsTemplate jmsTemplate;
@@ -133,6 +152,9 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 			}
 		});
 
+		// Waits for requests to be sent to each Control Component and provides the 4 answers.
+		getMixnetInitialCiphertextsProcessor();
+
 		IntStream.rangeClosed(1, 4).forEach(listenAndWriteToQueues(responseControlComponentShufflePayloads));
 
 		final WebTestClient.ResponseSpec response = resultFuture.get();
@@ -174,6 +196,33 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 		assertEquals(ballotBoxId, payload.ballotBoxId());
 		assertNotNull(payload.controlComponentShufflePayloads());
 		assertEquals(4, payload.controlComponentShufflePayloads().size());
+	}
+
+	private void getMixnetInitialCiphertextsProcessor() throws InterruptedException {
+		final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
+
+		// Waits for (broadcast) requests to be saved.
+		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+
+		// Simulates Control Components answers, one for each node.
+		broadcastIntegrationTestService.respondWith(
+				CONTROL_COMPONENT,
+				VOTING_SERVER,
+				nodeId -> {
+					final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(electionEventId,
+							ballotBoxId, nodeId, encryptedConfirmedVotesHash);
+					try {
+						final TestSigner controlComponentSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
+								Alias.getControlComponentByNodeId(nodeId));
+						controlComponentSigner.sign(controlComponentVotesHashPayload,
+								ChannelSecurityContextData.controlComponentVoteHash(nodeId, electionEventId, ballotBoxId));
+					} catch (final IOException | SignatureException e) {
+						throw new IllegalStateException(e);
+					}
+
+					return controlComponentVotesHashPayload;
+				});
 	}
 
 	private IntConsumer listenAndWriteToQueues(final List<ControlComponentShufflePayload> mixnetShufflePayloads) {
