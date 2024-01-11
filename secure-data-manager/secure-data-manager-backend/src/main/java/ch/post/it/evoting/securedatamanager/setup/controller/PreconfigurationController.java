@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
@@ -17,15 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.setup.repository.PreconfigurationRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.IdleStatusService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The election event end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/preconfiguration")
-@Tag(name = "Pre-configuration REST API")
 @ConditionalOnProperty("role.isSetup")
 public class PreconfigurationController {
 
@@ -43,7 +39,6 @@ public class PreconfigurationController {
 
 	@PostMapping(produces = "application/json")
 	@ResponseStatus(value = HttpStatus.CREATED)
-	@Operation(summary = "Get configuration", description = "Service to create and save the elections_config.")
 	public String createElectionEvent() throws IOException {
 
 		final String lockId = "preconfiguration";

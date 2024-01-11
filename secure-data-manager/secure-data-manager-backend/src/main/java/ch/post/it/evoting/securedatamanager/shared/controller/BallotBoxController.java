@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -19,18 +19,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The ballot box end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/ballotboxes")
-@Tag(name = "Ballot Box REST API")
 public class BallotBoxController {
 
 	private final BallotBoxService ballotBoxService;
@@ -48,12 +41,9 @@ public class BallotBoxController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "Get Ballot box", description = "Service to retrieve a given ballot box.")
 	public ResponseEntity<String> getBallotBox(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String ballotBoxId) {
 
@@ -77,9 +67,7 @@ public class BallotBoxController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "List of ballot boxes", description = "Service to retrieve the list of ballot boxes.")
 	public String getBallotBoxes(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 
@@ -97,13 +85,9 @@ public class BallotBoxController {
 	 * 412 - If the ballot box is already signed.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}")
-	@Operation(summary = "Sign ballot box", description = "Service to change the state of the ballot box from ready to signed for a given election event and ballot box id.")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "412", description = "Precondition Failed") })
 	public ResponseEntity<Void> signBallotBox(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String ballotBoxId) {
 
@@ -118,20 +102,8 @@ public class BallotBoxController {
 	@GetMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status", produces = "application/json")
 	@ResponseBody
 	public ResponseEntity<BallotBoxStatus> getBallotBoxStatus(
-			@Parameter(
-					name = "electionEventId",
-					ref = "String",
-					description = "Unique identifier for election event",
-					example = "bf731ed5b4f24cf8a926d744015118ae",
-					required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(
-					name = "ballotBoxId",
-					ref = "String",
-					description = "Unique identifier for ballot box",
-					example = "51a21bbc884749fca630b8037cd29424",
-					required = true)
 			@PathVariable
 			final String ballotBoxId) {
 

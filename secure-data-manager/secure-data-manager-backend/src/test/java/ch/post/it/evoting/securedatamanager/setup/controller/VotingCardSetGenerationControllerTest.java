@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
@@ -39,8 +39,8 @@ class VotingCardSetGenerationControllerTest {
 		when(votingCardSetGenerateService.generate(any(), any())).thenReturn(true);
 
 		final UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString("");
-		final ResponseEntity<?> response = votingCardSetGenerationController.generateVotingCardSet(VALID_ELECTION_EVENT_ID, VALID_VOTING_CARD_SET_ID,
-				uriBuilder);
+		final ResponseEntity<?> response = votingCardSetGenerationController.generateVotingCardSet(VALID_ELECTION_EVENT_ID, VALID_VOTING_CARD_SET_ID
+		);
 
 		assertEquals(HttpStatus.CREATED, response.getStatusCode());
 	}

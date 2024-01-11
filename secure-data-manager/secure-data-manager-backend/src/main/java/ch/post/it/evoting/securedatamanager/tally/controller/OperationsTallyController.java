@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.controller;
 
@@ -16,13 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.tally.service.TallyComponentFilesService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 @RestController
 @RequestMapping("/sdm-backend/operation")
-@Tag(name = "SDM Operations REST API for Tally phase")
 @ConditionalOnProperty("role.isTally")
 public class OperationsTallyController {
 
@@ -40,9 +35,7 @@ public class OperationsTallyController {
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}/tally-files/generate")
-	@Operation(summary = "Generate tally files", description = "Service to generate the tally files.")
 	public ResponseEntity<Void> generateTallyFiles(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 

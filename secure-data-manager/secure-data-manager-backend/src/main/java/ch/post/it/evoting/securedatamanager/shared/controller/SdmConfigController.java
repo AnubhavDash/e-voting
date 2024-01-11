@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -19,13 +19,8 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.shared.domain.SdmConfigData;
 import ch.post.it.evoting.securedatamanager.shared.service.SdmConfigService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 @RestController
 @RequestMapping("/sdm-backend/sdm-config")
-@Tag(name = "SDM Configurations REST API")
 public class SdmConfigController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SdmConfigController.class);
@@ -34,8 +29,6 @@ public class SdmConfigController {
 	private SdmConfigService sdmConfigService;
 
 	@GetMapping(produces = "application/json")
-	@Operation(summary = "Get SDM configuration service")
-	@ApiResponse(responseCode = "500", description = "Internal Server Error")
 	public ResponseEntity<Object> getSdmConfig() {
 		final SdmConfigData config = new SdmConfigData();
 		try {
@@ -48,8 +41,6 @@ public class SdmConfigController {
 	}
 
 	@GetMapping(produces = "application/json", value = "/langs/{langCode}")
-	@Operation(summary = "Get SDM language")
-	@ApiResponse(responseCode = "500", description = "Internal Server Error")
 	public ResponseEntity<Object> loadLanguage(
 			@PathVariable(value = "langCode")
 			final

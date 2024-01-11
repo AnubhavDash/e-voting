@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -13,15 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectoralBoardRepository;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The REST endpoint for accessing electoral board data.
  */
 @RestController
 @RequestMapping("/sdm-backend/electoralboard-management")
-@Tag(name = "Electoral board REST API")
 public class ElectoralBoardController {
 	private final ElectoralBoardRepository electoralBoardRepository;
 
@@ -37,7 +33,6 @@ public class ElectoralBoardController {
 	 */
 	@GetMapping(value = "electionevents/{electionEventId}/electoralboards", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "List electoral boards", description = "Service to retrieve the list of electoral boards for a given election event.")
 	public String getElectoralBoards(
 			@PathVariable
 			final String electionEventId) {

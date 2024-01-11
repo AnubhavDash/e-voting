@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -19,8 +19,6 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 import ch.post.it.evoting.securedatamanager.shared.domain.VerifierExportType;
 import ch.post.it.evoting.securedatamanager.shared.service.VerifierCollectorService;
 
-import io.swagger.v3.oas.annotations.Parameter;
-
 @RestController
 @RequestMapping("/sdm-backend/verifier")
 public class VerifierController {
@@ -33,10 +31,8 @@ public class VerifierController {
 
 	@GetMapping(value = "/collect/{verifierExportTypeName}/{electionEventId}")
 	public ResponseEntity<StreamingResponseBody> collect(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String verifierExportTypeName,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 

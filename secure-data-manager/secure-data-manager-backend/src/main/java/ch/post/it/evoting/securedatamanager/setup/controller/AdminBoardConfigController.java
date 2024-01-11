@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
@@ -24,15 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.setup.service.AdminBoardConfigService;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The admin board end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/setup/adminboard-management")
-@Tag(name = "Administration Board REST API")
 @ConditionalOnProperty("role.isSetup")
 public class AdminBoardConfigController {
 
@@ -53,10 +49,8 @@ public class AdminBoardConfigController {
 	@PostMapping(value = "adminboards/{adminBoardId}")
 	@ResponseStatus(HttpStatus.CREATED)
 	public void constitute(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@Parameter(ref = "adminBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> adminBoardPasswords) throws ResourceNotFoundException {
 
@@ -75,10 +69,8 @@ public class AdminBoardConfigController {
 	@PutMapping(value = "adminboards/{adminBoardId}")
 	@ResponseStatus(HttpStatus.OK)
 	public void activate(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@Parameter(ref = "adminBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> adminBoardPasswords) {
 

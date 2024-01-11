@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.controller;
 
@@ -21,15 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.tally.service.AdminBoardTallyService;
 
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The admin board end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/tally/adminboard-management")
-@Tag(name = "Administration Board REST API")
 @ConditionalOnProperty("role.isTally")
 public class AdminBoardTallyController {
 
@@ -47,10 +43,8 @@ public class AdminBoardTallyController {
 	@PutMapping(value = "adminboards/{adminBoardId}")
 	@ResponseStatus(HttpStatus.OK)
 	public void activate(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String adminBoardId,
-			@Parameter(ref = "adminBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> adminBoardPasswords) {
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -20,15 +20,11 @@ import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.domain.ServerMode;
 import ch.post.it.evoting.securedatamanager.shared.service.OrientManager;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The server status end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend")
-@Tag(name = "Server status REST API")
 public class ServerStatusController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ServerStatusController.class);
 
@@ -62,7 +58,7 @@ public class ServerStatusController {
 		final String serverModeTesting = ServerMode.SERVER_MODE_TESTING.name();
 		if (this.serverModeName.equals(serverModeTesting)) {
 			LOGGER.warn("Server mode is {}. This should only be used for testing purposes. Ensure this is the expected running mode before going any "
-							+ "further.", serverModeTesting);
+					+ "further.", serverModeTesting);
 		} else {
 			LOGGER.info("Server mode is {}.", serverModeName);
 		}
@@ -75,7 +71,6 @@ public class ServerStatusController {
 	 */
 	@GetMapping(value = "/status", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
-	@Operation(summary = "Health Check Service", description = "Service to validate application is up & running.")
 	public String getStatus() {
 		final JsonObjectBuilder builder = Json.createObjectBuilder();
 		final String status = manager.isActive() ? OPEN_STATUS : CLOSED_STATUS;
@@ -89,7 +84,6 @@ public class ServerStatusController {
 	 */
 	@PostMapping(value = "/close", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
-	@Operation(summary = "Close Database", description = "Service to close the database.")
 	public String closeDatabase() {
 		manager.shutdown();
 		final JsonObjectBuilder builder = Json.createObjectBuilder();

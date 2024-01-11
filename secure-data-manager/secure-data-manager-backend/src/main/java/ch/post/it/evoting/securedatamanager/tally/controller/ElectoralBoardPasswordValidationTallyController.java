@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.controller;
 
@@ -18,16 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.tally.service.ElectoralBoardTallyService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The REST endpoint for accessing electoral board data in Tally phase.
  */
 @RestController
 @RequestMapping("/sdm-backend/electoralboardpasswords")
-@Tag(name = "Electoral board password validation REST API")
 @ConditionalOnProperty("role.isTally")
 public class ElectoralBoardPasswordValidationTallyController {
 	private final ElectoralBoardTallyService electoralBoardTallyService;
@@ -45,18 +40,13 @@ public class ElectoralBoardPasswordValidationTallyController {
 	 * @param electoralBoardPassword the member's password.
 	 */
 	@PutMapping(value = "electionevents/{electionEventId}/electoralboards/{electoralBoardId}")
-	@Operation(summary = "Validate electoral board password", description = "Service to validate the electoral board password against its hash.")
 	public ResponseEntity<Void> validatePassword(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electoralBoardId,
-			@Parameter(ref = "index", required = true)
 			@RequestParam
 			final int memberIndex,
-			@Parameter(ref = "electoralBoardPassword", required = true)
 			@RequestBody
 			final char[] electoralBoardPassword) {
 

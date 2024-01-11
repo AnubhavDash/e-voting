@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.tally.controller;
 
@@ -29,15 +29,8 @@ import ch.post.it.evoting.securedatamanager.tally.domain.IdleState;
 import ch.post.it.evoting.securedatamanager.tally.service.ElectoralBoardTallyService;
 import ch.post.it.evoting.securedatamanager.tally.service.MixOfflineFacade;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 @RestController
 @RequestMapping("/sdm-backend/mixing")
-@Tag(name = "Mixing REST API")
 @ConditionalOnProperty("role.isTally")
 public class MixDecryptTallyController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptTallyController.class);
@@ -60,27 +53,11 @@ public class MixDecryptTallyController {
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixoffline", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "Mix a ballot box offline", description = "Service to mix a given ballot box offline.")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "403", description = "Forbidden"),
-			@ApiResponse(responseCode = "500", description = "Internal Server Error") })
 	public ResponseEntity<IdleState> mixOffline(
-			@Parameter(
-					name = "electionEventId",
-					ref = "String",
-					description = "Unique identifier for election event",
-					example = "bf731ed5b4f24cf8a926d744015118ae",
-					required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(
-					name = "ballotBoxId",
-					ref = "String",
-					description = "Unique identifier for ballot box",
-					example = "51a21bbc884749fca630b8037cd29424",
-					required = true)
 			@PathVariable
 			final String ballotBoxId,
-			@Parameter(ref = "electoralBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> electoralBoardPasswords) {
 

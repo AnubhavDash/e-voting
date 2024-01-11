@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -31,18 +31,11 @@ import ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventRepos
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The election event end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/electionevents")
-@Tag(name = "Election event REST API")
 public class ElectionEventController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventController.class);
@@ -66,10 +59,7 @@ public class ElectionEventController {
 	 */
 	@GetMapping(value = "/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "Get election event", description = "Service to retrieve a given election event.")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> getElectionEvent(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 
@@ -109,7 +99,6 @@ public class ElectionEventController {
 	 */
 	@GetMapping(produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "Get election events", description = "Service to retrieve the list of events.")
 	public ResponseEntity<String> getElectionEvents() {
 		return ResponseEntity.ok(electionEventRepository.list());
 	}

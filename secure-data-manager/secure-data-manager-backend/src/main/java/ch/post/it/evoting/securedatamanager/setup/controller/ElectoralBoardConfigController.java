@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
@@ -24,18 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.setup.service.ElectoralBoardConfigService;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The REST endpoint for accessing electoral board data in Configuration phase.
  */
 @RestController
 @RequestMapping("/sdm-backend/electoralboard-management")
-@Tag(name = "Electoral board REST API")
 @ConditionalOnProperty("role.isSetup")
 public class ElectoralBoardConfigController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConfigController.class);
@@ -53,15 +46,11 @@ public class ElectoralBoardConfigController {
 	 * @param electoralBoardPasswords the list of members' password.
 	 */
 	@PostMapping(value = "electionevents/{electionEventId}/electoralboards/{electoralBoardId}")
-	@Operation(summary = "Constitute Service", description = "Service to compute a key pair and save hashes of passwords.")
 	public ResponseEntity<Void> constitute(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electoralBoardId,
-			@Parameter(ref = "electoralBoardPasswords", required = true)
 			@RequestBody
 			final List<char[]> electoralBoardPasswords) {
 
@@ -88,13 +77,9 @@ public class ElectoralBoardConfigController {
 	 * code 412 - If the electoral board is already signed.
 	 */
 	@PutMapping(value = "electionevents/{electionEventId}/electoralboards/{electoralBoardId}")
-	@Operation(summary = "Sign electoral board", description = "Service to change the state of the electoral board from constituted to signed for a given election event and electoral board id..")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "412", description = "Precondition Failed") })
 	public ResponseEntity<Void> signElectoralBoard(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electoralBoardId) {
 

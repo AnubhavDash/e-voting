@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -24,18 +24,11 @@ import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The voting card set end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/votingcardsets")
-@Tag(name = "Voting card set REST API")
 public class VotingCardSetController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetController.class);
@@ -55,13 +48,9 @@ public class VotingCardSetController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}/votingcardset/{votingCardSetId}", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "Get voting card set", description = "Service to retrieve a given voting card set.")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> getVotingCardSet(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String votingCardSetId) {
 
@@ -88,7 +77,6 @@ public class VotingCardSetController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "List voting card sets", description = "Service to retrieve the list of voting card sets.")
 	public String getVotingCardSets(
 			@PathVariable
 			final String electionEventId) {

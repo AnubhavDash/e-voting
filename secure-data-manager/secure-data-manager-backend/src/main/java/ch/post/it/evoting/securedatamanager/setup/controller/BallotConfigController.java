@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
@@ -19,15 +19,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.securedatamanager.setup.service.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 @RestController
 @RequestMapping("/sdm-backend/ballots")
-@Tag(name = "Ballot REST API")
 @ConditionalOnProperty("role.isSetup")
 public class BallotConfigController {
 
@@ -50,14 +43,9 @@ public class BallotConfigController {
 	 * @throws FailedValidationException if any input is not a valid UUID.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/ballot/{ballotId}")
-	@Operation(summary = "Update ballot", description = "Service to change the state of the ballot from locked to updated "
-			+ "for a given election event and ballot id..")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found"), @ApiResponse(responseCode = "412", description = "Precondition Failed") })
 	public ResponseEntity<Void> updateBallot(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String ballotId
 	) {

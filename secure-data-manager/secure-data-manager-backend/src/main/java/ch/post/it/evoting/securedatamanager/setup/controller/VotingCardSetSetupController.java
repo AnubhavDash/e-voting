@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
@@ -20,18 +20,12 @@ import ch.post.it.evoting.securedatamanager.setup.service.VotingCardSetPrecomput
 import ch.post.it.evoting.securedatamanager.setup.service.VotingCardSetSignService;
 import ch.post.it.evoting.securedatamanager.shared.service.IdleStatusService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
  * The voting card set end-point for the offline SDM.
  */
 @RestController
 @RequestMapping("/sdm-backend/setup/votingcardsets")
-@Tag(name = "Voting card set REST API")
 @ConditionalOnProperty("role.isSetup")
 public class VotingCardSetSetupController {
 
@@ -56,14 +50,9 @@ public class VotingCardSetSetupController {
 	 * @param electionEventId the election event id.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/precompute", consumes = "application/json")
-	@Operation(summary = "Change the status of voting card sets to precomputed",
-			description = "Change the status of voting card sets to precomputed, performing the prepare and precompute operations")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public void setVotingCardSetStatusPrecomputed(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(required = true)
 			@RequestBody
 			final VotingCardSetsData votingCardSetsData) {
 
@@ -92,14 +81,9 @@ public class VotingCardSetSetupController {
 	 * endpoint. If the requested status cannot be transitioned to computing from the current one, the call will fail.
 	 *
 	 * @param electionEventId the election event id.
-	 * @return a list of ids of the created voting card sets.
 	 */
 	@PutMapping(value = "/electionevent/{electionEventId}/sign", produces = "application/json")
-	@Operation(summary = "Change the status of voting card sets to signed",
-			description = "Change the status of a voting card sets to signed, performing the sign operation")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public void setVotingCardSetsStatusSigned(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId) {
 		validateUUID(electionEventId);

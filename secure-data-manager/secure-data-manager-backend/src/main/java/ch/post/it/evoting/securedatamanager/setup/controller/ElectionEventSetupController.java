@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.controller;
 
@@ -17,18 +17,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.securedatamanager.setup.service.ElectionEventConfigService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The election event end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/electionevents")
-@Tag(name = "Election event REST API")
 @ConditionalOnProperty("role.isSetup")
 public class ElectionEventSetupController {
 
@@ -46,13 +39,9 @@ public class ElectionEventSetupController {
 	 * @param seed            the encryption parameters seed. Must be non-null and a valid seed.
 	 */
 	@PostMapping(value = "/{electionEventId}", produces = "application/json")
-	@Operation(summary = "Secure election event", description = "Service to secure an election event.")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> secureElectionEvent(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
 			final String electionEventId,
-			@Parameter(ref = "seed", required = true)
 			@RequestBody
 			final String seed) {
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -22,18 +22,11 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.securedatamanager.shared.repository.BallotTextRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * Endpoint for managing ballot texts
  */
 @RestController
 @RequestMapping("/sdm-backend/ballottexts")
-@Tag(name = "Ballot text REST API")
 public class BallotTextController {
 
 	@Autowired
@@ -48,17 +41,11 @@ public class BallotTextController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}/ballottext/{ballotId}", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "List of ballots texts", description = "Service to retrieve the list of ballots texts.")
-	@ApiResponses(value = { @ApiResponse(responseCode = "404", description = "Not Found") })
 	public ResponseEntity<String> getBallotTexts(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
-			final
-			String electionEventId,
-			@Parameter(ref = "String", required = true)
+			final String electionEventId,
 			@PathVariable
-			final
-			String ballotId) {
+			final String ballotId) {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotId);

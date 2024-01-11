@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.controller;
 
@@ -22,16 +22,11 @@ import ch.post.it.evoting.securedatamanager.online.service.VotingCardSetUploadSe
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * The configuration upload end-point.
  */
 @RestController
 @RequestMapping("/sdm-backend/configurations")
-@Tag(name = "Configurations REST API")
 public class ConfigurationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurationController.class);
@@ -64,12 +59,9 @@ public class ConfigurationController {
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
-	@Operation(summary = "Election event upload configuration", description = "Service to upload the configuration for a given election event.")
 	public void uploadElectionEventConfigurationConfiguration(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
-			final
-			String electionEventId) {
+			final String electionEventId) {
 		validateUUID(electionEventId);
 
 		if (isVotingPortalEnabled) {

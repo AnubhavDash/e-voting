@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.controller;
 
@@ -14,16 +14,11 @@ import org.springframework.web.bind.annotation.RestController;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.repository.BallotRepository;
 
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 /**
  * Endpoint for managing ballot information.
  */
 @RestController
 @RequestMapping("/sdm-backend/ballots")
-@Tag(name = "Ballot REST API")
 public class BallotController {
 
 	private final BallotRepository ballotRepository;
@@ -42,12 +37,9 @@ public class BallotController {
 	 */
 	@GetMapping(value = "/electionevent/{electionEventId}", produces = "application/json")
 	@ResponseBody
-	@Operation(summary = "List of ballots", description = "Service to retrieve the list of ballots.")
 	public String getBallots(
-			@Parameter(ref = "String", required = true)
 			@PathVariable
-			final
-			String electionEventId) {
+			final String electionEventId) {
 
 		validateUUID(electionEventId);
 
