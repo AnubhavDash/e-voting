@@ -6,23 +6,26 @@ package ch.post.it.evoting.votingserver.processor.voting.sendvote;
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.security.SignatureException;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
@@ -31,6 +34,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -49,16 +53,16 @@ import ch.post.it.evoting.votingserver.processor.voting.ReturnCodesMappingTableS
 @DisplayName("ReturnCodesPartialDecryptContributionsServiceIT end to end integration test")
 class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
-	@Autowired
+	@SpyBean
 	private ExtractCRCAlgorithm extractCRCAlgorithm;
 	private ElectionEventService electionEventServiceMock;
-	@Autowired
+	@SpyBean
 	private VerificationCardService verificationCardService;
-	@Autowired
+	@SpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 	@Autowired
 	private ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
-	@Autowired
+	@SpyBean
 	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
@@ -84,11 +88,10 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 	@Test
 	@DisplayName("Process VotingServerEncryptedVotePayload, happy path")
-	@Disabled
-	void firstTimeCommand() throws IOException, InterruptedException {
-		final String electionEventId = "E3E3C2FD8A16489291C5C24E7B74B26E";
-		final String verificationCardSetId = "E77DBE3C70874EA584C490A0C6AC0CA4";
-		final String verificationCardId = "DD4063884C144446A6DFB63C42EB9E86";
+	void firstTimeCommand() throws IOException, InterruptedException, SignatureException {
+		final String electionEventId = "E5E61F25642CDCA4394DCFCB65CBEC19";
+		final String verificationCardSetId = "7554BA2D79F3D89364D64F719FBD0E3B";
+		final String verificationCardId = "564D8D5170B612056B7C5CF8B5C4209B";
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final String credentialId = "D82843687647805B09E514C46C776FAD";
 
@@ -103,6 +106,14 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		when(electionEventServiceMock.getEncryptionGroup(any())).thenReturn(requestPayload.getEncryptionGroup());
 
+		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
+		doReturn(new byte[] { 1, 2, 3, 4 }).when(signatureKeystoreService).generateSignature(any(), any());
+
+		doReturn(null).when(verificationCardService).getPrimesMappingTable(anyString());
+		doReturn(List.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());
+		doReturn(new ExtractCRCOutput(List.of("1234", "4567"))).when(extractCRCAlgorithm).extractCRC(any(), any());
+		doNothing().when(verificationCardService).saveSentState(anyString(), any());
+
 		//Send the HTTP request in a separate thread and wait for the results.
 		executorService.execute(() -> {
 			final String correlationId = choiceReturnCodesService.retrieveShortChoiceReturnCodes(contextIds, credentialId,
@@ -114,27 +125,23 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
 
-		final Resource ccPayloadsResource = new ClassPathResource("/orchestrator/voting/sendvote/control-component-partial-decrypt-payloads.json");
-		final List<ControlComponentPartialDecryptPayload> responsePayloads = objectMapper
-				.readValue(ccPayloadsResource.getFile(), new TypeReference<>() {
+		final Resource ccPartialDecryptPayloadsResource = new ClassPathResource(
+				"/orchestrator/voting/sendvote/control-component-partial-decrypt-payloads.json");
+		final List<ControlComponentPartialDecryptPayload> ccPartialDecryptPayloads = objectMapper
+				.readValue(ccPartialDecryptPayloadsResource.getFile(), new TypeReference<>() {
 				});
 
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> responsePayloads.get(nodeId - 1));
-
-		broadcastIntegrationTestService.awaitBroadcastResponseSaved(correlationId, 30, SECONDS);
-
-		final List<ControlComponentPartialDecryptPayload> resPayloads = broadcastIntegrationTestService.getResponsePayloads(correlationId,
-				ControlComponentPartialDecryptPayload.class);
-
-		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> resPayloads.get(nodeId - 1));
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> ccPartialDecryptPayloads.get(nodeId - 1));
 
 		final String secondCorrelationId = broadcastIntegrationTestService.waitForNextCorrelationId();
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondCorrelationId, 120, SECONDS);
 
-		// create the responses of type ControlComponentLCCSharePayload
-		//broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, ...);
+		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/orchestrator/voting/sendvote/control-component-LCC-share-payloads.json");
+		final List<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper
+				.readValue(ccLCCSharePayloadsResource.getFile(), new TypeReference<>() {
+				});
 
-		assertEquals(4, resPayloads.size());
+		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> ccLCCSharePayloads.get(nodeId - 1));
 
 		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}

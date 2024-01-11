@@ -4,10 +4,12 @@
 package ch.post.it.evoting.controlcomponent;
 
 import static ch.post.it.evoting.domain.SharedQueue.CONTROL_COMPONENT;
+import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.domain.SharedQueue.VOTING_SERVER;
 
 import java.nio.file.Path;
 
+import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
 import org.junit.jupiter.api.AfterEach;
@@ -71,7 +73,7 @@ public abstract class ArtemisSupport {
 	}
 
 	@AfterEach
-	void cleanQueues() {
+	void cleanQueues() throws JMSException {
 		final String[] queues = {
 				CONTROL_COMPONENT_QUEUE_1,
 				CONTROL_COMPONENT_QUEUE_2,
@@ -88,7 +90,11 @@ public abstract class ArtemisSupport {
 			Message message;
 			do {
 				message = jmsTemplateCopy.receive(queue);
-				LOGGER.info("Check if empty. [queue: {} {}]", queue, message == null);
+				if (message != null) {
+					LOGGER.error("Queue not empty. [queue: {} messageType: {}]", queue, message.getStringProperty(MESSAGE_HEADER_MESSAGE_TYPE));
+				} else {
+					LOGGER.info("Queue is empty. [queue: {}]", queue);
+				}
 			} while (message != null);
 		}
 	}
