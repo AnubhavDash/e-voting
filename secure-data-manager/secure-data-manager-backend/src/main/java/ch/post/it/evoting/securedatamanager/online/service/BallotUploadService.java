@@ -52,7 +52,7 @@ public class BallotUploadService {
 	private final ObjectMapper objectMapper;
 	private final BallotRepository ballotRepository;
 	private final BallotTextRepository ballotTextRepository;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;
 
 	public BallotUploadService(
@@ -60,12 +60,12 @@ public class BallotUploadService {
 			final BallotRepository ballotRepository,
 			final BallotTextRepository ballotTextRepository,
 			final WebClientFactory webClientFactory,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.objectMapper = objectMapper;
 		this.ballotRepository = ballotRepository;
 		this.ballotTextRepository = ballotTextRepository;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 		this.webClientFactory = webClientFactory;
 	}
 
@@ -74,7 +74,7 @@ public class BallotUploadService {
 	 */
 	public void uploadSynchronizableBallots(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		// Get the synchronizable ballots
 		final Map<String, Object> ballotParams = new HashMap<>();

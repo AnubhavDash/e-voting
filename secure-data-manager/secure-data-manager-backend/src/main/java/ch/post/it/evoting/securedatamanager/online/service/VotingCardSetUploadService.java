@@ -39,20 +39,20 @@ public class VotingCardSetUploadService {
 	private final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService;
 	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
 	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 
 	public VotingCardSetUploadService(
 			final VotingCardSetRepository votingCardSetRepository,
 			final SetupComponentVoterAuthenticationPayloadService setupComponentVoterAuthenticationPayloadService,
 			final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService,
 			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVoterAuthenticationPayloadService = setupComponentVoterAuthenticationPayloadService;
 		this.setupComponentCMTablePayloadUploadService = setupComponentCMTablePayloadUploadService;
 		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -65,7 +65,7 @@ public class VotingCardSetUploadService {
 	 */
 	public void uploadSynchronizableVotingCardSets(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
 		addSigned(votingCardSetsParams);

@@ -49,12 +49,12 @@ import reactor.core.publisher.Flux;
 @Service
 public class EncryptedLongReturnCodeSharesService {
 
-	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
+	private static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.class);
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository;
 	private final RetryableRemoteCall retryableRemoteCall;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;
 
 	public EncryptedLongReturnCodeSharesService(
@@ -62,13 +62,13 @@ public class EncryptedLongReturnCodeSharesService {
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository,
 			final RetryableRemoteCall retryableRemoteCall,
 			final WebClientFactory webClientFactory,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVerificationDataPayloadFileRepository = setupComponentVerificationDataPayloadFileRepository;
 		this.retryableRemoteCall = retryableRemoteCall;
 		this.webClientFactory = webClientFactory;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -88,7 +88,7 @@ public class EncryptedLongReturnCodeSharesService {
 			checkArgument(setupComponentVerificationDataPayload.getElectionEventId().equals(electionEventId));
 			checkArgument(setupComponentVerificationDataPayload.getVerificationCardSetId().equals(verificationCardSetId));
 		});
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final RetryContext retryContext = RetrySynchronizationManager.getContext();
 		checkState(retryContext != null, "Unavailable retry context.");
@@ -124,7 +124,7 @@ public class EncryptedLongReturnCodeSharesService {
 	public void updateVotingCardSetsComputationStatus(final String electionEventId) {
 
 		validateUUID(electionEventId);
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
 		votingCardSetsParams.put(JsonConstants.STATUS, ComputingStatus.COMPUTING.name());
@@ -172,7 +172,7 @@ public class EncryptedLongReturnCodeSharesService {
 		validateUUID(verificationCardSetId);
 		checkArgument(chunkCount > 0);
 
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		return retryableRemoteCall.downloadGenEncLongCodeShares(
 						electionEventId, verificationCardSetId, chunkCount).stream()

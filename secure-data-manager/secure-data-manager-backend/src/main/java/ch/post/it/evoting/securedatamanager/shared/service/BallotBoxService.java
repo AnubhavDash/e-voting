@@ -46,18 +46,18 @@ public class BallotBoxService {
 	private final ObjectMapper objectMapper;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ConfigurationEntityStatusService statusService;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 
 	public BallotBoxService(
 			final ObjectMapper objectMapper,
 			final BallotBoxRepository ballotBoxRepository,
 			final ConfigurationEntityStatusService statusService,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.objectMapper = objectMapper;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.statusService = statusService;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -74,7 +74,7 @@ public class BallotBoxService {
 
 	public void updateSynchronizationStatuses(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		final JsonArray ballotBoxes = getBallotBoxesReadyToSynchronize(electionEventId);
 

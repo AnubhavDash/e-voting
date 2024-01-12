@@ -36,7 +36,7 @@ public class ConfigurationController {
 	private final VotingCardSetUploadService votingCardSetUploadService;
 	private final ElectoralBoardsUploadService electoralBoardsUploadService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 
 	public ConfigurationController(
 			final BallotUploadService ballotUploadService,
@@ -44,14 +44,14 @@ public class ConfigurationController {
 			final VotingCardSetUploadService votingCardSetUploadService,
 			final ElectoralBoardsUploadService electoralBoardsUploadService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotUploadService = ballotUploadService;
 		this.votingCardSetUploadService = votingCardSetUploadService;
 		this.electoralBoardsUploadService = electoralBoardsUploadService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -64,7 +64,7 @@ public class ConfigurationController {
 			final String electionEventId) {
 		validateUUID(electionEventId);
 
-		if (isVotingPortalEnabled) {
+		if (isVoterPortalEnabled) {
 			uploadElectionConfiguration(electionEventId);
 		} else {
 			LOGGER.warn("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");

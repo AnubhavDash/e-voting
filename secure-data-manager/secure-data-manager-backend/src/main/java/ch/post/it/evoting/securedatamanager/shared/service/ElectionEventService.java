@@ -39,7 +39,7 @@ public class ElectionEventService {
 	private final ElectionEventRepository electionEventRepository;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;
 
 	public ElectionEventService(
@@ -47,13 +47,13 @@ public class ElectionEventService {
 			final WebClientFactory webClientFactory,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.electionEventRepository = electionEventRepository;
 		this.webClientFactory = webClientFactory;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -64,7 +64,7 @@ public class ElectionEventService {
 	 */
 	@Transactional
 	public void requestCCKeys(final String electionEventId) throws CCKeysAlreadyExistException {
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 		validateUUID(electionEventId);
 
 		if (controlComponentPublicKeysService.exist(electionEventId)) {

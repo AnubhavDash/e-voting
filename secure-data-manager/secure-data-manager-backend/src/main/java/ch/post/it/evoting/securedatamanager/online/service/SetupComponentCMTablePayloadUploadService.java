@@ -26,16 +26,16 @@ public class SetupComponentCMTablePayloadUploadService {
 
 	private final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService;
 	private final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 
 	public SetupComponentCMTablePayloadUploadService(
 			final SetupComponentCMTablePayloadService setupComponentCMTablePayloadService,
 			final SetupComponentCMTablePayloadUploadRepository setupComponentCMTablePayloadUploadRepository,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.setupComponentCMTablePayloadService = setupComponentCMTablePayloadService;
 		this.setupComponentCMTablePayloadUploadRepository = setupComponentCMTablePayloadUploadRepository;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -48,7 +48,7 @@ public class SetupComponentCMTablePayloadUploadService {
 	public void upload(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		LOGGER.debug("Uploading setup component CMTable payloads... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);

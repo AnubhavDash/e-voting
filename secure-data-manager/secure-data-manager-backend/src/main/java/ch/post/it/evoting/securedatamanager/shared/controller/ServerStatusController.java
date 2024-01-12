@@ -32,7 +32,7 @@ public class ServerStatusController {
 	private static final String CLOSED_STATUS = "CLOSED";
 
 	private final OrientManager manager;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private final boolean isTally;
 	private final boolean isSetup;
 	private final String serverModeName;
@@ -40,8 +40,8 @@ public class ServerStatusController {
 	public ServerStatusController(
 			final OrientManager manager,
 
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled,
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled,
 
 			@Value("${role.isTally}")
 			final boolean isTally,
@@ -50,7 +50,7 @@ public class ServerStatusController {
 			final boolean isSetup) {
 
 		this.manager = manager;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 		this.isTally = isTally;
 		this.isSetup = isSetup;
 
@@ -96,18 +96,18 @@ public class ServerStatusController {
 		if (isTally && isSetup) {
 			return ServerMode.SERVER_MODE_TESTING;
 		}
-		if (isTally && !isVotingPortalEnabled) {
+		if (isTally && !isVoterPortalEnabled) {
 			return ServerMode.SERVER_MODE_TALLY;
 		}
-		if (isSetup && !isVotingPortalEnabled) {
+		if (isSetup && !isVoterPortalEnabled) {
 			return ServerMode.SERVER_MODE_SETUP;
 		}
-		if (!isTally && !isSetup && isVotingPortalEnabled) {
+		if (!isTally && !isSetup && isVoterPortalEnabled) {
 			return ServerMode.SERVER_MODE_ONLINE;
 		}
 
 		throw new IllegalStateException(String.format(
-				"Application has an unexpected configuration. [isVotingPortalEnabled: %s, isTally: %s, isSetup: %s]", isVotingPortalEnabled, isTally,
+				"Application has an unexpected configuration. [isVoterPortalEnabled: %s, isTally: %s, isSetup: %s]", isVoterPortalEnabled, isTally,
 				isSetup));
 	}
 }

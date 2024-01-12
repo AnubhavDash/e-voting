@@ -24,16 +24,16 @@ public class SetupComponentVoterAuthenticationPayloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVoterAuthenticationPayloadService.class);
 
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository;
 	private final WebClientFactory webClientFactory;
 
 	public SetupComponentVoterAuthenticationPayloadService(
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled,
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled,
 			final SetupComponentVoterAuthenticationPayloadFileRepository setupComponentVoterAuthenticationPayloadFileRepository,
 			final WebClientFactory webClientFactory) {
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 		this.setupComponentVoterAuthenticationPayloadFileRepository = setupComponentVoterAuthenticationPayloadFileRepository;
 		this.webClientFactory = webClientFactory;
 	}
@@ -88,7 +88,7 @@ public class SetupComponentVoterAuthenticationPayloadService {
 	public void upload(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		final SetupComponentVoterAuthenticationDataPayload setupComponentVoterAuthenticationDataPayload = load(electionEventId,
 				verificationCardSetId);

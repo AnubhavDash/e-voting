@@ -33,25 +33,25 @@ import ch.post.it.evoting.securedatamanager.shared.service.WebClientFactory;
 public class MixDecryptOnlineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);
-	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
+	private static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 	private final BallotBoxService ballotBoxService;
 	private final WebClientFactory webClientFactory;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
 			final WebClientFactory webClientFactory,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
 		this.webClientFactory = webClientFactory;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -66,7 +66,7 @@ public class MixDecryptOnlineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
 		final LocalDateTime ballotBoxFinishDate = ballotBoxService.getDateTo(ballotBoxId);
@@ -108,7 +108,7 @@ public class MixDecryptOnlineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final BallotBoxStatus ballotBoxStatus = webClientFactory.getWebClient(
 						String.format("Get online status unsuccessful. [ballotBoxId: %s]", ballotBoxId))
@@ -140,7 +140,7 @@ public class MixDecryptOnlineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		LOGGER.info("Requesting payloads for ballot box... [ballotBoxId: {}]", ballotBoxId);
 

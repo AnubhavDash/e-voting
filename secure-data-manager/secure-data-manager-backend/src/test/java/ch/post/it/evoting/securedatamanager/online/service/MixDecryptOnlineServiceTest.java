@@ -56,7 +56,7 @@ import reactor.core.publisher.Mono;
 @DisplayName("Use MixDecryptOnlineService to ")
 class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
-	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
+	private static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 	private static final int N = 2;
 	private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -87,13 +87,13 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("startOnlineMixing with voting portal not enabled throws an IllegalStateException")
-		void startOnlineMixingWithIsVotingPortalEnabledFalseThrows() {
+		@DisplayName("startOnlineMixing with voter portal not enabled throws an IllegalStateException")
+		void startOnlineMixingWithisVoterPortalEnabledFalseThrows() {
 			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
 					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> mixDecryptOnlineService.startOnlineMixing(electionEventId, ballotBoxId));
-			assertEquals(VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
+			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
 		}
 
 		@Test
@@ -157,13 +157,13 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("getOnlineStatus with voting portal not enabled throws an IllegalStateException")
-		void getOnlineStatusWithIsVotingPortalEnabledFalseThrows() {
+		@DisplayName("getOnlineStatus with voter portal not enabled throws an IllegalStateException")
+		void getOnlineStatusWithisVoterPortalEnabledFalseThrows() {
 			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
 					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> mixDecryptOnlineService.getOnlineStatus(electionEventId, ballotBoxId));
-			assertEquals(VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
+			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
 		}
 
 		@Test
@@ -240,13 +240,13 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("downloadOnlineMixnetPayloads with voting portal not enabled throws an IllegalStateException")
-		void downloadOnlineMixnetPayloadsWithIsVotingPortalEnabledFalseThrows() {
+		@DisplayName("downloadOnlineMixnetPayloads with voter portal not enabled throws an IllegalStateException")
+		void downloadOnlineMixnetPayloadsWithIsVoterPortalEnabledFalseThrows() {
 			final MixDecryptOnlineService mixDecryptOnlineService = new MixDecryptOnlineService(ballotBoxService, webClientFactory,
 					controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, false);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> mixDecryptOnlineService.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
-			assertEquals(VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
+			assertEquals(VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE, exception.getMessage());
 		}
 
 		@Test

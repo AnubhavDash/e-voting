@@ -31,14 +31,14 @@ import reactor.core.publisher.Flux;
 public class SetupComponentCMTablePayloadUploadRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadUploadRepository.class);
 
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private final RetryableRemoteCall retryableRemoteCall;
 
 	public SetupComponentCMTablePayloadUploadRepository(
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled,
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled,
 			final RetryableRemoteCall retryableRemoteCall) {
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 		this.retryableRemoteCall = retryableRemoteCall;
 	}
 
@@ -56,7 +56,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayloadChunks);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		LOGGER.debug("Uploading CMTable chunk. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 		retryableRemoteCall.remoteCall(electionEventId, verificationCardSetId, Flux.fromIterable(setupComponentCMTablePayloadChunks.payloads()));

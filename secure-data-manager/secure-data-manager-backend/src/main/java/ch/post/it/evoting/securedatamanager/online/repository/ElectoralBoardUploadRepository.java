@@ -22,17 +22,17 @@ import reactor.core.publisher.Mono;
 @Repository
 public class ElectoralBoardUploadRepository {
 
-	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
+	private static final String VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voter-portal connection is not enabled.";
 
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private final WebClientFactory webClientFactory;
 
 	public ElectoralBoardUploadRepository(
 			final WebClientFactory webClientFactory,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 		this.webClientFactory = webClientFactory;
 	}
 
@@ -46,7 +46,7 @@ public class ElectoralBoardUploadRepository {
 	public void uploadSetupComponentPublicKeysData(final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload) {
 		checkNotNull(setupComponentPublicKeysPayload);
 
-		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
+		checkState(isVoterPortalEnabled, VOTER_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final String electionEventId = setupComponentPublicKeysPayload.getElectionEventId();
 		final ResponseEntity<Void> response = webClientFactory.getWebClient(

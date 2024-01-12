@@ -19,15 +19,15 @@ import reactor.core.publisher.Mono;
 @Repository
 public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 	private WebClientFactory webClientFactory;
 
 	public SetupComponentVerificationCardKeystoresPayloadUploadRepository(
 			final WebClientFactory webClientFactory,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.webClientFactory = webClientFactory;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -40,7 +40,7 @@ public class SetupComponentVerificationCardKeystoresPayloadUploadRepository {
 
 		checkNotNull(setupComponentVerificationCardKeystoresPayload);
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		final String electionEventId = setupComponentVerificationCardKeystoresPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId();

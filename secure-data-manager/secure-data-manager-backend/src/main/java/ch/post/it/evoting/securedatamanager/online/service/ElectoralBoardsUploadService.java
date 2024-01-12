@@ -49,7 +49,7 @@ public class ElectoralBoardsUploadService {
 	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
-	private final boolean isVotingPortalEnabled;
+	private final boolean isVoterPortalEnabled;
 
 	public ElectoralBoardsUploadService(
 			final ElectoralBoardRepository electoralBoardRepository,
@@ -57,14 +57,14 @@ public class ElectoralBoardsUploadService {
 			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService,
-			@Value("${voting.portal.enabled}")
-			final boolean isVotingPortalEnabled) {
+			@Value("${voter.portal.enabled}")
+			final boolean isVoterPortalEnabled) {
 		this.electoralBoardRepository = electoralBoardRepository;
 		this.electoralBoardUploadRepository = electoralBoardUploadRepository;
 		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
-		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isVoterPortalEnabled = isVoterPortalEnabled;
 	}
 
 	/**
@@ -72,7 +72,7 @@ public class ElectoralBoardsUploadService {
 	 */
 	public void uploadSynchronizableElectoralBoards(final String electionEventId) {
 		validateUUID(electionEventId);
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVoterPortalEnabled, "The voter-portal connection is not enabled.");
 
 		final Map<String, Object> params = new HashMap<>();
 		params.put(JsonConstants.STATUS, Status.SIGNED.name());
