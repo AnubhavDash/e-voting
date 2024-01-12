@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
@@ -25,7 +25,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
-import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 
@@ -34,7 +33,7 @@ import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
  */
 @Service
 @ConditionalOnProperty("role.isSetup")
-public class GenVerDatService extends BaseVotingCardSetService {
+public class GenVerDatService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(GenVerDatService.class);
 

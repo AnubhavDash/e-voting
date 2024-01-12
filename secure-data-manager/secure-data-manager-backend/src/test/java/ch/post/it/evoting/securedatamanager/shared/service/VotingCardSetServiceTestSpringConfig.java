@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.service;
 
@@ -98,35 +98,40 @@ public class VotingCardSetServiceTestSpringConfig {
 	public VotingCardSetDownloadService votingCardSetDownloadService(
 			final PathResolver pathResolver,
 			final IdleStatusService idleStatusService,
+			final VotingCardSetRepository votingCardSetRepository,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VotingCardSetDownloadService(pathResolver, idleStatusService, encryptedLongReturnCodeSharesService,
+		return new VotingCardSetDownloadService(pathResolver, idleStatusService, votingCardSetRepository, encryptedLongReturnCodeSharesService,
 				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository);
 	}
 
 	@Bean
 	public VotingCardSetGenerateBallotService votingCardSetGenerateBallotService(
 			final BallotBoxRepository ballotBoxRepository,
+			final VotingCardSetRepository votingCardSetRepository,
 			final BallotDataGeneratorService ballotDataGeneratorService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetGenerateBallotService(ballotBoxRepository, ballotDataGeneratorService, configurationEntityStatusService);
+		return new VotingCardSetGenerateBallotService(ballotBoxRepository, votingCardSetRepository, ballotDataGeneratorService,
+				configurationEntityStatusService);
 	}
 
 	@Bean
 	public VotingCardSetGenerateService votingCardSetGenerateService(
 			final IdleStatusService idleStatusService,
+			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
-		return new VotingCardSetGenerateService(idleStatusService, configurationEntityStatusService,
+		return new VotingCardSetGenerateService(idleStatusService, votingCardSetRepository, configurationEntityStatusService,
 				votingCardSetGenerateBallotService, returnCodesPayloadsGeneratedService);
 	}
 
 	@Bean
 	public VotingCardSetSignService votingCardSetSignService(
+			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetSignService(configurationEntityStatusService);
+		return new VotingCardSetSignService(votingCardSetRepository, configurationEntityStatusService);
 	}
 
 	@Bean

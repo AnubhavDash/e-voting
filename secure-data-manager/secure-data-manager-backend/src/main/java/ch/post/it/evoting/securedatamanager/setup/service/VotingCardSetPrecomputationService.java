@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
@@ -33,6 +33,7 @@ import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitio
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.domain.Status;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
@@ -70,9 +71,11 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			final ElectionEventService electionEventService,
 			final BallotBoxService ballotBoxService,
 			final SetupKeyPairService setupKeyPairService,
+			final VotingCardSetRepository votingCardSetRepository,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetPrecomputationPersistenceService votingCardSetPrecomputationPersistenceService) {
+		super(votingCardSetRepository);
 		this.executorService = executorService;
 		this.genVerDatService = genVerDatService;
 		this.idleStatusService = idleStatusService;

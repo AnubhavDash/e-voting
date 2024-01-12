@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.online.service;
 
@@ -30,6 +30,7 @@ import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitio
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.domain.Status;
 import ch.post.it.evoting.securedatamanager.shared.repository.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.service.IdleStatusService;
@@ -52,9 +53,11 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 	public VotingCardSetDownloadService(
 			final PathResolver pathResolver,
 			final IdleStatusService idleStatusService,
+			final VotingCardSetRepository votingCardSetRepository,
 			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
+		super(votingCardSetRepository);
 		this.pathResolver = pathResolver;
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;

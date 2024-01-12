@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.domain.Status;
+import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.shared.service.IdleStatusService;
@@ -31,10 +32,13 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 	private final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
 	private final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService;
 
-	public VotingCardSetGenerateService(final IdleStatusService idleStatusService,
+	public VotingCardSetGenerateService(
+			final IdleStatusService idleStatusService,
+			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService,
 			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService) {
+		super(votingCardSetRepository);
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetGenerateBallotService = votingCardSetGenerateBallotService;

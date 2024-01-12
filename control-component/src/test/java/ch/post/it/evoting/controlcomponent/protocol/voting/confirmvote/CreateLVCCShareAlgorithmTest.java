@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
@@ -99,7 +99,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 					input.verificationCardId());
 			final LVCCContext lvccContext = new LVCCContext(gqGroup, context.nodeId(), context.electionEventId(), context.verificationCardSetId());
 
-			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
+			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any(), any());
 			doReturn(gqGroupGenerator.genMember()).when(hash).hashAndSquare(any(), any());
 
 			final CreateLVCCShareOutput output = createLVCCShareAlgorithm.createLVCCShare(lvccContext, createLVCCShareInput);

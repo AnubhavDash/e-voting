@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.setup.service;
 
@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.domain.Status;
 import ch.post.it.evoting.securedatamanager.shared.domain.SynchronizeStatus;
+import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BaseVotingCardSetService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
 
@@ -30,7 +31,9 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public VotingCardSetSignService(
+			final VotingCardSetRepository votingCardSetRepository,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		super(votingCardSetRepository);
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 

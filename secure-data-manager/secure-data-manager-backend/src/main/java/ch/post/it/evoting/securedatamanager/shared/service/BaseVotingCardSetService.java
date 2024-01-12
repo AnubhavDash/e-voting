@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.shared.service;
 
@@ -7,9 +7,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import jakarta.json.JsonObject;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitionException;
@@ -20,11 +17,13 @@ import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepos
 /**
  * This is an application service that manages voting card sets.
  */
-@Service
-public class BaseVotingCardSetService {
+public abstract class BaseVotingCardSetService {
 
-	@Autowired
 	protected VotingCardSetRepository votingCardSetRepository;
+
+	protected BaseVotingCardSetService(final VotingCardSetRepository votingCardSetRepository) {
+		this.votingCardSetRepository = votingCardSetRepository;
+	}
 
 	/**
 	 * Check whether a voting card set can be transitioned from this status.
