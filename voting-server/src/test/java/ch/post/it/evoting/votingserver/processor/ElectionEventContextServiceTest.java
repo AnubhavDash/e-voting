@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
 package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContextPayload;

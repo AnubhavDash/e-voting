@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Ballot, Contest, ContestUserData, Option, Question, QuestionUserData, TemplateType,} from '@vp/util-types';
 import {RandomArray, RandomBetween, RandomItem} from './random';

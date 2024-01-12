@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {RandomInt} from '@vp/util-testing';
 import {AuthenticateVoterResponse, BackendConfig, BackendError, Ballot, BallotUserData, ErrorStatus, Voter, VotingCardState,} from '@vp/util-types';

@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
 import {Component, OnInit} from '@angular/core';
 import {PhaseService} from "./phase.service";
 import {Phase} from "./app.module";

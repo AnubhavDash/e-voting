@@ -1,4 +1,7 @@
 #!/bin/bash
+#
+# (c) Copyright 2024 Swiss Post Ltd.
+#
 set -o errexit
 
 # Function to process each SQL file

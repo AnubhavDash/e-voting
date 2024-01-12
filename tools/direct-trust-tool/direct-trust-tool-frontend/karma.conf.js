@@ -1,3 +1,7 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 

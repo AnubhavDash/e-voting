@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterViewInit, Component, ElementRef, Input, ViewChild,} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';

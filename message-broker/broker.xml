@@ -1,6 +1,6 @@
 <?xml version='1.0'?>
 <!--
-  ~ (c) Copyright 2023 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
 <configuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 							 xmlns="urn:activemq"

@@ -1,3 +1,7 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+
 // This file is required by karma.conf.js and loads recursively all the .spec and framework files
 
 import 'zone.js/testing';

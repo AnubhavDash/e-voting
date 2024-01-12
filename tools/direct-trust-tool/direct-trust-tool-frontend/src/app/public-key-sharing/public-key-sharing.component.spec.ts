@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {PublicKeySharingComponent} from './public-key-sharing.component';

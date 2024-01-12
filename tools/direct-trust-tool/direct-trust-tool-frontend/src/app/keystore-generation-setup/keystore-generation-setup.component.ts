@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
 import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators} from "@angular/forms";

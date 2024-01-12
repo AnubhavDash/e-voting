@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {KeystoreDownloadComponent} from './keystore-download.component';

@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
 import {TestBed} from '@angular/core/testing';
 
 import {PhaseService} from './phase.service';

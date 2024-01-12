@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Component, Input, OnInit, TemplateRef} from '@angular/core';
 import {FormArray, FormControl, FormGroup} from '@angular/forms';

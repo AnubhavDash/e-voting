@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Contest} from '@vp/util-types';
 import {initialState, SharedState} from '../reducer/shared-state.reducer';

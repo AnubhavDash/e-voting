@@ -1,4 +1,7 @@
 /*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+/*
  * (c) Copyright 2023 Swiss Post Ltd.
  */
 CREATE TABLE QUEUED_COMPUTE_CHUNK_IDS_ENTITY

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AfterViewInit, Directive, ElementRef, HostListener, OnDestroy, OnInit,} from '@angular/core';
 

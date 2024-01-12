@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
 import {NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 

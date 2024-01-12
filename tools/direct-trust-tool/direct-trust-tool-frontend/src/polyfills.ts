@@ -1,3 +1,7 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ */
+
 /**
  * This file includes polyfills needed by Angular and is loaded before the app.
  * You can add your own extra polyfills to this file.

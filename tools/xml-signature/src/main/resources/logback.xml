@@ -1,3 +1,6 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
 <configuration>
 	<appender name="FILE" class="ch.qos.logback.core.FileAppender">
 		<file>xml-signature.log</file>

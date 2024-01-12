@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 
 import dialogCustomProgressTemplateTemplate from '../dialogs/dialog-custom-progress-template.html';

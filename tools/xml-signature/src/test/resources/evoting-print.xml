@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
 <votingCardList xmlns="http://www.evoting.ch/xmlns/print/1">
   <contest>
     <contestIdentification>Post_E2E_DEV</contestIdentification>

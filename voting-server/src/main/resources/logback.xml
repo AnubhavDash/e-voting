@@ -1,3 +1,6 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  -->
 <configuration>
 	<include resource="org/springframework/boot/logging/logback/defaults.xml" />
 	<appender name="accessLog" class="ch.qos.logback.core.FileAppender">

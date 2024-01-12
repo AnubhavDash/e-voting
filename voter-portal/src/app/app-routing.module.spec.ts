@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {Location} from '@angular/common';
 import {fakeAsync, TestBed, tick} from '@angular/core/testing';

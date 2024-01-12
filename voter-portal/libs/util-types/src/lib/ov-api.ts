@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
 import {AuthenticateVoterResponse} from './authenticate-voter-response';
 import {Ballot} from './ballot';

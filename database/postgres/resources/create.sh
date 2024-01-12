@@ -1,5 +1,8 @@
 #!/bin/bash
 
+#
+# (c) Copyright 2024 Swiss Post Ltd.
+#
 set -e
 set -u
 
