@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.tools.xmlsignature.keystore;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -48,7 +49,7 @@ class KeystoreRepositoryTest {
 		String keyStoreContent = new String(keystoreRepository.getKeyStore().readAllBytes(), StandardCharsets.UTF_8);
 
 		// then
-		assertThat(keyStoreContent).isEqualTo(KEYSTORE_CONTENT);
+		assertEquals(KEYSTORE_CONTENT, keyStoreContent);
 	}
 
 	@Test
@@ -59,6 +60,6 @@ class KeystoreRepositoryTest {
 		char[] passwordContent = keystoreRepository.getKeystorePassword();
 
 		// then
-		assertThat(passwordContent).isEqualTo(KEYSTORE_PASSWORD_CONTENT.toCharArray());
+		assertArrayEquals(KEYSTORE_PASSWORD_CONTENT.toCharArray(), passwordContent);
 	}
 }
