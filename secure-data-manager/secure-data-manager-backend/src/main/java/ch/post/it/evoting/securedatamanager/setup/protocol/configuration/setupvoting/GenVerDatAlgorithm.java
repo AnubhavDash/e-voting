@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
+import ch.post.it.evoting.cryptoprimitives.math.UsabilityBase32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -102,7 +102,7 @@ public class GenVerDatAlgorithm {
 		final int l_ID = ID_LENGTH;
 		final int l_SVK = SVK_LENGTH;
 		final Alphabet A_base16 = Base16Alphabet.getInstance();
-		final Alphabet A_SVK = StartVotingKeyAlphabet.getInstance();
+		final Alphabet A_u32 = UsabilityBase32Alphabet.getInstance();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(p_q_g);
 
 		// Input.
@@ -132,7 +132,7 @@ public class GenVerDatAlgorithm {
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
 					final String vc_id = random.genRandomString(l_ID, A_base16);
-					final String SVK_id = random.genRandomString(l_SVK, A_SVK);
+					final String SVK_id = random.genRandomString(l_SVK, A_u32);
 					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(p_q_g, 1, random);
 
 					// Compute hpCC_id.

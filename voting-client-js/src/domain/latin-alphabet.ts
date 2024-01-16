@@ -4,10 +4,10 @@
 
 
 /**
- * List of symbols (with their UTF-8 codepoint) included in the write-in alphabet.
- * @type {string[]} WRITE_IN_ALPHABET
+ * List of symbols (with their UTF-8 codepoint) included in the extended latin alphabet.
+ * @type {string[]} LATIN_ALPHABET
  */
-export const WRITE_IN_ALPHABET: string[] = [
+export const LATIN_ALPHABET: string[] = [
 	String.fromCharCode(parseInt('0023', 16)), // # (U+0023) -> 000
 	String.fromCharCode(parseInt('0020', 16)), //   (U+0020) -> 001
 	String.fromCharCode(parseInt('0027', 16)), // ' (U+0027) -> 002

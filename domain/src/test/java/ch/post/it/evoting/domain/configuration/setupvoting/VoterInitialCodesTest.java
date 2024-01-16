@@ -20,7 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
+import ch.post.it.evoting.cryptoprimitives.math.UsabilityBase32Alphabet;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -29,7 +29,7 @@ class VoterInitialCodesTest {
 	private static final Random RANDOM = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final Alphabet base64Alphabet = Base64Alphabet.getInstance();
-	private static final Alphabet startVotingKeyAlphabet = StartVotingKeyAlphabet.getInstance();
+	private static final Alphabet usabilityBase32Alphabet = UsabilityBase32Alphabet.getInstance();
 
 	private String voterIdentification;
 	private String votingCardId;
@@ -107,12 +107,12 @@ class VoterInitialCodesTest {
 
 	@Test
 	void constructWithNonValidStartVotingKeyThrows() {
-		final String tooShortStartVotingKey = RANDOM.genRandomString(SVK_LENGTH - 1, startVotingKeyAlphabet);
+		final String tooShortStartVotingKey = RANDOM.genRandomString(SVK_LENGTH - 1, usabilityBase32Alphabet);
 		assertThrows(FailedValidationException.class,
 				() -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, tooShortStartVotingKey,
 						extendedAuthenticationFactor, ballotCastingKey));
 
-		final String tooLongStartVotingKey = RANDOM.genRandomString(SVK_LENGTH + 1, startVotingKeyAlphabet);
+		final String tooLongStartVotingKey = RANDOM.genRandomString(SVK_LENGTH + 1, usabilityBase32Alphabet);
 		assertThrows(FailedValidationException.class,
 				() -> new VoterInitialCodes(voterIdentification, votingCardId, verificationCardId, tooLongStartVotingKey,
 						extendedAuthenticationFactor, ballotCastingKey));

@@ -13,7 +13,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
+import ch.post.it.evoting.cryptoprimitives.math.UsabilityBase32Alphabet;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
@@ -77,11 +77,11 @@ public class ElectionSetupUtils {
 	}
 
 	public static String genStartVotingKey() {
-		final StartVotingKeyAlphabet startVotingKeyAlphabet = StartVotingKeyAlphabet.getInstance();
-		final int alphabetSize = startVotingKeyAlphabet.size();
+		final UsabilityBase32Alphabet usabilityBase32Alphabet = UsabilityBase32Alphabet.getInstance();
+		final int alphabetSize = usabilityBase32Alphabet.size();
 		return IntStream.range(0, Constants.SVK_LENGTH)
 				.mapToObj(i -> random.genRandomInteger(alphabetSize))
-				.map(startVotingKeyAlphabet::get)
+				.map(usabilityBase32Alphabet::get)
 				.collect(Collectors.joining());
 	}
 }

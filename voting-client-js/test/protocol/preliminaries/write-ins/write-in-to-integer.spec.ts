@@ -7,7 +7,7 @@ import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
 import {getGqGroup} from "../../../tools/data/group-test-data";
 import {PrimitivesParams} from "../../../../src/domain/primitives-params.types";
-import {WRITE_IN_ALPHABET} from "../../../../src/domain/write-in-alphabet";
+import {LATIN_ALPHABET} from "../../../../src/domain/latin-alphabet";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {parsePrimitivesParams} from "../../../../src/domain/primitives-params-parser";
 import {checkExpLength, writeInToInteger} from "../../../../src/protocol/preliminaries/write-ins/write-in-to-integer.algorithm";
@@ -62,7 +62,7 @@ describe("checkExpLength method", (): void => {
 		authenticateVoterResponseJson.primesMappingTable
 	);
 	const encryptionGroup: GqGroup = primitivesParams.encryptionGroup;
-	const a_int: number = WRITE_IN_ALPHABET.length;
+	const a_int: number = LATIN_ALPHABET.length;
 	const s_length_limit: number = Math.ceil(encryptionGroup.q.bitLength() / Math.log2(a_int));
 
 	test("should return true with exponential result smaller than q", function (): void {

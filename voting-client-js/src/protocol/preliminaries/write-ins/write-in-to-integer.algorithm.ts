@@ -5,7 +5,7 @@
 import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
-import {WRITE_IN_ALPHABET} from "../../../domain/write-in-alphabet";
+import {LATIN_ALPHABET} from "../../../domain/latin-alphabet";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {WriteInToIntegerContext} from "./write-ins.types";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
@@ -27,19 +27,19 @@ export function writeInToInteger(
 	const encryptionGroup: GqGroup = checkNotNull(context.encryptionGroup);
 	const s: string = checkNotNull(characterString);
 
-	const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(WRITE_IN_ALPHABET.length);
+	const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(LATIN_ALPHABET.length);
 	const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s.length);
 
 	// Require.
 	checkArgument(checkExpLength(a, s_length, encryptionGroup), "The exponential form of a to s_length must be smaller than q.");
 	checkArgument(s_length.intValue() > 0, "The character string length must be greater than 0.");
-	checkArgument(s.charAt(0) !== WRITE_IN_ALPHABET[0], "The character string must not start with rank 0 character.");
+	checkArgument(s.charAt(0) !== LATIN_ALPHABET[0], "The character string must not start with rank 0 character.");
 
 	// Operation.
 	let x: ImmutableBigInteger = ImmutableBigInteger.fromNumber(0);
 	for (let i: number = 0; i < s.length; i++) {
 		const c: string = s.charAt(i);
-		const b: ImmutableBigInteger = ImmutableBigInteger.fromNumber(WRITE_IN_ALPHABET.indexOf(c));
+		const b: ImmutableBigInteger = ImmutableBigInteger.fromNumber(LATIN_ALPHABET.indexOf(c));
 
 		x = x.multiply(a).add(b);
 	}

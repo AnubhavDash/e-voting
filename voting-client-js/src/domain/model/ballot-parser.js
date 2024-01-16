@@ -6,7 +6,7 @@
 
 const _ = require("lodash");
 const {getText} = require("./util.js");
-const {WRITE_IN_ALPHABET} = require("../write-in-alphabet");
+const {LATIN_ALPHABET} = require("../latin-alphabet");
 
 const {Ballot} = require("./ballot");
 
@@ -97,7 +97,7 @@ module.exports = (function () {
 		ballot.correctnessIds = correctnessIds;
 
 		// Add write-ins alphabet
-		ballot.writeInAlphabet = WRITE_IN_ALPHABET.join("");
+		ballot.writeInAlphabet = LATIN_ALPHABET.join("");
 
 		removeAllPropertiesNamedParent(ballot);
 		return ballot;
