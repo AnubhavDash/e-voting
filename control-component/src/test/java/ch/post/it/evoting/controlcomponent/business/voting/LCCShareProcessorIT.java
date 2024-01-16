@@ -107,9 +107,7 @@ import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
@@ -342,12 +340,6 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final ElectionEventContext electionEventContext = genElectionEventContext(verificationCardSetContexts);
 		final String electionEventId = electionEventContext.electionEventId();
 
-		final List<CorrectnessInformation> correctnessInformationList = List.of(
-				new CorrectnessInformation("question1", 1, 3, List.of()),
-				new CorrectnessInformation("question2", 1, 3, List.of()),
-				new CorrectnessInformation("election1", 1, 4, List.of())
-		);
-
 		// Save election event. The election must be in the CONFIGURED state for this processor.
 		electionEventService.save(electionEventId, gqGroup);
 		electionEventStateService.updateElectionEventState(electionEventId, ElectionEventState.CONFIGURED);
@@ -356,8 +348,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		electionContextService.save(electionEventContext);
 
 		final String verificationCardSetId = verificationCardSetContexts.get(0).getVerificationCardSetId();
-		final VerificationData verificationData = genPcc(random, numberOfVoters, encodedVotingOptions,
-				correctnessInformationList, electionEventId);
+		final VerificationData verificationData = genPcc(random, numberOfVoters, encodedVotingOptions, primesMappingTable, electionEventId);
 
 		// Save pcc allow list, which is normally done in the GenEncLongCodeSharesProcessor
 		final List<PCCAllowListEntryEntity> partialChoiceReturnCodeAllowList = verificationData.pccAllowList.stream()
@@ -437,22 +428,22 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	 * This is a reduced implementation of the GenVerDat algorithm which omits the parts not needed in this context.
 	 * </p>
 	 *
-	 * @param random                     the {@link Random} instance to be used.
-	 * @param N_E                        the number of voters.
-	 * @param p_tilde                    the encoded voting options.
-	 * @param correctnessInformationList a list containing the correctness information.
-	 * @param ee                         the election event id.
+	 * @param random             the {@link Random} instance to be used.
+	 * @param N_E                the number of voters.
+	 * @param p_tilde            the encoded voting options.
+	 * @param primesMappingTable the primes mapping table.
+	 * @param ee                 the election event id.
 	 * @return the verification data, containing verification card ids, partial choice return codes, pcc allow list, and verification card secret keys
 	 */
 	private VerificationData genPcc(final Random random, final int N_E, final GroupVector<PrimeGqElement, GqGroup> p_tilde,
-			final List<CorrectnessInformation> correctnessInformationList, final String ee) {
+			final PrimesMappingTable primesMappingTable, final String ee) {
 		final Hash hash = HashFactory.createHash();
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		final GqGroup gqGroup = p_tilde.getGroup();
 
 		final int n = p_tilde.size();
 
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(correctnessInformationList);
+		final List<String> tau = primesMappingTableAlgorithms.getCorrectnessInformation(primesMappingTable, List.of());
 
 		// Algorithm.
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
@@ -468,7 +459,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 						final PrimeGqElement p_k_tilde = p_tilde.get(k);
 						final GqElement pCC_id_k = p_k_tilde.exponentiate(k_id);
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
-						final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);
+						final String ci = tau.get(k);
 						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 								HashableString.from(ci));
 						L_pCC_id.add(base64.base64Encode(lpCC_id_k));

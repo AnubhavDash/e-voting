@@ -8,7 +8,7 @@ import {checkNotNull} from "crypto-primitives-ts/lib/esm/validation/precondition
 import {ImmutableArray} from "crypto-primitives-ts/lib/esm/immutable_array";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {GroupVectorElement} from "crypto-primitives-ts/lib/esm/group_vector_element";
-import {validateActualVotingOption, validateSemanticInformation, validateXsToken} from "../validations/validations";
+import {validateActualVotingOption, validateCorrectnessInformation, validateSemanticInformation} from "../validations/validations";
 
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
@@ -24,7 +24,7 @@ export class PrimesMappingTableEntry implements GroupVectorElement<GqGroup> {
 		this.actualVotingOptionInternal = validateActualVotingOption(actualVotingOption);
 		this.encodedVotingOptionInternal = checkNotNull(encodedVotingOption);
 		this.semanticInformationInternal = validateSemanticInformation(semanticInformation);
-		this.correctnessInformationInternal = validateXsToken(correctnessInformation);
+		this.correctnessInformationInternal = validateCorrectnessInformation(correctnessInformation);
 	}
 
 	get actualVotingOption(): string {

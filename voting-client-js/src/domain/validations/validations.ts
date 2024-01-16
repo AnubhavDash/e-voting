@@ -14,7 +14,6 @@ import {
 import {SVK_ALPHABET} from "../start-voting-key-alphabet";
 
 const BASE64_REGEX: string = "^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{3}=|[A-Za-z0-9+\/]{2}={2})$";
-//const SVK_ALPHABET: string = "a-km-np-z2-9";
 const BASE16_ALPHABET: string = "a-fA-F0-9";
 
 /**
@@ -91,7 +90,7 @@ export function validateActualVotingOptions(actualVotingOptions: string[]): void
 }
 
 /**
- * Validate an actual voting option is a valid xml xs:token.
+ * Validate an actual voting option is a valid combination of xml xs:token.
  * @param {string} actualVotingOption - the actual voting option. Must be non-null.
  *
  * @return {string} - the validated input string.
@@ -127,6 +126,29 @@ export function validateSemanticInformation(semanticInformation: string): string
 	checkArgument(isValidPrefix, 'The semantic information prefix is not valid.')
 
 	return semanticInformation;
+}
+
+/**
+ * Validate a correctness information is a valid combination of xml xs:token.
+ * @param {string} correctnessInformation - the correctness information. Must be non-null.
+ *
+ * @return {string} - the validated input string.
+ */
+export function validateCorrectnessInformation(correctnessInformation: string): string {
+	checkNotNull(correctnessInformation);
+
+	const identifications: string[] = correctnessInformation.split("\|");
+	checkArgument(identifications.length === 1 || identifications.length === 2,
+		"The correctness information should be either one identification or one prefix and one identification concatenated using |.");
+
+	if(identifications.length === 2) {
+		const prefix: string = identifications.at(0);
+		checkArgument(prefix === 'C' || prefix === 'L', "The correctness information must have either C or L as prefix.");
+	}
+
+	identifications.forEach(identification => validateXsToken(identification));
+
+	return correctnessInformation;
 }
 
 /**

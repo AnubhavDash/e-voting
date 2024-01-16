@@ -682,40 +682,6 @@
 			]
 		}
 	],
-	"combinedCorrectnessInformation": {
-		"correctnessInformationList": [
-			{
-				"correctnessId": "7d32b7eb4d9b41ba9a4fe1bfc7f04a36",
-				"numberOfSelections": 1,
-				"numberOfVotingOptions": 3,
-				"listOfWriteInOptions": []
-			},
-			{
-				"correctnessId": "3da08bfade4a40f29e03fe0a49aee6a1",
-				"numberOfSelections": 1,
-				"numberOfVotingOptions": 3,
-				"listOfWriteInOptions": []
-			},
-			{
-				"correctnessId": "c89dccbc88374209a69d6dded3b739ee",
-				"numberOfSelections": 1,
-				"numberOfVotingOptions": 3,
-				"listOfWriteInOptions": []
-			},
-			{
-				"correctnessId": "25c834f26a4d4489a90ac3b877576dad",
-				"numberOfSelections": 1,
-				"numberOfVotingOptions": 3,
-				"listOfWriteInOptions": []
-			},
-			{
-				"correctnessId": "f92ac54c375f4e1391a10470809d3841",
-				"numberOfSelections": 2,
-				"numberOfVotingOptions": 13,
-				"listOfWriteInOptions": []
-			}
-		]
-	},
 	"signature": {
 		"signatureContents": ""
 	}

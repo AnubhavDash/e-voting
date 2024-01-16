@@ -73,9 +73,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	static void setUpAll() {
 		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService, primesMappingTableAlgorithms
 		);
-
-		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
-		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT);
 	}
 
 	@Nested
@@ -116,6 +113,9 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(primesMappingTable)
 					.build();
+
+			when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
+			when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT);
 		}
 
 		@Test

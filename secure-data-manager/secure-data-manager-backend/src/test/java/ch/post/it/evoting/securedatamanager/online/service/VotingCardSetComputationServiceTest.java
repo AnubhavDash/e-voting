@@ -53,7 +53,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -186,14 +185,14 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+		final int totalNumberOfVotingOptions = ballot.getActualVotingOptions().size();
 
 		final int numberOfVotingCards = 2;
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertextsConfirmationKey = elGamalGenerator.genRandomCiphertextVector(
 				numberOfVotingCards, 1);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(
-				numberOfVotingCards, combinedCorrectnessInformation.getTotalNumberOfVotingOptions());
+				numberOfVotingCards, totalNumberOfVotingOptions);
 
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = new ElGamalMultiRecipientPublicKey(
 				GroupVector.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup)));
@@ -206,8 +205,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 				})
 				.toList();
 
-		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
-						combinedCorrectnessInformation.getTotalNumberOfVotingOptions() * setupComponentVerificationData.size())
+		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0, totalNumberOfVotingOptions * setupComponentVerificationData.size())
 				.mapToObj(Integer::toString)
 				.map(value -> value.getBytes(StandardCharsets.UTF_8))
 				.map(Base64.getEncoder()::encodeToString)

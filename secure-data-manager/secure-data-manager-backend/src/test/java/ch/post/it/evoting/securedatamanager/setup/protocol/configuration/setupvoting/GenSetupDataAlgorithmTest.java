@@ -21,7 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
 
@@ -43,11 +42,11 @@ class GenSetupDataAlgorithmTest {
 		final Ballot ballot = genBallot(electionEventId, random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()));
 		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
 		final List<String> semanticInformation = ballot.getSemanticInformation();
-		final CombinedCorrectnessInformation correctnessInformation = new CombinedCorrectnessInformation(ballot);
+		final List<String> correctnessInformation = ballot.getCorrectnessInformation();
 
 		final List<PrimesMappingTableEntrySubset> primesMappingTableEntrySubset = IntStream.range(0, actualVotingOptions.size())
-				.mapToObj(j -> new PrimesMappingTableEntrySubset(actualVotingOptions.get(j), semanticInformation.get(j),
-						correctnessInformation.getCorrectnessIdForVotingOptionIndex(j)))
+				.mapToObj(
+						j -> new PrimesMappingTableEntrySubset(actualVotingOptions.get(j), semanticInformation.get(j), correctnessInformation.get(j)))
 				.toList();
 		final Map<String, List<PrimesMappingTableEntrySubset>> optionsInformationMap = Map.of(
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),

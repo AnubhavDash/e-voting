@@ -15,7 +15,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataInput;
@@ -66,11 +65,11 @@ public class GenSetupDataService {
 
 							final List<String> actualVotingOptions = ballot.getActualVotingOptions();
 							final List<String> semanticInformation = ballot.getSemanticInformation();
-							final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+							final List<String> correctnessInformation = ballot.getCorrectnessInformation();
 
 							return IntStream.range(0, actualVotingOptions.size()).parallel()
 									.mapToObj(i -> new PrimesMappingTableEntrySubset(actualVotingOptions.get(i), semanticInformation.get(i),
-											combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(i)))
+											correctnessInformation.get(i)))
 									.toList();
 						}));
 

@@ -3,9 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.domain;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
+import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformationValidation;
 
 /**
@@ -14,14 +13,14 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformatio
  * @param actualVotingOption     v<sub>i</sub>, the actual voting option. Must be non-null. It must not be blank and its length must be at most
  *                               {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}.
  * @param semanticInformation    &#963;<sub>i</sub>, the semantic information related to the voting option. Must be non-null. It must not be blank.
- * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null and a valid xml
- *                               xs:token.
+ * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null and a valid
+ *                               combination of xml xs:token.
  */
 public record PrimesMappingTableEntrySubset(String actualVotingOption, String semanticInformation, String correctnessInformation) {
 
 	public PrimesMappingTableEntrySubset {
 		ActualVotingOptionsValidation.validate(actualVotingOption);
 		SemanticInformationValidation.validate(semanticInformation);
-		validateXsToken(correctnessInformation);
+		CorrectnessInformationValidation.validate(correctnessInformation);
 	}
 }
