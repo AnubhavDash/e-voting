@@ -63,7 +63,7 @@
 		<jakarta.xml.bind-api.version>4.0.1</jakarta.xml.bind-api.version>
 		<jaxb-runtime.version>4.0.4</jaxb-runtime.version>
 		<jcommander.version>1.82</jcommander.version>
-		<jersey.version>2.41</jersey.version>
+		<jersey.version>3.1.5</jersey.version>
 		<jsonpath.version>2.8.0</jsonpath.version>
 		<jsoup.version>1.16.1</jsoup.version>
 		<junit-jupiter.version>5.10.1</junit-jupiter.version>
