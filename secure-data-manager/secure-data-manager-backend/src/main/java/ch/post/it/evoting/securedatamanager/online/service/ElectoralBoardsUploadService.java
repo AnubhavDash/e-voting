@@ -92,23 +92,24 @@ public class ElectoralBoardsUploadService {
 			LOGGER.debug("Uploading the signed authentication context configuration. [electionEventId: {}, electoralBoardId: {}]",
 					electionEventId, electoralBoardId);
 
+			uploadSetupComponentPublicKeysData(electionEventId);
+			uploadSetupComponentVerificationCardKeystoresPayloads(electionEventId);
+
 			final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 			jsonObjectBuilder.add(JsonConstants.ID, electoralBoardId);
 			jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
 			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
-			LOGGER.info("The electoral board was uploaded successfully. [electionEventId: {}, electoralBoardId: {}]", electionEventId,
-					electoralBoardId);
 
 			try {
 				electoralBoardRepository.update(jsonObjectBuilder.build().toString());
+
+				LOGGER.info("The electoral board was uploaded successfully. [electionEventId: {}, electoralBoardId: {}]", electionEventId,
+						electoralBoardId);
 			} catch (final DatabaseException ex) {
 				LOGGER.error(String.format(
 						"An error occurred while updating the signed electoral board. [electionEventId: %s, electoralBoardId: %s]",
 						electionEventId, electoralBoardId), ex);
 			}
-
-			uploadSetupComponentPublicKeysData(electionEventId);
-			uploadSetupComponentVerificationCardKeystoresPayloads(electionEventId);
 		}
 
 	}

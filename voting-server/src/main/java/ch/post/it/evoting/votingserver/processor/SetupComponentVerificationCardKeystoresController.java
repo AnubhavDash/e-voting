@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.processor;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
@@ -68,8 +69,7 @@ public class SetupComponentVerificationCardKeystoresController {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
-		checkArgument(electionEventId.equals(setupComponentVerificationCardKeystoresPayload.getElectionEventId()));
-		checkArgument(verificationCardSetId.equals(setupComponentVerificationCardKeystoresPayload.getVerificationCardSetId()));
+		checkNotNull(setupComponentVerificationCardKeystoresPayload);
 
 		checkArgument(electionEventId.equals(setupComponentVerificationCardKeystoresPayload.getElectionEventId()),
 				"The election event id does not correspond to the id in the uploaded payload.");
