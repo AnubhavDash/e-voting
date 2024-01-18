@@ -17,7 +17,7 @@ import {
 	TemplateType,
 } from '@vp/util-types';
 import { debounceTime, take } from 'rxjs/operators';
-import { pipe, Subscription, switchMap } from 'rxjs';
+import { Subscription, switchMap } from 'rxjs';
 
 @Component({
 	selector: 'vp-choose',
@@ -48,6 +48,12 @@ export class ChooseComponent implements OnInit, OnDestroy {
 					if (contestsUserData) {
 						this.ballotFormGroup.patchValue({ contests: contestsUserData });
 					}
+
+					this.store.dispatch(
+						ChooseActions.userDataChanges({
+							ballotUserData: this.ballotFormGroup.value,
+						})
+					);
 
 					return this.ballotFormGroup.valueChanges;
 				}),
