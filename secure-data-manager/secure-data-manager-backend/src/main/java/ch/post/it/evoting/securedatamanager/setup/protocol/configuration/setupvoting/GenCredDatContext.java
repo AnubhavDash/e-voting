@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -104,6 +105,9 @@ public final class GenCredDatContext {
 
 			checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(gqGroup),
 					"The choiceReturnCodesEncryptionPublicKey and electionPublicKey must have the same group.");
+			checkArgument(choiceReturnCodesEncryptionPublicKey.size() <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
+					"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, phi: %s]",
+					choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
 			checkArgument(primesMappingTable.getEncryptionGroup().equals(gqGroup),
 					"The primesMappingTable and electionPublicKey must have the same group.");
 

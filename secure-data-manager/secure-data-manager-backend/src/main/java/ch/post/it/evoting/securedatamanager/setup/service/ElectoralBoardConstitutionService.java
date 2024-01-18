@@ -23,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBAlgorithm;
@@ -104,6 +105,8 @@ public class ElectoralBoardConstitutionService {
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
 		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		final int maximumNumberOfSelections = electionEventContext.maximumNumberOfSelections();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKey = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
@@ -112,19 +115,18 @@ public class ElectoralBoardConstitutionService {
 				.map(ControlComponentPublicKeys::ccrjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysAlgorithm.genVerCardSetKeys(encryptionGroup,
-				electionEventId, ccrjChoiceReturnCodesEncryptionPublicKey, ccrjSchnorrProofs);
+				electionEventId, maximumNumberOfSelections, ccrjChoiceReturnCodesEncryptionPublicKey, ccrjSchnorrProofs);
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKeys = controlComponentPublicKeys.stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmjSchnorrProofs = controlComponentPublicKeys.stream()
+		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
-		final int maximumNumberOfWriteInsPlusOne = electionEventContextPayload.getElectionEventContext().maximumNumberOfWriteInsPlusOne();
+		final int maximumNumberOfWriteInsPlusOne = electionEventContext.maximumNumberOfWriteInsPlusOne();
 
-		final SetupTallyEBContext setupTallyEBContext = new SetupTallyEBContext(encryptionGroup, electionEventId);
-		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmjElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteInsPlusOne,
-				passwords);
+		final SetupTallyEBContext setupTallyEBContext = new SetupTallyEBContext(encryptionGroup, electionEventId, maximumNumberOfWriteInsPlusOne);
+		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmSchnorrProofs, passwords);
 
 		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
 

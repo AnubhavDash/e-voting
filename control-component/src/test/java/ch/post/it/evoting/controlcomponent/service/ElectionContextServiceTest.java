@@ -52,6 +52,8 @@ class ElectionContextServiceTest {
 		when(electionEventContext.electionEventId()).thenReturn(electionEventId);
 		when(electionEventContext.startTime()).thenReturn(LocalDateTime.now());
 		when(electionEventContext.finishTime()).thenReturn(LocalDateTime.now().plusDays(2));
+		when(electionEventContext.maximumNumberOfSelections()).thenReturn(10);
+		when(electionEventContext.maximumNumberOfWriteInsPlusOne()).thenReturn(2);
 
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
@@ -59,7 +61,10 @@ class ElectionContextServiceTest {
 		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
 				.setStartTime(electionEventContext.startTime())
-				.setFinishTime(electionEventContext.finishTime()).build();
+				.setFinishTime(electionEventContext.finishTime())
+				.setMaxNumberOfSelections(electionEventContext.maximumNumberOfSelections())
+				.setMaxNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
+				.build();
 
 		final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 		doNothing().when(ballotBoxService).saveFromContexts(any());

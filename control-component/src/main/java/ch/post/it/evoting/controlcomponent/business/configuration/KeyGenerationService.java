@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.business.configuration;
 
-import static ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCRAlgorithm.GenKeysCCROutput;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -17,6 +15,7 @@ import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.Set
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMContext;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMOutput;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCRAlgorithm;
+import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -26,6 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 
 @Service
 class KeyGenerationService {
@@ -50,12 +50,15 @@ class KeyGenerationService {
 	}
 
 	@Transactional
-	public ControlComponentPublicKeys generateCCKeys(final String electionEventId, final GqGroup encryptionParameters) {
+	public ControlComponentPublicKeys generateCCKeys(final GqGroup encryptionParameters, final String electionEventId,
+			final ElectionEventContext electionEventContext) {
 		validateUUID(electionEventId);
 		checkNotNull(encryptionParameters);
+		checkNotNull(electionEventContext);
 
 		// Generate ccrj keys and save them.
-		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters, electionEventId);
+		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters, electionEventId,
+				electionEventContext.maximumNumberOfSelections());
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = genKeysCCROutput.ccrjChoiceReturnCodesEncryptionKeyPair();
 
@@ -68,7 +71,7 @@ class KeyGenerationService {
 				.setEncryptionGroup(encryptionParameters)
 				.setNodeId(nodeId)
 				.setElectionEventId(electionEventId)
-				.setMaximumNumberOfSupportedWriteInsPlusOne(MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1)
+				.setMaximumNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
 				.build();
 
 		final SetupTallyCCMOutput setupTallyCCMOutput = setupTallyCCMAlgorithm.setupTallyCCM(context);

@@ -45,6 +45,8 @@ public class SetupTallyEBOutput {
 		checkNotNull(electoralBoardSchnorrProofs);
 		checkArgument(electionPublicKey.size() == electoralBoardPublicKey.size(),
 				"The election public key and the electoral board keys must be of same size.");
+		checkArgument(electionPublicKey.size() == electoralBoardSchnorrProofs.size(),
+				"The election public key and the electoral board Schnorr proofs of knowledge must be of same size.");
 		checkArgument(electionPublicKey.getGroup().equals(electoralBoardPublicKey.getGroup()),
 				"The election public key and the electoral board keys must have the same group.");
 		checkArgument(electionPublicKey.getGroup().hasSameOrderAs(electoralBoardSchnorrProofs.getGroup()),

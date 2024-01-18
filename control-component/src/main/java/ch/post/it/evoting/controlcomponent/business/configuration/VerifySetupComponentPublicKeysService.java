@@ -100,9 +100,10 @@ public class VerifySetupComponentPublicKeysService {
 				electionEventId, nodeId);
 
 		// Verify public keys Schnorr proofs.
-		final int numberOfWriteInsPlusOne = electionContextService.getMaxNumberOfWriteIns(electionEventId) + 1;
+		final int maxNumberOfSelections = electionContextService.getMaxNumberOfSelections(electionEventId);
+		final int maxNumberOfWriteInsPlusOne = electionContextService.getMaxNumberOfWriteInsPlusOne(electionEventId);
 		final VerifyKeyGenerationSchnorrProofsContext verifyKeyGenerationSchnorrProofsContext = new VerifyKeyGenerationSchnorrProofsContext(
-				encryptionGroup, electionEventId, numberOfWriteInsPlusOne);
+				encryptionGroup, electionEventId, maxNumberOfSelections, maxNumberOfWriteInsPlusOne);
 		final VerifyKeyGenerationSchnorrProofsInput verifyKeyGenerationSchnorrProofsInput = new VerifyKeyGenerationSchnorrProofsInput(
 				setupComponentPublicKeys);
 		checkState(verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(verifyKeyGenerationSchnorrProofsContext,

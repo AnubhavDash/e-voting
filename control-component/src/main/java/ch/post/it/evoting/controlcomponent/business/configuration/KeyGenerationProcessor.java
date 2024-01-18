@@ -77,7 +77,8 @@ public class KeyGenerationProcessor {
 		LOGGER.info("Saved election event context. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
 
 		// Generate ccrj and ccmj keys.
-		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionGroup);
+		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(encryptionGroup, electionEventId,
+				electionEventContext);
 
 		// Create and sign payload.
 		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionGroup,

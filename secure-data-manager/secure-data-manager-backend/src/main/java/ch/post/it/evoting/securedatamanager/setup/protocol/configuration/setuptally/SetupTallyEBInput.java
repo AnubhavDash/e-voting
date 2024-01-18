@@ -23,46 +23,43 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
  * <ul>
  * <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public keys.</li>
  * <li>(π<sub>ELpk,1</sub>, π<sub>ELpk,2</sub>, π<sub>ELpk,3</sub>, π<sub>ELpk,4</sub>), the Schnorr proofs.</li>
- * <li>δ, the maximum number of write-ins + 1 in all verification card sets.</li>
  * <li>(PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members.</li>
  * </ul>
  */
-public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKeys,
-								GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmjSchnorrProofs,
-								int maxWriteInsPlusOneInAllVerificationCardSets,
+public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
+								GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs,
 								List<char[]> electoralBoardMembersPasswords) {
 
 	/**
 	 * Constructor for a SetupTallyEBInput.
 	 *
-	 * @param ccmjElectionPublicKeys                      (EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM
-	 *                                                    election public keys as a {@link GroupVector}. Non-null.
-	 * @param ccmjSchnorrProofs                           π<sub>EL<sub>pk, j</sub></sub> , the schnorr proofs as a {@link GroupVector}. Non-null.
-	 * @param maxWriteInsPlusOneInAllVerificationCardSets δ, the maximum number of write-ins + 1 in all verification card sets. Strictly positive.
-	 * @param electoralBoardMembersPasswords              (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members.
-	 *                                                    Non-null. Each password must be at least 12 characters long, must contain at least one upper
-	 *                                                    case letter, one lower case letter, one special character and one digit.
+	 * @param ccmElectionPublicKeys          (EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public
+	 *                                       keys as a {@link GroupVector}. Non-null.
+	 * @param ccmSchnorrProofs               π<sub>ELpk</sub>, the schnorr proofs as a {@link GroupVector}. Non-null.
+	 * @param electoralBoardMembersPasswords (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members. Non-null. Each
+	 *                                       password must be at least 12 characters long, must contain at least one upper case letter, one lower case
+	 *                                       letter, one special character and one digit.
 	 * @throws NullPointerException     if any of the input parameters is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>there are not exactly 4 Control Component public keys.</li>
 	 *                                      <li>the Control Component public keys do not contain the expected node ids.</li>
-	 *                                      <li>δ - 1 is strictly negative.</li>
+	 *                                      <li>the Control Component public keys and Schnorr proofs do not have the same size.</li>
 	 *                                      <li>k is strictly smaller than 2.</li>
 	 *                                      <li>the passwords do not fulfill the policy.</li>
 	 *                                  </ul>
 	 */
 	public SetupTallyEBInput {
-		checkNotNull(ccmjElectionPublicKeys);
-		checkNotNull(ccmjSchnorrProofs);
-		checkArgument(ccmjElectionPublicKeys.getGroup().hasSameOrderAs(ccmjSchnorrProofs.getGroup()),
-				"The CCMj election public keys and the Schnorr proofs must have the same group order.");
-		checkArgument(ccmjElectionPublicKeys.size() == ccmjSchnorrProofs.size(),
-				"There must be as many Schnorr proofs as CCMj election public keys.");
-		checkArgument(ccmjElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly 4 CCM election public keys.");
+		checkNotNull(ccmElectionPublicKeys);
+		checkNotNull(ccmSchnorrProofs);
+		checkArgument(ccmElectionPublicKeys.getGroup().hasSameOrderAs(ccmSchnorrProofs.getGroup()),
+				"The CCM election public keys and the Schnorr proofs must have the same group order.");
+		checkArgument(ccmElectionPublicKeys.size() == ccmSchnorrProofs.size(),
+				"There must be as many CCM Schnorr proofs as CCM election public keys.");
+		checkArgument(ccmElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly 4 CCM election public keys.");
 
-		checkArgument(maxWriteInsPlusOneInAllVerificationCardSets > 0,
-				"The maximum number of write-ins + 1 in all verification card sets must be strictly positive.");
+		checkArgument(ccmElectionPublicKeys.getElementSize() == ccmSchnorrProofs.getElementSize(),
+				"The size of the CCM election public keys must be equal to the size of the CCM Schnorr proofs.");
 
 		checkNotNull(electoralBoardMembersPasswords).forEach(Preconditions::checkNotNull);
 		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();

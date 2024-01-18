@@ -156,7 +156,9 @@ class ElectoralBoardConstitutionServiceTest {
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		final ElectionEventContextPayload electionEventContextPayload = genElectionEventContextPayload(
-				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup());
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup(),
+				controlComponentPublicKeysList.get(0).ccrjChoiceReturnCodesEncryptionPublicKey().size(),
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().size());
 
 		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = new SetupComponentPublicKeysPayloadService(
 				setupComponentPublicKeysPayloadFileRepository);

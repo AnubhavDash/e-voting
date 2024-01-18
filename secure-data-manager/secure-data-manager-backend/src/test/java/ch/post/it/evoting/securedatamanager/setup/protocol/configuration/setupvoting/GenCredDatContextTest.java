@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -42,7 +43,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int delta = srand.nextInt(bound) + 1;
-	private final int psi = srand.nextInt(bound) + 1;
+	private final int psi_max = srand.nextInt(bound) + 1;
 
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -56,7 +57,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
-		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
+		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi_max);
 
 		final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
@@ -68,7 +69,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 	@Test
 	@DisplayName("happyPath")
 	void happyPath() {
-		GenCredDatContext context = assertDoesNotThrow(() -> new GenCredDatContext.Builder()
+		final GenCredDatContext context = assertDoesNotThrow(() -> new GenCredDatContext.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setElectionPublicKey(electionPublicKey)
@@ -205,7 +206,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
 
-			FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
+			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
@@ -253,6 +254,29 @@ class GenCredDatContextTest extends TestGroupSetup {
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
 			final String expectedMessage = "The choiceReturnCodesEncryptionPublicKey and electionPublicKey must have the same group.";
+
+			assertEquals(expectedMessage, ex.getMessage());
+		}
+
+		@Test
+		@DisplayName("choiceReturnCodesEncryptionPublicKey size invalid")
+		void invalidSizeChoiceReturnCodesEncryptionPublicKeyTest() {
+			final ElGamalMultiRecipientPublicKey invalidSizeChoiceReturnCodesEncryptionPublicKey =
+					elGamalGenerator.genRandomPublicKey(MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
+
+			final GenCredDatContext.Builder builder = new GenCredDatContext
+					.Builder()
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(invalidSizeChoiceReturnCodesEncryptionPublicKey)
+					.setPrimesMappingTable(primesMappingTable);
+
+			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+
+			final String expectedMessage = String.format(
+					"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, phi: %s]",
+					MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}

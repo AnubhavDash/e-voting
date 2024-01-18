@@ -14,11 +14,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponent.repository.ElectionContextRepository;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
@@ -53,11 +51,12 @@ public class ElectionContextService {
 		// Save election event context entity.
 		final String electionEventId = electionEventContext.electionEventId();
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-
 		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
 				.setStartTime(electionEventContext.startTime())
 				.setFinishTime(electionEventContext.finishTime())
+				.setMaxNumberOfSelections(electionEventContext.maximumNumberOfSelections())
+				.setMaxNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
 				.build();
 		electionContextRepository.save(electionContextEntity);
 		LOGGER.info("Saved election context entity. [electionEventId: {}]", electionEventId);
@@ -85,17 +84,17 @@ public class ElectionContextService {
 	}
 
 	@Transactional
-	public int getMaxNumberOfWriteIns(final String electionEventId) {
+	public int getMaxNumberOfSelections(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return verificationCardSetService.findAllByElectionEventId(electionEventId).stream()
-				.parallel()
-				.map(ballotBoxService::getBallotBox)
-				.map(BallotBoxEntity::getPrimesMappingTable)
-				.map(primesMappingTableAlgorithms::getWriteInEncodedVotingOptions)
-				.map(GroupVector::size)
-				.max(Integer::compareTo)
-				.orElse(0);
+		return getElectionContextEntity(electionEventId).getMaxNumberOfSelections();
+	}
+
+	@Transactional
+	public int getMaxNumberOfWriteInsPlusOne(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return getElectionContextEntity(electionEventId).getMaxNumberOfWriteInsPlusOne();
 	}
 
 	private ElectionContextEntity getElectionContextEntity(final String electionEventId) {

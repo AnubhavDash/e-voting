@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -15,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -69,8 +67,7 @@ public class SetupTallyEBAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the context and input do not have the same encryption group.</li>
-	 *                                      <li>the size of the CCMj election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.</li>
-	 *                                      <li>δ is not smaller or equal to μ.</li>
+	 *                                      <li>the size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.</li>
 	 *                                      <li>k is not greater or equal to 2.</li>
 	 *                                  </ul>
 	 */
@@ -83,12 +80,11 @@ public class SetupTallyEBAlgorithm {
 		final GqGroup encryptionGroup = context.encryptionGroup();
 		final BigInteger q = encryptionGroup.getQ();
 		final String ee = context.electionEventId();
-		final int mu = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+		final int delta = context.maximumNumberOfWriteInsPlusOne();
 
 		// Input.
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmjElectionPublicKeys();
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk_vector = input.ccmjSchnorrProofs();
-		final int delta = input.maxWriteInsPlusOneInAllVerificationCardSets();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmElectionPublicKeys();
+		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk_vector = input.ccmSchnorrProofs();
 		final List<HashableByteArray> PW = input.electoralBoardMembersPasswords().stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
 				.toList();
@@ -97,27 +93,19 @@ public class SetupTallyEBAlgorithm {
 		// Cross-checks.
 		checkArgument(EL_pk_vector.getGroup().equals(encryptionGroup),
 				"The context and input's public keys must have the same encryption group.");
-		checkArgument(EL_pk_vector.getElementSize() == mu && pi_ELpk_vector.getElementSize() == mu,
-				"The size of the CCMj election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.");
+		checkArgument(EL_pk_vector.getElementSize() == delta,
+				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.");
 
 		// Require.
-		checkArgument(delta <= mu, "Requires delta <= mu.");
 		checkArgument(k >= 2, "Requires k >= 2.");
 
 		// Operation.
-		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(encryptionGroup, ee, NODE_IDS.size(), mu);
+		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(encryptionGroup, ee, NODE_IDS.size(),
+				delta);
 		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, "SetupTallyCCM");
 		final boolean verifSch = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCCSchnorrProofsContext, verifyCCSchnorrProofsInput);
 
-		checkState(verifSch, "The CCMj Schnorr proofs are invalid.");
-
-		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = new ArrayList<>(NODE_IDS.size());
-		IntStream.range(0, NODE_IDS.size())
-				.forEach(j -> {
-					final ElGamalMultiRecipientPublicKey EL_pk_j_prime =
-							new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_vector.get(j).getKeyElements().subList(0, delta)));
-					EL_pk_prime.add(EL_pk_j_prime);
-				});
+		checkState(verifSch, "The CCM Schnorr proofs are invalid.");
 
 		final List<String> i_aux_EB = Arrays.asList(ee, "SetupTallyEB");
 
@@ -141,9 +129,9 @@ public class SetupTallyEBAlgorithm {
 		final GroupVector<SchnorrProof, ZqGroup> pi_EB = GroupVector.from(pi_EB_elements);
 
 		// Since we have 0-indexing in Java, the indexes 1-4 become indexes 0-3
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_prime.get(0), EL_pk_prime.get(1),
-				EL_pk_prime.get(2), EL_pk_prime.get(3), EB_pk);
-		final ElGamalMultiRecipientPublicKey EL_pk = elGamal.combinePublicKeys(EL_pk_prime_vector_EB_pk);
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector_EB_pk = GroupVector.of(EL_pk_vector.get(0), EL_pk_vector.get(1),
+				EL_pk_vector.get(2), EL_pk_vector.get(3), EB_pk);
+		final ElGamalMultiRecipientPublicKey EL_pk = elGamal.combinePublicKeys(EL_pk_vector_EB_pk);
 
 		// Wipe the passwords after usage
 		PW.forEach(PW_i -> Arrays.fill(PW_i.toHashableForm(), (byte) 0));

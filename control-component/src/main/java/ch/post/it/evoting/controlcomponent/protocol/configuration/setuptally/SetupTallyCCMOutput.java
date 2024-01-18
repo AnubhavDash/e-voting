@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -61,8 +62,9 @@ public class SetupTallyCCMOutput {
 		 * @throws NullPointerException     if any of the fields are null.
 		 * @throws IllegalArgumentException if
 		 *                                  <ul>
-		 *                                      <li>the schnorr proof of knowledge and election public key do not have the same group order.</li>
+		 *                                      <li>the Schnorr proofs of knowledge and election public key do not have the same group order.</li>
 		 *                                      <li>the number of Schnorr proofs of knowledge and key elements are not same.</li>
+		 *                                      <li>the number of Schnorr proofs of knowledge is strictly greater than &mu;.</li>
 		 *                                  </ul>
 		 */
 		public SetupTallyCCMOutput build() {
@@ -72,10 +74,15 @@ public class SetupTallyCCMOutput {
 			// Cross group checks.
 			checkArgument(schnorrProofs.getGroup()
 							.hasSameOrderAs(elGamalMultiRecipientKeyPair.getGroup()),
-					"The schnorr proof of knowledge and election public key do not have the same group order.");
+					"The Schnorr proofs of knowledge and election public key do not have the same group order.");
 
 			checkArgument(schnorrProofs.size() == elGamalMultiRecipientKeyPair.getPublicKey().getKeyElements().size(),
-					"The number of Schnorr proof of knowledge and key elements are not same.");
+					"The number of Schnorr proofs of knowledge and key elements are not same.");
+
+			final int mu = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+			checkArgument(schnorrProofs.size() <= mu,
+					"The number of Schnorr proofs of knowledge must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, mu: %s]",
+					schnorrProofs.size(), mu);
 
 			return new SetupTallyCCMOutput(elGamalMultiRecipientKeyPair, schnorrProofs);
 		}

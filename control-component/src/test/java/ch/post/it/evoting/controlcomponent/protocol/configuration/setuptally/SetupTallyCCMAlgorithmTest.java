@@ -47,7 +47,7 @@ class SetupTallyCCMAlgorithmTest extends TestGroupSetup {
 				.setEncryptionGroup(gqGroup)
 				.setNodeId(NODE_ID)
 				.setElectionEventId(ELECTION_EVENT_ID)
-				.setMaximumNumberOfSupportedWriteInsPlusOne(MU)
+				.setMaximumNumberOfWriteInsPlusOne(MU)
 				.build();
 	}
 
