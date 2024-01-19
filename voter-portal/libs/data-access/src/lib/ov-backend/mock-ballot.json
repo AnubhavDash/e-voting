@@ -25,9 +25,10 @@
 							"title": "",
 							"attrIndex": 11,
 							"details": {
-								"candidateType_attribute1": "1 I Alice",
+								"candidateType_attribute1": "I Alice",
 								"candidateType_attribute2": "01.01.1990, Wil",
-								"candidateType_attribute3": ""
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Wunderland Überall"
 							}
 						}
 					],
@@ -67,9 +68,10 @@
 							"title": "",
 							"attrIndex": 12,
 							"details": {
-								"candidateType_attribute1": "2 II Baptist",
+								"candidateType_attribute1": "II Baptist",
 								"candidateType_attribute2": "02.02.1991, Wil",
-								"candidateType_attribute3": ""
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Bevor Alle Parteien Tiger Stehlen"
 							}
 						}
 					],
@@ -109,9 +111,10 @@
 							"title": "",
 							"attrIndex": 13,
 							"details": {
-								"candidateType_attribute1": "3 III Celina",
+								"candidateType_attribute1": "III Celina",
 								"candidateType_attribute2": "03.03.1992, Wil",
-								"candidateType_attribute3": "bisher"
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Cebit Liebhaber Nation"
 							}
 						}
 					],
@@ -151,9 +154,10 @@
 							"title": "",
 							"attrIndex": 14,
 							"details": {
-								"candidateType_attribute1": "4 IV Christos",
+								"candidateType_attribute1": "IV Christos",
 								"candidateType_attribute2": "04.04.1993, Wil",
-								"candidateType_attribute3": ""
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Künstlerische Einheitspartei"
 							}
 						}
 					],
@@ -193,9 +197,10 @@
 							"title": "",
 							"attrIndex": 15,
 							"details": {
-								"candidateType_attribute1": "5 V David",
+								"candidateType_attribute1": "V David",
 								"candidateType_attribute2": "05.05.1994, Wil",
-								"candidateType_attribute3": "bisher"
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Künstlerische Einheitspartei"
 							}
 						}
 					],
@@ -235,9 +240,10 @@
 							"title": "",
 							"attrIndex": 16,
 							"details": {
-								"candidateType_attribute1": "6 VI Hadrian",
+								"candidateType_attribute1": "VI Hadrian",
 								"candidateType_attribute2": "06.06.1995, Wil",
-								"candidateType_attribute3": ""
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Hinter der Mauer Partei"
 							}
 						}
 					],
@@ -277,9 +283,10 @@
 							"title": "",
 							"attrIndex": 17,
 							"details": {
-								"candidateType_attribute1": "7 VII Mattheus",
+								"candidateType_attribute1": "VII Mattheus",
 								"candidateType_attribute2": "07.07.1996, Wil",
-								"candidateType_attribute3": "bisher"
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Katholische Union<br>Koptisch Christliche Reformer<br>Griechisch Ortodoxe Partei"
 							}
 						}
 					],
@@ -294,7 +301,7 @@
 					"ordinal": 7,
 					"title": "",
 					"details": {
-						"listType_attribute1": "7 VII Mattheus"
+						"listType_attribute1": "VII Mattheus"
 					}
 				},
 				{
@@ -319,9 +326,10 @@
 							"title": "",
 							"attrIndex": 18,
 							"details": {
-								"candidateType_attribute1": "8 VIII Niklaus",
+								"candidateType_attribute1": "VIII Niklaus",
 								"candidateType_attribute2": "08.08.1997, Wil",
-								"candidateType_attribute3": ""
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Weihnachtliche Vorfreude"
 							}
 						}
 					],
@@ -336,7 +344,7 @@
 					"ordinal": 8,
 					"title": "",
 					"details": {
-						"listType_attribute1": "8 VIII Niklaus"
+						"listType_attribute1": "VIII Niklaus"
 					}
 				},
 				{
@@ -361,9 +369,10 @@
 							"title": "",
 							"attrIndex": 19,
 							"details": {
-								"candidateType_attribute1": "9 IX Patrizius",
+								"candidateType_attribute1": "IX Patrizius",
 								"candidateType_attribute2": "09.09.1998, Wil",
-								"candidateType_attribute3": "bisher"
+								"candidateType_attribute3": "bisher",
+								"candidateType_attribute4": "Kaufmännische Gilde"
 							}
 						}
 					],
@@ -403,9 +412,10 @@
 							"title": "",
 							"attrIndex": 20,
 							"details": {
-								"candidateType_attribute1": "10 X Valentin",
+								"candidateType_attribute1": "X Valentin",
 								"candidateType_attribute2": "10.10.1999, Wil",
-								"candidateType_attribute3": ""
+								"candidateType_attribute3": "",
+								"candidateType_attribute4": "Ironische Humoristen Partei"
 							}
 						}
 					],

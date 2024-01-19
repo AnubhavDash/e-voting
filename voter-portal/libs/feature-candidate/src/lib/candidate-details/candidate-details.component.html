@@ -3,6 +3,12 @@
   -->
 <div class="pe-md-4 pe-lg-5">
 	<p
+			*ngIf="candidate?.details?.candidateType_attribute4"
+			[innerHTML]="candidate?.details?.candidateType_attribute4"
+			class="text-black mb-0"
+	></p>
+
+	<p
 			[attr.aria-level]="headingLevel"
 			[attr.role]="headingLevel ? 'heading' : null"
 			[ngClass]="headingClass"
@@ -11,8 +17,8 @@
 		<span *ngIf="screenReaderLabel" class="visually-hidden">{{ screenReaderLabel }}</span>
 
 		<span *ngIf="candidate; else noCandidate">
-      {{ candidate.isWriteIn ? candidateWriteIn : candidate.details.candidateType_attribute1 }}
-    </span>
+      		{{ candidate.isWriteIn ? candidateWriteIn : candidate.details.candidateType_attribute1 }}
+		</span>
 
 		<ng-template #noCandidate>
 			<span class="fst-italic">{{ candidatePlaceholder }}</span>
@@ -32,13 +38,6 @@
 				class="col-auto mb-0"
 		>
 			{{ candidate?.details?.candidateType_attribute3 }}
-		</p>
-
-		<p
-				*ngIf="candidate?.details?.candidateType_attribute4"
-				class="col-auto mb-0"
-		>
-			{{ candidate?.details?.candidateType_attribute4 }}
 		</p>
 	</div>
 </div>
