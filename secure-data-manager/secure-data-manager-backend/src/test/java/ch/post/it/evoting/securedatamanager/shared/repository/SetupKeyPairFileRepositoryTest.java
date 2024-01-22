@@ -63,7 +63,7 @@ class SetupKeyPairFileRepositoryTest {
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws Exception {
-		gqGroup = GroupTestData.getGqGroup();
+		gqGroup = GroupTestData.getLargeGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
@@ -167,7 +167,7 @@ class SetupKeyPairFileRepositoryTest {
 			@Test
 			@DisplayName("with corrupted key pair throws UncheckedIOException")
 			void findByIdCorruptedKeyPair() {
-				final GqGroup otherGqGroup = GroupTestData.getLargeGqGroup();
+				final GqGroup otherGqGroup = GroupTestData.getGqGroup();
 				when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(otherGqGroup);
 
 				final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
