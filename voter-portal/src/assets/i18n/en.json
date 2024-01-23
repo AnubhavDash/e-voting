@@ -187,6 +187,7 @@
 	"listandcandidates.writein.invalidcharacters.seevalidones": "See the valid ones",
 	"listandcandidates.writein.invalidcharacters.seevalidones.screenreader": "More information about valid and invalid characters.",
 	"listandcandidates.writein.invalidformat": "The write-in has an incorrect format.",
+	"listandcandidates.writein.notinprimary": "The write-in has no corresponding selection in the primary election.",
 	"listandcandidates.writein.contest.invalidcharacters": "Some texts contain an invalid set of characters or an invalid format. Please review the highlighted options below and use valid characters and a valid format. See the errors displayed above each input for more details",
 	"listandcandidates.instructions.writeins.supported": "Please click on \"Choose\" or \"Change\" to display the list of candidates. You also have the possibility to choose a write-in candidate. For more information see:",
 	"listandcandidates.instructions.cumulation.notsupported": "Please click on \"Choose\" or \"Change\" to display the list of candidates.",

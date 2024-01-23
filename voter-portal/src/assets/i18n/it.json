@@ -186,6 +186,7 @@
 	"listandcandidates.writein.invalidcharacters.seevalidones": "Visualizza quelli validi",
 	"listandcandidates.writein.invalidcharacters.seevalidones.screenreader": "Maggiori informazioni sui caratteri validi e non validi.",
 	"listandcandidates.writein.invalidformat": "Il formato del write-in è errato.",
+	"listandcandidates.writein.notinprimary": "Il candidato non viene selezionato nell'elezione principale associata.",
 	"listandcandidates.writein.contest.invalidcharacters": "Alcuni testi contengono un set di caratteri o un formato non validi. La preghiamo di rivedere le opzioni evidenziate qui sotto e di usare dei caratteri validi e un formato valido. Vedere gli errori visualizzati sopra ogni ingresso per maggiori dettagli",
 	"listandcandidates.instructions.writeins.supported": "Cliccare su \"Scegliere\" per visualizzare l’elenco dei candidati.",
 	"listandcandidates.instructions.cumulation.notsupported": "Cliccare su \"Scegliere\" per visualizzare l’elenco dei candidati.",

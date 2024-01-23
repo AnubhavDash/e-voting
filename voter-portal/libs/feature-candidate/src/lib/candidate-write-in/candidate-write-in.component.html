@@ -48,4 +48,20 @@
 			<span>{{ 'listandcandidates.instructions.howtousewriteins' | translate }}</span>
 		</button>
 	</div>
+
+	<div
+			*ngIf="writeInControl.errors?.['notSelectedInPrimary']"
+			class="alert alert-warning mt-3"
+			id="writeIn--not-selected-in-primary"
+	>
+		<p class="mb-0">{{ 'listandcandidates.writein.notinprimary' | translate }}</p>
+		<button
+				(click)="showWriteInsFAQ()"
+				class="btn btn-link align-with-text"
+				type="button"
+		>
+			<vp-icon name="question-circle"></vp-icon>
+			<span>{{ 'listandcandidates.instructions.howtousewriteins' | translate }}</span>
+		</button>
+	</div>
 </ng-container>

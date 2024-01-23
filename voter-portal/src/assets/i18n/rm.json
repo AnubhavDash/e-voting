@@ -187,6 +187,7 @@
 	"listandcandidates.writein.invalidcharacters.seevalidones": "Vesair ils valaivels",
 	"listandcandidates.writein.invalidcharacters.seevalidones.screenreader": "Dapli infurmaziuns davart segns valaivels e nunvalaivels.",
 	"listandcandidates.writein.invalidformat": "Il format da l'endataziun n'è betg correct.",
+	"listandcandidates.writein.notinprimary": "Il candidat n' è betg elegì en l' elecziun principala respectiva.",
 	"listandcandidates.writein.contest.invalidcharacters": "Tscherts texts cuntegnan segns nunvalaivels u èn scrits en in format nunvalaivel. Guardai p.pl. las opziuns marcadas sutvart ed utilisai segns valaivels ed in format valaivel. Controllai il messadi d’errur per dapli infurmaziuns",
 	"listandcandidates.instructions.writeins.supported": "P.pl. cliccar sin \"Tscherner\" per mussar la glista dals candidats.",
 	"listandcandidates.instructions.cumulation.notsupported": "P.pl. cliccar sin \"Tscherner\" per mussar la glista dals candidats.",

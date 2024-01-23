@@ -187,6 +187,7 @@
 	"listandcandidates.writein.invalidcharacters.seevalidones": "Gültige anzeigen",
 	"listandcandidates.writein.invalidcharacters.seevalidones.screenreader": "Nähere Informationen zu gültigen und ungültigen Zeichen.",
 	"listandcandidates.writein.invalidformat": "Das Format der Eingabe ist ungültig.",
+	"listandcandidates.writein.notinprimary": "Kandidatin oder Kandidat ist nicht in der zugehörigen Hauptwahl ausgewählt.",
 	"listandcandidates.writein.contest.invalidcharacters": "Manche Texte enthalten ungültige Zeichen oder ein ungültiges Format. Bitte überprüfen Sie die unten markierten Optionen und verwenden Sie stattdessen gültige Zeichen oder ein gültiges Format. Prüfen Sie die angezeigten Fehlermeldungen für weitere Informationen",
 	"listandcandidates.instructions.writeins.supported": "Klicken Sie auf \"Auswählen\", um die Liste der Kandidatinnen und Kandidaten anzuzeigen.",
 	"listandcandidates.instructions.cumulation.notsupported": "Klicken Sie auf \"Auswählen\", um die Liste der Kandidatinnen und Kandidaten anzuzeigen.",

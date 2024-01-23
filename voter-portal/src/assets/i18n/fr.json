@@ -187,6 +187,7 @@
 	"listandcandidates.writein.invalidcharacters.seevalidones": "Voir les éléments valides",
 	"listandcandidates.writein.invalidcharacters.seevalidones.screenreader": "Informations complémentaires sur les caractères valides et non valides",
 	"listandcandidates.writein.invalidformat": "Le format du vote manuscrit est incorrect.",
+	"listandcandidates.writein.notinprimary": "Le candidat n'est pas sélectionné dans l'élection principale associé.",
 	"listandcandidates.writein.contest.invalidcharacters": "Certains textes contiennent une série de caractères ou un format non valide. Veuillez vérifier les options en surbrillance ci-dessous et utiliser des caractères et un format valides. Veuillez contrôler les erreurs affichées au-dessus de chaque entrée pour plus de détails.",
 	"listandcandidates.instructions.writeins.supported": "Veuillez cliquer sur \"Choisir\" pour afficher la liste des candidats.",
 	"listandcandidates.instructions.cumulation.notsupported": "Veuillez cliquer sur \"Choisir\" pour afficher la liste des candidats.",
