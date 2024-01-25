@@ -559,7 +559,8 @@
 						"attribute": "11ea5166652f492180f819c7d804ba68",
 						"electionGroupIdentification": "",
 						"primarySecondaryType": "STANDARD",
-						"implicitlyEligibleCandidateIdentifications": []
+						"implicitlyEligibleCandidateIdentifications": [],
+						"implicitlyDiscreetCandidateIdentifications": []
 					}
 				]
 			}

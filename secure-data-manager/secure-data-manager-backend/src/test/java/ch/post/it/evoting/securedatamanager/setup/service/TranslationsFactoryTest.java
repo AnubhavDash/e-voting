@@ -65,16 +65,19 @@ class TranslationsFactoryTest {
 			new VoteTypeAttributeIds(
 					RANDOM.genRandomString(ID_LENGTH, base16Alphabet),
 					IntStream.range(0, ANSWER_TYPE.size()).boxed()
-							.collect(Collectors.toMap(i -> ANSWER_IDENTIFICATION + i, ignored -> RANDOM.genRandomString(ID_LENGTH, base16Alphabet)))));
+							.collect(
+									Collectors.toMap(i -> ANSWER_IDENTIFICATION + i, ignored -> RANDOM.genRandomString(ID_LENGTH, base16Alphabet)))));
 	private static final String attributeId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final ElectionOption option = new ElectionOption(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), attributeId,
 			"NON_BLANK|Fünf|Kandidat|Eberhard|1992-01-01", "1");
 	private static final ElectionAttributes attribute = new ElectionAttributes(attributeId, "3a89019a-87ba-45b6-ac92-501ace75d05f", List.of(), true);
-	private static final Question question = new Question(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1, false, List.of(RANDOM.genRandomString(ID_LENGTH, base16Alphabet)),
-			List.of(), attributeId, List.of(), "2", false, "7a89719a-87ba-45b6-ac72-771ace77d05f", "", PrimarySecondaryType.STANDARD, List.of());
+	private static final Question question = new Question(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1, false,
+			List.of(RANDOM.genRandomString(ID_LENGTH, base16Alphabet)), List.of(), attributeId, List.of(), "2", false,
+			"7a89719a-87ba-45b6-ac72-771ace77d05f", "", PrimarySecondaryType.STANDARD, List.of(), List.of());
 	private static final Map<String, List<BallotContestFactory.ContestWithPosition>> domainOfInfluenceToContests = Map.of(DOMAIN_OF_INFLUENCE,
 			List.of(new BallotContestFactory.ContestWithPosition(
-					new Contest(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE, false,
+					new Contest(RANDOM.genRandomString(ID_LENGTH, base16Alphabet), "default", "default", VOTE_IDENTIFICATION, Contest.VOTES_TEMPLATE,
+							false,
 							List.of(option), List.of(attribute), List.of(question)), 1)));
 
 	@Test

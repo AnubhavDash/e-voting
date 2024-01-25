@@ -1,11 +1,16 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Component, Input, OnDestroy, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup} from '@angular/forms';
-import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {Candidate, CandidateFilters, ContestUserData, ElectionContest,} from '@vp/util-types';
-import {Subscription} from 'rxjs';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import {
+	Candidate,
+	CandidateFilters,
+	ContestUserData,
+	ElectionContest,
+} from '@vp/util-types';
+import { Subscription } from 'rxjs';
 
 @Component({
 	selector: 'vp-candidate-selection-modal',
@@ -21,6 +26,7 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
 	filteredCandidates!: Candidate[];
 	filters: FormGroup;
 	filtersSubscription!: Subscription;
+	isExpanded = false;
 
 	constructor(
 		private readonly fb: FormBuilder,
@@ -43,6 +49,38 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
 			candidateCount: this.candidates.length,
 			searchTerm: this.searchTerm.value,
 		};
+	}
+
+	get hasImplicitlyDiscreetCandidates(): boolean {
+		return (
+			!!this.contest.candidatesQuestion &&
+			this.contest.candidatesQuestion.implicitlyDiscreetCandidateIdentifications
+				.length > 0
+		);
+	}
+
+	get explicitCandidates(): Candidate[] {
+		if (!this.hasImplicitlyDiscreetCandidates) return this.filteredCandidates;
+
+		return Array.from(
+			this.filteredCandidates.filter((candidate) => {
+				return !this.contest.candidatesQuestion?.implicitlyDiscreetCandidateIdentifications.includes(
+					candidate.attribute
+				);
+			})
+		);
+	}
+
+	get implicitDiscreetCandidates(): Candidate[] {
+		if (!this.hasImplicitlyDiscreetCandidates) return this.filteredCandidates;
+
+		return Array.from(
+			this.filteredCandidates.filter((candidate) => {
+				return this.contest.candidatesQuestion?.implicitlyDiscreetCandidateIdentifications.includes(
+					candidate.attribute
+				);
+			})
+		);
 	}
 
 	ngOnInit() {

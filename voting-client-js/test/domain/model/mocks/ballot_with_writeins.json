@@ -652,7 +652,8 @@
 						"attribute": "636b1336078d436f9950f6f26157224c",
 						"electionGroupIdentification": "",
 						"primarySecondaryType": "STANDARD",
-						"implicitlyEligibleCandidateIdentifications": []
+						"implicitlyEligibleCandidateIdentifications": [],
+						"implicitlyDiscreetCandidateIdentifications": []
 					},
 					{
 						"alias": "list",
@@ -668,7 +669,8 @@
 						"attribute": "ccb9c7521e194498bd56205d636e901a",
 						"electionGroupIdentification": "",
 						"primarySecondaryType": "STANDARD",
-						"implicitlyEligibleCandidateIdentifications": []
+						"implicitlyEligibleCandidateIdentifications": [],
+						"implicitlyDiscreetCandidateIdentifications": []
 					}
 				]
 			}

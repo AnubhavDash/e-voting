@@ -355,11 +355,40 @@ public class BallotContestFactory {
 			primarySecondaryType = isSecondaryElection ? PrimarySecondaryType.SECONDARY : PrimarySecondaryType.PRIMARY;
 		}
 
-		List<String> implicitlyEligibleCandidateIdentifications = new ArrayList<>();
+		final List<String> implicitlyEligibleCandidateIdentifications = createListOfCandidateIdentifications(electionType, electionInformationType,
+				candidateAttributeIdsMap, primarySecondaryType, EligibilityType.IMPLICIT);
+
+		final List<String> implicitlyDiscreetCandidateIdentifications = createListOfCandidateIdentifications(electionType, electionInformationType,
+				candidateAttributeIdsMap, primarySecondaryType, EligibilityType.IMPLICIT_DISCREET);
+
+		// create a candidate question
+		questions.add(createElectionQuestion(random.genRandomString(ID_LENGTH, base16Alphabet),
+				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
+				electionType.getCandidateAccumulation().intValue(), blankAttributeIds, writeInAttributeIds,
+				electionTypeAttributeIds.candidatesAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications,
+				implicitlyDiscreetCandidateIdentifications));
+
+		// create a list question if at least one list is not empty
+		if (electionWithLists) {
+			checkState(!electionType.isWriteInsAllowed(), "There cannot be write-ins with multiple lists.");
+			questions.add(createElectionQuestion(random.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1,
+					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification())), List.of(),
+					electionTypeAttributeIds.listsAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications,
+					implicitlyDiscreetCandidateIdentifications));
+		}
+
+		return questions;
+	}
+
+	private static List<String> createListOfCandidateIdentifications(final ElectionType electionType,
+			final ElectionInformationType electionInformationType,
+			final Map<String, String> candidateAttributeIdsMap, final PrimarySecondaryType primarySecondaryType,
+			final EligibilityType eligibilityType) {
+		List<String> candidateIdentifications = new ArrayList<>();
 		if (PrimarySecondaryType.SECONDARY.equals(primarySecondaryType)) {
 			final int candidateAccumulation = electionType.getCandidateAccumulation().intValue();
-			implicitlyEligibleCandidateIdentifications = electionInformationType.getCandidate().stream()
-					.filter(candidateType -> candidateType.getEligibility().equals(EligibilityType.IMPLICIT))
+			candidateIdentifications = electionInformationType.getCandidate().stream()
+					.filter(candidateType -> candidateType.getEligibility().equals(eligibilityType))
 					.flatMap(candidateType -> IntStream.range(0, candidateAccumulation)
 							.mapToObj(String::valueOf)
 							.map(acc -> String.join(ALIAS_JOIN_DELIMITER, electionType.getElectionIdentification(),
@@ -368,30 +397,16 @@ public class BallotContestFactory {
 							.filter(Objects::nonNull))
 					.toList();
 		}
-
-		// create a candidate question
-		questions.add(createElectionQuestion(random.genRandomString(ID_LENGTH, base16Alphabet),
-				electionType.getNumberOfMandates(), electionType.getMinimalCandidateSelectionInList(),
-				electionType.getCandidateAccumulation().intValue(), blankAttributeIds, writeInAttributeIds,
-				electionTypeAttributeIds.candidatesAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications));
-
-		// create a list question if at least one list is not empty
-		if (electionWithLists) {
-			checkState(!electionType.isWriteInsAllowed(), "There cannot be write-ins with multiple lists.");
-			questions.add(createElectionQuestion(random.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1,
-					List.of(electionTypeAttributeIds.listAttributeIdsMap().get(emptyListType.getListIdentification())), List.of(),
-					electionTypeAttributeIds.listsAttributeId(), electionGroupId, primarySecondaryType, implicitlyEligibleCandidateIdentifications));
-		}
-
-		return questions;
+		return candidateIdentifications;
 	}
 
 	private static Question createElectionQuestion(final String id, final int max, final int min, final int accumulation,
 			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final String electionGroupId,
 			final PrimarySecondaryType primarySecondaryType,
-			final List<String> firstRoundElectedCandidates) {
+			final List<String> firstRoundElectedCandidates,
+			final List<String> secondRoundDiscreetCandidates) {
 		return createGenericQuestion(id, max, min, accumulation, blankAttributes, writeInAttributes, attribute, ELECTION_DUMMY_VALUE, false,
-				ELECTION_DUMMY_VALUE, electionGroupId, primarySecondaryType, firstRoundElectedCandidates);
+				ELECTION_DUMMY_VALUE, electionGroupId, primarySecondaryType, firstRoundElectedCandidates, secondRoundDiscreetCandidates);
 	}
 
 	private static Contest createVoteContest(final VoteType voteType, final Map<String, VoteTypeAttributeIds> voteTypeAttributeIdsMap) {
@@ -581,8 +596,8 @@ public class BallotContestFactory {
 					final String questionNumber = question.getQuestionNumber();
 
 					return createGenericQuestion(random.genRandomString(ID_LENGTH, base16Alphabet), 1, 0, 1, List.of(attributeAnswerIdBlank),
-							List.of(),
-							attributeQuestionId, questionNumber, variantBallot, ballotIdentification, "", PrimarySecondaryType.STANDARD, List.of());
+							List.of(), attributeQuestionId, questionNumber, variantBallot, ballotIdentification, "", PrimarySecondaryType.STANDARD,
+							List.of(), List.of());
 				})
 				.toList();
 	}
@@ -597,10 +612,12 @@ public class BallotContestFactory {
 			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final String questionNumber,
 			final boolean variantBallot, final String ballotIdentification, final String electionGroupId,
 			final PrimarySecondaryType primarySecondaryType,
-			final List<String> firstRoundElectedCandidates) {
+			final List<String> firstRoundElectedCandidates,
+			final List<String> secondRoundDiscreetCandidates) {
 		final List<List<String>> fusions = List.of();
 		return new Question(id, max, min, accumulation, !writeInAttributes.isEmpty(), blankAttributes, writeInAttributes, attribute, fusions,
-				questionNumber, variantBallot, ballotIdentification, electionGroupId, primarySecondaryType, firstRoundElectedCandidates);
+				questionNumber, variantBallot, ballotIdentification, electionGroupId, primarySecondaryType, firstRoundElectedCandidates,
+				secondRoundDiscreetCandidates);
 	}
 
 	private static Map<String, List<ContestWithPosition>> mergeContests(final Map<String, List<ContestWithPosition>> electionContest,

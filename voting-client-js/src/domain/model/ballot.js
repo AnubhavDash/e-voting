@@ -236,7 +236,8 @@
 				cumul: 1,
 				electionGroupIdentification: '',
 				primarySecondaryType: 'STANDARD',
-				implicitlyEligibleCandidateIdentifications: []
+				implicitlyEligibleCandidateIdentifications: [],
+				implicitlyDiscreetCandidateIdentifications: []
 			};
 			newListsAndCandidates.__super__.constructor.call(this, rawData);
 		}

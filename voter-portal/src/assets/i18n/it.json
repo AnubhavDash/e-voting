@@ -109,6 +109,7 @@
 	"choose.candidates.subtitle": "{{nbChoices}} di {{maxChoices}} possibili posizioni selezionate",
 	"choose.candidates.helpwriteins": "Cliccare su \"Scegliere\" per visualizzare l’elenco dei candidati.",
 	"choose.candidates.howtousewriteins": "Come posso usare gli write-in?",
+	"choose.candidates.implicitly.discreet": "Selezionabile anche",
 	"choose.candiates.validation.invalidcharacters": "Alcuni testi contengono un set di caratteri o un formato non validi. La preghiamo di rivedere le opzioni evidenziate qui sotto e di usare dei caratteri validi e un formato valido. Vedere gli errori visualizzati sopra ogni ingresso per maggiori dettagli",
 	"choose.options.clearcurrent": "Cancella opzione attuale",
 	"review.main.review": "Controlli le Sue scelte, poi provveda a crittografare e trasmetta la Sua scheda.",

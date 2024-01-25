@@ -233,7 +233,8 @@
 							],
 							"electionGroupIdentification": "",
 							"primarySecondaryType": "STANDARD",
-							"implicitlyEligibleCandidateIdentifications": []
+							"implicitlyEligibleCandidateIdentifications": [],
+							"implicitlyDiscreetCandidateIdentifications": []
 						},
 						{
 							"id": "fcabf86775254f2ba1f3ac7546b6c6a6",
@@ -252,7 +253,8 @@
 							"fusions": [],
 							"electionGroupIdentification": "",
 							"primarySecondaryType": "STANDARD",
-							"implicitlyEligibleCandidateIdentifications": []
+							"implicitlyEligibleCandidateIdentifications": [],
+							"implicitlyDiscreetCandidateIdentifications": []
 						}
 					]
 				}

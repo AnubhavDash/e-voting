@@ -227,6 +227,11 @@ export class CandidateSelectorComponent implements OnInit, OnChanges, OnDestroy 
 				(candidateAttribute) => {
 					return candidateAttribute === this.candidate.attribute;
 				}
+			) ||
+			!!this.electionContest.candidatesQuestion?.implicitlyDiscreetCandidateIdentifications.find(
+				(candidateAttribute) => {
+					return candidateAttribute === this.candidate.attribute;
+				}
 			);
 	}
 

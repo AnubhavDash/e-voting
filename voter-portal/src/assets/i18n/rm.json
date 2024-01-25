@@ -109,6 +109,7 @@
 	"choose.candidates.subtitle": "selecziunà {{nbChoices}} da {{maxChoices}} sezs pussaivels",
 	"choose.candidates.helpwriteins": "P.pl. cliccar sin \"Tscherner\" per mussar la glista dals candidats.",
 	"choose.candidates.howtousewriteins": "Co poss jau eleger candidats che n'èn betg sin la glista?",
+	"choose.candidates.implicitly.discreet": "Ultra da quai elegibel",
 	"choose.candiates.validation.invalidcharacters": "Tscherts texts cuntegnan segns nunvalaivels u èn scrits en in format nunvalaivel. Guardai p.pl. las opziuns marcadas sutvart ed utilisai segns valaivels ed in format valaivel. Controllai il messadi d’errur per dapli infurmaziuns",
 	"choose.options.clearcurrent": "Stizzar l'opziun actuala",
 	"review.main.review": "Controllai Vossa vusch avant che Vus la sigillais e la transmettais.",

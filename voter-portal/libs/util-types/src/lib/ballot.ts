@@ -86,6 +86,7 @@ export interface CandidatesQuestion {
 	electionGroupIdentification: string;
 	primarySecondaryType: 'PRIMARY' | 'SECONDARY' | 'STANDARD';
 	implicitlyEligibleCandidateIdentifications: string[];
+	implicitlyDiscreetCandidateIdentifications: string[];
 }
 
 export interface Question {

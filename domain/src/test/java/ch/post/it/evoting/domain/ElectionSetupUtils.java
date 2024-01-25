@@ -66,7 +66,7 @@ public class ElectionSetupUtils {
 
 		final Question question = new Question(random.genRandomString(Constants.ID_LENGTH, base16Alphabet), 1, 1, 1, true,
 				List.of("E6D91886D8F57596EE31D28949CE477C"), List.of("A08FFAFBC80EE0AABC3D0F12512B518D"), "CF641EC39D9A1E36C0152831E339FF47",
-				List.of(), "-", false, "-", "", PrimarySecondaryType.STANDARD, List.of());
+				List.of(), "-", false, "-", "", PrimarySecondaryType.STANDARD, List.of(), List.of());
 
 		final Contest contest = new Contest(random.genRandomString(Constants.ID_LENGTH, base16Alphabet), "Beispielwahl mit Write-Ins",
 				"Beispielwahl mit Write-Ins", "b1d85030-9104-48e6-9108-94cf16b8aad8", "listsAndCandidates", true, options, attributes,

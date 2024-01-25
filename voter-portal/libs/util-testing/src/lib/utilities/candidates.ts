@@ -95,6 +95,7 @@ export const MockCandidatesContest = (options: {
 		electionGroupIdentification: '',
 		primarySecondaryType: 'STANDARD',
 		implicitlyEligibleCandidateIdentifications: [],
+		implicitlyDiscreetCandidateIdentifications: []
 	};
 
 	const blankList = MockCandidateList({

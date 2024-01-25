@@ -233,6 +233,7 @@ class BallotUpdateServiceTest {
 		questionBuilder.add("electionGroupIdentification", question.getString("electionGroupIdentification"));
 		questionBuilder.add("primarySecondaryType", question.getString("primarySecondaryType"));
 		questionBuilder.add("implicitlyEligibleCandidateIdentifications", question.getJsonArray("implicitlyEligibleCandidateIdentifications"));
+		questionBuilder.add("implicitlyDiscreetCandidateIdentifications", question.getJsonArray("implicitlyDiscreetCandidateIdentifications"));
 		questionBuilder.add("attribute", attributeId);
 		return questionBuilder.build();
 	}

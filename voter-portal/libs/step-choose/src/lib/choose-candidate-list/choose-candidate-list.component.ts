@@ -180,6 +180,8 @@ export class ChooseCandidateListComponent
 								);
 							});
 
+						if (!this.electionContest.candidatesQuestion) return;
+
 						const implicitCandidateIndex =
 							this.electionContest.candidatesQuestion?.implicitlyEligibleCandidateIdentifications.findIndex(
 								(implicitCandidateAttribute) => {
@@ -189,6 +191,18 @@ export class ChooseCandidateListComponent
 									);
 								}
 							);
+
+						const implicitDiscreetCandidateIndex =
+							this.electionContest.candidatesQuestion?.implicitlyDiscreetCandidateIdentifications.findIndex(
+								(implicitCandidateAttribute) => {
+									return (
+										implicitCandidateAttribute ===
+										secondaryElectionCandidate?.attribute
+									);
+								}
+							);
+
+						if (!this.electionContest.lists) return;
 
 						const writeInCandidateListIndex =
 							this.electionContest.lists?.findIndex((candidateList) => {
@@ -205,8 +219,9 @@ export class ChooseCandidateListComponent
 
 						if (
 							candidateInPrimaryElectionIndex >= 0 ||
-							(implicitCandidateIndex && implicitCandidateIndex >= 0) ||
-							(writeInCandidateListIndex && writeInCandidateListIndex >= 0)
+							implicitCandidateIndex >= 0 ||
+							implicitDiscreetCandidateIndex >= 0 ||
+							writeInCandidateListIndex >= 0
 						) {
 							newSecondaryElectionCandidatesSelection.push({
 								candidateId: candidateId,

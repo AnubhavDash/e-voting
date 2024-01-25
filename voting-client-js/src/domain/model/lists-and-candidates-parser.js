@@ -62,7 +62,8 @@ module.exports = (function () {
 					cumul: Number(candidateQuestion.accumulation),
 					electionGroupIdentification: candidateQuestion.electionGroupIdentification,
 					primarySecondaryType: candidateQuestion.primarySecondaryType,
-					implicitlyEligibleCandidateIdentifications: candidateQuestion.implicitlyEligibleCandidateIdentifications || []
+					implicitlyEligibleCandidateIdentifications: candidateQuestion.implicitlyEligibleCandidateIdentifications || [],
+					implicitlyDiscreetCandidateIdentifications: candidateQuestion.implicitlyDiscreetCandidateIdentifications || []
 				};
 			}
 		} else {
