@@ -100,18 +100,17 @@
 
 			<div class="card-body">
 				<vp-clearable-input buttonLabel="verify.confirmationkey.clear">
-					<input
+					<textarea
 						#confirmationKeyInput
 						[class.is-invalid]="keyForm.submitted && confirmationKey?.invalid || confirmationKeyInvalidBackendError.error || confirmationKeyIncorrectBackendError.error"
 						[formControl]="confirmationKey"
 						aria-describedby="confirmation-key-required confirmation-key-invalid confirmation-key-incorrect"
 						class="form-control form-control-lg form-control-monospace"
 						id="confirmationKey"
-						inputmode="numeric"
 						mask="0000 0000 0"
 						required
-						type="text"
-					/>
+						vpMultilineInput
+					></textarea>
 				</vp-clearable-input>
 
 				<p
