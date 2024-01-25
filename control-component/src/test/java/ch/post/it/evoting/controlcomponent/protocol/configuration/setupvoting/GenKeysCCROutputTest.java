@@ -90,7 +90,7 @@ class GenKeysCCROutputTest {
 	@Test
 	@DisplayName("different size keypair and Schnorr proofs throws IllegalArgumentException")
 	void differentSizeKeyPairAndSchnorrProofsThrows() {
-		final ElGamalMultiRecipientKeyPair differentSize = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PSI_MAX - 1, random);
+		final ElGamalMultiRecipientKeyPair differentSize = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PSI_MAX + 1, random);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenKeysCCROutput(differentSize, generationSecretKey, schnorrProofs));
