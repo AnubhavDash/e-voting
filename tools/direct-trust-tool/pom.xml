@@ -22,10 +22,9 @@
 
 	<modules>
 		<module>direct-trust-tool-cli</module>
-		<!--		uncomment when the jenkins slave run node 18-->
-		<!--		<module>direct-trust-tool-backend</module>-->
-		<!--		<module>direct-trust-tool-frontend</module>-->
-		<!--		<module>direct-trust-tool-package</module>-->
+		<module>direct-trust-tool-backend</module>
+		<module>direct-trust-tool-frontend</module>
+		<module>direct-trust-tool-package</module>
 	</modules>
 
 </project>

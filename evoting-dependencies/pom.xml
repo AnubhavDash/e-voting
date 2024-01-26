@@ -201,6 +201,35 @@
 				<type>test-jar</type>
 			</dependency>
 
+			<!-- direct trust tool-->
+			<dependency>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-cli</artifactId>
+				<version>${direct-trust-tool.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-backend</artifactId>
+				<version>${direct-trust-tool.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-frontend</artifactId>
+				<version>${direct-trust-tool.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+				<artifactId>direct-trust-tool-package</artifactId>
+				<version>${direct-trust-tool.version}</version>
+			</dependency>
+
+			<!-- tools -->
+			<dependency>
+				<groupId>ch.post.it.evoting.tools</groupId>
+				<artifactId>xml-signature</artifactId>
+				<version>${xml-signature.version}</version>
+			</dependency>
+
 			<!-- commons -->
 			<dependency>
 				<groupId>commons-cli</groupId>

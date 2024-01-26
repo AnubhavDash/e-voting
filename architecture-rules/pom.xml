@@ -17,22 +17,6 @@
 	<artifactId>architecture-rules</artifactId>
 	<name>Architecture rules</name>
 
-	<dependencyManagement>
-		<dependencies>
-			<!--		uncomment when the jenkins slave run node 18-->
-			<!--			<dependency>-->
-			<!--				<groupId>ch.post.it.evoting.direct-trust-tool</groupId>-->
-			<!--				<artifactId>dtt-backend</artifactId>-->
-			<!--				<version>${project.version}</version>-->
-			<!--			</dependency>-->
-			<dependency>
-				<groupId>ch.post.it.evoting.tools</groupId>
-				<artifactId>xml-signature</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
-
 	<dependencies>
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
@@ -58,11 +42,10 @@
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
 			<artifactId>secure-data-manager-backend</artifactId>
 		</dependency>
-		<!--		uncomment when the jenkins slave run node 18-->
-		<!--		<dependency>-->
-		<!--			<groupId>ch.post.it.evoting.direct-trust-tool</groupId>-->
-		<!--			<artifactId>direct-trust-tool-backend</artifactId>-->
-		<!--		</dependency>-->
+		<dependency>
+			<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
+			<artifactId>direct-trust-tool-backend</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.tools</groupId>
 			<artifactId>xml-signature</artifactId>
