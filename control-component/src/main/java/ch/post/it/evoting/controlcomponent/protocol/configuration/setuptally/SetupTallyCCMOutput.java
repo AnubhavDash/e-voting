@@ -13,7 +13,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 /**
- * Regroups the output values returned by the SetupTallyCCM<sub>j</sub> algorithm.
+ * Regroups the output values returned by the SetupTallyCCM algorithm.
  *
  * <ul>
  * <li>EL<sub>pk,j</sub>, the CCM<sub>j</sub> election public key. Not null.</li>

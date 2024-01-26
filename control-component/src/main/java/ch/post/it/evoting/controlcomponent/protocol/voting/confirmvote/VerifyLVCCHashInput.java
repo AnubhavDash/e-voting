@@ -16,7 +16,7 @@ import ch.post.it.evoting.controlcomponent.domain.LongVoteCastReturnCodesAllowLi
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
- * Regroups the inputs needed by the VerifyLVCCHash<sub>j</sub> algorithm.
+ * Regroups the inputs needed by the VerifyLVCCHash algorithm.
  *
  * <ul>
  * <li>L<sub>lVCC</sub>, the long Vote Case Return Codes allow list. Not null and not empty.</li>

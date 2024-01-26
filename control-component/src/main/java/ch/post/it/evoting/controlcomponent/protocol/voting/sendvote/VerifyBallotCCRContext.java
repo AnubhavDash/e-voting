@@ -12,7 +12,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
- * Regroups the context values needed by the VerifyBallotCCR<sub>j</sub> algorithm.
+ * Regroups the context values needed by the VerifyBallotCCR algorithm.
  *
  * <ul>
  *     <li>(p, q, g), the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>

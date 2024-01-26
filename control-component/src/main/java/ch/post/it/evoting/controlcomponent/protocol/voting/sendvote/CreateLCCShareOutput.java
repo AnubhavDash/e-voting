@@ -10,7 +10,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 /**
- * Holds the output of the CreateLCCShare<sub>j</sub> algorithm.
+ * Holds the output of the CreateLCCShare algorithm.
  */
 public record CreateLCCShareOutput(GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare) {
 

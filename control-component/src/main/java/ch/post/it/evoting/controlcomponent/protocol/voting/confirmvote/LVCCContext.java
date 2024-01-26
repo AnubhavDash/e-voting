@@ -11,7 +11,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
- * Regroups the context values needed by the CreateLVCCShare<sub>j</sub> and VerifyLVCCHash<sub>j</sub> algorithms.
+ * Regroups the context values needed by the CreateLVCCShare and VerifyLVCCHash algorithms.
  *
  * <ul>
  * <li>encryptionGroup, the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>

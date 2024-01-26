@@ -16,11 +16,11 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 
 /**
- * Regroups the inputs needed by the CreateLCCShare<sub>j</sub> algorithm.
+ * Regroups the inputs needed by the CreateLCCShare algorithm.
  *
  * <ul>
  * <li>pCC<sub>id</sub>, the vector of partial Choice Return Codes. Not null.</li>
- * <li>k'<sub>j</sub>, the CCRj Return Codes Generation secret key. Not null.</li>
+ * <li>k'<sub>j</sub>, the CCR<sub>j</sub> Return Codes Generation secret key. Not null.</li>
  * <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
  * </ul>
  */

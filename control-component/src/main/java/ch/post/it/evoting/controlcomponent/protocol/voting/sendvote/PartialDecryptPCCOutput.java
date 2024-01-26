@@ -13,7 +13,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
 /**
- * Holds the output of the PartialDecryptPCC<sub>j</sub> algorithm.
+ * Holds the output of the PartialDecryptPCC algorithm.
  * <ul>
  *     <li>d<sub>j</sub>, the exponentiated gamma elements.</li>
  *     <li>pi<sub>decPCC,j</sub>, the exponentiation proofs.</li>

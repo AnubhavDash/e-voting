@@ -11,7 +11,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 
 /**
- * Regroups the inputs needed by the CreateLVCCShare<sub>j</sub> algorithm.
+ * Regroups the inputs needed by the CreateLVCCShare algorithm.
  *
  * <ul>
  * <li>CK<sub>id</sub>, the confirmation key. Not null.</li>

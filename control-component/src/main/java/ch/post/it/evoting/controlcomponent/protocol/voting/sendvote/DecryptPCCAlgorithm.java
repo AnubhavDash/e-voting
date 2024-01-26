@@ -28,7 +28,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
- * Implements the DecryptPCC<sub>j</sub> algorithm.
+ * Implements the DecryptPCC algorithm.
  */
 @Service
 public class DecryptPCCAlgorithm {

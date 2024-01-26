@@ -30,7 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
 /**
- * Implements the MixDecOnline<sub>j</sub> algorithm.
+ * Implements the MixDecOnline algorithm.
  */
 @Service
 public class MixDecOnlineAlgorithm {

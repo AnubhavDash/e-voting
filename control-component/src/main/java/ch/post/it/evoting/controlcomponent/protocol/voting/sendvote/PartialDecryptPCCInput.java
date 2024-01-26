@@ -19,7 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
- * Regroups the inputs needed by the PartialDecryptPCC<sub>j</sub> algorithm.
+ * Regroups the inputs needed by the PartialDecryptPCC algorithm.
  *
  * <ul>
  *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>

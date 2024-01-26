@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
 
 /**
- * Implements the VerifyMixDecOnline<sub>j</sub> algorithm.
+ * Implements the VerifyMixDecOnline algorithm.
  */
 @Service
 public class VerifyMixDecOnlineAlgorithm {

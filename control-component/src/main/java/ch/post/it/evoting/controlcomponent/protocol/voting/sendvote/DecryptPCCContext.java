@@ -14,7 +14,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
- * Regroups the context values needed by the DecryptPCC<sub>j</sub> and PartialDecryptPCC<sub>j</sub> algorithms.
+ * Regroups the context values needed by the DecryptPCC and PartialDecryptPCC algorithms.
  *
  * <ul>
  *     <li>(p, q, g), the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>

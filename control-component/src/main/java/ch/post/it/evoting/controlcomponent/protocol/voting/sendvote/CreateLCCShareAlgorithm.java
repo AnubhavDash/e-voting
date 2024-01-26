@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 
 /**
- * Implements the CreateLCCShare<sub>j</sub> algorithm.
+ * Implements the CreateLCCShare algorithm.
  */
 @Service
 public class CreateLCCShareAlgorithm {

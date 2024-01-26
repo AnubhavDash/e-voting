@@ -13,7 +13,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Regroups the context values needed for the SetupTallyCCM<sub>j</sub> algorithm.
+ * Regroups the context values needed for the SetupTallyCCM algorithm.
  *
  * <ul>
  * <li>encryptionGroup, the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>

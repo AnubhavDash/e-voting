@@ -21,7 +21,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 /**
- * Regroups the input values needed by the MixDecOnline<sub>j</sub> algorithm.
+ * Regroups the input values needed by the MixDecOnline algorithm.
  *
  * <ul>
  *     <li>c<sub>dec,j-1</sub>, the partially decrypted votes. Not null.</li>

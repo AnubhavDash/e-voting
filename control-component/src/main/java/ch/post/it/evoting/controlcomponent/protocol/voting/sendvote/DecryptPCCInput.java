@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Regroups the input values needed for the DecryptPCC<sub>j</sub> algorithm.
+ * Regroups the input values needed for the DecryptPCC algorithm.
  *
  * <ul>
  *     <li>vc<sub>id</sub>>, the verification card id. Not null and a valid UUID.</li>

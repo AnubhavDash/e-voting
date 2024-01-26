@@ -44,7 +44,7 @@ public class SetupTallyCCMAlgorithm {
 	 * j</sub></sub>.
 	 *
 	 * @param context the {@link SetupTallyCCMContext}. Must be non-null.
-	 * @return the {@link SetupTallyCCMOutput} containing the CCM<sub>j</sub> election key pair and the Scnorr proofs of knowledge. Must be non-null.
+	 * @return the {@link SetupTallyCCMOutput} containing the CCM<sub>j</sub> election key pair and the Schnorr proofs of knowledge. Must be non-null.
 	 * @throws NullPointerException if the provided context is null.
 	 */
 	@SuppressWarnings("java:S117")

@@ -11,7 +11,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Regroups the context values needed by the MixDecOnline<sub>j</sub> algorithm.
+ * Regroups the context values needed by the MixDecOnline algorithm.
  *
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>

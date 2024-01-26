@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Regroups the input values needed by the VerifyBallotCCR<sub>j</sub> algorithm.
+ * Regroups the input values needed by the VerifyBallotCCR algorithm.
  *
  * <ul>
  *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>

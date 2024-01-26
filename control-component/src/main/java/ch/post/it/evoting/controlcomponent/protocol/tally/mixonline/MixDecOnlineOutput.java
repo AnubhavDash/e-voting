@@ -7,7 +7,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 /**
- * Regroups the output of the MixDecOnline<sub>j</sub> algorithm.
+ * Regroups the output of the MixDecOnline algorithm.
  *
  * @param verifiableShuffle     the verifiable shuffle. Not null. Contains:
  *                              <ul>

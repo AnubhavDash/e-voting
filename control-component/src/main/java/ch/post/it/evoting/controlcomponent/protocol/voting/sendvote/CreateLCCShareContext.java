@@ -18,7 +18,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Regroups the context values needed by the CreateLCCShare<sub>j</sub> algorithm.
+ * Regroups the context values needed by the CreateLCCShare algorithm.
  *
  * @param encryptionGroup             the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.
  * @param nodeId                      j, the CCR's index.

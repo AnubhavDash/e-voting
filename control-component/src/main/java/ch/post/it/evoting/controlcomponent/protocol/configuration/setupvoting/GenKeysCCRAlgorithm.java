@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Implements the GenKeysCCR<sub>j</sub> algorithm.
+ * Implements the GenKeysCCR algorithm.
  */
 @Service
 public class GenKeysCCRAlgorithm {
