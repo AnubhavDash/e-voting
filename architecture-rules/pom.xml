@@ -2,8 +2,8 @@
 <!--
   ~ (c) Copyright 2024 Swiss Post Ltd.
   -->
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
@@ -18,42 +18,53 @@
 	<name>Architecture rules</name>
 
 	<dependencies>
+		<!-- ch.post.it.evoting -->
 		<dependency>
-			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-			<artifactId>e-voting-libraries-domain</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
-			<artifactId>crypto-primitives</artifactId>
+			<groupId>ch.post.it.evoting.commandmessaging</groupId>
+			<artifactId>command-messaging</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.controlcomponent</groupId>
 			<artifactId>control-component</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.commandmessaging</groupId>
-			<artifactId>command-messaging</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.domain</groupId>
-			<artifactId>domain</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.securedatamanager</groupId>
-			<artifactId>secure-data-manager-backend</artifactId>
+			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
+			<artifactId>crypto-primitives</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.direct-trust-tool</groupId>
 			<artifactId>direct-trust-tool-backend</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.domain</groupId>
+			<artifactId>domain</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+			<artifactId>e-voting-libraries-domain</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>secure-data-manager-backend</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.tools</groupId>
 			<artifactId>xml-signature</artifactId>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver</groupId>
 			<artifactId>voting-server</artifactId>
+			<scope>test</scope>
 		</dependency>
+
 		<dependency>
 			<groupId>com.tngtech.archunit</groupId>
 			<artifactId>archunit-junit5</artifactId>
@@ -78,11 +89,28 @@
 					<skip>true</skip>
 				</configuration>
 			</plugin>
-          <plugin>
+			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-deploy-plugin</artifactId>
 				<configuration>
 					<skip>true</skip>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<configuration>
+					<usedDependencies>
+						<!-- Tests runtime -->
+						<dependency>ch.post.it.evoting.commandmessaging:command-messaging</dependency>
+						<dependency>ch.post.it.evoting.controlcomponent:control-component</dependency>
+						<dependency>ch.post.it.evoting.cryptoprimitives:crypto-primitives</dependency>
+						<dependency>ch.post.it.evoting.domain:domain</dependency>
+						<dependency>ch.post.it.evoting.evotinglibraries:e-voting-libraries-domain</dependency>
+						<dependency>ch.post.it.evoting.securedatamanager:secure-data-manager-backend</dependency>
+						<dependency>ch.post.it.evoting.tools:xml-signature</dependency>
+						<dependency>ch.post.it.evoting.votingserver:voting-server</dependency>
+					</usedDependencies>
 				</configuration>
 			</plugin>
 		</plugins>

@@ -21,7 +21,6 @@ import java.security.SignatureException;
 import java.util.List;
 import java.util.Optional;
 
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -395,7 +394,6 @@ class VoteCastReturnCodeServiceTest {
 		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "1234567890", confKey, unsuccessfulConfirmationAttemptCount, signature);
 	}
 
-	@NotNull
 	private static List<InProgressMessage> getControlComponentlVCCShareInProgressMessages(
 			final String firstCorrelationId,
 			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload1,
@@ -410,7 +408,6 @@ class VoteCastReturnCodeServiceTest {
 
 	}
 
-	@NotNull
 	private static List<InProgressMessage> getControlComponenthlVCCInProgressMessages(
 			final String firstCorrelationId,
 			final ControlComponenthlVCCPayload controlComponenthlVCCPayload1,

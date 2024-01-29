@@ -145,7 +145,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 		// Expected response payload.
 		final int attemptsLeft = 3;
 
-		String responseBody = webTestClient.post().uri(targetUrl)
+		final String responseBody = webTestClient.post().uri(targetUrl)
 				.contentType(MediaType.APPLICATION_JSON)
 				.bodyValue(sendVotePayloadBytes)
 				.exchange()
@@ -155,7 +155,7 @@ class SendVoteControllerIT extends TestGroupSetup {
 				.getResponseBody();
 
 		// Assert the response
-		JsonNode jsonNode = objectMapper.readTree(responseBody);
+		final JsonNode jsonNode = objectMapper.readTree(responseBody);
 		assertThat(jsonNode.get("errorStatus").asText()).matches(VerifyAuthenticationChallengeStatus.EXTENDED_FACTOR_INVALID.name());
 		assertThat(jsonNode.get("numberOfRemainingAttempts").asInt()).isEqualTo(attemptsLeft);
 		assertThat(jsonNode.get("timestamp").asText()).matches("^\\d{10}$");
