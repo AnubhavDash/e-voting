@@ -38,7 +38,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import ch.post.it.evoting.votingserver.orchestrator.messaging.InProgressMessageService;
+import ch.post.it.evoting.votingserver.messaging.InProgressMessageService;
 
 /**
  * Helper class to test broadcasting to CCs.

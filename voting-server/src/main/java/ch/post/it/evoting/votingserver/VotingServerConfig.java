@@ -48,7 +48,7 @@ import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.votingserver.processor.KeystoreRepository;
+import ch.post.it.evoting.votingserver.process.KeystoreRepository;
 
 @Configuration
 @EnableJpaRepositories
