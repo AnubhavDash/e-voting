@@ -69,8 +69,7 @@ public class GenSetupDataAlgorithm {
 		final Map<String, List<PrimesMappingTableEntrySubset>> vcs_to_v_tilde_sigma_tau_vector = input.pTableEntrySubsetPerVerificationCardSetId();
 
 		// Operation.
-		final GetElectionEventEncryptionParametersOutput p_q_g_p_vector = getElectionEventEncryptionParametersAlgorithm.getElectionEventEncryptionParameters(
-				omega, seed);
+		final GetElectionEventEncryptionParametersOutput p_q_g_p_vector = getElectionEventEncryptionParametersAlgorithm.getElectionEventEncryptionParameters(seed);
 		final GqGroup p_q_g = p_q_g_p_vector.encryptionGroup();
 		final GroupVector<PrimeGqElement, GqGroup> p_vector = p_q_g_p_vector.smallPrimes();
 

@@ -4,14 +4,17 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
-import static com.google.common.base.Preconditions.checkArgument;
+
+import java.math.BigInteger;
 
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 /**
  * Implements the GetElectionEventEncryptionParameters algorithm
@@ -28,21 +31,32 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 	/**
 	 * Gets the election event's encryption parameters consisting of the encryption group and the small primes.
 	 *
-	 * @param maximumNumberOfPossibleVotingOptions &omega;, the number of small primes to be generated. Must be strictly positive.
-	 * @param seed                                 the seed to be used for generating the encryption group. Must be non-null.
+	 * @param seed the seed to be used for generating the encryption group. Must be non-null.
 	 * @return the {@link GetElectionEventEncryptionParametersOutput} containing the encryption group and the small primes.
 	 */
 	@SuppressWarnings("java:S117")
-	public GetElectionEventEncryptionParametersOutput getElectionEventEncryptionParameters(final int maximumNumberOfPossibleVotingOptions,
+	public GetElectionEventEncryptionParametersOutput getElectionEventEncryptionParameters(
 			final String seed) {
-
-		checkArgument(maximumNumberOfPossibleVotingOptions > 0);
 		validateSeed(seed);
 
-		final int omega = maximumNumberOfPossibleVotingOptions;
+		final int n_sup = VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
+		final int psi_sup = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 
 		final GqGroup p_q_g = elGamal.getEncryptionParameters(seed);
-		final GroupVector<PrimeGqElement, GqGroup> p_vector = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(p_q_g, omega);
+		BigInteger p = p_q_g.getP();
+		final GroupVector<PrimeGqElement, GqGroup> p_vector = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(p_q_g, n_sup);
+
+		final BigInteger prod_p_i = p_vector.stream()
+				.skip(n_sup - psi_sup)
+				.parallel()
+				.reduce(p_vector.getGroup().getIdentity(), GqElement::multiply, GqElement::multiply)
+				.getValue();
+
+		if (prod_p_i.compareTo(p) >= 0) {
+			final String errorMessage = String.format(
+					"The product of the psi_sup largest prime numbers cannot be equal to or larger than p. [prod_p_i: %s, p: %s]", prod_p_i, p);
+			throw new IllegalStateException(errorMessage);
+		}
 
 		return new GetElectionEventEncryptionParametersOutput(p_q_g, p_vector);
 	}
