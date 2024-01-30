@@ -21,7 +21,6 @@
 	<properties>
 		<!-- INTERNAL properties -->
 		<build.version>${project.version}</build.version>
-		<command-messaging.version>${project.version}</command-messaging.version>
 		<control-component.version>${project.version}</control-component.version>
 		<crypto-primitives.version>1.4.0.9</crypto-primitives.version>
 		<crypto-primitives-ts.version>1.4.0.4</crypto-primitives-ts.version>
@@ -104,11 +103,6 @@
 				<artifactId>voting-client-js</artifactId>
 				<version>${voting-client-js.version}</version>
 				<type>zip</type>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.commandmessaging</groupId>
-				<artifactId>command-messaging</artifactId>
-				<version>${command-messaging.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.controlcomponent</groupId>

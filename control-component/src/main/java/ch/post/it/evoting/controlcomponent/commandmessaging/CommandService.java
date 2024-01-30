@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.commandmessaging;
+package ch.post.it.evoting.controlcomponent.commandmessaging;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -27,12 +27,12 @@ public class CommandService {
 		checkNotNull(commandId);
 		checkNotNull(payload);
 
-		final Command command = Command.builder()
+		final CommandEntity commandEntity = CommandEntity.builder()
 				.commandId(commandId)
 				.requestPayload(payload)
 				.requestDateTime(LocalDateTime.now())
 				.build();
-		commandRepository.save(command);
+		commandRepository.save(commandEntity);
 	}
 
 	public boolean isRequestForContextIdAndContextAlreadyPresent(final String contextId, final String context) {
@@ -42,52 +42,52 @@ public class CommandService {
 		return commandRepository.existsByContextIdAndContext(contextId, context);
 	}
 
-	public Command saveResponse(final CommandId commandId, final byte[] responsePayload) {
+	public CommandEntity saveResponse(final CommandId commandId, final byte[] responsePayload) {
 		checkNotNull(commandId);
 		checkNotNull(responsePayload);
 
-		final Command command = findCommand(commandId);
-		command.setResponsePayload(responsePayload);
-		command.setResponseDateTime(LocalDateTime.now());
-		return commandRepository.save(command);
+		final CommandEntity commandEntity = findCommand(commandId);
+		commandEntity.setResponsePayload(responsePayload);
+		commandEntity.setResponseDateTime(LocalDateTime.now());
+		return commandRepository.save(commandEntity);
 	}
 
-	public Command save(final CommandId commandId, final byte[] requestPayload, final LocalDateTime requestDateTime, final byte[] responsePayload,
+	public CommandEntity save(final CommandId commandId, final byte[] requestPayload, final LocalDateTime requestDateTime, final byte[] responsePayload,
 			final LocalDateTime responseDateTime) {
 		checkNotNull(commandId);
 		checkNotNull(requestPayload);
 		checkNotNull(responsePayload);
 
-		final Command command = Command.builder()
+		final CommandEntity commandEntity = CommandEntity.builder()
 				.commandId(commandId)
 				.requestPayload(requestPayload)
 				.requestDateTime(requestDateTime)
 				.responsePayload(responsePayload)
 				.responseDateTime(responseDateTime)
 				.build();
-		return commandRepository.save(command);
+		return commandRepository.save(commandEntity);
 	}
 
-	private Command findCommand(final CommandId commandId) {
+	private CommandEntity findCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 
-		final Optional<Command> message = commandRepository.findById(commandId);
+		final Optional<CommandEntity> message = commandRepository.findById(commandId);
 		return message.orElseThrow(() -> new IllegalStateException(String.format("Could not find a matching command. [CommandId: %s]", commandId)));
 	}
 
-	public List<Command> findAllCommandsWithCorrelationId(final String correlationId) {
+	public List<CommandEntity> findAllCommandsWithCorrelationId(final String correlationId) {
 		checkNotNull(correlationId);
 
 		return commandRepository.findAllByCorrelationId(correlationId);
 	}
 
-	public List<Command> findAllCommandsWithResponsePayload(final String correlationId) {
+	public List<CommandEntity> findAllCommandsWithResponsePayload(final String correlationId) {
 		checkNotNull(correlationId);
 
-		final List<Command> allByCorrelationIdAndResponsePayloadIsNotNull = commandRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(
+		final List<CommandEntity> allByCorrelationIdAndResponsePayloadIsNotNull = commandRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(
 				correlationId);
 		return allByCorrelationIdAndResponsePayloadIsNotNull.stream()
-				.sorted(Comparator.comparingInt(Command::getNodeId))
+				.sorted(Comparator.comparingInt(CommandEntity::getNodeId))
 				.toList();
 	}
 
@@ -101,13 +101,13 @@ public class CommandService {
 		return commandRepository.countByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
 	}
 
-	public Optional<Command> findIdenticalCommand(final CommandId commandId) {
+	public Optional<CommandEntity> findIdenticalCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 
 		return commandRepository.findById(commandId);
 	}
 
-	public List<Command> findSemanticallyIdenticalCommand(final CommandId commandId) {
+	public List<CommandEntity> findSemanticallyIdenticalCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 
 		final String contextId = commandId.getContextId();

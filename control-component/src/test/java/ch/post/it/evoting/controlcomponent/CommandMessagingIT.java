@@ -22,13 +22,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 
 @SpringBootTest
 @ActiveProfiles("test")
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
-class CommandIT {
+class CommandMessagingIT {
 
 	private static final SecureRandom secureRandom = new SecureRandom();
 

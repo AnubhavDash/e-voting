@@ -39,8 +39,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandId;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;

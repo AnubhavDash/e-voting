@@ -6,7 +6,7 @@ package ch.post.it.evoting.controlcomponent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.commandmessaging.CommandRepository;
+import ch.post.it.evoting.controlcomponent.commandmessaging.CommandRepository;
 import ch.post.it.evoting.controlcomponent.repository.BallotBoxRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcmjElectionKeysRepository;
 import ch.post.it.evoting.controlcomponent.repository.CcrjReturnCodesKeysRepository;

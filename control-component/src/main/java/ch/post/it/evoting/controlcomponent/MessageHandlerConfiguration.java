@@ -8,7 +8,6 @@ import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponent.business.configuration.GenEncLongCodeSharesProcessor;
 import ch.post.it.evoting.controlcomponent.business.configuration.KeyGenerationProcessor;
 import ch.post.it.evoting.controlcomponent.business.configuration.LongVoteCastReturnCodesAllowListProcessor;
@@ -19,6 +18,7 @@ import ch.post.it.evoting.controlcomponent.business.voting.LCCShareProcessor;
 import ch.post.it.evoting.controlcomponent.business.voting.LongVoteCastReturnCodesShareHashProcessor;
 import ch.post.it.evoting.controlcomponent.business.voting.LongVoteCastReturnCodesShareVerifyProcessor;
 import ch.post.it.evoting.controlcomponent.business.voting.PartialDecryptProcessor;
+import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIdExtractor;
 import ch.post.it.evoting.domain.configuration.SetupComponentPublicKeysResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;

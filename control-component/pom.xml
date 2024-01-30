@@ -34,10 +34,6 @@
 
 		<!-- ch.post.it.evoting -->
 		<dependency>
-			<groupId>ch.post.it.evoting.commandmessaging</groupId>
-			<artifactId>command-messaging</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 			<artifactId>crypto-primitives</artifactId>
 		</dependency>

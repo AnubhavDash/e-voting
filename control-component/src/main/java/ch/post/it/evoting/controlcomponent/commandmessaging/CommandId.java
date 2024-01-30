@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.commandmessaging;
+package ch.post.it.evoting.controlcomponent.commandmessaging;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 

@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.controlcomponent.commandmessaging.Context;
 
 @Component
 public class MessageHandler {

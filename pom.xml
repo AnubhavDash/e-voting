@@ -15,7 +15,6 @@
 	<modules>
 		<module>evoting-dependencies</module>
 		<module>domain</module>
-		<module>command-messaging</module>
 		<module>voting-server</module>
 		<module>control-component</module>
 		<module>secure-data-manager</module>

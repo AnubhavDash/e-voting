@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.commandmessaging;
+package ch.post.it.evoting.controlcomponent.commandmessaging;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -11,11 +11,13 @@ import java.util.Objects;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
+import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
 @IdClass(CommandId.class)
-public class Command {
+@Table(name = "command")
+public class CommandEntity {
 
 	@Id
 	private String contextId;
@@ -40,7 +42,7 @@ public class Command {
 	@Version
 	private Long changeControlId;
 
-	private Command(final Builder builder) {
+	private CommandEntity(final Builder builder) {
 		this.contextId = builder.contextId;
 		this.context = builder.context;
 		this.correlationId = builder.correlationId;
@@ -51,7 +53,7 @@ public class Command {
 		this.responseDateTime = builder.responseDateTime;
 	}
 
-	protected Command() {
+	protected CommandEntity() {
 	}
 
 	public String getContextId() {
@@ -144,12 +146,12 @@ public class Command {
 			return this;
 		}
 
-		public Command build() {
+		public CommandEntity build() {
 			checkNotNull(contextId);
 			checkNotNull(context);
 			checkNotNull(correlationId);
 			checkNotNull(nodeId);
-			return new Command(this);
+			return new CommandEntity(this);
 		}
 	}
 }

@@ -20,11 +20,6 @@
 	<dependencies>
 		<!-- ch.post.it.evoting -->
 		<dependency>
-			<groupId>ch.post.it.evoting.commandmessaging</groupId>
-			<artifactId>command-messaging</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
 			<groupId>ch.post.it.evoting.controlcomponent</groupId>
 			<artifactId>control-component</artifactId>
 			<scope>test</scope>
@@ -102,7 +97,6 @@
 				<configuration>
 					<usedDependencies>
 						<!-- Tests runtime -->
-						<dependency>ch.post.it.evoting.commandmessaging:command-messaging</dependency>
 						<dependency>ch.post.it.evoting.controlcomponent:control-component</dependency>
 						<dependency>ch.post.it.evoting.cryptoprimitives:crypto-primitives</dependency>
 						<dependency>ch.post.it.evoting.domain:domain</dependency>
