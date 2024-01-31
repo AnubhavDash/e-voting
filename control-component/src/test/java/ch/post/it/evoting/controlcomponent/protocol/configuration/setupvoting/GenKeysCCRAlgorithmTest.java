@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -27,8 +27,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("A GenKeysCCRAlgorithm")
 class GenKeysCCRAlgorithmTest {
 
-	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PHI - 1) + 1;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 1) + 1;
 	private static final int NODE_ID = 1;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
@@ -83,10 +83,10 @@ class GenKeysCCRAlgorithmTest {
 	@DisplayName("too big maximum number of selections throws IllegalArgumentException")
 	void tooBigMaximumNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genKeysCCRAlgorithm.genKeysCCR(encryptionGroup, ELECTION_EVENT_ID, PHI + 1));
+				() -> genKeysCCRAlgorithm.genKeysCCR(encryptionGroup, ELECTION_EVENT_ID, PSI_SUP + 1));
 		final String message = String.format(
-				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, phi: %s]",
-				PHI + 1, PHI);
+				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				PSI_SUP + 1, PSI_SUP);
 		assertEquals(message, Throwables.getRootCause(exception).getMessage());
 	}
 

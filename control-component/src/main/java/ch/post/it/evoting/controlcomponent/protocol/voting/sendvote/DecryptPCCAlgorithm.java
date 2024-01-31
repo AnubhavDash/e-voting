@@ -91,7 +91,7 @@ public class DecryptPCCAlgorithm {
 		checkArgument(E1.size() == delta_hat, "The encrypted vote size must be equal to delta_hat. [delta_hat: %s]", delta_hat);
 
 		// Require.
-		// delta_hat - 1 <= psi <= phi is ensured by DecryptPCCInput.
+		// delta_hat - 1 <= psi <= psi_max is ensured by DecryptPCCInput.
 
 		// Operations.
 		for (int index = 0; index < j_hat.size(); index++) {

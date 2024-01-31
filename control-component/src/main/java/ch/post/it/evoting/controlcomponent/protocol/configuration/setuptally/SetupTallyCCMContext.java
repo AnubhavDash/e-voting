@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -19,7 +19,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * <li>encryptionGroup, the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>
  * <li>j, the CCM's index.</li>
  * <li>ee, the election event id. Not null and a valid UUID.</li>
- * <li>&delta;, the maximum number of write-ins plus one. In range (0, &mu;].</li>
+ * <li>&delta;<sub>max</sub>, the maximum number of write-ins plus one. In range (0, &delta;<sub>sup</sub>].</li>
  * </ul>
  */
 public class SetupTallyCCMContext {
@@ -92,7 +92,7 @@ public class SetupTallyCCMContext {
 		 *                                   <ul>
 		 *                                       <li>the node id is not part of the known node ids.</li>
 		 *                                       <li>the maximum number of write-ins plus one is strictly smaller than 1.</li>
-		 *                                       <li>the maximum number of write-ins plus one is strictly greater than &mu .</li>
+		 *                                       <li>the maximum number of write-ins plus one is strictly greater than &delta;<sub>sup</sub>.</li>
 		 *                                   </ul>
 		 */
 		public SetupTallyCCMContext build() {
@@ -101,10 +101,10 @@ public class SetupTallyCCMContext {
 			validateUUID(electionEventId);
 			checkArgument(maximumNumberOfWriteInsPlusOne > 0, "The maximum number of write-ins plus one must be strictly positive.");
 
-			final int mu = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
-			checkArgument(maximumNumberOfWriteInsPlusOne <= mu,
-					"The maximum number of write-ins plus one must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, mu: %s]",
-					maximumNumberOfWriteInsPlusOne, mu);
+			final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
+			checkArgument(maximumNumberOfWriteInsPlusOne <= delta_sup,
+					"The maximum number of write-ins plus one must be smaller or equal to the maximum supported number of write-ins plus one. [delta_max: %s, delta_sup: %s]",
+					maximumNumberOfWriteInsPlusOne, delta_sup);
 
 			return new SetupTallyCCMContext(encryptionGroup, nodeId, electionEventId, maximumNumberOfWriteInsPlusOne);
 		}

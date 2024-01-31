@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 
 import java.math.BigInteger;
@@ -14,7 +16,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 /**
  * Implements the GetElectionEventEncryptionParameters algorithm
@@ -35,15 +36,14 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 	 * @return the {@link GetElectionEventEncryptionParametersOutput} containing the encryption group and the small primes.
 	 */
 	@SuppressWarnings("java:S117")
-	public GetElectionEventEncryptionParametersOutput getElectionEventEncryptionParameters(
-			final String seed) {
+	public GetElectionEventEncryptionParametersOutput getElectionEventEncryptionParameters(final String seed) {
 		validateSeed(seed);
 
-		final int n_sup = VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-		final int psi_sup = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+		final int n_sup = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 
 		final GqGroup p_q_g = elGamal.getEncryptionParameters(seed);
-		BigInteger p = p_q_g.getP();
+		final BigInteger p = p_q_g.getP();
 		final GroupVector<PrimeGqElement, GqGroup> p_vector = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(p_q_g, n_sup);
 
 		final BigInteger prod_p_i = p_vector.stream()

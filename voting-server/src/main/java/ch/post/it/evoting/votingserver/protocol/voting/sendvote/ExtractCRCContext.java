@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,7 +25,7 @@ public record ExtractCRCContext(GqGroup encryptionGroup, String electionEventId,
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalArgumentException  if {@code blankCorrectnessInformation} is not in range [1,
 	 *                                   {@value
-	 *                                   ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS}].
+	 *                                   ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}].
 	 */
 	public ExtractCRCContext {
 		checkNotNull(encryptionGroup);
@@ -36,8 +36,8 @@ public record ExtractCRCContext(GqGroup encryptionGroup, String electionEventId,
 				.toList();
 
 		final int psi = blankCorrectnessInformation.size();
-		checkArgument(psi >= 1 && psi <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The blank correctness information size must be in range [1, %s].", MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+		checkArgument(psi >= 1 && psi <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The blank correctness information size must be in range [1, %s].", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 	}
 
 	@Override

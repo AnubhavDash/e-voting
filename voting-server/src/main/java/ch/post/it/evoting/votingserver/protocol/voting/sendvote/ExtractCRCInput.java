@@ -4,7 +4,7 @@
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.NUMBER_OF_CONTROL_COMPONENTS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -38,7 +38,7 @@ public record ExtractCRCInput(List<GroupVector<GqElement, GqGroup>> longChoiceRe
 	 *                                       <li>The {@code longChoiceReturnCodeShares} size is not {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#NUMBER_OF_CONTROL_COMPONENTS}.</li>
 	 *                                       <li>The GqGroup of each GroupVector of {@code longChoiceReturnCodeShares} is not the same.</li>
 	 *                                       <li>Not all GroupVectors of {@code longChoiceReturnCodeShares} have the same size.</li>
-	 *                                       <li>Not all GroupVectors of {@code longChoiceReturnCodeShares} size are in range [1, {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS}].</li>
+	 *                                       <li>Not all GroupVectors of {@code longChoiceReturnCodeShares} size are in range [1, {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}].</li>
 	 *                                   </ul>
 	 * @throws FailedValidationException if the verification card id is not a valid UUID.
 	 */
@@ -59,8 +59,8 @@ public record ExtractCRCInput(List<GroupVector<GqElement, GqGroup>> longChoiceRe
 				"All long Choice Return Code Shares must have the same size.");
 
 		final int psi = longChoiceReturnCodeShares.get(0).size();
-		checkArgument(psi >= 1 && psi <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The long Choice Return Code Shares size must be in range [1, %s].", MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+		checkArgument(psi >= 1 && psi <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The long Choice Return Code Shares size must be in range [1, %s].", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 		final List<GqGroup> gqGroups = longChoiceReturnCodeShares.stream().map(GroupVector::getGroup).toList();
 		checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All long Choice Return Code Shares must have the same Gq group.");

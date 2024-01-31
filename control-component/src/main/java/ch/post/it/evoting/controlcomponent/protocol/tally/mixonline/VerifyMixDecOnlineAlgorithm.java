@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -88,8 +89,8 @@ public class VerifyMixDecOnlineAlgorithm {
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_1to4 = input.ccmElectionPublicKeys();
 		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 		final int N_c_hat = c_init_j.size();
-		final int delta = EL_pk.size();
-		final int mu = EL_pk_1to4.get(0).size();
+		final int delta_max = EL_pk.size();
+		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 
 		// Cross-checks.
 		checkArgument(c_mix_pi_mix_vector.size() == j - 1,
@@ -99,20 +100,22 @@ public class VerifyMixDecOnlineAlgorithm {
 		checkArgument(c_init_j.getElementSize() == delta_hat,
 				"The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
 				c_init_j.getElementSize(), delta_hat);
+		checkArgument(delta_max == EL_pk_1to4.get(0).size(),
+				"The election public key size must be equal to each CCM election public keys size.");
 
 		// Requires.
 		checkArgument(N_c_hat >= 2, "There must be at least two votes.");
-		checkArgument(delta_hat <= delta,
-				"The ciphertexts size must be smaller or equal than the election public key size. [delta_hat: %s, delta: %s]",
-				delta_hat, delta);
-		checkArgument(delta <= mu,
-				"The election public key size must be smaller or equal than each CCM election public keys size. [delta: %s, mu: %s]", delta, mu);
+		checkArgument(delta_hat <= delta_max,
+				"The ciphertexts size must be smaller or equal than the election public key size. [delta_hat: %s, delta_max: %s]",
+				delta_hat, delta_max);
+		checkArgument(delta_max <= delta_sup,
+				"The election public key size must be smaller or equal to the maximum number of supported write-ins + 1. [delta_max: %s, delta_sup: %s]", delta_max, delta_sup);
 		// Ciphertext size positivity ensured by ElGamalCiphertext.
 		// Public keys consistency ensured by VerifyMixDecInput.
 
 		// Operation.
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = EL_pk_1to4.stream()
-				.map(EL_pk_k -> GroupVector.from(EL_pk_k.getKeyElements().subList(0, delta)))
+				.map(EL_pk_k -> GroupVector.from(EL_pk_k.getKeyElements().subList(0, delta_max)))
 				.map(ElGamalMultiRecipientPublicKey::new)
 				.toList();
 

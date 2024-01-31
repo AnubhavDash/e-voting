@@ -8,6 +8,7 @@ import static ch.post.it.evoting.controlcomponent.TestKeyStoreInitializer.KEYSTO
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContext;
@@ -130,7 +131,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private static final int numberOfVotingOptions = 10;
 	private static final int numberOfVoters = 5;
-	private static final int phi = 120;
+	private static final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
@@ -318,7 +319,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	 */
 	private VoteData prepareVote(final int numberOfVoters) {
 		// GenKeysCCR
-		final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(phi))
+		final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = Stream.generate(() -> elGamalGenerator.genRandomKeyPair(psi_sup))
 				.limit(4)
 				.toList();
 
@@ -509,7 +510,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final ZqElement r = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 		final ElGamalMultiRecipientMessage m = new ElGamalMultiRecipientMessage(GroupVector.of(rho));
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(phi);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(psi_sup);
 		final ElGamalMultiRecipientCiphertext e1 = ElGamalMultiRecipientCiphertexts.getCiphertext(m, r, electionPublicKey);
 		final GroupVector<GqElement, GqGroup> pccId = selectedVotingOptions.stream().map(p -> p.exponentiate(verificationCardSetSecretKey))
 				.collect(GroupVector.toGroupVector());
@@ -652,18 +653,16 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	 * @return the generated {@link SetupComponentPublicKeys}
 	 */
 	private SetupComponentPublicKeys genSetupComponentPublicKeys(final List<ElGamalMultiRecipientPublicKey> ccrEncryptionPublicKeys) {
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = IntStream.range(1, 5).mapToObj(
-				nodeId -> new ControlComponentPublicKeys(nodeId, ccrEncryptionPublicKeys.get(nodeId - 1), genSchnorrProofs(phi),
-						elGamalGenerator.genRandomPublicKey(phi), genSchnorrProofs(phi))).toList();
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(1);
-		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = genSchnorrProofs(1);
+		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = IntStream.range(1, 5)
+				.mapToObj(nodeId -> new ControlComponentPublicKeys(nodeId, ccrEncryptionPublicKeys.get(nodeId - 1), genSchnorrProofs(psi_sup),
+						elGamalGenerator.genRandomPublicKey(psi_sup), genSchnorrProofs(psi_sup)))
+				.toList();
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(psi_sup);
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = genSchnorrProofs(psi_sup);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(
 				Streams.concat(
 								combinedControlComponentPublicKeys.stream()
-										.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
-										.map(ccmElectionPublicKey ->
-												new ElGamalMultiRecipientPublicKey(
-														GroupVector.from(ccmElectionPublicKey.getKeyElements().subList(0, 1)))),
+										.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
 								Stream.of(electoralBoardPublicKey))
 						.collect(GroupVector.toGroupVector())
 		);

@@ -43,10 +43,10 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
-	private static final int PHI = 6;
+	private static final int PSI_MAX = 6;
 	private static final int PSI = 5;
-	private static final int DELTA = 1;
-	private static final int DELTA_HAT = DELTA;
+	private static final int DELTA_MAX = 1;
+	private static final int DELTA_HAT = DELTA_MAX;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -79,9 +79,9 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 		final GqElement verificationCardPublicKey = gqGroupGenerator.genMember();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(DELTA));
+				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(PHI));
+				gqGroupGenerator.genRandomGqElementVector(PSI_MAX));
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember());
 		final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
@@ -159,19 +159,20 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Test
-	@DisplayName("numberOfSelectableVotingOptions bigger than phi throws IllegalArgumentException")
+	@DisplayName("psi bigger than psi_max throws IllegalArgumentException")
 	void wrongSizePsi() {
-		final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PHI + 1);
+		final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PSI_MAX + 1);
 		final VerifyBallotCCRInput.Builder otherInput = builder.setEncryptedPartialChoiceReturnCodes(diff);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
-		assertEquals(String.format("numberOfSelectableVotingOptions must be smaller or equal to phi. [numberOfSelectableVotingOptions: %s, phi: %s]",
-						PHI + 1, PHI),
+		assertEquals(String.format(
+						"The number of selectable voting options must be smaller or equal to the maximum number of selections. [psi: %s, psi_max: %s]",
+						PSI_MAX + 1, PSI_MAX),
 				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
-	@DisplayName("numberOfAllowedWriteInsPlusOne bigger than delta throws IllegalArgumentException")
+	@DisplayName("numberOfAllowedWriteInsPlusOne bigger than delta_max throws IllegalArgumentException")
 	void wrongSizeDeltaHat() {
 		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT + 1);
 

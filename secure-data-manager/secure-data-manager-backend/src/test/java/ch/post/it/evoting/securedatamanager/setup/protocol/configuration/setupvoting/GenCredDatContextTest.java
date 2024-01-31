@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -42,7 +42,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
-	private final int delta = srand.nextInt(bound) + 1;
+	private final int delta_max = srand.nextInt(bound) + 1;
 	private final int psi_max = srand.nextInt(bound) + 1;
 
 	private String electionEventId;
@@ -56,7 +56,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 
-		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
+		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi_max);
 
 		final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
@@ -262,7 +262,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 		@DisplayName("choiceReturnCodesEncryptionPublicKey size invalid")
 		void invalidSizeChoiceReturnCodesEncryptionPublicKeyTest() {
 			final ElGamalMultiRecipientPublicKey invalidSizeChoiceReturnCodesEncryptionPublicKey =
-					elGamalGenerator.genRandomPublicKey(MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
+					elGamalGenerator.genRandomPublicKey(MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -275,8 +275,8 @@ class GenCredDatContextTest extends TestGroupSetup {
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
 			final String expectedMessage = String.format(
-					"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, phi: %s]",
-					MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+					"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+					MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}

@@ -45,12 +45,11 @@ class MixDecOnlineInputTest extends TestGroupSetup {
 	void setup() {
 		final int n = RANDOM.nextInt(20) + 1;
 		final int l = RANDOM.nextInt(10) + 1;
-		final int mu = RANDOM.nextInt(15) + 1;
-		final int delta = RANDOM.nextInt(12) + 1;
+		final int delta_max = RANDOM.nextInt(12) + 1;
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, l);
-		ccmElectionPublicKeys = Stream.generate(() -> elGamalGenerator.genRandomPublicKey(mu)).limit(4).collect(GroupVector.toGroupVector());
-		electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta);
-		ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(mu);
+		ccmElectionPublicKeys = Stream.generate(() -> elGamalGenerator.genRandomPublicKey(delta_max)).limit(4).collect(GroupVector.toGroupVector());
+		electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
+		ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(delta_max);
 		final Random random = RandomFactory.createRandom();
 		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);

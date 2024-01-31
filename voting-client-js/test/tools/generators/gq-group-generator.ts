@@ -9,7 +9,7 @@ import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_integer";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {MAXIMUM_NUMBER_OF_VOTING_OPTIONS} from "../../../src/domain/voting-options-constants";
+import {MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} from "../../../src/domain/voting-options-constants";
 
 export class GqGroupGenerator {
 	private readonly random: RandomService;
@@ -41,7 +41,7 @@ export class GqGroupGenerator {
 	}
 
 	public getSmallPrimeMembers(count: number): PrimeGqElement[] {
-		checkArgument(count <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		checkArgument(count <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		let current: ImmutableBigInteger = ImmutableBigInteger.fromNumber(5);
 		let p_vector: PrimeGqElement[] = [];

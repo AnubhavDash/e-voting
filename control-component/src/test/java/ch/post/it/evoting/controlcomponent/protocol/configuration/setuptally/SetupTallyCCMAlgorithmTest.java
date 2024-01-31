@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -31,7 +31,7 @@ class SetupTallyCCMAlgorithmTest extends TestGroupSetup {
 	private static final int NODE_ID = 1;
 	private static SetupTallyCCMAlgorithm setupTallyCCMAlgorithm;
 	private static SetupTallyCCMContext context;
-	private final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+	private final int DELTA_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -47,7 +47,7 @@ class SetupTallyCCMAlgorithmTest extends TestGroupSetup {
 				.setEncryptionGroup(gqGroup)
 				.setNodeId(NODE_ID)
 				.setElectionEventId(ELECTION_EVENT_ID)
-				.setMaximumNumberOfWriteInsPlusOne(MU)
+				.setMaximumNumberOfWriteInsPlusOne(DELTA_SUP)
 				.build();
 	}
 
@@ -69,7 +69,7 @@ class SetupTallyCCMAlgorithmTest extends TestGroupSetup {
 		final SetupTallyCCMOutput setupTallyCCMOutput = setupTallyCCMAlgorithm.setupTallyCCM(context);
 
 		assertNotNull(setupTallyCCMOutput);
-		assertEquals(MU, setupTallyCCMOutput.getCcmjElectionKeyPair().getPublicKey().size());
-		assertEquals(MU, setupTallyCCMOutput.getCcmjElectionKeyPair().getPrivateKey().size());
+		assertEquals(DELTA_SUP, setupTallyCCMOutput.getCcmjElectionKeyPair().getPublicKey().size());
+		assertEquals(DELTA_SUP, setupTallyCCMOutput.getCcmjElectionKeyPair().getPrivateKey().size());
 	}
 }

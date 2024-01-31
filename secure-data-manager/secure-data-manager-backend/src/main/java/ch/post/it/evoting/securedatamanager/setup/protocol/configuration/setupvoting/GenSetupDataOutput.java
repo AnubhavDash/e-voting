@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -23,9 +23,9 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>p, the small primes. Not null.</li>
- *     <li>n<sub>max</sub>, the maximum number of voting options. In range [0, &omega;].</li>
- *     <li>&psi;<sub>max</sub>, the maximum number of selections. In range [0, &phi;].</li>
- *     <li>&delta;, the maximum number of write-ins + 1. In range [0, &mu;]</li>
+ *     <li>n<sub>max</sub>, the maximum number of voting options. In range [0, n<sub>sup</sub>].</li>
+ *     <li>&psi;<sub>max</sub>, the maximum number of selections. In range [0, &psi;<sub>sup</sub>].</li>
+ *     <li>&delta;<sub>max</sub>, the maximum number of write-ins + 1. In range [0, &delta;<sub>sup</sub>]</li>
  *     <li>pTable, the primes mapping tables for each verification card set.</li>
  *     <li>pk<sub>setup</sub>, the setup public key. Not null.</li>
  *     <li>sk<sub>setup</sub>, the setup private key. Not null.</li>
@@ -52,15 +52,15 @@ public class GenSetupDataOutput {
 		this.primesMappingTables = Map.copyOf(checkNotNull(primesMappingTables));
 		this.setupKeyPair = checkNotNull(setupKeyPair);
 
-		checkArgument(maximumNumberOfVotingOptions >= 0 && maximumNumberOfVotingOptions <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
-				"The maximum number of voting options must be greater than zero and smaller than the maximum number of possible voting options. [n_max: %s, omega: %s]",
-				maximumNumberOfVotingOptions, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
-		checkArgument(maximumNumberOfSelections >= 0 && maximumNumberOfSelections <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The maximum number of selections must be greater than zero and smaller than the maximum supported number of selectable voting options. [psi_max: %s, phi: %s]",
-				maximumNumberOfSelections, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
-		checkArgument(maximumNumberOfWriteInsPlusOne > 0 && maximumNumberOfWriteInsPlusOne <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1,
-				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller than the maximum supported number of write-ins + 1. [delta: %s, mu: %s]",
-				maximumNumberOfWriteInsPlusOne, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+		checkArgument(maximumNumberOfVotingOptions >= 0 && maximumNumberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				maximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+		checkArgument(maximumNumberOfSelections >= 0 && maximumNumberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				maximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+		checkArgument(maximumNumberOfWriteInsPlusOne > 0 && maximumNumberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				maximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 	}
 
 	public GqGroup getEncryptionGroup() {

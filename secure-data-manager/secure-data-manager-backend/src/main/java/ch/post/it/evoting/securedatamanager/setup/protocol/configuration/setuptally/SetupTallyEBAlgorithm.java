@@ -80,7 +80,7 @@ public class SetupTallyEBAlgorithm {
 		final GqGroup encryptionGroup = context.encryptionGroup();
 		final BigInteger q = encryptionGroup.getQ();
 		final String ee = context.electionEventId();
-		final int delta = context.maximumNumberOfWriteInsPlusOne();
+		final int delta_max = context.maximumNumberOfWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = input.ccmElectionPublicKeys();
@@ -93,7 +93,7 @@ public class SetupTallyEBAlgorithm {
 		// Cross-checks.
 		checkArgument(EL_pk_vector.getGroup().equals(encryptionGroup),
 				"The context and input's public keys must have the same encryption group.");
-		checkArgument(EL_pk_vector.getElementSize() == delta,
+		checkArgument(EL_pk_vector.getElementSize() == delta_max,
 				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.");
 
 		// Require.
@@ -101,7 +101,7 @@ public class SetupTallyEBAlgorithm {
 
 		// Operation.
 		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(encryptionGroup, ee, NODE_IDS.size(),
-				delta);
+				delta_max);
 		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, "SetupTallyCCM");
 		final boolean verifSch = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCCSchnorrProofsContext, verifyCCSchnorrProofsInput);
 
@@ -111,7 +111,7 @@ public class SetupTallyEBAlgorithm {
 
 		final List<GqElement> EB_pk_elements = new ArrayList<>();
 		final List<SchnorrProof> pi_EB_elements = new ArrayList<>();
-		for (int i = 0; i < delta; i++) {
+		for (int i = 0; i < delta_max; i++) {
 			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
 					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
 							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));

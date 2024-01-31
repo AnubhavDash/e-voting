@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -108,7 +108,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 	@DisplayName("long Choice Return Code shares not in range throws IllegalArgumentException")
 	void notInRangeLongChoiceReturnCodeShares() {
 		final String errorMessage = String.format("The long Choice Return Code Shares size must be in range [1, %s].",
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 		// Too few.
 		final List<GroupVector<GqElement, GqGroup>> tooFewCRC = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
@@ -121,7 +121,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 
 		// Too many.
 		final List<GroupVector<GqElement, GqGroup>> tooManyCRC = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
-				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1))
+				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1))
 				.toList();
 
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class,

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -23,8 +24,10 @@ public record GetElectionEventEncryptionParametersOutput(GqGroup encryptionGroup
 		checkNotNull(encryptionGroup);
 		checkNotNull(smallPrimes);
 
-		final int omega = smallPrimes.size();
-		checkArgument(omega > 0, "There must be at least 1 small prime.");
+		final int n_sup = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+		checkArgument(smallPrimes.size() == n_sup,
+				"There must be as many small primes as maximum supported number of voting options. [smallPrimesSize: %s, n_sup: %s]",
+				smallPrimes.size(), n_sup);
 		checkArgument(encryptionGroup.equals(smallPrimes.getGroup()), "The encryption group must be the same as the small primes' group.");
 	}
 }

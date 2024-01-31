@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,7 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 @DisplayName("DecryptPPCInput with")
 class DecryptPCCInputTest extends TestGroupSetup {
 
-	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI = 5;
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -65,9 +65,9 @@ class DecryptPCCInputTest extends TestGroupSetup {
 				genRandomExponentiationProofVector(PSI)
 		);
 		otherCcrChoiceReturnCodesEncryptionKeys = GroupVector.of(
-				elGamalGenerator.genRandomPublicKey(PHI),
-				elGamalGenerator.genRandomPublicKey(PHI),
-				elGamalGenerator.genRandomPublicKey(PHI)
+				elGamalGenerator.genRandomPublicKey(PSI_SUP),
+				elGamalGenerator.genRandomPublicKey(PSI_SUP),
+				elGamalGenerator.genRandomPublicKey(PSI_SUP)
 		);
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		exponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(1);
@@ -138,7 +138,7 @@ class DecryptPCCInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("exponentiated gama elements of size different than size of other Ccr exponentiated gamma elements IllegalArgumentException")
 	void buildWithExponentiatedGammaElementsSizeNotPhiThrows() {
-		final GroupVector<GqElement, GqGroup> tooShortExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PHI - 1);
+		final GroupVector<GqElement, GqGroup> tooShortExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI_SUP - 1);
 
 		DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 				.setVerificationCardId(verificationCardId)
@@ -155,7 +155,7 @@ class DecryptPCCInputTest extends TestGroupSetup {
 				"The exponentiated gamma elements, the other CCR's exponentiated gamma elements, the other CCR's exponentiation proofs and the encrypted partial Choice Return Codes must have the same size.",
 				Throwables.getRootCause(exception).getMessage());
 
-		final GroupVector<GqElement, GqGroup> tooLongExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PHI + 1);
+		final GroupVector<GqElement, GqGroup> tooLongExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI_SUP + 1);
 
 		decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 				.setVerificationCardId(verificationCardId)

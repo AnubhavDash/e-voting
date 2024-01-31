@@ -61,8 +61,8 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 			.toList();
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)
 			.collect(GroupVector.toGroupVector());
-	private final int delta = srand.nextInt(bound) + 1;
-	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
+	private final int delta_max = srand.nextInt(bound) + 1;
+	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 	private final int psi = srand.nextInt(bound) + 1;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = Stream.generate(gqGroupGenerator::genSmallPrimeMember).limit(maxSize)

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -87,7 +87,7 @@ class CreateLCCShareInputTest extends TestGroupSetup {
 
 		// Too many.
 		final GroupVector<GqElement, GqGroup> tooManyPartialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 		assertThrows(IllegalArgumentException.class,
 				() -> new CreateLCCShareInput(tooManyPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
 	}

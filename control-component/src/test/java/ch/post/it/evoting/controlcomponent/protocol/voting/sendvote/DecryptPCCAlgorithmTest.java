@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -48,7 +48,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 @DisplayName("DecryptPCCService")
 class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
-	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI = 5;
 	private static final int NODE_ID = 1;
 	private static final Random random = RandomFactory.createRandom();
@@ -97,9 +97,9 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 					genRandomExponentiationProofVector()
 			);
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherChoiceReturnCodesEncryptionKeys = GroupVector.of(
-					elGamalGenerator.genRandomPublicKey(PHI),
-					elGamalGenerator.genRandomPublicKey(PHI),
-					elGamalGenerator.genRandomPublicKey(PHI)
+					elGamalGenerator.genRandomPublicKey(PSI_SUP),
+					elGamalGenerator.genRandomPublicKey(PSI_SUP),
+					elGamalGenerator.genRandomPublicKey(PSI_SUP)
 			);
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(1);

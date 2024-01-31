@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -40,7 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("CombineEncLongCodeSharesAlgorithm")
 class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
-	private static final int NUMBER_OF_VOTING_OPTIONS = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+	private static final int NUMBER_OF_VOTING_OPTIONS = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int CONFIRMATION_KEYS_CIPHERTEXT_SIZE = 1;
 	private static final List<String> VERIFICATION_CARD_IDS = List.of("e3318008e47d439a92577fcb2c738192", "4f51188102c2421385d250bf48b8b8dd",
 			"9b5be5f5068a499d9998d48cb394aee1", "f51188102c2421385d250bf48b845b8a");

@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -150,7 +150,7 @@ class CreateLCCShareContextTest {
 		// Too many.
 		// Too many.
 		final List<String> tooManyBlankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 		assertThrows(IllegalArgumentException.class,
 				() -> new CreateLCCShareContext(encryptionGroup, 1, electionEventId, verificationCardSetId, tooManyBlankCorrectnessInformation,
 						pCCAllowList

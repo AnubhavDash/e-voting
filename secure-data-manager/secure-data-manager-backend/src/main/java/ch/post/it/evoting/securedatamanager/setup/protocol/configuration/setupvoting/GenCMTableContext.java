@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.OMEGA;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -96,8 +96,8 @@ public class GenCMTableContext {
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
 		 *                                       <li>The {@code encryptionGroup} and {@code setupSecretKey} do not have the same group order.</li>
-		 *                                       <li>The {@code setupSecretKey} does not have omega elements.</li>
-		 *                                       <li>The {@code correctnessInformation} is not in range [1, {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#OMEGA}].</li>
+		 *                                       <li>The {@code setupSecretKey} does not have n<sub>sup</sub> elements.</li>
+		 *                                       <li>The {@code correctnessInformation} is not in range [1, {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}].</li>
 		 *                                   </ul>
 		 * @throws FailedValidationException if the {@code electionEventId} or {@code verificationCardSetId} do not comply with the UUID format.
 		 */
@@ -113,9 +113,10 @@ public class GenCMTableContext {
 			checkArgument(encryptionGroup.hasSameOrderAs(setupSecretKey.getGroup()),
 					"The setup secret key must have the same group order than the encryption group.");
 
-			checkArgument(setupSecretKey.size() <= OMEGA, "The setup secret key must have at most omega elements.");
-			checkArgument(!correctnessInformation.isEmpty() && correctnessInformation.size() <= OMEGA,
-					"The correctness information must be in range [1, %s]", OMEGA);
+			checkArgument(setupSecretKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+					"The setup secret key must have at most n_sup elements.");
+			checkArgument(!correctnessInformation.isEmpty() && correctnessInformation.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+					"The correctness information must be in range [1, %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 			return new GenCMTableContext(encryptionGroup, electionEventId, verificationCardSetId, setupSecretKey, correctnessInformation);
 		}

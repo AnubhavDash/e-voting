@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -44,7 +44,7 @@ public class GenVerCardSetKeysAlgorithm {
 	 *
 	 * @param encryptionGroup                          the encryption group. Must be non-null.
 	 * @param electionEventId                          the current election event id. Must be valid and non-null.
-	 * @param maximumNumberOfSelections                the maximum number of selections &psi;<sub>max</sub>. Must be in range (0, &phi;].
+	 * @param maximumNumberOfSelections                the maximum number of selections &psi;<sub>max</sub>. Must be in range (0, &psi;<sub>sup</sub>].
 	 * @param ccrChoiceReturnCodesEncryptionPublicKeys the Choice Return Codes encryption public keys (pk<sub>CCR_1</sub>, pk<sub>CCR_2</sub>,
 	 *                                                 pk<sub>CCR_3</sub>, pk<sub>CCR_4</sub>) as a {@link GroupVector}. Must be non-null.
 	 * @param ccrSchnorrProofs                         the Schnorr proofs, (&pi;<sub>pkCCR_1</sub>, &pi;<sub>pkCCR_2</sub>, &pi;<sub>pkCCR_3</sub>,
@@ -67,12 +67,12 @@ public class GenVerCardSetKeysAlgorithm {
 	public ElGamalMultiRecipientPublicKey genVerCardSetKeys(final GqGroup encryptionGroup, final String electionEventId,
 			final int maximumNumberOfSelections, final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys,
 			final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrSchnorrProofs) {
-		final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be strictly positive. [psi_max: %s]",
 				maximumNumberOfSelections);
-		checkArgument(maximumNumberOfSelections <= phi,
-				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, phi: %s]",
-				maximumNumberOfSelections, phi);
+		checkArgument(maximumNumberOfSelections <= psi_sup,
+				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				maximumNumberOfSelections, psi_sup);
 
 		// Context.
 		final GqGroup group = checkNotNull(encryptionGroup);

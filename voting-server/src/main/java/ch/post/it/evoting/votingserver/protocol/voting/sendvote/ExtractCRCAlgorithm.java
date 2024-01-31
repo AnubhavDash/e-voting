@@ -58,7 +58,7 @@ public class ExtractCRCAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
-	 *                                      <li>The blank correctness information and long Choice Return Code shares do not have the same size psi.</li>
+	 *                                      <li>The blank correctness information and long Choice Return Code shares do not have the same size &psi;.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")

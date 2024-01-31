@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -56,9 +56,9 @@ public class GenSetupDataAlgorithm {
 		checkNotNull(input);
 
 		// Context.
-		final int omega = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-		final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-		final int mu = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+		final int n_sup = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 		final List<String> vcs_vector = input.pTableEntrySubsetPerVerificationCardSetId().keySet().stream()
 				.sorted(String::compareTo)
 				.toList();
@@ -78,7 +78,7 @@ public class GenSetupDataAlgorithm {
 		int k = 0;
 		int n_max = 0;
 		int psi_max = 0;
-		int delta = 0;
+		int delta_max = 0;
 
 		final Map<String, PrimesMappingTable> pTable = new HashMap<>();
 		for (final String vcs : vcs_vector) {
@@ -100,9 +100,9 @@ public class GenSetupDataAlgorithm {
 
 					k++;
 
-					checkState(k <= omega,
-							"The amount of distinct voting options across all verification card set must not exceed the maximum number of possible voting options. [omega: %s]",
-							omega);
+					checkState(k <= n_sup,
+							"The amount of distinct voting options across all verification card set must not exceed the maximum supported number of voting options. [n_sup: %s]",
+							n_sup);
 				}
 
 				final String sigma_i = v_tilde_sigma_tau_i.semanticInformation();
@@ -114,13 +114,13 @@ public class GenSetupDataAlgorithm {
 
 			n_max = Math.max(n_max, pTable_vcs.size());
 			psi_max = Math.max(psi_max, primesMappingTableAlgorithms.getPsi(pTable_vcs));
-			delta = Math.max(delta, primesMappingTableAlgorithms.getDeltaHat(pTable_vcs));
+			delta_max = Math.max(delta_max, primesMappingTableAlgorithms.getDeltaHat(pTable_vcs));
 
 			pTable.put(vcs, pTable_vcs);
 		}
-		checkState(psi_max <= phi && delta <= mu,
-				"The maximum amount of selections or write-ins must not exceed the supported values. [psi_max: %s, phi: %s, delta: %s, mu: %s]",
-				psi_max, phi, delta, mu);
+		checkState(psi_max <= psi_sup && delta_max <= delta_sup,
+				"The maximum amount of selections or write-ins must not exceed the supported values. [psi_max: %s, psi_sup: %s, delta_max: %s, delta_sup: %s]",
+				psi_max, psi_sup, delta_max, delta_sup);
 
 		final ElGamalMultiRecipientKeyPair pk_setup_sk_setup = ElGamalMultiRecipientKeyPair.genKeyPair(p_q_g, n_max, random);
 
@@ -129,7 +129,7 @@ public class GenSetupDataAlgorithm {
 				.setSmallPrimes(p_vector)
 				.setMaximumNumberOfVotingOptions(n_max)
 				.setMaximumNumberOfSelections(psi_max)
-				.setMaximumNumberOfWriteInsPlusOne(delta)
+				.setMaximumNumberOfWriteInsPlusOne(delta_max)
 				.setPrimesMappingTables(pTable)
 				.setSetupKeyPair(pk_setup_sk_setup)
 				.build();

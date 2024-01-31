@@ -55,16 +55,16 @@ public class SetupTallyCCMAlgorithm {
 		final GqGroup group = context.getEncryptionGroup();
 		final String ee = context.getElectionEventId();
 		final int j = context.getNodeId();
-		final int delta = context.getMaximumNumberOfWriteInsPlusOne();
+		final int delta_max = context.getMaximumNumberOfWriteInsPlusOne();
 
 		// Operation.
-		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(group, delta, random);
+		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(group, delta_max, random);
 
 		final List<String> i_aux = List.of(ee, "SetupTallyCCM", integerToString(j));
 
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = EL_pk_j_EL_sk_j.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_j_EL_sk_j.getPublicKey();
-		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_j = IntStream.range(0, delta).parallel()
+		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_j = IntStream.range(0, delta_max).parallel()
 				.mapToObj(i -> {
 					final ZqElement EL_sk_j_i = EL_sk_j.get(i);
 					final GqElement EL_pk_j_i = EL_pk_j.get(i);

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,8 +31,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 	private static final int PSI = 5;
-	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static final int DELTA = 1;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int DELTA_MAX = 1;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random random = RandomFactory.createRandom();
 	private String verificationCardId;
@@ -53,8 +53,8 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 		exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 		encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 		verificationCardPublicKey = gqGroupGenerator.genMember();
-		electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
-		choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(PHI));
+		electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
+		choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
 		exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember());
 		plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(2));
@@ -94,7 +94,7 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 		assertEquals(String.format(
-						"numberOfAllowedWriteInsPlusOne must be smaller than or equal to delta. [numberOfAllowedWriteInsPlusOne: %s, delta: %s]",
+						"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta_hat: %s, delta_max: %s]",
 						wrongEncryptedVote.size(),
 						electionPublicKey.size()),
 				Throwables.getRootCause(exception).getMessage());

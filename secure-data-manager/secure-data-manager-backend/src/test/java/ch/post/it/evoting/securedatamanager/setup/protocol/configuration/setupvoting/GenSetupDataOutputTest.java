@@ -4,9 +4,9 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -47,7 +47,7 @@ class GenSetupDataOutputTest {
 				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet)
 		);
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(group, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(group, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		final Map<String, PrimesMappingTable> primesMappingTables = Map.of(
 				verificationCardSetIds.get(0), genPrimesMappingTable(group, 4, 1),
 				verificationCardSetIds.get(1), genPrimesMappingTable(group, 2, 2)
@@ -89,16 +89,16 @@ class GenSetupDataOutputTest {
 		final GenSetupDataOutput.Builder negativeMaximumNumberOfVotingOptions = outputBuilder.setMaximumNumberOfVotingOptions(-3);
 		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, negativeMaximumNumberOfVotingOptions::build);
 		String expected = String.format(
-				"The maximum number of voting options must be greater than zero and smaller than the maximum number of possible voting options. [n_max: %s, omega: %s]",
-				-3, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				-3, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 
 		final GenSetupDataOutput.Builder tooBigMaximumNumberOfVotingOptions = outputBuilder.setMaximumNumberOfVotingOptions(
-				MAXIMUM_NUMBER_OF_VOTING_OPTIONS + 1);
+				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
 		exception = assertThrows(IllegalArgumentException.class, tooBigMaximumNumberOfVotingOptions::build);
 		expected = String.format(
-				"The maximum number of voting options must be greater than zero and smaller than the maximum number of possible voting options. [n_max: %s, omega: %s]",
-				MAXIMUM_NUMBER_OF_VOTING_OPTIONS + 1, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -108,16 +108,16 @@ class GenSetupDataOutputTest {
 		final GenSetupDataOutput.Builder negativeMaximumNumberOfSelections = outputBuilder.setMaximumNumberOfSelections(-3);
 		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, negativeMaximumNumberOfSelections::build);
 		String expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller than the maximum supported number of selectable voting options. [psi_max: %s, phi: %s]",
-				-3, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				-3, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 
 		final GenSetupDataOutput.Builder tooBigMaximumNumberOfSelections = outputBuilder.setMaximumNumberOfSelections(
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 		exception = assertThrows(IllegalArgumentException.class, tooBigMaximumNumberOfSelections::build);
 		expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller than the maximum supported number of selectable voting options. [psi_max: %s, phi: %s]",
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -127,16 +127,16 @@ class GenSetupDataOutputTest {
 		final GenSetupDataOutput.Builder zeroMaximumNumberOfWriteInsPlusOne = outputBuilder.setMaximumNumberOfWriteInsPlusOne(0);
 		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, zeroMaximumNumberOfWriteInsPlusOne::build);
 		String expected = String.format(
-				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller than the maximum supported number of write-ins + 1. [delta: %s, mu: %s]",
-				0, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				0, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 
 		final GenSetupDataOutput.Builder tooBigMaximumNumberOfWriteInsPlusOne = outputBuilder.setMaximumNumberOfWriteInsPlusOne(
-				MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2);
+				MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2);
 		exception = assertThrows(IllegalArgumentException.class, tooBigMaximumNumberOfWriteInsPlusOne::build);
 		expected = String.format(
-				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller than the maximum supported number of write-ins + 1. [delta: %s, mu: %s]",
-				MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 

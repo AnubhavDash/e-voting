@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -26,7 +26,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * @param verificationCardSetId       vcs, the verification card set id. Not null and a valid UUID.
  * @param blankCorrectnessInformation &#964;&#770;, the list of blank correctness information. Not null, non-empty and size smaller than or equal to
  *                                    {@value
- *                                    ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS}.
+ *                                    ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}.
  * @param pCCAllowList                L<sub>pCC</sub>, the partial Choice Return Codes allow list. Not null.
  */
 public record CreateLCCShareContext(GqGroup encryptionGroup,
@@ -42,7 +42,7 @@ public record CreateLCCShareContext(GqGroup encryptionGroup,
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is not a valid UUID.
 	 * @throws IllegalArgumentException  if {@code blankCorrectnessInformation} is not in range [1,
 	 *                                   {@value
-	 *                                   ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS}].
+	 *                                   ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS}].
 	 */
 	public CreateLCCShareContext(final GqGroup encryptionGroup, final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final List<String> blankCorrectnessInformation, final PartialChoiceReturnCodeAllowList pCCAllowList) {
@@ -59,8 +59,8 @@ public record CreateLCCShareContext(GqGroup encryptionGroup,
 		this.nodeId = nodeId;
 
 		final int psi = blankCorrectnessInformation.size();
-		checkArgument(1 <= psi && psi <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The blank correctness information size must be in range [1, %s].", MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+		checkArgument(1 <= psi && psi <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The blank correctness information size must be in range [1, %s].", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 	}
 
 	@Override

@@ -7,7 +7,7 @@ import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {PrimeGqElement} from "crypto-primitives-ts/lib/esm/math/prime_gq_element";
 import {PrimesMappingTableEntry} from "./primes-mapping-table-entry";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
-import {MAXIMUM_NUMBER_OF_VOTING_OPTIONS} from "../voting-options-constants";
+import {MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} from "../voting-options-constants";
 
 /**
  * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -27,8 +27,8 @@ export class PrimesMappingTable {
 	constructor(pTable: GroupVector<PrimesMappingTableEntry, GqGroup>) {
 		this.pTableInternal = checkNotNull(pTable);
 		checkArgument(this.pTableInternal.size !== 0, "The primes mapping table cannot be empty.");
-		checkArgument(this.pTableInternal.size <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
-			`The primes mapping table cannot have more than omega elements. [omega: ${MAXIMUM_NUMBER_OF_VOTING_OPTIONS}]`
+		checkArgument(this.pTableInternal.size <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+			`The primes mapping table cannot have more elements than the maximum supported number of voting options. [n: ${this.pTableInternal.size}, n_sup: ${MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS}]`
 		);
 	}
 
@@ -44,7 +44,7 @@ export class PrimesMappingTable {
 	 *
 	 * @throws NullPointerException     if the primes mapping table entries is null.
 	 * @throws IllegalArgumentException if the encoded voting options of the primes mapping table entries contain duplicates, or if the given list of
-	 * primes mapping table entries is empty or has more than {@value Constants#MAXIMUM_NUMBER_OF_VOTING_OPTIONS} elements.
+	 * primes mapping table entries is empty or has more than {@value Constants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} elements.
 	 */
 	public static from(primesMappingTableEntries: PrimesMappingTableEntry[]): PrimesMappingTable {
 		const primesMappingTableEntriesCopy: PrimesMappingTableEntry[] = [...primesMappingTableEntries];

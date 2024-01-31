@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -75,7 +75,7 @@ class ExtractCRCContextTest {
 	@DisplayName("blank correctness information not in range throws IllegalArgumentException")
 	void notRangeBlankCorrectnessInformationThrows() {
 		final String errorMessage = String.format("The blank correctness information size must be in range [1, %s].",
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 		// Too few.
 		final List<String> emptyBlankCorrectnessInformation = List.of();
@@ -86,7 +86,7 @@ class ExtractCRCContextTest {
 
 		// Too many.
 		final List<String> tooManyBlankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class,
 				() -> new ExtractCRCContext(encryptionGroup, electionEventId, tooManyBlankCorrectnessInformation));

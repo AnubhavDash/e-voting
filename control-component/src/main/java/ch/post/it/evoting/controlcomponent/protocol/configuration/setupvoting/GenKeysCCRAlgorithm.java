@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -63,12 +63,12 @@ public class GenKeysCCRAlgorithm {
 	public GenKeysCCROutput genKeysCCR(final GqGroup encryptionGroup, final String electionEventId, final int maximumNumberOfSelections) {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
-		final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be strictly positive. [psi_max: %s]",
 				maximumNumberOfSelections);
-		checkArgument(maximumNumberOfSelections <= phi,
-				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, phi: %s]",
-				maximumNumberOfSelections, phi);
+		checkArgument(maximumNumberOfSelections <= psi_sup,
+				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				maximumNumberOfSelections, psi_sup);
 
 		// Variables.
 		final BigInteger q = encryptionGroup.getQ();

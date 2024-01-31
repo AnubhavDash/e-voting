@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -28,9 +28,9 @@ public record GenKeysCCROutput(ElGamalMultiRecipientKeyPair ccrjChoiceReturnCode
 		// Size check.
 		checkArgument(ccrjChoiceReturnCodesEncryptionKeyPair.size() == ccrjSchnorrProofs.size(),
 				"The size of the ccrj Choice Return Codes encryption key pair must be equal to the number of Schnorr proofs.");
-		checkArgument(ccrjChoiceReturnCodesEncryptionKeyPair.size() <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The ccrj Choice Return Codes encryption key pair must be of size smaller or equal to phi. [psi_max: %s, phi: %s]",
-				ccrjChoiceReturnCodesEncryptionKeyPair.size(), MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+		checkArgument(ccrjChoiceReturnCodesEncryptionKeyPair.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The ccrj Choice Return Codes encryption key pair must be of size smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				ccrjChoiceReturnCodesEncryptionKeyPair.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 		// Cross group check.
 		checkArgument(ccrjChoiceReturnCodesEncryptionKeyPair.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),

@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,8 +50,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 class GenVerCardSetKeysAlgorithmTest {
 
 	private static final int NODES_NUMBER = NODE_IDS.size();
-	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PHI - 1) + 1;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 1) + 1;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
@@ -129,10 +129,10 @@ class GenVerCardSetKeysAlgorithmTest {
 	@DisplayName("too big maximum number of selections throws IllegalArgumentException")
 	void tooBigMaximumNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PHI + 1, ccrPublicKeys, ccrSchnorrProofs));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_SUP + 1, ccrPublicKeys, ccrSchnorrProofs));
 		final String message = String.format(
-				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, phi: %s]",
-				PHI + 1, PHI);
+				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				PSI_SUP + 1, PSI_SUP);
 		assertEquals(message, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -200,7 +200,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	@Test
 	@DisplayName("a too many Choice Return Codes encryption public key elements throws")
 	void testGenVerCardSetKeysWithTooManyKeyElementsThrows() {
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooManyElementsPublicKeys = genKeyPairs(PHI + 1).stream()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooManyElementsPublicKeys = genKeyPairs(PSI_SUP + 1).stream()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
 				.collect(GroupVector.toGroupVector());
 

@@ -61,7 +61,7 @@ public class CreateLCCShareAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
-	 *                                      <li>The number of partial choice return codes is different from psi.</li>
+	 *                                      <li>The number of partial choice return codes is different from &psi;.</li>
 	 *                                      <li>The verification card is not in L<sub>decPCC,j</sub>.</li>
 	 *                                      <li>The verification card is in L<sub>sentVotes,j</sub></li>
 	 *                                  </ul>

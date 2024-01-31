@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.OMEGA;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -116,9 +116,10 @@ class GenCMTableContextTest extends TestGroupSetup {
 	@Test
 	@DisplayName("invalid setup secret key size throws IllegalArgumentException")
 	void invalidSetupSecretKeySizeThrows() {
-		final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, OMEGA + 1)
-				.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
-				.collect(GroupVector.toGroupVector()));
+		final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(
+				IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
+						.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
+						.collect(GroupVector.toGroupVector()));
 		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
@@ -127,7 +128,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 				.setCorrectnessInformation(correctnessInformation);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals("The setup secret key must have at most omega elements.", exception.getMessage());
+		assertEquals("The setup secret key must have at most n_sup elements.", exception.getMessage());
 	}
 
 	@Test
@@ -142,11 +143,11 @@ class GenCMTableContextTest extends TestGroupSetup {
 				.setCorrectnessInformation(List.of());
 
 		final IllegalArgumentException tooFewException = assertThrows(IllegalArgumentException.class, tooFewBuilder::build);
-		assertEquals(String.format("The correctness information must be in range [1, %s]", OMEGA),
+		assertEquals(String.format("The correctness information must be in range [1, %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS),
 				Throwables.getRootCause(tooFewException).getMessage());
 
 		// Too many.
-		final List<String> tooManyCorrectnessInformation = IntStream.range(0, OMEGA + 1)
+		final List<String> tooManyCorrectnessInformation = IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 		final GenCMTableContext.Builder tooManyBuilder = new GenCMTableContext.Builder()
@@ -157,7 +158,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 				.setCorrectnessInformation(tooManyCorrectnessInformation);
 
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class, tooManyBuilder::build);
-		assertEquals(String.format("The correctness information must be in range [1, %s]", OMEGA),
+		assertEquals(String.format("The correctness information must be in range [1, %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS),
 				Throwables.getRootCause(tooManyException).getMessage());
 	}
 
@@ -181,7 +182,7 @@ class GenCMTableContextTest extends TestGroupSetup {
 	private static void initializeParameters() {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, OMEGA)
+		setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)
 				.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
 				.collect(GroupVector.toGroupVector()));
 

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -64,7 +64,7 @@ public class SetupTallyCCMOutput {
 		 *                                  <ul>
 		 *                                      <li>the Schnorr proofs of knowledge and election public key do not have the same group order.</li>
 		 *                                      <li>the number of Schnorr proofs of knowledge and key elements are not same.</li>
-		 *                                      <li>the number of Schnorr proofs of knowledge is strictly greater than &mu;.</li>
+		 *                                      <li>the number of Schnorr proofs of knowledge is strictly greater than &delta;<sub>sup</sub>.</li>
 		 *                                  </ul>
 		 */
 		public SetupTallyCCMOutput build() {
@@ -79,10 +79,10 @@ public class SetupTallyCCMOutput {
 			checkArgument(schnorrProofs.size() == elGamalMultiRecipientKeyPair.getPublicKey().getKeyElements().size(),
 					"The number of Schnorr proofs of knowledge and key elements are not same.");
 
-			final int mu = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
-			checkArgument(schnorrProofs.size() <= mu,
-					"The number of Schnorr proofs of knowledge must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, mu: %s]",
-					schnorrProofs.size(), mu);
+			final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
+			checkArgument(schnorrProofs.size() <= delta_sup,
+					"The number of Schnorr proofs of knowledge must be smaller or equal to the maximum supported number of write-ins plus one. [delta_max: %s, delta_sup: %s]",
+					schnorrProofs.size(), delta_sup);
 
 			return new SetupTallyCCMOutput(elGamalMultiRecipientKeyPair, schnorrProofs);
 		}

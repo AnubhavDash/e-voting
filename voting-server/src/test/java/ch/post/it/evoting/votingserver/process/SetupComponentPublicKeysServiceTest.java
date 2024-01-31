@@ -40,7 +40,6 @@ class SetupComponentPublicKeysServiceTest {
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static SetupComponentPublicKeys setupComponentPublicKeys;
 	private static String electionEventId;
-	private static ElectionEventEntity electionEventEntity;
 
 	@BeforeAll
 	static void setUpAll() throws IOException {
@@ -53,7 +52,8 @@ class SetupComponentPublicKeysServiceTest {
 		setupComponentPublicKeysService = new SetupComponentPublicKeysService(mapper, ELECTION_EVENT_SERVICE,
 				SETUP_COMPONENT_PUBLIC_KEYS_REPOSITORY, MESSAGE_HANDLER, SERIALIZER);
 
-		electionEventEntity = new ElectionEventEntity(electionEventId, setupComponentPublicKeysPayload.getEncryptionGroup());
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId,
+				setupComponentPublicKeysPayload.getEncryptionGroup());
 		final byte[] electionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.electionPublicKey());
 		final byte[] ccrEncryptionPublicKey = mapper.writeValueAsBytes(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey());
 		final SetupComponentPublicKeysEntity setupComponentPublicKeysEntity = new SetupComponentPublicKeysEntity(electionEventEntity, new byte[] {},

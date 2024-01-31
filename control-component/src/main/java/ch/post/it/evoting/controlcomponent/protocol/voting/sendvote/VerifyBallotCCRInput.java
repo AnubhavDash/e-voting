@@ -4,8 +4,8 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -176,7 +176,7 @@ public class VerifyBallotCCRInput {
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
 		 *                                       <li>The encrypted vote and the exponentiated encrypted vote do not have the same size.</li>
-		 *                                       <li>The choice return codes encryption public key is not of size phi.</li>
+		 *                                       <li>The choice return codes encryption public key has a size greater than &psi;<sub>sup</sub>.</li>
 		 *                                       <li>Not all inputs have the same Gq group.</li>
 		 *                                       <li>The exponentiation proof does not have the same group order as the other inputs.</li>
 		 *                                       <li>The plaintext equality proof does not have the same group order as the other inputs.</li>
@@ -196,15 +196,15 @@ public class VerifyBallotCCRInput {
 			// Size checks.
 			final int delta_hat = encryptedVote.size();
 			checkArgument(delta_hat > 0, "The size of the encrypted vote must be strictly positive. [numberOfAllowedWriteInsPlusOne: %s]", delta_hat);
-			checkArgument(delta_hat <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1,
+			checkArgument(delta_hat <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
 					"The size of the encrypted vote must be smaller or equal to the maximum number of writing options + 1. [numberOfAllowedWriteInsPlusOne: %s]",
 					delta_hat);
 			checkArgument(exponentiatedEncryptedVote.size() == 1,
 					"The size of the exponentiated encrypted vote must be equal to 1.");
 			final int psi = encryptedPartialChoiceReturnCodes.size();
-			checkArgument(psi <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-					"The size of the encrypted partial Choice Return Codes must be smaller or equal to the maximum number of selectable voting options. [numberOfSelectableVotingOptions: %s]",
-					psi);
+			checkArgument(psi <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+					"The size of the encrypted partial Choice Return Codes must be smaller or equal to the maximum supported number of selections. [psi: %s, psi_sup: %s]",
+					psi, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 			// Cross group checks.
 			final List<GqGroup> gqGroups = Arrays.asList(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
@@ -218,14 +218,15 @@ public class VerifyBallotCCRInput {
 					"The plaintext equality proof must have the same group order than the other inputs.");
 
 			// Require.
-			final int phi = choiceReturnCodesEncryptionPublicKey.size();
-			checkArgument(psi <= phi,
-					"numberOfSelectableVotingOptions must be smaller or equal to phi. [numberOfSelectableVotingOptions: %s, phi: %s]", psi, phi);
+			final int psi_max = choiceReturnCodesEncryptionPublicKey.size();
+			checkArgument(psi <= psi_max,
+					"The number of selectable voting options must be smaller or equal to the maximum number of selections. [psi: %s, psi_max: %s]",
+					psi, psi_max);
 
-			final int delta = electionPublicKey.size();
-			checkArgument(delta_hat <= delta,
-					"numberOfAllowedWriteInsPlusOne must be smaller than or equal to delta. [numberOfAllowedWriteInsPlusOne: %s, delta: %s]",
-					delta_hat, delta);
+			final int delta_max = electionPublicKey.size();
+			checkArgument(delta_hat <= delta_max,
+					"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta_hat: %s, delta_max: %s]",
+					delta_hat, delta_max);
 
 			return new VerifyBallotCCRInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
 					encryptedPartialChoiceReturnCodes, verificationCardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey,

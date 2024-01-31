@@ -99,8 +99,8 @@ public class VerifyBallotCCRAlgorithm {
 				"The encrypted vote size must be equal to the number of allowed write-ins + 1. [delta_hat: %s]", delta_hat);
 
 		// Require.
-		// psi <= phi ensured by VerifyBallotCCRInput.
-		// delta_hat <= delta ensured by VerifyBallotCCRInput.
+		// psi <= psi_max ensured by VerifyBallotCCRInput.
+		// delta_hat <= delta_max ensured by VerifyBallotCCRInput.
 
 		// Operation.
 		final GqElement gamma_2 = E2.getGamma();

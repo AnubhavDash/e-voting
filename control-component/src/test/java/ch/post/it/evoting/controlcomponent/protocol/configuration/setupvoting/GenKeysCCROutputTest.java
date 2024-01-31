@@ -5,7 +5,7 @@ package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -40,8 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @DisplayName("A GenKeysCCROutput built with")
 class GenKeysCCROutputTest {
 
-	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PHI - 2) + 1;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 2) + 1;
 	private static final int NODE_ID = 1;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
@@ -101,8 +101,8 @@ class GenKeysCCROutputTest {
 	@Test
 	@DisplayName("wrong size keypair throws IllegalArgumentException")
 	void wrongSizeKeyPairThrows() {
-		final ElGamalMultiRecipientKeyPair wrongSizeKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PHI + 1, random);
-		final GroupVector<SchnorrProof, ZqGroup> wrongSizeSchnorrProofs = IntStream.range(0, PHI + 1)
+		final ElGamalMultiRecipientKeyPair wrongSizeKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, PSI_SUP + 1, random);
+		final GroupVector<SchnorrProof, ZqGroup> wrongSizeSchnorrProofs = IntStream.range(0, PSI_SUP + 1)
 				.mapToObj(i -> {
 					final ZqElement EL_sk_j_i = wrongSizeKeyPair.getPrivateKey().get(i);
 					final GqElement EL_pk_j_i = wrongSizeKeyPair.getPublicKey().get(i);
@@ -112,7 +112,9 @@ class GenKeysCCROutputTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenKeysCCROutput(wrongSizeKeyPair, generationSecretKey, wrongSizeSchnorrProofs));
 		final String message = String.format(
-				"The ccrj Choice Return Codes encryption key pair must be of size smaller or equal to phi. [psi_max: %s, phi: %s]", PHI + 1, PHI);
+				"The ccrj Choice Return Codes encryption key pair must be of size smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				PSI_SUP + 1,
+				PSI_SUP);
 		assertEquals(message, Throwables.getRootCause(exception).getMessage());
 	}
 

@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupt
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair.genKeyPair;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,7 +55,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
 class SetupTallyEBAlgorithmTest {
 
 	private static final int MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS = 2;
-	private static final int DELTA = MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS;
+	private static final int DELTA_MAX = MAX_WRITE_INS_PLUS_ONE_IN_ALL_VERIFICATION_CARD_SETS;
 
 	private static final String ELECTION_EVENT_ID = "b5f8fddd30234a12bb3b544af46d4fc4";
 	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
@@ -78,16 +78,16 @@ class SetupTallyEBAlgorithmTest {
 				new VerifyCCSchnorrProofsAlgorithm(zeroKnowledgeProof));
 		gqGroupGenerator = new GqGroupGenerator(gqGroup);
 
-		final ElGamalMultiRecipientKeyPair keypair1 = genKeyPair(gqGroup, DELTA, random);
+		final ElGamalMultiRecipientKeyPair keypair1 = genKeyPair(gqGroup, DELTA_MAX, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey1 = keypair1.getPublicKey();
 
-		final ElGamalMultiRecipientKeyPair keypair2 = genKeyPair(gqGroup, DELTA, random);
+		final ElGamalMultiRecipientKeyPair keypair2 = genKeyPair(gqGroup, DELTA_MAX, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey2 = keypair2.getPublicKey();
 
-		final ElGamalMultiRecipientKeyPair keypair3 = genKeyPair(gqGroup, DELTA, random);
+		final ElGamalMultiRecipientKeyPair keypair3 = genKeyPair(gqGroup, DELTA_MAX, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey3 = keypair3.getPublicKey();
 
-		final ElGamalMultiRecipientKeyPair keypair4 = genKeyPair(gqGroup, DELTA, random);
+		final ElGamalMultiRecipientKeyPair keypair4 = genKeyPair(gqGroup, DELTA_MAX, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4 = keypair4.getPublicKey();
 
 		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs1 = generateSchnorrProofs(ELECTION_EVENT_ID, 1, keypair1);
@@ -109,7 +109,7 @@ class SetupTallyEBAlgorithmTest {
 	@DisplayName("a valid SetupTallyEBInput does not throw any Exception.")
 	void validParamDoesNotThrow() {
 
-		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA);
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA_MAX);
 		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, passwords);
 
 		assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
@@ -120,13 +120,13 @@ class SetupTallyEBAlgorithmTest {
 	void invalidParamThrowIllegalStateException() {
 
 		final GroupVector<SchnorrProof, ZqGroup> invalidSchnorrProof = generateSchnorrProofs("8bh8257gc32142bb8ee0ed1bb70f362g", 55,
-				genKeyPair(gqGroup, DELTA, random));
+				genKeyPair(gqGroup, DELTA_MAX, random));
 
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> invalidSchnorrProofs = GroupVector.of(schnorrProofs.get(0),
 				schnorrProofs.get(1),
 				schnorrProofs.get(2), invalidSchnorrProof);
 
-		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA);
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA_MAX);
 		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, invalidSchnorrProofs, passwords);
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
@@ -138,7 +138,7 @@ class SetupTallyEBAlgorithmTest {
 	@Test
 	@DisplayName("a valid SetupTallyEBInput returns a non-null SetupTallyEBOutput with expected content.")
 	void nonNullOutput() {
-		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA);
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA_MAX);
 		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, passwords);
 
 		final SetupTallyEBOutput output = assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
@@ -147,14 +147,14 @@ class SetupTallyEBAlgorithmTest {
 
 		assertNotNull(output);
 		assertNotNull(electoralBoardPublicKey);
-		assertEquals(DELTA, electionPublicKey.size());
-		assertEquals(DELTA, electoralBoardPublicKey.size());
+		assertEquals(DELTA_MAX, electionPublicKey.size());
+		assertEquals(DELTA_MAX, electoralBoardPublicKey.size());
 	}
 
 	@Test
 	@DisplayName("non-matching groups throws an IllegalArgumentException.")
 	void crossGroupChecksFailures() {
-		final SetupTallyEBContext context = new SetupTallyEBContext(GroupTestData.getGqGroup(), ELECTION_EVENT_ID, DELTA);
+		final SetupTallyEBContext context = new SetupTallyEBContext(GroupTestData.getGqGroup(), ELECTION_EVENT_ID, DELTA_MAX);
 
 		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, passwords);
 
@@ -168,7 +168,7 @@ class SetupTallyEBAlgorithmTest {
 	@Test
 	@DisplayName("a null parameter throws a NullPointerException.")
 	void nullParamThrowsANullPointer() {
-		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA);
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, DELTA_MAX);
 		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, passwords);
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> setupTallyEBAlgorithm.setupTallyEB(context, null)),
@@ -184,7 +184,7 @@ class SetupTallyEBAlgorithmTest {
 		final ElGamalMultiRecipientPublicKey EL_pk_j = elGamalMultiRecipientKeyPair.getPublicKey();
 		final List<String> i_aux = Arrays.asList(electionEventId, SETUP_TALLY_CCM, integerToString(nodeId));
 
-		return IntStream.range(0, DELTA).mapToObj(i -> {
+		return IntStream.range(0, DELTA_MAX).mapToObj(i -> {
 			final ZqElement EL_sk_j_i = EL_sk_j.get(i);
 			final GqElement EL_pk_j_i = EL_pk_j.get(i);
 			return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
@@ -208,11 +208,11 @@ class SetupTallyEBAlgorithmTest {
 		void nonValidNumberOfEPKThrowsAnIllegalArgument() {
 
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey1 =
-					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
+					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey2 =
-					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
+					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey3 =
-					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
+					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> smallCcmElectionPublicKeys =
 					GroupVector.of(ccmElectionPublicKey1, ccmElectionPublicKey2, ccmElectionPublicKey3);
 
@@ -220,9 +220,9 @@ class SetupTallyEBAlgorithmTest {
 					() -> new SetupTallyEBInput(smallCcmElectionPublicKeys, schnorrProofs, passwords));
 
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4 =
-					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
+					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey5 =
-					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
+					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> bigCcmElectionPublicKeys =
 					GroupVector.of(ccmElectionPublicKey1, ccmElectionPublicKey2, ccmElectionPublicKey3, ccmElectionPublicKey4, ccmElectionPublicKey5);
@@ -258,15 +258,15 @@ class SetupTallyEBAlgorithmTest {
 		@DisplayName("a null parameter throws a NullPointerException.")
 		void nullParameterThrowsANullPointer() {
 			assertAll(
-					() -> assertThrows(NullPointerException.class, () -> new SetupTallyEBContext(null, ELECTION_EVENT_ID, DELTA)),
-					() -> assertThrows(NullPointerException.class, () -> new SetupTallyEBContext(gqGroup, null, DELTA))
+					() -> assertThrows(NullPointerException.class, () -> new SetupTallyEBContext(null, ELECTION_EVENT_ID, DELTA_MAX)),
+					() -> assertThrows(NullPointerException.class, () -> new SetupTallyEBContext(gqGroup, null, DELTA_MAX))
 			);
 		}
 
 		@Test
 		@DisplayName("a non-valid UUID election event id throws a FailedValidationException.")
 		void nonValidUUIDThrows() {
-			assertThrows(FailedValidationException.class, () -> new SetupTallyEBContext(gqGroup, "electionEventId", DELTA));
+			assertThrows(FailedValidationException.class, () -> new SetupTallyEBContext(gqGroup, "electionEventId", DELTA_MAX));
 		}
 
 		@Test
@@ -286,9 +286,9 @@ class SetupTallyEBAlgorithmTest {
 		}
 
 		@Test
-		@DisplayName("a maximum number of write-ins + 1 greater than mu throws an IllegalArgumentException.")
+		@DisplayName("a maximum number of write-ins + 1 greater than delta_sup throws an IllegalArgumentException.")
 		void tooBigMaxWriteInsInPlusOneAnIllegalArgument() {
-			final int nonValidMaxWriteInsInPlusOne = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2;
+			final int nonValidMaxWriteInsInPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2;
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID, nonValidMaxWriteInsInPlusOne));
 		}

@@ -29,9 +29,6 @@ import {getBlankCorrectnessInformation} from "../../preliminaries/voting-options
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
 import {validateActualVotingOption, validateUUID} from "../../../domain/validations/validations";
-import {MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS} from "../../../domain/voting-options-constants";
-
-const phi: number = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 
 /**
  * Implements the CreateVote algorithm described in the cryptographic protocol.
@@ -75,7 +72,8 @@ export function createVote(
 	const randomService: RandomService = new RandomService();
 	const zeroKnowledgeProofService: ZeroKnowledgeProofService = new ZeroKnowledgeProofService();
 	const q: ImmutableBigInteger = p_q_g.q;
-	const delta: number = EL_pk.size;
+	const psi_max: number = pk_CCR.size;
+	const delta_max: number = EL_pk.size;
 
 	// Cross-checks.
 	const pTable_v_vector: string[] = pTable.pTable.elements.map(entry => entry.actualVotingOption);
@@ -90,9 +88,9 @@ export function createVote(
 	checkArgument(v_id_hat.length === psi, "The number of selected actual voting options must be equal to psi.")
 
 	// Requires.
-	checkArgument(psi <= phi,
-		"The number of selectable voting options must be less than or equal to the maximum value of voting options.");
-	checkArgument(delta_hat <= delta,
+	checkArgument(psi <= psi_max,
+		"The number of selectable voting options must be less than or equal to the number of choice return codes encryption public key elements.");
+	checkArgument(delta_hat <= delta_max,
 		"The number of encoded write-ins + 1 must be smaller than or equal to the number of election public key elements.");
 	checkArgument(JSON.stringify(getBlankCorrectnessInformation(pTable)) === JSON.stringify(getCorrectnessInformation(pTable, v_id_hat)),
 		"A decrypted vote contains an invalid combination of voting options.");

@@ -26,8 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  *     <li>E1, the encrypted vote. Not null.</li>
  *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
  *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
- *     <li>(sk<sub>CCRj,0</sub>,...,sk<sub>CCRj,phi−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption secret key. Not null.</li>
- *     <li>(pk<sub>CCRj,0</sub>,...,pk<sub>CCRj,phi−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption public key. Not null.</li>
+ *     <li>(sk<sub>CCRj,0</sub>,...,sk<sub>CCRj,&psi;<sub>max</sub>−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption secret key. Not null.</li>
+ *     <li>(pk<sub>CCRj,0</sub>,...,pk<sub>CCRj,&psi;<sub>max</sub>−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption public key. Not null.</li>
  * </ul>
  */
 public class PartialDecryptPCCInput {
@@ -131,8 +131,7 @@ public class PartialDecryptPCCInput {
 		 * @throws IllegalArgumentException if
 		 *                                  <ul>
 		 *                                      <li>The encrypted vote and the exponentiated encrypted vote do not have the same size.</li>
-		 *                                      <li>The secret key does not have phi elements.</li>
-		 *                                      <li>The public key does not have phi elements.</li>
+		 *                                      <li>The secret key does not have as many elements as the public key.</li>
 		 *                                      <li>Not all inputs have the same Gq group.</li>
 		 *                                      <li>The secret key has a different group order.</li>
 		 *                                      <li>The secret and public key do not match.</li>
