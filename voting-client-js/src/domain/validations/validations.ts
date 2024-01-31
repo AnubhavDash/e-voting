@@ -81,12 +81,16 @@ export function validateExtendedAuthenticationFactor(toValidate: string): string
 /**
  * Validates all actual voting options are a valid xml xs:token.
  * @param {string[]} actualVotingOptions - the list of actual voting options. Must be non-null.
+ *
+ * @return {string[]} the validated input array.
  */
-export function validateActualVotingOptions(actualVotingOptions: string[]): void {
+export function validateActualVotingOptions(actualVotingOptions: string[]): string[] {
 	checkNotNull(actualVotingOptions);
 	actualVotingOptions.forEach(actualVotingOption => {
 		validateActualVotingOption(actualVotingOption);
 	});
+
+	return actualVotingOptions;
 }
 
 /**
@@ -141,7 +145,7 @@ export function validateCorrectnessInformation(correctnessInformation: string): 
 	checkArgument(identifications.length === 1 || identifications.length === 2,
 		"The correctness information should be either one identification or one prefix and one identification concatenated using |.");
 
-	if(identifications.length === 2) {
+	if (identifications.length === 2) {
 		const prefix: string = identifications.at(0);
 		checkArgument(prefix === 'C' || prefix === 'L', "The correctness information must have either C or L as prefix.");
 	}

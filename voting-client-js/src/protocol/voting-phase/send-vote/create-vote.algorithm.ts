@@ -28,7 +28,11 @@ import {ElGamalMultiRecipientMessage} from "crypto-primitives-ts/lib/esm/elgamal
 import {getBlankCorrectnessInformation} from "../../preliminaries/voting-options/encoding/get-blank-correctness-information.algorithm";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
-import {validateActualVotingOption, validateUUID} from "../../../domain/validations/validations";
+import {validateActualVotingOptions, validateUUID} from "../../../domain/validations/validations";
+import {MAXIMUM_WRITE_IN_OPTION_LENGTH} from "../../../domain/voting-options-constants";
+import {LATIN_ALPHABET} from "../../../domain/latin-alphabet";
+
+const l_w: number = MAXIMUM_WRITE_IN_OPTION_LENGTH;
 
 /**
  * Implements the CreateVote algorithm described in the cryptographic protocol.
@@ -62,9 +66,10 @@ export function createVote(
 
 	// Input
 	const vc_id: string = validateUUID(verificationCardId);
-	const v_id_hat = checkNotNull(selectedActualVotingOptions);
-	v_id_hat.forEach(v_i_hat => validateActualVotingOption(v_i_hat));
+	const v_id_hat = validateActualVotingOptions(selectedActualVotingOptions);
 	const s_id_hat = checkNotNull(selectedWriteIns);
+	checkArgument(s_id_hat.every(s_id_hat_k => !s_id_hat_k.includes(LATIN_ALPHABET[0])),
+		"All selected write-in options must not contain the rank 0 character.");
 	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(electionPublicKey);
 	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
@@ -94,6 +99,7 @@ export function createVote(
 		"The number of encoded write-ins + 1 must be smaller than or equal to the number of election public key elements.");
 	checkArgument(JSON.stringify(getBlankCorrectnessInformation(pTable)) === JSON.stringify(getCorrectnessInformation(pTable, v_id_hat)),
 		"A decrypted vote contains an invalid combination of voting options.");
+	checkArgument(s_id_hat.every(s_id_hat_k => s_id_hat_k.length < l_w), "All selected write-in options must be strictly smaller than l_w.")
 
 	// Operation.
 	const p_id_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
