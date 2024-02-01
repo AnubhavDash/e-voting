@@ -273,7 +273,7 @@ public class VerifyMixOfflineService {
 				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
 
-		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDeltaHat(verificationCardSetContext.getPrimesMappingTable());
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(verificationCardSetContext.getPrimesMappingTable());
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
 				numberOfAllowedWriteInsPlusOne);

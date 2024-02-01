@@ -8,7 +8,7 @@ import {GqGroup} from "crypto-primitives-ts/lib/esm/math/gq_group";
 import {ZqGroup} from "crypto-primitives-ts/lib/esm/math/zq_group";
 import {GqElement} from "crypto-primitives-ts/lib/esm/math/gq_element";
 import {ZqElement} from "crypto-primitives-ts/lib/esm/math/zq_element";
-import {getDeltaHat} from "../../preliminaries/voting-options/encoding/get-delta-hat.algorithm";
+import {getDelta} from "../../preliminaries/voting-options/encoding/get-delta.algorithm";
 import {GroupVector} from "crypto-primitives-ts/lib/esm/group_vector";
 import {RandomService} from "crypto-primitives-ts/lib/esm/math/random_service";
 import {EncodeWriteIns} from "../../preliminaries/write-ins/encode-write-ins.algorithm";
@@ -62,7 +62,7 @@ export function createVote(
 	const vcs: string = validateUUID(context.verificationCardSetId);
 	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
 	const psi: number = getPsi(pTable);
-	const delta_hat: number = getDeltaHat(pTable);
+	const delta: number = getDelta(pTable);
 
 	// Input
 	const vc_id: string = validateUUID(verificationCardId);
@@ -95,7 +95,7 @@ export function createVote(
 	// Requires.
 	checkArgument(psi <= psi_max,
 		"The number of selectable voting options must be less than or equal to the number of choice return codes encryption public key elements.");
-	checkArgument(delta_hat <= delta_max,
+	checkArgument(delta <= delta_max,
 		"The number of encoded write-ins + 1 must be smaller than or equal to the number of election public key elements.");
 	checkArgument(JSON.stringify(getBlankCorrectnessInformation(pTable)) === JSON.stringify(getCorrectnessInformation(pTable, v_id_hat)),
 		"A decrypted vote contains an invalid combination of voting options.");
@@ -104,7 +104,7 @@ export function createVote(
 	// Operation.
 	const p_id_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
 
-	const w_id: GroupVector<GqElement, GqGroup> = EncodeWriteIns({encryptionGroup: p_q_g}, s_id_hat, delta_hat);
+	const w_id: GroupVector<GqElement, GqGroup> = EncodeWriteIns({encryptionGroup: p_q_g}, s_id_hat, delta);
 
 	const identity: GqElement = p_q_g.identity;
 	const reducer = (product: GqElement, currentValue: PrimeGqElement | GqElement) => product.multiply(currentValue);

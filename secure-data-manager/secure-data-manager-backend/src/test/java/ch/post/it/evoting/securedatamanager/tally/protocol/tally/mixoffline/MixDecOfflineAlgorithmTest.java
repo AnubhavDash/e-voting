@@ -133,7 +133,7 @@ class MixDecOfflineAlgorithmTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOfflineAlgorithm.mixDecOffline(tooBigMixDecOfflineContext, mixDecOfflineInput));
 		assertEquals(String.format(
-				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
+				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta: %s]",
 				partiallyDecryptedVotes.getElementSize(), biggerNumberOfAllowedWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
 	}
 

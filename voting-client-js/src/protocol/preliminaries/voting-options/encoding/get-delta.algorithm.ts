@@ -10,13 +10,13 @@ import {PrimesMappingTable} from "../../../../domain/election/primes-mapping-tab
 import {getWriteInEncodedVotingOptions} from "./get-write-in-encoded-voting-options.algorithm";
 
 /**
- * Implements the GetDeltaHat algorithm.
+ * Implements the GetDelta algorithm.
  *
  * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null.
  *
  * @returns {number} -  the number of allowed write-ins + 1.
  */
-export function getDeltaHat(primesMappingTable: PrimesMappingTable): number {
+export function getDelta(primesMappingTable: PrimesMappingTable): number {
 	checkNotNull(primesMappingTable);
 
 	// Operation

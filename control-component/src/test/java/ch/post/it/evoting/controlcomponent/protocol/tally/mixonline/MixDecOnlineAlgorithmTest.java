@@ -114,7 +114,8 @@ class MixDecOnlineAlgorithmTest {
 	@Test
 	@DisplayName("less than 2 partially decrypted votes throws an IllegalArgumentException")
 	void mixDecOnlineWithLessThanTwoPartiallyEncryptedVotesThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(1, l, delta_max, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(1, l, delta_max, nodeId, encryptedConfirmedVotesHash,
+				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(String.format("There must be at least 2 partially decrypted votes. [N_c_hat: %s]",
@@ -122,13 +123,14 @@ class MixDecOnlineAlgorithmTest {
 	}
 
 	@Test
-	@DisplayName("the partially decrypted votes having an element size different from delta_hat throws an IllegalArgumentException")
+	@DisplayName("the partially decrypted votes having an element size different from delta throws an IllegalArgumentException")
 	void mixDecryptOnlineWithPartiallyDecryptedVotesBadPhiSizeThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l + 1, delta_max, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l + 1, delta_max, nodeId, encryptedConfirmedVotesHash,
+				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(String.format(
-						"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [c_dec_j_minus_one_numberOfElements: %s, delta_hat: %s]",
+						"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [c_dec_j_minus_one_numberOfElements: %s, delta: %s]",
 						badMixDecOnlineInput.getPartiallyDecryptedVotes().getElementSize(), mixDecOnlineContext.getNumberOfAllowedWriteInsPlusOne()),
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -137,12 +139,13 @@ class MixDecOnlineAlgorithmTest {
 	@DisplayName("the partially decrypted votes having an element size greater than delta_max throws an IllegalArgumentException")
 	void mixDecryptOnlineWithPartiallyDecryptedVotesElementSizeGreaterThanDeltaThrows() {
 		mixDecOnlineContext = generateMixDecryptContext(delta_max + 1);
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, delta_max + 1, delta_max, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, delta_max + 1, delta_max, nodeId, encryptedConfirmedVotesHash,
+				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
 		assertEquals(
 				String.format(
-						"Each partially decrypted vote must not have more elements than the electoral board public key. [delta_hat: %s, delta_max: %s]",
+						"Each partially decrypted vote must not have more elements than the electoral board public key. [delta: %s, delta_max: %s]",
 						badMixDecOnlineInput.getPartiallyDecryptedVotes().getElementSize(), badMixDecOnlineInput.getElectoralBoardPublicKey().size()),
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -150,10 +153,12 @@ class MixDecOnlineAlgorithmTest {
 	@Test
 	@DisplayName("delta_sup smaller than delta_max throws an IllegalArgumentException")
 	void mixDecryptOnlineWithDeltaSupSmallerThanDeltaThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l, delta_sup + 1, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l, delta_sup + 1, nodeId, encryptedConfirmedVotesHash,
+				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
-		assertEquals(String.format("The electoral board public key must not have more elements than the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+		assertEquals(String.format(
+						"The electoral board public key must not have more elements than the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 						badMixDecOnlineInput.getElectoralBoardPublicKey().size(), delta_sup),
 				Throwables.getRootCause(exception).getMessage());
 	}

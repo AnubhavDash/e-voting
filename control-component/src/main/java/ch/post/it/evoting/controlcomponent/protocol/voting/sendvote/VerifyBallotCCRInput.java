@@ -194,11 +194,11 @@ public class VerifyBallotCCRInput {
 			checkNotNull(plaintextEqualityProof);
 
 			// Size checks.
-			final int delta_hat = encryptedVote.size();
-			checkArgument(delta_hat > 0, "The size of the encrypted vote must be strictly positive. [numberOfAllowedWriteInsPlusOne: %s]", delta_hat);
-			checkArgument(delta_hat <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
-					"The size of the encrypted vote must be smaller or equal to the maximum number of writing options + 1. [numberOfAllowedWriteInsPlusOne: %s]",
-					delta_hat);
+			final int delta = encryptedVote.size();
+			checkArgument(delta > 0, "The size of the encrypted vote must be strictly positive. [delta: %s]", delta);
+			checkArgument(delta <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+					"The size of the encrypted vote must be smaller or equal to the maximum number of writing options + 1. [delta: %s]",
+					delta);
 			checkArgument(exponentiatedEncryptedVote.size() == 1,
 					"The size of the exponentiated encrypted vote must be equal to 1.");
 			final int psi = encryptedPartialChoiceReturnCodes.size();
@@ -224,9 +224,9 @@ public class VerifyBallotCCRInput {
 					psi, psi_max);
 
 			final int delta_max = electionPublicKey.size();
-			checkArgument(delta_hat <= delta_max,
-					"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta_hat: %s, delta_max: %s]",
-					delta_hat, delta_max);
+			checkArgument(delta <= delta_max,
+					"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta: %s, delta_max: %s]",
+					delta, delta_max);
 
 			return new VerifyBallotCCRInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
 					encryptedPartialChoiceReturnCodes, verificationCardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey,

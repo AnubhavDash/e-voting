@@ -94,7 +94,7 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 		assertEquals(String.format(
-						"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta_hat: %s, delta_max: %s]",
+						"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta: %s, delta_max: %s]",
 						wrongEncryptedVote.size(),
 						electionPublicKey.size()),
 				Throwables.getRootCause(exception).getMessage());

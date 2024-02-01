@@ -75,7 +75,7 @@ public class MixDecOnlineAlgorithm {
 		final String ee = context.getElectionEventId();
 		final String bb = context.getBallotBoxId();
 		final int j = nodeId;
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
+		final int delta = context.getNumberOfAllowedWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_j_minus_one = input.getPartiallyDecryptedVotes();
@@ -93,9 +93,9 @@ public class MixDecOnlineAlgorithm {
 		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 
 		// Cross-checks.
-		checkArgument(c_dec_j_minus_one.getElementSize() == delta_hat,
-				"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [c_dec_j_minus_one_numberOfElements: %s, delta_hat: %s]",
-				c_dec_j_minus_one.getElementSize(), delta_hat);
+		checkArgument(c_dec_j_minus_one.getElementSize() == delta,
+				"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [c_dec_j_minus_one_numberOfElements: %s, delta: %s]",
+				c_dec_j_minus_one.getElementSize(), delta);
 		checkArgument(delta_max == EL_sk_j.size(),
 				"The electoral board public key must have as many elements as the CCM election keys. [EB_pk size: %s, EL_sk_j size: %s]",
 				delta_max, EL_sk_j.size());
@@ -103,9 +103,9 @@ public class MixDecOnlineAlgorithm {
 		// Require.
 		// hvcj = hvc1 = hvc2 = hvc3 = hvc4 ensured by MixDecOnlineInput.
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
-		checkArgument(delta_hat <= delta_max,
-				"Each partially decrypted vote must not have more elements than the electoral board public key. [delta_hat: %s, delta_max: %s]",
-				delta_hat, delta_max);
+		checkArgument(delta <= delta_max,
+				"Each partially decrypted vote must not have more elements than the electoral board public key. [delta: %s, delta_max: %s]",
+				delta, delta_max);
 		checkArgument(delta_max <= delta_sup,
 				"The electoral board public key must not have more elements than the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 				delta_max, delta_sup);

@@ -66,7 +66,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, primesMappingTableAlgorithms);
 
 		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
-		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(1);
+		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(1);
 	}
 
 	private GroupVector<ExponentiationProof, ZqGroup> genRandomExponentiationProofVector() {

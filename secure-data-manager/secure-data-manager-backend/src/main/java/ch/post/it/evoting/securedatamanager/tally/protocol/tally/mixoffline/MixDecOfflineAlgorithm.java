@@ -71,8 +71,8 @@ public class MixDecOfflineAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>there are less than 2 votes.</li>
-	 *                                      <li>the partially encrypted votes do not have exactly number of allowed write-ins + 1 elements</li>
-	 *                                      <li>the partially encrypted votes have more elements than the electoral board keys</li>
+	 *                                      <li>the partially encrypted votes do not have exactly number of allowed write-ins + 1 elements.</li>
+	 *                                      <li>the partially encrypted votes have more elements than the electoral board keys.</li>
 	 *                                      <li>there is less than 2 electoral board members.</li>
 	 *                                  </ul>
 	 */
@@ -91,7 +91,7 @@ public class MixDecOfflineAlgorithm {
 		final BigInteger q = group.getQ();
 		final String ee = context.getElectionEventId();
 		final String bb = context.getBallotBoxId();
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
+		final int delta = context.getNumberOfAllowedWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = input.partiallyDecryptedVotes();
@@ -100,9 +100,9 @@ public class MixDecOfflineAlgorithm {
 				.toList();
 
 		// Cross-checks.
-		checkArgument(c_dec_4.getElementSize() == delta_hat,
-				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
-				c_dec_4.getElementSize(), delta_hat);
+		checkArgument(c_dec_4.getElementSize() == delta,
+				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta: %s]",
+				c_dec_4.getElementSize(), delta);
 
 		// Require.
 		final int N_c_hat = c_dec_4.size();
@@ -114,7 +114,7 @@ public class MixDecOfflineAlgorithm {
 
 		// Operation.
 		final List<ZqElement> EB_sk_elements = new ArrayList<>();
-		for (int i = 0; i < delta_hat; i++) {
+		for (int i = 0; i < delta; i++) {
 			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
 					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
 							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));

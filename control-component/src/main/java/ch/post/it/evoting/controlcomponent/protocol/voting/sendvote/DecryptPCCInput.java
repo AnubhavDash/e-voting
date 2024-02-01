@@ -217,11 +217,11 @@ public class DecryptPCCInput {
 					"The other CCR's exponentiation proofs' group must have the same order as the encrypted vote's group.");
 
 			// Requires
-			final int delta_hat = encryptedVote.size();
 			final int psi = exponentiatedGammaElements.size();
-			checkArgument(delta_hat - 1 <= psi,
-					"The number of allowed write-ins must be smaller or equal to the number of selectable voting options. [delta_hat: %s, psi: %s]",
-					delta_hat, psi);
+			final int delta = encryptedVote.size();
+			checkArgument(delta - 1 <= psi,
+					"The number of allowed write-ins must be smaller or equal to the number of selectable voting options. [delta - 1: %s, psi: %s]",
+					delta - 1, psi);
 
 			final int psi_max = otherCcrChoiceReturnCodesEncryptionKeys.getElementSize();
 			checkArgument(psi <= psi_max,

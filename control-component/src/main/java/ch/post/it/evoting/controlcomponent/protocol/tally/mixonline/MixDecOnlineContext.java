@@ -17,7 +17,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>ee, the election event id. Not null and valid UUID.</li>
  *     <li>bb, the ballot box id. Not null and a valid UUID.</li>
- *     <li>delta_hat, the number of allowed write-ins plus one. Strictly positive.</li>
+ *     <li>&delta;, the number of allowed write-ins plus one. Strictly positive.</li>
  * </ul>
  */
 public class MixDecOnlineContext {

@@ -17,7 +17,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  *     <li>(p, q, g), the encryption group. Non-null.</li>
  *     <li>ee, the election event id. A valid UUID.</li>
  *     <li>bb, the ballot box id. A valid UUID.</li>
- *     <li>delta_hat, the number of allowed write-ins + 1. Strictly positive.</li>
+ *     <li>&delta;, the number of allowed write-ins + 1. Strictly positive.</li>
  * </ul>
  */
 public class MixDecOfflineContext {
@@ -89,7 +89,7 @@ public class MixDecOfflineContext {
 			checkNotNull(encryptionGroup);
 			validateUUID(electionEventId);
 			validateUUID(ballotBoxId);
-			checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
+			checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta: %s]",
 					numberOfAllowedWriteInsPlusOne);
 
 			return new MixDecOfflineContext(encryptionGroup, electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne);

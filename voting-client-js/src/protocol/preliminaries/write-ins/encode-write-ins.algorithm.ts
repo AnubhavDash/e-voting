@@ -16,7 +16,7 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
  *
  * @param {EncodeWriteInsContext} context - the EncodeWriteIns context.
  * @param {string[]} selectedWriteIns - s_hat, the vector of selected write-ins.
- * @param {number} numberOfAllowedWriteInsPlusOne - delta_hat
+ * @param {number} numberOfAllowedWriteInsPlusOne - delta
  * @returns {GqElement} - y, the mapped value.
  */
 export function EncodeWriteIns(
@@ -26,8 +26,8 @@ export function EncodeWriteIns(
 ): GroupVector<GqElement, GqGroup> {
 	const s_hat: string[] = checkNotNull(selectedWriteIns);
 	const k: number = s_hat.length;
-	const delta_hat: number = checkNotNull(numberOfAllowedWriteInsPlusOne);
-	checkArgument(0 <= k && k <= delta_hat - 1);
+	const delta: number = checkNotNull(numberOfAllowedWriteInsPlusOne);
+	checkArgument(0 <= k && k <= delta - 1);
 
 	let w_i: GqElement[] = [];
 	for (let i: number = 0; i < k; i++) {
@@ -35,7 +35,7 @@ export function EncodeWriteIns(
 	}
 
 	const writeInDummyValue: GqElement = GqElement.fromValue(ImmutableBigInteger.ONE, context.encryptionGroup);
-	for (let i: number = k; i < delta_hat - 1; i++) {
+	for (let i: number = k; i < delta - 1; i++) {
 		w_i[i] = writeInDummyValue;
 	}
 

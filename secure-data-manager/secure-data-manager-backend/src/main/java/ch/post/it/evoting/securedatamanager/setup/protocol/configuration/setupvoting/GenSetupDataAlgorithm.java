@@ -114,7 +114,7 @@ public class GenSetupDataAlgorithm {
 
 			n_max = Math.max(n_max, pTable_vcs.size());
 			psi_max = Math.max(psi_max, primesMappingTableAlgorithms.getPsi(pTable_vcs));
-			delta_max = Math.max(delta_max, primesMappingTableAlgorithms.getDeltaHat(pTable_vcs));
+			delta_max = Math.max(delta_max, primesMappingTableAlgorithms.getDelta(pTable_vcs));
 
 			pTable.put(vcs, pTable_vcs);
 		}

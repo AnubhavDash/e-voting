@@ -46,7 +46,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static final int PSI_MAX = 6;
 	private static final int PSI = 5;
 	private static final int DELTA_MAX = 1;
-	private static final int DELTA_HAT = DELTA_MAX;
+	private static final int DELTA = DELTA_MAX;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -99,7 +99,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 				.build();
 
 		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
-		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT);
+		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(DELTA);
 	}
 
 	@Test
@@ -154,7 +154,8 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));
 		assertEquals(String.format(
-						"The encrypted partial Choice Return Codes size must be equal to number of selectable voting options. [psi: %s]", 4),
+						"The encrypted partial Choice Return Codes size must be equal to number of selectable voting options. [E2_size: %s, psi: %s]",
+						PSI, PSI - 1),
 				Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -173,13 +174,13 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	@Test
 	@DisplayName("numberOfAllowedWriteInsPlusOne bigger than delta_max throws IllegalArgumentException")
-	void wrongSizeDeltaHat() {
-		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT + 1);
+	void wrongSizeDelta() {
+		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(DELTA + 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));
-		assertEquals(String.format("The encrypted vote size must be equal to the number of allowed write-ins + 1. [delta_hat: %s]",
-						DELTA_HAT + 1),
+		assertEquals(String.format("The encrypted vote size must be equal to the number of allowed write-ins + 1. [E1_size: %s, delta: %s]",
+						DELTA, DELTA + 1),
 				Throwables.getRootCause(exception).getMessage());
 	}
 

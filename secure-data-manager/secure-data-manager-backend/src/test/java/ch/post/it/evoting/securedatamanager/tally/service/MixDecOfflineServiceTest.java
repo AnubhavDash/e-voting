@@ -82,7 +82,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 
 		final IdentifierValidationService identifierValidationService = new IdentifierValidationService(electionEventService, ballotBoxService);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
-		when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(1);
+		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(1);
 
 		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, electionEventContextPayloadService, mixDecOfflineAlgorithm,
 				signatureKeystoreSdmTallyService, identifierValidationService, primesMappingTableAlgorithms);

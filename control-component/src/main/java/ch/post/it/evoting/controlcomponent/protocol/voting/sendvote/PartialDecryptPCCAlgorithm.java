@@ -80,7 +80,7 @@ public class PartialDecryptPCCAlgorithm {
 		final String ee = context.getElectionEventId();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
-		final int delta_hat = primesMappingTableAlgorithms.getDeltaHat(pTable);
+		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -96,9 +96,9 @@ public class PartialDecryptPCCAlgorithm {
 
 		// Cross-checks.
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
-				"There must be numberOfSelectableVotingOptions encrypted partial Choice Return Codes. [numberOfSelectableVotingOptions: %s]", psi);
-		checkArgument(input.getEncryptedVote().size() == delta_hat,
-				"There must be numberOfAllowedWriteInsPlusOne encrypted vote elements. [numberOfAllowedWriteInsPlusOne: %s]", delta_hat);
+				"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi);
+		checkArgument(input.getEncryptedVote().size() == delta,
+				"There must be delta encrypted vote elements. [delta: %s]", delta);
 
 		// Require.
 		// Ensure vc_id ∉ L_decPCC,j.

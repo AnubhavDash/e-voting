@@ -61,7 +61,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
 
-	private static final int DELTA_HAT = 1;
+	private static final int DELTA = 1;
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
@@ -115,7 +115,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.build();
 
 			when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
-			when(primesMappingTableAlgorithms.getDeltaHat(any())).thenReturn(DELTA_HAT);
+			when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(DELTA);
 		}
 
 		@Test
@@ -177,7 +177,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));
 			assertEquals(String.format(
-							"There must be numberOfSelectableVotingOptions encrypted partial Choice Return Codes. [numberOfSelectableVotingOptions: %s]", 6),
+							"There must be psi encrypted partial Choice Return Codes. [psi: %s]", 6),
 					Throwables.getRootCause(exception).getMessage());
 
 		}
@@ -193,12 +193,12 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setPrimesMappingTable(primesMappingTable)
 					.build();
 
-			when(primesMappingTableAlgorithms.getDeltaHat(primesMappingTable)).thenReturn(DELTA_HAT + 1);
+			when(primesMappingTableAlgorithms.getDelta(primesMappingTable)).thenReturn(DELTA + 1);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(otherContext, input));
 			assertEquals(
-					String.format("There must be numberOfAllowedWriteInsPlusOne encrypted vote elements. [numberOfAllowedWriteInsPlusOne: %s]", 2),
+					String.format("There must be delta encrypted vote elements. [delta: %s]", 2),
 					Throwables.getRootCause(exception).getMessage());
 
 		}

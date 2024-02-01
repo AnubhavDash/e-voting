@@ -108,7 +108,7 @@ public class MixDecOfflineService {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = controlComponentShufflePayload.getVerifiableDecryptions()
 				.getCiphertexts();
 
-		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDeltaHat(primesMappingTable);
+		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 
 		final MixDecOfflineContext mixDecOfflineContext = new MixDecOfflineContext.Builder()
 				.setEncryptionGroup(encryptionGroup)

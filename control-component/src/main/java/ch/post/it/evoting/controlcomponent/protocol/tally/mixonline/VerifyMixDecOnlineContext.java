@@ -18,7 +18,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  *     <li>j, the node id. In range [2, 4].</li>
  *     <li>ee, the election event id. Not null and valid UUID.</li>
  *     <li>bb, the ballot box id. Not null and a valid UUID.</li>
- *     <li>delta_hat, the number of allowed write-ins plus one. Strictly positive.</li>
+ *     <li>&delta;, the number of allowed write-ins plus one. Strictly positive.</li>
  * </ul>
  */
 public record VerifyMixDecOnlineContext(GqGroup encryptionGroup, int nodeId, String electionEventId, String ballotBoxId,

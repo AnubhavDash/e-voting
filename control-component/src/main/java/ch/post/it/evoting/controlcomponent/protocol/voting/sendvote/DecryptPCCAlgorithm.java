@@ -74,7 +74,7 @@ public class DecryptPCCAlgorithm {
 		final String ee = context.getElectionEventId();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
-		final int delta_hat = primesMappingTableAlgorithms.getDeltaHat(pTable);
+		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -88,10 +88,10 @@ public class DecryptPCCAlgorithm {
 
 		// Cross-checks.
 		checkArgument(E2.size() == psi, "The encrypted partial Choice Return Codes size must be equal to psi. [psi: %s]", psi);
-		checkArgument(E1.size() == delta_hat, "The encrypted vote size must be equal to delta_hat. [delta_hat: %s]", delta_hat);
+		checkArgument(E1.size() == delta, "The encrypted vote size must be equal to delta. [delta: %s]", delta);
 
 		// Require.
-		// delta_hat - 1 <= psi <= psi_max is ensured by DecryptPCCInput.
+		// delta - 1 <= psi <= psi_max is ensured by DecryptPCCInput.
 
 		// Operations.
 		for (int index = 0; index < j_hat.size(); index++) {

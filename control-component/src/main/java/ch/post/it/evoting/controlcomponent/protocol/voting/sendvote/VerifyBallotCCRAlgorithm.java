@@ -61,8 +61,8 @@ public class VerifyBallotCCRAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
-	 *                                      <li>The encrypted vote size is not equal to numberOfAllowedWriteInsPlusOne.</li>
-	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to numberOfSelectableVotingOptions.</li>
+	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to &psi;.</li>
+	 *                                      <li>The encrypted vote size is not equal to &delta;.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -79,7 +79,7 @@ public class VerifyBallotCCRAlgorithm {
 		final String vcs = context.verificationCardSetId();
 		final PrimesMappingTable pTable = context.primesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
-		final int delta_hat = primesMappingTableAlgorithms.getDeltaHat(pTable);
+		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -94,13 +94,14 @@ public class VerifyBallotCCRAlgorithm {
 
 		// Cross size checks.
 		checkArgument(E2.size() == psi,
-				"The encrypted partial Choice Return Codes size must be equal to number of selectable voting options. [psi: %s]", psi);
-		checkArgument(E1.size() == delta_hat,
-				"The encrypted vote size must be equal to the number of allowed write-ins + 1. [delta_hat: %s]", delta_hat);
+				"The encrypted partial Choice Return Codes size must be equal to number of selectable voting options. [E2_size: %s, psi: %s]",
+				E2.size(), psi);
+		checkArgument(E1.size() == delta,
+				"The encrypted vote size must be equal to the number of allowed write-ins + 1. [E1_size: %s, delta: %s]", E1.size(), delta);
 
 		// Require.
 		// psi <= psi_max ensured by VerifyBallotCCRInput.
-		// delta_hat <= delta_max ensured by VerifyBallotCCRInput.
+		// delta <= delta_max ensured by VerifyBallotCCRInput.
 
 		// Operation.
 		final GqElement gamma_2 = E2.getGamma();
