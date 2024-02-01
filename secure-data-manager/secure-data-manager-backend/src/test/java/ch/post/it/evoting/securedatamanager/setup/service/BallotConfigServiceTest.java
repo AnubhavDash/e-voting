@@ -42,6 +42,7 @@ import ch.post.it.evoting.securedatamanager.shared.repository.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -68,7 +69,7 @@ class BallotConfigServiceTest {
 	@Mock
 	private BallotRepository ballotRepositoryMock;
 	@Mock
-	private PrimesMappingTableService primesMappingTableService;
+	private ElectionEventContextPayloadService electionEventContextPayloadService;
 	@Mock
 	private BallotBoxService ballotBoxService;
 
@@ -205,7 +206,7 @@ class BallotConfigServiceTest {
 		final JsonObject jsonObject = JsonUtils.getJsonObject(value);
 
 		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GroupTestData.getLargeGqGroup());
-		when(primesMappingTableService.load(anyString(), anyString())).thenReturn(primesMappingTable);
+		when(electionEventContextPayloadService.loadPrimesMappingTable(anyString(), anyString())).thenReturn(primesMappingTable);
 
 		when(ballotBoxService.listBallotBoxIds(anyString())).thenReturn(List.of(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())));
 		when(votingCardSetRepository.getVerificationCardSetIdByBallotBox(anyString())).thenReturn(

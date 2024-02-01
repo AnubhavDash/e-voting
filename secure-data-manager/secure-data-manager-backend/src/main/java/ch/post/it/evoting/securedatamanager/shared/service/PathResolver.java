@@ -115,24 +115,6 @@ public class PathResolver {
 	}
 
 	/**
-	 * Provides the directory path in the SDM workspace to the primes mapping tables.
-	 * <p>
-	 * The path corresponds to the location
-	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value
-	 * Constants#CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES}.
-	 *
-	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
-	 * @return the primes mapping tables path.
-	 */
-	public Path resolvePrimesMappingTablesPath(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		final Path offlinePath = resolveOfflinePath(electionEventId);
-
-		return offlinePath.resolve(Constants.CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES);
-	}
-
-	/**
 	 * Provides the directory path in the SDM workspace to the verification card secret keys.
 	 * <p>
 	 * The path corresponds to the location

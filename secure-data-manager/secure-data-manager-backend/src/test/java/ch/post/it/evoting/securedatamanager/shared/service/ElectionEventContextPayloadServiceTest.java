@@ -17,6 +17,10 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +34,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -44,10 +51,11 @@ class ElectionEventContextPayloadServiceTest {
 	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD = "614bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
-	protected static GqGroup gqGroup;
+	private static final String NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE = "Requested election event context payload is not present. [electionEventId: %s]";
 	private static String electionEventId;
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
+	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	@BeforeAll
@@ -55,9 +63,8 @@ class ElectionEventContextPayloadServiceTest {
 			@TempDir
 			final Path tempDir) throws URISyntaxException, IOException {
 		objectMapper = DomainObjectMapper.getNewInstance();
-		gqGroup = GroupTestData.getLargeGqGroup();
 
-		final ElectionEventContextPayload electionEventContextPayload = genElectionEventContextPayload();
+		electionEventContextPayload = genElectionEventContextPayload();
 		electionEventContextPayload.setSignature(new CryptoPrimitivesSignature(createHash().recursiveHash(electionEventContextPayload)));
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
@@ -169,15 +176,170 @@ class ElectionEventContextPayloadServiceTest {
 		}
 
 		@Test
-		@DisplayName("existing election event with missing payload throws IllegalStateException")
+		@DisplayName("missing payload throws IllegalStateException")
 		void loadMissingPayload() {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventContextPayloadService.load(NOT_EXISTING_ELECTION_EVENT_PAYLOAD));
 
-			final String errorMessage = String.format("Requested election event context payload is not present. [electionEventId: %s]",
-					NOT_EXISTING_ELECTION_EVENT_PAYLOAD);
+			final String errorMessage = String.format(NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE, NOT_EXISTING_ELECTION_EVENT_PAYLOAD);
+			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+		}
+	}
+
+	@Nested
+	@DisplayName("loading encryption group")
+	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+	class LoadEncryptionGroupTest {
+
+		@Test
+		@DisplayName("with existing election event returns expected encryption group")
+		void loadEncryptionGroupExistingElectionEvent() {
+			final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
+
+			assertEquals(electionEventContextPayload.getEncryptionGroup(), encryptionGroup);
+		}
+
+		@Test
+		@DisplayName("with invalid election event id throws FailedValidationException")
+		void loadEncryptionGroupInvalidElectionEventId() {
+			assertThrows(FailedValidationException.class, () -> electionEventContextPayloadService.loadEncryptionGroup(INVALID_ID));
+		}
+
+		@Test
+		@DisplayName("with missing payload throws IllegalStateException")
+		void loadEncryptionGroupMissingPayload() {
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> electionEventContextPayloadService.loadEncryptionGroup(NOT_EXISTING_ELECTION_EVENT_PAYLOAD));
+
+			final String errorMessage = String.format(NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE, NOT_EXISTING_ELECTION_EVENT_PAYLOAD);
+			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+		}
+	}
+
+	@Nested
+	@DisplayName("loading small primes")
+	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+	class LoadSmallPrimesTest {
+
+		@Test
+		@DisplayName("with existing election event returns expected encryption group")
+		void loadSmallPrimesExistingElectionEvent() {
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimes = electionEventContextPayloadService.loadSmallPrimes(electionEventId);
+
+			assertEquals(electionEventContextPayload.getSmallPrimes(), smallPrimes);
+		}
+
+		@Test
+		@DisplayName("with invalid election event id throws FailedValidationException")
+		void loadSmallPrimesInvalidElectionEventId() {
+			assertThrows(FailedValidationException.class, () -> electionEventContextPayloadService.loadSmallPrimes(INVALID_ID));
+		}
+
+		@Test
+		@DisplayName("with missing payload throws IllegalStateException")
+		void loadSmallPrimesMissingPayload() {
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> electionEventContextPayloadService.loadSmallPrimes(NOT_EXISTING_ELECTION_EVENT_PAYLOAD));
+
+			final String errorMessage = String.format(NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE, NOT_EXISTING_ELECTION_EVENT_PAYLOAD);
+			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+		}
+	}
+
+	@Nested
+	@DisplayName("loading all primes mapping tables")
+	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+	class LoadAllPrimesMappingTablesTest {
+
+		@Test
+		@DisplayName("with existing election event returns expected encryption group")
+		void loadAllPrimesMappingTablesExistingElectionEvent() {
+			final Map<String, PrimesMappingTable> allPrimesMappingTables = electionEventContextPayloadService.loadAllPrimesMappingTables(
+					electionEventId);
+
+			final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
+					.verificationCardSetContexts();
+			assertEquals(verificationCardSetContexts.size(), allPrimesMappingTables.size());
+			assertTrue(verificationCardSetContexts.stream()
+					.map(VerificationCardSetContext::getVerificationCardSetId)
+					.allMatch(allPrimesMappingTables::containsKey));
+			assertEquals(verificationCardSetContexts.stream()
+							.map(VerificationCardSetContext::getPrimesMappingTable)
+							.collect(Collectors.toSet()),
+					new HashSet<>(allPrimesMappingTables.values()));
+		}
+
+		@Test
+		@DisplayName("with invalid election event id throws FailedValidationException")
+		void loadAllPrimesMappingTablesInvalidElectionEventId() {
+			assertThrows(FailedValidationException.class, () -> electionEventContextPayloadService.loadAllPrimesMappingTables(INVALID_ID));
+		}
+
+		@Test
+		@DisplayName("with missing payload throws IllegalStateException")
+		void loadAllPrimesMappingTablesMissingPayload() {
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> electionEventContextPayloadService.loadAllPrimesMappingTables(NOT_EXISTING_ELECTION_EVENT_PAYLOAD));
+
+			final String errorMessage = String.format(NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE, NOT_EXISTING_ELECTION_EVENT_PAYLOAD);
+			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+		}
+	}
+
+	@Nested
+	@DisplayName("loading primes mapping table")
+	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+	class LoadPrimesMappingTableTest {
+
+		@Test
+		@DisplayName("with existing election event and verification card set returns expected encryption group")
+		void loadPrimesMappingTableExistingElectionEvent() {
+			final VerificationCardSetContext verificationCardSetContext = electionEventContextPayload.getElectionEventContext()
+					.verificationCardSetContexts()
+					.get(0);
+			final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(
+					electionEventId, verificationCardSetContext.getVerificationCardSetId());
+
+			assertEquals(verificationCardSetContext.getPrimesMappingTable(), primesMappingTable);
+		}
+
+		@Test
+		@DisplayName("with invalid ids throws FailedValidationException")
+		void loadPrimesMappingTableInvalidElectionEventId() {
+			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
+					.verificationCardSetContexts()
+					.get(0)
+					.getVerificationCardSetId();
+			assertThrows(FailedValidationException.class,
+					() -> electionEventContextPayloadService.loadPrimesMappingTable(INVALID_ID, verificationCardSetId));
+			assertThrows(FailedValidationException.class,
+					() -> electionEventContextPayloadService.loadPrimesMappingTable(electionEventId, INVALID_ID));
+		}
+
+		@Test
+		@DisplayName("with missing payload throws IllegalStateException")
+		void loadPrimesMappingTableMissingPayload() {
+			final String verificationCardSetId = electionEventContextPayload.getElectionEventContext()
+					.verificationCardSetContexts()
+					.get(0)
+					.getVerificationCardSetId();
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> electionEventContextPayloadService.loadPrimesMappingTable(NOT_EXISTING_ELECTION_EVENT_PAYLOAD, verificationCardSetId));
+
+			final String errorMessage = String.format(NOT_EXISTING_ELECTION_EVENT_PAYLOAD_MESSAGE, NOT_EXISTING_ELECTION_EVENT_PAYLOAD);
 			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 		}
 
+		@Test
+		@DisplayName("with missing verification card set throws IllegalStateException")
+		void loadPrimesMappingTableMissingVerificationCardSet() {
+			final String verificationCardSetId = "b77134dcf6e4de43849da92fa414bd3d";
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> electionEventContextPayloadService.loadPrimesMappingTable(electionEventId, verificationCardSetId));
+
+			final String errorMessage = String.format("Primes mapping table not found. [electionEventId: %s, verificationCardSetId: %s]",
+					electionEventId, verificationCardSetId);
+			assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+		}
 	}
 }

@@ -5,8 +5,11 @@ package ch.post.it.evoting.securedatamanager.shared.service;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.UncheckedIOException;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +23,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
@@ -134,6 +139,49 @@ public class ElectionEventContextPayloadService {
 		validateUUID(electionEventId);
 
 		return load(electionEventId).getSmallPrimes();
+	}
+
+	/**
+	 * Loads all the primes mapping tables for the given {@code electionEventId}.
+	 *
+	 * @param electionEventId the election event id for which to get the primes mapping tables. Must be non-null and a valid UUID.
+	 * @return the map of primes mapping tables with the verification card set id as key.
+	 * @throws FailedValidationException if {@code electionEventId} is not a valid UUID.
+	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
+	 */
+	@Cacheable("AllPrimesMappingTables")
+	public Map<String, PrimesMappingTable> loadAllPrimesMappingTables(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return load(electionEventId).getElectionEventContext()
+				.verificationCardSetContexts()
+				.stream()
+				.parallel()
+				.collect(Collectors.toMap(
+						VerificationCardSetContext::getVerificationCardSetId,
+						VerificationCardSetContext::getPrimesMappingTable
+				));
+	}
+
+	/**
+	 * Loads the primes mapping table for the given {@code electionEventId} and {@code verificationCardSetId}.
+	 *
+	 * @param electionEventId       the election event id for which to get the primes mapping table. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId the verification card set id for which to get the the primes mapping table. Must be non-null and a valid UUID.
+	 * @return the primes mapping table.
+	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} are not valid UUIDs.
+	 * @throws IllegalStateException     if the election event context payload is not found for this {@code electionEventId}.
+	 */
+	@Cacheable("PrimesMappingTable")
+	public PrimesMappingTable loadPrimesMappingTable(final String electionEventId, final String verificationCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+
+		final Map<String, PrimesMappingTable> allPrimesMappingTables = loadAllPrimesMappingTables(electionEventId);
+		checkState(allPrimesMappingTables.containsKey(verificationCardSetId),
+				"Primes mapping table not found. [electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId);
+
+		return allPrimesMappingTables.get(verificationCardSetId);
 	}
 
 }

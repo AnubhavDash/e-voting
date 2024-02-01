@@ -166,10 +166,9 @@ class ElectoralBoardConstitutionServiceTest {
 		final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(
 				electoralBoardHashesPayloadFileRepository);
 
-		final PrimesMappingTableService primesMappingTableServiceMock = mock(PrimesMappingTableService.class);
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup(),
 				1);
-		when(primesMappingTableServiceMock.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
+		when(electionEventContextPayloadService.loadPrimesMappingTable(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
 
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(
 				setupComponentPublicKeysPayloadService, signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);

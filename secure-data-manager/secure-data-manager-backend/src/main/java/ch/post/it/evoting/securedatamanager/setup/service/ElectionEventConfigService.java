@@ -6,15 +6,12 @@ package ch.post.it.evoting.securedatamanager.setup.service;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
-import java.util.Map;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
 import ch.post.it.evoting.securedatamanager.shared.domain.Status;
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventRepository;
@@ -32,7 +29,6 @@ public class ElectionEventConfigService {
 	private final GenSetupDataService genSetupDataService;
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
-	private final PrimesMappingTableService primesMappingTableService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ElectionEventContextPersistenceService electionEventContextPersistenceService;
@@ -41,14 +37,12 @@ public class ElectionEventConfigService {
 			final GenSetupDataService genSetupDataService,
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventRepository electionEventRepository,
-			final PrimesMappingTableService primesMappingTableService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
 			final ElectionEventContextPersistenceService electionEventContextPersistenceService) {
 		this.genSetupDataService = genSetupDataService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
-		this.primesMappingTableService = primesMappingTableService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.electionEventContextPersistenceService = electionEventContextPersistenceService;
@@ -76,14 +70,6 @@ public class ElectionEventConfigService {
 		// Persist the setup key pair.
 		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupDataOutput.getSetupKeyPair();
 		setupKeyPairService.save(electionEventId, setupKeyPair);
-
-		// Persist the primes mapping tables.
-		final Map<String, PrimesMappingTable> primesMappingTables = genSetupDataOutput.getPrimesMappingTables();
-		primesMappingTables.forEach((verificationCardSetId, primesMappingTable) -> {
-			primesMappingTableService.save(electionEventId, verificationCardSetId, primesMappingTable);
-			LOGGER.info("Successfully persisted the primes mapping table. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
-					verificationCardSetId);
-		});
 
 		if (electionEventDataGeneratorService.generate(electionEventId)) {
 			configurationEntityStatusService.update(Status.READY.name(), electionEventId, electionEventRepository);

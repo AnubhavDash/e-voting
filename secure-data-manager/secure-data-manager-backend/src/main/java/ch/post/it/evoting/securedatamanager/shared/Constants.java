@@ -75,8 +75,6 @@ public final class Constants {
 
 	public static final String CONFIG_DIR_NAME_VERIFICATION_CARD_SECRET_KEYS = "verificationCardSecretKeys";
 
-	public static final String CONFIG_DIR_NAME_PRIMES_MAPPING_TABLES = "primesMappingTables";
-
 	public static final String CONFIG_DIR_NAME_ONLINE = "ONLINE";
 
 	public static final String CONFIG_DIR_NAME_OUTPUT = "output";

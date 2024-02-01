@@ -35,6 +35,7 @@ import ch.post.it.evoting.securedatamanager.shared.repository.BallotRepository;
 import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.JsonUtils;
 
 /**
@@ -51,7 +52,7 @@ public class BallotConfigService {
 	private final BallotBoxService ballotBoxService;
 	private final BallotUpdateService ballotUpdateService;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final PrimesMappingTableService primesMappingTableService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 
 	public BallotConfigService(
@@ -60,14 +61,14 @@ public class BallotConfigService {
 			final BallotBoxService ballotBoxService,
 			final BallotUpdateService ballotUpdateService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final PrimesMappingTableService primesMappingTableService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		this.objectMapper = objectMapper;
 		this.ballotRepository = ballotRepository;
 		this.ballotBoxService = ballotBoxService;
 		this.ballotUpdateService = ballotUpdateService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.primesMappingTableService = primesMappingTableService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 	}
 
@@ -88,7 +89,8 @@ public class BallotConfigService {
 
 		final String ballotBoxId = ballotBoxService.listBallotBoxIds(ballotId).get(0);
 		final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetIdByBallotBox(ballotBoxId);
-		final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
+				verificationCardSetId);
 
 		final JsonObject updatedBallot = ballotUpdateService.updateOptionsRepresentation(electionEventId, modifiedBallot, primesMappingTable);
 		ballotRepository.updateBallotContests(ballotId, updatedBallot.getJsonArray(JsonConstants.CONTESTS).toString());

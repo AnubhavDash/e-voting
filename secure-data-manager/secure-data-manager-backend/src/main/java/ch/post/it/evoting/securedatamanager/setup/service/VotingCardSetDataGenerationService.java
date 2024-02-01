@@ -65,7 +65,6 @@ public class VotingCardSetDataGenerationService {
 	private final ElectionEventService electionEventService;
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final PrimesMappingTableService primesMappingTableService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
@@ -79,7 +78,6 @@ public class VotingCardSetDataGenerationService {
 			final ElectionEventService electionEventService,
 			final SetupKeyPairService setupKeyPairService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final PrimesMappingTableService primesMappingTableService,
 			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final NodeContributionsResponsesService nodeContributionsResponsesService,
@@ -90,7 +88,6 @@ public class VotingCardSetDataGenerationService {
 		this.electionEventService = electionEventService;
 		this.setupKeyPairService = setupKeyPairService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.primesMappingTableService = primesMappingTableService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
@@ -144,7 +141,8 @@ public class VotingCardSetDataGenerationService {
 					final int chunkId = encryptedNodeLongReturnCodeSharesChunk.getChunkId();
 
 					// Prepare and call CombineEncLongCodeShares algorithm
-					final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+					final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
+							verificationCardSetId);
 					final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()
 							.setEncryptionGroup(encryptionGroup)
 							.setElectionEventId(electionEventId)

@@ -57,7 +57,6 @@ public class ReturnCodesPayloadsGeneratedService {
 	private final ReturnCodesPayloadsPersistenceService returnCodesPayloadsPersistenceService;
 	private final ApplicationEventPublisher applicationEventPublisher;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final PrimesMappingTableService primesMappingTableService;
 	private final int chunkSize;
 
 	public ReturnCodesPayloadsGeneratedService(
@@ -68,7 +67,6 @@ public class ReturnCodesPayloadsGeneratedService {
 			final ApplicationEventPublisher applicationEventPublisher,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final PrimesMappingTableService primesMappingTableService,
 			@Value("${CMTable.chunk.size}")
 			final int chunkSize) {
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -77,7 +75,6 @@ public class ReturnCodesPayloadsGeneratedService {
 		this.returnCodesPayloadsPersistenceService = returnCodesPayloadsPersistenceService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.applicationEventPublisher = applicationEventPublisher;
-		this.primesMappingTableService = primesMappingTableService;
 		this.chunkSize = chunkSize;
 	}
 
@@ -180,7 +177,8 @@ public class ReturnCodesPayloadsGeneratedService {
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 
-		final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
+				verificationCardSetId);
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = primesMappingTable.getPTable().stream()
 				.parallel()
 				.map(PrimesMappingTableEntry::encodedVotingOption)

@@ -17,18 +17,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import com.google.common.collect.MoreCollectors;
-
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOptionEntry;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.setupvoting.VoterInitialCodes;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.Question;
+import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
@@ -66,18 +61,16 @@ public class VotingCardListMapper {
 	 * @param configuration               the configuration of the event.
 	 * @param voterInitialCodesPayloadMap the map of voter identification and voter initial codes payload.
 	 * @param primesMappingTableMap       the map of verificationCardSetId and primes mapping table.
-	 * @param ballotMap                   the map of verificationCardSetId and ballot.
 	 * @return the root object VotingCardList of the evoting-print file.
 	 * @throws NullPointerException if any input is null.
 	 */
 	public static VotingCardList toVotingCardList(final Configuration configuration,
 			final Map<String, VoterInitialCodesByVcs> voterInitialCodesPayloadMap, final Map<String, VoterReturnCodes> voterReturnCodesMap,
-			final Map<String, PrimesMappingTable> primesMappingTableMap, final Map<String, Ballot> ballotMap) {
+			final Map<String, PrimesMappingTable> primesMappingTableMap) {
 
 		checkNotNull(configuration);
 		checkNotNull(voterInitialCodesPayloadMap);
 		checkNotNull(primesMappingTableMap);
-		checkNotNull(ballotMap);
 
 		// Prepare reused list
 		final List<AuthorizationType> authorizationTypeList = configuration.getAuthorizations().getAuthorization();
@@ -112,7 +105,6 @@ public class VotingCardListMapper {
 							.collect(Collectors.toMap(ChoiceReturnCodeToEncodedVotingOptionEntry::encodedVotingOption,
 									ChoiceReturnCodeToEncodedVotingOptionEntry::choiceReturnCode));
 					final PrimesMappingTable primesMappingTable = primesMappingTableMap.get(voterInitialCodesByVcs.verificationCardSetId());
-					final Ballot ballot = ballotMap.get(voterInitialCodesByVcs.verificationCardSetId());
 
 					final VotingCardType votingCard = new VotingCardType();
 					votingCard.setVoterIdentification(voterIdentification);
@@ -129,7 +121,7 @@ public class VotingCardListMapper {
 					// Elections
 					if (!electionInformationTypeExtendedList.isEmpty()) {
 						votingCard.setElection(toElections(electionInformationTypeExtendedList, domainOfInfluenceList, primesMappingTable,
-								encodedVotingOptionToChoiceCodeMap, ballot));
+								encodedVotingOptionToChoiceCodeMap));
 					}
 
 					return votingCard;
@@ -261,7 +253,7 @@ public class VotingCardListMapper {
 
 	private static List<ElectionType> toElections(final List<ElectionInformationTypeExtended> electionInformationTypeExtendedList,
 			final List<String> domainOfInfluenceList, final PrimesMappingTable primesMappingTable,
-			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot) {
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap) {
 
 		return electionInformationTypeExtendedList.stream().parallel()
 				.filter(configurationElectionInformationTypeExtended -> domainOfInfluenceList.contains(
@@ -287,7 +279,7 @@ public class VotingCardListMapper {
 					if (configurationElectionInformationType.getElection().isWriteInsAllowed()) {
 						electionType.getWriteInCandidate()
 								.addAll(toWriteInsChoiceCodes(configurationElectionInformationType.getElection().getElectionIdentification(),
-										primesMappingTable, encodedVotingOptionToChoiceCodeMap, ballot, configurationElectionInformationType));
+										primesMappingTable, encodedVotingOptionToChoiceCodeMap, configurationElectionInformationType));
 					}
 
 					return electionType;
@@ -349,25 +341,14 @@ public class VotingCardListMapper {
 
 	private static List<WriteInCandidateType> toWriteInsChoiceCodes(final String electionIdentification,
 			final PrimesMappingTable primesMappingTable,
-			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap, final Ballot ballot,
+			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
 			final ElectionInformationType configurationElectionInformationType) {
 
-		// find contest for the election
-		final Contest electionContest = ballot.contests().stream()
+		// find all write-in aliases for all primes mapping table entries
+		final Set<String> allWriteInAliases = primesMappingTable.getPTable().stream()
 				.parallel()
-				.filter(contest -> contest.alias().equals(electionIdentification))
-				.collect(MoreCollectors.onlyElement());
-
-		// find all write-in aliases for all write-in attributes
-		final Set<String> allWriteInAliases = electionContest.questions().stream()
-				.parallel()
-				.filter(Question::writeIn)
-				.map(Question::writeInAttributes)
-				.flatMap(List::stream)
-				.map(writeInAttribute -> electionContest.attributes().stream()
-						.filter(electionAttributes -> electionAttributes.getId().equals(writeInAttribute))
-						.map(ElectionAttributes::getAlias)
-						.collect(MoreCollectors.onlyElement()))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
+				.map(PrimesMappingTableEntry::actualVotingOption)
 				.collect(Collectors.toSet());
 		checkState(allWriteInAliases.size() == configurationElectionInformationType.getWriteInCandidate().size(),
 				"The number of write-in aliases must be equal to the number of write-in candidates for the election. [electionIdentification: %s]",

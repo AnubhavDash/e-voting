@@ -49,8 +49,6 @@ class ElectionEventConfigServiceTest {
 	@Mock
 	private SetupKeyPairService setupKeyPairService;
 	@Mock
-	private PrimesMappingTableService primesMappingTableService;
-	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
 	private ElectionEventDataGeneratorService electionEventDataGeneratorService;
@@ -62,8 +60,7 @@ class ElectionEventConfigServiceTest {
 	@BeforeEach
 	void setUp() {
 		electionEventConfigService = new ElectionEventConfigService(genSetupDataService, setupKeyPairService, mock(ElectionEventRepository.class),
-				primesMappingTableService, configurationEntityStatusService, electionEventDataGeneratorService,
-				electionEventContextPersistenceService);
+				configurationEntityStatusService, electionEventDataGeneratorService, electionEventContextPersistenceService);
 	}
 
 	@BeforeAll

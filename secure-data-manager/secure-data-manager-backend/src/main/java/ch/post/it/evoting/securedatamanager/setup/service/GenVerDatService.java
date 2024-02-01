@@ -40,7 +40,6 @@ public class GenVerDatService {
 	private final GenVerDatAlgorithm genVerDatAlgorithm;
 	private final ElectionEventService electionEventService;
 	private final SetupKeyPairService setupKeyPairService;
-	private final PrimesMappingTableService primesMappingTableService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	@Value("${choiceCodeGenerationChunkSize:100}")
@@ -51,12 +50,10 @@ public class GenVerDatService {
 			final GenVerDatAlgorithm genVerDatAlgorithm,
 			final ElectionEventService electionEventService,
 			final SetupKeyPairService setupKeyPairService,
-			final PrimesMappingTableService primesMappingTableService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.genVerDatAlgorithm = genVerDatAlgorithm;
 		this.electionEventService = electionEventService;
 		this.setupKeyPairService = setupKeyPairService;
-		this.primesMappingTableService = primesMappingTableService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
@@ -79,7 +76,8 @@ public class GenVerDatService {
 		checkState(encryptionGroup.equals(setupPublicKey.getGroup()), "The group of the setup public key must be equal to the encryption group.");
 
 		// Retrieve the primes mapping table.
-		final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+		final PrimesMappingTable primesMappingTable = electionEventContextPayloadService.loadPrimesMappingTable(electionEventId,
+				verificationCardSetId);
 
 		// Build full-sized chunks (i.e. with `chunkSize` elements)
 		final int fullChunkCount = numberOfVotingCardsToGenerate / chunkSize;
