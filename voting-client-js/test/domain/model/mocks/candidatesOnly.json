@@ -12,26 +12,31 @@
 		{
 			"id": "84106a8b84104ef8a5bea3a9f748fd2c",
 			"representation": "100673",
+			"semantics": "NON_BLANK|Rot|Doris|Doris|1961-11-29",
 			"attribute": "7defa20679bc4582a1efcc7b33aed45a"
 		},
 		{
 			"id": "670db19029274b99a8a6795fab43c476",
 			"representation": "10069",
+			"semantics": "NON_BLANK|Gelb|Doris|Doris|1961-11-29",
 			"attribute": "e009fda34d674273bfd187b43c409a44"
 		},
 		{
 			"id": "e10518b168214f779736bef5d5a7ab9d",
 			"representation": "100613",
+			"semantics": "NON_BLANK|Grün|Doris|Doris|1961-11-29",
 			"attribute": "b09d8da03cbb49b785207080e66e338b"
 		},
 		{
 			"id": "3449e8e4a0ca4904bf9e05b248c73301",
 			"representation": "100559",
+			"semantics": "NON_BLANK|Blau|Doris|Doris|1961-11-29",
 			"attribute": "85bb39c30ba14d29999bd272da0412dd"
 		},
 		{
 			"id": "8ffd9fc3c1544e4cbb80b2bb265eaf11",
 			"representation": "100549",
+			"semantics": "NON_BLANK|Rosa|Doris|Doris|1961-11-29",
 			"attribute": "6d735c50a81e4b24b9fc721c6b18f82c"
 		}
 	],

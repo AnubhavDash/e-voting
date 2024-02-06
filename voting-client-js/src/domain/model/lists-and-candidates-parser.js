@@ -12,7 +12,7 @@ const CANDIDATES_QUESTION = 'candidates';
 
 module.exports = (function () {
 	const addCandidates = function (contest, rawContest, list) {
-      if (list.isBlank) {
+		if (list.isBlank) {
 			let hasCandidatesWriteIns = false;
 
 			const candidateQuestion = _.find(rawContest.questions, function (question) {
@@ -75,11 +75,11 @@ module.exports = (function () {
 			// If accumulation is allowed, then an option will have as many representations as
 			// the number of allowed accumulation, but from the user point of view, is still only one option.
 			// If no accumulation, then each option has only one representation => grouping options based on
-			// attribute will give us a way to create "unique options".
-			const groupedOptions = _.groupBy(options, 'attribute');
+			// semantics will give us a way to create "unique options".
+			const groupedOptions = _.groupBy(options, 'semantics');
 
-			_.each(Object.keys(groupedOptions), function (optionsAttribute) {
-				const similarOptions = groupedOptions[optionsAttribute];
+			_.each(Object.keys(groupedOptions), function (optionsSemantics) {
+				const similarOptions = groupedOptions[optionsSemantics];
 				// When grouping, at least one option will be available so is safe to make it the "primary" one
 				const option = similarOptions[0];
 				const attr = _.find(rawContest.attributes, {id: option.attribute});
