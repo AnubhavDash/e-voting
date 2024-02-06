@@ -26,7 +26,7 @@
 		<crypto-primitives-ts.version>1.4.0.4</crypto-primitives-ts.version>
 		<direct-trust-tool.version>${project.version}</direct-trust-tool.version>
 		<domain.version>${project.version}</domain.version>
-		<e-voting-libraries.version>1.4.0.56</e-voting-libraries.version>
+		<e-voting-libraries.version>1.4.0.59</e-voting-libraries.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<voter-portal.version>${project.version}</voter-portal.version>
 		<voting-client-js.version>${project.version}</voting-client-js.version>
@@ -638,7 +638,7 @@
 				<plugin>
 					<groupId>org.springframework.boot</groupId>
 					<artifactId>spring-boot-maven-plugin</artifactId>
-					<version>${spring-boot-maven-plugin.version}</version>
+					<version>${spring-boot.version}</version>
 					<configuration>
 						<layers>
 							<enabled>false</enabled>
