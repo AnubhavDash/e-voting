@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.setup.service;
+package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -16,9 +16,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataAlgorithm;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataInput;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
+import ch.post.it.evoting.securedatamanager.setup.service.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
 
@@ -73,7 +71,7 @@ public class GenSetupDataService {
 									.toList();
 						}));
 
-		final GenSetupDataInput genSetupDataInput = new GenSetupDataInput(seed, optionsInformationPerVerificationCardSetId);
-		return genSetupDataAlgorithm.genSetupData(genSetupDataInput);
+		final GenSetupDataContext genSetupDataContext = new GenSetupDataContext(optionsInformationPerVerificationCardSetId);
+		return genSetupDataAlgorithm.genSetupData(genSetupDataContext, seed);
 	}
 }

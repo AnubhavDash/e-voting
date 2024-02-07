@@ -43,12 +43,12 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 	 * Derives the base authentication challenge for the given election event from the given start voting key and extended authentication factor
 	 *
 	 * @param electionEventId                    ee, the identifier of the election event. Must be a valid UUID.
+	 * @param extendedAuthenticationFactorLength l<sub>EA</sub>, character length of the extended authentication factor. Must be part of the possible
+	 *                                           extended authentication factor character lengths.
 	 * @param startVotingKey                     SVK<sub>id</sub>, a start voting key. Must be a valid Base32 string without padding of length
 	 *                                           l<sub>SVK</sub>.
 	 * @param extendedAuthenticationFactor       EA<sub>id</sub>, an extended authentication factor. Must be a valid Base10 string of length
 	 *                                           l<sub>EA</sub>.
-	 * @param extendedAuthenticationFactorLength l<sub>EA</sub>, character length of the extended authentication factor. Must be part of the possible
-	 *                                           extended authentication factor character lengths.
 	 * @return the base authentication challenge as a string.
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if
@@ -63,15 +63,22 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 	 *                                   </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public String deriveBaseAuthenticationChallenge(final String electionEventId, final String startVotingKey,
-			final String extendedAuthenticationFactor, final int extendedAuthenticationFactorLength) {
-		final String ee = validateUUID(electionEventId);
-		final String SVK_id = validate(startVotingKey);
-		final String EA_id = validate(extendedAuthenticationFactor, extendedAuthenticationFactorLength);
+	public String deriveBaseAuthenticationChallenge(final String electionEventId, final int extendedAuthenticationFactorLength,
+			final String startVotingKey, final String extendedAuthenticationFactor) {
 
+		// Context.
+		final String ee = validateUUID(electionEventId);
+		final int l_EA = extendedAuthenticationFactorLength;
+
+		// Input.
+		final String SVK_id = validate(startVotingKey);
+		final String EA_id = validate(extendedAuthenticationFactor, l_EA);
+
+		// Operation.
 		final byte[] salt_auth = cutToBitLength(hash.recursiveHash(HashableString.from(ee), HashableString.from("hAuth")), 128);
 		final byte[] k = Bytes.concat(stringToByteArray(EA_id), stringToByteArray("Auth"), stringToByteArray(SVK_id));
 		final byte[] bhAuth_id = argon2.getArgon2id(k, salt_auth);
+		
 		return base64.base64Encode(bhAuth_id);
 	}
 }

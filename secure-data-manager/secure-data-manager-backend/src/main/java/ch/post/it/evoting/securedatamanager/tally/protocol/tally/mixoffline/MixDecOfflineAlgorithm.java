@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
@@ -44,6 +45,7 @@ import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
  * Implements the MixDecOffline algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isTally")
 public class MixDecOfflineAlgorithm {
 
 	private final Hash hash;
@@ -82,13 +84,14 @@ public class MixDecOfflineAlgorithm {
 		checkNotNull(input);
 
 		// Cross-group check.
-		checkArgument(context.getEncryptionGroup().equals(input.partiallyDecryptedVotes().getGroup()), "Context and input must have the same group.");
+		checkArgument(context.getEncryptionGroup().equals(input.partiallyDecryptedVotes().getGroup()),
+				"The context and input must have the same encryption group.");
 
 		final List<char[]> passwords = input.electoralBoardMembersPasswords().stream().map(char[]::clone).toList();
 
 		// Context.
-		final GqGroup group = context.getEncryptionGroup();
-		final BigInteger q = group.getQ();
+		final GqGroup p_q_g = context.getEncryptionGroup();
+		final BigInteger q = p_q_g.getQ();
 		final String ee = context.getElectionEventId();
 		final String bb = context.getBallotBoxId();
 		final int delta = context.getNumberOfAllowedWriteInsPlusOne();
@@ -122,7 +125,7 @@ public class MixDecOfflineAlgorithm {
 			// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
 		}
 		final ElGamalMultiRecipientPrivateKey EB_sk = new ElGamalMultiRecipientPrivateKey(GroupVector.from(EB_sk_elements));
-		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = ElGamalMultiRecipientKeyPair.from(EB_sk, group.getGenerator());
+		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = ElGamalMultiRecipientKeyPair.from(EB_sk, p_q_g.getGenerator());
 		final ElGamalMultiRecipientPublicKey EB_pk = EB_pk_EB_sk.getPublicKey();
 
 		final List<String> i_aux = List.of(ee, bb, "MixDecOffline");

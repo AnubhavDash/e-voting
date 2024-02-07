@@ -68,32 +68,31 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 		final int n = secureRandom.nextInt(1, 5);
 
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final ElGamalMultiRecipientPrivateKey setupSecretKey = new ElGamalMultiRecipientPrivateKey(
-				IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)
-						.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
-						.collect(GroupVector.toGroupVector()));
 		final List<String> correctnessInformation = IntStream.range(0, n)
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.toList();
+		final int N_e = secureRandom.nextInt(1, 10);
+		final List<String> verificationCardIds = IntStream.range(0, N_e)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
 
 		genCMTableContext = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
+				.setVerificationCardIds(verificationCardIds)
 				.setCorrectnessInformation(correctnessInformation)
+				.setMaximumNumberOfVotingOptions(MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)
 				.build();
 
-		final int N_e = secureRandom.nextInt(1, 10);
-		final List<String> verificationCardIds = IntStream.range(0, N_e)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.toList();
+		final ElGamalMultiRecipientPrivateKey setupSecretKey = new ElGamalMultiRecipientPrivateKey(
+				IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)
+						.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
+						.collect(GroupVector.toGroupVector()));
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(N_e,
 				n);
 		final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes = gqGroupGenerator.genRandomGqElementVector(N_e);
 
-		genCMTableInput = new GenCMTableInput(verificationCardIds, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes);
+		genCMTableInput = new GenCMTableInput(setupSecretKey, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes);
 	}
 
 	@Test
@@ -110,7 +109,7 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 				genCMTableInput.encryptedPreChoiceReturnCodes().size(), genCMTableInput.encryptedPreChoiceReturnCodes().getElementSize());
 		final GroupVector<GqElement, GqGroup> otherPreVoteCastReturnCodes = otherGqGroupGenerator.genRandomGqElementVector(
 				genCMTableInput.preVoteCastReturnCodes().size());
-		final GenCMTableInput otherGenCMTableInput = new GenCMTableInput(genCMTableInput.verificationCardIds(), otherEncryptedPreChoiceReturnCodes,
+		final GenCMTableInput otherGenCMTableInput = new GenCMTableInput(genCMTableInput.setupSecretKey(), otherEncryptedPreChoiceReturnCodes,
 				otherPreVoteCastReturnCodes);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -123,12 +122,16 @@ class GenCMTableAlgorithmTest extends TestGroupSetup {
 	void tooManyChoiceReturnCodesThrows() {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherEncryptedPreChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(
 				genCMTableInput.encryptedPreChoiceReturnCodes().size(), genCMTableInput.encryptedPreChoiceReturnCodes().getElementSize() + 1);
-		final GenCMTableInput otherGenCMTableInput = new GenCMTableInput(genCMTableInput.verificationCardIds(), otherEncryptedPreChoiceReturnCodes,
+		final GenCMTableInput otherGenCMTableInput = new GenCMTableInput(genCMTableInput.setupSecretKey(), otherEncryptedPreChoiceReturnCodes,
 				genCMTableInput.preVoteCastReturnCodes());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genCMTableAlgorithm.genCMTable(genCMTableContext, otherGenCMTableInput));
-		assertEquals("The correctness information and encrypted pre-Choice Return Code must have the same size n.", exception.getMessage());
+
+		final String expected = String.format(
+				"The size of the encrypted pre-Choice Return Code must be equal to the number of voting options. [n: %s]",
+				genCMTableContext.getCorrectnessInformation().size());
+		assertEquals(expected, exception.getMessage());
 	}
 
 	@Test

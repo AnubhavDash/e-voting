@@ -89,7 +89,7 @@ class GenSetupDataOutputTest {
 		final GenSetupDataOutput.Builder negativeMaximumNumberOfVotingOptions = outputBuilder.setMaximumNumberOfVotingOptions(-3);
 		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, negativeMaximumNumberOfVotingOptions::build);
 		String expected = String.format(
-				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				"The maximum number of voting options must be strictly greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
 				-3, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 
@@ -97,7 +97,7 @@ class GenSetupDataOutputTest {
 				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1);
 		exception = assertThrows(IllegalArgumentException.class, tooBigMaximumNumberOfVotingOptions::build);
 		expected = String.format(
-				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				"The maximum number of voting options must be strictly greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
 				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
@@ -108,7 +108,7 @@ class GenSetupDataOutputTest {
 		final GenSetupDataOutput.Builder negativeMaximumNumberOfSelections = outputBuilder.setMaximumNumberOfSelections(-3);
 		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, negativeMaximumNumberOfSelections::build);
 		String expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				"The maximum number of selections must be strictly greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 				-3, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 
@@ -116,7 +116,7 @@ class GenSetupDataOutputTest {
 				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 		exception = assertThrows(IllegalArgumentException.class, tooBigMaximumNumberOfSelections::build);
 		expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				"The maximum number of selections must be strictly greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}

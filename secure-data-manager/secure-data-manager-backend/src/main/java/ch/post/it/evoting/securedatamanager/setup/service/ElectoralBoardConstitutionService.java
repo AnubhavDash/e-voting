@@ -18,20 +18,14 @@ import org.springframework.stereotype.Service;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBAlgorithm;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBContext;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBInput;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBOutput;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBService;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 
 @Service
@@ -41,28 +35,25 @@ public class ElectoralBoardConstitutionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConstitutionService.class);
 
 	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
-	private final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm;
-	private final SetupTallyEBAlgorithm setupTallyEBAlgorithm;
+	private final GenVerCardSetKeysService genVerCardSetKeysService;
+	private final SetupTallyEBService setupTallyEBService;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
 	private final ElectionEventService electionEventService;
-	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectoralBoardConstitutionService(
 			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
-			final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm,
-			final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
+			final GenVerCardSetKeysService genVerCardSetKeysService,
+			final SetupTallyEBService setupTallyEBService,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
 			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
-			final ElectionEventService electionEventService,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+			final ElectionEventService electionEventService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
-		this.genVerCardSetKeysAlgorithm = genVerCardSetKeysAlgorithm;
-		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
+		this.genVerCardSetKeysService = genVerCardSetKeysService;
+		this.setupTallyEBService = setupTallyEBService;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
 		this.electionEventService = electionEventService;
-		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -103,34 +94,12 @@ public class ElectoralBoardConstitutionService {
 
 		LOGGER.debug("Loaded control component public keys. [electionEventId: {}]", electionEventId);
 
-		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
-		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		final int maximumNumberOfSelections = electionEventContext.maximumNumberOfSelections();
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysService.genVerCardSetKeys(electionEventId,
+				controlComponentPublicKeys);
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKey = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
-				.collect(GroupVector.toGroupVector());
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrjSchnorrProofs = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrjSchnorrProofs)
-				.collect(GroupVector.toGroupVector());
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = genVerCardSetKeysAlgorithm.genVerCardSetKeys(encryptionGroup,
-				electionEventId, maximumNumberOfSelections, ccrjChoiceReturnCodesEncryptionPublicKey, ccrjSchnorrProofs);
+		LOGGER.info("GenVerCardSetKeys algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
-				.collect(GroupVector.toGroupVector());
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccmSchnorrProofs = controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
-				.collect(GroupVector.toGroupVector());
-		final int maximumNumberOfWriteInsPlusOne = electionEventContext.maximumNumberOfWriteInsPlusOne();
-
-		final SetupTallyEBContext setupTallyEBContext = new SetupTallyEBContext(encryptionGroup, electionEventId, maximumNumberOfWriteInsPlusOne);
-		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmSchnorrProofs, passwords);
-
-		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
-
-		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBAlgorithm.setupTallyEB(setupTallyEBContext, setupTallyEBInput);
+		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBService.setupTallyEB(electionEventId, passwords, controlComponentPublicKeys);
 
 		LOGGER.info("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
 

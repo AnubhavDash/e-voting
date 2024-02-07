@@ -46,6 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.ElectionSetupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.shared.JsonConstants;
 import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;

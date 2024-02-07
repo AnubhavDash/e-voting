@@ -57,7 +57,9 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration.VerifyCCSchnorrProofsAlgorithm;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBAlgorithm;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setuptally.SetupTallyEBService;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerCardSetKeysService;
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.repository.SetupComponentPublicKeysPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
@@ -176,9 +178,14 @@ class ElectoralBoardConstitutionServiceTest {
 
 		when(electionEventContextPayloadService.load(ELECTION_EVENT_ID)).thenReturn(electionEventContextPayload);
 
+		final GenVerCardSetKeysService genVerCardSetKeysService = new GenVerCardSetKeysService(GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM,
+				electionEventServiceMock, electionEventContextPayloadService);
+		final SetupTallyEBService setupTallyEBService = new SetupTallyEBService(electionEventServiceMock, SETUP_TALLY_EB_ALGORITHM,
+				electionEventContextPayloadService);
+
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
-				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock, electionEventContextPayloadService);
+				genVerCardSetKeysService, setupTallyEBService, electoralBoardPersistenceService,
+				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock);
 	}
 
 	@Test

@@ -29,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.shared.domain.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.shared.domain.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.shared.domain.Status;

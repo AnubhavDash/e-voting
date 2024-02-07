@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -33,8 +34,8 @@ public class GetVoterAuthenticationDataAlgorithm {
 	/**
 	 * Derives the credentialID and hAuth from the start voting keys and extended authentication factors.
 	 *
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @param input           the {@link GetVoterAuthenticationDataInput}. Must be non-null.
+	 * @param context the {@link GetVoterAuthenticationDataContext}. Must be non-null.
+	 * @param input   the {@link GetVoterAuthenticationDataInput}. Must be non-null.
 	 * @return the derived credentialID and hAuth.
 	 * @throws NullPointerException      if any parameter is null.
 	 * @throws IllegalArgumentException  if the Start Voting Key's size is not
@@ -42,17 +43,23 @@ public class GetVoterAuthenticationDataAlgorithm {
 	 * @throws FailedValidationException if the election event id is not a valid UUID or the start voting key is not a valid Base32 string.
 	 */
 	@SuppressWarnings("java:S117")
-	public GetVoterAuthenticationDataOutput getVoterAuthenticationData(final String electionEventId, final GetVoterAuthenticationDataInput input) {
+	public GetVoterAuthenticationDataOutput getVoterAuthenticationData(final GetVoterAuthenticationDataContext context,
+			final GetVoterAuthenticationDataInput input) {
+		checkNotNull(context);
 		checkNotNull(input);
 
 		// Context.
-		final String ee = validateUUID(electionEventId);
+		final String ee = context.electionEventId();
+		final int N_E = context.numberOfEligibleVoters();
+		final int l_EA = context.extendedAuthenticationFactorLength();
 
 		// Input.
 		final List<String> SVK = input.startVotingKeys();
 		final List<String> EA = input.extendedAuthenticationFactors();
-		final int l_EA = input.extendedAuthenticationFactorLength();
-		final int N_E = SVK.size();
+
+		// Cross-checks.
+		EA.stream().parallel().forEach(extendedAuthenticationFactor -> validate(extendedAuthenticationFactor, l_EA));
+		checkArgument(SVK.size() == N_E, "There must be as many start voting key as number of eligible voters. [N_E: %s]", N_E);
 
 		// Operation.
 		final List<VoterAuthenticationData> voterAuthenticationData = IntStream.range(0, N_E)
@@ -62,7 +69,7 @@ public class GetVoterAuthenticationDataAlgorithm {
 					final String credentialID_id = deriveCredentialIdAlgorithm.deriveCredentialId(ee, SVK_id);
 
 					final String EA_id = EA.get(id);
-					final String hAuth_id = deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id, l_EA);
+					final String hAuth_id = deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(ee, l_EA, SVK_id, EA_id);
 
 					return new VoterAuthenticationData(credentialID_id, hAuth_id);
 				}).toList();

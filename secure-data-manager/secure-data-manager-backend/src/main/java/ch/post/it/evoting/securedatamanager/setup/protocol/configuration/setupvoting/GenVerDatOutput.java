@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
+import java.util.Objects;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -17,9 +18,19 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 /**
- * Holds the output of the genVerDat algorithm.
+ * Regroups the output values needed by the GenVerDat algorithm.
+ *
+ * <ul>
+ *     <li>vc, the vector of verification card ids. Non-null.</li>
+ *     <li>SVK, the vector of Start Voting Keys. Non-null.</li>
+ *     <li>K, the vector of verification card public keys. Non-null.</li>
+ *     <li>k, the vector of verification card secret keys. Non-null.</li>
+ *     <li>LpCC, the Partial Choice Return Codes allow list. Non-null.</li>
+ *     <li>BCK, the vector of ballot casting keys. Non-null.</li>
+ *     <li>cpCC, the vector of encrypted, hashed partial Choice Return Codes. Non-null.</li>
+ *     <li>cck, the vector of encrypted, hashed Confirmation Keys. Non-null.</li>
+ * </ul>
  */
-@SuppressWarnings("java:S115")
 public class GenVerDatOutput {
 
 	private final int size;
@@ -120,6 +131,29 @@ public class GenVerDatOutput {
 
 	public GqGroup getGroup() {
 		return this.gqGroup;
+	}
+
+	@Override
+	public boolean equals(final Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
+		final GenVerDatOutput that = (GenVerDatOutput) o;
+		return size == that.size && gqGroup.equals(that.gqGroup) && verificationCardIds.equals(that.verificationCardIds) && startVotingKeys.equals(
+				that.startVotingKeys) && verificationCardKeyPairs.equals(that.verificationCardKeyPairs) && partialChoiceReturnCodesAllowList.equals(
+				that.partialChoiceReturnCodesAllowList) && ballotCastingKeys.equals(that.ballotCastingKeys)
+				&& encryptedHashedPartialChoiceReturnCodes.equals(that.encryptedHashedPartialChoiceReturnCodes)
+				&& encryptedHashedConfirmationKeys.equals(
+				that.encryptedHashedConfirmationKeys);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(size, gqGroup, verificationCardIds, startVotingKeys, verificationCardKeyPairs, partialChoiceReturnCodesAllowList,
+				ballotCastingKeys, encryptedHashedPartialChoiceReturnCodes, encryptedHashedConfirmationKeys);
 	}
 
 	public static class Builder {

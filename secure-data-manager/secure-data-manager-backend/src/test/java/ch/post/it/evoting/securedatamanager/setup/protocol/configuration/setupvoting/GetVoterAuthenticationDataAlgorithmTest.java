@@ -49,10 +49,11 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	private static final List<String> extendedAuthenticationFactors = IntStream.range(0, numberOfEligibleVoters)
 			.mapToObj(i -> "1944")
 			.toList();
+	private static final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors);
 	private static final int extendedAuthenticationFactorLength = 4;
-	private static final GetVoterAuthenticationDataInput input = new GetVoterAuthenticationDataInput(startVotingKeys, extendedAuthenticationFactors,
-			extendedAuthenticationFactorLength);
 	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+	private static final GetVoterAuthenticationDataContext context = new GetVoterAuthenticationDataContext(electionEventId, numberOfEligibleVoters,
+			extendedAuthenticationFactorLength);
 	private static final Hash hash = HashFactory.createHash();
 	private static final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private static final DeriveCredentialIdAlgorithm deriveCredentialIdAlgorithm = new DeriveCredentialIdAlgorithm(hash,
@@ -77,14 +78,28 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	@DisplayName("calling getVoterAuthenticationData with null parameters throws a NullPointerException.")
 	void getVoterAuthenticationDataWithNullParametersThrows() {
 		assertThrows(NullPointerException.class, () -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(null, input));
-		assertThrows(NullPointerException.class, () -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(electionEventId, null));
+		assertThrows(NullPointerException.class, () -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, null));
 	}
 
 	@Test
 	@DisplayName("calling getVoterAuthenticationData with invalid election event id throws a FailedValidationException.")
 	void getVoterAuthenticationDataWithInvalidParametersThrows() {
 		assertThrows(FailedValidationException.class,
-				() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData("not UUID", input));
+				() -> new GetVoterAuthenticationDataContext("not UUID", numberOfEligibleVoters, extendedAuthenticationFactorLength));
+	}
+
+	@Test
+	@DisplayName("invalid extended authentication factors throws a FailedValidationException.")
+	void invalidExtendedAuthenticationFactorsThrowsFailedValidation() {
+		final GetVoterAuthenticationDataInput notDigitExtendedAuthenticationFactors = new GetVoterAuthenticationDataInput(startVotingKeys,
+				extendedAuthenticationFactors.stream().map(ignored -> "notdigit").toList());
+		assertThrows(FailedValidationException.class,
+				() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, notDigitExtendedAuthenticationFactors));
+
+		final GetVoterAuthenticationDataInput wrongSizeExtendedAuthenticationFactors = new GetVoterAuthenticationDataInput(startVotingKeys,
+				extendedAuthenticationFactors.stream().map(ignored -> "123").toList());
+		assertThrows(FailedValidationException.class,
+				() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, wrongSizeExtendedAuthenticationFactors));
 	}
 
 	@Test
@@ -92,7 +107,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	void getVoterAuthenticationData() {
 		when(cantonConfigConfigService.load(electionEventId)).thenReturn(getConfiguration(BIRTH_YEAR));
 
-		assertDoesNotThrow(() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(electionEventId, input));
+		assertDoesNotThrow(() -> getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, input));
 	}
 
 	private static Configuration getConfiguration(final String keyName) {
@@ -108,11 +123,10 @@ class GetVoterAuthenticationDataAlgorithmTest {
 		@Test
 		@DisplayName("null parameters throws a NullPointerException.")
 		void nullParametersThrowsANullPointer() {
-			final int extendedAuthenticationFactorLength = 4;
 			assertThrows(NullPointerException.class,
-					() -> new GetVoterAuthenticationDataInput(null, extendedAuthenticationFactors, extendedAuthenticationFactorLength));
+					() -> new GetVoterAuthenticationDataInput(null, extendedAuthenticationFactors));
 			assertThrows(NullPointerException.class,
-					() -> new GetVoterAuthenticationDataInput(startVotingKeys, null, extendedAuthenticationFactorLength));
+					() -> new GetVoterAuthenticationDataInput(startVotingKeys, null));
 		}
 
 		@Test
@@ -121,8 +135,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 			final List<String> emptyStartVotingKeys = List.of();
 
 			assertThrows(IllegalArgumentException.class,
-					() -> new GetVoterAuthenticationDataInput(emptyStartVotingKeys, extendedAuthenticationFactors,
-							extendedAuthenticationFactorLength));
+					() -> new GetVoterAuthenticationDataInput(emptyStartVotingKeys, extendedAuthenticationFactors));
 		}
 
 		@Test
@@ -131,8 +144,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 			final List<String> emptyExtendedAuthenticationFactors = List.of();
 
 			assertThrows(IllegalArgumentException.class,
-					() -> new GetVoterAuthenticationDataInput(startVotingKeys, emptyExtendedAuthenticationFactors,
-							extendedAuthenticationFactorLength));
+					() -> new GetVoterAuthenticationDataInput(startVotingKeys, emptyExtendedAuthenticationFactors));
 		}
 
 		@Test
@@ -141,22 +153,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 			final List<String> invalidStartVotingKeys = startVotingKeys.stream().map(ignored -> "not base 32").toList();
 
 			assertThrows(FailedValidationException.class,
-					() -> new GetVoterAuthenticationDataInput(invalidStartVotingKeys, extendedAuthenticationFactors,
-							extendedAuthenticationFactorLength));
-		}
-
-		@Test
-		@DisplayName("invalid extended authentication factors throws a FailedValidationException.")
-		void invalidExtendedAuthenticationFactorsThrowsFailedValidation() {
-			final List<String> notDigitExtendedAuthenticationFactors = extendedAuthenticationFactors.stream().map(ignored -> "notdigit").toList();
-			final List<String> wrongSizeExtendedAuthenticationFactors = extendedAuthenticationFactors.stream().map(ignored -> "123").toList();
-
-			assertThrows(FailedValidationException.class,
-					() -> new GetVoterAuthenticationDataInput(startVotingKeys, notDigitExtendedAuthenticationFactors,
-							extendedAuthenticationFactorLength));
-			assertThrows(FailedValidationException.class,
-					() -> new GetVoterAuthenticationDataInput(startVotingKeys, wrongSizeExtendedAuthenticationFactors,
-							extendedAuthenticationFactorLength));
+					() -> new GetVoterAuthenticationDataInput(invalidStartVotingKeys, extendedAuthenticationFactors));
 		}
 
 		@Test
@@ -165,8 +162,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 			final List<String> differentSizeStartVotingKeys = startVotingKeys.subList(1, startVotingKeys.size());
 
 			assertThrows(IllegalArgumentException.class,
-					() -> new GetVoterAuthenticationDataInput(differentSizeStartVotingKeys, extendedAuthenticationFactors,
-							extendedAuthenticationFactorLength));
+					() -> new GetVoterAuthenticationDataInput(differentSizeStartVotingKeys, extendedAuthenticationFactors));
 		}
 	}
 
@@ -175,8 +171,7 @@ class GetVoterAuthenticationDataAlgorithmTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class GetVoterAuthenticationDataOutputTest {
 
-		private final GetVoterAuthenticationDataOutput output = getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(electionEventId,
-				input);
+		private final GetVoterAuthenticationDataOutput output = getVoterAuthenticationDataAlgorithm.getVoterAuthenticationData(context, input);
 		private final List<String> derivedVoterIdentifiers = output.derivedVoterIdentifiers();
 		private final List<String> baseAuthenticationChallenges = output.baseAuthenticationChallenges();
 

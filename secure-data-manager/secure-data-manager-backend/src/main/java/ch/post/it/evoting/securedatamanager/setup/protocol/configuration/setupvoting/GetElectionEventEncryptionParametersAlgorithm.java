@@ -9,6 +9,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionP
 
 import java.math.BigInteger;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -21,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
  * Implements the GetElectionEventEncryptionParameters algorithm
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class GetElectionEventEncryptionParametersAlgorithm {
 
 	private final ElGamal elGamal;
@@ -37,17 +39,20 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	public GetElectionEventEncryptionParametersOutput getElectionEventEncryptionParameters(final String seed) {
-		validateSeed(seed);
-
+		// Context.
 		final int n_sup = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 
+		// Input.
+		validateSeed(seed);
+
+		// Operation.
 		final GqGroup p_q_g = elGamal.getEncryptionParameters(seed);
 		final BigInteger p = p_q_g.getP();
 		final GroupVector<PrimeGqElement, GqGroup> p_vector = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(p_q_g, n_sup);
 
 		final BigInteger prod_p_i = p_vector.stream()
-				.skip(n_sup - psi_sup)
+				.skip((long) n_sup - psi_sup)
 				.parallel()
 				.reduce(p_vector.getGroup().getIdentity(), GqElement::multiply, GqElement::multiply)
 				.getValue();

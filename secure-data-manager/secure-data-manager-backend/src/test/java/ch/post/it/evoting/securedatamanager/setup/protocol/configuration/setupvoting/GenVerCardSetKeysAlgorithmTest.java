@@ -62,6 +62,8 @@ class GenVerCardSetKeysAlgorithmTest {
 	private static GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrPublicKeys;
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccrSchnorrProofs;
+	private static GenVerCardSetKeysContext context;
+	private static GenVerCardSetKeysInput input;
 
 	@BeforeAll
 	static void setup() {
@@ -89,6 +91,9 @@ class GenVerCardSetKeysAlgorithmTest {
 				})
 				.collect(toGroupVector());
 
+		context = new GenVerCardSetKeysContext(gqGroup, ELECTION_EVENT_ID, PSI_MAX);
+		input = new GenVerCardSetKeysInput(ccrPublicKeys, ccrSchnorrProofs);
+
 		genVerCardSetKeysAlgorithm = new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(),
 				new VerifyCCSchnorrProofsAlgorithm(ZeroKnowledgeProofFactory.createZeroKnowledgeProof()));
 	}
@@ -97,21 +102,20 @@ class GenVerCardSetKeysAlgorithmTest {
 	@DisplayName("valid parameter does not throw")
 	void validParamDoesNotThrow() {
 		assertDoesNotThrow(
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, ccrPublicKeys, ccrSchnorrProofs));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(context, input));
 	}
 
 	@Test
 	@DisplayName("invalid election event id throws FailedValidationException")
 	void invalidElectionEventId() {
-		assertThrows(FailedValidationException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, "123", PSI_MAX, ccrPublicKeys, ccrSchnorrProofs));
+		assertThrows(FailedValidationException.class, () -> new GenVerCardSetKeysContext(gqGroup, "123", PSI_MAX));
 	}
 
 	@Test
 	@DisplayName("negative maximum number of selections throws IllegalArgumentException")
 	void negativeMaximumNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, -2, ccrPublicKeys, ccrSchnorrProofs));
+				() -> new GenVerCardSetKeysContext(gqGroup, ELECTION_EVENT_ID, -2));
 		final String message = String.format("The maximum number of selections must be strictly positive. [psi_max: %s]", -2);
 		assertEquals(message, Throwables.getRootCause(exception).getMessage());
 	}
@@ -120,7 +124,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	@DisplayName("null maximum number of selections throws IllegalArgumentException")
 	void nullMaximumNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, 0, ccrPublicKeys, ccrSchnorrProofs));
+				() -> new GenVerCardSetKeysContext(gqGroup, ELECTION_EVENT_ID, 0));
 		final String message = String.format("The maximum number of selections must be strictly positive. [psi_max: %s]", 0);
 		assertEquals(message, Throwables.getRootCause(exception).getMessage());
 	}
@@ -129,7 +133,7 @@ class GenVerCardSetKeysAlgorithmTest {
 	@DisplayName("too big maximum number of selections throws IllegalArgumentException")
 	void tooBigMaximumNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_SUP + 1, ccrPublicKeys, ccrSchnorrProofs));
+				() -> new GenVerCardSetKeysContext(gqGroup, ELECTION_EVENT_ID, PSI_SUP + 1));
 		final String message = String.format(
 				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 				PSI_SUP + 1, PSI_SUP);
@@ -140,9 +144,9 @@ class GenVerCardSetKeysAlgorithmTest {
 	@DisplayName("null argument throws a NullPointerException")
 	void testGenVerCardSetKeysWithNullArgumentThrows() {
 		assertThrows(NullPointerException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, null, ccrSchnorrProofs));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(context, null));
 		assertThrows(NullPointerException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, ccrPublicKeys, null));
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(null, input));
 	}
 
 	@Test
@@ -151,7 +155,7 @@ class GenVerCardSetKeysAlgorithmTest {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooFewPublicKeys = ccrPublicKeys.subVector(0, NODES_NUMBER - 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, tooFewPublicKeys, ccrSchnorrProofs));
+				() -> new GenVerCardSetKeysInput(tooFewPublicKeys, ccrSchnorrProofs));
 		final String errorMessage = "There must be as many Schnorr proofs as CCR election public keys.";
 
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
@@ -163,7 +167,7 @@ class GenVerCardSetKeysAlgorithmTest {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooManyPublicKeys = ccrPublicKeys.append(ccrPublicKeys.get(0));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, tooManyPublicKeys, ccrSchnorrProofs));
+				() -> new GenVerCardSetKeysInput(tooManyPublicKeys, ccrSchnorrProofs));
 		final String errorMessage = "There must be as many Schnorr proofs as CCR election public keys.";
 
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
@@ -175,7 +179,7 @@ class GenVerCardSetKeysAlgorithmTest {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> tooFewProofs = ccrSchnorrProofs.subVector(0, NODES_NUMBER - 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, ccrPublicKeys, tooFewProofs));
+				() -> new GenVerCardSetKeysInput(ccrPublicKeys, tooFewProofs));
 		final String errorMessage = "There must be as many Schnorr proofs as CCR election public keys.";
 
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
@@ -186,15 +190,13 @@ class GenVerCardSetKeysAlgorithmTest {
 	void testGenVerCardSetKeysWithTooFewKeyElementsThrows() {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooFewElementsPublicKeys = genKeyPairs(1).stream()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
-				.collect(GroupVector.toGroupVector());
+				.collect(toGroupVector());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, tooFewElementsPublicKeys, ccrSchnorrProofs));
-		final String expectedErrorMessage = String.format(
-				"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections. [psi_max: %s]",
-				PSI_MAX);
+				() -> new GenVerCardSetKeysInput(tooFewElementsPublicKeys, ccrSchnorrProofs));
 
-		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+		assertEquals("The size of the CCR Choice Return Codes encryption keys must be equal to the size of the Schnorr proofs.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -202,15 +204,13 @@ class GenVerCardSetKeysAlgorithmTest {
 	void testGenVerCardSetKeysWithTooManyKeyElementsThrows() {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooManyElementsPublicKeys = genKeyPairs(PSI_SUP + 1).stream()
 				.map(ElGamalMultiRecipientKeyPair::getPublicKey)
-				.collect(GroupVector.toGroupVector());
+				.collect(toGroupVector());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, tooManyElementsPublicKeys, ccrSchnorrProofs));
-		final String expectedErrorMessage = String.format(
-				"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections. [psi_max: %s]",
-				PSI_MAX);
+				() -> new GenVerCardSetKeysInput(tooManyElementsPublicKeys, ccrSchnorrProofs));
 
-		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+		assertEquals("The size of the CCR Choice Return Codes encryption keys must be equal to the size of the Schnorr proofs.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -231,23 +231,21 @@ class GenVerCardSetKeysAlgorithmTest {
 				.collect(toGroupVector());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, ccrPublicKeys, tooFewElementsProofs));
-		final String expectedErrorMessage = String.format(
-				"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections. [psi_max: %s]",
-				PSI_MAX);
+				() -> new GenVerCardSetKeysInput(ccrPublicKeys, tooFewElementsProofs));
 
-		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
+		assertEquals("The size of the CCR Choice Return Codes encryption keys must be equal to the size of the Schnorr proofs.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("public keys and proofs of different groups throws")
 	void differentGroupsKeysAndProofs() {
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherPublicKeys = spy(ccrPublicKeys);
-		when(otherPublicKeys.getGroup()).thenReturn(GroupTestData.getGqGroup());
+		final GenVerCardSetKeysInput otherPublicKeys = new GenVerCardSetKeysInput(spy(ccrPublicKeys), ccrSchnorrProofs);
+		when(otherPublicKeys.ccrChoiceReturnCodesEncryptionPublicKeys().getGroup()).thenReturn(GroupTestData.getGqGroup());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(gqGroup, ELECTION_EVENT_ID, PSI_MAX, otherPublicKeys, ccrSchnorrProofs));
-		final String expectedErrorMessage = "The context and input do not have the same encryption group.";
+				() -> genVerCardSetKeysAlgorithm.genVerCardSetKeys(context, otherPublicKeys));
+		final String expectedErrorMessage = "The context and input must have the same encryption group.";
 
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception).getMessage());
 	}

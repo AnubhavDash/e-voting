@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
@@ -42,6 +43,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pro
  * Implements the SetupTallyEB algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class SetupTallyEBAlgorithm {
 	private final Hash hash;
 	private final ElGamal elGamal;
@@ -76,9 +78,13 @@ public class SetupTallyEBAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.encryptionGroup().equals(input.ccmElectionPublicKeys().getGroup()),
+				"The context and input must have the same encryption group.");
+
 		// Context.
-		final GqGroup encryptionGroup = context.encryptionGroup();
-		final BigInteger q = encryptionGroup.getQ();
+		final GqGroup p_q_g = context.encryptionGroup();
+		final BigInteger q = p_q_g.getQ();
 		final String ee = context.electionEventId();
 		final int delta_max = context.maximumNumberOfWriteInsPlusOne();
 
@@ -91,21 +97,19 @@ public class SetupTallyEBAlgorithm {
 		final int k = PW.size();
 
 		// Cross-checks.
-		checkArgument(EL_pk_vector.getGroup().equals(encryptionGroup),
-				"The context and input's public keys must have the same encryption group.");
 		checkArgument(EL_pk_vector.getElementSize() == delta_max,
 				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.");
 
 		// Require.
-		checkArgument(k >= 2, "Requires k >= 2.");
+		checkArgument(k >= 2, "There must be at least 2 electoral board members.");
 
 		// Operation.
-		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(encryptionGroup, ee, NODE_IDS.size(),
+		final VerifyCCSchnorrProofsContext verifyCCSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, NODE_IDS.size(),
 				delta_max);
 		final VerifyCCSchnorrProofsInput verifyCCSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk_vector, pi_ELpk_vector, "SetupTallyCCM");
-		final boolean verifSch = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCCSchnorrProofsContext, verifyCCSchnorrProofsInput);
+		final boolean VerifSch = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCCSchnorrProofsContext, verifyCCSchnorrProofsInput);
 
-		checkState(verifSch, "The CCM Schnorr proofs are invalid.");
+		checkState(VerifSch, "The CCM Schnorr proofs are invalid.");
 
 		final List<String> i_aux_EB = Arrays.asList(ee, "SetupTallyEB");
 
@@ -116,7 +120,7 @@ public class SetupTallyEBAlgorithm {
 					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
 							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
 
-			final GqElement EB_pk_i = encryptionGroup.getGenerator().exponentiate(EB_sk_i);
+			final GqElement EB_pk_i = p_q_g.getGenerator().exponentiate(EB_sk_i);
 
 			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB);
 

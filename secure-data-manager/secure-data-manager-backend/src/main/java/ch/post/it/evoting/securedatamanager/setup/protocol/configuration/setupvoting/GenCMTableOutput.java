@@ -18,6 +18,12 @@ import com.google.common.collect.ImmutableSortedMap;
 
 /**
  * Regroups the outputs produced by the GenCMTable algorithm.
+ *
+ * <ul>
+ *    <li>CMtable, the Return Codes Mapping table. Non-null.</li>
+ *    <li>(CC<sub>0</sub>, ..., CC<sub>N_E-1</sub>), the vector of short Choice Return Codes. Non-null.</li>
+ *    <li>(VCC<sub>0</sub>, ..., VCC<sub>N_E-1</sub>), the vector of short Vote Cast Return Codes. Non-null.</li>
+ * </ul>
  */
 @SuppressWarnings("java:S115")
 public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable, List<List<String>> shortChoiceReturnCodes,

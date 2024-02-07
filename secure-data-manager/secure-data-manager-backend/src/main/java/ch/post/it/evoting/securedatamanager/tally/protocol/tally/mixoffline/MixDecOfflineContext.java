@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -17,7 +18,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  *     <li>(p, q, g), the encryption group. Non-null.</li>
  *     <li>ee, the election event id. A valid UUID.</li>
  *     <li>bb, the ballot box id. A valid UUID.</li>
- *     <li>&delta;, the number of allowed write-ins + 1. Strictly positive.</li>
+ *     <li>&delta;, the number of allowed write-ins + 1. In range [1, &delta;<sub>sup</sub>].</li>
  * </ul>
  */
 public class MixDecOfflineContext {
@@ -91,6 +92,9 @@ public class MixDecOfflineContext {
 			validateUUID(ballotBoxId);
 			checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta: %s]",
 					numberOfAllowedWriteInsPlusOne);
+			checkArgument(numberOfAllowedWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+					"The number of write-ins plus one must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, delta_sup: %s]",
+					numberOfAllowedWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
 			return new MixDecOfflineContext(encryptionGroup, electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne);
 		}

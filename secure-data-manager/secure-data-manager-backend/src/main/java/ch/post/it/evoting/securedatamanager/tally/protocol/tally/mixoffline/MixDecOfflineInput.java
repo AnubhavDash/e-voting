@@ -15,10 +15,13 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation
 /**
  * Contains the inputs of the MixDecOffline algorithm.
  *
- * @param partiallyDecryptedVotes        c<sub>dec,4</sub>, the partially decrypted votes. Non-null.
- * @param electoralBoardMembersPasswords (PW<sub>0</sub>, ..., PW<sub>k-1</sub>), the passwords of the k electoral board members. Non-null.
+ * <ul>
+ *     <li>c<sub>dec,4</sub>, the partially decrypted votes. Non-null.</li>
+ *     <li>(PW<sub>0</sub>, ..., PW<sub>k-1</sub>), the passwords of the k electoral board members. Non-null.</li>
+ * </ul>
  */
-public record MixDecOfflineInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes, List<char[]> electoralBoardMembersPasswords) {
+public record MixDecOfflineInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
+								 List<char[]> electoralBoardMembersPasswords) {
 
 	public MixDecOfflineInput {
 		checkNotNull(partiallyDecryptedVotes);

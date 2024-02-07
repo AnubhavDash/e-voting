@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -47,6 +48,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 	private String electionEventId;
 	private String verificationCardSetId;
+	private List<String> verificationCardIds;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private PrimesMappingTable primesMappingTable;
@@ -55,6 +57,11 @@ class GenCredDatContextTest extends TestGroupSetup {
 	void setup() {
 		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardIds = List.of(
+				rand.genRandomString(ID_LENGTH, base16Alphabet),
+				rand.genRandomString(ID_LENGTH, base16Alphabet),
+				rand.genRandomString(ID_LENGTH, base16Alphabet)
+		);
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi_max);
@@ -70,8 +77,10 @@ class GenCredDatContextTest extends TestGroupSetup {
 	@DisplayName("happyPath")
 	void happyPath() {
 		final GenCredDatContext context = assertDoesNotThrow(() -> new GenCredDatContext.Builder()
+				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardIds(verificationCardIds)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.setPrimesMappingTable(primesMappingTable)
@@ -104,11 +113,34 @@ class GenCredDatContextTest extends TestGroupSetup {
 		}
 
 		@Test
+		@DisplayName("encryption group argument null")
+		void constructWithEncryptionGroup() {
+			final GenCredDatContext.Builder builder = new GenCredDatContext
+					.Builder()
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
+					.setVerificationCardIds(verificationCardIds)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setPrimesMappingTable(primesMappingTable);
+
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			final String expectedMessage = null;
+
+			assertEquals(expectedMessage, ex.getMessage());
+		}
+
+		@Test
 		@DisplayName("electionEventId argument null")
 		void constructWithElectionEventId() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
@@ -125,7 +157,28 @@ class GenCredDatContextTest extends TestGroupSetup {
 		void constructWithVerificationCardSetId() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardIds(verificationCardIds)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setPrimesMappingTable(primesMappingTable);
+
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			final String expectedMessage = null;
+
+			assertEquals(expectedMessage, ex.getMessage());
+		}
+
+		@Test
+		@DisplayName("verificationCardIds argument null")
+		void constructWithVerificationCardIds() {
+			final GenCredDatContext.Builder builder = new GenCredDatContext
+					.Builder()
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
@@ -142,6 +195,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 		void constructWithElectionPublicKey() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
@@ -159,8 +213,10 @@ class GenCredDatContextTest extends TestGroupSetup {
 		void constructWithChoiceReturnCodesEncryptionPublicKey() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
 
@@ -176,8 +232,10 @@ class GenCredDatContextTest extends TestGroupSetup {
 		void constructWithEncodedVotingOptions() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
@@ -200,8 +258,10 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(invalidElectionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
@@ -223,8 +283,10 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(invalidVerificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
@@ -245,15 +307,17 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey2)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "The choiceReturnCodesEncryptionPublicKey and electionPublicKey must have the same group.";
+			final String expectedMessage = "All input must have the same group.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}
@@ -266,8 +330,10 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(invalidSizeChoiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTable);
@@ -289,15 +355,17 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey2)
 					.setPrimesMappingTable(primesMappingTable);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "The choiceReturnCodesEncryptionPublicKey and electionPublicKey must have the same group.";
+			final String expectedMessage = "All input must have the same group.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}
@@ -313,15 +381,17 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
+					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.setPrimesMappingTable(primesMappingTableDifferentGqGroup);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "The primesMappingTable and electionPublicKey must have the same group.";
+			final String expectedMessage = "All input must have the same group.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}

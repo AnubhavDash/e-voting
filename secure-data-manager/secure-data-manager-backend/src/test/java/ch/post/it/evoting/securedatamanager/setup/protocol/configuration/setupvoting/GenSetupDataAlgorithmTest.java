@@ -16,11 +16,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.google.common.base.Throwables;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
 
@@ -33,7 +36,7 @@ class GenSetupDataAlgorithmTest {
 	private final Random random = RandomFactory.createRandom();
 	private final GenSetupDataAlgorithm genSetupDataAlgorithm = new GenSetupDataAlgorithm(random,
 			new PrimesMappingTableAlgorithms(), new GetElectionEventEncryptionParametersAlgorithm(ElGamalFactory.createElGamal()));
-	private GenSetupDataInput input;
+	private GenSetupDataContext context;
 
 	@BeforeEach
 	void setUp() {
@@ -52,19 +55,37 @@ class GenSetupDataAlgorithmTest {
 				random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance()),
 				primesMappingTableEntrySubset);
 
-		input = new GenSetupDataInput("NE_20231124_TT05", optionsInformationMap);
+		context = new GenSetupDataContext(optionsInformationMap);
 	}
 
 	@Test
 	@DisplayName("calling genSetupData with null argument throws a NullPointerException.")
 	void genSetupDataWithNullGroupThrows() {
-		assertThrows(NullPointerException.class, () -> genSetupDataAlgorithm.genSetupData(null));
+		assertThrows(NullPointerException.class, () -> genSetupDataAlgorithm.genSetupData(null, "NE_20231124_TT05"));
+		assertThrows(NullPointerException.class, () -> genSetupDataAlgorithm.genSetupData(context, null));
+	}
+
+	@Test
+	@DisplayName("invalid seed throws FailedValidationException")
+	void invalidSeedThrows() {
+		final String wrongSizeSeed = "NE_20231124_TT055";
+		FailedValidationException exception = assertThrows(FailedValidationException.class,
+				() -> genSetupDataAlgorithm.genSetupData(context, wrongSizeSeed));
+		String expected = String.format("The seed doesn't comply with the required format. [seed: %s]", wrongSizeSeed);
+		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+
+		final String invalidDateSeed = "NE_20231324_TT05";
+		exception = assertThrows(FailedValidationException.class,
+				() -> genSetupDataAlgorithm.genSetupData(context, invalidDateSeed));
+		expected = String.format("The seed doesn't comply with the required format. [seed: %s]", invalidDateSeed);
+		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+
 	}
 
 	@Test
 	@DisplayName("calling genSetupData with a correct argument generates a keypair with the right size.")
 	void genSetupData() {
-		final GenSetupDataOutput output = genSetupDataAlgorithm.genSetupData(input);
+		final GenSetupDataOutput output = genSetupDataAlgorithm.genSetupData(context, "NE_20231124_TT05");
 
 		assertEquals(output.getMaximumNumberOfVotingOptions(), output.getSetupKeyPair().size());
 	}

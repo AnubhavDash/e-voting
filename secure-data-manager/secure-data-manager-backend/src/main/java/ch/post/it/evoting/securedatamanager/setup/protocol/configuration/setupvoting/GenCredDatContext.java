@@ -3,34 +3,61 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
+/**
+ * Regroups the context needed by the GenCredDat algorithm.
+ *
+ * <ul>
+ *     <li>(p, q, g), the encryption group. Not null.</li>
+ *     <li>ee, the election event id. Not null and a valid UUID.</li>
+ *     <li>vcs, the verification card set id. Not null and a valid UUID.</li>
+ *     <li>vc, the vector of verification card ids. Non-null and a list of valid UUIDs.</li>
+ *     <li>pTable, the primes mapping table of size n. Not null.</li>
+ *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
+ *     <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public keys. Not null.</li>
+ * </ul>
+ */
 public final class GenCredDatContext {
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final String verificationCardSetId;
+	private final List<String> verificationCardIds;
+	private final PrimesMappingTable primesMappingTable;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-	private final PrimesMappingTable primesMappingTable;
 
 	private GenCredDatContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
-			final PrimesMappingTable primesMappingTable) {
+			final List<String> verificationCardIds, final PrimesMappingTable primesMappingTable,
+			final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
+		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
+		this.verificationCardIds = verificationCardIds;
+		this.primesMappingTable = primesMappingTable;
 		this.electionPublicKey = electionPublicKey;
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
-		this.primesMappingTable = primesMappingTable;
-		this.encryptionGroup = encryptionGroup;
+	}
+
+	public GqGroup encryptionGroup() {
+		return encryptionGroup;
 	}
 
 	public String electionEventId() {
@@ -41,20 +68,20 @@ public final class GenCredDatContext {
 		return verificationCardSetId;
 	}
 
-	public ElGamalMultiRecipientPublicKey electionPublicKey() {
-		return electionPublicKey;
-	}
-
-	public ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey() {
-		return choiceReturnCodesEncryptionPublicKey;
+	public List<String> getVerificationCardIds() {
+		return List.copyOf(verificationCardIds);
 	}
 
 	public PrimesMappingTable primesMappingTable() {
 		return primesMappingTable;
 	}
 
-	public GqGroup encryptionGroup() {
-		return encryptionGroup;
+	public ElGamalMultiRecipientPublicKey electionPublicKey() {
+		return electionPublicKey;
+	}
+
+	public ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey() {
+		return choiceReturnCodesEncryptionPublicKey;
 	}
 
 	@Override
@@ -66,59 +93,32 @@ public final class GenCredDatContext {
 			return false;
 		}
 		final GenCredDatContext that = (GenCredDatContext) o;
-		return Objects.equals(encryptionGroup, that.encryptionGroup) && Objects.equals(electionEventId, that.electionEventId) && Objects.equals(
-				verificationCardSetId, that.verificationCardSetId) && Objects.equals(electionPublicKey, that.electionPublicKey) && Objects.equals(
-				choiceReturnCodesEncryptionPublicKey, that.choiceReturnCodesEncryptionPublicKey) && Objects.equals(primesMappingTable,
-				that.primesMappingTable);
+		return encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId) && verificationCardSetId.equals(
+				that.verificationCardSetId) && verificationCardIds.equals(that.verificationCardIds) && primesMappingTable.equals(
+				that.primesMappingTable)
+				&& electionPublicKey.equals(that.electionPublicKey) && choiceReturnCodesEncryptionPublicKey.equals(
+				that.choiceReturnCodesEncryptionPublicKey);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-				primesMappingTable);
-	}
-
-	@Override
-	public String toString() {
-		return "GenCredDatContext{" + "encryptionGroup=" + encryptionGroup + ", electionEventId='" + electionEventId + ", verificationCardSetId='"
-				+ verificationCardSetId + ", electionPublicKey=" + electionPublicKey + ", choiceReturnCodesEncryptionPublicKey="
-				+ choiceReturnCodesEncryptionPublicKey + ", primesMappingTable=" + primesMappingTable + '}';
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, primesMappingTable, electionPublicKey,
+				choiceReturnCodesEncryptionPublicKey);
 	}
 
 	public static class Builder {
 
+		private GqGroup encryptionGroup;
 		private String electionEventId;
 		private String verificationCardSetId;
+		private List<String> verificationCardIds;
+		private PrimesMappingTable primesMappingTable;
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
 		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-		private PrimesMappingTable primesMappingTable;
 
-		public GenCredDatContext build() {
-
-			validateUUID(electionEventId);
-			validateUUID(verificationCardSetId);
-			checkNotNull(electionPublicKey);
-			checkNotNull(choiceReturnCodesEncryptionPublicKey);
-			checkNotNull(primesMappingTable);
-
-			final GqGroup gqGroup = electionPublicKey.getGroup();
-
-			checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(gqGroup),
-					"The choiceReturnCodesEncryptionPublicKey and electionPublicKey must have the same group.");
-			checkArgument(choiceReturnCodesEncryptionPublicKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
-					"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
-					choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
-			checkArgument(primesMappingTable.getEncryptionGroup().equals(gqGroup),
-					"The primesMappingTable and electionPublicKey must have the same group.");
-
-			// The constructor of the PrimesMappingTable ensures the pTable is not empty, and the list of actualVotingOptions, encodedVotingOptions
-			// and semanticInformation have the same size
-
-			// The constructor of the PrimesMappingTableEntries ensures the actualVotingOptions, encodedVotingOptions and semanticInformation does
-			// not contain null elements.
-
-			return new GenCredDatContext(gqGroup, electionEventId, verificationCardSetId, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-					primesMappingTable);
+		public Builder setEncryptionGroup(final GqGroup encryptionGroup) {
+			this.encryptionGroup = encryptionGroup;
+			return this;
 		}
 
 		public Builder setElectionEventId(final String electionEventId) {
@@ -128,6 +128,16 @@ public final class GenCredDatContext {
 
 		public Builder setVerificationCardSetId(final String verificationCardSetId) {
 			this.verificationCardSetId = verificationCardSetId;
+			return this;
+		}
+
+		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
+			this.verificationCardIds = verificationCardIds;
+			return this;
+		}
+
+		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
+			this.primesMappingTable = primesMappingTable;
 			return this;
 		}
 
@@ -141,11 +151,39 @@ public final class GenCredDatContext {
 			return this;
 		}
 
-		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
-			this.primesMappingTable = primesMappingTable;
-			return this;
-		}
+		public GenCredDatContext build() {
+			checkNotNull(encryptionGroup);
+			validateUUID(electionEventId);
+			validateUUID(verificationCardSetId);
+			checkNotNull(primesMappingTable);
+			checkNotNull(electionPublicKey);
+			checkNotNull(choiceReturnCodesEncryptionPublicKey);
 
+			final List<String> verificationCardIdsCopy = checkNotNull(verificationCardIds).stream()
+					.map(Validations::validateUUID)
+					.toList();
+			checkArgument(hasNoDuplicates(verificationCardIdsCopy), "All verificationCardIds must be unique.");
+			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
+
+			checkArgument(allEqual(Stream.of(encryptionGroup, electionPublicKey.getGroup(), choiceReturnCodesEncryptionPublicKey.getGroup(),
+					primesMappingTable.getEncryptionGroup()), Function.identity()), "All input must have the same group.");
+
+			checkArgument(electionPublicKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+					"The size of the election public key must be smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+					electionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
+			checkArgument(choiceReturnCodesEncryptionPublicKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+					"The size of the CCR encryption public key must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+					choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+
+			// The constructor of the PrimesMappingTable ensures the pTable is not empty, and the list of actualVotingOptions, encodedVotingOptions
+			// semanticInformation and correctness information have the same size.
+
+			// The constructor of the PrimesMappingTableEntries ensures the actualVotingOptions, encodedVotingOptions, semanticInformation and
+			// correctness information does not contain null elements.
+
+			return new GenCredDatContext(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIdsCopy, primesMappingTable,
+					electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+		}
 	}
 
 }

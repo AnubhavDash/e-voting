@@ -93,25 +93,32 @@ public class GenCMTableAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross-checks.
+		// Cross-group checks.
 		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
-		final int n = context.getCorrectnessInformation().size();
-		checkArgument(n == input.encryptedPreChoiceReturnCodes().get(0).size(),
-				"The correctness information and encrypted pre-Choice Return Code must have the same size n.");
-
-		// Variables.
+		// Context.
 		final String ee = context.getElectionEventId();
-		final ElGamalMultiRecipientPrivateKey sk_setup = context.getSetupSecretKey();
+		final List<String> vc = context.getVerificationCardIds();
 		final List<String> tau = context.getCorrectnessInformation();
-		final int L_CC = SHORT_CHOICE_RETURN_CODE_LENGTH;
-		final int L_VCC = SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
+		final int n_max = context.getMaximumNumberOfVotingOptions();
 
-		final List<String> vc = input.verificationCardIds();
+		// Input.
+		final ElGamalMultiRecipientPrivateKey sk_setup = input.setupSecretKey();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pC = input.encryptedPreChoiceReturnCodes();
 		final GroupVector<GqElement, GqGroup> pVCC = input.preVoteCastReturnCodes();
 
-		final int N_E = input.encryptedPreChoiceReturnCodes().size();
+		// Cross-checks.
+		checkArgument(n_max == sk_setup.size(), "The size of the setup secret key must be equal to the maximum number of voting options. [n_max: %s]",
+				n_max);
+		final int N_E = vc.size();
+		checkArgument(N_E == c_pC.size(),
+				"The size of the vector of encrypted pre-Choice Return Codes must be equal to the number of eligible voters. [N_E: %s]", N_E);
+		final int n = tau.size();
+		checkArgument(n == c_pC.getElementSize(),
+				"The size of the encrypted pre-Choice Return Code must be equal to the number of voting options. [n: %s]", n);
+
+		final int L_CC = SHORT_CHOICE_RETURN_CODE_LENGTH;
+		final int L_VCC = SHORT_VOTE_CAST_RETURN_CODE_LENGTH;
 
 		// Operation.
 		final Map<String, String> CMtable = new ConcurrentHashMap<>();

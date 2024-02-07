@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
 import ch.post.it.evoting.securedatamanager.shared.domain.Status;
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;

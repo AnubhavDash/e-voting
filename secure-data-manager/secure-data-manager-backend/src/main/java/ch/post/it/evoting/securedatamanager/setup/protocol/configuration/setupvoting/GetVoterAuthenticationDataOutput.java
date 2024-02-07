@@ -13,29 +13,28 @@ import java.util.List;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
- * @param derivedVoterIdentifiers      credentialID, the vector of derived voter identifiers. Must be non-null and must contain N<sub>E</sub> valid
- *                                     UUIDs.
- * @param baseAuthenticationChallenges hAuth, the vector of base authentication challenges. Must be non-null and must contain N<sub>E</sub> valid
- *                                     Base64 of length l<sub>HB64</sub>.
+ * Regroups the output values of the GetVoterAuthenticationData algorithm.
+ *
+ * <ul>
+ *     <li>credentialID, the vector of derived voter identifiers. Non-null and contains N<sub>E</sub> valid UUIDs.</li>
+ *     <li>hAuth, the vector of base authentication challenges. Non-null and contains N<sub>E</sub> valid Base64 of length l<sub>HB64</sub>.</li>
+ * </ul>
  */
 public record GetVoterAuthenticationDataOutput(List<String> derivedVoterIdentifiers, List<String> baseAuthenticationChallenges) {
 
-	public GetVoterAuthenticationDataOutput(final List<String> derivedVoterIdentifiers, final List<String> baseAuthenticationChallenges) {
-		final List<String> derivedVoterIdentifiersCopy = List.copyOf(checkNotNull(derivedVoterIdentifiers));
-		checkArgument(!derivedVoterIdentifiersCopy.isEmpty(), "The credentialID must not be empty.");
-		derivedVoterIdentifiersCopy.forEach(Validations::validateUUID);
+	public GetVoterAuthenticationDataOutput {
+		derivedVoterIdentifiers = List.copyOf(checkNotNull(derivedVoterIdentifiers));
+		checkArgument(!derivedVoterIdentifiers.isEmpty(), "The credentialID must not be empty.");
+		derivedVoterIdentifiers.forEach(Validations::validateUUID);
 
-		final List<String> baseAuthenticationChallengesCopy = List.copyOf(checkNotNull(baseAuthenticationChallenges));
-		checkArgument(!baseAuthenticationChallengesCopy.isEmpty(), "The hAuth must not be empty.");
-		checkArgument(baseAuthenticationChallengesCopy.stream()
+		baseAuthenticationChallenges = List.copyOf(checkNotNull(baseAuthenticationChallenges));
+		checkArgument(!baseAuthenticationChallenges.isEmpty(), "The hAuth must not be empty.");
+		checkArgument(baseAuthenticationChallenges.stream()
 						.allMatch(challenge -> validateBase64Encoded(challenge).length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH),
 				"The base authentication challenge must be a valid Base64 string of size l_HB64.");
 
-		checkArgument(derivedVoterIdentifiersCopy.size() == baseAuthenticationChallengesCopy.size(),
+		checkArgument(derivedVoterIdentifiers.size() == baseAuthenticationChallenges.size(),
 				"There must be as many base authentication challenges as derived voter identifiers.");
-
-		this.derivedVoterIdentifiers = derivedVoterIdentifiersCopy;
-		this.baseAuthenticationChallenges = baseAuthenticationChallengesCopy;
 	}
 
 	@Override

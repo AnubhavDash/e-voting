@@ -19,11 +19,11 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.validations.PasswordValidation;
 
 /**
- * Regroups the inputs needed by the SetupTallyEB algorithm. The inputs are :
+ * Regroups the inputs needed by the SetupTallyEB algorithm.
  * <ul>
- * <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public keys.</li>
- * <li>(π<sub>ELpk,1</sub>, π<sub>ELpk,2</sub>, π<sub>ELpk,3</sub>, π<sub>ELpk,4</sub>), the Schnorr proofs.</li>
- * <li>(PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members.</li>
+ *     <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public keys. Not null.</li>
+ *     <li>(&pi;<sub>ELpk,1</sub>, &pi;<sub>ELpk,2</sub>, &pi;<sub>ELpk,3</sub>, &pi;<sub>ELpk,4</sub>), the CCM Schnorr proofs of knowledge. Not null.</li>
+ *     <li>(PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members. Not null.</li>
  * </ul>
  */
 public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,

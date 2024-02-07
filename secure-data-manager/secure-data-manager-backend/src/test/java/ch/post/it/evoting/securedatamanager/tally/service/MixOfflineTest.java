@@ -60,7 +60,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.ProcessPlaintextsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.securedatamanager.shared.domain.CheckedIllegalStateException;
@@ -72,6 +71,11 @@ import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.shared.service.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineAlgorithm;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.MixDecOfflineService;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.ProcessPlaintextsService;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyMixDecOfflineService;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyVotingClientProofsService;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline.GetMixnetInitialCiphertextsService;
 import ch.post.it.evoting.securedatamanager.tally.repository.TallyComponentShufflePayloadFileRepository;
 
 @DisplayName("MixOffline with")
@@ -97,7 +101,7 @@ class MixOfflineTest {
 	private final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 	private final TallyComponentVotesService tallyComponentVotesService = mock(TallyComponentVotesService.class);
 	private final SignatureKeystore<Alias> signatureKeystore = mock(SignatureKeystore.class);
-	private VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
+	private VerifyMixDecOfflineService verifyMixDecOfflineService;
 	private VerifyMixOfflineService verifyMixOfflineService;
 	private MixDecOfflineService mixDecOfflineService;
 	private ProcessPlaintextsService processPlaintextsService;
@@ -151,7 +155,7 @@ class MixOfflineTest {
 	@Test
 	@DisplayName("invalid mixing and decryption proofs throws IllegalStateException.")
 	void failedVerifyMixDecOfflineThrows() {
-		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(false);
+		when(verifyMixDecOfflineService.verifyMixDecOffline(any(), any(), any(), any(), any())).thenReturn(false);
 
 		final ThrowingCallable failedVerifyMixDecOffline = () -> mixOfflineFacade.mixOffline(electionEventId, ballotBoxId,
 				List.of("Password_ElectoralBoard1".toCharArray(), "Password_ElectoralBoard2".toCharArray()));
@@ -259,21 +263,35 @@ class MixOfflineTest {
 		final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(zeroKnowledgeProof,
 				getHashContextAlgorithm, primesMappingTableAlgorithms);
 
-		verifyMixDecOfflineAlgorithm = mock(VerifyMixDecOfflineAlgorithm.class);
-		when(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(any(), any())).thenReturn(true);
+		final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService = mock(SetupComponentTallyDataPayloadService.class);
+		final String verificationCardSetId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().stream()
+				.filter(verificationCardSetContext -> verificationCardSetContext.getBallotBoxId().equals(ballotBoxId))
+				.collect(MoreCollectors.onlyElement())
+				.getVerificationCardSetId();
+		when(setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId)).thenReturn(setupComponentTallyDataPayload);
+
+		final VerifyVotingClientProofsService verifyVotingClientProofsService = new VerifyVotingClientProofsService(signatureKeystore,
+				identifierValidationService, verifyVotingClientProofsAlgorithm, electionEventContextPayloadService, setupComponentTallyDataPayloadService);
+
+		verifyMixDecOfflineService = mock(VerifyMixDecOfflineService.class);
+		when(verifyMixDecOfflineService.verifyMixDecOffline(any(), any(), any(), any(), any())).thenReturn(true);
 
 		final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(
 				HashFactory.createHash(),
 				BaseEncodingFactory.createBase64(),
 				ElGamalFactory.createElGamal());
+		final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService = new GetMixnetInitialCiphertextsService(identifierValidationService,
+				primesMappingTableAlgorithms, electionEventContextPayloadService, getMixnetInitialCiphertextsAlgorithm);
 
 		when(electionEventService.exists(electionEventId)).thenReturn(true);
 		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(electionEventContextPayload.getEncryptionGroup());
 
-		verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
-				controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm, signatureKeystore,
-				verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, electionEventContextPayloadService,
-				primesMappingTableAlgorithms);
+		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = mock(SetupComponentPublicKeysPayloadService.class);
+		when(setupComponentPublicKeysPayloadService.load(electionEventId)).thenReturn(setupComponentPublicKeysPayload);
+
+		verifyMixOfflineService = new VerifyMixOfflineService(signatureKeystore, verifyMixDecOfflineService, identifierValidationService,
+				verifyVotingClientProofsService, getMixnetInitialCiphertextsService, electionEventContextPayloadService,
+				setupComponentPublicKeysPayloadService, controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
 	}
 
 	void setUpMixDecOffline() {
@@ -283,8 +301,7 @@ class MixOfflineTest {
 		final MixDecOfflineAlgorithm mixDecOfflineAlgorithm = new MixDecOfflineAlgorithm(hash, mixnet, ballotBoxService, zeroKnowledgeProof);
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 
-		mixDecOfflineService = new MixDecOfflineService(tallyComponentShufflePayloadFileRepository, electionEventContextPayloadService,
-				mixDecOfflineAlgorithm, signatureKeystore, identifierValidationService, primesMappingTableAlgorithms);
+		mixDecOfflineService = new MixDecOfflineService(electionEventContextPayloadService, mixDecOfflineAlgorithm, identifierValidationService, primesMappingTableAlgorithms);
 	}
 
 	void setUpProcessPlaintexts() {
@@ -301,8 +318,7 @@ class MixOfflineTest {
 
 		when(electionEventContextPayloadService.loadEncryptionGroup(electionEventId)).thenReturn(electionEventContextPayload.getEncryptionGroup());
 
-		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm, signatureKeystore, tallyComponentVotesService,
-				electionEventContextPayloadService);
+		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm, electionEventContextPayloadService);
 	}
 
 	void setUpMixOfflineFacade() throws SignatureException {
@@ -328,21 +344,11 @@ class MixOfflineTest {
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
 
-		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = mock(SetupComponentPublicKeysPayloadService.class);
-		when(setupComponentPublicKeysPayloadService.load(electionEventId)).thenReturn(setupComponentPublicKeysPayload);
-
-		final String verificationCardSetId = verificationCardSetContexts.stream()
-				.filter(verificationCardSetContext -> verificationCardSetContext.getBallotBoxId().equals(ballotBoxId))
-				.collect(MoreCollectors.onlyElement())
-				.getVerificationCardSetId();
-		final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService = mock(SetupComponentTallyDataPayloadService.class);
-		when(setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId)).thenReturn(setupComponentTallyDataPayload);
-
 		when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
-		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, electionEventContextPayloadService, setupComponentPublicKeysPayloadService,
-				mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystore, verifyMixOfflineService);
+		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, mixDecOfflineService, verifyMixOfflineService, processPlaintextsService,
+				tallyComponentVotesService, signatureKeystore, electionEventContextPayloadService, tallyComponentShufflePayloadFileRepository);
 	}
 
 }

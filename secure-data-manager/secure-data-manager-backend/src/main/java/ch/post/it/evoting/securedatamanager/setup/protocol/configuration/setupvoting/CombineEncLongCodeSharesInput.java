@@ -4,40 +4,42 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
+import java.util.Objects;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
  * Regroups the inputs needed by the CombineEncLongCodeShares algorithm.
  *
  * <ul>
- *    <li>C<sub>expPCC</sub>, the matrix of exponentiated, encrypted, hashed partial Choice Return Codes. Must be non-null.</li>
- *    <li>C<sub>expCK</sub>, the matrix of exponentiated, encrypted, hashed Confirmation Keys. Must be non-null.</li>
- *    <li>vc, the list of verification card ids.</li>
+ *    <li>sk<sub>setup</sub>, the setup secret key. Non-null.</li>
+ *    <li>C<sub>expPCC</sub>, the matrix of exponentiated, encrypted, hashed partial Choice Return Codes. Non-null.</li>
+ *    <li>C<sub>expCK</sub>, the matrix of exponentiated, encrypted, hashed Confirmation Keys. Non-null.</li>
  * </ul>
  **/
 public class CombineEncLongCodeSharesInput {
 
+	private final ElGamalMultiRecipientPrivateKey setupSecretKey;
 	private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix;
 	private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeysMatrix;
-	private final List<String> verificationCardIds;
 
-	private CombineEncLongCodeSharesInput(
+	private CombineEncLongCodeSharesInput(final ElGamalMultiRecipientPrivateKey setupSecretKey,
 			final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
-			final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeysMatrix,
-			final List<String> verificationCardIds) {
+			final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeysMatrix) {
+		this.setupSecretKey = setupSecretKey;
 		this.exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix = exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix;
 		this.exponentiatedEncryptedHashedConfirmationKeysMatrix = exponentiatedEncryptedHashedConfirmationKeysMatrix;
-		this.verificationCardIds = verificationCardIds;
+	}
+
+	public ElGamalMultiRecipientPrivateKey getSetupSecretKey() {
+		return this.setupSecretKey;
 	}
 
 	public GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix() {
@@ -48,14 +50,35 @@ public class CombineEncLongCodeSharesInput {
 		return this.exponentiatedEncryptedHashedConfirmationKeysMatrix;
 	}
 
-	public List<String> getVerificationCardIds() {
-		return this.verificationCardIds;
+	@Override
+	public boolean equals(final Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
+		final CombineEncLongCodeSharesInput that = (CombineEncLongCodeSharesInput) o;
+		return setupSecretKey.equals(that.setupSecretKey) && exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.equals(
+				that.exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix) && exponentiatedEncryptedHashedConfirmationKeysMatrix.equals(
+				that.exponentiatedEncryptedHashedConfirmationKeysMatrix);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(setupSecretKey, exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
+				exponentiatedEncryptedHashedConfirmationKeysMatrix);
 	}
 
 	public static class Builder {
+		private ElGamalMultiRecipientPrivateKey setupSecretKey;
 		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix;
 		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeysMatrix;
-		private List<String> verificationCardIds;
+
+		public Builder setSetupSecretKey(final ElGamalMultiRecipientPrivateKey setupSecretKey) {
+			this.setupSecretKey = setupSecretKey;
+			return this;
+		}
 
 		public Builder setExponentiatedEncryptedChoiceReturnCodesMatrix(
 				final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedChoiceReturnCodesMatrix) {
@@ -66,11 +89,6 @@ public class CombineEncLongCodeSharesInput {
 		public Builder setExponentiatedEncryptedConfirmationKeysMatrix(
 				final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedConfirmationKeysMatrix) {
 			this.exponentiatedEncryptedHashedConfirmationKeysMatrix = exponentiatedEncryptedConfirmationKeysMatrix;
-			return this;
-		}
-
-		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
-			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
 
@@ -94,12 +112,7 @@ public class CombineEncLongCodeSharesInput {
 		public CombineEncLongCodeSharesInput build() {
 			checkNotNull(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix);
 			checkNotNull(exponentiatedEncryptedHashedConfirmationKeysMatrix);
-			checkNotNull(verificationCardIds);
-
-			final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
-			verificationCardIdsCopy.forEach(Validations::validateUUID);
-			checkArgument(hasNoDuplicates(verificationCardIdsCopy), "The verification card id list must not have duplicates.");
-			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
+			checkNotNull(setupSecretKey);
 
 			// Size checks.
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns()
@@ -119,8 +132,6 @@ public class CombineEncLongCodeSharesInput {
 					"The matrix of exponentiated, encrypted, hashed partial Choice Return Codes must have at least one row.");
 			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows() > 0,
 					"The matrix of exponentiated, encrypted, hashed Confirmation Keys must have at least one row.");
-			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows() == verificationCardIdsCopy.size(),
-					"The number of rows of each matrix C_expPCC and C_expCK must be equal to the number of verification card ids.");
 
 			final int ciphertextSize = exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.get(0, 0).size();
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.rowStream()
@@ -133,10 +144,13 @@ public class CombineEncLongCodeSharesInput {
 
 			// Cross group checks.
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.getGroup()
-					.equals(exponentiatedEncryptedHashedConfirmationKeysMatrix.getGroup()), "All input must have the same encryption group.");
+							.equals(exponentiatedEncryptedHashedConfirmationKeysMatrix.getGroup()),
+					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes and Confirmation Keys must have the same group.");
+			checkArgument(setupSecretKey.getGroup().hasSameOrderAs(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.getGroup()),
+					"The setup secret key must have the same order as the group of the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.");
 
-			return new CombineEncLongCodeSharesInput(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
-					exponentiatedEncryptedHashedConfirmationKeysMatrix, verificationCardIdsCopy);
+			return new CombineEncLongCodeSharesInput(setupSecretKey, exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
+					exponentiatedEncryptedHashedConfirmationKeysMatrix);
 		}
 	}
 }

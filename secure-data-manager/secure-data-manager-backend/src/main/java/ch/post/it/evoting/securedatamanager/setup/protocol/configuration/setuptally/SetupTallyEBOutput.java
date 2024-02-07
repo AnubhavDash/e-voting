@@ -12,10 +12,11 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 /**
- * Regroups the outputs of the SetupTallyEB algorithm. The outputs are :
+ * Regroups the outputs of the SetupTallyEB algorithm.
  * <ul>
- * <li>EL<sub>pk</sub>, the election public key.</li>
- * <li>EB<sub>pk</sub>, the electoral board public key.</li>
+ * <li>EL<sub>pk</sub>, the election public key. Not null.</li>
+ * <li>EB<sub>pk</sub>, the electoral board public key. Not null.</li>
+ * <li>&pi;<sub>EB</sub>, the electoral board Schnorr proofs of knowledge. Not null.</li>
  * </ul>
  */
 public class SetupTallyEBOutput {
@@ -29,7 +30,7 @@ public class SetupTallyEBOutput {
 	 *
 	 * @param electionPublicKey           EL<sub>pk</sub>, the election public key. Non-null.
 	 * @param electoralBoardPublicKey     EB<sub>pk</sub>, the electoral board public key. Non-null.
-	 * @param electoralBoardSchnorrProofs pi<sub>EB</sub>, the Schnorr proofs of knowledge. Non-null.
+	 * @param electoralBoardSchnorrProofs &pi;<sub>EB</sub>, the Schnorr proofs of knowledge. Non-null.
 	 * @throws NullPointerException     if any of the input parameters is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>

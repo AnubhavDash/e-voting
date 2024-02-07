@@ -13,9 +13,11 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 /**
  * Regroups the context needed by the SetupTallyEB algorithm.
  *
- * @param encryptionGroup                (p, q, g), the group. Must be non-null.
- * @param electionEventId                ee, the election event id. Must be non-null and a valid UUID.
- * @param maximumNumberOfWriteInsPlusOne &delta;<sub>max</sub>, the maximum number of write-ins plus one. Must be in range (0, &delta;<sub>sup</sub>].
+ * <ul>
+ *     <li>(p, q, g), the encryption group. Not null.</li>
+ *     <li>ee, the election event id. Not null and a valid UUID.</li>
+ *     <li>&delta;<sub>max</sub>, the maximum number of write-ins plus one. In range [1, &delta;<sub>sup</sub>].</li>
+ * </ul>
  */
 public record SetupTallyEBContext(GqGroup encryptionGroup, String electionEventId, int maximumNumberOfWriteInsPlusOne) {
 

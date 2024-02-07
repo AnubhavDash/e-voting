@@ -16,19 +16,18 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 
 /**
- * Value class containing the result of a re-encrypting shuffle and decryption.
- * <p>
- * It is composed of:
+ * Contains the output of the MixDecOffline algorithm.
+ *
  * <ul>
  *     <li>a verifiable shuffle:</li>
  *     <ul>
- *         <li>c<sub>mix,5</sub>, the shuffled votes.</li>
- *         <li>pi<sub>mix,5</sub>, the shuffle proof.</li>
+ *         <li>c<sub>mix,5</sub>, the shuffled votes. Non-null.</li>
+ *         <li>pi<sub>mix,5</sub>, the shuffle proof. Non-null.</li>
  *     </ul>
  *     <li>a verifiable plaintext decryption:</li>
  *     <ul>
- *         <li>m, the decrypted votes.</li>
- *         <li>pi<sub>dec,5</sub>, the decryption proofs.</li>
+ *         <li>m, the decrypted votes. Non-null.</li>
+ *         <li>pi<sub>dec,5</sub>, the decryption proofs. Non-null.</li>
  *     </ul>
  * </ul>
  * </p>

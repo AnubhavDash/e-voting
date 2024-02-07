@@ -24,11 +24,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
@@ -40,11 +38,11 @@ class GenCMTableContextTest extends TestGroupSetup {
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
+	private static final int MAXIMUM_NUMBER_OF_VOTING_OPTIONS = 10;
 
 	private static String electionEventId;
-	private static String verificationCardSetId;
 	private static List<String> correctnessInformation;
-	private static ElGamalMultiRecipientPrivateKey setupSecretKey;
+	private static List<String> verificationCardIds;
 
 	@BeforeEach
 	void setUp() {
@@ -54,14 +52,14 @@ class GenCMTableContextTest extends TestGroupSetup {
 	@ParameterizedTest
 	@MethodSource("provideNullInputsForGenCMTableContext")
 	@DisplayName("any null parameter throws NullPointerException")
-	void anyNullParamThrows(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final ElGamalMultiRecipientPrivateKey setupSecretKey, final List<String> correctnessInformation) {
+	void anyNullParamThrows(final GqGroup encryptionGroup, final String electionEventId, final List<String> verificationCardIds,
+			final List<String> correctnessInformation) {
 
 		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
+				.setVerificationCardIds(verificationCardIds)
+				.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 				.setCorrectnessInformation(correctnessInformation);
 
 		assertThrows(NullPointerException.class, builder::build);
@@ -70,14 +68,14 @@ class GenCMTableContextTest extends TestGroupSetup {
 	@ParameterizedTest
 	@MethodSource("provideInvalidUUIDInputsForGenCMTableContext")
 	@DisplayName("with invalid UUID throws FailedValidationException")
-	void invalidUUIDThrows(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final ElGamalMultiRecipientPrivateKey setupSecretKey, final List<String> correctnessInformation) {
+	void invalidUUIDThrows(final GqGroup encryptionGroup, final String electionEventId, final List<String> verificationCardIds,
+			final List<String> correctnessInformation) {
 
 		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
+				.setVerificationCardIds(verificationCardIds)
+				.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 				.setCorrectnessInformation(correctnessInformation);
 
 		assertThrows(FailedValidationException.class, builder::build);
@@ -92,43 +90,11 @@ class GenCMTableContextTest extends TestGroupSetup {
 		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
+				.setVerificationCardIds(verificationCardIds)
+				.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 				.setCorrectnessInformation(mutableCorrectnessInformation);
 
 		assertThrows(NullPointerException.class, builder::build);
-	}
-
-	@Test
-	@DisplayName("incorrect group throws IllegalArgumentException")
-	void incorrectGroupThrows() {
-		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
-				.setEncryptionGroup(otherGqGroup)
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
-				.setCorrectnessInformation(correctnessInformation);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals("The setup secret key must have the same group order than the encryption group.", exception.getMessage());
-	}
-
-	@Test
-	@DisplayName("invalid setup secret key size throws IllegalArgumentException")
-	void invalidSetupSecretKeySizeThrows() {
-		final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(
-				IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
-						.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
-						.collect(GroupVector.toGroupVector()));
-		final GenCMTableContext.Builder builder = new GenCMTableContext.Builder()
-				.setEncryptionGroup(gqGroup)
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(invalidSetupSecretKey)
-				.setCorrectnessInformation(correctnessInformation);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals("The setup secret key must have at most n_sup elements.", exception.getMessage());
 	}
 
 	@Test
@@ -138,13 +104,12 @@ class GenCMTableContextTest extends TestGroupSetup {
 		final GenCMTableContext.Builder tooFewBuilder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
+				.setVerificationCardIds(verificationCardIds)
+				.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 				.setCorrectnessInformation(List.of());
 
 		final IllegalArgumentException tooFewException = assertThrows(IllegalArgumentException.class, tooFewBuilder::build);
-		assertEquals(String.format("The correctness information must be in range [1, %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS),
-				Throwables.getRootCause(tooFewException).getMessage());
+		assertEquals("The correctness information must not be empty.", Throwables.getRootCause(tooFewException).getMessage());
 
 		// Too many.
 		final List<String> tooManyCorrectnessInformation = IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
@@ -153,12 +118,14 @@ class GenCMTableContextTest extends TestGroupSetup {
 		final GenCMTableContext.Builder tooManyBuilder = new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
+				.setVerificationCardIds(verificationCardIds)
+				.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 				.setCorrectnessInformation(tooManyCorrectnessInformation);
 
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class, tooManyBuilder::build);
-		assertEquals(String.format("The correctness information must be in range [1, %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS),
+		assertEquals(String.format(
+						"The correctness information must be smaller or equal to the maximum supported number of voting options. [n: %s, n_sup: %s]",
+						tooManyCorrectnessInformation.size(), MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS),
 				Throwables.getRootCause(tooManyException).getMessage());
 	}
 
@@ -168,23 +135,23 @@ class GenCMTableContextTest extends TestGroupSetup {
 		final GenCMTableContext genCMTableContext = assertDoesNotThrow(() -> new GenCMTableContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setSetupSecretKey(setupSecretKey)
+				.setVerificationCardIds(verificationCardIds)
+				.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 				.setCorrectnessInformation(correctnessInformation)
 				.build());
 
 		assertEquals(gqGroup, genCMTableContext.getEncryptionGroup());
 		assertEquals(electionEventId, genCMTableContext.getElectionEventId());
-		assertEquals(verificationCardSetId, genCMTableContext.getVerificationCardSetId());
-		assertEquals(setupSecretKey, genCMTableContext.getSetupSecretKey());
+		assertEquals(verificationCardIds, genCMTableContext.getVerificationCardIds());
+		assertEquals(MAXIMUM_NUMBER_OF_VOTING_OPTIONS, genCMTableContext.getMaximumNumberOfVotingOptions());
 	}
 
 	private static void initializeParameters() {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)
-				.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
-				.collect(GroupVector.toGroupVector()));
+		final int N_e = secureRandom.nextInt(1, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		verificationCardIds = IntStream.range(0, N_e)
+				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.toList();
 
 		final int n = secureRandom.nextInt(1, 5);
 		correctnessInformation = IntStream.range(0, n)
@@ -196,11 +163,10 @@ class GenCMTableContextTest extends TestGroupSetup {
 		initializeParameters();
 
 		return Stream.of(
-				Arguments.of(null, electionEventId, verificationCardSetId, setupSecretKey, correctnessInformation),
-				Arguments.of(gqGroup, null, verificationCardSetId, setupSecretKey, correctnessInformation),
-				Arguments.of(gqGroup, electionEventId, null, setupSecretKey, correctnessInformation),
-				Arguments.of(gqGroup, electionEventId, verificationCardSetId, null, correctnessInformation),
-				Arguments.of(gqGroup, electionEventId, verificationCardSetId, setupSecretKey, null)
+				Arguments.of(null, electionEventId, verificationCardIds, correctnessInformation),
+				Arguments.of(gqGroup, null, verificationCardIds, correctnessInformation),
+				Arguments.of(gqGroup, electionEventId, null, correctnessInformation),
+				Arguments.of(gqGroup, electionEventId, verificationCardIds, null)
 		);
 	}
 
@@ -208,8 +174,8 @@ class GenCMTableContextTest extends TestGroupSetup {
 		initializeParameters();
 
 		return Stream.of(
-				Arguments.of(gqGroup, "invalidUUID", verificationCardSetId, setupSecretKey, correctnessInformation),
-				Arguments.of(gqGroup, electionEventId, "invalidUUID", setupSecretKey, correctnessInformation)
+				Arguments.of(gqGroup, "invalidUUID", verificationCardIds, correctnessInformation),
+				Arguments.of(gqGroup, electionEventId, List.of("invalidUUID"), correctnessInformation)
 		);
 	}
 

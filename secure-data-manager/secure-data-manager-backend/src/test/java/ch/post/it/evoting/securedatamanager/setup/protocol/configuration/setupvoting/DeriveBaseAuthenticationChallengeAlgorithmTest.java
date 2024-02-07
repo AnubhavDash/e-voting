@@ -69,13 +69,15 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	@DisplayName("with null arguments throws a NullPointerException")
 	void deriveBaseAuthenticationChallengeWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(null, startVotingKey, extendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(null, extendedAuthenticationFactorLength, startVotingKey,
+						extendedAuthenticationFactor
+				));
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, null, extendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, null,
+						extendedAuthenticationFactor
+				));
 		assertThrows(NullPointerException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, null, extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, startVotingKey, null));
 	}
 
 	@Test
@@ -83,8 +85,9 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithInvalidElectionEventIdThrows() {
 		final String invalidElectionEventId = electionEventId + "$";
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(invalidElectionEventId, startVotingKey, extendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(invalidElectionEventId, extendedAuthenticationFactorLength, startVotingKey,
+						extendedAuthenticationFactor
+				));
 	}
 
 	@Test
@@ -92,8 +95,9 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithInvalidStartVotingKeyThrows() {
 		final String invalidStartVotingKey = startVotingKey.toUpperCase(Locale.ENGLISH);
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, invalidStartVotingKey, extendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, invalidStartVotingKey,
+						extendedAuthenticationFactor
+				));
 	}
 
 	@Test
@@ -101,13 +105,15 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 	void deriveBaseAuthenticationChallengeWithStartVotingKeyWrongSizeThrows() {
 		final String tooLongStartVotingKey = startVotingKey + "a";
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooLongStartVotingKey, extendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, tooLongStartVotingKey,
+						extendedAuthenticationFactor
+				));
 
 		final String tooShortStartVotingKey = startVotingKey.substring(1);
 		assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, tooShortStartVotingKey, extendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, tooShortStartVotingKey,
+						extendedAuthenticationFactor
+				));
 	}
 
 	@Test
@@ -117,8 +123,9 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 
 		final String invalidExtendedAuthenticationFactor = "a" + extendedAuthenticationFactor.substring(1);
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, invalidExtendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, startVotingKey,
+						invalidExtendedAuthenticationFactor
+				));
 		assertEquals("The extended authentication factor must be a digit of correct size.", exception.getMessage());
 	}
 
@@ -129,8 +136,9 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 
 		final String invalidExtendedAuthenticationFactor = extendedAuthenticationFactor + "1";
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, invalidExtendedAuthenticationFactor,
-						extendedAuthenticationFactorLength));
+				() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, extendedAuthenticationFactorLength, startVotingKey,
+						invalidExtendedAuthenticationFactor
+				));
 		assertEquals("The extended authentication factor must be a digit of correct size.", exception.getMessage());
 	}
 
@@ -143,15 +151,17 @@ class DeriveBaseAuthenticationChallengeAlgorithmTest {
 				.thenReturn(getConfiguration(BIRTH_YEAR));
 
 		final int longExtendedAuthenticationFactorLength = 8;
-		assertDoesNotThrow(() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey, extendedAuthenticationFactor,
-				longExtendedAuthenticationFactorLength));
+		assertDoesNotThrow(() -> algorithm.deriveBaseAuthenticationChallenge(electionEventId, longExtendedAuthenticationFactorLength, startVotingKey,
+				extendedAuthenticationFactor
+		));
 
 		final DeriveBaseAuthenticationChallengeAlgorithm deriveBaseAuthenticationChallengeAlgorithm = new DeriveBaseAuthenticationChallengeAlgorithm(
 				hash, argon2, base64);
 
 		final String shortExtendedAuthenticationFactor = extendedAuthenticationFactor.substring(4);
-		assertDoesNotThrow(() -> deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(electionEventId, startVotingKey,
-				shortExtendedAuthenticationFactor, extendedAuthenticationFactorLength));
+		assertDoesNotThrow(() -> deriveBaseAuthenticationChallengeAlgorithm.deriveBaseAuthenticationChallenge(electionEventId,
+				extendedAuthenticationFactorLength, startVotingKey,
+				shortExtendedAuthenticationFactor));
 	}
 
 	private static Configuration getConfiguration(final String keyName) {

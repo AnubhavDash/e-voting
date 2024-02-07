@@ -3,9 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -14,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntry
  * Implements the GenSetupData algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class GenSetupDataAlgorithm {
 
 	private final Random random;
@@ -48,28 +48,36 @@ public class GenSetupDataAlgorithm {
 	 * Generates the encryption parameters, the small primes, the primes mapping table for each verification card set and a key pair to encrypt the
 	 * partial Choice Return Codes pCC<sub>id</sub> during the configuration phase.
 	 *
-	 * @param input the input as a {@link GenSetupDataInput}. Must be non-null.
+	 * @param context                  the context as a {@link GenSetupDataContext}. Must be non-null.
+	 * @param encryptionParametersSeed seed, the encryption parameter's seed. Must be non-null and a valid seed.
 	 * @return the generated setup data as a {@link GenSetupDataOutput}.
 	 */
 	@SuppressWarnings("java:S117")
-	public GenSetupDataOutput genSetupData(final GenSetupDataInput input) {
-		checkNotNull(input);
+	public GenSetupDataOutput genSetupData(final GenSetupDataContext context, final String encryptionParametersSeed) {
+		checkNotNull(context);
 
 		// Context.
-		final int n_sup = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
-		final List<String> vcs_vector = input.pTableEntrySubsetPerVerificationCardSetId().keySet().stream()
-				.sorted(String::compareTo)
-				.toList();
+		final List<String> vcs_vector = context.getVerificationsCardSetIds();
+		// vcs_to_v_tilde_sigma_tau_vector contains the actual voting options, the semantic information and the correctness information for each vcs.
+		final Map<String, List<PrimesMappingTableEntrySubset>> vcs_to_v_tilde_sigma_tau_vector = context.getpTableEntrySubsetPerVerificationCardSetId();
+		final int n_sup = context.getMaximumSupportedNumberOfVotingOptions();
+		final int psi_sup = context.getMaximumSupportedNumberOfSelections();
+		final int delta_sup = context.getMaximumSupportedNumberOfWriteInsPlusOne();
 
 		// Input.
-		final String seed = input.seed();
-		// vcs_to_v_tilde_sigma_tau_vector contains the actual voting options, the semantic information and the correctness information for each vcs.
-		final Map<String, List<PrimesMappingTableEntrySubset>> vcs_to_v_tilde_sigma_tau_vector = input.pTableEntrySubsetPerVerificationCardSetId();
+		final String seed = validateSeed(encryptionParametersSeed);
+
+		// Require.
+		vcs_to_v_tilde_sigma_tau_vector.values().stream()
+				.parallel()
+				.map(List::size)
+				.forEach(n -> checkState(1 <= n && n <= n_sup,
+						"The size of the actual voting options, semantic information and correctness information must be in range [1, %s]. [n: %s]",
+						n_sup, n));
 
 		// Operation.
-		final GetElectionEventEncryptionParametersOutput p_q_g_p_vector = getElectionEventEncryptionParametersAlgorithm.getElectionEventEncryptionParameters(seed);
+		final GetElectionEventEncryptionParametersOutput p_q_g_p_vector = getElectionEventEncryptionParametersAlgorithm.getElectionEventEncryptionParameters(
+				seed);
 		final GqGroup p_q_g = p_q_g_p_vector.encryptionGroup();
 		final GroupVector<PrimeGqElement, GqGroup> p_vector = p_q_g_p_vector.smallPrimes();
 
@@ -94,15 +102,15 @@ public class GenSetupDataAlgorithm {
 					p_i_tilde = p_map.get(v_i);
 				} else {
 
+					checkState(k <= n_sup,
+							"The amount of distinct voting options across all verification card set must not exceed the maximum supported number of voting options. [n_sup: %s]",
+							n_sup);
+
 					p_i_tilde = p_vector.get(k);
 
 					p_map.put(v_i, p_i_tilde);
 
 					k++;
-
-					checkState(k <= n_sup,
-							"The amount of distinct voting options across all verification card set must not exceed the maximum supported number of voting options. [n_sup: %s]",
-							n_sup);
 				}
 
 				final String sigma_i = v_tilde_sigma_tau_i.semanticInformation();
@@ -112,9 +120,14 @@ public class GenSetupDataAlgorithm {
 
 			final PrimesMappingTable pTable_vcs = new PrimesMappingTable(p_q_g, GroupVector.from(v_p_tilde_sigma_tau));
 
+			final int psi = primesMappingTableAlgorithms.getPsi(pTable_vcs);
+			final int delta = primesMappingTableAlgorithms.getDelta(pTable_vcs);
+			checkState(delta - 1 <= psi,
+					"The number of write-ins of a verification card set must not exceed the number of selections. [delta: %s, psi: %s]", delta, psi);
+
 			n_max = Math.max(n_max, pTable_vcs.size());
-			psi_max = Math.max(psi_max, primesMappingTableAlgorithms.getPsi(pTable_vcs));
-			delta_max = Math.max(delta_max, primesMappingTableAlgorithms.getDelta(pTable_vcs));
+			psi_max = Math.max(psi_max, psi);
+			delta_max = Math.max(delta_max, delta);
 
 			pTable.put(vcs, pTable_vcs);
 		}

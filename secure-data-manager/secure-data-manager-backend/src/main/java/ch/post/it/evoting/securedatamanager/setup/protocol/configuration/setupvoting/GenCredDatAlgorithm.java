@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.primitives.Bytes;
@@ -34,9 +35,10 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
 /**
- * Implements the GenCredDat algorithm described in the cryptographic protocol.
+ * Implements the GenCredDat algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class GenCredDatAlgorithm {
 
 	private final Hash hash;
@@ -71,23 +73,30 @@ public class GenCredDatAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group checks.
 		checkArgument(context.encryptionGroup().hasSameOrderAs(input.verificationCardSecretKeys().getGroup()),
-				"The context and input must have the same GqGroup.");
+				"The context and input must have the same encryption group.");
 
+		// Context.
 		final GqGroup p_q_g = context.encryptionGroup();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
+		final List<String> vc = context.getVerificationCardIds();
+		final PrimesMappingTable pTable = context.primesMappingTable();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
-		final PrimesMappingTable pTable = context.primesMappingTable();
 
-		final List<String> vc = input.verificationCardIds();
+		// Input.
 		final GroupVector<ZqElement, ZqGroup> k = input.verificationCardSecretKeys();
 		final List<String> SVK = input.startVotingKeys();
 
-		final int N_E = input.verificationCardIds().size();
+		// Cross-check.
+		final int N_E = vc.size();
+		checkArgument(k.size() == N_E,
+				"The size of the vector of verification card secret keys and the vector of Start Voting Keys must be equal to the number of eligible voters. [N_E: %s].",
+				N_E);
 
-		// Algorithm.
+		// Operation.
 		final List<String> i_aux = List.of("GetKey", getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR));
 
 		final List<String> VCks = IntStream.range(0, N_E)

@@ -87,7 +87,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	@BeforeEach
 	void setup() {
 		context = buildCredDataContext();
-		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
+		input = new GenCredDatInput(verificationCardSecretKeys, startVotingKeys);
 
 		assertNotNull(hash, "hashService");
 		assertNotNull(symmetric, "symmetricService");
@@ -101,7 +101,7 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 
 		assertNotNull(output, "output is null");
 		assertNotNull(output.verificationCardKeystores(), "output.verificationCardKeystores() is null");
-		assertEquals(output.verificationCardKeystores().size(), input.verificationCardIds().size());
+		assertEquals(output.verificationCardKeystores().size(), context.getVerificationCardIds().size());
 	}
 
 	@Test
@@ -117,11 +117,13 @@ class GenCredDatAlgorithmTest extends TestGroupSetup {
 	private GenCredDatContext buildCredDataContext() {
 		return new GenCredDatContext
 				.Builder()
+				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardIds(verificationCardIds)
+				.setPrimesMappingTable(primesMappingTable)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.setPrimesMappingTable(primesMappingTable)
 				.build();
 	}
 

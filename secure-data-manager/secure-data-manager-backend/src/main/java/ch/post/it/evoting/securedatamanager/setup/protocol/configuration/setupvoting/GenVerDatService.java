@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.securedatamanager.setup.service;
+package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -22,14 +22,14 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatAlgorithm;
-import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenVerDatOutput;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.securedatamanager.setup.service.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
 
 /**
- * Service that invokes the GenVerDat algorithm described in the cryptographic protocol.
+ * Service that invokes the GenVerDat algorithm.
  */
 @Service
 @ConditionalOnProperty("role.isSetup")
@@ -59,6 +59,9 @@ public class GenVerDatService {
 
 	/**
 	 * Invoke the GenVerDat algorithm.
+	 *
+	 * @param precomputeContext             the context identifiers. Must be non-null.
+	 * @param numberOfVotingCardsToGenerate the number of voting cards to generate. Must be positive.
 	 */
 	public List<GenVerDatOutput> genVerDat(final VerificationCardSet precomputeContext, final int numberOfVotingCardsToGenerate) {
 		checkNotNull(precomputeContext);
@@ -70,8 +73,12 @@ public class GenVerDatService {
 
 		checkArgument(electionEventService.exists(electionEventId), "The election event id does not exist.");
 
+		// Retrieve the election event context payload.
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final GqGroup encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		final int maximumNumberOfVotingOptions = electionEventContextPayload.getElectionEventContext().maximumNumberOfVotingOptions();
+
 		// Get the setup public key.
-		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 		final ElGamalMultiRecipientPublicKey setupPublicKey = setupKeyPairService.load(electionEventId).getPublicKey();
 		checkState(encryptionGroup.equals(setupPublicKey.getGroup()), "The group of the setup public key must be equal to the encryption group.");
 
@@ -88,9 +95,10 @@ public class GenVerDatService {
 							verificationCardSetId, chunkId);
 
 					// Generate verification data. Since we chunk the payloads, we are not directly working with the number of eligible voters (N_E),
-					// but rather with the chunk size as input of the algorithm.
-					final GenVerDatOutput genVerDatOutput = genVerDatAlgorithm.genVerDat(electionEventId, setupPublicKey, chunkSize,
-							primesMappingTable);
+					// but rather with the chunk size as context of the algorithm.
+					final GenVerDatContext genVerDatContext = new GenVerDatContext(encryptionGroup, electionEventId, chunkSize, primesMappingTable,
+							maximumNumberOfVotingOptions);
+					final GenVerDatOutput genVerDatOutput = genVerDatAlgorithm.genVerDat(genVerDatContext, setupPublicKey);
 
 					LOGGER.info(
 							"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]",
@@ -105,7 +113,9 @@ public class GenVerDatService {
 		if (lastChunkSize > 0) {
 			LOGGER.debug("Generating verification data... [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 					verificationCardSetId, fullChunkCount);
-			genVerDatOutputs.add(genVerDatAlgorithm.genVerDat(electionEventId, setupPublicKey, lastChunkSize, primesMappingTable));
+			final GenVerDatContext genVerDatContext = new GenVerDatContext(encryptionGroup, electionEventId, lastChunkSize, primesMappingTable,
+					maximumNumberOfVotingOptions);
+			genVerDatOutputs.add(genVerDatAlgorithm.genVerDat(genVerDatContext, setupPublicKey));
 			LOGGER.info(
 					"Successfully generated the verification data. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId,
 					verificationCardSetId, fullChunkCount);

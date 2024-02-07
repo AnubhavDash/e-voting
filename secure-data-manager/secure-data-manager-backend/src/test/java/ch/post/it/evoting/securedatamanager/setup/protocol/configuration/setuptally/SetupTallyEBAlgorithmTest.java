@@ -161,7 +161,7 @@ class SetupTallyEBAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException =
 				assertThrows(IllegalArgumentException.class, () -> setupTallyEBAlgorithm.setupTallyEB(context, input));
 
-		final String errorMessage = "The context and input's public keys must have the same encryption group.";
+		final String errorMessage = "The context and input must have the same encryption group.";
 		assertEquals(errorMessage, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

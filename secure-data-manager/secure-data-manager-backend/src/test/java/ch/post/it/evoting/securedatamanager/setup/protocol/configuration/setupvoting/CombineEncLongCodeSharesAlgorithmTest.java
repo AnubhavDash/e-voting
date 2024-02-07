@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,12 +26,15 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -40,43 +44,44 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("CombineEncLongCodeSharesAlgorithm")
 class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
-	private static final int NUMBER_OF_VOTING_OPTIONS = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-	private static final int CONFIRMATION_KEYS_CIPHERTEXT_SIZE = 1;
+	private static final int NUMBER_OF_VOTING_OPTIONS = 5;
 	private static final List<String> VERIFICATION_CARD_IDS = List.of("e3318008e47d439a92577fcb2c738192", "4f51188102c2421385d250bf48b8b8dd",
 			"9b5be5f5068a499d9998d48cb394aee1", "f51188102c2421385d250bf48b845b8a");
+	private final int MAXIMUM_NUMBER_OF_VOTING_OPTIONS = 10;
 	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 
 	@Nested
 	@DisplayName("calling combineEncLongCodeShares with")
 	class CombineEncLongCodeSharesTest {
-		private final int NUM_ROWS = 4;
-		private final int NUM_COLS = 4;
-		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix =
-				elGamalGenerator.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, NUMBER_OF_VOTING_OPTIONS);
-		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedConfirmationKeysMatrix =
-				elGamalGenerator.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
-		private final CombineEncLongCodeSharesInput input =
-				new CombineEncLongCodeSharesInput.Builder()
-						.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix)
-						.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedConfirmationKeysMatrix)
-						.setVerificationCardIds(VERIFICATION_CARD_IDS)
-						.build();
 		private final Hash hash = HashFactory.createHash();
 		private final ElGamal elGamal = ElGamalFactory.createElGamal();
 		private final Base64 base64 = BaseEncodingFactory.createBase64();
 		private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm = new CombineEncLongCodeSharesAlgorithm(hash,
 				elGamal, base64);
+		private final int NUM_ROWS = 4;
+		private final int NUM_COLS = 4;
+		private final List<String> verificationCardIds_3 = VERIFICATION_CARD_IDS.subList(0, 2);
+		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGenerator.genRandomPrivateKey(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 		private final String electionEventId = "0123456789abcdef0123456789abcdef";
 		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
-		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGenerator.genRandomPrivateKey(1);
+		private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix =
+				elGamalGenerator.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, NUMBER_OF_VOTING_OPTIONS);
+		private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedConfirmationKeysMatrix =
+				elGamalGenerator.genRandomCiphertextMatrix(NUM_ROWS, NUM_COLS, 1);
+		private final CombineEncLongCodeSharesInput input =
+				new CombineEncLongCodeSharesInput.Builder()
+						.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix)
+						.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedConfirmationKeysMatrix)
+						.setSetupSecretKey(setupSecretKey)
+						.build();
 		private final CombineEncLongCodeSharesContext context =
 				new CombineEncLongCodeSharesContext.Builder()
 						.setEncryptionGroup(gqGroup)
 						.setElectionEventId(electionEventId)
 						.setVerificationCardSetId(verificationCardSetId)
-						.setSetupSecretKey(setupSecretKey)
+						.setVerificationCardIds(VERIFICATION_CARD_IDS)
 						.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-						.setNumberOfEligibleVoters(NUM_ROWS)
+						.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
 						.build();
 
 		@Test()
@@ -92,6 +97,27 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		}
 
 		@Test()
+		@DisplayName("Vector of Verification Card Ids with different columns")
+		void differentSizeVerificationCardIdsThrows() {
+			final CombineEncLongCodeSharesContext context = new CombineEncLongCodeSharesContext.Builder()
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIds_3)
+					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
+					.build();
+
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input));
+
+			final String expectedMessage = "The number of rows of the matrices C_expPCC and C_expCK must be equal to the number of eligible voters.";
+			final String actualMessage = exception.getMessage();
+
+			assertEquals(expectedMessage, actualMessage);
+		}
+
+		@Test()
 		@DisplayName("The context and input are not null")
 		void testWithNonNullContextAndInput() {
 			final CombineEncLongCodeSharesOutput output = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(context, input);
@@ -101,9 +127,9 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final int N_E = input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix().numRows();
 
 			final List<Integer> sizes = Arrays.asList(
-					input.getExponentiatedEncryptedHashedConfirmationKeysMatrix().numRows(),
-					input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix().numRows(),
-					input.getVerificationCardIds().size());
+					output.getEncryptedPreChoiceReturnCodesVector().size(),
+					output.getPreVoteCastReturnCodesVector().size(),
+					output.getLongVoteCastReturnCodesAllowList().size());
 
 			assertTrue(sizes.stream().allMatch(size -> size == N_E));
 		}
@@ -115,7 +141,6 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 
 		private final String electionEventId = "0123456789abcdef0123456789abcdef";
 		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
-		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGenerator.genRandomPrivateKey(1);
 
 		@Test()
 		@DisplayName("The encryptionParameters null")
@@ -124,9 +149,9 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setEncryptionGroup(null)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setSetupSecretKey(setupSecretKey)
+					.setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			assertThrows(NullPointerException.class, builder::build);
 		}
@@ -138,9 +163,9 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(null)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setSetupSecretKey(setupSecretKey)
+					.setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			assertThrows(NullPointerException.class, builder::build);
 		}
@@ -152,44 +177,25 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(null)
-					.setSetupSecretKey(setupSecretKey)
+					.setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			assertThrows(NullPointerException.class, builder::build);
 		}
 
 		@Test()
-		@DisplayName("The Setup Secret Key null")
-		void contextWithNullSetupSecretKey() {
+		@DisplayName("The Verification Card Ids null")
+		void contextWithNullVerificationCardIds() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setSetupSecretKey(null)
+					.setVerificationCardIds(null)
 					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			assertThrows(NullPointerException.class, builder::build);
-		}
-
-		@Test()
-		@DisplayName("The Setup Secret Key has different group")
-		void contextWithDifferentGroupForSetupSecretKey() {
-			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
-					.setEncryptionGroup(otherGqGroup)
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setSetupSecretKey(setupSecretKey)
-					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "The setup secret key must have the same order as the encryption group.";
-			final String actualMessage = exception.getMessage();
-
-			assertEquals(expectedMessage, actualMessage);
 		}
 
 		@Test()
@@ -201,9 +207,9 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(invalidElectionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setSetupSecretKey(setupSecretKey)
+					.setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
@@ -224,9 +230,9 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(invalidVerificationCardSetId)
-					.setSetupSecretKey(setupSecretKey)
+					.setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
@@ -245,9 +251,9 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setSetupSecretKey(setupSecretKey)
+					.setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setNumberOfVotingOptions(-50)
-					.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -258,115 +264,35 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		}
 
 		@Test()
-		@DisplayName("The number of eligible voters is negative")
-		void contextWithNegativeNumberOfEligibleVoters() {
+		@DisplayName("The maximum number of voting options is negative")
+		void contextWithNegativeMaximumNumberOfVotingOptions() {
 			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setSetupSecretKey(setupSecretKey)
+					.setVerificationCardIds(VERIFICATION_CARD_IDS)
 					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-					.setNumberOfEligibleVoters(-50);
+					.setMaximumNumberOfVotingOptions(-50);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "The number of eligible voters must be strictly positive.";
+			final String expectedMessage = "The maximum number of voting options must be strictly positive.";
 			final String actualMessage = exception.getMessage();
 
 			assertEquals(expectedMessage, actualMessage);
 		}
 
 		@Test()
-		@DisplayName("output for input with same size and Gq group")
-		void contextWithCorrectValues() {
-			final CombineEncLongCodeSharesContext context =
-					new CombineEncLongCodeSharesContext.Builder()
-							.setEncryptionGroup(gqGroup)
-							.setElectionEventId(electionEventId)
-							.setVerificationCardSetId(verificationCardSetId)
-							.setSetupSecretKey(setupSecretKey)
-							.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
-							.setNumberOfEligibleVoters(CONFIRMATION_KEYS_CIPHERTEXT_SIZE)
-							.build();
-
-			assertEquals(gqGroup, context.getEncryptionGroup(), "encryptionGroup expected");
-			assertEquals(electionEventId, context.getElectionEventId(), "electionEventId expected");
-			assertEquals(verificationCardSetId, context.getVerificationCardSetId(), "verificationCardSetId expected");
-			assertEquals(setupSecretKey, context.getSetupSecretKey(), "setupSecretKey expected");
-			assertEquals(NUMBER_OF_VOTING_OPTIONS, context.getNumberOfVotingOptions(), "numberOfVotingOptions expected");
-			assertEquals(CONFIRMATION_KEYS_CIPHERTEXT_SIZE, context.getNumberOfEligibleVoters(), "numberOfEligibleVoters expected");
-		}
-	}
-
-	@Nested
-	@DisplayName("CombineEncLongCodeSharesInput with")
-	class CombineEncLongCodeSharesInputTest {
-
-		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2;
-		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix_3x4;
-		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4;
-		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialConfirmationKeysMatrix_3x2;
-		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1;
-		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2;
-		private List<String> verificationCardIds_4;
-		private List<String> verificationCardIds_3;
-
-		@BeforeEach
-		void setUp() {
-			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2 = elGamalGenerator.genRandomCiphertextMatrix(2, 2, NUMBER_OF_VOTING_OPTIONS);
-			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_3x4 = elGamalGenerator.genRandomCiphertextMatrix(3, 4, NUMBER_OF_VOTING_OPTIONS);
-			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4 = elGamalGenerator.genRandomCiphertextMatrix(4, 4, NUMBER_OF_VOTING_OPTIONS);
-			exponentiatedEncryptedPartialConfirmationKeysMatrix_3x2 = elGamalGenerator.genRandomCiphertextMatrix(3, 2,
-					CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
-			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1 = elGamalGenerator.genRandomCiphertextMatrix(4, 4,
-					CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
-			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2 = otherGroupElGamalGenerator.genRandomCiphertextMatrix(4, 4,
-					CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
-			verificationCardIds_4 = VERIFICATION_CARD_IDS;
-			verificationCardIds_3 = VERIFICATION_CARD_IDS.subList(0, 2);
-		}
-
-		@Test()
-		@DisplayName("Constructor with Matrix Choice Return Codes null")
-		void inputWithChoiceReturnCodesMatrixNull() {
-			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
-					.setExponentiatedEncryptedChoiceReturnCodesMatrix(null)
-					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-					.setVerificationCardIds(verificationCardIds_4);
-
-			assertThrows(NullPointerException.class, builder::build);
-		}
-
-		@Test()
-		@DisplayName("Constructor with Matrix of Confirmation Keys null")
-		void inputWithNullMatrixConfirmationKeys() {
-			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
-					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2)
-					.setExponentiatedEncryptedConfirmationKeysMatrix(null)
-					.setVerificationCardIds(verificationCardIds_4);
-
-			assertThrows(NullPointerException.class, builder::build);
-		}
-
-		@Test()
-		@DisplayName("Constructor with Vector of Verification Card Ids null")
-		void inputWithNullVectorVerificationCardIds() {
-			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
-					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2)
-					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-					.setVerificationCardIds(null);
-
-			assertThrows(NullPointerException.class, builder::build);
-		}
-
-		@Test()
 		@DisplayName("Constructor with Vector of Verification Card Ids of invalid UUID format")
-		void inputWithInvalidVerificationCardIds() {
+		void contextWithInvalidVerificationCardIds() {
 			final String verificationCardId_invalid = "f51188102c2421385zS";
-			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
-					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2)
-					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-					.setVerificationCardIds(Collections.singletonList(verificationCardId_invalid));
+			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(Collections.singletonList(verificationCardId_invalid))
+					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
 			final FailedValidationException exception = assertThrows(FailedValidationException.class, builder::build);
 
@@ -379,12 +305,134 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 		}
 
 		@Test()
+		@DisplayName("Constructor with Vector of Verification Card Ids with duplicates")
+		void contextWithDuplicatesInVerificationCardIds() {
+			final List<String> duplicateVerificationCardIds = List.of(VERIFICATION_CARD_IDS.get(0), VERIFICATION_CARD_IDS.get(0));
+			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(duplicateVerificationCardIds)
+					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
+
+			final String expectedMessage = "The verification card id list must not have duplicates.";
+			final String actualMessage = exception.getMessage();
+
+			assertEquals(expectedMessage, actualMessage);
+		}
+
+		@Test
+		@DisplayName("Constructor ector of Verification Card Ids with the padding character =")
+		void contexWithPaddingStartVerificationCardIds() {
+			final Random random = RandomFactory.createRandom();
+			final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+			final List<String> verificationCardIdsElementWithPadding = List.copyOf(
+					Stream.generate(() -> random.genRandomString(ID_LENGTH - 1, base16Alphabet) + "=")
+							.limit(VERIFICATION_CARD_IDS.size())
+							.toList());
+
+			final CombineEncLongCodeSharesContext.Builder builder = new CombineEncLongCodeSharesContext.Builder()
+					.setEncryptionGroup(gqGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardIds(verificationCardIdsElementWithPadding)
+					.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
+					.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+
+			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
+
+			final String expectedMessage = "The given string does not comply with the required format.";
+
+			assertTrue(ex.getMessage().startsWith(expectedMessage));
+		}
+
+		@Test()
+		@DisplayName("output for input with same size and Gq group")
+		void contextWithCorrectValues() {
+			final CombineEncLongCodeSharesContext context =
+					new CombineEncLongCodeSharesContext.Builder()
+							.setEncryptionGroup(gqGroup)
+							.setElectionEventId(electionEventId)
+							.setVerificationCardSetId(verificationCardSetId)
+							.setVerificationCardIds(VERIFICATION_CARD_IDS)
+							.setNumberOfVotingOptions(NUMBER_OF_VOTING_OPTIONS)
+							.setMaximumNumberOfVotingOptions(MAXIMUM_NUMBER_OF_VOTING_OPTIONS)
+							.build();
+
+			assertEquals(gqGroup, context.getEncryptionGroup());
+			assertEquals(electionEventId, context.getElectionEventId());
+			assertEquals(verificationCardSetId, context.getVerificationCardSetId());
+			assertEquals(VERIFICATION_CARD_IDS, context.getVerificationCardIds());
+			assertEquals(NUMBER_OF_VOTING_OPTIONS, context.getNumberOfVotingOptions());
+			assertEquals(MAXIMUM_NUMBER_OF_VOTING_OPTIONS, context.getMaximumNumberOfVotingOptions());
+		}
+	}
+
+	@Nested
+	@DisplayName("CombineEncLongCodeSharesInput with")
+	class CombineEncLongCodeSharesInputTest {
+
+		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGenerator.genRandomPrivateKey(MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2;
+		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix_3x4;
+		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4;
+		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialConfirmationKeysMatrix_3x2;
+		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1;
+		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2;
+
+		@BeforeEach
+		void setUp() {
+			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2 = elGamalGenerator.genRandomCiphertextMatrix(2, 2, NUMBER_OF_VOTING_OPTIONS);
+			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_3x4 = elGamalGenerator.genRandomCiphertextMatrix(3, 4, NUMBER_OF_VOTING_OPTIONS);
+			exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4 = elGamalGenerator.genRandomCiphertextMatrix(4, 4, NUMBER_OF_VOTING_OPTIONS);
+			exponentiatedEncryptedPartialConfirmationKeysMatrix_3x2 = elGamalGenerator.genRandomCiphertextMatrix(3, 2, 1);
+			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1 = elGamalGenerator.genRandomCiphertextMatrix(4, 4, 1);
+			exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2 = otherGroupElGamalGenerator.genRandomCiphertextMatrix(4, 4, 1);
+		}
+
+		@Test()
+		@DisplayName("Constructor with Matrix Choice Return Codes null")
+		void inputWithChoiceReturnCodesMatrixNull() {
+			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
+					.setExponentiatedEncryptedChoiceReturnCodesMatrix(null)
+					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
+					.setSetupSecretKey(setupSecretKey);
+
+			assertThrows(NullPointerException.class, builder::build);
+		}
+
+		@Test()
+		@DisplayName("Constructor with Matrix of Confirmation Keys null")
+		void inputWithNullMatrixConfirmationKeys() {
+			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
+					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2)
+					.setExponentiatedEncryptedConfirmationKeysMatrix(null)
+					.setSetupSecretKey(setupSecretKey);
+
+			assertThrows(NullPointerException.class, builder::build);
+		}
+
+		@Test()
+		@DisplayName("Constructor with Setup Secret Key null")
+		void inputWithNullSetupSecretKey() {
+			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
+					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2)
+					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
+					.setSetupSecretKey(null);
+
+			assertThrows(NullPointerException.class, builder::build);
+		}
+
+		@Test()
 		@DisplayName("Constructor with different column size of both matrices")
 		void inputWithDifferentMatrixColumnSizes() {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
 					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2)
 					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-					.setVerificationCardIds(verificationCardIds_4);
+					.setSetupSecretKey(setupSecretKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -400,7 +448,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
 					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_2x2)
 					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_3x2)
-					.setVerificationCardIds(verificationCardIds_4);
+					.setSetupSecretKey(setupSecretKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -418,7 +466,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
 					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_3x4)
 					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-					.setVerificationCardIds(verificationCardIds_4);
+					.setSetupSecretKey(setupSecretKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -434,44 +482,11 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
 					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4)
 					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_2)
-					.setVerificationCardIds(verificationCardIds_4);
+					.setSetupSecretKey(setupSecretKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "All input must have the same encryption group.";
-			final String actualMessage = exception.getMessage();
-
-			assertEquals(expectedMessage, actualMessage);
-		}
-
-		@Test()
-		@DisplayName("Constructor with Vector of Verification Card Ids with different columns")
-		void inputWithDifferentSizeVerificationCardIds() {
-			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
-					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4)
-					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-					.setVerificationCardIds(verificationCardIds_3);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "The number of rows of each matrix C_expPCC and C_expCK must be equal to the number of verification card ids.";
-			final String actualMessage = exception.getMessage();
-
-			assertEquals(expectedMessage, actualMessage);
-		}
-
-		@Test()
-		@DisplayName("Constructor with Vector of Verification Card Ids with duplicates")
-		void inputWithDuplicatesInVerificationCardIds() {
-			final List<String> verificationCardSetIds = List.of(verificationCardIds_4.get(0), verificationCardIds_4.get(0));
-			final CombineEncLongCodeSharesInput.Builder builder = new CombineEncLongCodeSharesInput.Builder()
-					.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4)
-					.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-					.setVerificationCardIds(verificationCardSetIds);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-
-			final String expectedMessage = "The verification card id list must not have duplicates.";
+			final String expectedMessage = "The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes and Confirmation Keys must have the same group.";
 			final String actualMessage = exception.getMessage();
 
 			assertEquals(expectedMessage, actualMessage);
@@ -484,7 +499,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					new CombineEncLongCodeSharesInput.Builder()
 							.setExponentiatedEncryptedChoiceReturnCodesMatrix(exponentiatedEncryptedPartialChoiceReturnCodesMatrix_4x4)
 							.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1)
-							.setVerificationCardIds(VERIFICATION_CARD_IDS)
+							.setSetupSecretKey(setupSecretKey)
 							.build();
 
 			assertNotNull(input);
@@ -493,7 +508,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix());
 			assertEquals(exponentiatedEncryptedPartialConfirmationKeysMatrix_4x4_grp_1,
 					input.getExponentiatedEncryptedHashedConfirmationKeysMatrix());
-			assertEquals(VERIFICATION_CARD_IDS, input.getVerificationCardIds());
+			assertEquals(setupSecretKey, input.getSetupSecretKey());
 		}
 	}
 
@@ -538,12 +553,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
 					.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_4);
 
-			final Exception exception = assertThrows(NullPointerException.class, builder::build);
-
-			final String expectedMessage = "The vector of encrypted pre-Choice Return Codes must not be null.";
-			final String actualMessage = exception.getMessage();
-
-			assertEquals(expectedMessage, actualMessage);
+			assertThrows(NullPointerException.class, builder::build);
 		}
 
 		@Test()
@@ -554,12 +564,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setPreVoteCastReturnCodesVector(null)
 					.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesVector_4);
 
-			final Exception exception = assertThrows(NullPointerException.class, builder::build);
-
-			final String expectedMessage = "The vector of pre-Vote Cast Return Codes must not be null.";
-			final String actualMessage = exception.getMessage();
-
-			assertEquals(expectedMessage, actualMessage);
+			assertThrows(NullPointerException.class, builder::build);
 		}
 
 		@Test()
@@ -569,12 +574,7 @@ class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 					.setEncryptedPreChoiceReturnCodesVector(encryptedPreChoiceReturnCodesVector_4)
 					.setPreVoteCastReturnCodesVector(preVoteCastReturnCodes4G1)
 					.setLongVoteCastReturnCodesAllowList(null);
-			final Exception exception = assertThrows(NullPointerException.class, builder::build);
-
-			final String expectedMessage = "The long Vote Cast Return Codes allow list must not be null.";
-			final String actualMessage = exception.getMessage();
-
-			assertEquals(expectedMessage, actualMessage);
+			assertThrows(NullPointerException.class, builder::build);
 		}
 
 		@Test()

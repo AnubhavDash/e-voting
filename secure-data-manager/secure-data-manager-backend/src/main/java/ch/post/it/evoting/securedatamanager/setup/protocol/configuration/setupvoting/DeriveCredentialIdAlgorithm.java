@@ -50,9 +50,14 @@ public class DeriveCredentialIdAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	public String deriveCredentialId(final String electionEventId, final String startVotingKey) {
-		final String SVK_id = validate(startVotingKey);
+
+		// Context.
 		final String ee = validateUUID(electionEventId);
 
+		// Input.
+		final String SVK_id = validate(startVotingKey);
+
+		// Operation.
 		final int securityLevel = 128;
 		final byte[] recursiveHash = hash.recursiveHash(HashableList.of(HashableString.from(ee), HashableString.from("credentialId")));
 		final byte[] salt = ByteArrays.cutToBitLength(recursiveHash, securityLevel);

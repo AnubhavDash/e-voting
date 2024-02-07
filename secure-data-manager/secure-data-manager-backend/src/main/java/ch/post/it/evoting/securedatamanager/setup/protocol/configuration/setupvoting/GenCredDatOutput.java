@@ -8,13 +8,21 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
+import com.google.common.base.Preconditions;
+
+/**
+ * Regroups the output needed by the GenCredDat algorithm.
+ *
+ * <ul>
+ *     <li>VCks, the vector of verification card keystores. Not null.</li>
+ * </ul>
+ */
 public record GenCredDatOutput(List<String> verificationCardKeystores) {
 
-	public GenCredDatOutput(final List<String> verificationCardKeystores) {
-
-		checkNotNull(verificationCardKeystores);
-		checkArgument(!verificationCardKeystores.isEmpty(), "Vector of verification card keystores must not be empty.");
-
-		this.verificationCardKeystores = List.copyOf(verificationCardKeystores);
+	public GenCredDatOutput {
+		verificationCardKeystores = checkNotNull(verificationCardKeystores).stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
+		checkArgument(!verificationCardKeystores.isEmpty(), "The vector of verification card keystores must not be empty.");
 	}
 }

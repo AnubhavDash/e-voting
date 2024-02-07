@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -30,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  * Implements the CombineEncLongCodeShares algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isSetup")
 public class CombineEncLongCodeSharesAlgorithm {
 
 	private final Hash hash;
@@ -59,21 +61,26 @@ public class CombineEncLongCodeSharesAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.getEncryptionGroup().equals(input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix().getGroup()),
+				"The context and input must have the same encryption group.");
+
 		// Context.
 		final GqGroup group = context.getEncryptionGroup();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
-		final ElGamalMultiRecipientPrivateKey sk_setup = context.getSetupSecretKey();
+		final List<String> vc = context.getVerificationCardIds();
 		final int n = context.getNumberOfVotingOptions();
-		final int N_E = context.getNumberOfEligibleVoters();
+		final int n_max = context.getMaximumNumberOfVotingOptions();
+		final int N_E = vc.size();
 
 		// Input.
+		final ElGamalMultiRecipientPrivateKey sk_setup = input.getSetupSecretKey();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expPCC = input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expCK = input.getExponentiatedEncryptedHashedConfirmationKeysMatrix();
-		final List<String> vc = input.getVerificationCardIds();
 
 		// Cross-checks.
-		checkArgument(group.equals(C_expPCC.getGroup()), "The context and input must have the same encryption group.");
+		checkArgument(sk_setup.size() == n_max, "The size of the setup secret key must be equal to the maximum number of voting options.");
 		checkArgument(C_expPCC.get(0, 0).size() == n,
 				"The size of each ciphertext in C_expPCC must be equal to the number of voting options.");
 		checkArgument(C_expPCC.numRows() == N_E,

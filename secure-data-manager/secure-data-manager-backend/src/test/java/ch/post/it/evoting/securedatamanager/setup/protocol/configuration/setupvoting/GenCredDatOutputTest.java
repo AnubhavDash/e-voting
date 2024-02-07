@@ -34,11 +34,11 @@ class GenCredDatOutputTest {
 	@Test
 	@DisplayName("happyPath")
 	void happyPath() {
-		AtomicReference<GenCredDatOutput> refOutput = new AtomicReference<>();
+		final AtomicReference<GenCredDatOutput> refOutput = new AtomicReference<>();
 
 		assertDoesNotThrow(() -> refOutput.set(new GenCredDatOutput(verificationCardKeystores)));
 
-		GenCredDatOutput output = refOutput.get();
+		final GenCredDatOutput output = refOutput.get();
 
 		assertTrue(output.verificationCardKeystores().containsAll(verificationCardKeystores),
 				"Input verificationCardKeystores does not contains all elements");
@@ -58,11 +58,11 @@ class GenCredDatOutputTest {
 	@Test
 	@DisplayName("argument empty")
 	void emptyArgumentTest() {
-		List<String> EMPTY_LIST = List.of();
+		final List<String> emptyList = List.of();
 
-		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> new GenCredDatOutput(EMPTY_LIST));
+		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> new GenCredDatOutput(emptyList));
 
-		final String expectedMessage = "Vector of verification card keystores must not be empty.";
+		final String expectedMessage = "The vector of verification card keystores must not be empty.";
 
 		assertEquals(expectedMessage, ex.getMessage());
 	}

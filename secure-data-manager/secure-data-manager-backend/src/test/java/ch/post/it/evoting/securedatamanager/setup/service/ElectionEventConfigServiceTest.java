@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.setup.service;
 
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataOutput;
+import ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting.GenSetupDataService;
 import ch.post.it.evoting.securedatamanager.shared.repository.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
 
@@ -66,14 +68,14 @@ class ElectionEventConfigServiceTest {
 	@BeforeAll
 	static void setUpAll() {
 		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
-		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
+		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 2, random);
 		genSetupDataOutput = new GenSetupDataOutput.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setSmallPrimes(getSmallPrimeGroupMembers(gqGroup, 5000))
 				.setMaximumNumberOfVotingOptions(2)
 				.setMaximumNumberOfSelections(1)
 				.setMaximumNumberOfWriteInsPlusOne(1)
-				.setPrimesMappingTables(Map.of())
+				.setPrimesMappingTables(Map.of(random.genRandomString(ID_LENGTH, base16Alphabet), genPrimesMappingTable(gqGroup)))
 				.setSetupKeyPair(keyPair)
 				.build();
 	}

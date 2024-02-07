@@ -38,9 +38,6 @@ class GenCredDatInputTest {
 	private final ZqGroup zqGroup = GroupTestData.getZqGroup();
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	private final int size = srand.nextInt(bound) + 1;
-
-	private final List<String> verificationCardIds = List.copyOf(
-			Stream.generate(() -> rand.genRandomString(ID_LENGTH, base16Alphabet)).limit(size).toList());
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
 			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
 	private final List<String> startVotingKeys = List.copyOf(
@@ -50,9 +47,8 @@ class GenCredDatInputTest {
 	@DisplayName("happyPath")
 	void happyPath() {
 
-		final GenCredDatInput input = assertDoesNotThrow(() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys));
+		final GenCredDatInput input = assertDoesNotThrow(() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
 
-		assertTrue(input.verificationCardIds().containsAll(verificationCardIds), "Input verificationCardIds does not contains all elements");
 		assertTrue(input.verificationCardSecretKeys().stream()
 						.allMatch(vl -> verificationCardSecretKeys.stream().allMatch(vr -> vr.getGroup().getQ().equals(vl.getGroup().getQ()))),
 				"Input verificationCardSecretKeys has different GqGroup");
@@ -70,18 +66,7 @@ class GenCredDatInputTest {
 		@DisplayName("all arguments null")
 		void constructWithNullArguments() {
 			final NullPointerException ex =
-					assertThrows(NullPointerException.class, () -> new GenCredDatInput(null, null, null));
-
-			final String expectedMessage = null;
-
-			assertEquals(expectedMessage, ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("verificationCardIds argument null")
-		void verificationCardIdsTest() {
-			final NullPointerException ex =
-					assertThrows(NullPointerException.class, () -> new GenCredDatInput(null, verificationCardSecretKeys, startVotingKeys));
+					assertThrows(NullPointerException.class, () -> new GenCredDatInput(null, null));
 
 			final String expectedMessage = null;
 
@@ -92,7 +77,7 @@ class GenCredDatInputTest {
 		@DisplayName("verificationCardSecretKeys argument null")
 		void verificationCardSecretKeysTest() {
 			final NullPointerException ex =
-					assertThrows(NullPointerException.class, () -> new GenCredDatInput(verificationCardIds, null, startVotingKeys));
+					assertThrows(NullPointerException.class, () -> new GenCredDatInput(null, startVotingKeys));
 
 			final String expectedMessage = null;
 
@@ -103,7 +88,7 @@ class GenCredDatInputTest {
 		@DisplayName("startVotingKeys argument null")
 		void startVotingKeysTest() {
 			final NullPointerException ex =
-					assertThrows(NullPointerException.class, () -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, null));
+					assertThrows(NullPointerException.class, () -> new GenCredDatInput(verificationCardSecretKeys, null));
 
 			final String expectedMessage = null;
 
@@ -113,7 +98,7 @@ class GenCredDatInputTest {
 		@Test
 		@DisplayName("all argument not null")
 		void allArgumentsTest() {
-			assertDoesNotThrow(() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys));
+			assertDoesNotThrow(() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
 		}
 	}
 
@@ -122,55 +107,27 @@ class GenCredDatInputTest {
 	class InvalidArgumentThrowsException {
 
 		@Test
-		@DisplayName("verificationCardIds argument empty")
-		void invalidVerificationCardIdsTest() {
-			final List<String> verificationCardIds = List.of();
+		@DisplayName("verificationCardSecretKeys argument empty")
+		void emptyVerificationCardSecretKeysTest() {
+			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = GroupVector.of();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
 
-			final String expectedMessage = "The vector of verification card ID must not be empty.";
+			final String expectedMessage = "All vectors must have the same size.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 
 		}
 
 		@Test
-		@DisplayName("verificationCardIds has element with item =/ length")
-		void elementsDifferenLengthVerificationCardIdsTest() {
-			final List<String> verificationCardIdsElementDifferentLength = List.copyOf(
-					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet)).limit(size).toList());
-
-			final FailedValidationException ex = assertThrows(FailedValidationException.class,
-					() -> new GenCredDatInput(verificationCardIdsElementDifferentLength, verificationCardSecretKeys, startVotingKeys));
-
-			final String expectedMessage = "The given string does not comply with the required format.";
-
-			assertTrue(ex.getMessage().startsWith(expectedMessage));
-		}
-
-		@Test
-		@DisplayName("verificationCardIds has element without the padding character =")
-		void elementsWithPaddingStartVerificationCardIdsTest() {
-			List<String> verificationCardIdsElementWithPadding = List.copyOf(
-					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet) + "=").limit(size)
-							.toList());
-
-			final FailedValidationException ex = assertThrows(FailedValidationException.class,
-					() -> new GenCredDatInput(verificationCardIdsElementWithPadding, verificationCardSecretKeys, startVotingKeys));
-
-			final String expectedMessage = "The given string does not comply with the required format.";
-
-			assertTrue(ex.getMessage().startsWith(expectedMessage));
-		}
-
-		@Test
-		@DisplayName("verificationCardSecretKeys argument empty")
-		void emptyVerificationCardSecretKeysTest() {
+		@DisplayName("verificationCardSecretKeys and startVotingKeys argument empty")
+		void emptyVerificationCardSecretKeysAndStartVotingKeysTest() {
 			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = GroupVector.of();
+			final List<String> startVotingKeys = List.of();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
 
 			final String expectedMessage = "The vector of verification card secret key must not be empty.";
 
@@ -185,7 +142,7 @@ class GenCredDatInputTest {
 					Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size + 1).collect(GroupVector.toGroupVector());
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
 
 			final String expectedMessage = "All vectors must have the same size.";
 
@@ -199,9 +156,9 @@ class GenCredDatInputTest {
 			final List<String> startVotingKeys = List.of();
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys));
+					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeys));
 
-			final String expectedMessage = "The start voting keys must not be empty.";
+			final String expectedMessage = "All vectors must have the same size.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 
@@ -214,7 +171,7 @@ class GenCredDatInputTest {
 					Stream.generate(() -> rand.genRandomString(ID_LENGTH - 1, base16Alphabet)).limit(size).toList());
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class,
-					() -> new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeysElementDifferentLength));
+					() -> new GenCredDatInput(verificationCardSecretKeys, startVotingKeysElementDifferentLength));
 
 			final String expectedMessage = "The given string has not the expected Start Voting Key length.";
 

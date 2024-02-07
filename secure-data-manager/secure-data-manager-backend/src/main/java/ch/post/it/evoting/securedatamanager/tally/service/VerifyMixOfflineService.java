@@ -13,9 +13,6 @@ import static com.google.common.base.Preconditions.checkState;
 import java.security.SignatureException;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,41 +22,29 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Iterables;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecInput;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsInput;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
 import ch.post.it.evoting.securedatamanager.shared.repository.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.repository.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.service.SetupComponentPublicKeysPayloadService;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyMixDecOfflineService;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixoffline.VerifyVotingClientProofsService;
+import ch.post.it.evoting.securedatamanager.tally.protocol.tally.mixonline.GetMixnetInitialCiphertextsService;
 
 /**
  * Handles the verifying steps of the offline mixing: verifying voting client proofs and verifying mixing and decryption.
@@ -70,85 +55,69 @@ public class VerifyMixOfflineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMixOfflineService.class);
 
-	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
-	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
-	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystore;
-	private final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
-	private final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
+	private final VerifyMixDecOfflineService verifyMixDecOfflineService;
 	private final IdentifierValidationService identifierValidationService;
+	private final VerifyVotingClientProofsService verifyVotingClientProofsService;
+	private final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
+	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
+	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
 
 	VerifyMixOfflineService(
-			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
-			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
-			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystore,
-			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm,
-			final VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm,
+			final VerifyMixDecOfflineService verifyMixDecOfflineService,
 			final IdentifierValidationService identifierValidationService,
+			final VerifyVotingClientProofsService verifyVotingClientProofsService,
+			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
-		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
-		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
-		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
+			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
+			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
+			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
 		this.signatureKeystore = signatureKeystore;
-		this.verifyMixDecOfflineAlgorithm = verifyMixDecOfflineAlgorithm;
-		this.verifyVotingClientProofsAlgorithm = verifyVotingClientProofsAlgorithm;
+		this.verifyMixDecOfflineService = verifyMixDecOfflineService;
 		this.identifierValidationService = identifierValidationService;
+		this.verifyVotingClientProofsService = verifyVotingClientProofsService;
+		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
+		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
+		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
+		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
 	}
 
 	/**
 	 * Verifies the control-component's mixing and decryption proofs.
 	 *
-	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
-	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
-	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
-	 * @param verificationCardSetContext     the verification card set context. Must be non-null.
-	 * @param setupComponentTallyDataPayload the setup component tally data payload. Must be non-null.
+	 * @param electionEventId            the identifier of the election. Must be non-null and a valid UUID.
+	 * @param ballotId                   the identifier of the ballot. Must be non-null and a valid UUID.
+	 * @param ballotBoxId                the identifier of the ballot box. Must be non-null and a valid UUID.
+	 * @param verificationCardSetContext the verification card set context. Must be non-null.
 	 * @return the control component shuffle payload of the last node.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 */
 	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final VerificationCardSetContext verificationCardSetContext, final SetupComponentPublicKeys setupComponentPublicKeys,
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
+			final VerificationCardSetContext verificationCardSetContext) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
 		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
 		checkNotNull(verificationCardSetContext);
-		checkNotNull(setupComponentPublicKeys);
-		checkNotNull(setupComponentTallyDataPayload);
 		checkArgument(verificationCardSetContext.getBallotBoxId().equals(ballotBoxId),
 				"The verification card set context does not belong to the ballot box id.");
 
-		// Read mixnet payloads.
-		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = NODE_IDS.stream()
-				.map(nodeId -> controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
-				.toList();
+		// Read setup component public keys.
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = loadSetupComponentPublicKeysPayload(electionEventId);
+		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
 
-		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = NODE_IDS.stream()
-				.map(nodeId -> controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
-				.toList();
-
-		// Verify mixnet payloads signatures.
-		controlComponentBallotBoxPayloads.forEach(payload ->
-				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
-						ChannelSecurityContextData.controlComponentBallotBox(payload.getNodeId(), electionEventId, ballotBoxId),
-						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
-								ballotId, ballotBoxId)));
-
-		controlComponentShufflePayloads.forEach(payload ->
-				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
-						ChannelSecurityContextData.controlComponentShuffle(payload.getNodeId(), electionEventId, ballotBoxId),
-						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
-								ballotId, ballotBoxId)));
+		// Read mixnet payloads and verify mixnet payloads signatures.
+		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = loadControlComponentBallotBoxPayloads(electionEventId,
+				ballotId, ballotBoxId);
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = loadControlComponentShufflePayloads(electionEventId, ballotId,
+				ballotBoxId);
 
 		// Verify mixnet payloads consistency.
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
@@ -159,14 +128,24 @@ public class VerifyMixOfflineService {
 
 		// The algorithm VerifyVotingClientProofs runs with at least one confirmed vote
 		if (!confirmedEncryptedVotes.isEmpty()) {
-			verifyVotingClientProofs(electionEventId, ballotId, confirmedEncryptedVotes, setupComponentTallyDataPayload, verificationCardSetContext,
-					setupComponentPublicKeys);
+			checkState(verifyVotingClientProofsService.verifyVotingClientProofs(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
+							confirmedEncryptedVotes),
+					"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
+					ballotId, ballotBoxId);
 			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 					electionEventId, ballotId, ballotBoxId);
 		}
 
-		verifyMixDecOffline(encryptionGroup, electionEventId, ballotId, verificationCardSetContext, controlComponentBallotBoxPayloads,
-				controlComponentShufflePayloads, setupComponentPublicKeys);
+		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(
+				electionEventId, verificationCardSetContext, setupComponentPublicKeys, controlComponentBallotBoxPayloads);
+
+		LOGGER.info("Retrieved the mixnet's initial ciphertexts. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
+				ballotBoxId);
+
+		checkState(verifyMixDecOfflineService.verifyMixDecOffline(electionEventId, verificationCardSetContext, setupComponentPublicKeys,
+						controlComponentShufflePayloads, getMixnetInitialCiphertextsOutput),
+				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+				electionEventId, ballotId, ballotBoxId);
 
 		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 				electionEventId, ballotId, ballotBoxId);
@@ -217,81 +196,59 @@ public class VerifyMixOfflineService {
 
 	}
 
-	private void verifyVotingClientProofs(final String electionEventId, final String ballotId,
-			final List<EncryptedVerifiableVote> confirmedEncryptedVotes, final SetupComponentTallyDataPayload setupComponentTallyDataPayload,
-			final VerificationCardSetContext verificationCardSetContext, final SetupComponentPublicKeys setupComponentPublicKeys) {
-		final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
-		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
+	private SetupComponentPublicKeysPayload loadSetupComponentPublicKeysPayload(final String electionEventId) {
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(electionEventId);
 
-		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
-		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
-				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
+		final CryptoPrimitivesSignature signature = setupComponentPublicKeysPayload.getSignature();
 
-		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
-				.setEncryptionGroup(electionEventContextPayloadService.loadEncryptionGroup(electionEventId))
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
-				.build();
-		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
-				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)
-				.setVerificationCardPublicKeys(verificationCardPublicKeysMap)
-				.setElectionPublicKey(setupComponentPublicKeys.electionPublicKey())
-				.setChoiceReturnCodesEncryptionPublicKey(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey())
-				.build();
+		checkState(signature != null, "The signature of the setup component public keys payload is null. [electionEventId: %s]", electionEventId);
 
-		checkState(verifyVotingClientProofsAlgorithm.verifyVotingClientProofs(verifyVotingClientProofsContext, verifyVotingClientProofsInput),
-				"The voting client's zero-knowledge proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-				electionEventId, ballotId, ballotBoxId);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
+		final boolean isSignatureValid;
+		try {
+			isSignatureValid = signatureKeystore.verifySignature(Alias.SDM_CONFIG, setupComponentPublicKeysPayload,
+					additionalContextData, signature.signatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the setup component public keys. [electionEventId: %s]", electionEventId));
+		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(SetupComponentPublicKeysPayload.class,
+					String.format("[electionEventId: %s]", electionEventId));
+		}
+		return setupComponentPublicKeysPayload;
 	}
 
-	private void verifyMixDecOffline(final GqGroup encryptionGroup, final String electionEventId, final String ballotId,
-			final VerificationCardSetContext verificationCardSetContext,
-			final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads,
-			final List<ControlComponentShufflePayload> controlComponentShufflePayloads, final SetupComponentPublicKeys setupComponentPublicKeys) {
-
-		final String ballotBoxId = verificationCardSetContext.getBallotBoxId();
-
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloads.stream()
-				.map(ControlComponentShufflePayload::getVerifiableShuffle)
-				.toList();
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = controlComponentShufflePayloads.stream()
-				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
+	private List<ControlComponentBallotBoxPayload> loadControlComponentBallotBoxPayloads(final String electionEventId, final String ballotId,
+			final String ballotBoxId) {
+		final List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads = NODE_IDS.stream()
+				.map(nodeId -> controlComponentBallotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
 				.toList();
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKey = setupComponentPublicKeys.combinedControlComponentPublicKeys()
-				.stream()
-				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
-				.collect(GroupVector.toGroupVector());
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
-		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
+		controlComponentBallotBoxPayloads.forEach(payload ->
+				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
+						ChannelSecurityContextData.controlComponentBallotBox(payload.getNodeId(), electionEventId, ballotBoxId),
+						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
+								ballotId, ballotBoxId)));
 
-		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotesMap = controlComponentBallotBoxPayloads.get(0)
-				.getConfirmedEncryptedVotes()
-				.stream()
-				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
-						EncryptedVerifiableVote::encryptedVote));
+		return controlComponentBallotBoxPayloads;
+	}
 
-		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(verificationCardSetContext.getPrimesMappingTable());
+	private List<ControlComponentShufflePayload> loadControlComponentShufflePayloads(final String electionEventId, final String ballotId,
+			final String ballotBoxId) {
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = NODE_IDS.stream()
+				.map(nodeId -> controlComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
+				.toList();
 
-		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
-				numberOfAllowedWriteInsPlusOne);
-		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotesMap,
-				electionPublicKey);
+		controlComponentShufflePayloads.forEach(payload ->
+				verifySignature(Alias.getControlComponentByNodeId(payload.getNodeId()), payload,
+						ChannelSecurityContextData.controlComponentShuffle(payload.getNodeId(), electionEventId, ballotBoxId),
+						String.format("[nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]", payload.getNodeId(), electionEventId,
+								ballotId, ballotBoxId)));
 
-		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
-				getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts();
-
-		final VerifyMixDecOfflineContext verifyMixDecOfflineContext = new VerifyMixDecOfflineContext(encryptionGroup, electionEventId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne);
-		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-				precedingVerifiableDecryptedVotes, electionPublicKey, ccmjElectionPublicKey, electoralBoardPublicKey);
-
-		checkState(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(verifyMixDecOfflineContext, verifyMixDecInput),
-				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-				electionEventId, ballotId, ballotBoxId);
+		return controlComponentShufflePayloads;
 	}
 
 	private void verifySignature(final Alias alias, final SignedPayload payload, final Hashable additionalContext, final String contextMessage) {

@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -23,6 +22,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -31,7 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("GenCMTableInput constructed with")
 class GenCMTableInputTest extends TestGroupSetup {
@@ -40,7 +39,7 @@ class GenCMTableInputTest extends TestGroupSetup {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final SecureRandom secureRandom = new SecureRandom();
 
-	private static List<String> verificationCardIds;
+	private static ElGamalMultiRecipientPrivateKey setupSecretKey;
 	private static GroupVector<GqElement, GqGroup> preVoteCastReturnCodes;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes;
 
@@ -53,39 +52,29 @@ class GenCMTableInputTest extends TestGroupSetup {
 	@DisplayName("any null parameter throws NullPointerException")
 	void anyNullParamThrows() {
 		assertThrows(NullPointerException.class, () -> new GenCMTableInput(null, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
-		assertThrows(NullPointerException.class, () -> new GenCMTableInput(verificationCardIds, null, preVoteCastReturnCodes));
-		assertThrows(NullPointerException.class, () -> new GenCMTableInput(verificationCardIds, encryptedPreChoiceReturnCodes, null));
-	}
-
-	@Test
-	@DisplayName("invalid UUID values throws FailedValidationException")
-	void invalidUUIDThrows() {
-		final List<String> invalidUUID = List.of("invalidUUID");
-
-		assertThrows(FailedValidationException.class, () -> new GenCMTableInput(invalidUUID, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
+		assertThrows(NullPointerException.class, () -> new GenCMTableInput(setupSecretKey, null, preVoteCastReturnCodes));
+		assertThrows(NullPointerException.class, () -> new GenCMTableInput(setupSecretKey, encryptedPreChoiceReturnCodes, null));
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideEmptyElementSize")
 	@DisplayName("empty elements size throws IllegalArgumentException")
-	void emptyElementSizeThrows(final List<String> verificationCardIds,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes,
+	void emptyElementSizeThrows(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes,
 			final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes) {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableInput(verificationCardIds, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
+				() -> new GenCMTableInput(setupSecretKey, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
 		assertEquals("All inputs must not be empty.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("provideIncorrectElementSize")
 	@DisplayName("incorrect elements size throws IllegalArgumentException")
-	void incorrectElementSizeThrows(final List<String> verificationCardIds,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes,
+	void incorrectElementSizeThrows(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes,
 			final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes) {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableInput(verificationCardIds, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
+				() -> new GenCMTableInput(setupSecretKey, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
 		assertEquals("All inputs sizes must be the same.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -96,28 +85,43 @@ class GenCMTableInputTest extends TestGroupSetup {
 				preVoteCastReturnCodes.size());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GenCMTableInput(verificationCardIds, encryptedPreChoiceReturnCodes, otherPreVoteCastReturnCodes));
+				() -> new GenCMTableInput(setupSecretKey, encryptedPreChoiceReturnCodes, otherPreVoteCastReturnCodes));
 		assertEquals("All inputs must have the same Gq group.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("invalid setup secret key size throws IllegalArgumentException")
+	void invalidSetupSecretKeySizeThrows() {
+		final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(
+				IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1)
+						.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
+						.collect(GroupVector.toGroupVector()));
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new GenCMTableInput(invalidSetupSecretKey, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
+		final String expected = String.format("The setup secret key must have at most n_sup elements. [n_sup: %s]",
+				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+		assertEquals(expected, exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void validParamsDoesNotThrow() {
 		final GenCMTableInput genCMTableInput = assertDoesNotThrow(
-				() -> new GenCMTableInput(verificationCardIds, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
+				() -> new GenCMTableInput(setupSecretKey, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes));
 
-		assertEquals(verificationCardIds, genCMTableInput.verificationCardIds());
+		assertEquals(setupSecretKey, genCMTableInput.setupSecretKey());
 		assertEquals(encryptedPreChoiceReturnCodes, genCMTableInput.encryptedPreChoiceReturnCodes());
 		assertEquals(preVoteCastReturnCodes, genCMTableInput.preVoteCastReturnCodes());
 		assertEquals(encryptedPreChoiceReturnCodes.getGroup(), genCMTableInput.getGroup());
 	}
 
 	private static void initializeParameters() {
-		final int N_e = secureRandom.nextInt(1, 10);
-		verificationCardIds = IntStream.range(0, N_e)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.toList();
+		setupSecretKey = new ElGamalMultiRecipientPrivateKey(IntStream.range(0, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS)
+				.mapToObj(i -> zqGroupGenerator.genRandomZqElementMember())
+				.collect(GroupVector.toGroupVector()));
 
+		final int N_e = secureRandom.nextInt(1, 10);
 		final int n = secureRandom.nextInt(1, 5);
 		encryptedPreChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(N_e, n);
 
@@ -130,27 +134,22 @@ class GenCMTableInputTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> emptyVector = elGamalGenerator.genRandomCiphertextVector(0, 0);
 
 		return Stream.of(
-				Arguments.of(List.of(), encryptedPreChoiceReturnCodes, preVoteCastReturnCodes),
-				Arguments.of(verificationCardIds, emptyVector, preVoteCastReturnCodes),
-				Arguments.of(verificationCardIds, encryptedPreChoiceReturnCodes, emptyVector)
+				Arguments.of(emptyVector, preVoteCastReturnCodes),
+				Arguments.of(encryptedPreChoiceReturnCodes, emptyVector)
 		);
 	}
 
 	private static Stream<Arguments> provideIncorrectElementSize() {
 		initializeParameters();
 
-		final List<String> invalidVerificationCardIds = IntStream.range(0, verificationCardIds.size() + 1)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
-				.toList();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> invalidEncryptedPreChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(
 				encryptedPreChoiceReturnCodes.size() + 1, encryptedPreChoiceReturnCodes.getElementSize());
 		final GroupVector<GqElement, GqGroup> invalidPreVoteCastReturnCodes = gqGroupGenerator.genRandomGqElementVector(
 				preVoteCastReturnCodes.size() + 1);
 
 		return Stream.of(
-				Arguments.of(invalidVerificationCardIds, encryptedPreChoiceReturnCodes, preVoteCastReturnCodes),
-				Arguments.of(verificationCardIds, invalidEncryptedPreChoiceReturnCodes, preVoteCastReturnCodes),
-				Arguments.of(verificationCardIds, encryptedPreChoiceReturnCodes, invalidPreVoteCastReturnCodes)
+				Arguments.of(invalidEncryptedPreChoiceReturnCodes, preVoteCastReturnCodes),
+				Arguments.of(encryptedPreChoiceReturnCodes, invalidPreVoteCastReturnCodes)
 		);
 	}
 
