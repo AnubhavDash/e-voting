@@ -33,8 +33,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.internal.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -84,7 +84,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 	private final VotingCardSetRepository votingCardSetRepository = mock(VotingCardSetRepository.class);
 	private final GenCredDatService genCredDatService = mock(GenCredDatService.class);
 	private final ElectionEventService electionEventService = mock(ElectionEventService.class);
-	private final SignatureKeystoreService<Alias> signatureKeystoreService = mock(SignatureKeystoreService.class);
+	private final SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService = mock(SetupComponentTallyDataPayloadService.class);
 	private final EntityHelperService entityHelperService = mock(EntityHelperService.class);
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService
@@ -180,7 +180,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest extend
 			final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
 					verificationCardSetId, ballotBoxAlias, gqGroup, verificationCardIds, GroupVector.from(verificationCardPublicKeys));
 
-			final byte[] payloadHash = HashService.getInstance().recursiveHash(setupComponentTallyDataPayload);
+			final byte[] payloadHash = HashFactory.createHash().recursiveHash(setupComponentTallyDataPayload);
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 
 			final GenCredDatOutput genCredDatOutput =

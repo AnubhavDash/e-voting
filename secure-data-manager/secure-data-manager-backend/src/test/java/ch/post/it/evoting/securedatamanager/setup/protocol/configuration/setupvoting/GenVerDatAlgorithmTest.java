@@ -22,7 +22,8 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.internal.math.Base64Service;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -64,7 +65,8 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		primesMappingTable = genPrimesMappingTable(gqGroup, 2);
 
 		context = new GenVerDatContext(gqGroup, electionEventId, numberOfEligibleVoters, primesMappingTable, maximumNumberOfVotingOptions);
-		genVerDatAlgorithm = new GenVerDatAlgorithm(ElGamalFactory.createElGamal(), HashFactory.createHash(), random, new Base64Service(),
+		final Base64 base64 = BaseEncodingFactory.createBase64();
+		genVerDatAlgorithm = new GenVerDatAlgorithm(ElGamalFactory.createElGamal(), HashFactory.createHash(), random, base64,
 				new PrimesMappingTableAlgorithms());
 	}
 

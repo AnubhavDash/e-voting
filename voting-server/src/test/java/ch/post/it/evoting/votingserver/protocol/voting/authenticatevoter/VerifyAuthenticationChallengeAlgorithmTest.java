@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
-import static ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays.cutToBitLength;
+import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;

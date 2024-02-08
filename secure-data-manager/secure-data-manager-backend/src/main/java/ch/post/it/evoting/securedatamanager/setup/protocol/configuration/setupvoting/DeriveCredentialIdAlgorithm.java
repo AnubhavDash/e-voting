@@ -14,7 +14,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.internal.utils.ByteArrays;
+import ch.post.it.evoting.cryptoprimitives.utils.ByteArrays;
 import ch.post.it.evoting.cryptoprimitives.math.Base16;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 

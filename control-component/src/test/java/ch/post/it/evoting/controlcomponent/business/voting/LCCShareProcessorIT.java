@@ -77,7 +77,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.internal.elgamal.ElGamalMultiRecipientCiphertexts;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
@@ -511,13 +510,13 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final ElGamalMultiRecipientMessage m = new ElGamalMultiRecipientMessage(GroupVector.of(rho));
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(psi_sup);
-		final ElGamalMultiRecipientCiphertext e1 = ElGamalMultiRecipientCiphertexts.getCiphertext(m, r, electionPublicKey);
+		final ElGamalMultiRecipientCiphertext e1 = elGamal.getCiphertext(m, r, electionPublicKey);
 		final GroupVector<GqElement, GqGroup> pccId = selectedVotingOptions.stream().map(p -> p.exponentiate(verificationCardSetSecretKey))
 				.collect(GroupVector.toGroupVector());
 		final ZqElement rPrime = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 		final ElGamalMultiRecipientPublicKey ccrEncryptionPublicKey = elGamal.combinePublicKeys(
 				ccrEncryptionKeyPairs.stream().map(ElGamalMultiRecipientKeyPair::getPublicKey).collect(GroupVector.toGroupVector()));
-		final ElGamalMultiRecipientCiphertext e2 = ElGamalMultiRecipientCiphertexts.getCiphertext(new ElGamalMultiRecipientMessage(pccId), rPrime,
+		final ElGamalMultiRecipientCiphertext e2 = elGamal.getCiphertext(new ElGamalMultiRecipientMessage(pccId), rPrime,
 				ccrEncryptionPublicKey);
 
 		final ElGamalMultiRecipientCiphertext e1Tilde = ElGamalMultiRecipientCiphertext.create(e1.getGamma(), List.of(e1.getPhis().get(0)))

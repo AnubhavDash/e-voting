@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.internal.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -84,7 +84,7 @@ class VoteCastReturnCodeServiceTest {
 	private static final String FIRST_CORRELATION_ID = "1234567788990";
 	private static final String SECOND_CORRELATION_ID = "9876543210";
 	private static VoteCastReturnCodeService voteCastReturnCodeService;
-	private static SignatureKeystoreService<Alias> signatureKeystoreService;
+	private static SignatureKeystore<Alias> signatureKeystoreService;
 	private static ElectionEventRepository electionEventRepository;
 	private static VerificationCardRepository verificationCardRepository;
 	private static VerificationCardService verificationCardService;
@@ -108,7 +108,7 @@ class VoteCastReturnCodeServiceTest {
 		VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));
 		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5);
-		signatureKeystoreService = mock(SignatureKeystoreService.class);
+		signatureKeystoreService = mock(SignatureKeystore.class);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
