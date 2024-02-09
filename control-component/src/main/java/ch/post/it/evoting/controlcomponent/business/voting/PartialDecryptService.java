@@ -165,11 +165,13 @@ public class PartialDecryptService {
 				.setNodeId(nodeId)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardId(verificationCardId)
 				.setPrimesMappingTable(primesMappingTable)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();
 
 		final PartialDecryptPCCInput partialDecryptPCCInput = new PartialDecryptPCCInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setEncryptedVote(encryptedVerifiableVote.encryptedVote())
 				.setExponentiatedEncryptedVote(encryptedVerifiableVote.exponentiatedEncryptedVote())
 				.setEncryptedPartialChoiceReturnCodes(encryptedVerifiableVote.encryptedPartialChoiceReturnCodes())

@@ -49,6 +49,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
@@ -66,13 +67,14 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
 	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
+	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService, primesMappingTableAlgorithms
-		);
+		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardStateService, primesMappingTableAlgorithms,
+				getHashContextAlgorithm);
 	}
 
 	@Nested
@@ -84,21 +86,24 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		private DecryptPCCContext context;
 		private String electionEventId;
 		private String verificationCardSetId;
+		private String verificationCardId;
 		private PrimesMappingTable primesMappingTable;
+		private ElGamalMultiRecipientPublicKey electionPublicKey;
+		ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
 		@BeforeEach
 		void setUp() {
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder();
-			final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP, random);
 			primesMappingTable = genPrimesMappingTable(gqGroup, 1);
+			electionPublicKey = elGamalGenerator.genRandomPublicKey(DELTA);
+			choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(PSI);
 
-			input = builder.setVerificationCardId(verificationCardId)
-					.setEncryptedVote(encryptedVote)
+			input = builder.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
 					.setCcrjChoiceReturnCodesEncryptionSecretKey(keyPair.getPrivateKey())
@@ -106,12 +111,16 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.build();
 			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			context = new DecryptPCCContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
 					.setPrimesMappingTable(primesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
 			when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
@@ -121,7 +130,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid parameters does not throw")
 		void validParams() {
-			final String verificationCardId = input.getVerificationCardId();
 			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
 
 			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
@@ -153,7 +161,10 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
 					.setPrimesMappingTable(otherGroupPrimesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -169,7 +180,10 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
 					.setPrimesMappingTable(primesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
 			when(primesMappingTableAlgorithms.getPsi(primesMappingTable)).thenReturn(PSI + 1);
@@ -190,7 +204,10 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
 					.setPrimesMappingTable(primesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 					.build();
 
 			when(primesMappingTableAlgorithms.getDelta(primesMappingTable)).thenReturn(DELTA + 1);
@@ -206,9 +223,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("already partially decrypted pCC throws IllegalArgumentException")
 		void alreadyPartiallyDecryptedPCC() {
-			final String verificationCardId = input.getVerificationCardId();
-			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(false);
-
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCAlgorithm.partialDecryptPCC(context, input));
 			assertEquals("The partial Choice Return Codes have already been partially decrypted.", Throwables.getRootCause(exception).getMessage());
@@ -223,7 +237,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		private final Random random = RandomFactory.createRandom();
 
-		private String verificationCardId;
 		private ElGamalMultiRecipientCiphertext encryptedVote;
 		private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 		private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
@@ -232,7 +245,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 			encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 			exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
@@ -248,7 +260,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		void validParams() {
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
 					.setEncryptedVote(encryptedVote)
-					.setVerificationCardId(verificationCardId)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
 					.setCcrjChoiceReturnCodesEncryptionSecretKey(secretKey)
@@ -259,25 +270,23 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		private Stream<Arguments> nullArgumentProvider() {
 			return Stream.of(
-					Arguments.of(null, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, secretKey, publicKey),
-					Arguments.of(verificationCardId, null, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, secretKey, publicKey),
-					Arguments.of(verificationCardId, encryptedVote, null, encryptedPartialChoiceReturnCodes, secretKey, publicKey),
-					Arguments.of(verificationCardId, encryptedVote, exponentiatedEncryptedVote, null, secretKey, publicKey),
-					Arguments.of(verificationCardId, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, null, publicKey),
-					Arguments.of(verificationCardId, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, secretKey, null)
+					Arguments.of(null, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, secretKey, publicKey),
+					Arguments.of(encryptedVote, null, encryptedPartialChoiceReturnCodes, secretKey, publicKey),
+					Arguments.of(encryptedVote, exponentiatedEncryptedVote, null, secretKey, publicKey),
+					Arguments.of(encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, null, publicKey),
+					Arguments.of(encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, secretKey, null)
 			);
 		}
 
 		@ParameterizedTest
 		@MethodSource("nullArgumentProvider")
 		@DisplayName("any null parameter throws NullPointerException")
-		void nullParams(final String verificationCardId, final ElGamalMultiRecipientCiphertext encryptedVote,
+		void nullParams(final ElGamalMultiRecipientCiphertext encryptedVote,
 				final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 				final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes, final ElGamalMultiRecipientPrivateKey secretKey,
 				final ElGamalMultiRecipientPublicKey publicKey) {
 
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
-					.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
@@ -294,7 +303,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 					ElGamalMultiRecipientCiphertext.create(encryptedVote.getGamma(), gqGroupGenerator.genRandomGqElementVector(2));
 
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
-					.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(wrongExponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
@@ -311,7 +319,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		void differentSecretAndPublicKeySizes() {
 			final ElGamalMultiRecipientKeyPair longKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP + 1, random);
 			final PartialDecryptPCCInput.Builder longBuilder = new PartialDecryptPCCInput.Builder()
-					.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
@@ -324,7 +331,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 			final ElGamalMultiRecipientKeyPair shortKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP - 1, random);
 			final PartialDecryptPCCInput.Builder shortBuilder = new PartialDecryptPCCInput.Builder()
-					.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
@@ -358,7 +364,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 				final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes, final ElGamalMultiRecipientPublicKey publicKey) {
 
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
-					.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
@@ -374,7 +379,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		void differentOrderSecretKey() {
 			final ElGamalMultiRecipientKeyPair otherKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, PSI_SUP, random);
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
-					.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
@@ -390,7 +394,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		void notMatchingKeys() {
 			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP, random);
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
-					.setVerificationCardId(verificationCardId)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)

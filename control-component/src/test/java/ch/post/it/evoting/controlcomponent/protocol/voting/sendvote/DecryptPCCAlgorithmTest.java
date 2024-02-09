@@ -40,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
@@ -50,10 +51,13 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI = 5;
+	private static final int PSI_MAX = 6;
+	private static final int DELTA_MAX = 2;
 	private static final int NODE_ID = 1;
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProof.class);
+	private static final GetHashContextAlgorithm getHashContextAlgorithm = new GetHashContextAlgorithm();
 
 	private static DecryptPCCAlgorithm decryptPCCAlgorithm;
 
@@ -63,7 +67,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 	@BeforeAll
 	static void init() {
 		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
-		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, primesMappingTableAlgorithms);
+		decryptPCCAlgorithm = new DecryptPCCAlgorithm(zeroKnowledgeProofMock, primesMappingTableAlgorithms, getHashContextAlgorithm);
 
 		when(primesMappingTableAlgorithms.getPsi(any())).thenReturn(PSI);
 		when(primesMappingTableAlgorithms.getDelta(any())).thenReturn(1);
@@ -105,20 +109,25 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 1);
+			final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(DELTA_MAX);
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(PSI_MAX);
 
 			decryptPCCContext = new DecryptPCCContext.Builder()
 					.setEncryptionGroup(gqGroup)
 					.setNodeId(NODE_ID)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardId(verificationCardId)
 					.setPrimesMappingTable(primesMappingTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setOtherCcrChoiceReturnCodesEncryptionKeys(otherChoiceReturnCodesEncryptionKeys)
 					.build();
 
-			decryptPCCInput = new DecryptPCCInput.Builder().setVerificationCardId(verificationCardId)
+			decryptPCCInput = new DecryptPCCInput.Builder()
 					.setExponentiatedGammaElements(exponentiatedGammaElements)
 					.setOtherCcrExponentiatedGammaElements(otherExponentiatedGammaElements)
 					.setOtherCcrExponentiationProofs(otherExponentiationProofs)
-					.setOtherCcrChoiceReturnCodesEncryptionKeys(otherChoiceReturnCodesEncryptionKeys)
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)

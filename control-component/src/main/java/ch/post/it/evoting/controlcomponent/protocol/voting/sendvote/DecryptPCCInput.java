@@ -5,7 +5,6 @@ package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -13,7 +12,6 @@ import java.util.List;
 import java.util.function.Function;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -25,11 +23,9 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Regroups the input values needed for the DecryptPCC algorithm.
  *
  * <ul>
- *     <li>vc<sub>id</sub>>, the verification card id. Not null and a valid UUID.</li>
  *     <li>d<sub>j</sub>, CCR<sub>j</sub>'s exponentiated gamma elements. Not null.</li>
  *     <li>(d<sub>j_1_hat</sub>, d<sub>j_2_hat</sub>, d<sub>j_3_hat</sub>), the other CCR's exponentiated gamma elements. Not null.</li>
  *     <li>(pi<sub>decPCC, j_1_hat</sub>, pi<sub>decPCC, j_2_hat</sub>, pi<sub>decPCC, j_3_hat</sub>), the other CCR's exponentiation proofs. Not null.</li>
- *     <li>(pk<sub>CCR_j_1_hat</sub>, pk<sub>CCR_j_2_hat</sub>, pk<sub>CCR_j_3_hat</sub>), the other CCR's Choice Return Codes encryption keys. Not null.</li>
  *     <li>E1, the encrypted vote. Not null.</li>
  *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
  *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
@@ -37,35 +33,26 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  */
 public class DecryptPCCInput {
 
-	private final String verificationCardId;
 	private final GroupVector<GqElement, GqGroup> exponentiatedGammaElements;
 	private final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammaElements;
 	private final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs;
-	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys;
+
 	private final ElGamalMultiRecipientCiphertext encryptedVote;
 	private final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 	private final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
 
-	private DecryptPCCInput(final String verificationCardId,
-			final GroupVector<GqElement, GqGroup> exponentiatedGammaElements,
+	private DecryptPCCInput(final GroupVector<GqElement, GqGroup> exponentiatedGammaElements,
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammaElements,
 			final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs,
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys,
 			final ElGamalMultiRecipientCiphertext encryptedVote,
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
-		this.verificationCardId = verificationCardId;
 		this.exponentiatedGammaElements = exponentiatedGammaElements;
 		this.otherCcrExponentiatedGammaElements = otherCcrExponentiatedGammaElements;
 		this.otherCcrExponentiationProofs = otherCcrExponentiationProofs;
-		this.otherCcrChoiceReturnCodesEncryptionKeys = otherCcrChoiceReturnCodesEncryptionKeys;
 		this.encryptedVote = encryptedVote;
 		this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
 		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
-	}
-
-	String getVerificationCardId() {
-		return verificationCardId;
 	}
 
 	GroupVector<GqElement, GqGroup> getExponentiatedGammaElements() {
@@ -78,10 +65,6 @@ public class DecryptPCCInput {
 
 	GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> getOtherCcrExponentiationProofs() {
 		return otherCcrExponentiationProofs;
-	}
-
-	GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getOtherCcrChoiceReturnCodesEncryptionKeys() {
-		return otherCcrChoiceReturnCodesEncryptionKeys;
 	}
 
 	ElGamalMultiRecipientCiphertext getEncryptedVote() {
@@ -101,19 +84,12 @@ public class DecryptPCCInput {
 	 */
 	public static class Builder {
 
-		private String verificationCardId;
 		private GroupVector<GqElement, GqGroup> exponentiatedGammaElements;
 		private GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammaElements;
 		private GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs;
-		private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys;
 		private ElGamalMultiRecipientCiphertext encryptedVote;
 		private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 		private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-
-		public Builder setVerificationCardId(final String verificationCardId) {
-			this.verificationCardId = verificationCardId;
-			return this;
-		}
 
 		public Builder setExponentiatedGammaElements(final GroupVector<GqElement, GqGroup> exponentiatedGammaElements) {
 			this.exponentiatedGammaElements = exponentiatedGammaElements;
@@ -129,12 +105,6 @@ public class DecryptPCCInput {
 		public Builder setOtherCcrExponentiationProofs(
 				final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs) {
 			this.otherCcrExponentiationProofs = otherCcrExponentiationProofs;
-			return this;
-		}
-
-		public Builder setOtherCcrChoiceReturnCodesEncryptionKeys(
-				final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys) {
-			this.otherCcrChoiceReturnCodesEncryptionKeys = otherCcrChoiceReturnCodesEncryptionKeys;
 			return this;
 		}
 
@@ -170,11 +140,9 @@ public class DecryptPCCInput {
 		 *                                   </ul>
 		 */
 		public DecryptPCCInput build() {
-			validateUUID(verificationCardId);
 			checkNotNull(exponentiatedGammaElements);
 			checkNotNull(otherCcrExponentiatedGammaElements);
 			checkNotNull(otherCcrExponentiationProofs);
-			checkNotNull(otherCcrChoiceReturnCodesEncryptionKeys);
 			checkNotNull(encryptedVote);
 			checkNotNull(exponentiatedEncryptedVote);
 			checkNotNull(encryptedPartialChoiceReturnCodes);
@@ -198,11 +166,6 @@ public class DecryptPCCInput {
 			checkArgument(otherCcrExponentiationProofs.allEqual(GroupVector::size),
 					"All other CCR's exponentiation proof vectors must have the same size.");
 
-			checkArgument(otherCcrChoiceReturnCodesEncryptionKeys.size() == 3,
-					"There must be exactly 3 vectors of other CCR's Choice Return Codes encryption keys.");
-			checkArgument(otherCcrChoiceReturnCodesEncryptionKeys.allEqual(ElGamalMultiRecipientPublicKey::size),
-					"All other CCR's Choice Return Codes encryption keys must have the same size.");
-
 			checkArgument(encryptedVote.size() > 0, "The size of the encrypted vote must be at least one.");
 
 			checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted votes must have exactly one phi element.");
@@ -210,7 +173,7 @@ public class DecryptPCCInput {
 			// Cross-group checks
 			final List<GqGroup> gqGroups = List.of(
 					exponentiatedGammaElements.getGroup(), otherCcrExponentiatedGammaElements.getGroup(),
-					otherCcrChoiceReturnCodesEncryptionKeys.getGroup(), encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
+					encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
 					encryptedPartialChoiceReturnCodes.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input GqGroups must be the same.");
 			checkArgument(otherCcrExponentiationProofs.getGroup().hasSameOrderAs(encryptedVote.getGroup()),
@@ -223,13 +186,8 @@ public class DecryptPCCInput {
 					"The number of allowed write-ins must be smaller or equal to the number of selectable voting options. [delta - 1: %s, psi: %s]",
 					delta - 1, psi);
 
-			final int psi_max = otherCcrChoiceReturnCodesEncryptionKeys.getElementSize();
-			checkArgument(psi <= psi_max,
-					"The number of selectable voting options must be smaller or equal to the number of elements of the other CCR's Choice Return Codes encryption keys. [psi: %s, psi_max: %s]",
-					psi, psi_max);
-
-			return new DecryptPCCInput(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements,
-					otherCcrExponentiationProofs, otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote,
+			return new DecryptPCCInput(exponentiatedGammaElements, otherCcrExponentiatedGammaElements,
+					otherCcrExponentiationProofs, encryptedVote, exponentiatedEncryptedVote,
 					encryptedPartialChoiceReturnCodes);
 		}
 	}

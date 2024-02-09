@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
@@ -37,14 +38,17 @@ public class PartialDecryptPCCAlgorithm {
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardStateService verificationCardStateService;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	private final GetHashContextAlgorithm getHashContextAlgorithm;
 
 	public PartialDecryptPCCAlgorithm(
 			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardStateService verificationCardStateService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final GetHashContextAlgorithm getHashContextAlgorithm) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardStateService = verificationCardStateService;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
+		this.getHashContextAlgorithm = getHashContextAlgorithm;
 	}
 
 	/**
@@ -78,12 +82,15 @@ public class PartialDecryptPCCAlgorithm {
 		final GqElement g = encryptionGroup.getGenerator();
 		final int j = context.getNodeId();
 		final String ee = context.getElectionEventId();
+		final String vcs = context.getVerificationCardSetId();
+		final String vc_id = context.getVerificationCardId();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
+		final ElGamalMultiRecipientPublicKey EL_pk = context.getElectionPublicKey();
+		final ElGamalMultiRecipientPublicKey pk_CCR = context.getChoiceReturnCodesEncryptionPublicKey();
 
 		// Input.
-		final String vc_id = input.getVerificationCardId();
 		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E2 = input.getEncryptedPartialChoiceReturnCodes();
@@ -107,10 +114,10 @@ public class PartialDecryptPCCAlgorithm {
 
 		// Operation.
 		final List<String> i_aux = Streams.concat(
-				Stream.of("PartialDecryptPCC", ee, vc_id),
-				E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
-				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue()), integerToString(gamma_1.getValue())),
-				E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
+				Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(encryptionGroup, ee, vcs, pTable, EL_pk, pk_CCR)),
+				Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
+				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
+				Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
 				Stream.of(integerToString(BigInteger.valueOf(j)))
 		).toList();
 

@@ -4,12 +4,10 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -23,14 +21,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -41,21 +34,16 @@ class DecryptPCCInputTest extends TestGroupSetup {
 
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI = 5;
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final int NUM_OTHER_NODES = 3;
-	private String verificationCardId;
 	private GroupVector<GqElement, GqGroup> exponentiatedGammaElements;
 	private GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherCcrExponentiatedGammaElements;
 	private GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherCcrExponentiationProofs;
-	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrChoiceReturnCodesEncryptionKeys;
 	private ElGamalMultiRecipientCiphertext encryptedVote;
 	private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 	private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
 
 	@BeforeEach
 	void setup() {
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet).toLowerCase(Locale.ROOT);
 		exponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI);
 		otherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(PSI, NUM_OTHER_NODES).columnStream()
 				.collect(GroupVector.toGroupVector());
@@ -64,11 +52,6 @@ class DecryptPCCInputTest extends TestGroupSetup {
 				genRandomExponentiationProofVector(PSI),
 				genRandomExponentiationProofVector(PSI)
 		);
-		otherCcrChoiceReturnCodesEncryptionKeys = GroupVector.of(
-				elGamalGenerator.genRandomPublicKey(PSI_SUP),
-				elGamalGenerator.genRandomPublicKey(PSI_SUP),
-				elGamalGenerator.genRandomPublicKey(PSI_SUP)
-		);
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		exponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
@@ -76,42 +59,34 @@ class DecryptPCCInputTest extends TestGroupSetup {
 
 	private Stream<Arguments> nullArgumentsProvider() {
 		return Stream.of(
-				Arguments.of(null, exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
-						otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
-				Arguments.of(verificationCardId, null, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
-						otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
-				Arguments.of(verificationCardId, exponentiatedGammaElements, null, otherCcrExponentiationProofs,
-						otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
-				Arguments.of(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements, null,
-						otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
-				Arguments.of(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
-						null, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
-				Arguments.of(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
-						otherCcrChoiceReturnCodesEncryptionKeys, null, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
-				Arguments.of(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
-						otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, null, encryptedPartialChoiceReturnCodes),
-				Arguments.of(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
-						otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote, null)
+				Arguments.of(null, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
+						encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
+				Arguments.of(exponentiatedGammaElements, null, otherCcrExponentiationProofs,
+						encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
+				Arguments.of(exponentiatedGammaElements, otherCcrExponentiatedGammaElements, null,
+						encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
+				Arguments.of(exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
+						null, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes),
+				Arguments.of(exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
+						encryptedVote, null, encryptedPartialChoiceReturnCodes),
+				Arguments.of(exponentiatedGammaElements, otherCcrExponentiatedGammaElements, otherCcrExponentiationProofs,
+						encryptedVote, exponentiatedEncryptedVote, null)
 		);
 	}
 
 	@ParameterizedTest
 	@MethodSource("nullArgumentsProvider")
 	@DisplayName("null arguments throws a NullPointerException")
-	void buildWithNullObjectsThrows(final String verificationCardId,
-			final GroupVector<GqElement, GqGroup> exponentiatedGammaElements,
+	void buildWithNullObjectsThrows(final GroupVector<GqElement, GqGroup> exponentiatedGammaElements,
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> otherExponentiatedGammaElements,
 			final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> otherExponentiationProofs,
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherChoiceReturnCodesEncryptionKeys,
 			final ElGamalMultiRecipientCiphertext encryptedVote, final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
 
 		final DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setExponentiatedGammaElements(exponentiatedGammaElements)
 				.setOtherCcrExponentiatedGammaElements(otherExponentiatedGammaElements)
 				.setOtherCcrExponentiationProofs(otherExponentiationProofs)
-				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherChoiceReturnCodesEncryptionKeys)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes);
@@ -123,11 +98,9 @@ class DecryptPCCInputTest extends TestGroupSetup {
 	@DisplayName("valid arguments does not throw")
 	void buildWithValidArgumentsDoesNotThrow() {
 		final DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setExponentiatedGammaElements(exponentiatedGammaElements)
 				.setOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
 				.setOtherCcrExponentiationProofs(otherCcrExponentiationProofs)
-				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrChoiceReturnCodesEncryptionKeys)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes);
@@ -141,11 +114,9 @@ class DecryptPCCInputTest extends TestGroupSetup {
 		final GroupVector<GqElement, GqGroup> tooShortExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI_SUP - 1);
 
 		DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setExponentiatedGammaElements(tooShortExponentiatedGammaElements)
 				.setOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
 				.setOtherCcrExponentiationProofs(otherCcrExponentiationProofs)
-				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrChoiceReturnCodesEncryptionKeys)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes);
@@ -158,11 +129,9 @@ class DecryptPCCInputTest extends TestGroupSetup {
 		final GroupVector<GqElement, GqGroup> tooLongExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PSI_SUP + 1);
 
 		decryptPCCInputBuilder = new DecryptPCCInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setExponentiatedGammaElements(tooLongExponentiatedGammaElements)
 				.setOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
 				.setOtherCcrExponentiationProofs(otherCcrExponentiationProofs)
-				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrChoiceReturnCodesEncryptionKeys)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes);
@@ -180,11 +149,9 @@ class DecryptPCCInputTest extends TestGroupSetup {
 				PSI, NUM_OTHER_NODES - 1).columnStream().collect(GroupVector.toGroupVector());
 
 		DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setExponentiatedGammaElements(exponentiatedGammaElements)
 				.setOtherCcrExponentiatedGammaElements(tooSmallOtherExponentiatedGammaElements)
 				.setOtherCcrExponentiationProofs(otherCcrExponentiationProofs)
-				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrChoiceReturnCodesEncryptionKeys)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes);
@@ -197,11 +164,9 @@ class DecryptPCCInputTest extends TestGroupSetup {
 				PSI, NUM_OTHER_NODES + 1).columnStream().collect(GroupVector.toGroupVector());
 
 		decryptPCCInputBuilder = new DecryptPCCInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setExponentiatedGammaElements(exponentiatedGammaElements)
 				.setOtherCcrExponentiatedGammaElements(tooBigOtherExponentiatedGammaElements)
 				.setOtherCcrExponentiationProofs(otherCcrExponentiationProofs)
-				.setOtherCcrChoiceReturnCodesEncryptionKeys(otherCcrChoiceReturnCodesEncryptionKeys)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes);

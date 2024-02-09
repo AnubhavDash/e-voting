@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -22,7 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * Regroups the inputs needed by the PartialDecryptPCC algorithm.
  *
  * <ul>
- *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
  *     <li>E1, the encrypted vote. Not null.</li>
  *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
  *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
@@ -32,29 +30,22 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  */
 public class PartialDecryptPCCInput {
 
-	private final String verificationCardId;
 	private final ElGamalMultiRecipientCiphertext encryptedVote;
 	private final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 	private final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
 	private final ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey;
 	private final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey;
 
-	private PartialDecryptPCCInput(final String verificationCardId,
-			final ElGamalMultiRecipientCiphertext encryptedVote,
+	private PartialDecryptPCCInput(final ElGamalMultiRecipientCiphertext encryptedVote,
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes,
 			final ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey,
 			final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey) {
-		this.verificationCardId = verificationCardId;
 		this.encryptedVote = encryptedVote;
 		this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
 		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
 		this.ccrjChoiceReturnCodesEncryptionSecretKey = ccrjChoiceReturnCodesEncryptionSecretKey;
 		this.ccrjChoiceReturnCodesEncryptionPublicKey = ccrjChoiceReturnCodesEncryptionPublicKey;
-	}
-
-	String getVerificationCardId() {
-		return verificationCardId;
 	}
 
 	ElGamalMultiRecipientCiphertext getEncryptedVote() {
@@ -86,17 +77,11 @@ public class PartialDecryptPCCInput {
 	 */
 	public static class Builder {
 
-		private String verificationCardId;
 		private ElGamalMultiRecipientCiphertext encryptedVote;
 		private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 		private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
 		private ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey;
 		private ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey;
-
-		public Builder setVerificationCardId(final String verificationCardId) {
-			this.verificationCardId = verificationCardId;
-			return this;
-		}
 
 		public Builder setEncryptedVote(final ElGamalMultiRecipientCiphertext encryptedVote) {
 			this.encryptedVote = encryptedVote;
@@ -138,7 +123,6 @@ public class PartialDecryptPCCInput {
 		 *                                  </ul>
 		 */
 		public PartialDecryptPCCInput build() {
-			validateUUID(verificationCardId);
 			checkNotNull(encryptedVote);
 			checkNotNull(exponentiatedEncryptedVote);
 			checkNotNull(encryptedPartialChoiceReturnCodes);
@@ -163,7 +147,7 @@ public class PartialDecryptPCCInput {
 					ccrjChoiceReturnCodesEncryptionPublicKey.getGroup().getGenerator());
 			checkArgument(keyPair.getPublicKey().equals(ccrjChoiceReturnCodesEncryptionPublicKey), "The secret and public keys do not match.");
 
-			return new PartialDecryptPCCInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
+			return new PartialDecryptPCCInput(encryptedVote, exponentiatedEncryptedVote,
 					encryptedPartialChoiceReturnCodes, ccrjChoiceReturnCodesEncryptionSecretKey, ccrjChoiceReturnCodesEncryptionPublicKey);
 		}
 	}

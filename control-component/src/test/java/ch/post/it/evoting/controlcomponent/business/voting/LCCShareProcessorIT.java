@@ -9,6 +9,7 @@ import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqEle
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContext;
@@ -114,6 +115,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
@@ -130,6 +132,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
 	private static final int numberOfVotingOptions = 10;
 	private static final int numberOfVoters = 5;
+	private static final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 	private static final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
@@ -171,6 +174,8 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	private TestDatabaseCleanUpService testDatabaseCleanUpService;
 	@Autowired
 	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	@Autowired
+	private GetHashContextAlgorithm getHashContextAlgorithm;
 
 	@BeforeEach
 	void setUp() {
@@ -396,13 +401,14 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionsList);
 		final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = voteData.ccrEncryptionKeyPairs;
 		final VerificationData verificationData = voteData.verificationData;
-		final EncryptedVerifiableVote vote = createVote(random, contextIds, selectedEncodedVotingOptions, ccrEncryptionKeyPairs,
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_sup);
+		final EncryptedVerifiableVote vote = createVote(random, contextIds, selectedEncodedVotingOptions, electionPublicKey, ccrEncryptionKeyPairs,
 				verificationData.verificationCardSecretKeys.get(0), primesMappingTable);
 		encryptedVerifiableVoteService.save(vote);
 
 		// PartialDecryptPCC
 		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = genControlComponentPartialDecryptPayloads(
-				contextIds, primesMappingTable, ccrEncryptionKeyPairs, vote);
+				contextIds, primesMappingTable, electionPublicKey, ccrEncryptionKeyPairs, vote);
 
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC1 = controlComponentPartialDecryptPayloads.get(0)
 				.getPartiallyDecryptedEncryptedPCC();
@@ -495,8 +501,8 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	 * @return the {@link EncryptedVerifiableVote}
 	 */
 	private EncryptedVerifiableVote createVote(final Random random, final ContextIds contextIds,
-			final GroupVector<PrimeGqElement, GqGroup> selectedVotingOptions, final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs,
-			final ZqElement verificationCardSetSecretKey,
+			final GroupVector<PrimeGqElement, GqGroup> selectedVotingOptions, final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs, final ZqElement verificationCardSetSecretKey,
 			final PrimesMappingTable primesMappingTable) {
 		final ZeroKnowledgeProof zkp = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
@@ -509,7 +515,6 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final ZqElement r = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 		final ElGamalMultiRecipientMessage m = new ElGamalMultiRecipientMessage(GroupVector.of(rho));
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(psi_sup);
 		final ElGamalMultiRecipientCiphertext e1 = elGamal.getCiphertext(m, r, electionPublicKey);
 		final GroupVector<GqElement, GqGroup> pccId = selectedVotingOptions.stream().map(p -> p.exponentiate(verificationCardSetSecretKey))
 				.collect(GroupVector.toGroupVector());
@@ -581,8 +586,8 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	 * @return the list of {@link ControlComponentPartialDecryptPayload}s
 	 */
 	private List<ControlComponentPartialDecryptPayload> genControlComponentPartialDecryptPayloads(final ContextIds contextIds,
-			final PrimesMappingTable primesMappingTable, final List<ElGamalMultiRecipientKeyPair> ccrjChoiceReturnCodesEncryptionKeyPairs,
-			final EncryptedVerifiableVote vote) {
+			final PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final List<ElGamalMultiRecipientKeyPair> ccrjChoiceReturnCodesEncryptionKeyPairs, final EncryptedVerifiableVote vote) {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -590,19 +595,27 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = vote.exponentiatedEncryptedVote();
 		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = vote.encryptedPartialChoiceReturnCodes();
 		verificationCardStateService.setPartiallyDecrypted(verificationCardId);
+
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamal.combinePublicKeys(
+				ccrjChoiceReturnCodesEncryptionKeyPairs.stream().map(ElGamalMultiRecipientKeyPair::getPublicKey)
+						.collect(GroupVector.toGroupVector()));
 		return IntStream.range(1, 5)
 				.mapToObj(nodeId -> {
 					final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 					when(verificationCardStateServiceMock.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
 					final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(
-							ZeroKnowledgeProofFactory.createZeroKnowledgeProof(), verificationCardStateServiceMock, primesMappingTableAlgorithms);
+							ZeroKnowledgeProofFactory.createZeroKnowledgeProof(), verificationCardStateServiceMock, primesMappingTableAlgorithms,
+							getHashContextAlgorithm);
 
 					final DecryptPCCContext partialDecryptPccContext = new DecryptPCCContext.Builder()
 							.setElectionEventId(electionEventId)
 							.setVerificationCardSetId(verificationCardSetId)
+							.setVerificationCardId(verificationCardId)
 							.setEncryptionGroup(gqGroup)
 							.setNodeId(nodeId)
 							.setPrimesMappingTable(primesMappingTable)
+							.setElectionPublicKey(electionPublicKey)
+							.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 							.build();
 
 					final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjChoiceReturnCodesEncryptionKeyPairs.get(
@@ -611,7 +624,6 @@ class LCCShareProcessorIT extends ArtemisSupport {
 					final ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionPrivateKey = ccrjChoiceReturnCodesEncryptionKeyPair.getPrivateKey();
 
 					final PartialDecryptPCCInput partialDecryptPCCInput = new PartialDecryptPCCInput.Builder()
-							.setVerificationCardId(verificationCardId)
 							.setEncryptedVote(encryptedVote)
 							.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 							.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
