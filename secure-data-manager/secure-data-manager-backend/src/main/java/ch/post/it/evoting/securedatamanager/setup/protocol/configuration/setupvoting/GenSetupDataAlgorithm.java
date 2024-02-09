@@ -125,7 +125,7 @@ public class GenSetupDataAlgorithm {
 			checkState(delta - 1 <= psi,
 					"The number of write-ins of a verification card set must not exceed the number of selections. [delta: %s, psi: %s]", delta, psi);
 
-			n_max = Math.max(n_max, pTable_vcs.size());
+			n_max = Math.max(n_max, pTable_vcs.getNumberOfVotingOptions());
 			psi_max = Math.max(psi_max, psi);
 			delta_max = Math.max(delta_max, delta);
 

@@ -35,9 +35,9 @@ public record GenVerDatContext(GqGroup encryptionGroup, String electionEventId, 
 		checkArgument(maximumNumberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 				"The maximum number of voting options must be smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
 				maximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
-		checkArgument(primesMappingTable.size() <= maximumNumberOfVotingOptions,
-				"The size of the pTable must not exceed the maximum number of voting options. [n: %s, n_max: %s]", primesMappingTable.size(),
-				maximumNumberOfVotingOptions);
+		checkArgument(primesMappingTable.getNumberOfVotingOptions() <= maximumNumberOfVotingOptions,
+				"The size of the pTable must not exceed the maximum number of voting options. [n: %s, n_max: %s]",
+				primesMappingTable.getNumberOfVotingOptions(), maximumNumberOfVotingOptions);
 
 		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
 				"The primes mapping table's group must be equal to the encryption group.");

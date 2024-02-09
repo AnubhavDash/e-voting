@@ -96,7 +96,7 @@ public class GenVerDatAlgorithm {
 		final int N_E = context.numberOfEligibleVoters();
 		final PrimesMappingTable pTable = context.primesMappingTable();
 		final int n_max = context.maximumNumberOfVotingOptions();
-		final int n = pTable.size();
+		final int n = pTable.getNumberOfVotingOptions();
 
 		// Input.
 		final ElGamalMultiRecipientPublicKey pk_setup = setupPublicKey;

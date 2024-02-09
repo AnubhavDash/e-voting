@@ -118,7 +118,8 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	@Test
 	@DisplayName("number of voting options greater than secret key size throws IllegalArgumentException")
 	void numberOfVotingOptionsGreaterThanSetupPublicKeyThrows() {
-		final ElGamalMultiRecipientPublicKey tooSmallSetupPublicKey = elGamalGenerator.genRandomPublicKey(primesMappingTable.size() - 1);
+		final ElGamalMultiRecipientPublicKey tooSmallSetupPublicKey = elGamalGenerator.genRandomPublicKey(
+				primesMappingTable.getNumberOfVotingOptions() - 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genVerDatAlgorithm.genVerDat(context, tooSmallSetupPublicKey));

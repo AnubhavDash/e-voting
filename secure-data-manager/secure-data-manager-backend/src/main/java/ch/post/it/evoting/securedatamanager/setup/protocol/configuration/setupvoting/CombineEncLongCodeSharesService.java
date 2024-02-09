@@ -106,7 +106,7 @@ public class CombineEncLongCodeSharesService {
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setVerificationCardIds(encryptedNodeLongReturnCodeSharesChunk.getVerificationCardIds())
-				.setNumberOfVotingOptions(primesMappingTable.size())
+				.setNumberOfVotingOptions(primesMappingTable.getNumberOfVotingOptions())
 				.setMaximumNumberOfVotingOptions(maximumNumberOfVotingOptions)
 				.build();
 		final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = new CombineEncLongCodeSharesInput.Builder()
