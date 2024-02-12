@@ -1,11 +1,18 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-import {Injectable} from '@angular/core';
-import {Router} from '@angular/router';
-import {Actions, createEffect, ofType} from '@ngrx/effects';
-import {tap} from 'rxjs/operators';
-import {ChooseActions, LegalTermsActions, ReviewActions, SharedActions, StartVotingActions, VerifyActions,} from '../actions/shared-state.actions';
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { tap } from 'rxjs/operators';
+import {
+	ChooseActions,
+	LegalTermsActions,
+	ReviewActions,
+	SharedActions,
+	StartVotingActions,
+	VerifyActions,
+} from '../actions/shared-state.actions';
 
 @Injectable()
 export class NavigationEffects {
@@ -13,7 +20,9 @@ export class NavigationEffects {
 		() =>
 			this.actions$.pipe(
 				ofType(SharedActions.loggedOut, LegalTermsActions.agreeClicked),
-				tap(() => this.router.navigate(['/start-voting']))
+				tap(() => {
+					this.router.navigate(['/start-voting']).then((_) => {});
+				})
 			),
 		{ dispatch: false }
 	);
@@ -22,7 +31,9 @@ export class NavigationEffects {
 		() =>
 			this.actions$.pipe(
 				ofType(StartVotingActions.ballotLoaded, ReviewActions.sealVoteCanceled),
-				tap(() => this.router.navigate(['/choose']))
+				tap(() => {
+					this.router.navigate(['/choose']).then((_) => {});
+				})
 			),
 		{ dispatch: false }
 	);
@@ -31,7 +42,9 @@ export class NavigationEffects {
 		() =>
 			this.actions$.pipe(
 				ofType(ChooseActions.reviewClicked),
-				tap(() => this.router.navigate(['/review']))
+				tap(() => {
+					this.router.navigate(['/review']).then((_) => {});
+				})
 			),
 		{ dispatch: false }
 	);
@@ -43,7 +56,9 @@ export class NavigationEffects {
 					ReviewActions.sealedVoteLoaded,
 					StartVotingActions.choiceReturnCodesLoaded
 				),
-				tap(() => this.router.navigate(['/verify']))
+				tap(() => {
+					this.router.navigate(['/verify']).then((_) => {});
+				})
 			),
 		{ dispatch: false }
 	);
@@ -55,7 +70,9 @@ export class NavigationEffects {
 					VerifyActions.castVoteLoaded,
 					StartVotingActions.voteCastReturnCodeLoaded
 				),
-				tap(() => this.router.navigate(['/confirm']))
+				tap(() => {
+					this.router.navigate(['/confirm']).then((_) => {});
+				})
 			),
 		{ dispatch: false }
 	);
