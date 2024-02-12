@@ -62,6 +62,7 @@ import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
 import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeAlgorithm;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput;
+import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
 @DisplayName("VerifyAuthenticationChallengeService calling")
 class VerifyAuthenticationChallengeServiceTest {

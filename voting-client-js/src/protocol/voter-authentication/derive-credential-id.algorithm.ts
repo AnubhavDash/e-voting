@@ -23,13 +23,17 @@ export async function deriveCredentialId(
 	electionEventId: string,
 	startVotingKey: string
 ): Promise<string> {
-	const SVK_id: string = validateSVK(startVotingKey);
+	// Context.
 	const ee: string = validateUUID(electionEventId);
+
+	// Input.
+	const SVK_id: string = validateSVK(startVotingKey);
 
 	const hashService: HashService = new HashService();
 	const base16Service: Base16Service = new Base16Service();
 	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
 
+	// Operation.
 	const securityLevel: number = 128;
 	const salt: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "credentialId"), securityLevel);
 

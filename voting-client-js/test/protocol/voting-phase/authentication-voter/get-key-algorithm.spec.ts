@@ -24,14 +24,13 @@ describe("Get key algorithm", function (): void {
 				encryptionGroup: primitivesParams.encryptionGroup,
 				electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
 				verificationCardSetId: authenticateVoterResponseJson.voterAuthenticationData.verificationCardSetId,
-				electionPublicKey: primitivesParams.electionPublicKey,
-				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
+				verificationCardId: authenticateVoterResponseJson.verificationCardKeystore.verificationCardId,
 				primesMappingTable: primitivesParams.primesMappingTable,
-				characterLengthOfTheStartVotingKey: 24
+				electionPublicKey: primitivesParams.electionPublicKey,
+				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey
 			},
 			"ptbni9gqn4kz2yk5s429rrmt",
-			authenticateVoterResponseJson.verificationCardKeystore.verificationCardKeystore,
-			authenticateVoterResponseJson.verificationCardKeystore.verificationCardId
+			authenticateVoterResponseJson.verificationCardKeystore.verificationCardKeystore
 		);
 
 		expect(key.value.toString()).toBe(expectedValue);

@@ -23,22 +23,24 @@ export function getCorrectnessInformation(primesMappingTable: PrimesMappingTable
 	checkNotNull(primesMappingTable);
 	checkNotNull(actualVotingOptions);
 
-	// Input
+	// Context.
 	const pTable: GroupVector<PrimesMappingTableEntry, GqGroup> = primesMappingTable.pTable;
+
+	// Input.
 	const v_prime_vector: string[] = [...actualVotingOptions];
 	v_prime_vector.forEach(v => validateActualVotingOption(v));
 
 	const m_prime: number = v_prime_vector.length;
 	const n: number = pTable.size;
 
-	// Require
+	// Require.
 	checkArgument(0 <= m_prime, `The size of the actual voting options must be greater than or equal to zero. [m_prime: ${m_prime}]`);
-	checkArgument(1 <= n, `The size of the primes mapping table must be greater than or equal to one. [n: ${n}]`);
+	checkArgument(m_prime <= n, `The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m_prime: ${m_prime}, n: ${n}]`);
 	const pTable_v_vector: string[] = pTable.elements.map(entry => entry.actualVotingOption);
 	checkArgument(v_prime_vector.every(elem => pTable_v_vector.includes(elem)), "The primes mapping table's actual voting options must contain all the actual voting options.");
 	checkArgument(new Set(v_prime_vector).size === m_prime, "All actual voting options must be distinct.");
 
-	// Operation
+	// Operation.
 	if (m_prime === 0) {
 		// m <- n
 		return pTable.elements.map(entry => entry.correctnessInformation);

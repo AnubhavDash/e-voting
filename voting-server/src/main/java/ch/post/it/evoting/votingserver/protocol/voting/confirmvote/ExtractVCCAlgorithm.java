@@ -8,7 +8,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.KEY_DE
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -59,33 +58,35 @@ public class ExtractVCCAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross group check.
+		// Cross-group check.
 		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
-		// Variables.
-		final GqGroup gqGroup = context.encryptionGroup();
-		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
+		// Context.
+		final GqGroup p_q_g = context.encryptionGroup();
 		final String ee = context.electionEventId();
-		final String vc_id = input.verificationCardId();
+		final String vc_id = context.verificationCardId();
+
+		// Input.
 		final List<GqElement> lVCC_id_vector = input.longVoteCastReturnCodeShares();
 		final ReturnCodesMappingTable CMtable = input.returnCodesMappingTable();
 
-		// Operations.
+		// Operation.
+		final GqElement identity = p_q_g.getIdentity();
 		final GqElement pVCC_id = lVCC_id_vector.stream().reduce(identity, GqElement::multiply);
 
 		final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
 		final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
 
-		final Optional<String> encryptedVoteCastReturnCode = CMtable.get(key);
-		if (encryptedVoteCastReturnCode.isEmpty()) {
+		final Optional<String> ctVCC_id_encoded_optional = CMtable.get(key);
+		if (ctVCC_id_encoded_optional.isEmpty()) {
 			throw new IllegalStateException(
 					String.format("Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]", ee,
 							vc_id));
 		} else {
-			final String ctVCC_id_i_encoded = encryptedVoteCastReturnCode.get();
+			final String ctVCC_id_encoded = ctVCC_id_encoded_optional.get();
 
-			final byte[] ctVCC_id_combined = Base64.getDecoder().decode(ctVCC_id_i_encoded);
+			final byte[] ctVCC_id_combined = Base64.getDecoder().decode(ctVCC_id_encoded);
 
 			final int length = ctVCC_id_combined.length;
 
@@ -95,7 +96,8 @@ public class ExtractVCCAlgorithm {
 
 			final byte[] ctVCC_id_nonce = Arrays.copyOfRange(ctVCC_id_combined, split, length);
 
-			final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+			final int l_KD = KEY_DERIVATION_BYTES_LENGTH;
+			final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), l_KD);
 
 			final byte[] VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, List.of());
 

@@ -36,6 +36,7 @@ class ExtractCRCContextTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
+	private String verificationCardId;
 	private GqGroup encryptionGroup;
 	private List<String> blankCorrectnessInformation;
 
@@ -43,6 +44,7 @@ class ExtractCRCContextTest {
 	void setUp() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final int psi = secureRandom.nextInt(1, 5);
 		blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
@@ -51,15 +53,24 @@ class ExtractCRCContextTest {
 	@Test
 	@DisplayName("any null parameter throws NullPointerException")
 	void nullParamsThrows() {
-		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(null, electionEventId, blankCorrectnessInformation));
-		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, null, blankCorrectnessInformation));
-		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, electionEventId, null));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(null, electionEventId, verificationCardId, blankCorrectnessInformation));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, null, verificationCardId, blankCorrectnessInformation));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, electionEventId, null, blankCorrectnessInformation));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, electionEventId, verificationCardId, null));
 	}
 
 	@Test
 	@DisplayName("invalid election event id throws FailedValidationException")
 	void invalidElectionEventIdThrows() {
-		assertThrows(FailedValidationException.class, () -> new ExtractCRCContext(encryptionGroup, "invalid", blankCorrectnessInformation));
+		assertThrows(FailedValidationException.class,
+				() -> new ExtractCRCContext(encryptionGroup, "invalid", verificationCardId, blankCorrectnessInformation));
+	}
+
+	@Test
+	@DisplayName("invalid verification card id throws FailedValidationException")
+	void invalidVerificationCardIdThrows() {
+		assertThrows(FailedValidationException.class,
+				() -> new ExtractCRCContext(encryptionGroup, electionEventId, "invalid", blankCorrectnessInformation));
 	}
 
 	@Test
@@ -68,7 +79,8 @@ class ExtractCRCContextTest {
 		final List<String> blankCorrectnessInformationWithNull = new ArrayList<>(blankCorrectnessInformation);
 		blankCorrectnessInformationWithNull.set(0, null);
 
-		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, electionEventId, blankCorrectnessInformationWithNull));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCContext(encryptionGroup, electionEventId, verificationCardId,
+				blankCorrectnessInformationWithNull));
 	}
 
 	@Test
@@ -81,7 +93,7 @@ class ExtractCRCContextTest {
 		final List<String> emptyBlankCorrectnessInformation = List.of();
 
 		final IllegalArgumentException tooFewException = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractCRCContext(encryptionGroup, electionEventId, emptyBlankCorrectnessInformation));
+				() -> new ExtractCRCContext(encryptionGroup, electionEventId, verificationCardId, emptyBlankCorrectnessInformation));
 		assertEquals(errorMessage, Throwables.getRootCause(tooFewException).getMessage());
 
 		// Too many.
@@ -89,14 +101,14 @@ class ExtractCRCContextTest {
 				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1);
 
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractCRCContext(encryptionGroup, electionEventId, tooManyBlankCorrectnessInformation));
+				() -> new ExtractCRCContext(encryptionGroup, electionEventId, verificationCardId, tooManyBlankCorrectnessInformation));
 		assertEquals(errorMessage, Throwables.getRootCause(tooManyException).getMessage());
 	}
 
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void validParamsDoesNotThrow() {
-		assertDoesNotThrow(() -> new ExtractCRCContext(encryptionGroup, electionEventId, blankCorrectnessInformation));
+		assertDoesNotThrow(() -> new ExtractCRCContext(encryptionGroup, electionEventId, verificationCardId, blankCorrectnessInformation));
 	}
 
 }

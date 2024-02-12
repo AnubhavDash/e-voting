@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
@@ -59,6 +60,7 @@ import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.process.ElectionEventRepository;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
+import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableRepository;
 import ch.post.it.evoting.votingserver.process.ReturnCodesMappingTableService;
 import ch.post.it.evoting.votingserver.process.VerificationCardEntity;
@@ -73,6 +75,7 @@ import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSupplier;
 import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCAlgorithm;
+import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCService;
 import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 
 class VoteCastReturnCodeServiceTest {
@@ -100,22 +103,27 @@ class VoteCastReturnCodeServiceTest {
 
 	@BeforeAll
 	static void setupAll() {
-		final ExtractVCCAlgorithm extractVCCAlgorithm = new ExtractVCCAlgorithm(HashFactory.createHash(), SymmetricFactory.createSymmetric(),
-				KeyDerivationFactory.createKeyDerivation());
 		electionEventRepository = mock(ElectionEventRepository.class);
 		final ElectionEventService electionEventService = new ElectionEventService(electionEventRepository);
 		verificationCardRepository = mock(VerificationCardRepository.class);
-		VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
+		final VerificationCardStateRepository verificationCardStateRepository = mock(VerificationCardStateRepository.class);
 		verificationCardStateService = spy(new VerificationCardStateService(verificationCardStateRepository));
 		verificationCardService = new VerificationCardService(verificationCardRepository, verificationCardStateService, 5);
 		signatureKeystoreService = mock(SignatureKeystore.class);
 		final VerificationCardSetRepository verificationCardSetRepository = mock(VerificationCardSetRepository.class);
 		final VerificationCardSetService verificationCardSetService = new VerificationCardSetService(electionEventService,
 				verificationCardSetRepository);
+
 		returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
 		final ReturnCodesMappingTableService returnCodesMappingTableService = new ReturnCodesMappingTableService(verificationCardSetService,
 				returnCodesMappingTableRepository, 10);
 		final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier = new ReturnCodesMappingTableSupplier(returnCodesMappingTableService);
+		final IdentifierValidationService identifierValidationService = mock(IdentifierValidationService.class);
+		doNothing().when(identifierValidationService).validateContextIds(any());
+		final ExtractVCCAlgorithm extractVCCAlgorithm = new ExtractVCCAlgorithm(HashFactory.createHash(), SymmetricFactory.createSymmetric(),
+				KeyDerivationFactory.createKeyDerivation());
+		final ExtractVCCService extractVCCService = new ExtractVCCService(extractVCCAlgorithm, electionEventService,
+				identifierValidationService, returnCodesMappingTableSupplier);
 
 		messageHandler = mock(MessageHandler.class);
 
@@ -123,9 +131,8 @@ class VoteCastReturnCodeServiceTest {
 		workflowShelfService = mock(WorkflowShelfService.class);
 		responseCompletionService = mock(ResponseCompletionService.class);
 
-		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
-				signatureKeystoreService, returnCodesMappingTableSupplier, messageHandler, serializer, workflowShelfService,
-				responseCompletionService);
+		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCService, electionEventService, verificationCardService,
+				signatureKeystoreService, messageHandler, serializer, workflowShelfService, responseCompletionService);
 	}
 
 	@BeforeEach
@@ -377,14 +384,14 @@ class VoteCastReturnCodeServiceTest {
 
 	@Test
 	void testExceptionSerializationDeserialization() throws IOException {
-		ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-		ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException("blabla", 23);
+		final ConfirmationKeyInvalidException exception = new ConfirmationKeyInvalidException("blabla", 23);
 
-		byte[] bytes = objectMapper.writeValueAsBytes(exception);
+		final byte[] bytes = objectMapper.writeValueAsBytes(exception);
 		assertNotNull(bytes);
 
-		ConfirmationKeyInvalidException exception2 = objectMapper.readValue(bytes, ConfirmationKeyInvalidException.class);
+		final ConfirmationKeyInvalidException exception2 = objectMapper.readValue(bytes, ConfirmationKeyInvalidException.class);
 		assertNotNull(exception2);
 	}
 

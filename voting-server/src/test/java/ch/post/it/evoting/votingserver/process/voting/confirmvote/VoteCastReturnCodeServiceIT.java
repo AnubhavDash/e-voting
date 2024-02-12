@@ -60,9 +60,8 @@ import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardStateService;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
-import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSupplier;
-import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCAlgorithm;
 import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCOutput;
+import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCService;
 import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 
 class VoteCastReturnCodeServiceIT extends ArtemisSupport {
@@ -79,7 +78,7 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	@SpyBean
 	SignatureKeystore<Alias> signatureKeystore;
 	@SpyBean
-	ExtractVCCAlgorithm extractVCCAlgorithm;
+	ExtractVCCService extractVCCService;
 	@SpyBean
 	VerificationCardService verificationCardService;
 	@SpyBean
@@ -95,8 +94,6 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private WorkflowShelfService workflowShelfService;
 	@Autowired
 	private ResponseCompletionService responseCompletionService;
-	@Autowired
-	private ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	@Autowired
 	private Hash hash;
 
@@ -119,15 +116,14 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 
 		doReturn(true).when(signatureKeystore).verifySignature(any(), any(), any(), any());
 		doReturn(new byte[] { 1, 2, 3 }).when(signatureKeystore).generateSignature(any(), any());
-		doReturn(new ExtractVCCOutput("12345678")).when(extractVCCAlgorithm).extractVCC(any(), any());
+		doReturn(new ExtractVCCOutput("12345678")).when(extractVCCService).extractVCC(any(), any());
 		doNothing().when(verificationCardService).saveConfirmingState(any());
 		doNothing().when(verificationCardService).saveConfirmedState(any(), any());
 		doReturn(5).when(verificationCardService).incrementConfirmationAttempts(any());
 		doReturn(0).when(verificationCardStateService).getUnsuccessfulConfirmationAttemptCount(anyString());
 
-		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCAlgorithm, electionEventService, verificationCardService,
-				signatureKeystore, returnCodesMappingTableSupplier, messageHandler, serializer, workflowShelfService,
-				responseCompletionService);
+		voteCastReturnCodeService = new VoteCastReturnCodeService(extractVCCService, electionEventService, verificationCardService,
+				signatureKeystore, messageHandler, serializer, workflowShelfService, responseCompletionService);
 	}
 
 	@Test
@@ -206,7 +202,8 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final int unsuccessfulConfirmationAttemptCount = 0;
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
-		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey, unsuccessfulConfirmationAttemptCount,
+		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey,
+				unsuccessfulConfirmationAttemptCount,
 				signature);
 	}
 

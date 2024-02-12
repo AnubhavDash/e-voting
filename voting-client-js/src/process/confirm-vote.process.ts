@@ -10,8 +10,7 @@ import {createConfirmMessage} from "../protocol/voting-phase/confirm-vote/create
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
-import {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY} from "../domain/voting-options-constants";
-import {validateBallotCastingKey, validateUUID} from "../domain/validations/validations";
+import {validateBallotCastingKey} from "../domain/validations/validations";
 import {serializeGqGroup, serializeGroupElement} from "../domain/primitives-serializer";
 import {ConfirmVoteRequestPayload, ConfirmVoteResponse, ConfirmVoteResponsePayload} from "../domain/confirm-vote.types";
 
@@ -49,9 +48,7 @@ export class ConfirmVoteProcess {
 		// Call CreateConfirmMessage algorithm
 		const confirmationKey: GqElement = createConfirmMessage(
 			{
-				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: validateUUID(voterAuthenticationData.electionEventId),
-				characterLengthOfTheBallotCastingKey: CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY
+				encryptionGroup: primitivesParams.encryptionGroup
 			},
 			ballotCastingKey,
 			this.sessionService.verificationCardSecretKey()
@@ -60,9 +57,9 @@ export class ConfirmVoteProcess {
 		// Call GetAuthenticationChallenge algorithm
 		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 			{
-				electionEventId: voterAuthenticationData.electionEventId,
-				authenticationStep: "confirmVote"
+				electionEventId: voterAuthenticationData.electionEventId
 			},
+			"confirmVote",
 			this.sessionService.startVotingKey(),
 			this.sessionService.extendedAuthenticationFactor()
 		);

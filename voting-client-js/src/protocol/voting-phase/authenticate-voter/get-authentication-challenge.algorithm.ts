@@ -24,6 +24,7 @@ const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.fromString("1157920
  * Implements the GetAuthenticationChallenge algorithm described in the cryptographic protocol.
  *
  * @param {AuthenticationChallengeContext} context - the AuthenticationChallenge context.
+ * @param {string} authenticationStep - authStep, the corresponding authentication step.
  * @param {string} startVotingKey - svk_id, the start voting key.
  * @param {string} extendedAuthenticationFactor - EA_id, the extended authentication factor.
  *
@@ -31,12 +32,17 @@ const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.fromString("1157920
  */
 export async function getAuthenticationChallenge(
 	context: AuthenticationChallengeContext,
+	authenticationStep: string,
 	startVotingKey: string,
 	extendedAuthenticationFactor: string
 ): Promise<AuthenticationChallenge> {
 	checkNotNull(context);
+
+	// Context.
 	const ee: string = validateUUID(context.electionEventId);
-	const authStep: string = checkNotNull(context.authenticationStep);
+
+	// Input.
+	const authStep: string = checkNotNull(authenticationStep);
 	checkArgument(AUTHENTICATION_STEPS.includes(authStep), "The authentication step must be one of the valid values.");
 	const SVK_id: string = validateSVK(startVotingKey);
 	const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
@@ -45,6 +51,7 @@ export async function getAuthenticationChallenge(
 	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
 	const base64Service: Base64Service = new Base64Service();
 
+	// Operation.
 	const credentialID_id: string = await deriveCredentialId(ee, SVK_id);
 	const hAuth_id: string = await deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id);
 	const nonce: ImmutableBigInteger = new RandomService().genRandomInteger(TWO_POW_256);

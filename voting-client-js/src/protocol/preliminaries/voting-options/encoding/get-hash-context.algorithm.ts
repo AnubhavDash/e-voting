@@ -48,6 +48,8 @@ export function getHashContext(encryptionGroup: GqGroup, electionEventId: string
 							   primesMappingTable: PrimesMappingTable, electionPublicKey: ElGamalMultiRecipientPublicKey,
 							   choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey): string {
 	checkNotNull(encryptionGroup);
+
+	// Context.
 	const p: ImmutableBigInteger = encryptionGroup.p;
 	const q: ImmutableBigInteger = encryptionGroup.q;
 	const g: ImmutableBigInteger = encryptionGroup.generator.value;
@@ -62,7 +64,7 @@ export function getHashContext(encryptionGroup: GqGroup, electionEventId: string
 	checkArgument(encryptionGroup.equals(pk_CCR.group),
 		"The choice return codes encryption public key's group must be the same as the encryption group.");
 
-	// Operation
+	// Operation.
 	const h: ImmutableArray<Hashable> = ImmutableArray.of(
 		"EncryptionParameters", p, q, g,
 		"ElectionEventContext", ee, vcs,

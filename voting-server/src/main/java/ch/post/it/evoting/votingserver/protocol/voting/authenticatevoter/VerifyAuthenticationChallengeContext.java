@@ -4,18 +4,20 @@
 package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 
 /**
  * Regroups the context values needed by the VerifyAuthenticationChallenge algorithm.
+ *
+ * <ul>
+ *     <li>ee, the election event id. Not null and valid UUID.</li>
+ *     <li>credentialID<sub>id</sub>, the derived voter identifier. Non-null and a valid UUID.</li>
+ * </ul>
  */
-public record VerifyAuthenticationChallengeContext(String electionEventId, AuthenticationStep authenticationStep) {
+public record VerifyAuthenticationChallengeContext(String electionEventId, String credentialId) {
 
 	public VerifyAuthenticationChallengeContext {
 		validateUUID(electionEventId);
-		checkNotNull(authenticationStep);
+		validateUUID(credentialId);
 	}
 
 }

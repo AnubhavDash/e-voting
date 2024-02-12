@@ -24,9 +24,9 @@ describe("Get authentication challenge", function (): void {
 		test("long extended authentication factor", async function (): Promise<void> {
 			const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 				{
-					electionEventId: electionEventId,
-					authenticationStep: authenticationStep
+					electionEventId: electionEventId
 				},
+				authenticationStep,
 				startVotingKey,
 				extendedAuthenticationFactor
 			)
@@ -37,9 +37,9 @@ describe("Get authentication challenge", function (): void {
 		test("short extended authentication factor", async function (): Promise<void> {
 			const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 				{
-					electionEventId: electionEventId,
-					authenticationStep: authenticationStep
+					electionEventId: electionEventId
 				},
+				authenticationStep,
 				startVotingKey,
 				extendedAuthenticationFactor.substring(4)
 			);
@@ -54,9 +54,9 @@ describe("Get authentication challenge", function (): void {
 		test("election event id", async function (): Promise<void> {
 			await expect(getAuthenticationChallenge(
 				{
-					electionEventId: null,
-					authenticationStep: authenticationStep
+					electionEventId: null
 				},
+				authenticationStep,
 				startVotingKey,
 				extendedAuthenticationFactor)).rejects.toThrow(NullPointerError);
 		});
@@ -65,9 +65,9 @@ describe("Get authentication challenge", function (): void {
 			await expect(
 				getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						authenticationStep: null
+						electionEventId: electionEventId
 					},
+					null,
 					startVotingKey,
 					extendedAuthenticationFactor
 				)
@@ -78,9 +78,9 @@ describe("Get authentication challenge", function (): void {
 			await expect(
 				getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						authenticationStep: authenticationStep
+						electionEventId: electionEventId
 					},
+					authenticationStep,
 					null,
 					extendedAuthenticationFactor)
 			).rejects.toThrow(NullPointerError);
@@ -90,9 +90,9 @@ describe("Get authentication challenge", function (): void {
 			await expect(
 				getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						authenticationStep: authenticationStep
+						electionEventId: electionEventId
 					},
+					authenticationStep,
 					startVotingKey,
 					null)
 			).rejects.toThrow(NullPointerError);
@@ -104,9 +104,9 @@ describe("Get authentication challenge", function (): void {
 		const expectedErrorMessage: string = "The authentication step must be one of the valid values.";
 		await getAuthenticationChallenge(
 			{
-				electionEventId: electionEventId,
-				authenticationStep: "invalidAuthStep"
+				electionEventId: electionEventId
 			},
+			"invalidAuthStep",
 			startVotingKey,
 			extendedAuthenticationFactor
 		).catch(error => {
@@ -122,9 +122,9 @@ describe("Get authentication challenge", function (): void {
 
 		await getAuthenticationChallenge(
 			{
-				electionEventId: nonUuidElectionEventId,
-				authenticationStep: authenticationStep
+				electionEventId: nonUuidElectionEventId
 			},
+			authenticationStep,
 			startVotingKey,
 			extendedAuthenticationFactor)
 			.catch(error => {
@@ -139,9 +139,9 @@ describe("Get authentication challenge", function (): void {
 
 		await getAuthenticationChallenge(
 			{
-				electionEventId: electionEventId,
-				authenticationStep: authenticationStep
+				electionEventId: electionEventId
 			},
+			authenticationStep,
 			nonValidStartVotingKey,
 			extendedAuthenticationFactor
 		).catch(error => {
@@ -158,9 +158,9 @@ describe("Get authentication challenge", function (): void {
 
 			await getAuthenticationChallenge(
 				{
-					electionEventId: electionEventId,
-					authenticationStep: authenticationStep
+					electionEventId: electionEventId
 				},
+				authenticationStep,
 				startVotingKey,
 				nonCompliantExtendedAuthenticationFactor
 			).catch(error => {
@@ -175,9 +175,9 @@ describe("Get authentication challenge", function (): void {
 
 			await getAuthenticationChallenge(
 				{
-					electionEventId: electionEventId,
-					authenticationStep: authenticationStep
+					electionEventId: electionEventId
 				},
+				authenticationStep,
 				startVotingKey,
 				nonCompliantExtendedAuthenticationFactor
 			).catch(error => {
@@ -203,9 +203,9 @@ describe("Get authentication challenge", function (): void {
 			test(x.description, async function (): Promise<void> {
 				const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 					{
-						electionEventId: electionEventId,
-						authenticationStep: authenticationStep
+						electionEventId: electionEventId
 					},
+					authenticationStep,
 					startVotingKey,
 					extendedAuthenticationFactor
 				);

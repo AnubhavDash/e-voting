@@ -47,23 +47,20 @@ import ch.post.it.evoting.votingserver.messaging.ResponseCompletionService;
 import ch.post.it.evoting.votingserver.messaging.Serializer;
 import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
-import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSupplier;
-import ch.post.it.evoting.votingserver.protocol.voting.sendvote.ExtractCRCAlgorithm;
 import ch.post.it.evoting.votingserver.protocol.voting.sendvote.ExtractCRCOutput;
+import ch.post.it.evoting.votingserver.protocol.voting.sendvote.ExtractCRCService;
 import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 
 @DisplayName("ReturnCodesPartialDecryptContributionsServiceIT end to end integration test")
 class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 	@SpyBean
-	private ExtractCRCAlgorithm extractCRCAlgorithm;
+	private ExtractCRCService extractCRCService;
 	private ElectionEventService electionEventServiceMock;
 	@SpyBean
 	private VerificationCardService verificationCardService;
 	@SpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
-	@Autowired
-	private ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	@SpyBean
 	private PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	@Autowired
@@ -83,9 +80,8 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 	@BeforeEach
 	void beforeEach() {
 		electionEventServiceMock = mock(ElectionEventService.class);
-		choiceReturnCodesService = new ChoiceReturnCodesService(extractCRCAlgorithm, electionEventServiceMock,
-				verificationCardService, signatureKeystoreService, returnCodesMappingTableSupplier, primesMappingTableAlgorithms,
-				responseCompletionService, messageHandler, serializer, workflowShelfService);
+		choiceReturnCodesService = new ChoiceReturnCodesService(extractCRCService, electionEventServiceMock, verificationCardService,
+				signatureKeystoreService, responseCompletionService, messageHandler, serializer, workflowShelfService);
 	}
 
 	@Test
@@ -113,7 +109,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		doReturn(null).when(verificationCardService).getPrimesMappingTable(anyString());
 		doReturn(List.of("1")).when(primesMappingTableAlgorithms).getBlankCorrectnessInformation(any());
-		doReturn(new ExtractCRCOutput(List.of("1234", "4567"))).when(extractCRCAlgorithm).extractCRC(any(), any());
+		doReturn(new ExtractCRCOutput(List.of("1234", "4567"))).when(extractCRCService).extractCRC(any(), any());
 		doNothing().when(verificationCardService).saveSentState(anyString(), any());
 
 		//Send the HTTP request in a separate thread and wait for the results.

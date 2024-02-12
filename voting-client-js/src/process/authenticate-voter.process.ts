@@ -13,7 +13,6 @@ import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
 import {validateSVK, validateUUID} from "../domain/validations/validations";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
-import {CHARACTER_LENGTH_OF_START_VOTING_KEY} from "../domain/voting-options-constants";
 import {AuthenticateVoterRequestPayload, AuthenticateVoterResponse, AuthenticateVoterResponsePayload} from "../domain/authenticate-voter.types";
 
 export class AuthenticateVoterProcess {
@@ -55,9 +54,9 @@ export class AuthenticateVoterProcess {
 		// Call GetAuthenticationChallenge algorithm.
 		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 			{
-				electionEventId: electionEventId,
-				authenticationStep: "authenticateVoter"
+				electionEventId: electionEventId
 			},
+			"authenticateVoter",
 			startVotingKey,
 			extendedAuthenticationFactor
 		);
@@ -95,14 +94,13 @@ export class AuthenticateVoterProcess {
 					encryptionGroup: primitivesParams.encryptionGroup,
 					electionEventId: validateUUID(authenticateVoterResponsePayload.voterAuthenticationData.electionEventId),
 					verificationCardSetId: authenticateVoterResponsePayload.voterAuthenticationData.verificationCardSetId,
-					electionPublicKey: primitivesParams.electionPublicKey,
-					choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
+					verificationCardId: authenticateVoterResponsePayload.verificationCardKeystore.verificationCardId,
 					primesMappingTable: primitivesParams.primesMappingTable,
-					characterLengthOfTheStartVotingKey: CHARACTER_LENGTH_OF_START_VOTING_KEY
+					electionPublicKey: primitivesParams.electionPublicKey,
+					choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey
 				},
 				startVotingKey,
-				authenticateVoterResponsePayload.verificationCardKeystore.verificationCardKeystore,
-				authenticateVoterResponsePayload.verificationCardKeystore.verificationCardId
+				authenticateVoterResponsePayload.verificationCardKeystore.verificationCardKeystore
 			);
 
 			// Store the verification card secret key in session.

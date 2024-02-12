@@ -71,13 +71,13 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 		shortVoteCastReturnCode = random.genUniqueDecimalStrings(SHORT_VOTE_CAST_RETURN_CODE_LENGTH, 1).get(0);
 
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		extractVCCContext = new ExtractVCCContext(gqGroup, electionEventId);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		extractVCCContext = new ExtractVCCContext(gqGroup, electionEventId, verificationCardId);
 
 		final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares = gqGroupGenerator.genRandomGqElementVector(
 				Constants.NUMBER_OF_CONTROL_COMPONENTS);
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String encodedLVCC = getEncodedLVCC(gqGroup, longVoteCastReturnCodeShares, verificationCardId, electionEventId);
-		extractVCCInput = new ExtractVCCInput(longVoteCastReturnCodeShares, verificationCardId,
+		extractVCCInput = new ExtractVCCInput(longVoteCastReturnCodeShares,
 				hashedLongReturnCode -> Optional.of(encodedLVCC));
 	}
 
@@ -91,7 +91,8 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("context and input with different group throws IllegalArgumentException")
 	void differentGqGroupThrows() {
-		final ExtractVCCContext differentExtractVCCContext = new ExtractVCCContext(otherGqGroup, extractVCCContext.electionEventId());
+		final ExtractVCCContext differentExtractVCCContext = new ExtractVCCContext(otherGqGroup, extractVCCContext.electionEventId(),
+				extractVCCContext.verificationCardId());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> extractVCCAlgorithm.extractVCC(differentExtractVCCContext, extractVCCInput));
@@ -102,14 +103,14 @@ class ExtractVCCAlgorithmTest extends TestGroupSetup {
 	@DisplayName("encrypted short Vote Cast Return Code not in CMtable throws IllegalStateException")
 	void encryptedShortVoteCastReturnCodeNotInCMTableThrows() {
 		final ExtractVCCInput emptyCMTableExtractVCCInput = new ExtractVCCInput(extractVCCInput.longVoteCastReturnCodeShares(),
-				extractVCCInput.verificationCardId(), hashedLongReturnCode -> Optional.empty());
+				hashedLongReturnCode -> Optional.empty());
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> extractVCCAlgorithm.extractVCC(extractVCCContext, emptyCMTableExtractVCCInput));
 
 		final String errorMessage = String.format(
 				"Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]",
-				extractVCCContext.electionEventId(), extractVCCInput.verificationCardId());
+				extractVCCContext.electionEventId(), extractVCCContext.verificationCardId());
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 	}
 

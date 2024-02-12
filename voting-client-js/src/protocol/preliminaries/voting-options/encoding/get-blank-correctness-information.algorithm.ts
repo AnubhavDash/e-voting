@@ -19,10 +19,10 @@ import {PrimesMappingTableEntry} from "../../../../domain/election/primes-mappin
 export function getBlankCorrectnessInformation(primesMappingTable: PrimesMappingTable): string[] {
 	checkNotNull(primesMappingTable);
 
-	// Input
+	// Context.
 	const pTable: GroupVector<PrimesMappingTableEntry, GqGroup> = primesMappingTable.pTable;
 
-	// Operation
+	// Operation.
 	return pTable.elements
 		.filter(entry => entry.semanticInformation.startsWith(VotingOptionType.BLANK))
 		.map(entry => entry.correctnessInformation);

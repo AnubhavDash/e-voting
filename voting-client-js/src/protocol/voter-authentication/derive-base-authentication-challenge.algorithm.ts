@@ -37,7 +37,11 @@ export async function deriveBaseAuthenticationChallenge(
 	startVotingKey: string,
 	extendedAuthenticationFactor: string
 ): Promise<string> {
+
+	// Context.
 	const ee: string = validateUUID(electionEventId);
+
+	// Input.
 	const SVK_id: string = validateSVK(startVotingKey);
 	const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
 
@@ -45,6 +49,7 @@ export async function deriveBaseAuthenticationChallenge(
 	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
 	const base64Service: Base64Service = new Base64Service();
 
+	// Operation.
 	const securityLevel: number = 128;
 	const salt_auth: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "hAuth"), securityLevel);
 

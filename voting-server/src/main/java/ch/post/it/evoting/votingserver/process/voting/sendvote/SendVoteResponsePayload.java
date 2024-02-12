@@ -30,7 +30,7 @@ record SendVoteResponsePayload(List<String> shortChoiceReturnCodes) {
 		checkNotNull(shortChoiceReturnCodes).forEach(Preconditions::checkNotNull);
 		this.shortChoiceReturnCodes = List.copyOf(shortChoiceReturnCodes);
 
-		checkArgument(!this.shortChoiceReturnCodes.isEmpty(), "There must be at least one short Choice Return Codes.");
+		checkArgument(!this.shortChoiceReturnCodes.isEmpty(), "There must be at least one short Choice Return Code.");
 		checkArgument(this.shortChoiceReturnCodes.stream().parallel().allMatch(cc -> cc.matches("^[0-9]{" + SHORT_CHOICE_RETURN_CODE_LENGTH + "}$")),
 				"The short Choice Return Codes must be only digits and have a length of " + SHORT_CHOICE_RETURN_CODE_LENGTH);
 	}

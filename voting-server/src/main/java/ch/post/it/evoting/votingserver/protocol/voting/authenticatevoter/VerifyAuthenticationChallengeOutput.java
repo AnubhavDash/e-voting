@@ -10,6 +10,14 @@ import static ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.
 
 import java.util.Objects;
 
+/**
+ * Regroups the output values of the VerifyAuthenticationChallenge algorithm.
+ *
+ * <ul>
+ *     <li>If the verification is successful, the status {@link VerifyAuthenticationChallengeStatus#SUCCESS}.</li>
+ *     <li>Otherwise, the status {@link VerifyAuthenticationChallengeStatus}, the error message and the number of attempts left.</li>
+ * </ul>
+ */
 public class VerifyAuthenticationChallengeOutput {
 
 	private final VerifyAuthenticationChallengeStatus status;

@@ -24,14 +24,12 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCRequestPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
@@ -44,12 +42,8 @@ import ch.post.it.evoting.votingserver.process.ElectionEventService;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
-import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTable;
-import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTableSupplier;
-import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCAlgorithm;
-import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCContext;
-import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCInput;
 import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCOutput;
+import ch.post.it.evoting.votingserver.protocol.voting.confirmvote.ExtractVCCService;
 import ch.post.it.evoting.votingserver.shelf.WorkflowShelfService;
 
 /**
@@ -60,31 +54,28 @@ public class VoteCastReturnCodeService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastReturnCodeService.class);
 
-	private final ExtractVCCAlgorithm extractVCCAlgorithm;
+	private final ExtractVCCService extractVCCService;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardService verificationCardService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier;
 	private final MessageHandler messageHandler;
 	private final Serializer serializer;
 	private final WorkflowShelfService workflowShelfService;
 	private final ResponseCompletionService responseCompletionService;
 
 	public VoteCastReturnCodeService(
-			final ExtractVCCAlgorithm extractVCCAlgorithm,
+			final ExtractVCCService extractVCCService,
 			final ElectionEventService electionEventService,
 			final VerificationCardService verificationCardService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final ReturnCodesMappingTableSupplier returnCodesMappingTableSupplier,
 			final MessageHandler messageHandler,
 			final Serializer serializer,
 			final WorkflowShelfService workflowShelfService,
 			final ResponseCompletionService responseCompletionService) {
-		this.extractVCCAlgorithm = extractVCCAlgorithm;
+		this.extractVCCService = extractVCCService;
 		this.electionEventService = electionEventService;
 		this.verificationCardService = verificationCardService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.returnCodesMappingTableSupplier = returnCodesMappingTableSupplier;
 		this.messageHandler = messageHandler;
 		this.serializer = serializer;
 		this.workflowShelfService = workflowShelfService;
@@ -168,7 +159,8 @@ public class VoteCastReturnCodeService {
 		checkNotNull(correlationId);
 		checkNotNull(controlComponentlVCCSharePayloads);
 		final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloadsCopy = controlComponentlVCCSharePayloads.stream()
-				.map(Preconditions::checkNotNull).toList();
+				.map(Preconditions::checkNotNull)
+				.toList();
 		checkArgument(controlComponentlVCCSharePayloadsCopy.size() == NODE_IDS.size());
 
 		final ShelfElement shelfElement = workflowShelfService.pullFromShelf(correlationId, ShelfElement.class);
@@ -176,14 +168,12 @@ public class VoteCastReturnCodeService {
 		final ContextIds contextIds = shelfElement.contextIds();
 		final GqGroup encryptionGroup = shelfElement.encryptionGroup();
 
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		// Vote Cast Return Code computation response correctly received.
 		LOGGER.info("Successfully retrieved the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
-		verifyPayloadSignatures(contextIds, controlComponentlVCCSharePayloadsCopy);
+		verifyPayload(encryptionGroup, contextIds, controlComponentlVCCSharePayloadsCopy);
 
 		LOGGER.info("Successfully verified the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
@@ -197,18 +187,7 @@ public class VoteCastReturnCodeService {
 
 			responseCompletionService.notifyException(rootCorrelationId, exception);
 		} else {
-			final ExtractVCCContext extractVCCContext = new ExtractVCCContext(encryptionGroup, electionEventId);
-
-			// Retrieve short codes by combining CCR shares and looking up the CMTable.
-			final GroupVector<GqElement, GqGroup> lVCCShares = controlComponentlVCCSharePayloadsCopy.stream()
-					.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodesShare)
-					.map(o -> o.orElseThrow(() -> new IllegalStateException("We should not reach this state.")))
-					.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
-					.collect(GroupVector.toGroupVector());
-			final ReturnCodesMappingTable returnCodesMappingTable = returnCodesMappingTableSupplier.get(verificationCardSetId);
-			final ExtractVCCInput extractVCCInput = new ExtractVCCInput(lVCCShares, verificationCardId, returnCodesMappingTable);
-
-			final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCAlgorithm.extractVCC(extractVCCContext, extractVCCInput);
+			final ExtractVCCOutput voteCastReturnCodeOutput = extractVCCService.extractVCC(contextIds, controlComponentlVCCSharePayloadsCopy);
 			LOGGER.info("Short Vote Cast Return Code successfully retrieved. [contextIds: {}]", contextIds);
 
 			// Save the short Vote Cast Return Code for later use in case of a re-login and transition to CONFIRMED.
@@ -270,10 +249,26 @@ public class VoteCastReturnCodeService {
 		}
 	}
 
-	private void verifyPayloadSignatures(final ContextIds contextIds,
+	private void verifyPayload(final GqGroup encryptionGroup, final ContextIds contextIds,
 			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
 
 		for (final ControlComponentlVCCSharePayload payload : controlComponentlVCCSharePayloads) {
+			// Verify encryption group.
+			checkArgument(payload.getEncryptionGroup().equals(encryptionGroup),
+					"The group of the Control Component lVCC Share payload must be equal to the encryption group.");
+
+			// Verify ids.
+			checkArgument(payload.getElectionEventId().equals(contextIds.electionEventId()),
+					"The Control Component lVCC Share payload does not contain the expected election event id. [expected: %s, actual: %s]",
+					contextIds.electionEventId(), payload.getElectionEventId());
+			checkArgument(payload.getVerificationCardSetId().equals(contextIds.verificationCardSetId()),
+					"The Control Component lVCC Share payload does not contain the expected verification card set id. [expected: %s, actual: %s]",
+					contextIds.verificationCardSetId(), payload.getVerificationCardSetId());
+			checkArgument(payload.getVerificationCardId().equals(contextIds.verificationCardId()),
+					"The Control Component lVCC Share payload does not contain the expected verification card id. [expected: %s, actual: %s]",
+					contextIds.verificationCardId(), payload.getVerificationCardId());
+
+			// Verify signature.
 			final int nodeId = payload.getNodeId();
 			final CryptoPrimitivesSignature signature = payload.getSignature();
 

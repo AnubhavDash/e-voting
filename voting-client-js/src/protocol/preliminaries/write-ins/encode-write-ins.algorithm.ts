@@ -9,6 +9,7 @@ import {ImmutableBigInteger} from "crypto-primitives-ts/lib/esm/immutable_big_in
 import {EncodeWriteInsContext} from "./write-ins.types";
 import {writeInToQuadraticResidue} from "./write-in-to-quadratic-residue.algorithm";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
+import {MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS} from "../../../domain/voting-options-constants";
 
 /**
  * Implements the EncodeWriteIns algorithm described in the cryptographic protocol.
@@ -16,25 +17,32 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
  *
  * @param {EncodeWriteInsContext} context - the EncodeWriteIns context.
  * @param {string[]} selectedWriteIns - s_hat, the vector of selected write-ins.
- * @param {number} numberOfAllowedWriteInsPlusOne - delta
- * @returns {GqElement} - y, the mapped value.
+ * @returns {GqElement} - w, the encoded write-ins.
  */
 export function EncodeWriteIns(
 	context: EncodeWriteInsContext,
-	selectedWriteIns: string[],
-	numberOfAllowedWriteInsPlusOne: number
+	selectedWriteIns: string[]
 ): GroupVector<GqElement, GqGroup> {
-	const s_hat: string[] = checkNotNull(selectedWriteIns);
-	const k: number = s_hat.length;
-	const delta: number = checkNotNull(numberOfAllowedWriteInsPlusOne);
-	checkArgument(0 <= k && k <= delta - 1);
+	// Context.
+	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
+	const delta: number = context.numberOfAllowedWriteInsPlusOne;
+	checkArgument(delta <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+		`The number of allowed write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: ${delta}, delta_sup: ${MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1}]`)
 
+	// Input.
+	const s_hat: string[] = checkNotNull(selectedWriteIns);
+
+	// Require.
+	const k: number = s_hat.length;
+	checkArgument(k <= delta - 1, `There must be at most delta - 1 selected write-ins. [k: ${k}, delta: ${delta}]`);
+
+	// Operation.
 	let w_i: GqElement[] = [];
 	for (let i: number = 0; i < k; i++) {
-		w_i[i] = writeInToQuadraticResidue({encryptionGroup: context.encryptionGroup}, s_hat[i]);
+		w_i[i] = writeInToQuadraticResidue({encryptionGroup: p_q_g}, s_hat[i]);
 	}
 
-	const writeInDummyValue: GqElement = GqElement.fromValue(ImmutableBigInteger.ONE, context.encryptionGroup);
+	const writeInDummyValue: GqElement = GqElement.fromValue(ImmutableBigInteger.ONE, p_q_g);
 	for (let i: number = k; i < delta - 1; i++) {
 		w_i[i] = writeInDummyValue;
 	}

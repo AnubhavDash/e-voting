@@ -57,22 +57,22 @@ export class SendVoteProcess {
 				encryptionGroup: primitivesParams.encryptionGroup,
 				electionEventId: validateUUID(voterAuthenticationData.electionEventId),
 				verificationCardSetId: validateUUID(voterAuthenticationData.verificationCardSetId),
-				primesMappingTable: primitivesParams.primesMappingTable
+				verificationCardId: validateUUID(voterAuthenticationData.verificationCardId),
+				primesMappingTable: primitivesParams.primesMappingTable,
+				electionPublicKey: primitivesParams.electionPublicKey,
+				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 			},
-			validateUUID(voterAuthenticationData.verificationCardId),
 			selectedVotingOptions,
 			selectedWriteIns,
-			primitivesParams.electionPublicKey,
-			primitivesParams.choiceReturnCodesEncryptionPublicKey,
 			this.sessionService.verificationCardSecretKey()
 		);
 
 		// Call GetAuthenticationChallenge algorithm
 		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 			{
-				electionEventId: voterAuthenticationData.electionEventId,
-				authenticationStep: "sendVote"
+				electionEventId: voterAuthenticationData.electionEventId
 			},
+			"sendVote",
 			this.sessionService.startVotingKey(),
 			this.sessionService.extendedAuthenticationFactor()
 		);

@@ -24,6 +24,9 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.votingserver.process.VerificationCardService;
 
+/**
+ * Implements the VerifyAuthenticationChallenge algorithm.
+ */
 @Service
 public class VerifyAuthenticationChallengeAlgorithm {
 
@@ -69,18 +72,22 @@ public class VerifyAuthenticationChallengeAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Context.
 		final String ee = context.electionEventId();
-		final String authStep = context.authenticationStep().getName();
+		final String credentialID_id = context.credentialId();
 
-		final String credentialID_id = input.credentialId();
+		// Input.
+		final String authStep = input.authenticationStep().getName();
 		final String hhAuth_id = input.derivedAuthenticationChallenge();
 		final String hAuth_id = input.baseAuthenticationChallenge();
 		final BigInteger nonce = input.authenticationNonce();
 
+		// Operation.
 		final long TS = getTimeStamp();
 		final long T_1 = TS / 300;
 		final long T_0 = T_1 - 1;
 		final long T_2 = T_1 + 1;
+		// Corresponds to attempts_id ← L_authAttempts(credentialID_id)
 		final int attempts_id = verificationCardService.getAuthenticationAttempts(credentialID_id);
 
 		if (attempts_id >= 5) {
@@ -89,6 +96,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 					credentialID_id);
 			return VerifyAuthenticationChallengeOutput.authenticationAttemptsExceeded(errorMessage);
 		}
+		// Corresponds to if hhAuth_id ∈ L_authChallenge(credentialID_id)
 		if (verificationCardService.getSuccessfulAuthenticationChallenges(credentialID_id).contains(hhAuth_id)) {
 			final String errorMessage = String.format(
 					"The derivedAuthenticationChallenge %s for the credentialId %s was already used and is no longer allowed to authenticate.",

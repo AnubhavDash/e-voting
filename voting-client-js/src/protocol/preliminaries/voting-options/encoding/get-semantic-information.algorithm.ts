@@ -18,10 +18,10 @@ import {PrimesMappingTableEntry} from "../../../../domain/election/primes-mappin
 export function getSemanticInformation(primesMappingTable: PrimesMappingTable): string[] {
 	checkNotNull(primesMappingTable);
 
-	// Input
+	// Context.
 	const pTable: GroupVector<PrimesMappingTableEntry, GqGroup> = primesMappingTable.pTable;
 
-	// Operation
+	// Operation.
 	return pTable.elements.map(entry => entry.semanticInformation);
 }
 

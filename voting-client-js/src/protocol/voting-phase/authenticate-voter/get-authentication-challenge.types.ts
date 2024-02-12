@@ -15,9 +15,7 @@ export interface AuthenticationChallenge {
 
 /**
  * @property {string} electionEventId - ee, the election event id.
- * @property {string} authenticationStep - authStep, the corresponding authentication step.
  */
 export interface AuthenticationChallengeContext {
 	electionEventId: string;
-	authenticationStep: string;
 }

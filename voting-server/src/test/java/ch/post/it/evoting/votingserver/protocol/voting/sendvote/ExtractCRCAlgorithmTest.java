@@ -82,17 +82,16 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 		shortChoiceReturnCodes = random.genUniqueDecimalStrings(SHORT_CHOICE_RETURN_CODE_LENGTH, psi);
 
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final List<String> blankCorrectnessInformation = ElectionSetupUtils.genBlankCorrectnessInformation(psi);
-		extractCRCContext = new ExtractCRCContext(gqGroup, electionEventId, blankCorrectnessInformation);
+		extractCRCContext = new ExtractCRCContext(gqGroup, electionEventId, verificationCardId, blankCorrectnessInformation);
 
 		final List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
 				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(psi))
 				.toList();
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-
-		final Map<String, String> encodedLCCTable = getEncodedLCCTable(gqGroup, longChoiceReturnCodeShares, electionEventId,
-				verificationCardId, blankCorrectnessInformation);
-		extractCRCInput = new ExtractCRCInput(longChoiceReturnCodeShares, verificationCardId,
+		final Map<String, String> encodedLCCTable = getEncodedLCCTable(gqGroup, longChoiceReturnCodeShares, electionEventId, verificationCardId,
+				blankCorrectnessInformation);
+		extractCRCInput = new ExtractCRCInput(longChoiceReturnCodeShares,
 				hashedLongReturnCode -> Optional.of(encodedLCCTable.get(hashedLongReturnCode)));
 	}
 
@@ -107,7 +106,7 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	@DisplayName("context and input with different group throws IllegalArgumentException")
 	void differentGqGroupThrows() {
 		final ExtractCRCContext differentGroupExtractCRCContext = new ExtractCRCContext(otherGqGroup, extractCRCContext.electionEventId(),
-				extractCRCContext.blankCorrectnessInformation());
+				extractCRCContext.verificationCardId(), extractCRCContext.blankCorrectnessInformation());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> extractCRCAlgorithm.extractCRC(differentGroupExtractCRCContext, extractCRCInput));
@@ -121,7 +120,7 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 		mutableBlankCorrectnessInformation.add(random.genRandomString(ID_LENGTH, base16Alphabet));
 
 		final ExtractCRCContext differentSizeExtractCRCContext = new ExtractCRCContext(extractCRCContext.encryptionGroup(),
-				extractCRCContext.electionEventId(), mutableBlankCorrectnessInformation);
+				extractCRCContext.electionEventId(), extractCRCContext.verificationCardId(), mutableBlankCorrectnessInformation);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> extractCRCAlgorithm.extractCRC(differentSizeExtractCRCContext, extractCRCInput));
@@ -133,14 +132,14 @@ class ExtractCRCAlgorithmTest extends TestGroupSetup {
 	@DisplayName("encrypted short Choice Return Code not in CMtable throws IllegalStateException")
 	void encryptedShortChoiceReturnCodeNotInCMTableThrows() {
 		final ExtractCRCInput emptyCMTableExtractCRCInput = new ExtractCRCInput(extractCRCInput.longChoiceReturnCodeShares(),
-				extractCRCInput.verificationCardId(), hashedLongReturnCode -> Optional.empty());
+				hashedLongReturnCode -> Optional.empty());
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> extractCRCAlgorithm.extractCRC(extractCRCContext, emptyCMTableExtractCRCInput));
 
 		final String errorMessage = String.format(
 				"Encrypted short Choice Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s, index: %s]",
-				extractCRCContext.electionEventId(), extractCRCInput.verificationCardId(), 0);
+				extractCRCContext.electionEventId(), extractCRCContext.verificationCardId(), 0);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 	}
 

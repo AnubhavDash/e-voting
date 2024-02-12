@@ -70,13 +70,14 @@ describe("Create vote algorithm", function (): void {
 				encryptionGroup: primitivesParams.encryptionGroup,
 				electionEventId: testParameters.electionEventId || authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
 				verificationCardSetId: testParameters.verificationCardSetId || authenticateVoterResponseJson.voterAuthenticationData.verificationCardSetId,
-				primesMappingTable: primesMappingTable
+				verificationCardId: testParameters.verificationCardId || authenticateVoterResponseJson.verificationCardKeystore.verificationCardId,
+				primesMappingTable: primesMappingTable,
+				electionPublicKey: testParameters.electionPublicKey || electionPublicKey,
+				choiceReturnCodesEncryptionPublicKey: testParameters.choiceReturnCodesEncryptionPublicKey || choiceReturnCodesEncryptionPublicKey,
+
 			},
-			testParameters.verificationCardId || authenticateVoterResponseJson.verificationCardKeystore.verificationCardId,
 			testParameters.selectedVotingOptions || getSelectedVotingOptions(actualVotingOptions, psi),
 			testParameters.selectedWriteIns || ["Eins Hans"],
-			testParameters.electionPublicKey || electionPublicKey,
-			testParameters.choiceReturnCodesEncryptionPublicKey || choiceReturnCodesEncryptionPublicKey,
 			testParameters.verificationCardSecretKey || verificationCardSecretKey
 		);
 	}

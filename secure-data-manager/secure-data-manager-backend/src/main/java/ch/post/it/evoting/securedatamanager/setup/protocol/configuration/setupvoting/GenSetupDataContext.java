@@ -24,7 +24,7 @@ import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntry
  *     <ul>
  *        <li>v&#771;, the list of actual voting options. Non-null and contains valid actual voting options.</li>
  *        <li>&sigma;, the list of semantic information. Non-null and contains valid semantic information.</li>
- *        <li>&tau;, the list of correctness information. Non-null and contains valid UUIDs.</li>
+ *        <li>&tau;, the list of correctness information. Non-null and contains valid correctness information.</li>
  *     </ul>
  *     <li>n<sub>sup</sub>, the maximum supported number of voting options. Strictly positive.</li>
  *     <li>&psi;<sub>sup</sub>, the maximum supported number of selections. Strictly positive.</li>

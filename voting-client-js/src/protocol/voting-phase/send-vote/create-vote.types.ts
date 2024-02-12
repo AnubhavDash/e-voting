@@ -7,18 +7,25 @@ import {PrimesMappingTable} from "../../../domain/election/primes-mapping-table"
 import {ExponentiationProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/exponentiation_proof";
 import {PlaintextEqualityProof} from "crypto-primitives-ts/lib/esm/zeroknowledgeproofs/plaintext_equality_proof";
 import {ElGamalMultiRecipientCiphertext} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_ciphertext";
+import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 
 /**
- * @property {GqGroup} encryptionGroup - the encryption parameters p - q and g.
+ * @property {GqGroup} encryptionGroup - (p, q, g), the encryption group.
  * @property {string} electionEventId - ee, the election event id.
  * @property {string} verificationCardSetId - vcs, the verification card set id.
+ * @property {string} verificationCardId - vcs, the verification card id.
  * @property {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table.
+ * @property {ElGamalMultiRecipientPublicKey} electionPublicKey - EL_pk, the election public key.
+ * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey - pk_CCR, the Choice Return Codes encryption public key.
  */
 export interface CreateVoteContext {
 	encryptionGroup: GqGroup;
 	electionEventId: string;
 	verificationCardSetId: string;
+	verificationCardId: string;
 	primesMappingTable: PrimesMappingTable;
+	electionPublicKey: ElGamalMultiRecipientPublicKey;
+	choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey;
 }
 
 /**

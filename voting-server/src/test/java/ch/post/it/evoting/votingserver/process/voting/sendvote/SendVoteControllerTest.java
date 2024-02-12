@@ -10,7 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -43,7 +42,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
-import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeService;
+import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("SendVoteController")
@@ -97,7 +96,7 @@ class SendVoteControllerTest extends TestGroupSetup {
 		/* Expectations */
 		when(mockChoiceReturnCodesService.retrieveShortChoiceReturnCodes(any(ContextIds.class), anyString(), any(EncryptedVerifiableVote.class)))
 				.thenReturn(correlationId);
-		when(mockChoiceReturnCodesService.waitForResponse(eq(correlationId))).thenReturn(shotChoiceReturnCodes.shortChoiceReturnCodes());
+		when(mockChoiceReturnCodesService.waitForResponse(correlationId)).thenReturn(shotChoiceReturnCodes.shortChoiceReturnCodes());
 
 		/* Execution */
 		final SendVoteResponsePayload response = sendVoteController.retrieveShortChoiceReturnCodes(electionEventId, verificationCardSetId,

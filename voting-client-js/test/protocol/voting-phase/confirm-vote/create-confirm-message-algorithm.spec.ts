@@ -25,9 +25,7 @@ describe("Create confirm message algorithm", function (): void {
 
 		const confirmationKey: GqElement = createConfirmMessage(
 			{
-				encryptionGroup: primitivesParams.encryptionGroup,
-				electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-				characterLengthOfTheBallotCastingKey: 9
+				encryptionGroup: primitivesParams.encryptionGroup
 			},
 			"186077054",
 			verificationCardSecretKey
@@ -48,9 +46,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: "12345678",
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error(bck_length_error)
 			},
@@ -59,9 +55,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: "1234567890",
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error(bck_length_error)
 			},
@@ -70,9 +64,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: "000000000",
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error("The ballot casting key must contain at least one non-zero element")
 			},
@@ -81,9 +73,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: "1A3456789",
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error(bck_numeric_error)
 			},
@@ -92,9 +82,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: " 23456789",
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error(bck_numeric_error)
 			},
@@ -103,9 +91,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: "12345678 ",
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error(bck_numeric_error)
 			},
@@ -114,9 +100,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: null,
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error()
 			},
@@ -125,9 +109,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: "123456789",
 				vcsk: null,
 				context: {
-					encryptionGroup: primitivesParams.encryptionGroup,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: primitivesParams.encryptionGroup
 				},
 				error: new Error()
 			},
@@ -136,9 +118,7 @@ describe("Create confirm message algorithm", function (): void {
 				bck: "123456789",
 				vcsk: verificationCardSecretKey,
 				context: {
-					encryptionGroup: null,
-					electionEventId: authenticateVoterResponseJson.voterAuthenticationData.electionEventId,
-					characterLengthOfTheBallotCastingKey: 9
+					encryptionGroup: null
 				},
 				error: new Error()
 			}

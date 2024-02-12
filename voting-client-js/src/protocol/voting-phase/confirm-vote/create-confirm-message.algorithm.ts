@@ -9,6 +9,7 @@ import {HashService} from "crypto-primitives-ts/lib/esm/hashing/hash_service";
 import {stringToInteger} from "crypto-primitives-ts/lib/esm/conversions";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {CreateConfirmMessageContext} from "./create-confirm-message.types";
+import {CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY} from "../../../domain/voting-options-constants";
 
 /**
  * Implements the CreateConfirmMessage algorithm described in the cryptographic protocol.
@@ -25,23 +26,27 @@ export function createConfirmMessage(
 	verificationCardSecretKey: ZqElement
 ): GqElement {
 	checkNotNull(context);
-	const encryptionGroup: GqGroup = checkNotNull(context.encryptionGroup);
-	const l_BCK: number = checkNotNull(context.characterLengthOfTheBallotCastingKey);
 
+	// Context.
+	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
+
+	// Input.
 	const BCK_id: string = checkNotNull(ballotCastingKey);
+	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
+
+	const l_BCK: number = CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY;
 	checkArgument(BCK_id.length === l_BCK, `The ballot casting key length must be ${l_BCK}`);
 	checkArgument(BCK_id.match("^\\d+$") != null, "The ballot casting key must be a numeric value");
 	checkArgument(BCK_id.match("^0+$") == null, "The ballot casting key must contain at least one non-zero element");
-	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
 	const hashService: HashService = new HashService();
 
 	// Cross-checks.
-	checkArgument(encryptionGroup.hasSameOrderAs(k_id.group),
+	checkArgument(p_q_g.hasSameOrderAs(k_id.group),
 		"The encryption group of the context must equal the order of the verification card secret key.");
 
 	// Operation.
-	const hBCK_id: GqElement = hashService.hashAndSquare(stringToInteger(BCK_id), encryptionGroup);
+	const hBCK_id: GqElement = hashService.hashAndSquare(stringToInteger(BCK_id), p_q_g);
 	// CK_id
 	return hBCK_id.exponentiate(k_id);
 }

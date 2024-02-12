@@ -24,16 +24,19 @@ export function writeInToInteger(
 	characterString: string
 ): ZqElement {
 	checkNotNull(context);
-	const encryptionGroup: GqGroup = checkNotNull(context.encryptionGroup);
+
+	// Context.
+	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
+
+	// Input.
 	const s: string = checkNotNull(characterString);
 
+	// Require.
 	const a: ImmutableBigInteger = ImmutableBigInteger.fromNumber(LATIN_ALPHABET.length);
 	const s_length: ImmutableBigInteger = ImmutableBigInteger.fromNumber(s.length);
-
-	// Require.
-	checkArgument(checkExpLength(a, s_length, encryptionGroup), "The exponential form of a to s_length must be smaller than q.");
+	checkArgument(checkExpLength(a, s_length, p_q_g), "The exponential form of a to s_length must be smaller than q.");
 	checkArgument(s_length.intValue() > 0, "The character string length must be greater than 0.");
-	checkArgument(s.charAt(0) !== LATIN_ALPHABET[0], "The character string must not start with rank 0 character.");
+	checkArgument(!s.startsWith(LATIN_ALPHABET[0]), `The character string must not start with rank 0 character. [rank 0 character: ${LATIN_ALPHABET[0]}]`);
 
 	// Operation.
 	let x: ImmutableBigInteger = ImmutableBigInteger.fromNumber(0);
@@ -44,7 +47,7 @@ export function writeInToInteger(
 		x = x.multiply(a).add(b);
 	}
 
-	return ZqElement.create(x, ZqGroup.sameOrderAs(encryptionGroup));
+	return ZqElement.create(x, ZqGroup.sameOrderAs(p_q_g));
 }
 
 /**

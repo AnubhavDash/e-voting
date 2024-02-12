@@ -50,8 +50,8 @@ import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
 import ch.post.it.evoting.votingserver.process.voting.ConfirmationKeyInvalidException;
 import ch.post.it.evoting.votingserver.process.voting.CredentialIdNotFoundException;
 import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
-import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeService;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
+import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
 @WebFluxTest(SendVoteController.class)
 class SendVoteControllerIT extends TestGroupSetup {

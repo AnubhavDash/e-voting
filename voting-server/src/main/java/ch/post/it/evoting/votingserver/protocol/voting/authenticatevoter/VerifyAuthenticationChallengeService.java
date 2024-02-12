@@ -1,7 +1,7 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.votingserver.process.voting;
+package ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -19,10 +19,9 @@ import ch.post.it.evoting.votingserver.process.VerificationCardService;
 import ch.post.it.evoting.votingserver.process.VerificationCardSetEntity;
 import ch.post.it.evoting.votingserver.process.VerificationCardState;
 import ch.post.it.evoting.votingserver.process.configuration.setupvoting.VoterAuthenticationDataService;
-import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeAlgorithm;
-import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeContext;
-import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeInput;
-import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput;
+import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
+import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
+import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeException;
 import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeOutput.VerifyAuthenticationChallengeStatus;
 
 @Service
@@ -44,7 +43,7 @@ public class VerifyAuthenticationChallengeService {
 	}
 
 	/**
-	 * Verifies the authentication challenge for the given {@code credentialId}.
+	 * Verifies the authentication challenge for the given {@code credentialId}. Invokes the algorithm VerifyAuthenticationChallenge.
 	 *
 	 * @param electionEventId         the election event id.
 	 * @param authenticationStep      the {@link AuthenticationStep} for which to verify the challenge.
@@ -79,9 +78,12 @@ public class VerifyAuthenticationChallengeService {
 		final String derivedAuthenticationChallenge = authenticationChallenge.derivedAuthenticationChallenge();
 		final BigInteger authenticationNonce = authenticationChallenge.authenticationNonce();
 
-		final VerifyAuthenticationChallengeContext context = new VerifyAuthenticationChallengeContext(electionEventId, authenticationStep);
-		final VerifyAuthenticationChallengeInput input = new VerifyAuthenticationChallengeInput(credentialId, derivedAuthenticationChallenge,
+		final VerifyAuthenticationChallengeContext context = new VerifyAuthenticationChallengeContext(electionEventId, credentialId);
+		final VerifyAuthenticationChallengeInput input = new VerifyAuthenticationChallengeInput(authenticationStep, derivedAuthenticationChallenge,
 				baseAuthenticationChallenge, authenticationNonce);
+
+		LOGGER.debug("Performing VerifyAuthenticationChallenge algorithm... [electionEventId: {}, credentialId: {}]", electionEventId, credentialId);
+
 		final VerifyAuthenticationChallengeOutput output = verifyAuthenticationChallengeAlgorithm.verifyAuthenticationChallenge(context, input);
 
 		final VerifyAuthenticationChallengeStatus status = output.getStatus();

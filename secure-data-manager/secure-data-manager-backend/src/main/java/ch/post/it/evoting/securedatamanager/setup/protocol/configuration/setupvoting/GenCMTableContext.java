@@ -24,7 +24,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *     <li>(p, q, g), the encryption group. Non-null.</li>
  *     <li>ee, the election event ID. Non-null and a valid UUID.</li>
  *     <li>vc, the vector of verification card ids. Non-null and a list of valid UUIDs.</li>
- *     <li>&tau;, the correctness information.</li>
+ *     <li>&tau;, the list of correctness information. Non-null and contains valid correctness information.</li>
  *     <li>n<sub>max</sub>, the maximum number of voting options. In range [1, n<sub>sup</sub>].</li>
  * </ul>
  */

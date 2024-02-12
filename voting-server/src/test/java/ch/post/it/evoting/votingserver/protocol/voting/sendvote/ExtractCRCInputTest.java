@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,27 +20,18 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.votingserver.process.voting.ReturnCodesMappingTable;
 
 @DisplayName("ExtractCRCInput constructed with")
 class ExtractCRCInputTest extends TestGroupSetup {
-
-	private static final Random random = RandomFactory.createRandom();
 	private static final SecureRandom secureRandom = new SecureRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private int psi;
-	private String verificationCardId;
 	private ReturnCodesMappingTable returnCodesMappingTable;
 	private List<GroupVector<GqElement, GqGroup>> longChoiceReturnCodeShares;
 
@@ -51,23 +41,14 @@ class ExtractCRCInputTest extends TestGroupSetup {
 		longChoiceReturnCodeShares = IntStream.range(0, Constants.NUMBER_OF_CONTROL_COMPONENTS)
 				.mapToObj(i -> gqGroupGenerator.genRandomGqElementVector(psi))
 				.toList();
-
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		returnCodesMappingTable = hashedLongReturnCode -> Optional.of("encryptedShortReturnCode");
 	}
 
 	@Test
 	@DisplayName("any null parameter throws NullPointerException")
 	void nullParamsThrows() {
-		assertThrows(NullPointerException.class, () -> new ExtractCRCInput(null, verificationCardId, returnCodesMappingTable));
-		assertThrows(NullPointerException.class, () -> new ExtractCRCInput(longChoiceReturnCodeShares, null, returnCodesMappingTable));
-		assertThrows(NullPointerException.class, () -> new ExtractCRCInput(longChoiceReturnCodeShares, verificationCardId, null));
-	}
-
-	@Test
-	@DisplayName("invalid verification card id throws FailedValidationException")
-	void invalidVerificationCardIdThrows() {
-		assertThrows(FailedValidationException.class, () -> new ExtractCRCInput(longChoiceReturnCodeShares, "invalid", returnCodesMappingTable));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCInput(null, returnCodesMappingTable));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCInput(longChoiceReturnCodeShares, null));
 	}
 
 	@Test
@@ -76,7 +57,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 		final List<GroupVector<GqElement, GqGroup>> mutableShares = new ArrayList<>(longChoiceReturnCodeShares);
 		mutableShares.set(0, null);
 
-		assertThrows(NullPointerException.class, () -> new ExtractCRCInput(mutableShares, verificationCardId, returnCodesMappingTable));
+		assertThrows(NullPointerException.class, () -> new ExtractCRCInput(mutableShares, returnCodesMappingTable));
 	}
 
 	@Test
@@ -84,13 +65,13 @@ class ExtractCRCInputTest extends TestGroupSetup {
 	void wrongNumberOfLongChoiceReturnCodeSharesThrows() {
 		// Too few.
 		final List<GroupVector<GqElement, GqGroup>> emptyShares = List.of();
-		assertThrows(IllegalArgumentException.class, () -> new ExtractCRCInput(emptyShares, verificationCardId, returnCodesMappingTable));
+		assertThrows(IllegalArgumentException.class, () -> new ExtractCRCInput(emptyShares, returnCodesMappingTable));
 
 		// Too many.
 		final List<GroupVector<GqElement, GqGroup>> tooManyShares = new ArrayList<>(longChoiceReturnCodeShares);
 		tooManyShares.add(gqGroupGenerator.genRandomGqElementVector(psi));
 
-		assertThrows(IllegalArgumentException.class, () -> new ExtractCRCInput(tooManyShares, verificationCardId, returnCodesMappingTable));
+		assertThrows(IllegalArgumentException.class, () -> new ExtractCRCInput(tooManyShares, returnCodesMappingTable));
 	}
 
 	@Test
@@ -100,7 +81,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 		mutableShares.set(0, gqGroupGenerator.genRandomGqElementVector(psi + 1));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractCRCInput(mutableShares, verificationCardId, returnCodesMappingTable));
+				() -> new ExtractCRCInput(mutableShares, returnCodesMappingTable));
 		assertEquals("All long Choice Return Code Shares must have the same size.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -116,7 +97,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 				.toList();
 
 		final IllegalArgumentException tooFewException = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractCRCInput(tooFewCRC, verificationCardId, returnCodesMappingTable));
+				() -> new ExtractCRCInput(tooFewCRC, returnCodesMappingTable));
 		assertEquals(errorMessage, Throwables.getRootCause(tooFewException).getMessage());
 
 		// Too many.
@@ -125,7 +106,7 @@ class ExtractCRCInputTest extends TestGroupSetup {
 				.toList();
 
 		final IllegalArgumentException tooManyException = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractCRCInput(tooManyCRC, verificationCardId, returnCodesMappingTable));
+				() -> new ExtractCRCInput(tooManyCRC, returnCodesMappingTable));
 		assertEquals(errorMessage, Throwables.getRootCause(tooManyException).getMessage());
 	}
 
@@ -136,14 +117,14 @@ class ExtractCRCInputTest extends TestGroupSetup {
 		mutableShares.set(0, otherGqGroupGenerator.genRandomGqElementVector(psi));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractCRCInput(mutableShares, verificationCardId, returnCodesMappingTable));
+				() -> new ExtractCRCInput(mutableShares, returnCodesMappingTable));
 		assertEquals("All long Choice Return Code Shares must have the same Gq group.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void validParamsDoesNotThrow() {
-		assertDoesNotThrow(() -> new ExtractCRCInput(longChoiceReturnCodeShares, verificationCardId, returnCodesMappingTable));
+		assertDoesNotThrow(() -> new ExtractCRCInput(longChoiceReturnCodeShares, returnCodesMappingTable));
 	}
 
 }

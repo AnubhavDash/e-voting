@@ -23,7 +23,7 @@ import ch.post.it.evoting.votingserver.process.Constants;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
-import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeService;
+import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
 /**
  * Web service for retrieving the short Choice Return Codes (in collaboration with the control components).

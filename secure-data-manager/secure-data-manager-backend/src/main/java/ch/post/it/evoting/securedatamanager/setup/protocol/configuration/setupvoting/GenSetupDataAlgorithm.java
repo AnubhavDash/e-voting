@@ -102,7 +102,7 @@ public class GenSetupDataAlgorithm {
 					p_i_tilde = p_map.get(v_i);
 				} else {
 
-					checkState(k <= n_sup,
+					checkState(k < n_sup,
 							"The amount of distinct voting options across all verification card set must not exceed the maximum supported number of voting options. [n_sup: %s]",
 							n_sup);
 

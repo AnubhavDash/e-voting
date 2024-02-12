@@ -18,7 +18,7 @@ import ch.post.it.evoting.votingserver.process.Constants;
 import ch.post.it.evoting.votingserver.process.IdentifierValidationService;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationChallenge;
 import ch.post.it.evoting.votingserver.process.voting.AuthenticationStep;
-import ch.post.it.evoting.votingserver.process.voting.VerifyAuthenticationChallengeService;
+import ch.post.it.evoting.votingserver.protocol.voting.authenticatevoter.VerifyAuthenticationChallengeService;
 
 @RestController
 @RequestMapping("api/v1/processor/voting/authenticatevoter")

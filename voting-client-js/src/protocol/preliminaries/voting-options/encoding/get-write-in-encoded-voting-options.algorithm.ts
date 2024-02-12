@@ -20,10 +20,10 @@ import {PrimesMappingTableEntry} from "../../../../domain/election/primes-mappin
 export function getWriteInEncodedVotingOptions(primesMappingTable: PrimesMappingTable): GroupVector<PrimeGqElement, GqGroup> {
 	checkNotNull(primesMappingTable);
 
-	// Input
+	// Context.
 	const pTable: GroupVector<PrimesMappingTableEntry, GqGroup> = primesMappingTable.pTable;
 
-	// Operation
+	// Operation.
 	return GroupVector.from(pTable.elements
 		.filter(entry => entry.semanticInformation.startsWith(VotingOptionType.WRITE_IN))
 		.map(entry => entry.encodedVotingOption));

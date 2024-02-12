@@ -31,28 +31,29 @@ const VERIFICATION_CARD_KEYSTORE_MIN_LENGTH: number = 56;
  * @param {GetKeyContext} context - the getKey context.
  * @param {string} startVotingKey - SVK_id, the start voting key.
  * @param {string} verificationCardKeystore - VCks_id, the verification card keystore.
- * @param {string} verificationCardId - vc_id, the identifier of the verification card.
  * @return {ZqElement} - k_id, the verification card secret key.
  */
 export async function getKey(
 	context: GetKeyContext,
 	startVotingKey: string,
-	verificationCardKeystore: string,
-	verificationCardId: string
+	verificationCardKeystore: string
 ): Promise<ZqElement> {
 	checkNotNull(context);
+
+	// Context.
 	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
 	const ee: string = validateUUID(context.electionEventId);
 	const vcs: string = validateUUID(context.verificationCardSetId);
+	const vc_id: string = validateUUID(context.verificationCardId);
+	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
 	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
 	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
-	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
 
+	// Input.
 	const SVK_id: string = validateSVK(startVotingKey);
 	const VCks_id: string = validateBase64String(verificationCardKeystore);
 	checkArgument(VERIFICATION_CARD_KEYSTORE_MIN_LENGTH <= VCks_id.length && VCks_id.length <= VERIFICATION_CARD_KEYSTORE_MAX_LENGTH,
 		`The verification card keystore length must be between ${VERIFICATION_CARD_KEYSTORE_MIN_LENGTH} and ${VERIFICATION_CARD_KEYSTORE_MAX_LENGTH}.`);
-	const vc_id: string = validateUUID(verificationCardId);
 
 	const hashService: HashService = new HashService();
 	const base64Service: Base64Service = new Base64Service();
@@ -62,9 +63,9 @@ export async function getKey(
 	const saltLength: number = 16;
 
 	// Cross-checks.
+	checkArgument(p_q_g.equals(pTable.pTable.group), "The context encryption group must equal the primes mapping table group.")
 	checkArgument(p_q_g.equals(EL_pk.group), "The context encryption group must equal the election public key group.");
 	checkArgument(p_q_g.equals(pk_CCR.group), "The context encryption group must equal the choice return codes encryption public key group.");
-	checkArgument(p_q_g.equals(pTable.pTable.group), "The context encryption group must equal the primes mapping table group.")
 
 	// Operation.
 	// @ts-ignore

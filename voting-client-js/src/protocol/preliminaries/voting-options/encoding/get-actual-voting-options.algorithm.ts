@@ -23,22 +23,26 @@ export function getActualVotingOptions(primesMappingTable: PrimesMappingTable, e
 	checkNotNull(primesMappingTable);
 	checkNotNull(encodedVotingOptions);
 
-	// Input
+	checkArgument(encodedVotingOptions.size == 0 || primesMappingTable.pTable.group.equals(encodedVotingOptions.group), "The pTable's group must be the same as the encoded voting options' group.")
+
+	// Context.
 	const pTable: GroupVector<PrimesMappingTableEntry, GqGroup> = primesMappingTable.pTable;
+
+	// Input.
 	const p_tilde_prime_vector: GroupVector<PrimeGqElement, GqGroup> = encodedVotingOptions;
 
 	const m_prime: number = p_tilde_prime_vector.size;
 	const n: number = pTable.size;
 
-	// Require
+	// Require.
 	checkArgument(0 <= m_prime, `The size of the encoded voting options must be greater than or equal to zero. [m_prime: ${m_prime}]`);
-	checkArgument(1 <= n, `The size of the primes mapping table must be greater than or equal to one. [n: ${n}]`);
+	checkArgument(m_prime <= n, `The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m_prime: ${m_prime}, n: ${n}]`);
 	const pTable_p_tilde_vector: PrimeGqElement[] = pTable.elements.map(entry => entry.encodedVotingOption);
 	checkArgument(p_tilde_prime_vector.elements.every(p_i_tilde_prime => pTable_p_tilde_vector.some(p_i_tilde => p_i_tilde.value.equals(p_i_tilde_prime.value))),
 		"The primes mapping table's encoded voting options must contain all the encoded voting options.");
 	checkArgument(new Set(p_tilde_prime_vector.elements).size === m_prime, "All encoded voting options must be distinct.");
 
-	// Operation
+	// Operation.
 	if (m_prime === 0) {
 		// m <- n
 		return pTable.elements.map(entry => entry.actualVotingOption);

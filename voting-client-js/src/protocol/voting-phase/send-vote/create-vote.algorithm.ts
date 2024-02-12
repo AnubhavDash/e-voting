@@ -38,47 +38,39 @@ const l_w: number = MAXIMUM_WRITE_IN_OPTION_LENGTH;
  * Implements the CreateVote algorithm described in the cryptographic protocol.
  *
  * @param {CreateVoteContext} context - the createVote context.
- * @param {string} verificationCardId - vc_id, the verification card id.
  * @param {string[]} selectedActualVotingOptions - v_id_hat, the vector of selected actual voting options.
  * @param {string[]} selectedWriteIns - s_id_hat, the vector of selected write-ins.
- * @param {ElGamalMultiRecipientPublicKey} electionPublicKey - EL_pk, the election public key.
- * @param {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey - pk_CCR, the choice return codes encryption public key.
  * @param {ZqElement} verificationCardSecretKey - k_id, the verification card secret key.
  * @returns {Vote} - the vote object.
  */
 export function createVote(
 	context: CreateVoteContext,
-	verificationCardId: string,
 	selectedActualVotingOptions: string[],
 	selectedWriteIns: string[],
-	electionPublicKey: ElGamalMultiRecipientPublicKey,
-	choiceReturnCodesEncryptionPublicKey: ElGamalMultiRecipientPublicKey,
 	verificationCardSecretKey: ZqElement
 ): Vote {
-	// Context
+	// Context.
 	checkNotNull(context);
 	const p_q_g: GqGroup = checkNotNull(context.encryptionGroup);
 	const ee: string = validateUUID(context.electionEventId);
 	const vcs: string = validateUUID(context.verificationCardSetId);
+	const vc_id: string = validateUUID(context.verificationCardId);
 	const pTable: PrimesMappingTable = checkNotNull(context.primesMappingTable);
+	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(context.electionPublicKey);
+	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
 	const psi: number = getPsi(pTable);
 	const delta: number = getDelta(pTable);
 
-	// Input
-	const vc_id: string = validateUUID(verificationCardId);
+	// Input.
 	const v_id_hat = validateActualVotingOptions(selectedActualVotingOptions);
 	const s_id_hat = checkNotNull(selectedWriteIns);
 	checkArgument(s_id_hat.every(s_id_hat_k => !s_id_hat_k.includes(LATIN_ALPHABET[0])),
 		"All selected write-in options must not contain the rank 0 character.");
-	const EL_pk: ElGamalMultiRecipientPublicKey = checkNotNull(electionPublicKey);
-	const pk_CCR: ElGamalMultiRecipientPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 	const k_id: ZqElement = checkNotNull(verificationCardSecretKey);
 
 	const randomService: RandomService = new RandomService();
 	const zeroKnowledgeProofService: ZeroKnowledgeProofService = new ZeroKnowledgeProofService();
 	const q: ImmutableBigInteger = p_q_g.q;
-	const psi_max: number = pk_CCR.size;
-	const delta_max: number = EL_pk.size;
 
 	// Cross-checks.
 	const pTable_v_vector: string[] = pTable.pTable.elements.map(entry => entry.actualVotingOption);
@@ -92,19 +84,17 @@ export function createVote(
 		"The encryption group of the context must equal the order of the verification card secret key.");
 	checkArgument(v_id_hat.length === psi, "The number of selected actual voting options must be equal to psi.")
 
-	// Requires.
-	checkArgument(psi <= psi_max,
-		"The number of selectable voting options must be less than or equal to the number of choice return codes encryption public key elements.");
-	checkArgument(delta <= delta_max,
-		"The number of encoded write-ins + 1 must be smaller than or equal to the number of election public key elements.");
+	// Require.
 	checkArgument(JSON.stringify(getBlankCorrectnessInformation(pTable)) === JSON.stringify(getCorrectnessInformation(pTable, v_id_hat)),
 		"A decrypted vote contains an invalid combination of voting options.");
+	const k: number = s_id_hat.length;
+	checkArgument(k <= delta - 1, `There must be at most delta - 1 selected write-ins. [k: ${k}, delta: ${delta}]`);
 	checkArgument(s_id_hat.every(s_id_hat_k => s_id_hat_k.length < l_w), "All selected write-in options must be strictly smaller than l_w.")
 
 	// Operation.
 	const p_id_hat: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(pTable, v_id_hat);
 
-	const w_id: GroupVector<GqElement, GqGroup> = EncodeWriteIns({encryptionGroup: p_q_g}, s_id_hat, delta);
+	const w_id: GroupVector<GqElement, GqGroup> = EncodeWriteIns({encryptionGroup: p_q_g, numberOfAllowedWriteInsPlusOne: delta}, s_id_hat);
 
 	const identity: GqElement = p_q_g.identity;
 	const reducer = (product: GqElement, currentValue: PrimeGqElement | GqElement) => product.multiply(currentValue);
