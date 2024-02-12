@@ -177,7 +177,7 @@ public class DecryptPCCContext {
 
 			final int delta_sup = VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 			checkArgument(electionPublicKey.size() <= delta_sup,
-					"The election public key must not have more elements han the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+					"The election public key must not have more elements than the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 					electionPublicKey.size(), delta_sup);
 
 			checkArgument(choiceReturnCodesEncryptionPublicKey.size() <= VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,

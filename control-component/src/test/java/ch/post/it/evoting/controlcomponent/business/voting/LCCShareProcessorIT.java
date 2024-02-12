@@ -204,6 +204,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 
 		// Verifications.
 		final Message responseMessage = jmsTemplate.receive(VOTING_SERVER_QUEUE);
+
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getJMSCorrelationID());
 	}
@@ -400,8 +401,10 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		}
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionsList);
 		final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = voteData.ccrEncryptionKeyPairs;
+		final SetupComponentPublicKeys setupComponentPublicKeys = genSetupComponentPublicKeys(
+				ccrEncryptionKeyPairs.stream().map(ElGamalMultiRecipientKeyPair::getPublicKey).toList());
+		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final VerificationData verificationData = voteData.verificationData;
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta_sup);
 		final EncryptedVerifiableVote vote = createVote(random, contextIds, selectedEncodedVotingOptions, electionPublicKey, ccrEncryptionKeyPairs,
 				verificationData.verificationCardSecretKeys.get(0), primesMappingTable);
 		encryptedVerifiableVoteService.save(vote);
@@ -420,7 +423,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 
 		final String electionEventId = contextIds.electionEventId();
 		setupComponentPublicKeysService.save(electionEventId,
-				genSetupComponentPublicKeys(ccrEncryptionKeyPairs.stream().map(ElGamalMultiRecipientKeyPair::getPublicKey).toList()));
+				setupComponentPublicKeys);
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, zqGroupGenerator.genRandomZqElementMember(),
 				ccrEncryptionKeyPairs.get(0));
 		ccrjReturnCodesKeysService.save(ccrjReturnCodesKeys);
@@ -666,10 +669,10 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	private SetupComponentPublicKeys genSetupComponentPublicKeys(final List<ElGamalMultiRecipientPublicKey> ccrEncryptionPublicKeys) {
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = IntStream.range(1, 5)
 				.mapToObj(nodeId -> new ControlComponentPublicKeys(nodeId, ccrEncryptionPublicKeys.get(nodeId - 1), genSchnorrProofs(psi_sup),
-						elGamalGenerator.genRandomPublicKey(psi_sup), genSchnorrProofs(psi_sup)))
+						elGamalGenerator.genRandomPublicKey(delta_sup), genSchnorrProofs(delta_sup)))
 				.toList();
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(psi_sup);
-		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = genSchnorrProofs(psi_sup);
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta_sup);
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = genSchnorrProofs(delta_sup);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(
 				Streams.concat(
 								combinedControlComponentPublicKeys.stream()
