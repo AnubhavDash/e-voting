@@ -71,24 +71,24 @@ public class VerifyBallotCCRAlgorithm {
 		checkNotNull(input);
 
 		// Cross group check.
-		checkArgument(context.encryptionGroup().equals(input.getEncryptedVote().getGroup()), "The context and input must have the same group.");
+		checkArgument(context.getEncryptionGroup().equals(input.getEncryptedVote().getGroup()), "The context and input must have the same group.");
 
 		// Context.
-		final GqGroup p_q_g = context.encryptionGroup();
-		final String ee = context.electionEventId();
-		final String vcs = context.verificationCardSetId();
-		final PrimesMappingTable pTable = context.primesMappingTable();
+		final GqGroup p_q_g = context.getEncryptionGroup();
+		final String ee = context.getElectionEventId();
+		final String vcs = context.getVerificationCardSetId();
+		final String vc_id = context.getVerificationCardId();
+		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
+		final GqElement K_id = context.getVerificationCardPublicKey();
+		final ElGamalMultiRecipientPublicKey EL_pk = context.getElectionPublicKey();
+		final ElGamalMultiRecipientPublicKey pk_CCR = context.getChoiceReturnCodesEncryptionPublicKey();
 
 		// Input.
-		final String vc_id = input.getVerificationCardId();
 		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E2 = input.getEncryptedPartialChoiceReturnCodes();
-		final GqElement K_id = input.getVerificationCardPublicKey();
-		final ElGamalMultiRecipientPublicKey EL_pk = input.getElectionPublicKey();
-		final ElGamalMultiRecipientPublicKey pk_CCR = input.getChoiceReturnCodesEncryptionPublicKey();
 		final ExponentiationProof pi_Exp = input.getExponentiationProof();
 		final PlaintextEqualityProof pi_EqEnc = input.getPlaintextEqualityProof();
 
@@ -98,10 +98,6 @@ public class VerifyBallotCCRAlgorithm {
 				E2.size(), psi);
 		checkArgument(E1.size() == delta,
 				"The encrypted vote size must be equal to the number of allowed write-ins + 1. [E1_size: %s, delta: %s]", E1.size(), delta);
-
-		// Require.
-		// psi <= psi_max ensured by VerifyBallotCCRInput.
-		// delta <= delta_max ensured by VerifyBallotCCRInput.
 
 		// Operation.
 		final GqElement gamma_2 = E2.getGamma();

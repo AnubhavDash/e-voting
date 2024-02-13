@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -53,8 +52,8 @@ public class VerifyMixDecOnlineAlgorithm {
 	/**
 	 * Verifies the preceding control components' mixing and decryption proofs. This is not done by the very first control component.
 	 *
-	 * @param context the {@link VerifyMixDecOnlineContext} containing the needed ids.
-	 * @param input   the {@link VerifyMixDecInput} containing the needed inputs.
+	 * @param context the {@link VerifyMixDecOnlineContext}.
+	 * @param input   the {@link VerifyMixDecInput}.
 	 * @return {@code true} all preceding shuffle and decryption proofs are verified, {@code false} otherwise.
 	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if
@@ -79,18 +78,16 @@ public class VerifyMixDecOnlineAlgorithm {
 		final int j = context.nodeId();
 		final String ee = context.electionEventId();
 		final String bb = context.ballotBoxId();
-		final int delta = context.numberOfAllowedWriteInsPlusOne();
+		final int delta = context.numberOfWriteInsPlusOne();
+		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
+		final List<ElGamalMultiRecipientPublicKey> EL_pk_vector = context.ccmElectionPublicKeys();
+		final ElGamalMultiRecipientPublicKey EB_pk = context.electoralBoardPublicKey();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_j = input.initialCiphertexts();
 		final List<VerifiableShuffle> c_mix_pi_mix_vector = input.precedingVerifiableShuffledVotes();
 		final List<VerifiableDecryptions> c_dec_pi_dec_vector = input.precedingVerifiableDecryptedVotes();
-		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
-		final List<ElGamalMultiRecipientPublicKey> EL_pk_1to4 = input.ccmElectionPublicKeys();
-		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 		final int N_c_hat = c_init_j.size();
-		final int delta_max = EL_pk.size();
-		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 
 		// Cross-checks.
 		checkArgument(c_mix_pi_mix_vector.size() == j - 1,
@@ -100,33 +97,20 @@ public class VerifyMixDecOnlineAlgorithm {
 		checkArgument(c_init_j.getElementSize() == delta,
 				"The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta: %s]",
 				c_init_j.getElementSize(), delta);
-		checkArgument(delta_max == EL_pk_1to4.get(0).size(),
-				"The election public key size must be equal to each CCM election public keys size.");
-
-		// Requires.
-		checkArgument(N_c_hat >= 2, "There must be at least two votes.");
-		checkArgument(delta <= delta_max,
-				"The ciphertexts size must be smaller or equal than the election public key size. [delta: %s, delta_max: %s]",
-				delta, delta_max);
-		checkArgument(delta_max <= delta_sup,
-				"The election public key size must be smaller or equal to the maximum number of supported write-ins + 1. [delta_max: %s, delta_sup: %s]",
-				delta_max, delta_sup);
 		// Ciphertext size positivity ensured by ElGamalCiphertext.
 		// Public keys consistency ensured by VerifyMixDecInput.
 
-		// Operation.
-		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = EL_pk_1to4.stream()
-				.map(EL_pk_k -> GroupVector.from(EL_pk_k.getKeyElements().subList(0, delta_max)))
-				.map(ElGamalMultiRecipientPublicKey::new)
-				.toList();
+		// Require.
+		checkArgument(N_c_hat >= 2, "There must be at least two votes.");
 
+		// Operation.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_1 = c_mix_pi_mix_vector.get(0).shuffledCiphertexts();
 		final ShuffleArgument pi_mix_1 = c_mix_pi_mix_vector.get(0).shuffleArgument();
 		final boolean shuffleVerif_1 = mixnet.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
 
 		final List<String> i_aux_1 = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(1));
 
-		final ElGamalMultiRecipientPublicKey EL_pk_1 = EL_pk_1to4.get(0);
+		final ElGamalMultiRecipientPublicKey EL_pk_1 = EL_pk_vector.get(0);
 		final VerifiableDecryptions c_dec_1_pi_dec_1 = c_dec_pi_dec_vector.get(0);
 		final boolean decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix_1, EL_pk_1, c_dec_1_pi_dec_1, i_aux_1).isVerified();
 
@@ -135,11 +119,11 @@ public class VerifyMixDecOnlineAlgorithm {
 		// Due to 0-indexing in java, indexes [2, j), become indexes [1, j - 1)
 		final List<Verifs> verifs = IntStream.range(1, j - 1).parallel()
 				.mapToObj(k -> {
-					final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
-									EL_pk_prime.subList(k, EL_pk_prime.size()).stream(),
+					final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector_EB_pk = Streams.concat(
+									EL_pk_vector.subList(k, EL_pk_vector.size()).stream(),
 									Stream.of(EB_pk))
 							.collect(GroupVector.toGroupVector());
-					final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(publicKeys);
+					final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(EL_pk_vector_EB_pk);
 
 					final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_k_minus_one = c_dec_pi_dec_vector.get(k - 1).getCiphertexts();
 					final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_k = c_mix_pi_mix_vector.get(k).shuffledCiphertexts();
@@ -148,7 +132,7 @@ public class VerifyMixDecOnlineAlgorithm {
 
 					final List<String> i_aux_k = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));
 
-					final ElGamalMultiRecipientPublicKey EL_pk_k = EL_pk_1to4.get(k);
+					final ElGamalMultiRecipientPublicKey EL_pk_k = EL_pk_vector.get(k);
 					final VerifiableDecryptions c_dec_k_pi_dec_k = c_dec_pi_dec_vector.get(k);
 					final boolean decryptVerif_k = zeroKnowledgeProof.verifyDecryptions(c_mix_k, EL_pk_k, c_dec_k_pi_dec_k, i_aux_k).isVerified();
 

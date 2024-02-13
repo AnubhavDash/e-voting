@@ -78,8 +78,8 @@ public class PartialDecryptPCCAlgorithm {
 		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Context.
-		final GqGroup encryptionGroup = context.getEncryptionGroup();
-		final GqElement g = encryptionGroup.getGenerator();
+		final GqGroup p_q_g = context.getEncryptionGroup();
+		final GqElement g = p_q_g.getGenerator();
 		final int j = context.getNodeId();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
@@ -102,10 +102,13 @@ public class PartialDecryptPCCAlgorithm {
 		final ElGamalMultiRecipientPublicKey pk_CCR_j = input.getCcrjChoiceReturnCodesEncryptionPublicKey();
 
 		// Cross-checks.
-		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
+		checkArgument(E2.size() == psi,
 				"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi);
-		checkArgument(input.getEncryptedVote().size() == delta,
+		checkArgument(E1.size() == delta,
 				"There must be delta encrypted vote elements. [delta: %s]", delta);
+		final int psi_max = pk_CCR.size();
+		checkArgument(pk_CCR_j.size() == psi_max,
+				"The CCRj Choice Return Codes encryption public key and secret key must have a size of psi_max. [psi_max: %s]", psi_max);
 
 		// Require.
 		// Ensure vc_id ∉ L_decPCC,j.
@@ -114,7 +117,7 @@ public class PartialDecryptPCCAlgorithm {
 
 		// Operation.
 		final List<String> i_aux = Streams.concat(
-				Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(encryptionGroup, ee, vcs, pTable, EL_pk, pk_CCR)),
+				Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 				Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 				Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 				Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),

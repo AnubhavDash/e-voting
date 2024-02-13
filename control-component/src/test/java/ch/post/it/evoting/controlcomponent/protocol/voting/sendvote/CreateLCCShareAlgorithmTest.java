@@ -23,6 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -116,9 +117,8 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 			}
 			while (!otherAllDistinct);
 
-			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, ciSelections, allowList::contains
-			);
-			input = new CreateLCCShareInput(otherPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId);
+			context = new CreateLCCShareContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, verificationCardId, ciSelections);
+			input = new CreateLCCShareInput(allowList::contains, otherPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey);
 		}
 
 		@Test
@@ -144,11 +144,12 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("codes and keys having different group order throws IllegalArgumentException")
 		void diffGroupCodesKeys() {
+			final PartialChoiceReturnCodeAllowList pCCAllowList = input.pCCAllowList();
 			final ZqElement otherGroupSecretKey = otherZqGroupGenerator.genRandomZqElementMember();
 			final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = input.partialChoiceReturnCodes();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new CreateLCCShareInput(partialChoiceReturnCodes, otherGroupSecretKey, verificationCardId));
+					() -> new CreateLCCShareInput(pCCAllowList, partialChoiceReturnCodes, otherGroupSecretKey));
 			assertEquals("The partial choice return codes and return codes generation secret key must have the same group order.",
 					exception.getMessage());
 		}
@@ -156,12 +157,13 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("partial codes not all distinct throws IllegalArgumentException")
 		void notDistinctCodes() {
+			final PartialChoiceReturnCodeAllowList pCCAllowlist = input.pCCAllowList();
 			final GroupVector<GqElement, GqGroup> notDistinctCodes = GroupVector.from(input.partialChoiceReturnCodes())
 					.append(input.partialChoiceReturnCodes().get(0));
 			final ZqElement ccrjReturnCodesGenerationSecretKey = input.ccrjReturnCodesGenerationSecretKey();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new CreateLCCShareInput(notDistinctCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId));
+					() -> new CreateLCCShareInput(pCCAllowlist, notDistinctCodes, ccrjReturnCodesGenerationSecretKey));
 			assertEquals("All pCC must be distinct.", exception.getMessage());
 		}
 
@@ -196,14 +198,14 @@ class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 		void pccNotInAllowList() {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isNotSentVote(verificationCardId)).thenReturn(true);
-			final PrimesMappingTable primesMappingTable = genPrimesMappingTable(GroupTestData.getLargeGqGroup(), PSI, 1);
 
-			final List<String> ciSelections = new PrimesMappingTableAlgorithms().getBlankCorrectnessInformation(primesMappingTable);
+			final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = input.partialChoiceReturnCodes();
+			final ZqElement ccrjReturnCodesGenerationSecretKey = input.ccrjReturnCodesGenerationSecretKey();
 
-			final CreateLCCShareContext otherContext = new CreateLCCShareContext(context.encryptionGroup(), context.nodeId(),
-					context.electionEventId(), context.verificationCardSetId(), ciSelections, partialChoiceCode -> false);
+			final CreateLCCShareInput otherInput = new CreateLCCShareInput(partialChoiceCode -> false, partialChoiceReturnCodes,
+					ccrjReturnCodesGenerationSecretKey);
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> createLCCShareAlgorithm.createLCCShare(otherContext, input));
+					() -> createLCCShareAlgorithm.createLCCShare(context, otherInput));
 			assertEquals("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.", exception.getMessage());
 		}
 	}

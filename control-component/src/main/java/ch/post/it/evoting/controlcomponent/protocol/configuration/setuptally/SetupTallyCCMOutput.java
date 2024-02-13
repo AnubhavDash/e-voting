@@ -16,9 +16,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
  * Regroups the output values returned by the SetupTallyCCM algorithm.
  *
  * <ul>
- * <li>EL<sub>pk,j</sub>, the CCM<sub>j</sub> election public key. Not null.</li>
- * <li>EL<sub>sk,j</sub>, the CCM<sub>j</sub> election secret key. Not null.</li>
- * <li>pi<sub>EL<sub>pk,j</sub></sub>, the CCM<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
+ *     <li>EL<sub>pk,j</sub>, the CCM<sub>j</sub> election public key. Not null.</li>
+ *     <li>EL<sub>sk,j</sub>, the CCM<sub>j</sub> election secret key. Not null.</li>
+ *     <li>&pi;<sub>EL<sub>pk,j</sub></sub>, the CCM<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
  * </ul>
  */
 public class SetupTallyCCMOutput {

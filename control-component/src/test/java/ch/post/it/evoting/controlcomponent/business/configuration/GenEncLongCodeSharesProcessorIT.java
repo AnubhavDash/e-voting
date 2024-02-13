@@ -66,7 +66,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 	private static ElectionEventEntity electionEventEntity;
 	private static SetupComponentVerificationDataPayload setupComponentVerificationDataPayload;
 
-	private final String electionEventId = "7E6225DF3A10F4A5D63D76EA7E0E7916";
+	private final String electionEventId = "A3FF69A9621BABE579760A17D82D2C4B";
 
 	@Autowired
 	private PCCAllowListEntryService pCCAllowListEntryService;
@@ -101,7 +101,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 	) throws IOException {
 
 		final Resource payloadsResource = new ClassPathResource(
-				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.3.json");
+				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.2.json");
 
 		setupComponentVerificationDataPayload = objectMapper.readValue(payloadsResource.getFile(),
 				SetupComponentVerificationDataPayload.class);
@@ -122,7 +122,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, genPrimesMappingTable(encryptionGroup));
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, genPrimesMappingTable(encryptionGroup, 25));
 
 		// Save ccrjReturnCodesKeys.
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
@@ -190,7 +190,7 @@ class GenEncLongCodeSharesProcessorIT extends ArtemisSupport {
 		// Save ballot box.
 		final String ballotBoxId = RandomFactory.createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 		final GqGroup encryptionGroup = electionEventEntity.getEncryptionGroup();
-		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, genPrimesMappingTable(encryptionGroup));
+		ballotBoxService.save(ballotBoxId, verificationCardSetId, true, 32, 900, genPrimesMappingTable(encryptionGroup, 25));
 
 		// Send two messages roughly at the same time to test that when two chunks are processed at the same time, one will success and one fail
 		// to create the verification card set. The failing one will retry once and will be able to process the message. Depending on the thread

@@ -6,16 +6,17 @@ package ch.post.it.evoting.controlcomponent.business.configuration;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
-import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMAlgorithm;
-import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMContext;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMOutput;
-import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCRAlgorithm;
+import ch.post.it.evoting.controlcomponent.protocol.configuration.setuptally.SetupTallyCCMService;
 import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCROutput;
+import ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting.GenKeysCCRService;
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -30,8 +31,10 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 @Service
 class KeyGenerationService {
 
-	private final GenKeysCCRAlgorithm genKeysCCRAlgorithm;
-	private final SetupTallyCCMAlgorithm setupTallyCCMAlgorithm;
+	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationService.class);
+
+	private final GenKeysCCRService genKeysCCRService;
+	private final SetupTallyCCMService setupTallyCCMService;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 
@@ -39,26 +42,27 @@ class KeyGenerationService {
 	private int nodeId;
 
 	KeyGenerationService(
-			final GenKeysCCRAlgorithm genKeysCCRAlgorithm,
-			final SetupTallyCCMAlgorithm setupTallyCCMAlgorithm,
+			final GenKeysCCRService genKeysCCRService,
+			final SetupTallyCCMService setupTallyCCMService,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService) {
-		this.genKeysCCRAlgorithm = genKeysCCRAlgorithm;
-		this.setupTallyCCMAlgorithm = setupTallyCCMAlgorithm;
+		this.genKeysCCRService = genKeysCCRService;
+		this.setupTallyCCMService = setupTallyCCMService;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 	}
 
 	@Transactional
-	public ControlComponentPublicKeys generateCCKeys(final GqGroup encryptionParameters, final String electionEventId,
+	public ControlComponentPublicKeys generateCCKeys(final GqGroup encryptionGroup, final String electionEventId,
 			final ElectionEventContext electionEventContext) {
 		validateUUID(electionEventId);
-		checkNotNull(encryptionParameters);
+		checkNotNull(encryptionGroup);
 		checkNotNull(electionEventContext);
 
 		// Generate ccrj keys and save them.
-		final GenKeysCCROutput genKeysCCROutput = genKeysCCRAlgorithm.genKeysCCR(encryptionParameters, electionEventId,
-				electionEventContext.maximumNumberOfSelections());
+		final GenKeysCCROutput genKeysCCROutput = genKeysCCRService.genKeysCCR(encryptionGroup, electionEventId, electionEventContext);
+		LOGGER.info("Gen Keys CCR algorithm successfully performed. [electionEventId: {}]", electionEventId);
+
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = genKeysCCROutput.ccrjChoiceReturnCodesEncryptionKeyPair();
 
@@ -67,14 +71,8 @@ class KeyGenerationService {
 		ccrjReturnCodesKeysService.save(newCcrjReturnCodesKeys);
 
 		// Generate ccm election key pair and save it.
-		final SetupTallyCCMContext context = new SetupTallyCCMContext.Builder()
-				.setEncryptionGroup(encryptionParameters)
-				.setNodeId(nodeId)
-				.setElectionEventId(electionEventId)
-				.setMaximumNumberOfWriteInsPlusOne(electionEventContext.maximumNumberOfWriteInsPlusOne())
-				.build();
-
-		final SetupTallyCCMOutput setupTallyCCMOutput = setupTallyCCMAlgorithm.setupTallyCCM(context);
+		final SetupTallyCCMOutput setupTallyCCMOutput = setupTallyCCMService.setupTallyCCM(encryptionGroup, electionEventContext);
+		LOGGER.info("Setup Tally CCM algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
 		ccmjElectionKeysService.save(electionEventId, setupTallyCCMOutput.getCcmjElectionKeyPair());
 

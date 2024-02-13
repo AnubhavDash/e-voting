@@ -49,7 +49,7 @@ public class GenCMTableService {
 	}
 
 	/**
-	 * Invoke the GenCMTable algorithm.
+	 * Invokes the GenCMTable algorithm.
 	 *
 	 * @param electionEventId                        the election event id. Must be non-null and a valid UUID.
 	 * @param encryptedNodeLongReturnCodeSharesChunk the encrypted node long return code shares chunk. Must be non-null.

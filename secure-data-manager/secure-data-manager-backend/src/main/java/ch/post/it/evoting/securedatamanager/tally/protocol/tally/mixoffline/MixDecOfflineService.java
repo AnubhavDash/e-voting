@@ -54,7 +54,7 @@ public class MixDecOfflineService {
 	}
 
 	/**
-	 * Mix and decrypt the votes in the specified ballot box. Invoke the MixDecOffline algorithm.
+	 * Mix and decrypt the votes in the specified ballot box. Invokes the MixDecOffline algorithm.
 	 *
 	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
 	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.

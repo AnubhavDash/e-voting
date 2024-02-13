@@ -57,7 +57,7 @@ public class ExtractCRCService {
 	}
 
 	/**
-	 * Invoke the ExtractCRC algorithm.
+	 * Invokes the ExtractCRC algorithm.
 	 *
 	 * @param contextIds                       the context ids. Must be non-null.
 	 * @param controlComponentLCCSharePayloads the list of Control Component LCC Share payloads. Must be non-null.

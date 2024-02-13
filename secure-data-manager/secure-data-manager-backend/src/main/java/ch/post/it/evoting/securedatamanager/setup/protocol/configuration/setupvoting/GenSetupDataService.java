@@ -41,7 +41,7 @@ public class GenSetupDataService {
 	}
 
 	/**
-	 * Invoke the GenSetupData algorithm.
+	 * Invokes the GenSetupData algorithm.
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @param seed            the encryption parameters seed. Must be non-null and a valid seed.

@@ -47,7 +47,7 @@ public class GenVerCardSetKeysService {
 	}
 
 	/**
-	 * Invoke the GenVerCardSetKeys algorithm.
+	 * Invokes the GenVerCardSetKeys algorithm.
 	 *
 	 * @param electionEventId            the election event id. Must be non-null and a valid UUID.
 	 * @param controlComponentPublicKeys the control component public keys. Must be non-null.

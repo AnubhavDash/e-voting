@@ -49,7 +49,7 @@ public class SetupTallyEBService {
 	}
 
 	/**
-	 * Invoke the SetupTallyEB algorithm.
+	 * Invokes the SetupTallyEB algorithm.
 	 *
 	 * @param electionEventId                the election event id. Must be non-null and a valid UUID.
 	 * @param electoralBoardMembersPasswords the passwords of the electoral board members. Must be non-null and a valid EBPassword.

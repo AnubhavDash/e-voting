@@ -79,7 +79,15 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		context = new VerifyMixDecOnlineContext(gqGroup, NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
+		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
+				.stream()
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
+				.collect(GroupVector.toGroupVector());
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
+		context = new VerifyMixDecOnlineContext(gqGroup, NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE,
+				electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -87,16 +95,9 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
-		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
-				.stream()
-				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
-				.collect(GroupVector.toGroupVector());
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
 		input = new VerifyMixDecInput(initialCiphertexts, Collections.singletonList(verifiableShuffle),
-				Collections.singletonList(verifiableDecryptions), electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
+				Collections.singletonList(verifiableDecryptions));
 	}
 
 	@Test
@@ -110,15 +111,6 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	void validParamsNode3() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(gqGroup, 3, electionEventId, ballotBoxId,
-				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
-
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
-		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
-		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementVector(l));
-		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
 		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
@@ -126,11 +118,29 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
-		final VerifyMixDecInput verifyMixDecOnlineInput = new VerifyMixDecInput(initialCiphertexts,
-				Arrays.asList(verifiableShuffle, verifiableShuffle), Arrays.asList(verifiableDecryptions, verifiableDecryptions),
-				electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
+		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(gqGroup, 3, electionEventId, ballotBoxId,
+				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
 
-		assertDoesNotThrow(() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(verifyMixDecOnlineContext, verifyMixDecOnlineInput));
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
+		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementVector(l));
+		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
+		final VerifyMixDecInput verifyMixDecOnlineInput = new VerifyMixDecInput(initialCiphertexts,
+				Arrays.asList(verifiableShuffle, verifiableShuffle), Arrays.asList(verifiableDecryptions, verifiableDecryptions));
+
+		final Mixnet mixnet = mock(Mixnet.class);
+		when(mixnet.verifyShuffle(any(), any(), any(), any())).thenReturn(VerificationSuccess.INSTANCE);
+
+		final ElGamal elGamal = ElGamalFactory.createElGamal();
+
+		final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
+		when(zeroKnowledgeProof.verifyDecryptions(any(), any(), any(), any())).thenReturn(VerificationSuccess.INSTANCE);
+		final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithmNodeId3 = new VerifyMixDecOnlineAlgorithm(mixnet, elGamal,
+				zeroKnowledgeProof);
+
+		assertDoesNotThrow(() -> verifyMixDecOnlineAlgorithmNodeId3.verifyMixDecOnline(verifyMixDecOnlineContext, verifyMixDecOnlineInput));
 	}
 
 	@Test
@@ -188,10 +198,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 		final VerifyMixDecInput wrongShufflesInput = new VerifyMixDecInput(
 				input.initialCiphertexts(),
 				Arrays.asList(verifiableShuffle, verifiableShuffle),
-				Arrays.asList(verifiableDecryptions, verifiableDecryptions),
-				input.electionPublicKey(),
-				input.ccmElectionPublicKeys(),
-				input.electoralBoardPublicKey()
+				Arrays.asList(verifiableDecryptions, verifiableDecryptions)
 		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

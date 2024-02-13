@@ -46,7 +46,7 @@ public class VerifyLVCCHashAlgorithm {
 	 * By contract the context ids are verified prior to calling this method.
 	 * </p>
 	 *
-	 * @param context the {@link LVCCContext}. Not null.
+	 * @param context the {@link LVCCHashContext}. Not null.
 	 * @param input   the {@link VerifyLVCCHashInput}. Not null.
 	 * @return true if the hash is valid, false otherwise.
 	 * @throws NullPointerException     if any input parameter is null.
@@ -56,7 +56,7 @@ public class VerifyLVCCHashAlgorithm {
 	 *                                      <li>The Long Vote Cast Return Codes allow list elements is not l_HB64.</li>
 	 *                                  </ul>
 	 */
-	public boolean verifyLVCCHash(final LVCCContext context, final VerifyLVCCHashInput input) {
+	public boolean verifyLVCCHash(final LVCCHashContext context, final VerifyLVCCHashInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
@@ -64,19 +64,13 @@ public class VerifyLVCCHashAlgorithm {
 		final int j = context.nodeId();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
-		final int l_HB64 = context.getlHB64();
+		final String vc_id = context.verificationCardId();
 
 		// Input.
 		final LongVoteCastReturnCodesAllowList L_lVCC = input.getLongVoteCastReturnCodesAllowList();
 		final String h_lVCC_id_j = input.getCcrjHashedLongVoteCastReturnCode();
 		final List<String> h_lVCC_id_j_hat = input.getOtherCCRsHashedLongVoteCastReturnCodes();
 		final List<String> hlVCC_id = getOrderedhlVCC(j, h_lVCC_id_j, h_lVCC_id_j_hat);
-		final String vc_id = input.getVerificationCardId();
-
-		// Cross-checks.
-		checkArgument(h_lVCC_id_j.length() == l_HB64,
-				"The length of the CCRj hashed long Vote Cast Return Code shares elements and "
-						+ "the Long Vote Cast Return Codes allow list elements must be equal to l_HB64. [l_HB64: %s]", l_HB64);
 
 		//Require.
 		// vc_id ∈ L_sentVotes,j.
@@ -86,7 +80,7 @@ public class VerifyLVCCHashAlgorithm {
 		checkArgument(verificationCardStateService.isNotConfirmedVote(vc_id),
 				"The CCR_j did already confirm the long Choice Return Code shares for the verification card. [vc_id: %s]", vc_id);
 
-		// Operation
+		// Operation.
 		final HashableList i_aux = Stream.of("VerifyLVCCHash", ee, vcs, vc_id)
 				.map(HashableString::from)
 				.collect(Collectors.collectingAndThen(Collectors.toList(), HashableList::from));

@@ -43,7 +43,7 @@ public class GetVoterAuthenticationDataService {
 	}
 
 	/**
-	 * Invoke the GetVoterAuthenticationData algorithm.
+	 * Invokes the GetVoterAuthenticationData algorithm.
 	 *
 	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.

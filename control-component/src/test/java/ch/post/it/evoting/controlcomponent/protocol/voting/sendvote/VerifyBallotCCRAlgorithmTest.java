@@ -42,7 +42,6 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 @DisplayName("VerifyBallotCCRService")
 class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
-	private static final int NODE_ID = 1;
 	private static final int PSI_MAX = 6;
 	private static final int PSI = 5;
 	private static final int DELTA_MAX = 1;
@@ -55,9 +54,8 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private final Random random = RandomFactory.createRandom();
 	private VerifyBallotCCRContext context;
 	private VerifyBallotCCRInput input;
-	private String electionEventId;
-	private String verificationCardSetId;
-	private VerifyBallotCCRInput.Builder builder;
+	private VerifyBallotCCRInput.Builder verifyBallotCCRInputBuilder;
+	private VerifyBallotCCRContext.Builder verifyBallotCCRContextBuilder;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -66,34 +64,42 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verifyBallotCCRContextBuilder = new VerifyBallotCCRContext.Builder();
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, 1);
-		context = new VerifyBallotCCRContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, primesMappingTable);
-
-		builder = new VerifyBallotCCRInput.Builder();
 		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
-		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
-		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 		final GqElement verificationCardPublicKey = gqGroupGenerator.genMember();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
 				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
 				gqGroupGenerator.genRandomGqElementVector(PSI_MAX));
+
+		context = verifyBallotCCRContextBuilder
+				.setEncryptionGroup(gqGroup)
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardId(verificationCardId)
+				.setPrimesMappingTable(primesMappingTable)
+				.setVerificationCardPublicKey(verificationCardPublicKey)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.build();
+
+		verifyBallotCCRInputBuilder = new VerifyBallotCCRInput.Builder();
+		final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
+		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
+		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
+		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember());
 		final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(2));
 
-		input = builder.setVerificationCardId(verificationCardId)
+		input = verifyBallotCCRInputBuilder
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-				.setVerificationCardPublicKey(verificationCardPublicKey)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.setExponentiationProof(exponentiationProof)
 				.setPlaintextEqualityProof(plaintextEqualityProof)
 				.build();
@@ -138,8 +144,18 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@DisplayName("context and input with different groups throws IllegalArgumentException")
 	void differentGroupContextInput() {
 		final PrimesMappingTable otherPrimesMappingTable = genPrimesMappingTable(otherGqGroup, 1);
-		final VerifyBallotCCRContext otherContext = new VerifyBallotCCRContext(otherGqGroup, NODE_ID, electionEventId,
-				verificationCardSetId, otherPrimesMappingTable);
+		final GqElement verificationCardPublicKey = otherGqGroupGenerator.genMember();
+		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
+				otherGqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
+				otherGqGroupGenerator.genRandomGqElementVector(PSI_MAX));
+		final VerifyBallotCCRContext otherContext = verifyBallotCCRContextBuilder
+				.setEncryptionGroup(otherGqGroup)
+				.setPrimesMappingTable(otherPrimesMappingTable)
+				.setVerificationCardPublicKey(verificationCardPublicKey)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.build();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(otherContext, input));
@@ -156,19 +172,6 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		assertEquals(String.format(
 						"The encrypted partial Choice Return Codes size must be equal to number of selectable voting options. [E2_size: %s, psi: %s]",
 						PSI, PSI - 1),
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("psi bigger than psi_max throws IllegalArgumentException")
-	void wrongSizePsi() {
-		final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PSI_MAX + 1);
-		final VerifyBallotCCRInput.Builder otherInput = builder.setEncryptedPartialChoiceReturnCodes(diff);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
-		assertEquals(String.format(
-						"The number of selectable voting options must be smaller or equal to the maximum number of selections. [psi: %s, psi_max: %s]",
-						PSI_MAX + 1, PSI_MAX),
 				Throwables.getRootCause(exception).getMessage());
 	}
 

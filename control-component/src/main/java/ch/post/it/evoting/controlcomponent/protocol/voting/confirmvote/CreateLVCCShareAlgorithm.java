@@ -65,24 +65,24 @@ public class CreateLVCCShareAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public CreateLVCCShareOutput createLVCCShare(final LVCCContext context, final CreateLVCCShareInput input) {
+	public CreateLVCCShareOutput createLVCCShare(final LVCCHashContext context, final CreateLVCCShareInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-checks.
+		checkArgument(context.encryptionGroup().equals(input.confirmationKey().getGroup()), "The context and input must have the same group.");
+
 		// Context.
-		final GqGroup encryptionGroup = context.encryptionGroup();
-		final BigInteger q = encryptionGroup.getQ();
+		final GqGroup p_q_g = context.encryptionGroup();
+		final BigInteger q = p_q_g.getQ();
 		final int j = context.nodeId();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
+		final String vc_id = context.verificationCardId();
 
 		// Input.
 		final GqElement CK_id = input.confirmationKey();
 		final ZqElement k_j_prime = input.ccrjReturnCodesGenerationSecretKey();
-		final String vc_id = input.verificationCardId();
-
-		// Cross-checks.
-		checkArgument(encryptionGroup.equals(CK_id.getGroup()), "The context and input must have the same group.");
 
 		// Require.
 		// Ensure vc_id ∈ L_sentVotes,j.

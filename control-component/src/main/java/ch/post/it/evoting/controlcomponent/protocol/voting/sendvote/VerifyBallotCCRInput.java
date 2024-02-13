@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,8 +14,6 @@ import java.util.List;
 import java.util.function.Function;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
@@ -26,51 +23,31 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Regroups the input values needed by the VerifyBallotCCR algorithm.
  *
  * <ul>
- *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
  *     <li>E1, the encrypted vote. Not null.</li>
- *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
+ *     <li>E&#771;1, the exponentiated encrypted vote. Not null.</li>
  *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
- *     <li>K<sub>id</sub>, the verification card public key. Not null.</li>
- *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
- *     <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
- *     <li>pi<sub>Exp</sub>, the exponentiation proof. Not null.</li>
- *     <li>pi<sub>EqEnc</sub>, the plaintext equality proof. Not null.</li>
+ *     <li>&pi;<sub>Exp</sub>, the exponentiation proof. Not null.</li>
+ *     <li>&pi;<sub>EqEnc</sub>, the plaintext equality proof. Not null.</li>
  * </ul>
  */
 public class VerifyBallotCCRInput {
 
-	private final String verificationCardId;
 	private final ElGamalMultiRecipientCiphertext encryptedVote;
 	private final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 	private final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-	private final GqElement verificationCardPublicKey;
-	private final ElGamalMultiRecipientPublicKey electionPublicKey;
-	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private final ExponentiationProof exponentiationProof;
 	private final PlaintextEqualityProof plaintextEqualityProof;
 
-	private VerifyBallotCCRInput(final String verificationCardId,
-			final ElGamalMultiRecipientCiphertext encryptedVote,
+	private VerifyBallotCCRInput(final ElGamalMultiRecipientCiphertext encryptedVote,
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes,
-			final GqElement verificationCardPublicKey,
-			final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
 			final ExponentiationProof exponentiationProof,
 			final PlaintextEqualityProof plaintextEqualityProof) {
-		this.verificationCardId = verificationCardId;
 		this.encryptedVote = encryptedVote;
 		this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
 		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
-		this.verificationCardPublicKey = verificationCardPublicKey;
-		this.electionPublicKey = electionPublicKey;
-		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 		this.exponentiationProof = exponentiationProof;
 		this.plaintextEqualityProof = plaintextEqualityProof;
-	}
-
-	String getVerificationCardId() {
-		return verificationCardId;
 	}
 
 	ElGamalMultiRecipientCiphertext getEncryptedVote() {
@@ -83,18 +60,6 @@ public class VerifyBallotCCRInput {
 
 	ElGamalMultiRecipientCiphertext getEncryptedPartialChoiceReturnCodes() {
 		return encryptedPartialChoiceReturnCodes;
-	}
-
-	GqElement getVerificationCardPublicKey() {
-		return verificationCardPublicKey;
-	}
-
-	ElGamalMultiRecipientPublicKey getElectionPublicKey() {
-		return electionPublicKey;
-	}
-
-	ElGamalMultiRecipientPublicKey getChoiceReturnCodesEncryptionPublicKey() {
-		return choiceReturnCodesEncryptionPublicKey;
 	}
 
 	ExponentiationProof getExponentiationProof() {
@@ -110,20 +75,11 @@ public class VerifyBallotCCRInput {
 	 */
 	public static class Builder {
 
-		private String verificationCardId;
 		private ElGamalMultiRecipientCiphertext encryptedVote;
 		private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 		private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-		private GqElement verificationCardPublicKey;
-		private ElGamalMultiRecipientPublicKey electionPublicKey;
-		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 		private ExponentiationProof exponentiationProof;
 		private PlaintextEqualityProof plaintextEqualityProof;
-
-		public Builder setVerificationCardId(final String verificationCardId) {
-			this.verificationCardId = verificationCardId;
-			return this;
-		}
 
 		public Builder setEncryptedVote(final ElGamalMultiRecipientCiphertext encryptedVote) {
 			this.encryptedVote = encryptedVote;
@@ -138,22 +94,6 @@ public class VerifyBallotCCRInput {
 		public Builder setEncryptedPartialChoiceReturnCodes(
 				final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
 			this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
-			return this;
-		}
-
-		public Builder setVerificationCardPublicKey(final GqElement verificationCardPublicKey) {
-			this.verificationCardPublicKey = verificationCardPublicKey;
-			return this;
-		}
-
-		public Builder setElectionPublicKey(final ElGamalMultiRecipientPublicKey electionPublicKey) {
-			this.electionPublicKey = electionPublicKey;
-			return this;
-		}
-
-		public Builder setChoiceReturnCodesEncryptionPublicKey(
-				final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
-			this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 			return this;
 		}
 
@@ -183,13 +123,9 @@ public class VerifyBallotCCRInput {
 		 *                                   </ul>
 		 */
 		public VerifyBallotCCRInput build() {
-			validateUUID(verificationCardId);
 			checkNotNull(encryptedVote);
 			checkNotNull(exponentiatedEncryptedVote);
 			checkNotNull(encryptedPartialChoiceReturnCodes);
-			checkNotNull(verificationCardPublicKey);
-			checkNotNull(electionPublicKey);
-			checkNotNull(choiceReturnCodesEncryptionPublicKey);
 			checkNotNull(exponentiationProof);
 			checkNotNull(plaintextEqualityProof);
 
@@ -208,8 +144,7 @@ public class VerifyBallotCCRInput {
 
 			// Cross group checks.
 			final List<GqGroup> gqGroups = Arrays.asList(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
-					encryptedPartialChoiceReturnCodes.getGroup(), verificationCardPublicKey.getGroup(), electionPublicKey.getGroup(),
-					choiceReturnCodesEncryptionPublicKey.getGroup());
+					encryptedPartialChoiceReturnCodes.getGroup());
 			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input GqGroups must be the same.");
 
 			checkArgument(gqGroups.get(0).hasSameOrderAs(exponentiationProof.getGroup()),
@@ -217,20 +152,8 @@ public class VerifyBallotCCRInput {
 			checkArgument(gqGroups.get(0).hasSameOrderAs(plaintextEqualityProof.getGroup()),
 					"The plaintext equality proof must have the same group order than the other inputs.");
 
-			// Require.
-			final int psi_max = choiceReturnCodesEncryptionPublicKey.size();
-			checkArgument(psi <= psi_max,
-					"The number of selectable voting options must be smaller or equal to the maximum number of selections. [psi: %s, psi_max: %s]",
-					psi, psi_max);
-
-			final int delta_max = electionPublicKey.size();
-			checkArgument(delta <= delta_max,
-					"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta: %s, delta_max: %s]",
-					delta, delta_max);
-
-			return new VerifyBallotCCRInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
-					encryptedPartialChoiceReturnCodes, verificationCardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey,
-					exponentiationProof, plaintextEqualityProof);
+			return new VerifyBallotCCRInput(encryptedVote, exponentiatedEncryptedVote,
+					encryptedPartialChoiceReturnCodes, exponentiationProof, plaintextEqualityProof);
 		}
 	}
 }

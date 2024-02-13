@@ -16,10 +16,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Regroups the context values needed for the SetupTallyCCM algorithm.
  *
  * <ul>
- * <li>encryptionGroup, the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>
- * <li>j, the CCM's index.</li>
- * <li>ee, the election event id. Not null and a valid UUID.</li>
- * <li>&delta;<sub>max</sub>, the maximum number of write-ins plus one. In range (0, &delta;<sub>sup</sub>].</li>
+ *     <li>(p, q, g), the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>
+ *     <li>j, the CCM's index. In range [1, 4].</li>
+ *     <li>ee, the election event id. Not null and a valid UUID.</li>
+ *     <li>&delta;<sub>max</sub>, the maximum number of write-ins plus one. In range [1, &delta;<sub>sup</sub>].</li>
  * </ul>
  */
 public class SetupTallyCCMContext {

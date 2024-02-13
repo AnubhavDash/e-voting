@@ -66,7 +66,7 @@ public class VerifyVotingClientProofsService {
 	}
 
 	/**
-	 * Invoke the VerifyVotingClientProofs algorithm.
+	 * Invokes the VerifyVotingClientProofs algorithm.
 	 *
 	 * @param electionEventId            the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetContext the verification card set context. Must be non-null.
@@ -99,13 +99,12 @@ public class VerifyVotingClientProofsService {
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setPrimesMappingTable(verificationCardSetContext.getPrimesMappingTable())
-				.build();
-		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
-				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)
-				.setVerificationCardPublicKeys(verificationCardPublicKeysMap)
+				.setNumberOfEligibleVoters(verificationCardSetContext.getNumberOfVotingCards())
 				.setElectionPublicKey(setupComponentPublicKeys.electionPublicKey())
 				.setChoiceReturnCodesEncryptionPublicKey(setupComponentPublicKeys.choiceReturnCodesEncryptionPublicKey())
 				.build();
+		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput(confirmedEncryptedVotes,
+				verificationCardPublicKeysMap);
 
 		LOGGER.debug("Performing VerifyVotingClientProofs algorithm... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 

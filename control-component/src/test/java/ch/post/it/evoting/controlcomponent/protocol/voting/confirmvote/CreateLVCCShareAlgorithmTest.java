@@ -64,7 +64,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 		private GqElement confirmationKey;
 		private ZqElement ccrjReturnCodesGenerationSecretKey;
 		private String verificationCardId;
-		private LVCCContext context;
+		private LVCCHashContext context;
 		private CreateLVCCShareInput input;
 
 		@BeforeEach
@@ -77,8 +77,8 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			final String verificationCardSetId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 			verificationCardId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
-			context = new LVCCContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId);
-			input = new CreateLVCCShareInput(confirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId);
+			context = new LVCCHashContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, verificationCardId);
+			input = new CreateLVCCShareInput(confirmationKey, ccrjReturnCodesGenerationSecretKey);
 		}
 
 		@Test
@@ -95,14 +95,15 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			confirmationKey = gqGroupGenerator.genMember();
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-			final CreateLVCCShareInput createLVCCShareInput = new CreateLVCCShareInput(confirmationKey, ccrjReturnCodesGenerationSecretKey,
-					input.verificationCardId());
-			final LVCCContext lvccContext = new LVCCContext(gqGroup, context.nodeId(), context.electionEventId(), context.verificationCardSetId());
+			final CreateLVCCShareInput createLVCCShareInput = new CreateLVCCShareInput(confirmationKey, ccrjReturnCodesGenerationSecretKey
+			);
+			final LVCCHashContext lvccHashContext = new LVCCHashContext(gqGroup, context.nodeId(), context.electionEventId(),
+					context.verificationCardSetId(), context.verificationCardId());
 
 			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any(), any());
 			doReturn(gqGroupGenerator.genMember()).when(hash).hashAndSquare(any(), any());
 
-			final CreateLVCCShareOutput output = createLVCCShareAlgorithm.createLVCCShare(lvccContext, createLVCCShareInput);
+			final CreateLVCCShareOutput output = createLVCCShareAlgorithm.createLVCCShare(lvccHashContext, createLVCCShareInput);
 
 			assertEquals(0, output.confirmationAttempts());
 			assertEquals(gqGroup, output.longVoteCastReturnCodeShare().getGroup());
@@ -125,7 +126,7 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			final GqElement otherGroupConfirmationKey = otherGqGroupGenerator.genMember();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new CreateLVCCShareInput(otherGroupConfirmationKey, ccrjReturnCodesGenerationSecretKey, verificationCardId));
+					() -> new CreateLVCCShareInput(otherGroupConfirmationKey, ccrjReturnCodesGenerationSecretKey));
 			assertEquals("The confirmation key must have the same order as the CCRj Return Codes Generation secret key.", exception.getMessage());
 		}
 

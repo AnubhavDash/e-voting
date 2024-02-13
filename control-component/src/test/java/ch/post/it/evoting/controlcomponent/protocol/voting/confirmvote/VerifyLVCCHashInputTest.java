@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -41,9 +40,7 @@ class VerifyLVCCHashInputTest {
 		final String hlVCC1 = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)).limit(3)
 				.collect(Collectors.toList());
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		inputBuilder = new VerifyLVCCHashInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCode -> true)
 				.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
 				.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
@@ -53,23 +50,15 @@ class VerifyLVCCHashInputTest {
 		final String hlVCC1 = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		final List<String> otherCCRhlVCC = Stream.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet)).limit(3)
 				.toList();
-		final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet).toLowerCase();
 		final LongVoteCastReturnCodesAllowList longVoteCastReturnCodesAllowList = longVoteCastReturnCode -> true;
 		return Stream.of(
 				Arguments.of(new VerifyLVCCHashInput.Builder()
-						.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList)
 						.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
 						.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC)),
 				Arguments.of(new VerifyLVCCHashInput.Builder()
-						.setVerificationCardId(verificationCardId)
-						.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
-						.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC)),
-				Arguments.of(new VerifyLVCCHashInput.Builder()
-						.setVerificationCardId(verificationCardId)
 						.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList)
 						.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC)),
 				Arguments.of(new VerifyLVCCHashInput.Builder()
-						.setVerificationCardId(verificationCardId)
 						.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList)
 						.setCcrjHashedLongVoteCastReturnCode(hlVCC1))
 		);

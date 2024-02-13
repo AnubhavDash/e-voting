@@ -73,7 +73,7 @@ public class GenCredDatService {
 	}
 
 	/**
-	 * Invoke the GenCredDat algorithm.
+	 * Invokes the GenCredDat algorithm.
 	 *
 	 * @param electionEventId                      the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId                the verification card set id. Must be non-null and a valid UUID.

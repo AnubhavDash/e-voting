@@ -48,7 +48,7 @@ public class ExtractVCCService {
 	}
 
 	/**
-	 * Invoke the ExtractVCC algorithm.
+	 * Invokes the ExtractVCC algorithm.
 	 *
 	 * @param contextIds                        the context ids. Must be non-null.
 	 * @param controlComponentlVCCSharePayloads the list of Control Component lVCC Share payloads. Must be non-null.

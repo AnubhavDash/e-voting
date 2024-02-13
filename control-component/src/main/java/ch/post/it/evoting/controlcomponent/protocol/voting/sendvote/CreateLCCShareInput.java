@@ -4,12 +4,11 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Set;
-
+import ch.post.it.evoting.controlcomponent.domain.PartialChoiceReturnCodeAllowList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -19,18 +18,18 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
  * Regroups the inputs needed by the CreateLCCShare algorithm.
  *
  * <ul>
- * <li>pCC<sub>id</sub>, the vector of partial Choice Return Codes. Not null.</li>
- * <li>k'<sub>j</sub>, the CCR<sub>j</sub> Return Codes Generation secret key. Not null.</li>
- * <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
+ *     <li>L<sub>pCC</sub>, the partial Choice Return Codes allow list. Not null.</li>
+ *     <li>pCC<sub>id</sub>, the vector of partial Choice Return Codes. Not null.</li>
+ *     <li>k'<sub>j</sub>, the CCR<sub>j</sub> Return Codes Generation secret key. Not null.</li>
  * </ul>
  */
-public record CreateLCCShareInput(GroupVector<GqElement, GqGroup> partialChoiceReturnCodes, ZqElement ccrjReturnCodesGenerationSecretKey,
-								  String verificationCardId) {
+public record CreateLCCShareInput(PartialChoiceReturnCodeAllowList pCCAllowList, GroupVector<GqElement, GqGroup> partialChoiceReturnCodes,
+								  ZqElement ccrjReturnCodesGenerationSecretKey) {
 
 	public CreateLCCShareInput {
+		checkNotNull(pCCAllowList);
 		checkNotNull(partialChoiceReturnCodes);
 		checkNotNull(ccrjReturnCodesGenerationSecretKey);
-		validateUUID(verificationCardId);
 
 		// Cross-checks
 		final int psi = partialChoiceReturnCodes.size();
@@ -39,6 +38,6 @@ public record CreateLCCShareInput(GroupVector<GqElement, GqGroup> partialChoiceR
 		checkArgument(partialChoiceReturnCodes.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
 				"The partial choice return codes and return codes generation secret key must have the same group order.");
 
-		checkArgument(partialChoiceReturnCodes.size() == Set.copyOf(partialChoiceReturnCodes).size(), "All pCC must be distinct.");
+		checkArgument(hasNoDuplicates(partialChoiceReturnCodes), "All pCC must be distinct.");
 	}
 }

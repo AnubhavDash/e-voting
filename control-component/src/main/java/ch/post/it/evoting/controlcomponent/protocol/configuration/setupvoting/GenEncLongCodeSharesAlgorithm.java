@@ -62,24 +62,30 @@ public class GenEncLongCodeSharesAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.getEncryptionGroup().equals(input.getVerificationCardPublicKeys().getGroup()),
+				"The context and input must have the same group.");
+
 		// Context.
-		final BigInteger q = context.getEncryptionGroup().getQ();
-		final GqElement g = context.getEncryptionGroup().getGenerator();
+		final GqGroup p_q_g = context.getEncryptionGroup();
+		final BigInteger q = p_q_g.getQ();
+		final GqElement g = p_q_g.getGenerator();
 		final int j = context.getNodeId();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
+		final List<String> vc = context.getVerificationCardIds();
+		final int n = context.getNumberOfVotingOptions();
 
 		// Input.
 		final ZqElement k_j_prime = input.getReturnCodesGenerationSecretKey();
-		final List<String> vc = input.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pCC = input.getEncryptedHashedPartialChoiceReturnCodes();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_ck = input.getEncryptedHashedConfirmationKeys();
 
 		// Cross-checks.
-		checkArgument(context.getEncryptionGroup().equals(input.getVerificationCardPublicKeys().getGroup()),
-				"The context and input must have the same group.");
-
-		final int n = context.getNumberOfVotingOptions();
+		final int N_E = vc.size();
+		checkArgument(c_pCC.size() == N_E,
+				"There must be as many encrypted hashed partial choice return codes as number of eligible voters. [expected: %s, actual: %s]",
+				N_E, c_pCC.size());
 		checkArgument(n == c_pCC.getElementSize(),
 				"The encrypted hashed partial choice return codes must have n elements. [expected: %s, actual: %s]", n, c_pCC.getElementSize());
 
@@ -90,9 +96,7 @@ public class GenEncLongCodeSharesAlgorithm {
 								VerificationCard l_genVC_j_id) {
 		}
 
-		final int N_E = vc.size();
-
-		// Require
+		// Require.
 		vc.stream()
 				.parallel()
 				.forEach(vc_id -> checkArgument(!verificationCardService.exists(vc_id), "Voting cards have already been generated."));
@@ -153,29 +157,23 @@ public class GenEncLongCodeSharesAlgorithm {
 
 		return new GenEncLongCodeSharesOutput.Builder()
 				.setVoterChoiceReturnCodeGenerationPublicKeys(encLongCodeShares.stream()
-						.parallel()
 						.map(EncLongCodeShare::K_j_id)
-						.toList())
+						.collect(toGroupVector()))
 				.setVoterVoteCastReturnCodeGenerationPublicKeys(encLongCodeShares.stream()
-						.parallel()
 						.map(EncLongCodeShare::Kc_j_id)
-						.toList())
+						.collect(toGroupVector()))
 				.setExponentiatedEncryptedHashedPartialChoiceReturnCodes(encLongCodeShares.stream()
-						.parallel()
 						.map(EncLongCodeShare::c_expPCC_j_id)
 						.collect(toGroupVector()))
 				.setProofsCorrectExponentiationPartialChoiceReturnCodes(encLongCodeShares.stream()
-						.parallel()
 						.map(EncLongCodeShare::pi_expPCC_j_id)
-						.toList())
+						.collect(toGroupVector()))
 				.setExponentiatedEncryptedHashedConfirmationKeys(encLongCodeShares.stream()
-						.parallel()
 						.map(EncLongCodeShare::c_expCK_j_id)
 						.collect(toGroupVector()))
 				.setProofsCorrectExponentiationConfirmationKeys(encLongCodeShares.stream()
-						.parallel()
 						.map(EncLongCodeShare::pi_expCK_j_id)
-						.toList())
+						.collect(toGroupVector()))
 				.build();
 	}
 

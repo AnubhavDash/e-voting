@@ -21,18 +21,14 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
-import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareAlgorithm;
-import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareInput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareOutput;
-import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.LVCCContext;
-import ch.post.it.evoting.controlcomponent.service.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponent.protocol.voting.confirmvote.CreateLVCCShareService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventStateService;
 import ch.post.it.evoting.controlcomponent.service.IdentifierValidationService;
 import ch.post.it.evoting.controlcomponent.service.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
@@ -50,9 +46,8 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final CreateLVCCShareAlgorithm createLVCCShareAlgorithm;
+	private final CreateLVCCShareService createLVCCShareService;
 	private final ElectionEventStateService electionEventStateService;
-	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final IdentifierValidationService identifierValidationService;
 	private final VerificationCardStateService verificationCardStateService;
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
@@ -64,18 +59,16 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 			final ObjectMapper objectMapper,
 			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final CreateLVCCShareAlgorithm createLVCCShareAlgorithm,
+			final CreateLVCCShareService createLVCCShareService,
 			final ElectionEventStateService electionEventStateService,
-			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final IdentifierValidationService identifierValidationService,
 			final VerificationCardStateService verificationCardStateService,
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService) {
 		this.objectMapper = objectMapper;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.createLVCCShareAlgorithm = createLVCCShareAlgorithm;
+		this.createLVCCShareService = createLVCCShareService;
 		this.electionEventStateService = electionEventStateService;
-		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.identifierValidationService = identifierValidationService;
 		this.verificationCardStateService = verificationCardStateService;
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
@@ -134,8 +127,6 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final int unsuccessfulConfirmationAttemptCount = unsignedVotingServerConfirmPayload.getUnsuccessfulConfirmationAttemptCount();
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
-		final String verificationCardId = contextIds.verificationCardId();
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		// Validate election event state.
@@ -145,15 +136,10 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 				"The election event is not in the expected state. [electionEventId: %s, nodeId: %s, expected: %s, actual: %s]", electionEventId,
 				nodeId, expectedState, electionEventState);
 
-		// Compute the LVCC share hash.
-		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).ccrjReturnCodesGenerationSecretKey();
-
-		// Long Vote Cast Return Code share computation.
-		final LVCCContext context = new LVCCContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId);
-		final CreateLVCCShareInput input = new CreateLVCCShareInput(confirmationKey.element(), secretKey, verificationCardId);
-		final CreateLVCCShareOutput createLVCCShareOutput = createLVCCShareAlgorithm.createLVCCShare(context, input);
-
-		LOGGER.info("Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
+		final CreateLVCCShareOutput createLVCCShareOutput = createLVCCShareService.createLVCCShare(encryptionGroup, confirmationKey);
+		LOGGER.info(
+				"CreateLVCCShare algorithm successfully performed. Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]",
+				contextIds);
 
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 

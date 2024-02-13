@@ -24,10 +24,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  *
  * <ul>
  *     <li>d<sub>j</sub>, CCR<sub>j</sub>'s exponentiated gamma elements. Not null.</li>
- *     <li>(d<sub>j_1_hat</sub>, d<sub>j_2_hat</sub>, d<sub>j_3_hat</sub>), the other CCR's exponentiated gamma elements. Not null.</li>
- *     <li>(pi<sub>decPCC, j_1_hat</sub>, pi<sub>decPCC, j_2_hat</sub>, pi<sub>decPCC, j_3_hat</sub>), the other CCR's exponentiation proofs. Not null.</li>
+ *     <li>(d<sub>j&#770;_1</sub>, d<sub>j&#770;_2</sub>, d<sub>j&#770;_3</sub>), the other CCR's exponentiated gamma elements. Not null.</li>
+ *     <li>(&pi;<sub>decPCC, j&#770;_1</sub>, &pi;<sub>decPCC, j&#770;_2</sub>, &pi;<sub>decPCC, j&#770;_3</sub>), the other CCR's exponentiation proofs. Not null.</li>
  *     <li>E1, the encrypted vote. Not null.</li>
- *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
+ *     <li>E&#771;1, the exponentiated encrypted vote. Not null.</li>
  *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
  * </ul>
  */

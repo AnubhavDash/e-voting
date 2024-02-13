@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  *
  * <ul>
  *     <li>E1, the encrypted vote. Not null.</li>
- *     <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
+ *     <li>E&#771;1, the exponentiated encrypted vote. Not null.</li>
  *     <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
  *     <li>(sk<sub>CCRj,0</sub>,...,sk<sub>CCRj,&psi;<sub>max</sub>−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption secret key. Not null.</li>
  *     <li>(pk<sub>CCRj,0</sub>,...,pk<sub>CCRj,&psi;<sub>max</sub>−1</sub>), the CCR<sub>j</sub> Choice Return Codes encryption public key. Not null.</li>

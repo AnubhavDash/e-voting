@@ -11,8 +11,6 @@ import java.io.UncheckedIOException;
 import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,12 +20,12 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponent.domain.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.GetMixnetInitialCiphertextsService;
 import ch.post.it.evoting.controlcomponent.service.BallotBoxService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.controlcomponent.service.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponent.service.MixnetInitialCiphertextsService;
 import ch.post.it.evoting.controlcomponent.service.SetupComponentPublicKeysService;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -35,14 +33,9 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsRequestPayload;
 import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsContext;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsInput;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
 
 @Service
@@ -53,11 +46,10 @@ public class GetMixnetInitialCiphertextsProcessor {
 	private final BallotBoxService ballotBoxService;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
-	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final MixnetInitialCiphertextsService mixnetInitialCiphertextsService;
-	private final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
+	private final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -67,20 +59,18 @@ public class GetMixnetInitialCiphertextsProcessor {
 			final BallotBoxService ballotBoxService,
 			final ElectionEventService electionEventService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final MixnetInitialCiphertextsService mixnetInitialCiphertextsService,
-			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm) {
+			final GetMixnetInitialCiphertextsService getMixnetInitialCiphertextsService) {
 		this.objectMapper = objectMapper;
 		this.ballotBoxService = ballotBoxService;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreService = signatureKeystoreService;
-		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.mixnetInitialCiphertextsService = mixnetInitialCiphertextsService;
-		this.getMixnetInitialCiphertextsAlgorithm = getMixnetInitialCiphertextsAlgorithm;
+		this.getMixnetInitialCiphertextsService = getMixnetInitialCiphertextsService;
 	}
 
 	public ControlComponentVotesHashPayload onRequest(final GetMixnetInitialCiphertextsRequestPayload getMixnetInitialCiphertextsRequestPayload) {
@@ -94,22 +84,12 @@ public class GetMixnetInitialCiphertextsProcessor {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
-		final PrimesMappingTable primesMappingTable = ballotBoxEntity.getPrimesMappingTable();
-		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(primesMappingTable);
 		final String verificationCardSetId = ballotBoxEntity.getVerificationCardSetEntity().getVerificationCardSetId();
 		final List<EncryptedVerifiableVote> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
-		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotes = confirmedVotes.stream()
-				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
-						EncryptedVerifiableVote::encryptedVote));
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 
-		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
-				numberOfWriteInsPlusOne);
-		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotes,
-				electionPublicKey);
-
-		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
-				getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);
+		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = getMixnetInitialCiphertextsService.getMixnetInitialCiphertexts(
+				encryptionGroup, electionEventId, ballotBoxEntity, electionPublicKey, confirmedVotes);
 
 		LOGGER.info("Mixnet initial ciphertexts retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 

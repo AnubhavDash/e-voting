@@ -56,7 +56,7 @@ class VerifyLVCCHashAlgorithmTest {
 	private String hlVCC1;
 	private List<String> otherCCRhlVCC;
 	private String verificationCardId;
-	private LVCCContext context;
+	private LVCCHashContext context;
 	private VerifyLVCCHashInput.Builder inputBuilder;
 
 	@BeforeAll
@@ -73,13 +73,12 @@ class VerifyLVCCHashAlgorithmTest {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-		context = new LVCCContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId);
+		context = new LVCCHashContext(encryptionGroup, NODE_ID, electionEventId, verificationCardSetId, verificationCardId);
 		final String longVoteCastCode = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 		inputBuilder = new VerifyLVCCHashInput.Builder()
 				.setLongVoteCastReturnCodesAllowList(castCode -> castCode.equals(longVoteCastCode))
 				.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
-				.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC)
-				.setVerificationCardId(verificationCardId);
+				.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC);
 	}
 
 	@Test

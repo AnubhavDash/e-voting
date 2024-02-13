@@ -53,8 +53,8 @@ import ch.post.it.evoting.controlcomponent.domain.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponent.domain.ElectionEventState;
 import ch.post.it.evoting.controlcomponent.domain.PCCAllowListEntryEntity;
 import ch.post.it.evoting.controlcomponent.domain.VerificationCard;
-import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCAlgorithm;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCContext;
+import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.DecryptPCCService;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCAlgorithm;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCInput;
 import ch.post.it.evoting.controlcomponent.protocol.voting.sendvote.PartialDecryptPCCOutput;
@@ -125,7 +125,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
  * option combination.
  */
 @DisplayName("LCCShareProcessor consuming")
-class LCCShareProcessorIT extends ArtemisSupport {
+class LongChoiceReturnCodesShareProcessorIT extends ArtemisSupport {
 
 	private static final Random random = RandomFactory.createRandom();
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -148,7 +148,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	@Autowired
 	private PartiallyDecryptedPCCService partiallyDecryptedPCCService;
 	@SpyBean
-	private DecryptPCCAlgorithm decryptPCCAlgorithm;
+	private DecryptPCCService decryptPCCService;
 	@SpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
@@ -179,7 +179,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 
 	@BeforeEach
 	void setUp() {
-		reset(signatureKeystoreService, decryptPCCAlgorithm);
+		reset(signatureKeystoreService, decryptPCCService);
 		voteData = prepareVote(numberOfVoters);
 	}
 
@@ -215,7 +215,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final GroupVector<GqElement, GqGroup> partialChoiceReturnCodes = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions - 1);
 		final GroupVector<GqElement, GqGroup> pCC = partialChoiceReturnCodes.append(partialChoiceReturnCodes.get(0));
-		doReturn(pCC).when(decryptPCCAlgorithm).decryptPCC(any(), any());
+		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_NO, Q2_YES, B
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 1, 3, 7);
 
@@ -241,7 +241,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	void tooFewPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions - 1);
-		doReturn(pCC).when(decryptPCCAlgorithm).decryptPCC(any(), any());
+		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_EMPTY, Q2_YES, A
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 2, 3, 6);
 
@@ -266,7 +266,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	void tooManyPartialChoiceReturnCodes() throws IOException, JMSException {
 		final GroupVector<GqElement, GqGroup> pCC = gqGroupGenerator.genRandomGqElementVector(
 				numberOfVotingOptions + 1);
-		doReturn(pCC).when(decryptPCCAlgorithm).decryptPCC(any(), any());
+		doReturn(pCC).when(decryptPCCService).decryptPCC(any(), any(), any());
 		// Selected voting options: Q1_YES, Q2_EMPTY, A
 		final byte[] combinedCCPartialDecryptPayloadBytes = prepareRequestPayload(voteData, 0, 5, 6);
 
@@ -402,7 +402,9 @@ class LCCShareProcessorIT extends ArtemisSupport {
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.from(selectedEncodedVotingOptionsList);
 		final List<ElGamalMultiRecipientKeyPair> ccrEncryptionKeyPairs = voteData.ccrEncryptionKeyPairs;
 		final SetupComponentPublicKeys setupComponentPublicKeys = genSetupComponentPublicKeys(
-				ccrEncryptionKeyPairs.stream().map(ElGamalMultiRecipientKeyPair::getPublicKey).toList());
+				ccrEncryptionKeyPairs.stream()
+						.map(ElGamalMultiRecipientKeyPair::getPublicKey)
+						.toList());
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final VerificationData verificationData = voteData.verificationData;
 		final EncryptedVerifiableVote vote = createVote(random, contextIds, selectedEncodedVotingOptions, electionPublicKey, ccrEncryptionKeyPairs,
@@ -422,8 +424,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 				controlComponentPartialDecryptPayloads);
 
 		final String electionEventId = contextIds.electionEventId();
-		setupComponentPublicKeysService.save(electionEventId,
-				setupComponentPublicKeys);
+		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, zqGroupGenerator.genRandomZqElementMember(),
 				ccrEncryptionKeyPairs.get(0));
 		ccrjReturnCodesKeysService.save(ccrjReturnCodesKeys);
@@ -660,7 +661,7 @@ class LCCShareProcessorIT extends ArtemisSupport {
 	/**
 	 * Generates the setup component public keys.
 	 * <p>
-	 * They need to be stored in the database so that the {@link  LCCShareService} can read them.
+	 * They need to be stored in the database so that the {@link  LongChoiceReturnCodesShareService} can read them.
 	 * </p>
 	 *
 	 * @param ccrEncryptionPublicKeys pk<sub>CCR</sub>, the choice return codes encryption public keys to be combined.

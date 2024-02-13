@@ -40,12 +40,12 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
  * Consumes the messages asking for the Long Choice Return Codes Share.
  */
 @Service
-public class LCCShareProcessor {
+public class LongChoiceReturnCodesShareProcessor {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(LCCShareProcessor.class);
+	private static final Logger LOGGER = LoggerFactory.getLogger(LongChoiceReturnCodesShareProcessor.class);
 
 	private final ObjectMapper objectMapper;
-	private final LCCShareService lccShareService;
+	private final LongChoiceReturnCodesShareService longChoiceReturnCodesShareService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ElectionEventStateService electionEventStateService;
 	private final PartiallyDecryptedPCCService partiallyDecryptedPCCService;
@@ -53,14 +53,14 @@ public class LCCShareProcessor {
 	@Value("${nodeID}")
 	private int nodeId;
 
-	public LCCShareProcessor(
+	public LongChoiceReturnCodesShareProcessor(
 			final ObjectMapper objectMapper,
-			final LCCShareService lccShareService,
+			final LongChoiceReturnCodesShareService longChoiceReturnCodesShareService,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventStateService electionEventStateService,
 			final PartiallyDecryptedPCCService partiallyDecryptedPCCService) {
 		this.objectMapper = objectMapper;
-		this.lccShareService = lccShareService;
+		this.longChoiceReturnCodesShareService = longChoiceReturnCodesShareService;
 		this.electionEventStateService = electionEventStateService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.partiallyDecryptedPCCService = partiallyDecryptedPCCService;
@@ -130,7 +130,8 @@ public class LCCShareProcessor {
 				nodeId, expectedState, electionEventState);
 
 		// Perform LCC share computation.
-		final LongChoiceReturnCodesShare longReturnCodesShare = lccShareService.computeLCCShares(controlComponentPartialDecryptPayloads);
+		final LongChoiceReturnCodesShare longReturnCodesShare = longChoiceReturnCodesShareService.computeLCCShares(
+				controlComponentPartialDecryptPayloads);
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.

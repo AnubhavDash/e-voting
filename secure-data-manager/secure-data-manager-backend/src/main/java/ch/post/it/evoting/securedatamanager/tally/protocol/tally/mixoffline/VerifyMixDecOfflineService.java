@@ -60,7 +60,7 @@ public class VerifyMixDecOfflineService {
 	}
 
 	/**
-	 * Invoke the VerifyMixDecOffline algorithm.
+	 * Invokes the VerifyMixDecOffline algorithm.
 	 *
 	 * @param electionEventId                   the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetContext        the verification card set context. Must be non-null.
@@ -102,9 +102,9 @@ public class VerifyMixDecOfflineService {
 				.toList();
 
 		final VerifyMixDecOfflineContext verifyMixDecOfflineContext = new VerifyMixDecOfflineContext(encryptionGroup, electionEventId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne);
+				numberOfAllowedWriteInsPlusOne, electionPublicKey, ccmjElectionPublicKey, electoralBoardPublicKey);
 		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-				precedingVerifiableDecryptedVotes, electionPublicKey, ccmjElectionPublicKey, electoralBoardPublicKey);
+				precedingVerifiableDecryptedVotes);
 
 		LOGGER.debug("Performing VerifyMixDecOffline algorithm... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 

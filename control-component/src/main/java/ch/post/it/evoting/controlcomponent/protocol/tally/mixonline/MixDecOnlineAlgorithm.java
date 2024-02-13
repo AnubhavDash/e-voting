@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -12,7 +11,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
@@ -39,19 +37,15 @@ public class MixDecOnlineAlgorithm {
 	private final BallotBoxService ballotBoxService;
 	private final ElGamal elGamal;
 	private final Mixnet mixnet;
-	private final int nodeId;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 
 	public MixDecOnlineAlgorithm(final BallotBoxService ballotBoxService,
 			final ElGamal elGamal,
 			final Mixnet mixnet,
-			@Value("${nodeID}")
-			final int nodeId,
 			final ZeroKnowledgeProof zeroKnowledgeProof) {
 		this.ballotBoxService = ballotBoxService;
 		this.elGamal = elGamal;
 		this.mixnet = mixnet;
-		this.nodeId = nodeId;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 	}
 
@@ -74,52 +68,40 @@ public class MixDecOnlineAlgorithm {
 		// Context.
 		final String ee = context.getElectionEventId();
 		final String bb = context.getBallotBoxId();
-		final int j = nodeId;
+		final int j = context.getNodeId();
 		final int delta = context.getNumberOfAllowedWriteInsPlusOne();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_vector = context.getCcmElectionPublicKeys();
+		final ElGamalMultiRecipientPublicKey EB_pk = context.getElectoralBoardPublicKey();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_j_minus_one = input.getPartiallyDecryptedVotes();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk = input.getCcmElectionPublicKeys();
-		final ElGamalMultiRecipientPublicKey EB_pk = input.getElectoralBoardPublicKey();
-		// The specification uses 1 indexing, but we are bound to 0 indexing
-		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk.get(j - 1);
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = input.getCcmjElectionSecretKey();
-		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = ElGamalMultiRecipientKeyPair.from(EL_sk_j, EL_pk_j.getGroup().getGenerator());
-		checkArgument(EL_pk_j.equals(EL_pk_j_EL_sk_j.getPublicKey()),
-				"The public key of the reconstituted CCM_j election public key pair does not correspond to the given CCM_j election public key.");
-
-		final int N_c_hat = c_dec_j_minus_one.size();
-		final int delta_max = EB_pk.size();
-		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 
 		// Cross-checks.
 		checkArgument(c_dec_j_minus_one.getElementSize() == delta,
 				"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [c_dec_j_minus_one_numberOfElements: %s, delta: %s]",
 				c_dec_j_minus_one.getElementSize(), delta);
+		// The specification uses 1 indexing, but we are bound to 0 indexing
+		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_vector.get(j - 1);
+		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = ElGamalMultiRecipientKeyPair.from(EL_sk_j, EL_pk_j.getGroup().getGenerator());
+		checkArgument(EL_pk_j.equals(EL_pk_j_EL_sk_j.getPublicKey()),
+				"The public key of the reconstituted CCM_j election public key pair does not correspond to the given CCM_j election public key.");
+		final int delta_max = EB_pk.size();
 		checkArgument(delta_max == EL_sk_j.size(),
 				"The electoral board public key must have as many elements as the CCM election keys. [EB_pk size: %s, EL_sk_j size: %s]",
 				delta_max, EL_sk_j.size());
 
 		// Require.
 		// hvcj = hvc1 = hvc2 = hvc3 = hvc4 ensured by MixDecOnlineInput.
+		final int N_c_hat = c_dec_j_minus_one.size();
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
-		checkArgument(delta <= delta_max,
-				"Each partially decrypted vote must not have more elements than the electoral board public key. [delta: %s, delta_max: %s]",
-				delta, delta_max);
-		checkArgument(delta_max <= delta_sup,
-				"The electoral board public key must not have more elements than the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
-				delta_max, delta_sup);
 		// Corresponds to bb not in L_bb_j
 		checkArgument(!ballotBoxService.isMixed(bb), "The ballot box has already been mixed by the control component. [ballotBoxId: %s]", bb);
 
-		// Operations.
-		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = EL_pk.stream()
-				.map(EL_pk_k -> new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_k.getKeyElements().subList(0, delta_max))))
-				.toList();
-
+		// Operation.
 		// The specification uses 1 indexing, but we are bound to 0 indexing
 		final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(
-				Streams.concat(EL_pk_prime.subList(j - 1, EL_pk_prime.size()).stream(), Stream.of(EB_pk))
+				Streams.concat(EL_pk_vector.subList(j - 1, EL_pk_vector.size()).stream(), Stream.of(EB_pk))
 						.collect(GroupVector.toGroupVector()));
 
 		final List<String> i_aux = Arrays.asList(ee, bb, "MixDecOnline", integerToString(j));

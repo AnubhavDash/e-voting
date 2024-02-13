@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,10 +15,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -35,26 +32,18 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 	private static final int DELTA_MAX = 1;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final Random random = RandomFactory.createRandom();
-	private String verificationCardId;
 	private ElGamalMultiRecipientCiphertext encryptedVote;
 	private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
 	private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-	private GqElement verificationCardPublicKey;
-	private ElGamalMultiRecipientPublicKey electionPublicKey;
-	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 	private ExponentiationProof exponentiationProof;
 	private PlaintextEqualityProof plaintextEqualityProof;
 
 	@BeforeEach
 	void setUp() {
-		verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 		final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 		exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 		encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
-		verificationCardPublicKey = gqGroupGenerator.genMember();
-		electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
-		choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
 		exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember());
 		plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(2));
@@ -64,40 +53,13 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 	@DisplayName("valid parameters does not throw")
 	void validParams() {
 		final VerifyBallotCCRInput.Builder builder = new VerifyBallotCCRInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-				.setVerificationCardPublicKey(verificationCardPublicKey)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.setExponentiationProof(exponentiationProof)
 				.setPlaintextEqualityProof(plaintextEqualityProof);
 
 		assertDoesNotThrow(builder::build);
-	}
-
-	@Test
-	@DisplayName("wrong size encrypted vote throws IllegalArgumentException")
-	void wrongSizeEncryptedVote() {
-		final ElGamalMultiRecipientCiphertext wrongEncryptedVote = elGamalGenerator.genRandomCiphertext(2);
-		final VerifyBallotCCRInput.Builder builder = new VerifyBallotCCRInput.Builder()
-				.setVerificationCardId(verificationCardId)
-				.setEncryptedVote(wrongEncryptedVote)
-				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
-				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-				.setVerificationCardPublicKey(verificationCardPublicKey)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.setExponentiationProof(exponentiationProof)
-				.setPlaintextEqualityProof(plaintextEqualityProof);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals(String.format(
-						"The number of allowed write-ins plus one must be smaller than or equal to the maximum number of write-ins plus one. [delta: %s, delta_max: %s]",
-						wrongEncryptedVote.size(),
-						electionPublicKey.size()),
-				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -106,13 +68,9 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 		final ExponentiationProof otherExponentiationProof = new ExponentiationProof(otherZqGroupGenerator.genRandomZqElementMember(),
 				otherZqGroupGenerator.genRandomZqElementMember());
 		final VerifyBallotCCRInput.Builder shortBuilder = new VerifyBallotCCRInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-				.setVerificationCardPublicKey(verificationCardPublicKey)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.setExponentiationProof(otherExponentiationProof)
 				.setPlaintextEqualityProof(plaintextEqualityProof);
 
@@ -127,13 +85,9 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 		final PlaintextEqualityProof otherPlaintextEqualityProof = new PlaintextEqualityProof(otherZqGroupGenerator.genRandomZqElementMember(),
 				otherZqGroupGenerator.genRandomZqElementVector(2));
 		final VerifyBallotCCRInput.Builder shortBuilder = new VerifyBallotCCRInput.Builder()
-				.setVerificationCardId(verificationCardId)
 				.setEncryptedVote(encryptedVote)
 				.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-				.setVerificationCardPublicKey(verificationCardPublicKey)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.setExponentiationProof(exponentiationProof)
 				.setPlaintextEqualityProof(otherPlaintextEqualityProof);
 

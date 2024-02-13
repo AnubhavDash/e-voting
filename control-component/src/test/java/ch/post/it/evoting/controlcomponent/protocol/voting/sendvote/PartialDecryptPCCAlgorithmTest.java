@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -63,7 +62,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final int PSI = 5;
 
 	private static final int DELTA = 1;
-	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
 	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = mock(PrimesMappingTableAlgorithms.class);
@@ -82,6 +80,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	class PartialDecryptPCCTest {
 
 		private final Random random = RandomFactory.createRandom();
+		ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 		private PartialDecryptPCCInput input;
 		private DecryptPCCContext context;
 		private String electionEventId;
@@ -89,7 +88,6 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		private String verificationCardId;
 		private PrimesMappingTable primesMappingTable;
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
-		ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
 		@BeforeEach
 		void setUp() {
@@ -98,7 +96,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
 			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
-			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP, random);
+			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI, random);
 			primesMappingTable = genPrimesMappingTable(gqGroup, 1);
 			electionPublicKey = elGamalGenerator.genRandomPublicKey(DELTA);
 			choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(PSI);
@@ -250,7 +248,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 
-			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP, random);
+			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI, random);
 			secretKey = keyPair.getPrivateKey();
 			publicKey = keyPair.getPublicKey();
 		}
@@ -317,7 +315,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("different secret and public keys size throws IllegalArgumentException")
 		void differentSecretAndPublicKeySizes() {
-			final ElGamalMultiRecipientKeyPair longKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP + 1, random);
+			final ElGamalMultiRecipientKeyPair longKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI + 1, random);
 			final PartialDecryptPCCInput.Builder longBuilder = new PartialDecryptPCCInput.Builder()
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
@@ -329,7 +327,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			assertEquals("CCRj Choice Return Codes encryption secret key and public key must have the same size.",
 					Throwables.getRootCause(longException).getMessage());
 
-			final ElGamalMultiRecipientKeyPair shortKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP - 1, random);
+			final ElGamalMultiRecipientKeyPair shortKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI - 1, random);
 			final PartialDecryptPCCInput.Builder shortBuilder = new PartialDecryptPCCInput.Builder()
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
@@ -347,7 +345,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			final ZqElement k_id = otherZqGroupGenerator.genRandomZqElementMember();
 			final ElGamalMultiRecipientCiphertext otherExponentiatedEncryptedVote = otherEncryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext otherEncryptedPartialChoiceReturnCodes = otherGroupElGamalGenerator.genRandomCiphertext(PSI);
-			final ElGamalMultiRecipientKeyPair otherKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, PSI_SUP, random);
+			final ElGamalMultiRecipientKeyPair otherKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, PSI, random);
 
 			return Stream.of(
 					Arguments.of(otherEncryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, publicKey),
@@ -377,7 +375,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("different group order secret key")
 		void differentOrderSecretKey() {
-			final ElGamalMultiRecipientKeyPair otherKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, PSI_SUP, random);
+			final ElGamalMultiRecipientKeyPair otherKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(otherGqGroup, PSI, random);
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
@@ -392,7 +390,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("not matching keys")
 		void notMatchingKeys() {
-			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI_SUP, random);
+			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, PSI, random);
 			final PartialDecryptPCCInput.Builder builder = new PartialDecryptPCCInput.Builder()
 					.setEncryptedVote(encryptedVote)
 					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
@@ -414,11 +412,11 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			exponentiatedGammas = gqGroupGenerator.genRandomGqElementVector(PSI_SUP);
+			exponentiatedGammas = gqGroupGenerator.genRandomGqElementVector(PSI);
 
 			final ZqElement e = zqGroupGenerator.genRandomZqElementMember();
 			final ZqElement z = zqGroupGenerator.genRandomZqElementMember();
-			exponentiationProofs = Stream.generate(() -> new ExponentiationProof(e, z)).limit(PSI_SUP).collect(GroupVector.toGroupVector());
+			exponentiationProofs = Stream.generate(() -> new ExponentiationProof(e, z)).limit(PSI).collect(GroupVector.toGroupVector());
 		}
 
 		@Test
@@ -437,13 +435,13 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("exponentiated gammas and exponentiation proofs of different size throws IllegalArgumentException")
 		void differentSizeGammasAndExponentiationProofs() {
-			final GroupVector<GqElement, GqGroup> tooLongGammas = gqGroupGenerator.genRandomGqElementVector(PSI_SUP + 1);
+			final GroupVector<GqElement, GqGroup> tooLongGammas = gqGroupGenerator.genRandomGqElementVector(PSI + 1);
 			final IllegalArgumentException tooLongGammasException = assertThrows(IllegalArgumentException.class,
 					() -> new PartialDecryptPCCOutput(tooLongGammas, exponentiationProofs));
 			assertEquals("There must be as many exponentiated gammas as there are exponentiation proofs.",
 					Throwables.getRootCause(tooLongGammasException).getMessage());
 
-			final GroupVector<GqElement, GqGroup> tooShortGammas = gqGroupGenerator.genRandomGqElementVector(PSI_SUP - 1);
+			final GroupVector<GqElement, GqGroup> tooShortGammas = gqGroupGenerator.genRandomGqElementVector(PSI - 1);
 			final IllegalArgumentException tooShortGammasException = assertThrows(IllegalArgumentException.class,
 					() -> new PartialDecryptPCCOutput(tooShortGammas, exponentiationProofs));
 			assertEquals("There must be as many exponentiated gammas as there are exponentiation proofs.",
@@ -453,7 +451,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 		@Test
 		@DisplayName("different group order throws IllegalArgumentException")
 		void differentGroupOrder() {
-			final GroupVector<GqElement, GqGroup> otherGammas = otherGqGroupGenerator.genRandomGqElementVector(PSI_SUP);
+			final GroupVector<GqElement, GqGroup> otherGammas = otherGqGroupGenerator.genRandomGqElementVector(PSI);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new PartialDecryptPCCOutput(otherGammas, exponentiationProofs));

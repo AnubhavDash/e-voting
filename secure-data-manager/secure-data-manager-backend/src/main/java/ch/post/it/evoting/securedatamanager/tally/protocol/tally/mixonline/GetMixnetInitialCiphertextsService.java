@@ -59,7 +59,7 @@ public class GetMixnetInitialCiphertextsService {
 	}
 
 	/**
-	 * Invoke the GetMixnetInitialCiphertexts algorithm.
+	 * Invokes the GetMixnetInitialCiphertexts algorithm.
 	 *
 	 * @param electionEventId                   the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetContext        the verification card set context. Must be non-null.
@@ -80,7 +80,8 @@ public class GetMixnetInitialCiphertextsService {
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 		verifyConsistency(encryptionGroup, electionEventId, ballotBoxId, controlComponentBallotBoxPayloads);
 
-		final int numberOfAllowedWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(verificationCardSetContext.getPrimesMappingTable());
+		final int numberOfEligibleVoters = verificationCardSetContext.getNumberOfVotingCards();
+		final int numberOfWriteInsPlusOne = primesMappingTableAlgorithms.getDelta(verificationCardSetContext.getPrimesMappingTable());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 
@@ -91,9 +92,8 @@ public class GetMixnetInitialCiphertextsService {
 						EncryptedVerifiableVote::encryptedVote));
 
 		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
-				numberOfAllowedWriteInsPlusOne);
-		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotesMap,
-				electionPublicKey);
+				numberOfEligibleVoters, numberOfWriteInsPlusOne, electionPublicKey);
+		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(confirmedEncryptedVotesMap);
 
 		LOGGER.debug("Performing getMixnetInitialCiphertexts algorithm... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 

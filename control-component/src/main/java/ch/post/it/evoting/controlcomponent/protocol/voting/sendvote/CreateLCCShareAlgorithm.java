@@ -71,22 +71,25 @@ public class CreateLCCShareAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.encryptionGroup().equals(input.partialChoiceReturnCodes().getGroup()),
+				"The context and input must have the same group.");
+
 		// Context.
-		final GqGroup encryptionGroup = context.encryptionGroup();
-		final BigInteger q = encryptionGroup.getQ();
+		final GqGroup p_q_g = context.encryptionGroup();
+		final BigInteger q = p_q_g.getQ();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
+		final String vc_id = context.verificationCardId();
 		final List<String> tau_hat = context.blankCorrectnessInformation();
 		final int psi = tau_hat.size();
-		final PartialChoiceReturnCodeAllowList L_pCC = context.pCCAllowList();
 
 		// Input.
+		final PartialChoiceReturnCodeAllowList L_pCC = input.pCCAllowList();
 		final GroupVector<GqElement, GqGroup> pCC_id = input.partialChoiceReturnCodes();
 		final ZqElement k_j_prime = input.ccrjReturnCodesGenerationSecretKey();
-		final String vc_id = input.verificationCardId();
 
 		// Cross-checks.
-		checkArgument(encryptionGroup.equals(pCC_id.getGroup()), "The context and input must have the same group.");
 		checkArgument(pCC_id.size() == psi, "The number of partial choice return codes must be equal to psi. [psi: %s]", psi);
 
 		// Require.

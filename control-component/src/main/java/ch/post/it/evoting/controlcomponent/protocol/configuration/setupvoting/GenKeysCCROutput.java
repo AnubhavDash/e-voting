@@ -15,6 +15,13 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 /**
  * Holds the output of the GenKeysCCR algorithm.
+ *
+ * <ul>
+ *     <li>pk<sub>CCRj</sub>, CCR<sub>j</sub> Choice Return Codes encryption public key. Not null.</li>
+ *     <li>sk<sub>CCRj</sub>, CCR<sub>j</sub> Choice Return Codes encryption secret key. Not null.</li>
+ *     <li>k'<sub>j</sub>, CCR<sub>j</sub> Return Codes Generation secret key. Not null.</li>
+ *     <li>&pi;<sub>pkCCR,j</sub>, CCR<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
+ * </ul>
  */
 public record GenKeysCCROutput(ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair,
 							   ZqElement ccrjReturnCodesGenerationSecretKey,

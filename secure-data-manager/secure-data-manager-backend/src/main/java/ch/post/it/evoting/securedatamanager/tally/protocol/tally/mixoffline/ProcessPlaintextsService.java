@@ -42,7 +42,7 @@ public class ProcessPlaintextsService {
 	}
 
 	/**
-	 * Invoke the ProcessPlaintexts algorithm.
+	 * Invokes the ProcessPlaintexts algorithm.
 	 *
 	 * @param electionEventId              the identifier of the election. Must be non-null and a valid UUID.
 	 * @param ballotId                     the identifier of the ballot. Must be non-null and a valid UUID.
@@ -68,7 +68,7 @@ public class ProcessPlaintextsService {
 
 		final GqGroup encryptionGroup = electionEventContextPayloadService.loadEncryptionGroup(electionEventId);
 
-		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(encryptionGroup, electionEventId, ballotBoxId, primesMappingTable);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = tallyComponentShufflePayload.getVerifiablePlaintextDecryption()
 				.getDecryptedVotes();

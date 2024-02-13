@@ -4,6 +4,8 @@
 package ch.post.it.evoting.controlcomponent.protocol.voting.sendvote;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -14,7 +16,6 @@ import java.util.Optional;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -22,15 +23,15 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
  *
  * <ul>
  *     <li>(p, q, g), the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>
- *     <li>j, the CCR's index.</li>
- *     <li>j_hat, the other CCR's indeces. Not null and not empty.</li>
+ *     <li>j, the CCR's index. In range [1, 4].</li>
+ *     <li>j&#770;, the other CCR's indeces. Not null and not empty.</li>
  *     <li>ee, the election event id. Not null and a valid UUID.</li>
  *     <li>vcs, the verification card set id. Not null and a valid UUID.</li>
  *     <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
  *     <li>pTable, the primes mapping table of size n. Not null.</li>
  *     <li>EL<sub>pk</sub>, the election public key of size &delta;<sub>max</sub>. Not null.</li>
  *     <li>pk<sub>CCR</sub>, the choice return codes encryption public key of size &psi;<sub>max</sub>. Not null.</li>
- *     <li>(pk<sub>CCR_j_1_hat</sub>, pk<sub>CCR_j_2_hat</sub>, pk<sub>CCR_j_3_hat</sub>), the other CCR's Choice Return Codes encryption keys. Not null.</li>
+ *     <li>(pk<sub>CCR_j&#770;_1</sub>, pk<sub>CCR_j&#770;_2</sub>, pk<sub>CCR_j&#770;_3</sub>), the other CCR's Choice Return Codes encryption keys. Not null.</li>
  * </ul>
  */
 public class DecryptPCCContext {
@@ -62,23 +63,23 @@ public class DecryptPCCContext {
 		this.otherCcrChoiceReturnCodesEncryptionKeys = otherCcrChoiceReturnCodesEncryptionKeys;
 	}
 
-	GqGroup getEncryptionGroup() {
+	public GqGroup getEncryptionGroup() {
 		return encryptionGroup;
 	}
 
-	int getNodeId() {
+	public int getNodeId() {
 		return nodeId;
 	}
 
-	List<Integer> getOtherNodeIds() {
-		return otherNodeIds;
+	public List<Integer> getOtherNodeIds() {
+		return List.copyOf(otherNodeIds);
 	}
 
-	String getElectionEventId() {
+	public String getElectionEventId() {
 		return electionEventId;
 	}
 
-	String getVerificationCardSetId() {
+	public String getVerificationCardSetId() {
 		return verificationCardSetId;
 	}
 
@@ -86,15 +87,15 @@ public class DecryptPCCContext {
 		return verificationCardId;
 	}
 
-	PrimesMappingTable getPrimesMappingTable() {
+	public PrimesMappingTable getPrimesMappingTable() {
 		return primesMappingTable;
 	}
 
-	ElGamalMultiRecipientPublicKey getElectionPublicKey() {
+	public ElGamalMultiRecipientPublicKey getElectionPublicKey() {
 		return electionPublicKey;
 	}
 
-	ElGamalMultiRecipientPublicKey getChoiceReturnCodesEncryptionPublicKey() {
+	public ElGamalMultiRecipientPublicKey getChoiceReturnCodesEncryptionPublicKey() {
 		return choiceReturnCodesEncryptionPublicKey;
 	}
 
@@ -175,14 +176,14 @@ public class DecryptPCCContext {
 			checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
 					"The primes mapping table's group must be equal to the encryption group.");
 
-			final int delta_sup = VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
+			final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 			checkArgument(electionPublicKey.size() <= delta_sup,
 					"The election public key must not have more elements than the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 					electionPublicKey.size(), delta_sup);
 
-			checkArgument(choiceReturnCodesEncryptionPublicKey.size() <= VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+			checkArgument(choiceReturnCodesEncryptionPublicKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 					"The choice return codes encryption public key size must be smaller than or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
-					choiceReturnCodesEncryptionPublicKey.size(), VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+					choiceReturnCodesEncryptionPublicKey.size(), MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 
 			final List<Integer> otherNodeIds = NODE_IDS.stream().filter(j -> !j.equals(nodeId)).toList();
 			checkArgument(otherNodeIds.size() == NODE_IDS.size() - 1,
@@ -190,7 +191,8 @@ public class DecryptPCCContext {
 
 			checkArgument(otherCcrChoiceReturnCodesEncryptionKeys == null || otherCcrChoiceReturnCodesEncryptionKeys.size() == 3,
 					"There must be exactly 3 vectors of other CCR's Choice Return Codes encryption keys.");
-			checkArgument(otherCcrChoiceReturnCodesEncryptionKeys == null || otherCcrChoiceReturnCodesEncryptionKeys.allEqual(ElGamalMultiRecipientPublicKey::size),
+			checkArgument(otherCcrChoiceReturnCodesEncryptionKeys == null || otherCcrChoiceReturnCodesEncryptionKeys.allEqual(
+							ElGamalMultiRecipientPublicKey::size),
 					"All other CCR's Choice Return Codes encryption keys must have the same size.");
 
 			return new DecryptPCCContext(encryptionGroup, nodeId, otherNodeIds, electionEventId, verificationCardSetId, verificationCardId,

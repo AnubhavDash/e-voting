@@ -49,7 +49,7 @@ public class CombineEncLongCodeSharesService {
 	}
 
 	/**
-	 * Invoke the CombineEncLongCodeShares algorithm.
+	 * Invokes the CombineEncLongCodeShares algorithm.
 	 *
 	 * @param electionEventId                        the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId                  the verification card set id. Must be non-null and a valid UUID.

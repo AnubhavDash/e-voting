@@ -6,55 +6,54 @@ package ch.post.it.evoting.controlcomponent.protocol.configuration.setupvoting;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
 /**
  * Regroups the output values returned by the GenEncLongCodeShares algorithm.
  *
  * <ul>
- * <li>K<sub>j</sub> the vector of Voter Choice Return Code Generation public keys.</li>
- * <li>Kc<sub>j</sub> the vector of Voter Vote Cast Return Code Generation public keys.</li>
- * <li>C<sub>expPCC,j</sub> the vector of exponentiated, encrypted, hashed partial Choice Return Codes key.</li>
- * <li>&pi;<sub>expPCC,j</sub> the proofs of correct exponentiation of the partial Choice Return Codes.</li>
- * <li>C<sub>expCK,j</sub> the vector of exponentiated, encrypted, hashed Confirmation Keys.</li>
- * <li>&pi;<sub>expCK,j</sub> the proofs of  correct exponentiation of the Confirmation Keys.</li>
+ *     <li>K<sub>j</sub>, the vector of Voter Choice Return Code Generation public keys. Not null.</li>
+ *     <li>Kc<sub>j</sub>, the vector of Voter Vote Cast Return Code Generation public keys. Not null.</li>
+ *     <li>C<sub>expPCC,j</sub>, the vector of exponentiated, encrypted, hashed partial Choice Return Codes key. Not null.</li>
+ *     <li>&pi;<sub>expPCC,j</sub>, the proofs of correct exponentiation of the partial Choice Return Codes. Not null.</li>
+ *     <li>C<sub>expCK,j</sub>, the vector of exponentiated, encrypted, hashed Confirmation Keys. Not null.</li>
+ *     <li>&pi;<sub>expCK,j</sub>, the proofs of  correct exponentiation of the Confirmation Keys. Not null.</li>
  * </ul>
  */
 public class GenEncLongCodeSharesOutput {
-	private final List<GqElement> voterChoiceReturnCodeGenerationPublicKeys;
-	private final List<GqElement> voterVoteCastReturnCodeGenerationPublicKeys;
+	private final GroupVector<GqElement, GqGroup> voterChoiceReturnCodeGenerationPublicKeys;
+	private final GroupVector<GqElement, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodes;
-	private final List<ExponentiationProof> proofsCorrectExponentiationPartialChoiceReturnCodes;
+	private final GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationPartialChoiceReturnCodes;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeys;
-	private final List<ExponentiationProof> proofsCorrectExponentiationConfirmationKeys;
+	private final GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationConfirmationKeys;
 
 	private GenEncLongCodeSharesOutput(
-			final List<GqElement> voterChoiceReturnCodeGenerationPublicKeys,
-			final List<GqElement> voterVoteCastReturnCodeGenerationPublicKeys,
+			final GroupVector<GqElement, GqGroup> voterChoiceReturnCodeGenerationPublicKeys,
+			final GroupVector<GqElement, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodes,
-			final List<ExponentiationProof> proofsCorrectExponentiationPartialChoiceReturnCodes,
+			final GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationPartialChoiceReturnCodes,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeys,
-			final List<ExponentiationProof> proofsCorrectExponentiationConfirmationKeys) {
+			final GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationConfirmationKeys) {
 
-		this.voterChoiceReturnCodeGenerationPublicKeys = List.copyOf(voterChoiceReturnCodeGenerationPublicKeys);
-		this.voterVoteCastReturnCodeGenerationPublicKeys = List.copyOf(voterVoteCastReturnCodeGenerationPublicKeys);
-		this.exponentiatedEncryptedHashedPartialChoiceReturnCodes = GroupVector.from(exponentiatedEncryptedHashedPartialChoiceReturnCodes);
-		this.proofsCorrectExponentiationPartialChoiceReturnCodes = List.copyOf(proofsCorrectExponentiationPartialChoiceReturnCodes);
-		this.exponentiatedEncryptedHashedConfirmationKeys = GroupVector.from(exponentiatedEncryptedHashedConfirmationKeys);
-		this.proofsCorrectExponentiationConfirmationKeys = List.copyOf(proofsCorrectExponentiationConfirmationKeys);
+		this.voterChoiceReturnCodeGenerationPublicKeys = voterChoiceReturnCodeGenerationPublicKeys;
+		this.voterVoteCastReturnCodeGenerationPublicKeys = voterVoteCastReturnCodeGenerationPublicKeys;
+		this.exponentiatedEncryptedHashedPartialChoiceReturnCodes = exponentiatedEncryptedHashedPartialChoiceReturnCodes;
+		this.proofsCorrectExponentiationPartialChoiceReturnCodes = proofsCorrectExponentiationPartialChoiceReturnCodes;
+		this.exponentiatedEncryptedHashedConfirmationKeys = exponentiatedEncryptedHashedConfirmationKeys;
+		this.proofsCorrectExponentiationConfirmationKeys = proofsCorrectExponentiationConfirmationKeys;
 	}
 
-	public final List<GqElement> getVoterChoiceReturnCodeGenerationPublicKeys() {
+	public final GroupVector<GqElement, GqGroup> getVoterChoiceReturnCodeGenerationPublicKeys() {
 		return voterChoiceReturnCodeGenerationPublicKeys;
 	}
 
-	public final List<GqElement> getVoterVoteCastReturnCodeGenerationPublicKeys() {
+	public final GroupVector<GqElement, GqGroup> getVoterVoteCastReturnCodeGenerationPublicKeys() {
 		return voterVoteCastReturnCodeGenerationPublicKeys;
 	}
 
@@ -62,7 +61,7 @@ public class GenEncLongCodeSharesOutput {
 		return exponentiatedEncryptedHashedPartialChoiceReturnCodes;
 	}
 
-	public final List<ExponentiationProof> getProofsCorrectExponentiationPartialChoiceReturnCodes() {
+	public final GroupVector<ExponentiationProof, ZqGroup> getProofsCorrectExponentiationPartialChoiceReturnCodes() {
 		return proofsCorrectExponentiationPartialChoiceReturnCodes;
 	}
 
@@ -70,7 +69,7 @@ public class GenEncLongCodeSharesOutput {
 		return exponentiatedEncryptedHashedConfirmationKeys;
 	}
 
-	public final List<ExponentiationProof> getProofsCorrectExponentiationConfirmationKeys() {
+	public final GroupVector<ExponentiationProof, ZqGroup> getProofsCorrectExponentiationConfirmationKeys() {
 		return proofsCorrectExponentiationConfirmationKeys;
 	}
 
@@ -78,19 +77,20 @@ public class GenEncLongCodeSharesOutput {
 	 * Builder performing input validations and cross-validations before constructing a {@link GenEncLongCodeSharesOutput}.
 	 */
 	public static class Builder {
-		private List<GqElement> voterChoiceReturnCodeGenerationPublicKeys;
-		private List<GqElement> voterVoteCastReturnCodeGenerationPublicKeys;
+		private GroupVector<GqElement, GqGroup> voterChoiceReturnCodeGenerationPublicKeys;
+		private GroupVector<GqElement, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodes;
-		private List<ExponentiationProof> proofsCorrectExponentiationPartialChoiceReturnCodes;
+		private GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationPartialChoiceReturnCodes;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeys;
-		private List<ExponentiationProof> proofsCorrectExponentiationConfirmationKeys;
+		private GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationConfirmationKeys;
 
-		public Builder setVoterChoiceReturnCodeGenerationPublicKeys(final List<GqElement> voterChoiceReturnCodeGenerationPublicKeys) {
+		public Builder setVoterChoiceReturnCodeGenerationPublicKeys(final GroupVector<GqElement, GqGroup> voterChoiceReturnCodeGenerationPublicKeys) {
 			this.voterChoiceReturnCodeGenerationPublicKeys = voterChoiceReturnCodeGenerationPublicKeys;
 			return this;
 		}
 
-		public Builder setVoterVoteCastReturnCodeGenerationPublicKeys(final List<GqElement> voterVoteCastReturnCodeGenerationPublicKeys) {
+		public Builder setVoterVoteCastReturnCodeGenerationPublicKeys(
+				final GroupVector<GqElement, GqGroup> voterVoteCastReturnCodeGenerationPublicKeys) {
 			this.voterVoteCastReturnCodeGenerationPublicKeys = voterVoteCastReturnCodeGenerationPublicKeys;
 			return this;
 		}
@@ -102,7 +102,7 @@ public class GenEncLongCodeSharesOutput {
 		}
 
 		public Builder setProofsCorrectExponentiationPartialChoiceReturnCodes(
-				final List<ExponentiationProof> proofsCorrectExponentiationPartialChoiceReturnCodes) {
+				final GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationPartialChoiceReturnCodes) {
 			this.proofsCorrectExponentiationPartialChoiceReturnCodes = proofsCorrectExponentiationPartialChoiceReturnCodes;
 			return this;
 		}
@@ -113,7 +113,8 @@ public class GenEncLongCodeSharesOutput {
 			return this;
 		}
 
-		public Builder setProofsCorrectExponentiationConfirmationKeys(final List<ExponentiationProof> proofsCorrectExponentiationConfirmationKeys) {
+		public Builder setProofsCorrectExponentiationConfirmationKeys(
+				final GroupVector<ExponentiationProof, ZqGroup> proofsCorrectExponentiationConfirmationKeys) {
 			this.proofsCorrectExponentiationConfirmationKeys = proofsCorrectExponentiationConfirmationKeys;
 			return this;
 		}

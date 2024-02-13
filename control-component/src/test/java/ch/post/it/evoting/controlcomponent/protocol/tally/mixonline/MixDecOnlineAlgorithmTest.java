@@ -55,6 +55,7 @@ class MixDecOnlineAlgorithmTest {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private BallotBoxService ballotBoxService;
+	private ElGamalGenerator elGamalGenerator;
 	private int n;
 	private int l;
 	private int delta_max;
@@ -62,21 +63,27 @@ class MixDecOnlineAlgorithmTest {
 	private int nodeId;
 	private String encryptedConfirmedVotesHash;
 	private List<String> encryptedConfirmedVotesHashes;
+	private ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
 	private MixDecOnlineAlgorithm mixDecOnlineAlgorithm;
 	private MixDecOnlineContext mixDecOnlineContext;
 	private MixDecOnlineInput mixDecOnlineInput;
 
 	@BeforeEach
 	void setup() {
+		elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
+
 		n = RANDOM.nextInt(4) + 2;
 		l = RANDOM.nextInt(5) + 1;
 		delta_max = l + RANDOM.nextInt(5);
 		delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 		nodeId = RANDOM.nextInt(4) + 1;
 		ballotBoxService = mock(BallotBoxService.class);
-		mixDecOnlineAlgorithm = new MixDecOnlineAlgorithm(ballotBoxService, ElGamalFactory.createElGamal(), MixnetFactory.createMixnet(), nodeId,
+		mixDecOnlineAlgorithm = new MixDecOnlineAlgorithm(ballotBoxService, ElGamalFactory.createElGamal(), MixnetFactory.createMixnet(),
 				ZeroKnowledgeProofFactory.createZeroKnowledgeProof());
+
+		ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(delta_max);
 		mixDecOnlineContext = generateMixDecryptContext(l);
+
 		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = ControlComponentVotesHashPayloadGenerator.generate(
 				mixDecOnlineContext.getElectionEventId(), mixDecOnlineContext.getBallotBoxId());
 		encryptedConfirmedVotesHash = controlComponentVotesHashPayloads.stream()
@@ -86,7 +93,7 @@ class MixDecOnlineAlgorithmTest {
 		encryptedConfirmedVotesHashes = controlComponentVotesHashPayloads.stream()
 				.map(ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash)
 				.toList();
-		mixDecOnlineInput = generateMixDecryptInput(n, l, delta_max, nodeId, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
+		mixDecOnlineInput = generateMixDecryptInput(n, l, encryptedConfirmedVotesHash, encryptedConfirmedVotesHashes);
 	}
 
 	@Test
@@ -100,11 +107,20 @@ class MixDecOnlineAlgorithmTest {
 	@DisplayName("context with different group than input throws an IllegalArgumentException")
 	void mixDecOnlineWithDifferentGroupThrows() {
 		final GqGroup otherGroup = GroupTestData.getDifferentGqGroup(GQ_GROUP);
+		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGroup);
+		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
+				() -> otherElGamalGenerator.genRandomPublicKey(delta_max)).limit(4).collect(Collectors.toList());
+		ccmElectionPublicKeys.set(nodeId - 1,
+				ElGamalMultiRecipientKeyPair.from(otherElGamalGenerator.genRandomPrivateKey(delta_max), otherGroup.getGenerator()).getPublicKey());
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = otherElGamalGenerator.genRandomPublicKey(delta_max);
 		final MixDecOnlineContext otherGroupContext = new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(otherGroup)
+				.setNodeId(nodeId)
 				.setElectionEventId(mixDecOnlineContext.getElectionEventId())
 				.setBallotBoxId(mixDecOnlineContext.getBallotBoxId())
 				.setNumberOfAllowedWriteInsPlusOne(mixDecOnlineContext.getNumberOfAllowedWriteInsPlusOne())
+				.setCcmElectionPublicKeys(GroupVector.from(ccmElectionPublicKeys))
+				.setElectoralBoardPublicKey(electoralBoardPublicKey)
 				.build();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(otherGroupContext, mixDecOnlineInput));
@@ -114,7 +130,7 @@ class MixDecOnlineAlgorithmTest {
 	@Test
 	@DisplayName("less than 2 partially decrypted votes throws an IllegalArgumentException")
 	void mixDecOnlineWithLessThanTwoPartiallyEncryptedVotesThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(1, l, delta_max, nodeId, encryptedConfirmedVotesHash,
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(1, l, encryptedConfirmedVotesHash,
 				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
@@ -125,7 +141,7 @@ class MixDecOnlineAlgorithmTest {
 	@Test
 	@DisplayName("the partially decrypted votes having an element size different from delta throws an IllegalArgumentException")
 	void mixDecryptOnlineWithPartiallyDecryptedVotesBadPhiSizeThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l + 1, delta_max, nodeId, encryptedConfirmedVotesHash,
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l + 1, encryptedConfirmedVotesHash,
 				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
@@ -139,54 +155,63 @@ class MixDecOnlineAlgorithmTest {
 	@DisplayName("the partially decrypted votes having an element size greater than delta_max throws an IllegalArgumentException")
 	void mixDecryptOnlineWithPartiallyDecryptedVotesElementSizeGreaterThanDeltaThrows() {
 		mixDecOnlineContext = generateMixDecryptContext(delta_max + 1);
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, delta_max + 1, delta_max, nodeId, encryptedConfirmedVotesHash,
+		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, delta_max + 1, encryptedConfirmedVotesHash,
 				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
-		assertEquals(
-				String.format(
-						"Each partially decrypted vote must not have more elements than the electoral board public key. [delta: %s, delta_max: %s]",
-						badMixDecOnlineInput.getPartiallyDecryptedVotes().getElementSize(), badMixDecOnlineInput.getElectoralBoardPublicKey().size()),
-				Throwables.getRootCause(exception).getMessage());
+		assertEquals("Ciphertexts must not contain more elements than the publicKey", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("delta_sup smaller than delta_max throws an IllegalArgumentException")
 	void mixDecryptOnlineWithDeltaSupSmallerThanDeltaThrows() {
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l, delta_sup + 1, nodeId, encryptedConfirmedVotesHash,
-				encryptedConfirmedVotesHashes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
+				() -> generateMixDecryptContext(delta_sup + 1));
 		assertEquals(String.format(
-						"The electoral board public key must not have more elements than the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
-						badMixDecOnlineInput.getElectoralBoardPublicKey().size(), delta_sup),
+						"The number of write-ins plus one must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, delta_sup: %s]",
+						delta_sup + 1, delta_sup),
 				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("CCMj public key not corresponding to CCMj secret key throws an IllegalArgumentException")
 	void mixDecOnlineWithBadCcmjKeyPairThrows() {
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, l);
-		final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(delta_sup);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Stream.generate(
-						() -> elGamalGenerator.genRandomPublicKey(delta_sup))
+						() -> elGamalGenerator.genRandomPublicKey(delta_max))
 				.limit(4)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 
-		final MixDecOnlineInput badMixDecOnlineInput = new MixDecOnlineInput.Builder()
-				.setPartiallyDecryptedVotes(partiallyDecryptedVotes)
+		final MixDecOnlineContext badMixDecOnlineContext = new MixDecOnlineContext.Builder()
+				.setEncryptionGroup(GQ_GROUP)
+				.setNodeId(nodeId)
+				.setElectionEventId(mixDecOnlineContext.getElectionEventId())
+				.setBallotBoxId(mixDecOnlineContext.getBallotBoxId())
+				.setNumberOfAllowedWriteInsPlusOne(mixDecOnlineContext.getNumberOfAllowedWriteInsPlusOne())
 				.setCcmElectionPublicKeys(ccmElectionPublicKeys)
 				.setElectoralBoardPublicKey(electoralBoardPublicKey)
-				.setCcmjElectionSecretKey(ccmjElectionSecretKey)
-				.setEncryptedConfirmedVotesHash(encryptedConfirmedVotesHash)
-				.setEncryptedConfirmedVotesHashes(encryptedConfirmedVotesHashes)
 				.build();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
+				() -> mixDecOnlineAlgorithm.mixDecOnline(badMixDecOnlineContext, mixDecOnlineInput));
 		assertEquals("The public key of the reconstituted CCM_j election public key pair does not correspond to the given CCM_j election public key.",
+				Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("the CCM election public keys having a different group order than the CCMj election secret key throws an IllegalArgumentException")
+	void constructWithCcmElectionPublicKeysDifferentGroupOrderThanCcmjElectionSecretKeyThrows() {
+		final ElGamalGenerator otherGroupElGamalGenerator = new ElGamalGenerator(GroupTestData.getGroupP59());
+		final ElGamalMultiRecipientPrivateKey differentCcmjElectionPrivateKey = otherGroupElGamalGenerator.genRandomPrivateKey(
+				ccmjElectionSecretKey.size());
+		final MixDecOnlineInput.Builder builderWithDifferentCcmjElectionPrivateKey = new MixDecOnlineInput.Builder()
+				.setPartiallyDecryptedVotes(mixDecOnlineInput.getPartiallyDecryptedVotes())
+				.setCcmjElectionSecretKey(differentCcmjElectionPrivateKey)
+				.setEncryptedConfirmedVotesHash(encryptedConfirmedVotesHash)
+				.setEncryptedConfirmedVotesHashes(encryptedConfirmedVotesHashes);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builderWithDifferentCcmjElectionPrivateKey::build);
+		assertEquals("The partially decrypted votes must have the same group order as the CCM_j election secret key.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -203,11 +228,18 @@ class MixDecOnlineAlgorithmTest {
 	private MixDecOnlineContext generateMixDecryptContext(final int numberAllowedWriteInsPlusOne) {
 		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
+				() -> elGamalGenerator.genRandomPublicKey(delta_max)).limit(4).collect(Collectors.toList());
+		ccmElectionPublicKeys.set(nodeId - 1, ElGamalMultiRecipientKeyPair.from(ccmjElectionSecretKey, GQ_GROUP.getGenerator()).getPublicKey());
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 		return new MixDecOnlineContext.Builder()
 				.setEncryptionGroup(GQ_GROUP)
+				.setNodeId(nodeId)
 				.setElectionEventId(electionEventId)
 				.setBallotBoxId(ballotBoxId)
 				.setNumberOfAllowedWriteInsPlusOne(numberAllowedWriteInsPlusOne)
+				.setCcmElectionPublicKeys(GroupVector.from(ccmElectionPublicKeys))
+				.setElectoralBoardPublicKey(electoralBoardPublicKey)
 				.build();
 	}
 
@@ -217,20 +249,11 @@ class MixDecOnlineAlgorithmTest {
 	 * @param n the desired number of partially decrypted votes.
 	 * @return a {@link MixDecOnlineInput}
 	 */
-	private MixDecOnlineInput generateMixDecryptInput(final int n, final int l, final int delta_max, final int nodeId,
-			final String hvc_j, final List<String> hvc) {
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
+	private MixDecOnlineInput generateMixDecryptInput(final int n, final int l, final String hvc_j, final List<String> hvc) {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, l);
-		final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey = elGamalGenerator.genRandomPrivateKey(delta_max);
-		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = Stream.generate(
-				() -> elGamalGenerator.genRandomPublicKey(delta_max)).limit(4).collect(Collectors.toList());
-		ccmElectionPublicKeys.set(nodeId - 1, ElGamalMultiRecipientKeyPair.from(ccmjElectionSecretKey, GQ_GROUP.getGenerator()).getPublicKey());
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 
 		return new MixDecOnlineInput.Builder()
 				.setPartiallyDecryptedVotes(partiallyDecryptedVotes)
-				.setCcmElectionPublicKeys(GroupVector.from(ccmElectionPublicKeys))
-				.setElectoralBoardPublicKey(electoralBoardPublicKey)
 				.setCcmjElectionSecretKey(ccmjElectionSecretKey)
 				.setEncryptedConfirmedVotesHash(hvc_j)
 				.setEncryptedConfirmedVotesHashes(hvc)

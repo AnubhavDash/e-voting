@@ -58,7 +58,7 @@ public class GenVerDatService {
 	}
 
 	/**
-	 * Invoke the GenVerDat algorithm.
+	 * Invokes the GenVerDat algorithm.
 	 *
 	 * @param precomputeContext             the context identifiers. Must be non-null.
 	 * @param numberOfVotingCardsToGenerate the number of voting cards to generate. Must be positive.

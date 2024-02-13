@@ -73,7 +73,7 @@ public class DecryptPCCAlgorithm {
 				"The context and input must have the same group.");
 
 		// Context.
-		final GqGroup encryptionGroup = context.getEncryptionGroup();
+		final GqGroup p_q_g = context.getEncryptionGroup();
 		final List<Integer> j_hat = context.getOtherNodeIds();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
@@ -110,7 +110,7 @@ public class DecryptPCCAlgorithm {
 			final GqElement gamma_1 = E1.getGamma();
 			final GqElement gamma_2 = E2.getGamma();
 			final List<String> i_aux = Streams.concat(
-					Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(encryptionGroup, ee, vcs, pTable, EL_pk, pk_CCR)),
+					Stream.of("PartialDecryptPCC", vc_id, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 					Stream.of(integerToString(gamma_1.getValue())), E1.getPhis().stream().map(Phi_1_k -> integerToString(Phi_1_k.getValue())),
 					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(Phi_1_0_k_id.getValue())),
 					Stream.of(integerToString(gamma_2.getValue())), E2.getPhis().stream().map(Phi_2_k -> integerToString(Phi_2_k.getValue())),
@@ -123,7 +123,7 @@ public class DecryptPCCAlgorithm {
 
 			final GroupVector<ExponentiationProof, ZqGroup> pi_decPCC_k = pi_decPCC_j_hat.get(index);
 
-			final GqElement g = encryptionGroup.getGenerator();
+			final GqElement g = p_q_g.getGenerator();
 			if (IntStream.range(0, psi).parallel().anyMatch(i ->
 					!zeroKnowledgeProof.verifyExponentiation(GroupVector.of(g, gamma_2), GroupVector.of(pk_CCR_k.get(i), d_k.get(i)),
 							pi_decPCC_k.get(i), i_aux))) {

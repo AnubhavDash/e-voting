@@ -40,7 +40,7 @@ public class SetupTallyCCMAlgorithm {
 	}
 
 	/**
-	 * Generates the CCM<sub>j</sub> election key pair (EL<sub>pk,j</sub>, EL<sub>sk,j</sub>) and the Schnorr proofs of knowledge pi<sub>EL<sub>pk,
+	 * Generates the CCM<sub>j</sub> election key pair (EL<sub>pk,j</sub>, EL<sub>sk,j</sub>) and the Schnorr proofs of knowledge &pi;<sub>EL<sub>pk,
 	 * j</sub></sub>.
 	 *
 	 * @param context the {@link SetupTallyCCMContext}. Must be non-null.
@@ -52,13 +52,13 @@ public class SetupTallyCCMAlgorithm {
 		checkNotNull(context);
 
 		// Context
-		final GqGroup group = context.getEncryptionGroup();
-		final String ee = context.getElectionEventId();
+		final GqGroup p_q_g = context.getEncryptionGroup();
 		final int j = context.getNodeId();
+		final String ee = context.getElectionEventId();
 		final int delta_max = context.getMaximumNumberOfWriteInsPlusOne();
 
 		// Operation.
-		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(group, delta_max, random);
+		final ElGamalMultiRecipientKeyPair EL_pk_j_EL_sk_j = genKeyPair(p_q_g, delta_max, random);
 
 		final List<String> i_aux = List.of(ee, "SetupTallyCCM", integerToString(j));
 

@@ -7,6 +7,7 @@ import static ch.post.it.evoting.domain.SharedQueue.MESSAGE_HEADER_MESSAGE_TYPE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
@@ -32,7 +33,7 @@ import org.springframework.test.context.TestPropertySource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineAlgorithm;
+import ch.post.it.evoting.controlcomponent.protocol.tally.mixonline.VerifyMixDecOnlineService;
 import ch.post.it.evoting.controlcomponent.service.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponent.service.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -63,7 +64,7 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 	private MixDecryptMessagingService mixDecryptMessagingService;
 
 	@SpyBean
-	private VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
+	private VerifyMixDecOnlineService verifyMixDecOnlineService;
 
 	@SpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
@@ -120,7 +121,7 @@ class MixDecryptMessagingCC3ITCase extends MixDecryptMessagingTestBase {
 
 		verify(mixDecryptMessagingService, after(5000).times(1)).generateMixDecryptOnlineResponsePayload(any());
 		verify(mixDecryptService).performMixDecrypt(any(), any(), any(), any());
-		verify(verifyMixDecOnlineAlgorithm).verifyMixDecOnline(any(), any());
+		verify(verifyMixDecOnlineService).verifyMixDecOnline(any(), any(), anyInt(), any(), any(), any());
 		verify(signatureKeystoreService, times(6)).verifySignature(any(), any(), any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
