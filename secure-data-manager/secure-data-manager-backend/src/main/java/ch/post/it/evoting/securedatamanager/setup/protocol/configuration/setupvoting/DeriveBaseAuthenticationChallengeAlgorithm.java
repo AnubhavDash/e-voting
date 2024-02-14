@@ -8,12 +8,11 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByte
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ExtendedAuthenticationFactorValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.primitives.Bytes.concat;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-
-import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -76,7 +75,7 @@ public class DeriveBaseAuthenticationChallengeAlgorithm {
 
 		// Operation.
 		final byte[] salt_auth = cutToBitLength(hash.recursiveHash(HashableString.from(ee), HashableString.from("hAuth")), 128);
-		final byte[] k = Bytes.concat(stringToByteArray(EA_id), stringToByteArray("Auth"), stringToByteArray(SVK_id));
+		final byte[] k = concat(stringToByteArray(EA_id), stringToByteArray("Auth"), stringToByteArray(SVK_id));
 		final byte[] bhAuth_id = argon2.getArgon2id(k, salt_auth);
 		
 		return base64.base64Encode(bhAuth_id);
