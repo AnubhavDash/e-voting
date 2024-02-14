@@ -344,11 +344,12 @@ public class VotingCardListMapper {
 			final Map<PrimeGqElement, String> encodedVotingOptionToChoiceCodeMap,
 			final ElectionInformationType configurationElectionInformationType) {
 
-		// find all write-in aliases for all primes mapping table entries
+		// find all write-in aliases of this election
 		final Set<String> allWriteInAliases = primesMappingTable.getPTable().stream()
 				.parallel()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.map(PrimesMappingTableEntry::actualVotingOption)
+				.filter(actualVotingOption -> actualVotingOption.startsWith(electionIdentification))
 				.collect(Collectors.toSet());
 		checkState(allWriteInAliases.size() == configurationElectionInformationType.getWriteInCandidate().size(),
 				"The number of write-in aliases must be equal to the number of write-in candidates for the election. [electionIdentification: %s]",
