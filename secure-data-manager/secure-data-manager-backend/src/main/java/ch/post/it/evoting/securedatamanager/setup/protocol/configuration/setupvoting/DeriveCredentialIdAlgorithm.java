@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.ByteArrays.cutToBitLength;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -14,7 +15,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.utils.ByteArrays;
 import ch.post.it.evoting.cryptoprimitives.math.Base16;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -58,13 +58,12 @@ public class DeriveCredentialIdAlgorithm {
 		final String SVK_id = validate(startVotingKey);
 
 		// Operation.
-		final int securityLevel = 128;
 		final byte[] recursiveHash = hash.recursiveHash(HashableList.of(HashableString.from(ee), HashableString.from("credentialId")));
-		final byte[] salt = ByteArrays.cutToBitLength(recursiveHash, securityLevel);
+		final byte[] salt = cutToBitLength(recursiveHash, 128);
 
 		final byte[] bCredentialID_id = argon2.getArgon2id(stringToByteArray(SVK_id), salt);
 
-		return base16.base16Encode(ByteArrays.cutToBitLength(bCredentialID_id, securityLevel));
+		return base16.base16Encode(cutToBitLength(bCredentialID_id, 128));
 	}
 
 }
