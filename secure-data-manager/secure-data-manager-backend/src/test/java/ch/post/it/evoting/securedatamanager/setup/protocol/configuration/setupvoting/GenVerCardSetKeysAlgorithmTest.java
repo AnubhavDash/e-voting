@@ -51,7 +51,7 @@ class GenVerCardSetKeysAlgorithmTest {
 
 	private static final int NODES_NUMBER = NODE_IDS.size();
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 1) + 1;
+	private static final int PSI_MAX = RandomFactory.createRandom().genRandomInteger(PSI_SUP - 1) + 2;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String ELECTION_EVENT_ID = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 

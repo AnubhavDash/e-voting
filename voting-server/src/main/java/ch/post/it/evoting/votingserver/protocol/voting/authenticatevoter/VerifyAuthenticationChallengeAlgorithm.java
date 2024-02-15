@@ -49,18 +49,16 @@ public class VerifyAuthenticationChallengeAlgorithm {
 	/**
 	 * Verifies the authentication challenge of a given verification card.
 	 * <p>
-	 * The verification is successful if all of the following are all fulfilled:
+	 * The verification is successful if all of the following are fulfilled:
 	 *     <ul>
 	 *         <li>The number of failed authentication attempts for the given verification card must be strictly smaller than 5.</li>
-	 *         <li>The time stamp of the last successful authentication attempt must be strictly smaller than the current timestamp.</li>
-	 *         <li>The authentication challenge of the last successful authentication must be different from the current challenge.</li>
-	 *         <li>The current authentication challenge must correspond to the expected challenge for the current timestamp.</li>
+	 *         <li>The derived authentication challenge must not be in the map of used successful authentication challenges per credential ID L<sub>authChallenges</sub>.</li>
+	 *         <li>The provided derived authentication challenge must correspond to the one calculated from the server's time stamps (T<sub>1</sub>, T<sub>0</sub>, T<sub>2</sub>).</li>
 	 *     </ul>
 	 * </p>
 	 *
-	 * @param context the {@link VerifyAuthenticationChallengeContext} containing the election event id and the authentication step. Must be
-	 *                non-null.
-	 * @param input   the {@link VerifyAuthenticationChallengeInput} containing the credential id and the challenges to be verified. Must be
+	 * @param context the {@link VerifyAuthenticationChallengeContext} containing the election event id and the credential id. Must be non-null.
+	 * @param input   the {@link VerifyAuthenticationChallengeInput} containing the authentication step, the challenges, and the nonce. Must be
 	 *                non-null.
 	 * @return {@link VerifyAuthenticationChallengeOutput} containing the result of the verification.
 	 * @throws NullPointerException if the context or the input is null.
@@ -84,7 +82,7 @@ public class VerifyAuthenticationChallengeAlgorithm {
 
 		// Operation.
 		final long TS = getTimeStamp();
-		final long T_1 = TS / 300;
+		final long T_1 = Math.floorDiv(TS, 300);
 		final long T_0 = T_1 - 1;
 		final long T_2 = T_1 + 1;
 		// Corresponds to attempts_id ← L_authAttempts(credentialID_id)
