@@ -88,7 +88,7 @@ public record GenCMTableOutput(SortedMap<String, String> returnCodesMappingTable
 
 	@Override
 	public SortedMap<String, String> returnCodesMappingTable() {
-		return ImmutableSortedMap.copyOf(returnCodesMappingTable);
+		return returnCodesMappingTable;
 	}
 
 	@Override

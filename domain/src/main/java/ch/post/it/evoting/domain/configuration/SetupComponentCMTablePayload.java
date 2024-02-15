@@ -74,7 +74,7 @@ public final class SetupComponentCMTablePayload implements SignedPayload {
 	}
 
 	public SortedMap<String, String> getReturnCodesMappingTable() {
-		return ImmutableSortedMap.copyOf(returnCodesMappingTable);
+		return returnCodesMappingTable;
 	}
 
 	public CryptoPrimitivesSignature getSignature() {

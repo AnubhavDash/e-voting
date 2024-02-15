@@ -88,7 +88,7 @@ public class GenSetupDataOutput {
 	}
 
 	public Map<String, PrimesMappingTable> getPrimesMappingTables() {
-		return Map.copyOf(primesMappingTables);
+		return primesMappingTables;
 	}
 
 	public ElGamalMultiRecipientKeyPair getSetupKeyPair() {

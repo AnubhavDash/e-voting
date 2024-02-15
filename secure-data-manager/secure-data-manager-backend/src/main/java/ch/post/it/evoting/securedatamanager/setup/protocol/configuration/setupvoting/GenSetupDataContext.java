@@ -11,6 +11,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -39,7 +40,10 @@ public class GenSetupDataContext {
 	private final int maximumSupportedNumberOfWriteInsPlusOne;
 
 	public GenSetupDataContext(final Map<String, List<PrimesMappingTableEntrySubset>> pTableEntrySubsetPerVerificationCardSetId) {
-		this.pTableEntrySubsetPerVerificationCardSetId = Map.copyOf(checkNotNull(pTableEntrySubsetPerVerificationCardSetId));
+		checkNotNull(pTableEntrySubsetPerVerificationCardSetId);
+		this.pTableEntrySubsetPerVerificationCardSetId = pTableEntrySubsetPerVerificationCardSetId.entrySet().stream()
+				.map(kv -> Map.entry(kv.getKey(), List.copyOf(kv.getValue())))
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 		this.verificationsCardSetIds = this.pTableEntrySubsetPerVerificationCardSetId.keySet().stream()
 				.map(Validations::validateUUID)
 				.sorted(String::compareTo)
@@ -57,7 +61,7 @@ public class GenSetupDataContext {
 	}
 
 	public Map<String, List<PrimesMappingTableEntrySubset>> getpTableEntrySubsetPerVerificationCardSetId() {
-		return Map.copyOf(pTableEntrySubsetPerVerificationCardSetId);
+		return pTableEntrySubsetPerVerificationCardSetId;
 	}
 
 	public int getMaximumSupportedNumberOfVotingOptions() {
