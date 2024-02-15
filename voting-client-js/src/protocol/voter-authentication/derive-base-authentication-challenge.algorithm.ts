@@ -50,8 +50,7 @@ export async function deriveBaseAuthenticationChallenge(
 	const base64Service: Base64Service = new Base64Service();
 
 	// Operation.
-	const securityLevel: number = 128;
-	const salt_auth: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "hAuth"), securityLevel);
+	const salt_auth: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "hAuth"), 128);
 
 	const k: number[] = [...stringToByteArray(EA_id).value(), ...stringToByteArray("Auth").value(), ...stringToByteArray(SVK_id).value()];
 	const bhAuth_id: ImmutableUint8Array = await argon2Service.getArgon2id(ImmutableUint8Array.from(k), salt_auth);
