@@ -4,7 +4,6 @@
 import {Location} from '@angular/common';
 import {Component, DebugElement} from '@angular/core';
 import {ComponentFixture, fakeAsync, TestBed, tick,} from '@angular/core/testing';
-import '@angular/localize/init';
 import {By} from '@angular/platform-browser';
 import {RouterTestingModule} from '@angular/router/testing';
 import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';

@@ -33,12 +33,12 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.securedatamanager.setup.domain.VerificationCardSecretKey;
-import ch.post.it.evoting.securedatamanager.setup.service.VerificationCardSecretKeyPayloadService;
-import ch.post.it.evoting.securedatamanager.setup.service.VoterInitialCodesPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.shared.service.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKey;
+import ch.post.it.evoting.securedatamanager.setup.process.VerificationCardSecretKeyPayloadService;
+import ch.post.it.evoting.securedatamanager.setup.process.VoterInitialCodesPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentTallyDataPayloadService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")

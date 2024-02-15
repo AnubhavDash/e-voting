@@ -25,7 +25,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
 
 /**
  * Tests of GenSetupDataAlgorithm.

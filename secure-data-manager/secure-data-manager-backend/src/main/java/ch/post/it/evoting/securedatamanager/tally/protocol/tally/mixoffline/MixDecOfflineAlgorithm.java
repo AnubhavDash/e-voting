@@ -39,7 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 
 /**
  * Implements the MixDecOffline algorithm.

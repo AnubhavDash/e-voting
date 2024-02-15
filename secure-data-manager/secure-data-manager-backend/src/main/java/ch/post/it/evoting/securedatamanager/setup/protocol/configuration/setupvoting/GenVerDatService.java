@@ -23,10 +23,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.securedatamanager.setup.service.SetupKeyPairService;
-import ch.post.it.evoting.securedatamanager.shared.domain.VerificationCardSet;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.setup.process.SetupKeyPairService;
+import ch.post.it.evoting.securedatamanager.setup.process.precompute.VerificationCardSet;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 /**
  * Service that invokes the GenVerDat algorithm.

@@ -24,7 +24,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
 
 @DisplayName("GenSetupDataInput constructed with")
 class GenSetupDataContextTest {

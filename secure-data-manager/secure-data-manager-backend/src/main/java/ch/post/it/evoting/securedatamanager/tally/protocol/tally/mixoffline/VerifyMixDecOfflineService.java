@@ -34,8 +34,8 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyMixDecOfflineContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsOutput;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.tally.service.IdentifierValidationService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
 @Service
 @ConditionalOnProperty("role.isTally")

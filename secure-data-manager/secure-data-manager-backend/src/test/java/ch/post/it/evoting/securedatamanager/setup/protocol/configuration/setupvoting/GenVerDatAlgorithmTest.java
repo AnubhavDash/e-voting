@@ -33,7 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.shared.service.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetServiceTestBase;
 
 /**
  * Tests of GenVerDatAlgorithm.

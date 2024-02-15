@@ -64,9 +64,9 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline.VerifyVotingClientProofsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline.GetMixnetInitialCiphertextsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.securedatamanager.shared.repository.KeystoreRepository;
-import ch.post.it.evoting.securedatamanager.shared.service.DatabaseManager;
-import ch.post.it.evoting.securedatamanager.shared.service.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManager;
+import ch.post.it.evoting.securedatamanager.shared.database.DatabaseManagerFactory;
 
 @Configuration
 public class SecureDataManagerConfig {

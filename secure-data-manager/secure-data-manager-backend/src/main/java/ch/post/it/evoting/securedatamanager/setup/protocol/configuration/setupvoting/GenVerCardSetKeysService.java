@@ -25,8 +25,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")

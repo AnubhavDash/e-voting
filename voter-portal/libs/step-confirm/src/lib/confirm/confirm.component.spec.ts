@@ -3,7 +3,6 @@
  */
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import '@angular/localize/init';
 import {By} from '@angular/platform-browser';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {FAQService} from '@vp/feature-faq';

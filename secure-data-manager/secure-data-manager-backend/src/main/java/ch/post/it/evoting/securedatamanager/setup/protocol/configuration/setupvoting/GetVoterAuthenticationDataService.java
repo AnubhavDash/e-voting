@@ -24,7 +24,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyValidation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")

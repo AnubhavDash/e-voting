@@ -26,8 +26,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
-import ch.post.it.evoting.securedatamanager.shared.service.ElectionEventContextPayloadService;
-import ch.post.it.evoting.securedatamanager.tally.service.IdentifierValidationService;
+import ch.post.it.evoting.securedatamanager.shared.process.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.tally.process.decrypt.IdentifierValidationService;
 
 /**
  * Handles the mixing and decryption step of the offline mixing.

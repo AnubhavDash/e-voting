@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator;
 import ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreValidator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-import ch.post.it.evoting.securedatamanager.shared.repository.KeystoreRepository;
+import ch.post.it.evoting.securedatamanager.shared.KeystoreRepository;
 
 /**
  * Validate that the SDM context can be booted with a combination of direct trust key stores.

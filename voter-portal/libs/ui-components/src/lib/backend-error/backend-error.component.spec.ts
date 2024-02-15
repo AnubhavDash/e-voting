@@ -3,7 +3,6 @@
  */
 import {HttpClientTestingModule} from '@angular/common/http/testing';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import '@angular/localize/init';
 import {provideMockStore} from '@ngrx/store/testing';
 import {TranslationListDirective} from '@vp/ui-directives';
 import {ConfigurationService} from '@vp/ui-services';

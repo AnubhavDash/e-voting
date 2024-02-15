@@ -4,7 +4,7 @@
   -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
-<modelVersion>4.0.0</modelVersion>
+	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
@@ -95,7 +95,7 @@
 									<type>jar</type>
 									<classifier>runnable</classifier>
 									<outputDirectory>${project.build.directory}/install/sdm/</outputDirectory>
-									<destFileName>sdm-backend-runnable.jar</destFileName>
+									<destFileName>secure-data-manager-backend-runnable.jar</destFileName>
 								</artifactItem>
 							</artifactItems>
 						</configuration>

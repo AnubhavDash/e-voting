@@ -15,10 +15,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
-import ch.post.it.evoting.securedatamanager.setup.service.BallotConfigService;
-import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.setup.process.precompute.BallotConfigService;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxService;
 
 @Service
 @ConditionalOnProperty("role.isSetup")

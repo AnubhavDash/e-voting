@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
-import ch.post.it.evoting.securedatamanager.setup.domain.PrimesMappingTableEntrySubset;
 
 /**
  * Regroups the output values needed by the GenSetupData algorithm.

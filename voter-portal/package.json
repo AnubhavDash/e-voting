@@ -1,7 +1,8 @@
 {
 	"name": "@vp/root",
 	"version": "1.4.0-0-SNAPSHOT",
-	"license": "MIT",
+	"author": "Swiss Post Ltd.",
+	"license": "(c) Copyright 2024 Swiss Post Ltd.",
 	"scripts": {
 		"force-resolutions": "npx npm-force-resolutions",
 		"start": "nx serve",

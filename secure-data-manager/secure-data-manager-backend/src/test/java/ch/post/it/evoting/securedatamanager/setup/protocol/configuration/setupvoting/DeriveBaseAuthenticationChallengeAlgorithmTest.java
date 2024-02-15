@@ -35,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
-import ch.post.it.evoting.securedatamanager.setup.service.CantonConfigConfigService;
+import ch.post.it.evoting.securedatamanager.setup.process.CantonConfigConfigService;
 
 @DisplayName("Calling deriveExtendedAuthenticationChallenge")
 class DeriveBaseAuthenticationChallengeAlgorithmTest {

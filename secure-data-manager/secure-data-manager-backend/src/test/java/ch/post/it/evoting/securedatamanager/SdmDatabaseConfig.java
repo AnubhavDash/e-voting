@@ -14,21 +14,17 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.web.client.RestTemplate;
 
-import ch.post.it.evoting.securedatamanager.online.service.EncryptedLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.online.service.VotingCardSetDownloadService;
-import ch.post.it.evoting.securedatamanager.setup.service.BallotDataGeneratorService;
-import ch.post.it.evoting.securedatamanager.setup.service.ElectionEventDataGeneratorService;
-import ch.post.it.evoting.securedatamanager.setup.service.EncryptedNodeLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.setup.service.ReturnCodesPayloadsGeneratedService;
-import ch.post.it.evoting.securedatamanager.setup.service.VotingCardSetGenerateBallotService;
-import ch.post.it.evoting.securedatamanager.setup.service.VotingCardSetGenerateService;
-import ch.post.it.evoting.securedatamanager.setup.service.VotingCardSetSignService;
-import ch.post.it.evoting.securedatamanager.shared.repository.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.shared.repository.SetupComponentVerificationDataPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.shared.repository.VotingCardSetRepository;
-import ch.post.it.evoting.securedatamanager.shared.service.ConfigurationEntityStatusService;
-import ch.post.it.evoting.securedatamanager.shared.service.IdleStatusService;
-import ch.post.it.evoting.securedatamanager.shared.service.PathResolver;
+import ch.post.it.evoting.securedatamanager.online.process.download.EncryptedLongReturnCodeSharesDownloadService;
+import ch.post.it.evoting.securedatamanager.online.process.download.VotingCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.BallotDataGeneratorService;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.EncryptedNodeLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.setup.process.generate.VotingCardSetGenerateBallotService;
+import ch.post.it.evoting.securedatamanager.setup.process.preconfigure.ElectionEventDataGeneratorService;
+import ch.post.it.evoting.securedatamanager.shared.process.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.SetupComponentVerificationDataPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.VotingCardSetRepository;
+import ch.post.it.evoting.securedatamanager.shared.process.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.shared.process.PathResolver;
 
 /**
  * MVC Configuration
@@ -55,12 +51,11 @@ public class SdmDatabaseConfig {
 	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
 			final PathResolver pathResolver,
-			final IdleStatusService idleStatusService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
+			final EncryptedLongReturnCodeSharesDownloadService encryptedLongReturnCodeSharesDownloadService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileRepository setupComponentVerificationDataPayloadFileRepository) {
-		return new VotingCardSetDownloadService(pathResolver, idleStatusService, votingCardSetRepository, encryptedLongReturnCodeSharesService,
+		return new VotingCardSetDownloadService(pathResolver, votingCardSetRepository, encryptedLongReturnCodeSharesDownloadService,
 				configurationEntityStatusService, setupComponentVerificationDataPayloadFileRepository);
 	}
 
@@ -72,24 +67,6 @@ public class SdmDatabaseConfig {
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		return new VotingCardSetGenerateBallotService(ballotBoxRepository, votingCardSetRepository, ballotDataGeneratorService,
 				configurationEntityStatusService);
-	}
-
-	@Bean
-	public VotingCardSetGenerateService votingCardSetGenerateService(
-			final IdleStatusService idleStatusService,
-			final VotingCardSetRepository votingCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService,
-			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
-		return new VotingCardSetGenerateService(idleStatusService, votingCardSetRepository, configurationEntityStatusService,
-				votingCardSetGenerateBallotService, returnCodesPayloadsGeneratedService);
-	}
-
-	@Bean
-	public VotingCardSetSignService votingCardSetSignService(
-			final VotingCardSetRepository votingCardSetRepository,
-			final ConfigurationEntityStatusService configurationEntityStatusService) {
-		return new VotingCardSetSignService(votingCardSetRepository, configurationEntityStatusService);
 	}
 
 	@Bean
