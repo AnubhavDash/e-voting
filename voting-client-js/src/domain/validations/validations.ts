@@ -7,11 +7,9 @@ import {FailedValidationError} from "./failed-validation-error";
 import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validation/preconditions";
 import {
 	CHARACTER_LENGTH_OF_BALLOT_CASTING_KEY,
-	CHARACTER_LENGTH_OF_START_VOTING_KEY,
 	CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER,
 	MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH
 } from "../voting-options-constants";
-import {SVK_ALPHABET} from "../start-voting-key-alphabet";
 
 const BASE64_REGEX: string = "^(?:[A-Za-z0-9+\/]{4})*(?:[A-Za-z0-9+\/]{3}=|[A-Za-z0-9+\/]{2}={2})$";
 const BASE16_ALPHABET: string = "a-fA-F0-9";
@@ -30,23 +28,6 @@ const BASE16_ALPHABET: string = "a-fA-F0-9";
 export function validateUUID(toValidate: string): string {
 	checkNotNull(toValidate);
 	return validateInAlphabet(toValidate, `^[${BASE16_ALPHABET}]{${CHARACTER_LENGTH_OF_UNIQUE_IDENTIFIER}}$`);
-}
-
-/**
- * Validates that the input string is in SVK alphabet and has length of 24.
- * The alphabet corresponds to the Base32 lowercase version excluding padding "=" of "Table 3: The Base 32 Alphabet" from RFC3548.
- * Moreover, the letters "l" and "o" are replaced by "8" and "9".
- *
- * @param {string} toValidate - the string to validate. Must be non-null.
- *
- * @throws NullPointerError if the input string is null.
- * @throws FailedValidationError if the input string validation fails.
- *
- * @returns {string} - the validated input string.
- */
-export function validateSVK(toValidate: string): string {
-	checkNotNull(toValidate);
-	return validateInAlphabet(toValidate, `^[${SVK_ALPHABET.join("")}]{${CHARACTER_LENGTH_OF_START_VOTING_KEY}}$`);
 }
 
 /**
@@ -210,7 +191,7 @@ export function validateXsToken(toValidate: string): string {
  *
  * @returns {string}
  */
-function validateInAlphabet(toValidate: string, pattern: string): string {
+export function validateInAlphabet(toValidate: string, pattern: string): string {
 	checkNotNull(toValidate);
 	checkNotNull(pattern);
 

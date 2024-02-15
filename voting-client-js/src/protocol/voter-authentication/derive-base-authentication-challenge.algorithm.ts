@@ -9,12 +9,17 @@ import {Base64Service} from "crypto-primitives-ts/lib/esm/math/base64_service";
 import {cutToBitLength} from "crypto-primitives-ts/lib/esm/arrays";
 import {stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from "../../domain/validations/validations";
+import {validateEA} from "../../domain/validations/extended-authentication-factory-validation";
+import {validateSVK} from "../../domain/validations/start-voting-key-validation";
+import {validateUUID} from "../../domain/validations/validations";
+
 
 /**
  * Derives the base authentication challenge for the given election event from the given start voting key and extended authentication factor
  *
  * @param {string} electionEventId - ee, the identifier of the election event. Must be a valid UUID.
+ * @param {number} extendedAuthenticationFactorLength - l<sub>EA</sub>, the length of the extended authentication factor. Must be part of the possible
+ * 	 *                                           extended authentication factor character lengths.
  * @param {string} startVotingKey - SVK<sub>id</sub>, a start voting key. Must be a valid Base32 string without padding of length l<sub>SVK</sub>.
  * @param {string} extendedAuthenticationFactor - EA<sub>id</sub>, an extended authentication factor. Must be a valid Base10 string of length l<sub>EA</sub>.
  *
@@ -34,16 +39,18 @@ import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from ".
  */
 export async function deriveBaseAuthenticationChallenge(
 	electionEventId: string,
+	extendedAuthenticationFactorLength: number,
 	startVotingKey: string,
 	extendedAuthenticationFactor: string
 ): Promise<string> {
 
 	// Context.
 	const ee: string = validateUUID(electionEventId);
+	const l_EA: number = extendedAuthenticationFactorLength;
 
 	// Input.
 	const SVK_id: string = validateSVK(startVotingKey);
-	const EA_id: string = validateExtendedAuthenticationFactor(extendedAuthenticationFactor);
+	const EA_id: string = validateEA(extendedAuthenticationFactor, l_EA);
 
 	const hashService: HashService = new HashService();
 	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);

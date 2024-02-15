@@ -20,7 +20,8 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 import {SymmetricEncryptionAlgorithm} from "crypto-primitives-ts/lib/esm/symmetric/symmetric_encryption_algorithm";
 import {ElGamalMultiRecipientPublicKey} from "crypto-primitives-ts/lib/esm/elgamal/elgamal_multi_recipient_public_key";
 import {byteArrayToInteger, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
-import {validateBase64String, validateSVK, validateUUID} from "../../../domain/validations/validations";
+import {validateBase64String, validateUUID} from "../../../domain/validations/validations";
+import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
 
 const VERIFICATION_CARD_KEYSTORE_MAX_LENGTH: number = 600;
 const VERIFICATION_CARD_KEYSTORE_MIN_LENGTH: number = 56;

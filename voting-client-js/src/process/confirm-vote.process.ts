@@ -54,14 +54,17 @@ export class ConfirmVoteProcess {
 			this.sessionService.verificationCardSecretKey()
 		);
 
+		const extendedAuthenticationFactor : string = this.sessionService.extendedAuthenticationFactor();
+
 		// Call GetAuthenticationChallenge algorithm
 		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 			{
-				electionEventId: voterAuthenticationData.electionEventId
+				electionEventId: voterAuthenticationData.electionEventId,
+				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
 			},
 			"confirmVote",
 			this.sessionService.startVotingKey(),
-			this.sessionService.extendedAuthenticationFactor()
+			extendedAuthenticationFactor
 		);
 
 		// Prepare and post payload to the Voting Server

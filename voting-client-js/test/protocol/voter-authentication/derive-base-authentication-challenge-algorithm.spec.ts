@@ -17,6 +17,7 @@ describe("Derive base authentication challenge", function (): void {
 	test("should return expected challenge", async function (): Promise<void> {
 		const baseAuthenticationChallenge: string = await deriveBaseAuthenticationChallenge(
 			electionEventId,
+			extendedAuthenticationFactor.length,
 			startVotingKey,
 			extendedAuthenticationFactor);
 		expect(baseAuthenticationChallenge).toBe(challenge);
@@ -28,6 +29,7 @@ describe("Derive base authentication challenge", function (): void {
 			await expect(
 				deriveBaseAuthenticationChallenge(
 					null,
+					extendedAuthenticationFactor.length,
 					startVotingKey,
 					extendedAuthenticationFactor
 				)
@@ -38,6 +40,7 @@ describe("Derive base authentication challenge", function (): void {
 			await expect(
 				deriveBaseAuthenticationChallenge(
 					electionEventId,
+					extendedAuthenticationFactor.length,
 					null,
 					extendedAuthenticationFactor
 				)
@@ -48,6 +51,7 @@ describe("Derive base authentication challenge", function (): void {
 			await expect(
 				deriveBaseAuthenticationChallenge(
 					electionEventId,
+					4,
 					startVotingKey,
 					null
 				)
@@ -62,6 +66,7 @@ describe("Derive base authentication challenge", function (): void {
 
 		await deriveBaseAuthenticationChallenge(
 			nonUuidElectionEventId,
+			extendedAuthenticationFactor.length,
 			startVotingKey,
 			extendedAuthenticationFactor
 		).catch(error => {
@@ -76,6 +81,7 @@ describe("Derive base authentication challenge", function (): void {
 
 		await deriveBaseAuthenticationChallenge(
 			electionEventId,
+			extendedAuthenticationFactor.length,
 			nonValidStartVotingKey,
 			extendedAuthenticationFactor
 		).catch(error => {
@@ -92,6 +98,7 @@ describe("Derive base authentication challenge", function (): void {
 
 			await deriveBaseAuthenticationChallenge(
 				electionEventId,
+				4,
 				startVotingKey,
 				nonCompliantExtendedAuthenticationFactor
 			).catch(error => {
@@ -102,10 +109,11 @@ describe("Derive base authentication challenge", function (): void {
 
 		test("incorrect size", async function (): Promise<void> {
 			const nonCompliantExtendedAuthenticationFactor: string = "010644";
-			const expectedErrorMessage: string = "The given string does not comply with the required format. [string: 010644, format: ^(\\d{4})(\\d{4})?$].";
+			const expectedErrorMessage: string = "The extended authentication factor must be a digit of correct size.";
 
 			await deriveBaseAuthenticationChallenge(
 				electionEventId,
+				4,
 				startVotingKey,
 				nonCompliantExtendedAuthenticationFactor
 			).catch(error => {

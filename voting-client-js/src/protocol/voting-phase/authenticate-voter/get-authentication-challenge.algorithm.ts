@@ -15,7 +15,8 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 import {deriveBaseAuthenticationChallenge} from "../../voter-authentication/derive-base-authentication-challenge.algorithm";
 import {integerToByteArray, stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {AuthenticationChallenge, AuthenticationChallengeContext} from "./get-authentication-challenge.types";
-import {validateExtendedAuthenticationFactor, validateSVK, validateUUID} from "../../../domain/validations/validations";
+import {validateExtendedAuthenticationFactor, validateUUID} from "../../../domain/validations/validations";
+import {validateSVK} from "../../../domain/validations/start-voting-key-validation";
 
 const AUTHENTICATION_STEPS: string[] = ["authenticateVoter", "sendVote", "confirmVote"];
 const TWO_POW_256: ImmutableBigInteger = ImmutableBigInteger.fromString("115792089237316195423570985008687907853269984665640564039457584007913129639936");
@@ -40,6 +41,7 @@ export async function getAuthenticationChallenge(
 
 	// Context.
 	const ee: string = validateUUID(context.electionEventId);
+	const l_EA: number = context.extendedAuthenticationFactorLength;
 
 	// Input.
 	const authStep: string = checkNotNull(authenticationStep);
@@ -53,7 +55,7 @@ export async function getAuthenticationChallenge(
 
 	// Operation.
 	const credentialID_id: string = await deriveCredentialId(ee, SVK_id);
-	const hAuth_id: string = await deriveBaseAuthenticationChallenge(ee, SVK_id, EA_id);
+	const hAuth_id: string = await deriveBaseAuthenticationChallenge(ee, l_EA, SVK_id, EA_id);
 	const nonce: ImmutableBigInteger = new RandomService().genRandomInteger(TWO_POW_256);
 	const TS: number = getTimestamp();
 	const T: number = Math.floor(TS / 300);

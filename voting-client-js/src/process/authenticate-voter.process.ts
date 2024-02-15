@@ -11,9 +11,10 @@ import {VotingServerService} from "../voting-server.service";
 import {parsePrimitivesParams} from "../domain/primitives-params-parser";
 import {VoterPortalInputError} from "../domain/voter-portal-input-error";
 import {AuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.types";
-import {validateSVK, validateUUID} from "../domain/validations/validations";
+import {validateUUID} from "../domain/validations/validations";
 import {getAuthenticationChallenge} from "../protocol/voting-phase/authenticate-voter/get-authentication-challenge.algorithm";
 import {AuthenticateVoterRequestPayload, AuthenticateVoterResponse, AuthenticateVoterResponsePayload} from "../domain/authenticate-voter.types";
+import {validateSVK} from "../domain/validations/start-voting-key-validation";
 
 export class AuthenticateVoterProcess {
 
@@ -54,7 +55,8 @@ export class AuthenticateVoterProcess {
 		// Call GetAuthenticationChallenge algorithm.
 		const authenticationChallenge: AuthenticationChallenge = await getAuthenticationChallenge(
 			{
-				electionEventId: electionEventId
+				electionEventId: electionEventId,
+				extendedAuthenticationFactorLength: extendedAuthenticationFactor.length
 			},
 			"authenticateVoter",
 			startVotingKey,

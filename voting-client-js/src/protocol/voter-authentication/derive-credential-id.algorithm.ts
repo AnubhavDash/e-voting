@@ -9,7 +9,8 @@ import {Argon2Service} from "crypto-primitives-ts/lib/esm/hashing/argon2_service
 import {cutToBitLength} from "crypto-primitives-ts/lib/esm/arrays";
 import {stringToByteArray} from "crypto-primitives-ts/lib/esm/conversions";
 import {ImmutableUint8Array} from "crypto-primitives-ts/lib/esm/immutable_uint8Array";
-import {validateSVK, validateUUID} from "../../domain/validations/validations";
+import {validateUUID} from "../../domain/validations/validations";
+import {validateSVK} from "../../domain/validations/start-voting-key-validation";
 
 /**
  * Derives a voter's identifier credentialId from the Start Voting Key SVK_id.

@@ -15,7 +15,9 @@ export interface AuthenticationChallenge {
 
 /**
  * @property {string} electionEventId - ee, the election event id.
+ * @property {string} extendedAuthenticationFactorLength - l_EA, the extended authentication factor length.
  */
 export interface AuthenticationChallengeContext {
 	electionEventId: string;
+	extendedAuthenticationFactorLength: number;
 }
