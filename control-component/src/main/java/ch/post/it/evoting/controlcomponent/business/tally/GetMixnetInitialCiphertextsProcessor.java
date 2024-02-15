@@ -141,7 +141,7 @@ public class GetMixnetInitialCiphertextsProcessor {
 		final String electionEventId = controlComponentVotesHashPayload.getElectionEventId();
 		final String ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
 
-		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentVoteHash(nodeId, electionEventId, ballotBoxId);
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, ballotBoxId);
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentVotesHashPayload, additionalContextData);
 			return new CryptoPrimitivesSignature(signature);

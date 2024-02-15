@@ -272,7 +272,7 @@ public class MixDecryptMessagingTestBase extends ArtemisSupport {
 						final TestSigner controlComponentSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
 								Alias.getControlComponentByNodeId(nodeId));
 						controlComponentSigner.sign(controlComponentVotesHashPayload,
-								ChannelSecurityContextData.controlComponentVoteHash(nodeId, electionEventId, ballotBoxId));
+								ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, ballotBoxId));
 					} catch (final IOException | SignatureException e) {
 						throw new IllegalStateException(e);
 					}

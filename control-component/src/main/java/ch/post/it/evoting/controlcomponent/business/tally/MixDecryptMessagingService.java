@@ -142,7 +142,7 @@ public class MixDecryptMessagingService {
 
 			checkState(signature != null, "The signature of the control component votes hash payload is null. %s", contextMessage);
 
-			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentVoteHash(payloadNodeId, electionEventId, ballotBoxId);
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentVotesHash(payloadNodeId, electionEventId, ballotBoxId);
 
 			final boolean isSignatureValid;
 			try {
