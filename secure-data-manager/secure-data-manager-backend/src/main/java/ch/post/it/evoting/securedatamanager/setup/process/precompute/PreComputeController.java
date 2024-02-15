@@ -29,7 +29,7 @@ public class PreComputeController {
 		this.preComputeService = preComputeService;
 	}
 
-	@PostMapping(consumes = APPLICATION_JSON_VALUE)
+	@PostMapping()
 	public void precompute() {
 		LOGGER.debug("Starting pre-computation...");
 
