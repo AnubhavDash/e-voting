@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.setup.protocol.configuration.setupv
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 
@@ -48,7 +49,6 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 
 		// Operation.
 		final GqGroup p_q_g = elGamal.getEncryptionParameters(seed);
-		final BigInteger p = p_q_g.getP();
 		final GroupVector<PrimeGqElement, GqGroup> p_vector = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(p_q_g, n_sup);
 
 		final BigInteger prod_p_i = p_vector.stream()
@@ -57,11 +57,9 @@ public class GetElectionEventEncryptionParametersAlgorithm {
 				.reduce(p_vector.getGroup().getIdentity(), GqElement::multiply, GqElement::multiply)
 				.getValue();
 
-		if (prod_p_i.compareTo(p) >= 0) {
-			final String errorMessage = String.format(
-					"The product of the psi_sup largest prime numbers cannot be equal to or larger than p. [prod_p_i: %s, p: %s]", prod_p_i, p);
-			throw new IllegalStateException(errorMessage);
-		}
+		final BigInteger p = p_q_g.getP();
+		checkState(prod_p_i.compareTo(p) < 0,
+				"The product of the psi_sup largest prime numbers cannot be equal to or larger than p. [prod_p_i: %s, p: %s]", prod_p_i, p);
 
 		return new GetElectionEventEncryptionParametersOutput(p_q_g, p_vector);
 	}
