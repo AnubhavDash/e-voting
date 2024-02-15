@@ -13,8 +13,8 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 /**
  * Implements the GetEncodedVotingOptions algorithm.
  *
- * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null. {@link PrimesMappingTableEntry}
- * constructor validate the actual voting option.
+ * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null. The {@link PrimesMappingTableEntry}
+ * constructor validates the actual voting option.
  * @param {string[]} actualVotingOptions - the list of actual voting options. Must be non-null and a subset of the pTable's actual voting options.
  * All actual voting options must be distinct and valid xs:token.
  *
@@ -36,9 +36,9 @@ export function getEncodedVotingOptions(primesMappingTable: PrimesMappingTable, 
 
 	// Require.
 	checkArgument(0 <= m_prime, `The size of the actual voting options must be greater than or equal to zero. [m_prime: ${m_prime}]`);
-	checkArgument(m_prime <= n, `The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m_prime: ${m_prime}, n: ${n}]`);
+	checkArgument(m_prime <= n, `The size of the actual voting options must be smaller or equal to the size of the primes mapping table. [m_prime: ${m_prime}, n: ${n}]`);
 	const pTable_v_vector: string[] = pTable.elements.map(entry => entry.actualVotingOption);
-	checkArgument(v_prime_vector.every(elem => pTable_v_vector.includes(elem)), "The primes mapping table's actual voting options must contain all the actual voting options.");
+	checkArgument(v_prime_vector.every(elem => pTable_v_vector.includes(elem)), "Each actual voting option must be part of the pTable.");
 	checkArgument(new Set(v_prime_vector).size === m_prime, "All actual voting options must be distinct.");
 
 	// Operation.

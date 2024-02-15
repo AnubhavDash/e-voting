@@ -15,7 +15,7 @@ import {PrimesMappingTableEntry} from "../../../../domain/election/primes-mappin
  *
  * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null.
  *
- * @returns {GroupVector<PrimeGqElement, GqGroup>} -  the list of encoded voting options that correspond to write-in voting options.
+ * @returns {GroupVector<PrimeGqElement, GqGroup>} -  the list of encoded voting options that correspond to write-in voting options of size &delta;-1.
  */
 export function getWriteInEncodedVotingOptions(primesMappingTable: PrimesMappingTable): GroupVector<PrimeGqElement, GqGroup> {
 	checkNotNull(primesMappingTable);

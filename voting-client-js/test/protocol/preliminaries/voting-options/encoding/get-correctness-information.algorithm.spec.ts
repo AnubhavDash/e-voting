@@ -21,7 +21,7 @@ describe("GetCorrectnessInformation algorithm", (): void => {
 
 		test("all encoded voting options when actual vector is empty", (): void => {
 			const correctnessInformationList: string[] = getCorrectnessInformation(primitivesParams.primesMappingTable, []);
-			expect(primitivesParams.primesMappingTable.size()).toEqual(correctnessInformationList.length);
+			expect(primitivesParams.primesMappingTable.getNumberOfVotingOptions()).toEqual(correctnessInformationList.length);
 		});
 
 		test("the correct number of encoded voting options", (): void => {
@@ -68,7 +68,7 @@ describe("GetCorrectnessInformation algorithm", (): void => {
 			];
 
 			expect(() => getCorrectnessInformation(primitivesParams.primesMappingTable, actualVotingOptions))
-				.toThrow(new IllegalArgumentError("The primes mapping table's actual voting options must contain all the actual voting options."));
+				.toThrow(new IllegalArgumentError("Each actual voting option must be part of the pTable."));
 		});
 
 		test("when actualVotingOptions are not distinct", (): void => {

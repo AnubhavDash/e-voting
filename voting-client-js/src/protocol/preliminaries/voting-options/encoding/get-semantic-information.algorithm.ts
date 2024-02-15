@@ -13,7 +13,7 @@ import {PrimesMappingTableEntry} from "../../../../domain/election/primes-mappin
  *
  * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null.
  *
- * @returns {string[]} - the list of semantic information.
+ * @returns {string[]} - the list of semantic information of size n.
  */
 export function getSemanticInformation(primesMappingTable: PrimesMappingTable): string[] {
 	checkNotNull(primesMappingTable);

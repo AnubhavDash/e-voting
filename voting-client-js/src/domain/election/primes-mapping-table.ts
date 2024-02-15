@@ -65,7 +65,7 @@ export class PrimesMappingTable {
 	 *
 	 * @return the number of elements in this primes mapping table.
 	 */
-	public size(): number {
+	public getNumberOfVotingOptions(): number {
 		return this.pTableInternal.size;
 	}
 

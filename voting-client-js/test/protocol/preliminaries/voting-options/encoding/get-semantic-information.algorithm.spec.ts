@@ -20,7 +20,7 @@ describe("GetSemanticInformation algorithm", (): void => {
 
 		test("all semantic information", (): void => {
 			const semanticInformationList: string[] = getSemanticInformation(primitivesParams.primesMappingTable);
-			expect(primitivesParams.primesMappingTable.size()).toEqual(semanticInformationList.length);
+			expect(primitivesParams.primesMappingTable.getNumberOfVotingOptions()).toEqual(semanticInformationList.length);
 		});
 
 	});

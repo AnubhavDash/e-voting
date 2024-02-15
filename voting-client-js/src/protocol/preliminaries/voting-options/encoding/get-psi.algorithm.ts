@@ -14,10 +14,12 @@ import {getBlankCorrectnessInformation} from "./get-blank-correctness-informatio
  * @returns {number} -  the number of selectable voting options.
  */
 export function getPsi(primesMappingTable: PrimesMappingTable): number {
-	checkNotNull(primesMappingTable);
+
+	// Context.
+	const pTable: PrimesMappingTable = checkNotNull(primesMappingTable);
 
 	// Operation
-	const tau_hat_vector: string[] = getBlankCorrectnessInformation(primesMappingTable)
+	const tau_hat_vector: string[] = getBlankCorrectnessInformation(pTable)
 
 	return tau_hat_vector.length;
 }

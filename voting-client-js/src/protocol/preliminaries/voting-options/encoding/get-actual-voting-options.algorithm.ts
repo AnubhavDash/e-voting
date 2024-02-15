@@ -12,8 +12,8 @@ import {checkArgument, checkNotNull} from "crypto-primitives-ts/lib/esm/validati
 /**
  * Implements the GetActualVotingOptions algorithm.
  *
- * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null. {@link PrimesMappingTableEntry}
- * constructor validate the actual voting option.
+ * @param {PrimesMappingTable} primesMappingTable - pTable, the primes mapping table of size n. Must be non-null. The {@link PrimesMappingTableEntry}
+ * constructor validates the actual voting option.
  * @param {string[]} encodedVotingOptions - the list of encoded voting options. Must be non-null and a subset of the pTable's actual voting options.
  * All encoded voting options must be distinct.
  *
@@ -39,7 +39,7 @@ export function getActualVotingOptions(primesMappingTable: PrimesMappingTable, e
 	checkArgument(m_prime <= n, `The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m_prime: ${m_prime}, n: ${n}]`);
 	const pTable_p_tilde_vector: PrimeGqElement[] = pTable.elements.map(entry => entry.encodedVotingOption);
 	checkArgument(p_tilde_prime_vector.elements.every(p_i_tilde_prime => pTable_p_tilde_vector.some(p_i_tilde => p_i_tilde.value.equals(p_i_tilde_prime.value))),
-		"The primes mapping table's encoded voting options must contain all the encoded voting options.");
+		"Each encoded voting option must be part of the pTable.");
 	checkArgument(new Set(p_tilde_prime_vector.elements).size === m_prime, "All encoded voting options must be distinct.");
 
 	// Operation.

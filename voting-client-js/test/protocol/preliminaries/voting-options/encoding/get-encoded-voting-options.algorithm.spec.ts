@@ -24,7 +24,7 @@ describe("GetEncodedVotingOptions algorithm", (): void => {
 
 		test("all encoded voting options when actual vector is empty", (): void => {
 			const encodedVotingOptions: GroupVector<PrimeGqElement, GqGroup> = getEncodedVotingOptions(primitivesParams.primesMappingTable, []);
-			expect(primitivesParams.primesMappingTable.size()).toEqual(encodedVotingOptions.size);
+			expect(primitivesParams.primesMappingTable.getNumberOfVotingOptions()).toEqual(encodedVotingOptions.size);
 		});
 
 		test("the correct number of encoded voting options", (): void => {
@@ -71,7 +71,7 @@ describe("GetEncodedVotingOptions algorithm", (): void => {
 			];
 
 			expect(() => getEncodedVotingOptions(primitivesParams.primesMappingTable, actualVotingOptions))
-				.toThrow(new IllegalArgumentError("The primes mapping table's actual voting options must contain all the actual voting options."));
+				.toThrow(new IllegalArgumentError("Each actual voting option must be part of the pTable."));
 		});
 
 		test("when actualVotingOptions are not distinct", (): void => {

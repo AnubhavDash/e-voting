@@ -17,10 +17,12 @@ import {getWriteInEncodedVotingOptions} from "./get-write-in-encoded-voting-opti
  * @returns {number} -  the number of allowed write-ins + 1.
  */
 export function getDelta(primesMappingTable: PrimesMappingTable): number {
-	checkNotNull(primesMappingTable);
+
+	// Context
+	const pTable: PrimesMappingTable = checkNotNull(primesMappingTable);
 
 	// Operation
-	const p_tilde_vector: GroupVector<PrimeGqElement, GqGroup> = getWriteInEncodedVotingOptions(primesMappingTable)
+	const p_tilde_vector: GroupVector<PrimeGqElement, GqGroup> = getWriteInEncodedVotingOptions(pTable)
 
 	return p_tilde_vector.size + 1;
 }
