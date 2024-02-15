@@ -30,7 +30,7 @@ public record GenKeysCCRContext(GqGroup encryptionGroup, int nodeId, String elec
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be strictly positive. [psi_max: %s]",
+		checkArgument(maximumNumberOfSelections >= 1, "The maximum number of selections must be greater or equal to 1. [psi_max: %s]",
 				maximumNumberOfSelections);
 		checkArgument(maximumNumberOfSelections <= psi_sup,
 				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",

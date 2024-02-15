@@ -22,7 +22,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
  * Implements the GenKeysCCR algorithm.
@@ -44,10 +43,9 @@ public class GenKeysCCRAlgorithm {
 	 * Generates the CCR<sub>j</sub> Choice Return Codes encryption key pair and the CCR<sub>j</sub> Return Codes Generation secret key.
 	 *
 	 * @param context the {@link GenKeysCCRContext}. Must be non-null.
-	 * @return the CCR<sub>j</sub> Choice Return Codes encryption key pair and the CCR<sub>j</sub> Return Codes Generation secret key as a
-	 * {@link GenKeysCCROutput}.
-	 * @throws NullPointerException      if the provided GqGroup is null.
-	 * @throws FailedValidationException if {@code electionEventId} is invalid.
+	 * @return the CCR<sub>j</sub> Choice Return Codes encryption key pair, the CCR<sub>j</sub> Return Codes Generation secret key and the
+	 * CCR<sub>j</sub> Schnorr proofs of knowledge as a {@link GenKeysCCROutput}.
+	 * @throws NullPointerException if the provided context is null.
 	 */
 	@SuppressWarnings("java:S117")
 	public GenKeysCCROutput genKeysCCR(final GenKeysCCRContext context) {

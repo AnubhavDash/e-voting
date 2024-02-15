@@ -49,7 +49,7 @@ class GenKeysCCRContextTest {
 	void nullMaximumNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenKeysCCRContext(encryptionGroup, nodeId, electionEventId, 0));
-		final String message = String.format("The maximum number of selections must be strictly positive. [psi_max: %s]", 0);
+		final String message = String.format("The maximum number of selections must be greater or equal to 1. [psi_max: %s]", 0);
 		assertEquals(message, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -58,7 +58,7 @@ class GenKeysCCRContextTest {
 	void negativeMaximumNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GenKeysCCRContext(encryptionGroup, nodeId, electionEventId, -2));
-		final String message = String.format("The maximum number of selections must be strictly positive. [psi_max: %s]", -2);
+		final String message = String.format("The maximum number of selections must be greater or equal to 1. [psi_max: %s]", -2);
 		assertEquals(message, Throwables.getRootCause(exception).getMessage());
 	}
 
