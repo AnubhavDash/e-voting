@@ -18,7 +18,7 @@
 
 	<properties>
 		<jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
-		<orientdb.version>3.2.26</orientdb.version>
+		<orientdb.version>3.2.27</orientdb.version>
 		<spring-integration-core.version>6.2.1</spring-integration-core.version>
 		<zip4j.version>2.11.5</zip4j.version>
 	</properties>
