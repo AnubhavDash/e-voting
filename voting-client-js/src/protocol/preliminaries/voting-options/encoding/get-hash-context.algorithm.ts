@@ -28,19 +28,19 @@ const base64: Base64Service = new Base64Service();
  * </p>
  *
  * @param encryptionGroup                      (p, q, g), the encryption group. Must be non-null.
- * @param electionEventId                      ee, the election event id. Must be non-null.
- * @param verificationCardSetId                vcs, the verification card set id. Must be non-null.
+ * @param electionEventId                      ee, the election event id. Must be non-null and a valid UUID.
+ * @param verificationCardSetId                vcs, the verification card set id. Must be non-null and a valid UUID.
  * @param primesMappingTable                   pTable, the primes mapping table. Must be non-null and defined for the encryption group.
  * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null and defined for the encryption group.
- * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key
+ * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key. Must be non-null.
  * @return the hash context encoded in Base64.
- * @throws NullPointerException                                                             if any of the arguments is {@code null}.
- * @throws IllegalArgumentException                                                         if
- *                                                                                                                           <ul>
- *                                                                                          <li>the primes mapping table's group and the encryption group are not identical</li>
- *                                                                                          <li>the election public key's group and the encryption group are not identical</li>
- *                                                                                          <li>the choice return codes encryption public key's group and the encryption group are not identical</li>
- *                                                                                                                           </ul>
+ * @throws NullPointerException      if any of the arguments is {@code null}.
+ * @throws IllegalArgumentException  if
+ *                                   <ul>
+ *                                       <li>the primes mapping table's group and the encryption group are not identical</li>
+ *                                       <li>the election public key's group and the encryption group are not identical</li>
+ *                                       <li>the choice return codes encryption public key's group and the encryption group are not identical</li>
+ *                                   </ul>
  * @throws ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException if the election event id or the verification card set
  *                                                                                          id is not a valid UUID.
  */
