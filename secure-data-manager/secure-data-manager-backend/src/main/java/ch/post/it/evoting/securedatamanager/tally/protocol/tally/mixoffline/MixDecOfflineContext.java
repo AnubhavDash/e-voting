@@ -84,13 +84,14 @@ public class MixDecOfflineContext {
 		 *
 		 * @throws NullPointerException      if the encryption group, the election event id or the ballot box id is null.
 		 * @throws FailedValidationException if the election event id or the ballot box id is not a valid UUID.
-		 * @throws IllegalArgumentException  if the number of allowed write-ins + 1 is smaller or equal to 0.
+		 * @throws IllegalArgumentException  if the number of allowed write-ins + 1 is not in the range [1, &delta;<sub>sup</sub>].
 		 */
 		public MixDecOfflineContext build() {
 			checkNotNull(encryptionGroup);
 			validateUUID(electionEventId);
 			validateUUID(ballotBoxId);
-			checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta: %s]",
+			checkArgument(numberOfAllowedWriteInsPlusOne >= 1,
+					"The number of allowed write-ins + 1 must be greater than or equal to 1. [delta: %s]",
 					numberOfAllowedWriteInsPlusOne);
 			checkArgument(numberOfAllowedWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
 					"The number of write-ins plus one must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, delta_sup: %s]",

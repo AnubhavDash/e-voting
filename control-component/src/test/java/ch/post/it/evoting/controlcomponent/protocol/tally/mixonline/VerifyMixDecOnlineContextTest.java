@@ -99,7 +99,7 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, nodeId, electionEventId, ballotBoxId, 0, electionPublicKey,
 						ccmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals("The number of allowed write-ins + 1 must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The number of allowed write-ins + 1 must be greater than or equal to 1.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -168,7 +168,8 @@ class VerifyMixDecOnlineContextTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecOnlineContext(gqGroup, nodeId, electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, electionPublicKey,
 						tooFewCcmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals("There must be exactly 4 CCM election public keys.", Throwables.getRootCause(exception).getMessage());
+		assertEquals(String.format("There must be exactly %s CCM election public keys. [%s, 3]", NODE_IDS.size(), NODE_IDS.size()),
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test

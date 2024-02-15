@@ -63,7 +63,7 @@ public class MixDecOnlineAlgorithm {
 
 		// Cross-group checks.
 		checkArgument(context.getEncryptionGroup().equals(input.getPartiallyDecryptedVotes().getGroup()),
-				"The context and input must have the same encryption group");
+				"The context and input must have the same encryption group.");
 
 		// Context.
 		final String ee = context.getElectionEventId();

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponent.protocol.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,7 +44,7 @@ class MixDecOnlineContextTest extends TestGroupSetup {
 		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final int numberAllowedWriteInsPlusOne = RANDOM.nextInt(10) + 1;
-		final int delta_max = RANDOM.nextInt(12) + 1;
+		final int delta_max = RANDOM.nextInt(numberAllowedWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 		ccmElectionPublicKeys = Stream.generate(() -> elGamalGenerator.genRandomPublicKey(delta_max)).limit(4).collect(GroupVector.toGroupVector());
 		electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(delta_max);
 		mixDecOnlineContextBuilder = new MixDecOnlineContext.Builder()

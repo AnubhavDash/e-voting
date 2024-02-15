@@ -140,7 +140,8 @@ public class VerifyMixDecOnlineAlgorithm {
 				})
 				.toList();
 
-		return Streams.concat(Stream.of(decryptVerif_1 && shuffleVerif_1),
+		return Streams.concat(
+						Stream.of(decryptVerif_1 && shuffleVerif_1),
 						verifs.stream().map(verifs_k -> verifs_k.decryptVerif_k && verifs_k.shuffleVerif_k)) // k in [2, j)
 				.reduce(Boolean.TRUE, Boolean::logicalAnd);
 	}

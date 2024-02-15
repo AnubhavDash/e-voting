@@ -105,7 +105,7 @@ class MixDecOfflineContextTest {
 				.setBallotBoxId(ballotBoxId)
 				.setNumberOfAllowedWriteInsPlusOne(tooSmallNumberOfWriteInsPlusOne);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals(String.format("The number of allowed write-ins + 1 must be strictly greater than 0. [delta: %s]",
+		assertEquals(String.format("The number of allowed write-ins + 1 must be greater than or equal to 1. [delta: %s]",
 				tooSmallNumberOfWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
 	}
 

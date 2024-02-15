@@ -124,7 +124,7 @@ class MixDecOnlineAlgorithmTest {
 				.build();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(otherGroupContext, mixDecOnlineInput));
-		assertEquals("The context and input must have the same encryption group", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The context and input must have the same encryption group.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -152,23 +152,12 @@ class MixDecOnlineAlgorithmTest {
 	}
 
 	@Test
-	@DisplayName("the partially decrypted votes having an element size greater than delta_max throws an IllegalArgumentException")
-	void mixDecryptOnlineWithPartiallyDecryptedVotesElementSizeGreaterThanDeltaThrows() {
-		mixDecOnlineContext = generateMixDecryptContext(delta_max + 1);
-		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, delta_max + 1, encryptedConfirmedVotesHash,
-				encryptedConfirmedVotesHashes);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
-		assertEquals("Ciphertexts must not contain more elements than the publicKey", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
 	@DisplayName("delta_sup smaller than delta_max throws an IllegalArgumentException")
 	void mixDecryptOnlineWithDeltaSupSmallerThanDeltaThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> generateMixDecryptContext(delta_sup + 1));
 		assertEquals(String.format(
-						"The number of write-ins plus one must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, delta_sup: %s]",
+						"The number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: %s, delta_sup: %s]",
 						delta_sup + 1, delta_sup),
 				Throwables.getRootCause(exception).getMessage());
 	}

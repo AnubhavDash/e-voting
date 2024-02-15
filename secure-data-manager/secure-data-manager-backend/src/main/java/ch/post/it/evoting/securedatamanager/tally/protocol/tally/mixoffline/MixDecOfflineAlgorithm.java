@@ -135,11 +135,12 @@ public class MixDecOfflineAlgorithm {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_5 = c_dec_5_pi_dec_5.getCiphertexts();
 		final GroupVector<DecryptionProof, ZqGroup> pi_dec_5 = c_dec_5_pi_dec_5.getDecryptionProofs();
 
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m =
-				IntStream.range(0, N_c_hat).mapToObj(i -> {
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = IntStream.range(0, N_c_hat)
+				.mapToObj(i -> {
 					final ElGamalMultiRecipientCiphertext c_dec_5_i = c_dec_5.get(i);
 					return new ElGamalMultiRecipientMessage(c_dec_5_i.getPhis());
-				}).collect(GroupVector.toGroupVector());
+				})
+				.collect(GroupVector.toGroupVector());
 
 		// Corresponds to L_bb,Tally = L_bb,Tally ∪ bb.
 		ballotBoxService.setDecrypted(bb);

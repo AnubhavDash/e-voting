@@ -20,9 +20,9 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>j, the control component index. In range [1, 4].</li>
- *     <li>ee, the election event id. Not null and valid UUID.</li>
+ *     <li>ee, the election event id. Not null and a valid UUID.</li>
  *     <li>bb, the ballot box id. Not null and a valid UUID.</li>
- *     <li>&delta;, the number of allowed write-ins plus one. In range [1, delta<sub>sup</sub>].</li>
+ *     <li>&delta;, the number of allowed write-ins plus one. In range [1, &delta;<sub>sup</sub>].</li>
  *     <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), the CCM election public keys. Not null.</li>
  *     <li>EB<sub>pk</sub>, the electoral board public key. Not null.</li>
  * </ul>
@@ -131,9 +131,9 @@ public class MixDecOnlineContext {
 		 * @throws NullPointerException      if any id is null.
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
-		 *                                    <li>the number of allowed write-ins plus one is not in range [1, delta<sub>sup</sub>].</li>
+		 *                                    <li>the number of allowed write-ins plus one is not in range [1, &delta;<sub>sup</sub>].</li>
 		 *                                    <li>the node id is not part of the known node ids.</li>
-		 *                                    <li>the input have different encryption groups.</li>
+		 *                                    <li>the inputs have different encryption groups.</li>
 		 *                                    <li>the number of CCM election public keys is not the expected one.</li>
 		 *                                   </ul>
 		 * @throws FailedValidationException if the election event id or the ballot box id are not a valid UUID.
@@ -144,15 +144,21 @@ public class MixDecOnlineContext {
 			validateUUID(electionEventId);
 			validateUUID(ballotBoxId);
 
-			checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly positive.");
+			checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be greater than or equal to 1.");
 			checkArgument(numberOfAllowedWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
-					"The number of write-ins plus one must be smaller or equal to the maximum supported number of write-ins plus one. [delta: %s, delta_sup: %s]",
+					"The number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: %s, delta_sup: %s]",
 					numberOfAllowedWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
 			checkNotNull(ccmElectionPublicKeys);
 			checkNotNull(electoralBoardPublicKey);
 
 			checkArgument(ccmElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly %s CCM election public keys.", NODE_IDS.size());
+			checkArgument(numberOfAllowedWriteInsPlusOne <= ccmElectionPublicKeys.getElementSize(),
+					"The number of write-ins + 1 must be smaller than or equal to the CCM election public keys size. [delta: %s, delta_max: %s]",
+					numberOfAllowedWriteInsPlusOne, ccmElectionPublicKeys.getElementSize());
+			checkArgument(ccmElectionPublicKeys.getElementSize() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+					"The CCM election public keys must be smaller than or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+					ccmElectionPublicKeys.getElementSize(), MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
 			// Cross dimension check
 			checkArgument(ccmElectionPublicKeys.getElementSize() == electoralBoardPublicKey.size(),
