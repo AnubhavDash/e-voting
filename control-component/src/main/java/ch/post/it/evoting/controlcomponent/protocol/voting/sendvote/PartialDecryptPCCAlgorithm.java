@@ -64,8 +64,8 @@ public class PartialDecryptPCCAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
-	 *                                      <li>There are not numberOfSelectableVotingOptions encrypted partial Choice Return Codes in the {@code input}.</li>
-	 *                                      <li>There are not numberOfAllowedWriteInsPlusOne encrypted vote elements in the {@code input}.</li>
+	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to &psi;.</li>
+	 *                                      <li>The encrypted vote size is not equal to &delta;.</li>
 	 *                                      <li>The partial Choice Return Codes have already been partially decrypted.</li>
 	 *                                  </ul>
 	 */

@@ -55,12 +55,13 @@ public class DecryptPCCAlgorithm {
 	 * @param input   the {@link DecryptPCCInput} containing all needed inputs. Non-null.
 	 * @return the decrypted partial choice return codes.
 	 * @throws NullPointerException     if any of the parameters is null.
-	 * @throws IllegalStateException    if the verification of the other control component's exponentiation proof failed.
+	 * @throws IllegalStateException    if the verification of the other control components' exponentiation proofs failed.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the context's encryption group is different from the input's group.</li>
-	 *                                      <li>the size of the encrypted vote is different from numberOfAllowedWriteInsPlusOne.</li>
-	 *                                      <li>the size of the input's encrypted partial choice return codes is different from numberOfSelectableVotingOptions.</li>
+     *                                      <li>the other CCRs' choice return codes encryption keys are missing.</li>
+	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to &psi;.</li>
+	 *                                      <li>The encrypted vote size is not equal to &delta;.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")

@@ -84,8 +84,9 @@ public class GenCMTableAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
-	 *                                      <li>There are less secret key elements than pre-Choice Return codes elements.</li>
-	 *                                      <li>The correctness information and encrypted pre-Choice Return Code do not have the same size n.</li>
+	 *                                      <li>The setup secret key has not n<sub>max</sub> elements.</li>
+	 *                                      <li>The size of the vector of encrypted pre-Choice Return Codes differs from the number of eligible voters.</li>
+     *                                      <li>The size of the encrypted pre-Choice Return Code differs from the number of voting options.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")

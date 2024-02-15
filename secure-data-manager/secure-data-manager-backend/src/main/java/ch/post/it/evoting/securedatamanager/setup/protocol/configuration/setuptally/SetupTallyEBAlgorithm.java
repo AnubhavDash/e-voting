@@ -66,6 +66,7 @@ public class SetupTallyEBAlgorithm {
 	 * @param input   the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
 	 * @return the election public key and the electoral board public key encapsulated in a {@link SetupTallyEBOutput}.
 	 * @throws NullPointerException     if any parameter is null.
+     * @throws IllegalStateException    if a CCM Schnorr proof is invalid
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the context and input do not have the same encryption group.</li>

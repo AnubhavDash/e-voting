@@ -46,12 +46,12 @@ public class ExtractVCCAlgorithm {
 	/**
 	 * Extracts the short Vote Cast Return Code VCC<sub>id</sub> from the Return Codes Mapping table CMtable.
 	 *
-	 * @param context the {@link ExtractVCCContext} containing necessary group and ids. Must be non-null.
-	 * @param input   the {@link ExtractVCCInput} containing all needed inputs. Must be non-null.
+	 * @param context the {@link ExtractVCCContext}. Must be non-null.
+	 * @param input   the {@link ExtractVCCInput}. Must be non-null.
 	 * @return the short Vote Cast Return Code VCC<sub>id</sub>.
 	 * @throws NullPointerException     if any of the fields is null.
 	 * @throws IllegalArgumentException if the context and input do not have the same group.
-	 * @throws IllegalStateException    if the corresponding short Choice Return Codes cannot be found.
+     * @throws IllegalStateException    if the encrypted short Vote Cast Return Code cannot be retrieved from the CMtable.
 	 */
 	@SuppressWarnings("java:S117")
 	public ExtractVCCOutput extractVCC(final ExtractVCCContext context, final ExtractVCCInput input) {

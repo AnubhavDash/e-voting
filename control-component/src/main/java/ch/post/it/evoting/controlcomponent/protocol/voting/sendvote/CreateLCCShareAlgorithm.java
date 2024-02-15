@@ -47,15 +47,14 @@ public class CreateLCCShareAlgorithm {
 	}
 
 	/**
-	 * Generates the long Choice Return Codes shares and proves correct exponentiation.
+	 * Generates the CCR<sub>j</sub>'s long Choice Return Codes shares.
 	 * <p>
 	 * By contract the context ids are verified prior to calling this method.
 	 * </p>
 	 *
 	 * @param context the {@link CreateLCCShareContext}. Not null.
 	 * @param input   the {@link CreateLCCShareInput}. Not null.
-	 * @return the hashed partial Choice Return Codes, the long Choice Return Code share, the Voter Choice Return Code Generation public key and the
-	 * exponentiation proof encapsulated in a {@link CreateLCCShareOutput}.
+	 * @return the CCR<sub>j</sub>'s long Choice Return Code share encapsulated in a {@link CreateLCCShareOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalStateException    if the partial Choice Return Codes allow list does not contain all partial Choice Return Codes.
 	 * @throws IllegalArgumentException if

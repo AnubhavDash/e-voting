@@ -55,6 +55,7 @@ public class ExtractCRCAlgorithm {
 	 * @param input   the {@link ExtractCRCInput} containing all needed inputs. Must be non-null.
 	 * @return the short Choice Return Codes CC<sub>id</sub>.
 	 * @throws NullPointerException     if any of the fields is null.
+     * @throws IllegalStateException    if an encrypted short Choice Return Code cannot be retrieved from the CMtable.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>

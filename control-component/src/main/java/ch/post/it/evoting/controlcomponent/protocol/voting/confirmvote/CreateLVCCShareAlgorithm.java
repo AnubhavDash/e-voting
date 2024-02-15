@@ -48,20 +48,21 @@ public class CreateLVCCShareAlgorithm {
 	}
 
 	/**
-	 * Generates the long Vote Cast Return Code shares.
+	 * Generates the long Vote Cast Return Code share and its hash.
 	 * <p>
 	 * By contract the context ids are verified prior to calling this method.
 	 * </p>
 	 *
-	 * @param context the control component context, wrapping the election event id, verification card set id and control component id. Not null.
+	 * @param context the {@link CreateLVCCShareContext} Not null.
 	 * @param input   the {@link CreateLVCCShareInput}. Not null.
-	 * @return the long vote cast return code share encapsulated in a {@link CreateLVCCShareOutput}.
+	 * @return the {@link CreateLVCCShareOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
 	 *                                      <li>The verification card is not in L<sub>sentVotes,j</sub>.</li>
-	 *                                      <li>The verification card is in in L<sub>confirmedVotes, j</sub></li>
+	 *                                      <li>The verification card is in in L<sub>confirmedVotes, j</sub>.</li>
+     *                                      <li>The verification card exceeded the maximum number of confirmation attempts.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")

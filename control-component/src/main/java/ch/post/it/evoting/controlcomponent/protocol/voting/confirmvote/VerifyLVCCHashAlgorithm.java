@@ -52,8 +52,8 @@ public class VerifyLVCCHashAlgorithm {
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>The length of the CCRj hashed long Vote Cast Return Code shares elements is not l_HB64.</li>
-	 *                                      <li>The Long Vote Cast Return Codes allow list elements is not l_HB64.</li>
+	 *                                      <li>The verification card is not in L<sub>sentVotes,j</sub>.</li>
+	 *                                      <li>The verification card is in in L<sub>confirmedVotes, j</sub></li>
 	 *                                  </ul>
 	 */
 	public boolean verifyLVCCHash(final LVCCHashContext context, final VerifyLVCCHashInput input) {
