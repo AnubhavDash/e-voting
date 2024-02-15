@@ -166,7 +166,7 @@ public final class GenCredDatContext {
 			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
 			checkArgument(allEqual(Stream.of(encryptionGroup, electionPublicKey.getGroup(), choiceReturnCodesEncryptionPublicKey.getGroup(),
-					primesMappingTable.getEncryptionGroup()), Function.identity()), "All input must have the same group.");
+					primesMappingTable.getEncryptionGroup()), Function.identity()), "All inputs must have the same group.");
 
 			checkArgument(electionPublicKey.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
 					"The size of the election public key must be smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",

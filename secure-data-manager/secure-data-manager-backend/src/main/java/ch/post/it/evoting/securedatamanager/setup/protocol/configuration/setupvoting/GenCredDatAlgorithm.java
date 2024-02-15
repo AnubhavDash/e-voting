@@ -8,6 +8,7 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByt
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.primitives.Bytes.concat;
 
 import java.util.List;
 import java.util.stream.IntStream;
@@ -15,8 +16,6 @@ import java.util.stream.IntStream;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-
-import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
@@ -61,7 +60,7 @@ public class GenCredDatAlgorithm {
 	}
 
 	/**
-	 * Services for the generation of the voter’s credential data.
+	 * Generates the voter’s credential data.
 	 *
 	 * @param context the context data.
 	 * @param input   the input data.
@@ -112,12 +111,11 @@ public class GenCredDatAlgorithm {
 									HashableByteArray.from(dSVK_id)));
 
 					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id,
-							integerToByteArray(k.get(id).getValue()),
-							i_aux);
+							integerToByteArray(k.get(id).getValue()), i_aux);
 					final byte[] VCks_id_ciphertext = VCks_id_ciphertextSymmetric.getCiphertext();
 					final byte[] VCks_id_nonce = VCks_id_ciphertextSymmetric.getNonce();
 
-					return base64.base64Encode(Bytes.concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
+					return base64.base64Encode(concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
 				})
 				.toList();
 

@@ -317,7 +317,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "All input must have the same group.";
+			final String expectedMessage = "All inputs must have the same group.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}
@@ -365,7 +365,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "All input must have the same group.";
+			final String expectedMessage = "All inputs must have the same group.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}
@@ -391,7 +391,7 @@ class GenCredDatContextTest extends TestGroupSetup {
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
-			final String expectedMessage = "All input must have the same group.";
+			final String expectedMessage = "All inputs must have the same group.";
 
 			assertEquals(expectedMessage, ex.getMessage());
 		}

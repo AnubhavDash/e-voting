@@ -21,8 +21,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.StartVotingKeyVali
  *     <li>SVK, the vector of Start Voting Keys. Not null.</li>
  * </ul>
  */
-public record GenCredDatInput(GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys,
-							  List<String> startVotingKeys) {
+public record GenCredDatInput(GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys, List<String> startVotingKeys) {
 
 	public GenCredDatInput {
 		checkNotNull(verificationCardSecretKeys);
