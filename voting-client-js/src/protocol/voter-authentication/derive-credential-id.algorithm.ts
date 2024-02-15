@@ -34,10 +34,9 @@ export async function deriveCredentialId(
 	const argon2Service: Argon2Service = new Argon2Service(Argon2Profile.LESS_MEMORY);
 
 	// Operation.
-	const securityLevel: number = 128;
-	const salt: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "credentialId"), securityLevel);
+	const salt: ImmutableUint8Array = cutToBitLength(hashService.recursiveHash(ee, "credentialId"), 128);
 
 	const bCredentialID_id: ImmutableUint8Array = await argon2Service.getArgon2id(stringToByteArray(SVK_id), salt);
 
-	return base16Service.base16Encode(cutToBitLength(bCredentialID_id, securityLevel).value());
+	return base16Service.base16Encode(cutToBitLength(bCredentialID_id, 128).value());
 }
