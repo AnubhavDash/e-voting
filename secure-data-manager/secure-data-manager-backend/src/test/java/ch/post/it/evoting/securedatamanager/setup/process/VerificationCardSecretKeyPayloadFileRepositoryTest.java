@@ -54,7 +54,7 @@ class VerificationCardSecretKeyPayloadFileRepositoryTest {
 
 		createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		verificationCardSecretKeyPayloadFileRepository = new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
 
@@ -93,7 +93,7 @@ class VerificationCardSecretKeyPayloadFileRepositoryTest {
 
 			createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			verificationCardSecretKeyPayloadFileRepositoryTemp = new VerificationCardSecretKeyPayloadFileRepository(objectMapper, pathResolver);
 		}
 

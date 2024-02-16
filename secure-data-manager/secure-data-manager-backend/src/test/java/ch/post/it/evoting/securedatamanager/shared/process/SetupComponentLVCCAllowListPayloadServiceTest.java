@@ -64,7 +64,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 				tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(CONFIG_DIR_NAME_ONLINE).resolve(CONFIG_DIR_NAME_VOTEVERIFICATION)
 						.resolve(VERIFICATION_CARD_SET_ID));
 
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository =
 				new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
@@ -105,7 +105,7 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 					tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(CONFIG_DIR_NAME_ONLINE).resolve(CONFIG_DIR_NAME_VOTEVERIFICATION)
 							.resolve(VERIFICATION_CARD_SET_ID));
 
-			pathResolver = new PathResolver(tempDir.toString());
+			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepositoryTemp =
 					new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
 

@@ -74,7 +74,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 		objectMapper = spy(DomainObjectMapper.getNewInstance());
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID));
-		pathResolver = new PathResolver(tempDir.toString());
+		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 		setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 
 		setupComponentPublicKeysPayloadFileRepository.save(validSetupComponentPublicKeysPayload());
@@ -134,7 +134,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID));
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			setupComponentPublicKeysPayloadFileRepository1 = new SetupComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -160,7 +160,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("invalid path throws UncheckedIOException")
 		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
+			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
 			final SetupComponentPublicKeysPayloadFileRepository repository = new SetupComponentPublicKeysPayloadFileRepository(
 					DomainObjectMapper.getNewInstance(), pathResolver);
 
@@ -210,7 +210,7 @@ class SetupComponentPublicKeysPayloadFileRepositoryTest {
 		@DisplayName("for existing election event context payload returns it")
 		void existingElectionEventContext() throws IOException {
 			doCallRealMethod().when(objectMapper).readValue((File) any(), eq(SetupComponentPublicKeysPayload.class));
-			
+
 			assertTrue(setupComponentPublicKeysPayloadFileRepository.findById(EXISTING_ELECTION_EVENT_ID).isPresent());
 		}
 

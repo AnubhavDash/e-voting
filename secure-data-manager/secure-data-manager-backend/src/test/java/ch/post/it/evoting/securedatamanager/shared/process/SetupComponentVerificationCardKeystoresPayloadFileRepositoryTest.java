@@ -60,7 +60,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 
 		createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		setupComponentVerificationCardKeystoresPayloadFileRepository = new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper,
 				pathResolver);
@@ -113,7 +113,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 
 			createDirectories(tempDir, EXISTING_ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp = new SetupComponentVerificationCardKeystoresPayloadFileRepository(
 					objectMapper, pathResolver);
 		}
@@ -142,7 +142,7 @@ class SetupComponentVerificationCardKeystoresPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("invalid path throws UncheckedIOException")
 		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
+			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
 			final SetupComponentVerificationCardKeystoresPayloadFileRepository repository =
 					new SetupComponentVerificationCardKeystoresPayloadFileRepository(DomainObjectMapper.getNewInstance(), pathResolver);
 

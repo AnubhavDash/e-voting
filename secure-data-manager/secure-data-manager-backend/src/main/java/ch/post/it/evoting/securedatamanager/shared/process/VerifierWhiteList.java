@@ -33,7 +33,6 @@ public final class VerifierWhiteList {
 		final String customerFolder = join(electionEventFolder, Constants.CONFIG_DIR_NAME_CUSTOMER);
 		final String onlineFolder = join(electionEventFolder, Constants.CONFIG_DIR_NAME_ONLINE);
 		final String inputFolder = join(customerFolder, Constants.CONFIG_DIR_NAME_INPUT);
-		final String outputFolder = join(customerFolder, Constants.CONFIG_DIR_NAME_OUTPUT);
 		final String voteVerificationFolder = join(onlineFolder, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION, folderRegex);
 		final String ballotBoxesFolder = join(onlineFolder, Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS,
 				folderRegex, Constants.CONFIG_DIR_NAME_BALLOTBOXES);
@@ -64,9 +63,9 @@ public final class VerifierWhiteList {
 		}
 		case TALLY -> {
 			return List.of(
-					createEntry(join(outputFolder, "evoting-decrypt_.+\\.xml"), tallyPath, false),
-					createEntry(join(outputFolder, "eCH-0110_.+\\.xml"), tallyPath, false),
-					createEntry(join(outputFolder, "eCH-0222_.+\\.xml"), tallyPath, false),
+					createEntry("evoting-decrypt_.+\\.xml", tallyPath, false),
+					createEntry("eCH-0110_.+\\.xml", tallyPath, false),
+					createEntry("eCH-0222_.+\\.xml", tallyPath, false),
 
 					createEntry(join(ballotBoxesFolder, folderRegex, "controlComponentBallotBoxPayload_[1-4]{1}\\.json"), ballotBoxesPath, true),
 					createEntry(join(ballotBoxesFolder, folderRegex, "controlComponentShufflePayload_[1-4]{1}\\.json"), ballotBoxesPath, true),

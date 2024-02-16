@@ -65,7 +65,7 @@ class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 
 		createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		final SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepository =
 				new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper, pathResolver);
@@ -125,7 +125,7 @@ class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 
 			createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-			pathResolver = new PathResolver(tempDir.toString());
+			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 			final SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp =
 					new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper, pathResolver);

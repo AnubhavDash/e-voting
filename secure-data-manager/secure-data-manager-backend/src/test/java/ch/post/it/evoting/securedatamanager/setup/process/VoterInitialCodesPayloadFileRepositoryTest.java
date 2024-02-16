@@ -56,7 +56,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 
 		createDirectories(tempDir);
 
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		voterInitialCodesPayloadFileRepository = new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 
@@ -108,7 +108,7 @@ class VoterInitialCodesPayloadFileRepositoryTest {
 
 			createDirectories(tempDir);
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			voterInitialCodesPayloadFileRepositoryTemp = new VoterInitialCodesPayloadFileRepository(objectMapper, pathResolver);
 		}
 

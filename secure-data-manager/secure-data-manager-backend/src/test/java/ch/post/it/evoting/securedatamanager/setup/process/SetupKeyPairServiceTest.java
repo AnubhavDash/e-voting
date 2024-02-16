@@ -64,7 +64,7 @@ class SetupKeyPairServiceTest {
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.loadEncryptionGroup(anyString())).thenReturn(gqGroup);
@@ -93,7 +93,7 @@ class SetupKeyPairServiceTest {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 			final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
 					electionEventContextPayloadService);

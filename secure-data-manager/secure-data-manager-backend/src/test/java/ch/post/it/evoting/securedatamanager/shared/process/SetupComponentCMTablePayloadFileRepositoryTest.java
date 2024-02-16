@@ -54,7 +54,7 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				SetupComponentCMTablePayloadFileRepositoryTest.class.getResource("/returnCodesMappingTablePayloadFileRepositoryTest/").toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString());
+		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
 		setupComponentCMTablePayloadFileRepository = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -75,7 +75,7 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 			Files.createDirectories(
 					tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("ONLINE/voteVerification").resolve(VERIFICATION_CARD_SET_ID));
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			setupComponentCMTablePayloadFileRepositoryTemp = new SetupComponentCMTablePayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -112,7 +112,7 @@ class SetupComponentCMTablePayloadFileRepositoryTest {
 		@Test
 		@DisplayName("invalid path throws UncheckedIOException")
 		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
+			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
 			final SetupComponentCMTablePayloadFileRepository repository = new SetupComponentCMTablePayloadFileRepository(
 					DomainObjectMapper.getNewInstance(), pathResolver);
 

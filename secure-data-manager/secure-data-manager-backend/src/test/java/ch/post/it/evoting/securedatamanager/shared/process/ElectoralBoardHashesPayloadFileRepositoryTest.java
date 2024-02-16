@@ -55,7 +55,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID).resolve("OFFLINE"));
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(CORRUPTED_ELECTION_EVENT_ID).resolve("OFFLINE"));
 
-		pathResolver = new PathResolver(tempDir.toString());
+		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		electoralBoardHashesPayloadFileRepository = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 
@@ -96,7 +96,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(EXISTING_ELECTION_EVENT_ID).resolve("OFFLINE"));
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			electoralBoardHashesPayloadFileRepositoryTemp = new ElectoralBoardHashesPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -122,7 +122,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("invalid path throws UncheckedIOException")
 		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
+			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
 			final ElectoralBoardHashesPayloadFileRepository repository =
 					new ElectoralBoardHashesPayloadFileRepository(DomainObjectMapper.getNewInstance(), pathResolver);
 

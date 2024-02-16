@@ -72,7 +72,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
 						.toURI());
-		pathResolver = new PathResolver(path.toString());
+		pathResolver = new PathResolver(path.toString(), Path.of(""));
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
 
@@ -92,7 +92,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 		}
 
@@ -126,7 +126,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("invalid path throws UncheckedIOException")
 		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
+			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
 			final ControlComponentPublicKeysPayloadFileRepository repository = new ControlComponentPublicKeysPayloadFileRepository(
 					DomainObjectMapper.getNewInstance(), pathResolver);
 

@@ -66,7 +66,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		final SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -130,7 +130,7 @@ class SetupComponentPublicKeysPayloadServiceTest {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
 
-			pathResolver = new PathResolver(tempDir.toString());
+			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			final SetupComponentPublicKeysPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new SetupComponentPublicKeysPayloadFileRepository(
 					objectMapper, pathResolver);
 

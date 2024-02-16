@@ -62,6 +62,8 @@ class ImportExportFileSystemServiceTest {
 	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path sdmDirectory;
 	@TempDir(cleanup = CleanupMode.ALWAYS)
+	private Path sdmOutputPath;
+	@TempDir(cleanup = CleanupMode.ALWAYS)
 	private Path usbDirectory;
 	private ImportExportFileSystemService importExportFilesystemServiceFullExport;
 	private ImportExportFileSystemService importExportFilesystemServicePhaseExport;
@@ -178,6 +180,7 @@ class ImportExportFileSystemServiceTest {
 	void collectForVerifierContextZip() {
 		// given
 		initializeSourceDirectory(sdmDirectory);
+		when(pathResolver.resolveSdmOutputPath()).thenReturn(sdmOutputPath);
 
 		// when
 		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.CONTEXT, electionEventId, usbDirectory);
@@ -190,6 +193,7 @@ class ImportExportFileSystemServiceTest {
 	void collectForVerifierSetupZip() {
 		// given
 		initializeSourceDirectory(sdmDirectory);
+		when(pathResolver.resolveSdmOutputPath()).thenReturn(sdmOutputPath);
 
 		// when
 		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.SETUP, electionEventId, usbDirectory);
@@ -202,6 +206,7 @@ class ImportExportFileSystemServiceTest {
 	void collectForVerifierTallyZip() {
 		// given
 		initializeSourceDirectory(sdmDirectory);
+		when(pathResolver.resolveSdmOutputPath()).thenReturn(sdmOutputPath);
 
 		// when
 		importExportFilesystemServiceFullExport.collectForVerifier(VerifierExportType.TALLY, electionEventId, usbDirectory);
@@ -297,7 +302,6 @@ class ImportExportFileSystemServiceTest {
 	private List<FileExportInformation> getCustomerFiles(final String electionEventDirectory) {
 		final String customer = electionEventDirectory + "CUSTOMER/";
 		final String input = customer + "input/";
-		final String output = customer + "output/";
 		final String setup = "setup/";
 		final String tally = "tally/";
 
@@ -306,13 +310,13 @@ class ImportExportFileSystemServiceTest {
 						setup,
 						List.of(SyncExportPhase.AFTER_PRE_CONFIGURATION_PRE_COMPUTE, SyncExportPhase.AFTER_MIX_DOWNLOAD),
 						VerifierExportType.CONTEXT),
-				new FileExportInformation(output, "eCH-0110_ELECTION_DEV.xml",
+				new FileExportInformation("", "eCH-0110_ELECTION_DEV.xml",
 						tally,
 						VerifierExportType.TALLY),
-				new FileExportInformation(output, "eCH-0222_ELECTION_DEV.xml",
+				new FileExportInformation("", "eCH-0222_ELECTION_DEV.xml",
 						tally,
 						VerifierExportType.TALLY),
-				new FileExportInformation(output, "evoting-decrypt_ELECTION_DEV.xml",
+				new FileExportInformation("", "evoting-decrypt_ELECTION_DEV.xml",
 						tally,
 						VerifierExportType.TALLY)
 		);

@@ -22,10 +22,25 @@ public class PathResolver {
 
 	private final String workspace;
 
+	private final Path sdmOutputPath;
+
 	public PathResolver(
 			@Value("${sdm.workspace}")
-			final String workspace) {
+			final String workspace,
+			@Value("${sdm.output.folder.path}")
+			final Path sdmOutputPath) {
 		this.workspace = workspace;
+		this.sdmOutputPath = sdmOutputPath;
+	}
+
+	/**
+	 * Provides the sdm output path.
+	 * <p>
+	 *
+	 * @return the output directory path.
+	 */
+	public Path resolveSdmOutputPath() {
+		return sdmOutputPath;
 	}
 
 	/**

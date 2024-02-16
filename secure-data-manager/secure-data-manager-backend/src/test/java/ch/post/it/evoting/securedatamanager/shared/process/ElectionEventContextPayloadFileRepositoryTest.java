@@ -66,7 +66,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(unsignedElectionEventId));
 
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
 
@@ -89,7 +89,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 				final Path tempDir) throws IOException {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 			electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
 		}
@@ -116,7 +116,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("invalid path throws UncheckedIOException")
 		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
+			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
 			final ElectionEventContextPayloadFileRepository repository = new ElectionEventContextPayloadFileRepository(
 					DomainObjectMapper.getNewInstance(), pathResolver);
 

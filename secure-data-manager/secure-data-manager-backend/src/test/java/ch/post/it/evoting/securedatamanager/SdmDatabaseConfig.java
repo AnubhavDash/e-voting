@@ -5,6 +5,8 @@ package ch.post.it.evoting.securedatamanager;
 
 import static org.mockito.Mockito.mock;
 
+import java.nio.file.Path;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -45,7 +47,7 @@ public class SdmDatabaseConfig {
 
 	@Bean
 	public PathResolver pathResolver() {
-		return new PathResolver(workspace);
+		return new PathResolver(workspace, Path.of(""));
 	}
 
 	@Bean

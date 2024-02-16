@@ -112,13 +112,17 @@ public class ImportExportFileSystemService {
 		final Path sdmDirectory = pathResolver.resolveSdmPath();
 		checkArgument(Files.isDirectory(sdmDirectory), "sdmDirectory is not a directory. [%s]", sdmDirectory);
 
-		record FileEntry(Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
+		final Path sdmOuputPath = pathResolver.resolveSdmOutputPath();
+
+		record FileEntry(Path root, Path file, VerifierWhiteList.VerifierEntry verifierEntry) {
 		}
 
 		VerifierWhiteList.getList(verifierExportType, electionEventId).stream()
-				.flatMap(verifierEntry -> getEligibleFiles(sdmDirectory, verifierEntry.pattern())
-						.stream()
-						.map(file -> new FileEntry(file, verifierEntry)))
+				.flatMap(verifierEntry -> Stream.concat(
+						getEligibleFiles(sdmDirectory, verifierEntry.pattern()).stream()
+								.map(file -> new FileEntry(sdmDirectory, file, verifierEntry)),
+						getEligibleFiles(sdmOuputPath, verifierEntry.pattern()).stream()
+								.map(file -> new FileEntry(sdmOuputPath, file, verifierEntry))))
 				.parallel()
 				.forEach(fileEntry -> {
 					final Path file = fileEntry.file();
@@ -127,7 +131,7 @@ public class ImportExportFileSystemService {
 
 					final Path destinationFinalPath = extendWithParentFolder ? file.subpath(nameCount - 2, nameCount) : file.getFileName();
 
-					copyFile().accept(sdmDirectory.resolve(file),
+					copyFile().accept(fileEntry.root().resolve(file),
 							zipDirectory.resolve(fileEntry.verifierEntry().destinationPath()).resolve(destinationFinalPath));
 				});
 	}

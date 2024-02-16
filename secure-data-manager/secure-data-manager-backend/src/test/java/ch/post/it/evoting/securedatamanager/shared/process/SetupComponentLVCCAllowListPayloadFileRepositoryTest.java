@@ -70,7 +70,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 				tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(CONFIG_DIR_NAME_ONLINE).resolve(CONFIG_DIR_NAME_VOTEVERIFICATION)
 						.resolve(CORRUPTED_VERIFICATION_CARD_SET_ID));
 
-		pathResolver = new PathResolver(tempDir.toString());
+		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper, pathResolver);
 
@@ -121,7 +121,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 					tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(CONFIG_DIR_NAME_ONLINE).resolve(CONFIG_DIR_NAME_VOTEVERIFICATION)
 							.resolve(VERIFICATION_CARD_SET_ID));
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			setupComponentLVCCAllowListPayloadFileRepositoryTemp = new SetupComponentLVCCAllowListPayloadFileRepository(objectMapper,
 					pathResolver);
 		}
@@ -148,7 +148,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("invalid path throws UncheckedIOException")
 		void invalidPath() {
-			final PathResolver pathResolver = new PathResolver("invalidPath");
+			final PathResolver pathResolver = new PathResolver("invalidPath", Path.of(""));
 			final SetupComponentLVCCAllowListPayloadFileRepository repository = new SetupComponentLVCCAllowListPayloadFileRepository(
 					DomainObjectMapper.getNewInstance(),
 					pathResolver);

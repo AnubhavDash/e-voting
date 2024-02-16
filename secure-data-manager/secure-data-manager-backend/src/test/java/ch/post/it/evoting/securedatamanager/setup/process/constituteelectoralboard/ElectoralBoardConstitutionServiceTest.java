@@ -148,7 +148,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
 
-		pathResolver = new PathResolver(tempDir.toString());
+		pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		final SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);

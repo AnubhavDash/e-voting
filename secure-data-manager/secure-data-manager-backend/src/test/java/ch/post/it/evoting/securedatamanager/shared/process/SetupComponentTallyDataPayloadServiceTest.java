@@ -66,7 +66,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 
 		createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepository =
 				new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);
@@ -122,7 +122,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 
 			createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-			pathResolver = new PathResolver(tempDir.toString());
+			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 			final SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepositoryTemp =
 					new SetupComponentTallyDataPayloadFileRepository(objectMapper, pathResolver);

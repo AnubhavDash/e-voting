@@ -67,7 +67,7 @@ class ElectionEventContextPayloadServiceTest {
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
-		final PathResolver pathResolver = new PathResolver(tempDir.toString());
+		final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -96,7 +96,7 @@ class ElectionEventContextPayloadServiceTest {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(electionEventId));
 
-			pathResolver = new PathResolver(tempDir.toString());
+			pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepositoryTemp = new ElectionEventContextPayloadFileRepository(
 					objectMapper, pathResolver);
 

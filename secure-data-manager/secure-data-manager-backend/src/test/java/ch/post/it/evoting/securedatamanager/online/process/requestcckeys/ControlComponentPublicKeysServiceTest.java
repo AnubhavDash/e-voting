@@ -61,7 +61,7 @@ class ControlComponentPublicKeysServiceTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString());
+		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
 				objectMapper, pathResolver);
@@ -85,7 +85,7 @@ class ControlComponentPublicKeysServiceTest {
 
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID));
 
-			final PathResolver pathResolver = new PathResolver(tempDir.toString());
+			final PathResolver pathResolver = new PathResolver(tempDir.toString(), Path.of(""));
 			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepositoryTemp = new ControlComponentPublicKeysPayloadFileRepository(
 					objectMapper, pathResolver);
 

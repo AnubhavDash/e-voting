@@ -41,7 +41,7 @@ class NodeContributionsResponsesFileRepositoryTest {
 
 		final Path path = Paths.get(
 				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/valid").toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString());
+		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
 
 		nodeContributionsResponsesRepository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
 	}
@@ -82,7 +82,7 @@ class NodeContributionsResponsesFileRepositoryTest {
 	void getPayloadsWithInvalidNodeContributions() throws URISyntaxException {
 		final Path path = Paths.get(
 				NodeContributionsResponsesFileRepository.class.getResource("/nodeContributionsResponsesFileRepositoryTest/invalid").toURI());
-		final PathResolver pathResolver = new PathResolver(path.toString());
+		final PathResolver pathResolver = new PathResolver(path.toString(), Path.of(""));
 
 		final NodeContributionsResponsesFileRepository repository = new NodeContributionsResponsesFileRepository(objectMapper, pathResolver);
 
