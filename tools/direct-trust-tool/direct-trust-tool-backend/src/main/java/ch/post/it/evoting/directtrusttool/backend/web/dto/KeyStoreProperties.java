@@ -11,18 +11,16 @@ import java.util.Set;
 
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
-public record KeyStoreProperties(LocalDate validUntil, String commonName, String country, String state, String locality,
+public record KeyStoreProperties(LocalDate validUntil, String country, String state, String locality,
 								 String organisation, Set<Alias> wantedComponents) {
 
 	public KeyStoreProperties {
 		checkNotNull(validUntil);
-		checkNotNull(commonName);
 		checkNotNull(country);
 		checkNotNull(state);
 		checkNotNull(locality);
 		checkNotNull(organisation);
 		checkNotNull(wantedComponents);
-		checkState(!commonName.isBlank());
 		checkState(!country.isBlank());
 		checkState(!state.isBlank());
 		checkState(!locality.isBlank());

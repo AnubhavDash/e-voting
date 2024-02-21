@@ -4,7 +4,7 @@
 import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {PhaseService} from "../phase.service";
-import {FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 
 @Component({
   selector: 'app-keystore-download',
@@ -15,11 +15,16 @@ import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 })
 export class KeystoreDownloadComponent {
 
+  downloadForm: FormGroup;
 
-  constructor(public phase: PhaseService) {
+  constructor(private fb: FormBuilder, public phase: PhaseService) {
+
+    this.downloadForm = this.fb.group({
+      customSuffix: ['', [Validators.pattern(/[a-zA-Z0-9_]*/)]],
+    });
   }
 
   downloadKeystores() {
-    this.phase.downloadKeyStores();
+    this.phase.downloadKeyStores(this.downloadForm.get('customSuffix')?.value);
   }
 }

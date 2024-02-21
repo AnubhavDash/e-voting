@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.directtrusttool.backend.RouteConstants;
-import ch.post.it.evoting.directtrusttool.backend.process.Phase;
 import ch.post.it.evoting.directtrusttool.backend.process.SessionService;
+import ch.post.it.evoting.directtrusttool.backend.web.dto.SessionProperties;
 
 @RestController
 @RequestMapping(RouteConstants.BASE_PATH + "/session")
@@ -30,10 +30,10 @@ public class SessionController {
 	}
 
 	@GetMapping(value = "{sessionId}", produces = "application/json")
-	public Phase sessionPhase(
+	public SessionProperties sessionPhase(
 			@PathVariable
 			final String sessionId) {
-		return sessionService.getSessionPhase(sessionId);
+		return new SessionProperties(sessionService.getSessionPhase(sessionId), sessionService.getAvailableComponents());
 	}
 
 	@DeleteMapping(value = "{sessionId}")

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.directtrusttool.backend.process.KeyStoreService;
@@ -41,8 +42,10 @@ public class KeyStoreController {
 	@GetMapping(value = "{sessionId}", produces = "application/json")
 	public String downloadKeyStores(
 			@PathVariable
-			final String sessionId) {
-		return new String(Base64.getEncoder().encode(keyStoreService.downloadKeyStores(sessionId)));
+			final String sessionId,
+			@RequestParam(required = false, defaultValue = "")
+			final String suffix) {
+		return new String(Base64.getEncoder().encode(keyStoreService.downloadKeyStores(sessionId, suffix)));
 	}
 
 	@GetMapping(value = "{sessionId}/names", produces = "application/json")

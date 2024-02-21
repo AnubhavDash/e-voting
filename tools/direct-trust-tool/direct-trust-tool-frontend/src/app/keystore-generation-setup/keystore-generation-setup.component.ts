@@ -32,7 +32,6 @@ export class KeystoreGenerationSetup {
           .reduce((control, value) => ({...control, [value]: ['']}), {}),
         {validators: requireCheckboxesToBeCheckedValidator()}),
       validUntil: [defaultValidDate.toISOString().substring(0, 10), [Validators.required]],
-      commonName: ['', [Validators.required]],
       country: ['', [Validators.required]],
       state: ['', [Validators.required]],
       locality: ['', [Validators.required]],
@@ -48,7 +47,6 @@ export class KeystoreGenerationSetup {
 
     let dto = new KeyStoreProperties();
     dto.validUntil = this.generationForm.get('validUntil')?.value
-    dto.commonName = this.generationForm.get('commonName')?.value
     dto.country = this.generationForm.get('country')?.value
     dto.state = this.generationForm.get('state')?.value
     dto.locality = this.generationForm.get('locality')?.value
@@ -59,7 +57,10 @@ export class KeystoreGenerationSetup {
     this.generationInProgress = true;
   }
 
-  protected readonly evotingComponent = EvotingComponents;
+
+  get evotingComponent() {
+    return this.phase.availableComponent;
+  }
 }
 
 function requireCheckboxesToBeCheckedValidator(minRequired = 1): ValidatorFn {

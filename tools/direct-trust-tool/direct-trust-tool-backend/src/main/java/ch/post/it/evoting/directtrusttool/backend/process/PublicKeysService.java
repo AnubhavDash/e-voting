@@ -5,8 +5,10 @@ package ch.post.it.evoting.directtrusttool.backend.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.security.cert.Certificate;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -22,11 +24,13 @@ public class PublicKeysService {
 
 	private final ComponentStorageRepository componentStorageRepository;
 	private final SessionService sessionService;
+	private final PemConverterService pemConverterService;
 
-	public PublicKeysService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService) {
+	public PublicKeysService(final ComponentStorageRepository componentStorageRepository, final SessionService sessionService,
+			final PemConverterService pemConverterService) {
 		this.componentStorageRepository = componentStorageRepository;
 		this.sessionService = sessionService;
-
+		this.pemConverterService = pemConverterService;
 	}
 
 	public byte[] downloadPublicKeys(final String sessionId) {
@@ -44,16 +48,21 @@ public class PublicKeysService {
 		return Zipper.zip(filesMap);
 	}
 
-	public void importPublicKeys(final String sessionId, final Map<Alias, byte[]> componentKeys) {
+	public void importPublicKeys(final String sessionId, final Map<Alias, String> componentKeysAsPem) {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.SHARING_PUBLIC_KEYS));
-		checkArgument(componentKeys.size() == Alias.values().length - 1);
+		checkNotNull(componentKeysAsPem);
+		checkArgument(componentKeysAsPem.size() == Alias.values().length - 1);
+
+		// Convert the PEM map to X509 map
+		final Map<Alias, Certificate> componentKeys = componentKeysAsPem.entrySet().stream()
+				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> pemConverterService.fromPem(e.getValue())));
 
 		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {
 			final Optional<byte[]> keystore = componentStorageRepository.getBytes(
 					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.KEYSTORE));
 			final Optional<String> password = componentStorageRepository.getString(
-					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD_FILE));
+					new ComponentStorageRepository.Key(sessionId, component, ComponentStorageRepository.Type.PASSWORD));
 
 			final byte[] updatedKeystore = KeystoreKeyImporter.importPublicKeys(
 					keystore.orElseThrow(() -> new NoSuchElementException("Missing keystore " + keystore)),

@@ -7,12 +7,11 @@ import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PAT
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,7 +26,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 @RequestMapping(BASE_PATH + "/public-keys")
 public class PublicKeysController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(PublicKeysController.class);
 	private final PublicKeysService publicKeysService;
 
 	public PublicKeysController(final PublicKeysService publicKeysService) {
@@ -47,10 +45,10 @@ public class PublicKeysController {
 			final String sessionId,
 			final MultipartRequest multipartRequest) {
 
-		final Map<Alias, byte[]> componentKeys = multipartRequest.getFileMap().entrySet().stream()
+		final Map<Alias, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
 				.collect(Collectors.toUnmodifiableMap(kv -> Alias.valueOf(kv.getKey()), kv -> {
 					try {
-						return kv.getValue().getBytes();
+						return new String(kv.getValue().getBytes(), StandardCharsets.UTF_8);
 					} catch (final IOException e) {
 						throw new UncheckedIOException(e);
 					}

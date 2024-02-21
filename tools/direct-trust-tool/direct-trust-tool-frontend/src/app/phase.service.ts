@@ -15,6 +15,7 @@ export class PhaseService {
 
   private _currentPhase: Phase | null;
   private _currentComponents: EvotingComponent[] = [];
+  private _availableComponents: EvotingComponent[] = [];
   private _sessionId: string;
 
 
@@ -45,7 +46,12 @@ export class PhaseService {
     this.http.get(`${this.API_BASE_PATH}/session/${this._sessionId}`).pipe(
       retry({delay: 1000})
     ).subscribe(
-      (phase) => this._currentPhase = (<any>Phase)[<string>phase]
+      (sessionProperties) => {
+        this._currentPhase = (<any>Phase)[(<SessionProperties>sessionProperties).phase]
+        this._availableComponents = (<SessionProperties>sessionProperties).availableComponents
+          .map(component => EvotingComponents[component])
+          .sort((a, b) => a.label.localeCompare(b.label));
+      }
     );
 
     this.http.get(`${this.API_BASE_PATH}/key-store/${this._sessionId}/names`).pipe(
@@ -53,6 +59,7 @@ export class PhaseService {
     ).subscribe(
       (components) => this._currentComponents = (<string[]>components)
         .map(component => EvotingComponents[component])
+        .sort((a, b) => a.label.localeCompare(b.label))
     );
   }
 
@@ -66,6 +73,10 @@ export class PhaseService {
 
   get currentPhase() {
     return this._currentPhase;
+  }
+
+  get availableComponent() {
+    return this._availableComponents;
   }
 
   public generateKeyStore(keyStoreProperties: KeyStoreProperties) {
@@ -99,23 +110,22 @@ export class PhaseService {
       });
   }
 
-  downloadKeyStores() {
+  downloadKeyStores(suffix: string) {
     if (!this._sessionId) {
       return;
     }
-    void this.http.get(`${this.API_BASE_PATH}/key-store/${this._sessionId}`, {responseType: "text"})
+    var url = `${this.API_BASE_PATH}/key-store/${this._sessionId}`;
+    if (suffix.trim().length > 0) {
+      url += `?suffix=${suffix}`;
+    }
+    void this.http.get(url, {responseType: "text"})
       .subscribe(value => {
         const src = `data:text/csv;base64,${value}`;
         const link = document.createElement("a")
-        link.href = src
-        link.download = "key_stores.zip"
-        link.click()
-        link.remove()
-
-        setTimeout(() => {
-          alert("The keystore have been downloaded. The data will be reset.")
-          this.reset()
-        }, 1000);
+        link.href = src;
+        link.download = suffix ? `key_stores_${suffix}.zip` : 'key_stores.zip';
+        link.click();
+        link.remove();
       });
   }
 
@@ -131,10 +141,14 @@ export class PhaseService {
 
 export class KeyStoreProperties {
   public validUntil: string = '';
-  public commonName: string = '';
   public country: string = '';
   public state: string = '';
   public locality: string = '';
   public organisation: string = '';
   public wantedComponents: string[] = [];
+}
+
+export class SessionProperties {
+  public phase: string = '';
+  public availableComponents: string[] = [];
 }

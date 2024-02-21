@@ -139,7 +139,7 @@ public class ComponentStorageRepository {
 	public enum Type {
 		KEYSTORE("keystore"),
 		PUBLIC_KEY("public-key"),
-		PASSWORD_FILE("password.txt");
+		PASSWORD("password.txt");
 
 		private final String keyLabel;
 
