@@ -25,6 +25,13 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<groupId>ch.post.it.evoting.controlcomponent</groupId>
+			<artifactId>control-component</artifactId>
+			<type>test-jar</type>
+			<version>${control-component.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 			<artifactId>crypto-primitives</artifactId>
 			<scope>test</scope>
@@ -50,6 +57,13 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>secure-data-manager-backend</artifactId>
+			<type>test-jar</type>
+			<version>${secure-data-manager.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>ch.post.it.evoting.tools</groupId>
 			<artifactId>xml-signature</artifactId>
 			<scope>test</scope>
@@ -57,6 +71,13 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver</groupId>
 			<artifactId>voting-server</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.votingserver</groupId>
+			<artifactId>voting-server</artifactId>
+			<type>test-jar</type>
+			<version>${voting-server.version}</version>
 			<scope>test</scope>
 		</dependency>
 
