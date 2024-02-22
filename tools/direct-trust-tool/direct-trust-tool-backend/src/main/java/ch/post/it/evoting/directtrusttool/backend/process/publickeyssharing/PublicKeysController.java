@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.web;
+package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
 
@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartRequest;
 
-import ch.post.it.evoting.directtrusttool.backend.process.PublicKeysService;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @RestController

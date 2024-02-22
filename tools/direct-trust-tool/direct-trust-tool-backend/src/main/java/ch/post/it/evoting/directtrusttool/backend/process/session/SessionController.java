@@ -1,7 +1,9 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.web;
+package ch.post.it.evoting.directtrusttool.backend.process.session;
+
+import java.util.Set;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,8 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.directtrusttool.backend.RouteConstants;
-import ch.post.it.evoting.directtrusttool.backend.process.SessionService;
-import ch.post.it.evoting.directtrusttool.backend.web.dto.SessionProperties;
+import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @RestController
 @RequestMapping(RouteConstants.BASE_PATH + "/session")
@@ -30,10 +31,10 @@ public class SessionController {
 	}
 
 	@GetMapping(value = "{sessionId}", produces = "application/json")
-	public SessionProperties sessionPhase(
+	public Phase sessionPhase(
 			@PathVariable
 			final String sessionId) {
-		return new SessionProperties(sessionService.getSessionPhase(sessionId), sessionService.getAvailableComponents());
+		return sessionService.getSessionPhase(sessionId);
 	}
 
 	@DeleteMapping(value = "{sessionId}")
@@ -41,5 +42,12 @@ public class SessionController {
 			@PathVariable
 			final String sessionId) {
 		sessionService.deleteSession(sessionId);
+	}
+
+	@GetMapping(value = "{sessionId}/names", produces = "application/json")
+	public Set<Alias> getPresentKeystoreName(
+			@PathVariable
+			final String sessionId) {
+		return sessionService.getCurrentComponents(sessionId);
 	}
 }

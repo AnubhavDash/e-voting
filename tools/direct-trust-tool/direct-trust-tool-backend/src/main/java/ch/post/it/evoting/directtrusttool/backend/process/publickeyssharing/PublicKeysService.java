@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process;
+package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -16,7 +16,11 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.directtrusttool.backend.model.ComponentStorageRepository;
+import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
+import ch.post.it.evoting.directtrusttool.backend.process.PemConverterService;
+import ch.post.it.evoting.directtrusttool.backend.process.Zipper;
+import ch.post.it.evoting.directtrusttool.backend.process.session.Phase;
+import ch.post.it.evoting.directtrusttool.backend.process.session.SessionService;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service

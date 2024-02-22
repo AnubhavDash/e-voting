@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.process;
+package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -50,10 +50,6 @@ public class KeystoreKeyImporter {
 		} catch (IOException | KeyStoreException | NoSuchAlgorithmException | CertificateException e) {
 			throw new KeystoreImportationException(e);
 		}
-	}
-
-	private static void validatePublicKey(final KeyStore keyStore) {
-
 	}
 
 	private static void saveCertificateInKeyStore(final Alias component, final Certificate key, final KeyStore keyStore) {

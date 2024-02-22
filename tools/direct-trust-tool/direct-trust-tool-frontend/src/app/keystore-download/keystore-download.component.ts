@@ -3,8 +3,10 @@
  */
 import {Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {PhaseService} from "../phase.service";
+import {SessionService} from "../session/session.service";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {API_BASE_PATH} from "../app.module";
+import {HttpClient} from "@angular/common/http";
 
 @Component({
   selector: 'app-keystore-download',
@@ -17,14 +19,33 @@ export class KeystoreDownloadComponent {
 
   downloadForm: FormGroup;
 
-  constructor(private fb: FormBuilder, public phase: PhaseService) {
+  constructor(private fb: FormBuilder, private http: HttpClient, public session: SessionService) {
 
     this.downloadForm = this.fb.group({
       customSuffix: ['', [Validators.pattern(/[a-zA-Z0-9_]*/)]],
     });
   }
 
-  downloadKeystores() {
-    this.phase.downloadKeyStores(this.downloadForm.get('customSuffix')?.value);
+  downloadKeyStores() {
+    this.session.getSession().subscribe(sessionId => {
+
+      const suffix: string = this.downloadForm.get('customSuffix')?.value;
+      let url = `${API_BASE_PATH}/key-store-download/${sessionId}`;
+      if (suffix.trim().length > 0) {
+        url += `?suffix=${suffix}`;
+      }
+
+      void this.http.get(url, {responseType: "text"})
+        .subscribe(value => {
+          const src = `data:text/csv;base64,${value}`;
+          const link = document.createElement("a")
+          link.href = src;
+          link.download = suffix ? `key_stores_${suffix}.zip` : 'key_stores.zip';
+          link.click();
+          link.remove();
+        });
+    });
   }
+
+
 }

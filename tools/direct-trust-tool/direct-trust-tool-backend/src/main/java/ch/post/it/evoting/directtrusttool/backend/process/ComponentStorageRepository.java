@@ -1,7 +1,7 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  */
-package ch.post.it.evoting.directtrusttool.backend.model;
+package ch.post.it.evoting.directtrusttool.backend.process;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -41,9 +41,7 @@ public class ComponentStorageRepository {
 		checkArgument(!wantedComponents.isEmpty());
 
 		final Path sessionDirectory = Path.of(sessionId);
-		wantedComponents.forEach(component -> {
-			fileRepository.createDirectory(sessionDirectory.resolve(component.name()));
-		});
+		wantedComponents.forEach(component -> fileRepository.createDirectory(sessionDirectory.resolve(component.name())));
 	}
 
 	public void deleteStorage(final String sessionId) {
