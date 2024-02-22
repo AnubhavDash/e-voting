@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.session;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+
 import java.util.Set;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,6 +36,7 @@ public class SessionController {
 	public Phase sessionPhase(
 			@PathVariable
 			final String sessionId) {
+		validateUUID(sessionId);
 		return sessionService.getSessionPhase(sessionId);
 	}
 
@@ -41,13 +44,15 @@ public class SessionController {
 	public void deleteSession(
 			@PathVariable
 			final String sessionId) {
+		validateUUID(sessionId);
 		sessionService.deleteSession(sessionId);
 	}
 
-	@GetMapping(value = "{sessionId}/names", produces = "application/json")
-	public Set<Alias> getPresentKeystoreName(
+	@GetMapping(value = "{sessionId}/selected", produces = "application/json")
+	public Set<Alias> getSelectedKeystore(
 			@PathVariable
 			final String sessionId) {
+		validateUUID(sessionId);
 		return sessionService.getCurrentComponents(sessionId);
 	}
 }

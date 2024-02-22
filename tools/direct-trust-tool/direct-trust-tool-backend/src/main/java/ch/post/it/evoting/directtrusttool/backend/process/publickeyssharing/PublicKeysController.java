@@ -4,6 +4,8 @@
 package ch.post.it.evoting.directtrusttool.backend.process.publickeyssharing;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -19,8 +21,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartRequest;
 
-import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
-
 @RestController
 @RequestMapping(BASE_PATH + "/public-keys")
 public class PublicKeysController {
@@ -35,6 +35,7 @@ public class PublicKeysController {
 	public String downloadPublicKeys(
 			@PathVariable
 			final String sessionId) {
+		validateUUID(sessionId);
 		return new String(Base64.getEncoder().encode(publicKeysService.downloadPublicKeys(sessionId)));
 	}
 
@@ -43,9 +44,11 @@ public class PublicKeysController {
 			@PathVariable
 			final String sessionId,
 			final MultipartRequest multipartRequest) {
+		validateUUID(sessionId);
+		checkNotNull(multipartRequest);
 
-		final Map<Alias, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
-				.collect(Collectors.toUnmodifiableMap(kv -> Alias.valueOf(kv.getKey()), kv -> {
+		final Map<String, String> componentKeys = multipartRequest.getFileMap().entrySet().stream()
+				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, kv -> {
 					try {
 						return new String(kv.getValue().getBytes(), StandardCharsets.UTF_8);
 					} catch (final IOException e) {

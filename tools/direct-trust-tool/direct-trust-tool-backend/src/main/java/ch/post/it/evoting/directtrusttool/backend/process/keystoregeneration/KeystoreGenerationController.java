@@ -4,6 +4,8 @@
 package ch.post.it.evoting.directtrusttool.backend.process.keystoregeneration;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Set;
 
@@ -34,20 +36,18 @@ public class KeystoreGenerationController {
 			final String sessionId,
 			@RequestBody
 			final KeyStorePropertiesDto properties) {
+		validateUUID(sessionId);
+		checkNotNull(properties);
 		keystoreGenerationService.generateKeyStores(sessionId, properties);
 	}
 
-	@GetMapping(value = "{sessionId}/available", produces = "application/json")
-	public Set<Alias> getAvailableComponents(
-			@PathVariable
-			final String sessionId) {
+	@GetMapping(value = "available", produces = "application/json")
+	public Set<Alias> getAvailableComponents() {
 		return propertiesService.getAvailableComponent();
 	}
 
-	@GetMapping(value = "{sessionId}/default/certificate", produces = "application/json")
-	public CertificateDefaultValueDto getCertificateDefaultValue(
-			@PathVariable
-			final String sessionId) {
+	@GetMapping(value = "default/certificate", produces = "application/json")
+	public CertificateDefaultValueDto getCertificateDefaultValue() {
 		return propertiesService.getCertificateDefaultValue();
 	}
 }

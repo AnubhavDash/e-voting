@@ -40,19 +40,18 @@ public class KeystoreDownloadService {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.DOWNLOAD_KEYSTORE));
 		checkNotNull(userCustomSuffix);
-		checkState(userCustomSuffix.matches("[a-zA-Z0-9]*"));
+		checkState(userCustomSuffix.matches("^\\w*$"));
 
-		final Map<String, byte[]> filesMap = componentStorageRepository.selectedComponents(sessionId).stream()
-				.flatMap(component -> Stream.of(
-						createDownloableEntry(sessionId, KEYSTORE_PREFIX, component, userCustomSuffix, KEYSTORE_EXTENSION, KEYSTORE),
-						createDownloableEntry(sessionId, PASSWORD_PREFIX, component, userCustomSuffix, PASSWORD_EXTENSION, PASSWORD)))
+		final Map<String, byte[]> filesMap = componentStorageRepository.selectedComponents(sessionId).stream().flatMap(
+						component -> Stream.of(
+								createDownloableEntry(sessionId, KEYSTORE_PREFIX, component, userCustomSuffix, KEYSTORE_EXTENSION, KEYSTORE),
+								createDownloableEntry(sessionId, PASSWORD_PREFIX, component, userCustomSuffix, PASSWORD_EXTENSION, PASSWORD)))
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 		return Zipper.zip(filesMap);
 	}
 
 	private Map.Entry<String, byte[]> createDownloableEntry(final String sessionId, final String prefix, final Alias component,
-			final String customSuffix,
-			final String extension, final ComponentStorageRepository.Type type) {
+			final String customSuffix, final String extension, final ComponentStorageRepository.Type type) {
 		final byte[] data = componentStorageRepository.getBytes(new ComponentStorageRepository.Key(sessionId, component, type)).orElseThrow();
 		final String name = format("%s_%s_%s.%s", prefix, component.get(), customSuffix, extension).replaceAll("_(?=\\.)", "");
 		return Map.entry(name, data);

@@ -25,6 +25,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 @Service
 public class PublicKeysService {
+	private static final String KEY_FILE_EXTENSION = "pem";
 
 	private final ComponentStorageRepository componentStorageRepository;
 	private final SessionService sessionService;
@@ -45,14 +46,15 @@ public class PublicKeysService {
 				.flatMap(component -> {
 					final ComponentStorageRepository.Key key = new ComponentStorageRepository.Key(sessionId, component,
 							ComponentStorageRepository.Type.PUBLIC_KEY);
-					return componentStorageRepository.getBytes(key).map(bytes -> Map.entry(component.name(), bytes)).stream();
+					final String name = component.name() + "." + KEY_FILE_EXTENSION;
+					return componentStorageRepository.getBytes(key).map(bytes -> Map.entry(name, bytes)).stream();
 				})
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
 
 		return Zipper.zip(filesMap);
 	}
 
-	public void importPublicKeys(final String sessionId, final Map<Alias, String> componentKeysAsPem) {
+	public void importPublicKeys(final String sessionId, final Map<String, String> componentKeysAsPem) {
 		validateUUID(sessionId);
 		checkState(sessionService.getSessionPhase(sessionId).equals(Phase.SHARING_PUBLIC_KEYS));
 		checkNotNull(componentKeysAsPem);
@@ -60,7 +62,9 @@ public class PublicKeysService {
 
 		// Convert the PEM map to X509 map
 		final Map<Alias, Certificate> componentKeys = componentKeysAsPem.entrySet().stream()
-				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> pemConverterService.fromPem(e.getValue())));
+				.collect(Collectors.toUnmodifiableMap(
+						e -> Alias.valueOf(e.getKey().replace("." + KEY_FILE_EXTENSION, "")),
+						e -> pemConverterService.fromPem(e.getValue())));
 
 		componentStorageRepository.selectedComponents(sessionId).forEach(component -> {
 			final Optional<byte[]> keystore = componentStorageRepository.getBytes(

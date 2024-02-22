@@ -76,7 +76,7 @@ public class ComponentStorageRepository {
 						return mapper.readValue(s, new TypeReference<HashMap<String, String>>() {
 						});
 					} catch (final JsonProcessingException e) {
-						throw new RuntimeException(e);
+						throw new ComponentStorageRepositoryException(e);
 					}
 				})
 				.orElse(new HashMap<>());
@@ -86,8 +86,8 @@ public class ComponentStorageRepository {
 		final Path propertyFile = Path.of(sessionId).resolve(PROPERTY_FILE);
 		try {
 			fileRepository.writeFile(propertyFile, mapper.writeValueAsBytes(map));
-		} catch (JsonProcessingException e) {
-			throw new RuntimeException(e);
+		} catch (final JsonProcessingException e) {
+			throw new ComponentStorageRepositoryException(e);
 		}
 	}
 
@@ -147,6 +147,12 @@ public class ComponentStorageRepository {
 
 		public String getKeyLabel() {
 			return keyLabel;
+		}
+	}
+
+	public static class ComponentStorageRepositoryException extends RuntimeException {
+		public ComponentStorageRepositoryException(final Throwable cause) {
+			super(cause);
 		}
 	}
 }

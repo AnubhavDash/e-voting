@@ -4,6 +4,8 @@
 package ch.post.it.evoting.directtrusttool.backend.process.keystoredownload;
 
 import static ch.post.it.evoting.directtrusttool.backend.RouteConstants.BASE_PATH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Base64;
 
@@ -29,6 +31,8 @@ public class KeystoreDownloadController {
 			final String sessionId,
 			@RequestParam(required = false, defaultValue = "")
 			final String suffix) {
+		validateUUID(sessionId);
+		checkNotNull(suffix);
 		return new String(Base64.getEncoder().encode(keystoreDownloadService.downloadKeyStores(sessionId, suffix)));
 	}
 }

@@ -28,9 +28,7 @@ export class KeystoreGenerationSetup {
     defaultValidDate.setFullYear(defaultValidDate.getFullYear() + 4);
 
     this.generationForm = this.fb.group({
-      components: this.fb.group(Object.keys(EvotingComponents)
-          .reduce((control, value) => ({...control, [value]: ['']}), {}),
-        {validators: requireCheckboxesToBeCheckedValidator()}),
+      components: this.fb.group({}),
       validUntil: [defaultValidDate.toISOString().substring(0, 10), [Validators.required]],
       country: ['', [Validators.required]],
       state: ['', [Validators.required]],
@@ -43,26 +41,30 @@ export class KeystoreGenerationSetup {
   }
 
   private loadAvailableComponents() {
-    this.session.getSession().subscribe(sessionId => {
-      // get the list of available components
-      this.http.get(`${API_BASE_PATH}/key-store-generation/${sessionId}/available`).subscribe((availableComponents) => {
-        this._availableComponents = (<string[]>availableComponents)
-            .map(component => EvotingComponents[component])
-            .sort((a, b) => a.label.localeCompare(b.label))
-        }
-      );
-    });
+    // get the list of available components
+    this.http.get(`${API_BASE_PATH}/key-store-generation/available`).subscribe((value) => {
+        const availableComponents = (<string[]>value)
+          .map(component => EvotingComponents[component])
+          .sort((a, b) => a.label.localeCompare(b.label));
+
+        this.generationForm.setControl('components', this.fb.group(availableComponents
+          .reduce((control, value) => ({...control, [value.key]: [true]}), {}), {validators: requireCheckboxesToBeCheckedValidator()}
+        ));
+        this._availableComponents = availableComponents;
+      }
+    );
   }
 
   private loadCertificateDefaultValue() {
-    this.session.getSession().pipe(
-      switchMap(sessionId => this.http.get(`${API_BASE_PATH}/key-store-generation/${sessionId}/default/certificate`)),
+    this.http.get(`${API_BASE_PATH}/key-store-generation/default/certificate`).pipe(
       map(value => <CertificateDefaultValue>value),
     ).subscribe(defaultValue => {
-      this.generationForm.patchValue({country: defaultValue.country});
-      this.generationForm.patchValue({state: defaultValue.state});
-      this.generationForm.patchValue({locality: defaultValue.locality});
-      this.generationForm.patchValue({organisation: defaultValue.organisation});
+      this.generationForm.patchValue({
+        country: defaultValue.country,
+        state: defaultValue.state,
+        locality: defaultValue.locality,
+        organisation: defaultValue.organisation
+      });
     });
   }
 
@@ -81,10 +83,9 @@ export class KeystoreGenerationSetup {
       wantedComponents: selectedComponents
     };
 
-    this.session.getSession().subscribe(sessionId => {
-      void this.http.post(`${API_BASE_PATH}/key-store-generation/${sessionId}`, dto)
-        .subscribe(value => this.session.update());
-    });
+    this.session.getSession().pipe(
+      switchMap(sessionId => this.http.post(`${API_BASE_PATH}/key-store-generation/${sessionId}`, dto)),
+    ).subscribe(() => this.session.update());
 
     this.generationInProgress = true;
   }

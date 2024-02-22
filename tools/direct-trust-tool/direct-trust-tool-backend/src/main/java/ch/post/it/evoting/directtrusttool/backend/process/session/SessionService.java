@@ -3,14 +3,16 @@
  */
 package ch.post.it.evoting.directtrusttool.backend.process.session;
 
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.directtrusttool.backend.process.ComponentStorageRepository;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
@@ -25,7 +27,7 @@ public class SessionService {
 	}
 
 	public String createNewSession() {
-		return UUID.randomUUID().toString().replace("-", "");
+		return createRandom().genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 	}
 
 	public Phase getSessionPhase(final String sessionId) {

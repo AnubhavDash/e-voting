@@ -22,7 +22,7 @@ export class KeystoreDownloadComponent {
   constructor(private fb: FormBuilder, private http: HttpClient, public session: SessionService) {
 
     this.downloadForm = this.fb.group({
-      customSuffix: ['', [Validators.pattern(/[a-zA-Z0-9_]*/)]],
+      customSuffix: ['', [Validators.pattern(/^\w*$/)]],
     });
   }
 
@@ -35,7 +35,7 @@ export class KeystoreDownloadComponent {
         url += `?suffix=${suffix}`;
       }
 
-      void this.http.get(url, {responseType: "text"})
+      this.http.get(url, {responseType: "text"})
         .subscribe(value => {
           const src = `data:text/csv;base64,${value}`;
           const link = document.createElement("a")
