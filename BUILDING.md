@@ -66,10 +66,10 @@ the build script:
 ./build.sh --version <VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.4.0.0, you need to run:
+For example, if you want to build the e-voting system 1.4.0.1, you need to run:
 
 ```sh
-./build.sh --version 1.4.0.0
+./build.sh --version 1.4.0.1
 ```
 
 The build script ensures that the correct build dependencies are provided using
