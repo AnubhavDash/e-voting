@@ -63,13 +63,13 @@ After having successfully ran the Docker image, you are connected to the bash of
 the build script:
 
 ```sh
-./build.sh --version <VERSION>
+./build.sh -ev <E-VOTING_VERSION> -vv <VERIFIER_VERSION> -dv <DATA-INTEGRATION-SERVICE_VERSION>
 ```
 
-For example, if you want to build the e-voting system 1.4.0.1, you need to run:
+For example, if you want to build the e-voting system 1.4.0.1, the verifier 1.5.0.0 and the data-integration-service 2.8.0.1 you need to run:
 
 ```sh
-./build.sh --version 1.4.0.1
+./build.sh -ev 1.4.0.1 -vv 1.5.0.0 -dv 2.8.0.1
 ```
 
 The build script ensures that the correct build dependencies are provided using
