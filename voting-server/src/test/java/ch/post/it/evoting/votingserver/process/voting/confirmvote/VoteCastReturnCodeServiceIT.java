@@ -147,14 +147,12 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 			voteCastReturnCodeService.waitForResponse(correlationId);
 			serviceCountDownLatch.countDown();
 		});
-		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::generateControlComponentlVCCSharePayload);
@@ -184,14 +182,12 @@ class VoteCastReturnCodeServiceIT extends ArtemisSupport {
 			serviceCountDownLatch.countDown();
 		});
 
-		String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::getLongVoteCastReturnCodesShareHashResponsePayload);
 
-		correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER,
 				this::generateControlComponentlVCCSharePayloadNotVerified);

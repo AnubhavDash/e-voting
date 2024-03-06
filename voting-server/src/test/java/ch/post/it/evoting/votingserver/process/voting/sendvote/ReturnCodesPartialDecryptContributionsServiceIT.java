@@ -120,8 +120,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 			webClientCountDownLatch.countDown();
 		});
 
-		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 30, SECONDS);
 
 		final Resource ccPartialDecryptPayloadsResource = new ClassPathResource(
 				"/process/voting/sendvote/control-component-partial-decrypt-payloads.json");
@@ -131,8 +130,7 @@ class ReturnCodesPartialDecryptContributionsServiceIT extends ArtemisSupport {
 
 		broadcastIntegrationTestService.respondWith(CONTROL_COMPONENT, VOTING_SERVER, nodeId -> ccPartialDecryptPayloads.get(nodeId - 1));
 
-		final String secondCorrelationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(secondCorrelationId, 120, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved( 120, SECONDS);
 
 		final Resource ccLCCSharePayloadsResource = new ClassPathResource("/process/voting/sendvote/control-component-LCC-share-payloads.json");
 		final List<ControlComponentLCCSharePayload> ccLCCSharePayloads = objectMapper

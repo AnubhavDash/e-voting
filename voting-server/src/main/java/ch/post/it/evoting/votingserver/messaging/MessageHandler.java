@@ -98,10 +98,10 @@ public class MessageHandler {
 		nodes.forEach(nodeId -> inProgressMessageService.storeRequest(correlationId, nodeId));
 
 		nodes.forEach(nodeId ->
-				jmsTemplate.convertAndSend(CONTROL_COMPONENT + nodeId, payload, jmsMessage -> {
-					jmsMessage.setJMSCorrelationID(correlationId);
-					jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
-					return jmsMessage;
+					jmsTemplate.convertAndSend(CONTROL_COMPONENT + nodeId, payload, jmsMessage -> {
+						jmsMessage.setJMSCorrelationID(correlationId);
+						jmsMessage.setStringProperty(MESSAGE_HEADER_MESSAGE_TYPE, msg.getClass().getName());
+						return jmsMessage;
 				})
 		);
 
@@ -146,7 +146,7 @@ public class MessageHandler {
 					LOGGER.info("Not all nodes have returned their contributions. [correlationId: {}, count: {}]", correlationId, count);
 				}
 			} else {
-				LOGGER.info("response received. [correlationId: {}]", correlationId);
+				LOGGER.info("Response received. [correlationId: {}, nodeId: {}]", correlationId, nodeId);
 
 				responseHandler.accept(correlationId, List.of(payload));
 				inProgressMessageService.removeInProgressMessage(correlationId, nodeId);

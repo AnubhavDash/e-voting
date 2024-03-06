@@ -75,8 +75,7 @@ class LongVoteCastReturnCodesAllowListControllerIT extends ArtemisSupport {
 			webClientCountDownLatch.countDown();
 		});
 
-		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		broadcastIntegrationTestService.respondWith(
 				CONTROL_COMPONENT,

@@ -10,7 +10,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64
 import static ch.post.it.evoting.votingserver.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
 import static ch.post.it.evoting.votingserver.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -22,6 +21,8 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.IntConsumer;
 import java.util.stream.IntStream;
@@ -164,20 +165,30 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 		assertNull(response.expectBody(MixDecryptOnlineRequestPayload.class).returnResult().getResponseBody());
 
 		// Wait till the status is MIXED
-		await()
-				.atMost(3, TimeUnit.SECONDS)
-				.pollDelay(100, TimeUnit.MILLISECONDS)
-				.until(() -> Objects.equals((webTestClient.get()
-								.uri(uriBuilder -> uriBuilder
-										.path(STATUS_URL)
-										.build(electionEventId, ballotBoxId))
-								.accept(MediaType.APPLICATION_JSON)
-								.exchange()
-								.expectBody(BallotBoxStatus.class)
-								.returnResult()
-								.getResponseBody()
-						), BallotBoxStatus.MIXED)
-				);
+		final CompletableFuture<Boolean> future = new CompletableFuture<>();
+		try (final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1)) {
+			final ScheduledFuture<?> poller = scheduler.scheduleAtFixedRate(() -> {
+				if (Objects.equals((webTestClient.get()
+						.uri(uriBuilder -> uriBuilder
+								.path(STATUS_URL)
+								.build(electionEventId, ballotBoxId))
+						.accept(MediaType.APPLICATION_JSON)
+						.exchange()
+						.expectBody(BallotBoxStatus.class)
+						.returnResult()
+						.getResponseBody()
+				), BallotBoxStatus.MIXED)) {
+					future.complete(true);
+				}
+			}, 0, 100, TimeUnit.MILLISECONDS);
+
+			try {
+				future.orTimeout(3, TimeUnit.SECONDS).join();
+			} finally {
+				poller.cancel(true);
+				scheduler.shutdown();
+			}
+		}
 
 		// Download the processed MixDecryptOnlineRequestPayload
 		final WebTestClient.ResponseSpec responseSpec = webTestClient.get()
@@ -202,8 +213,7 @@ class MixDecryptOnlineControllerIT extends ArtemisSupport {
 		final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 
 		// Waits for (broadcast) requests to be saved.
-		final String correlationId = broadcastIntegrationTestService.waitForNextCorrelationId();
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(correlationId, 30, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(30, SECONDS);
 
 		// Simulates Control Components answers, one for each node.
 		broadcastIntegrationTestService.respondWith(
