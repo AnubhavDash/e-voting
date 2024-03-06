@@ -72,7 +72,7 @@
 			"setPassword": "Imposta password",
 			"passwordPolicy": {
 				"instruction": "La password deve soddisfare almeno questa politica:",
-				"length": "Una lunghezza tra {{minLength}} e {{maxLength}} caratteri.",
+				"length": "Una lunghezza tra 24 e 64 caratteri.",
 				"digit": "Deve contenere almeno 1 cifra.",
 				"specialChar": "Deve contenere almeno 1 carattere speciale.",
 				"lowerCaseChar": "Deve contenere almeno 1 lettera minuscola.",

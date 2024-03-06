@@ -72,7 +72,7 @@
 			"setPassword": "Set Password",
 			"passwordPolicy": {
 				"instruction": "The password must at least satisfy this policy:",
-				"length": "A length between {{minLength}} and {{maxLength}} characters.",
+				"length": "A length between 24 and 64 characters.",
 				"digit": "It must contain at least 1 digit.",
 				"specialChar": "It must contain at least 1 special character.",
 				"lowerCaseChar": "It must contain at least 1 lowercase character.",

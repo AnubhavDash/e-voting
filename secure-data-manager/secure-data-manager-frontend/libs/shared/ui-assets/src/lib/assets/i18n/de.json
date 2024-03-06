@@ -72,7 +72,7 @@
 			"setPassword": "Passwort festlegen",
 			"passwordPolicy": {
 				"instruction": "Das Passwort muss mindestens folgende Anforderungen erfüllen:",
-				"length": "Eine Länge zwischen {{minLength}} und {{maxLength}} Zeichen.",
+				"length": "Eine Länge zwischen 24 und 64 Zeichen.",
 				"digit": "Es muss mindestens 1 Ziffer enthalten.",
 				"specialChar": "Es muss mindestens 1 Sonderzeichen enthalten.",
 				"lowerCaseChar": "Es muss mindestens 1 Kleinbuchstaben enthalten.",

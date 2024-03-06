@@ -72,7 +72,7 @@
 			"setPassword": "Définir le mot de passe",
 			"passwordPolicy": {
 				"instruction": "Le mot de passe doit au moins satisfaire à cette politique :",
-				"length": "Une longueur entre {{minLength}} et {{maxLength}} caractères.",
+				"length": "Une longueur entre 24 et 64 caractères.",
 				"digit": "Il doit contenir au moins 1 chiffre.",
 				"specialChar": "Il doit contenir au moins 1 caractère spécial.",
 				"lowerCaseChar": "Il doit contenir au moins 1 caractère minuscule.",
