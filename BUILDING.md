@@ -18,6 +18,10 @@ since it requires no installation nor configuration on the user machine, except 
 - **Availability of a published compatible end-to-end**
 
   Please check if the corresponding version of "evoting-e2e-dev" exists.
+  
+ - **Architecture Compatibility**
+
+  The build process is specifically tailored for an x86 architecture. This is due to unique aspects of the Frontend modules loaded from Node, which may not function correctly under other architectures such as ARM.
 
 ## Pull the Docker image
 
