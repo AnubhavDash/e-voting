@@ -22,6 +22,7 @@
 		<module>voter-portal</module>
 		<module>tools/direct-trust-tool</module>
 		<module>tools/xml-signature</module>
+		<module>tools/file-cryptor</module>
 		<module>database</module>
 		<module>architecture-rules</module>
 	</modules>
