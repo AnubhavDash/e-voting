@@ -4,6 +4,7 @@
 		"no": "No",
 		"outOf": "{{count}} out of {{total}}",
 		"loading": "Loading",
+		"previous": "Previous",
 		"next": "Next",
 		"cancel": "Cancel",
 		"confirm": "Confirm"
@@ -122,7 +123,8 @@
 			"instruction": "Please upload the preconfiguration file.",
 			"inProgress": "Preconfiguration file upload in progress...",
 			"complete": "Preconfiguration file has been uploaded successfully!",
-			"upload": "Upload"
+			"upload": "Upload",
+			"error": "The upload of the preconfiguration file has failed. Please try again."
 		}
 	},
 	"preConfigure": {
@@ -152,7 +154,6 @@
 		},
 		"pageActions": {
 			"preConfigure": "Preconfigure",
-			"previous": "Previous",
 			"instruction": "Please enter a seed and verify the event summary.",
 			"inProgress": "Preconfiguration in progress...",
 			"complete": "Preconfiguration has been processed successfully!"
@@ -391,6 +392,49 @@
 			"mixedAndDownloaded": "Mixed and Downloaded",
 			"decrypting": "Decrypting...",
 			"decrypted": "Decrypted"
+		}
+	},
+	"selectSettings": {
+		"title": "Select Settings",
+		"instruction": "Please select your settings below. If your settings does not appear, you are also able to add a new one.",
+		"existingSettings": "Existing Settings:",
+		"noSettings": "No existing settings. Please add a new one.",
+		"add": "Add new",
+		"copy": "Copy",
+		"select": "Select"
+	},
+	"manageSettings": {
+		"title": "Manage Settings",
+		"instruction": "Please fill the settings below.",
+		"start": "Start SDM",
+		"starting": "SDM is starting with your settings.",
+		"properties": {
+			"overallSection": {
+				"title": "Overall",
+				"alias": "Alias of the settings",
+				"mode": "Mode of the Secure Data Manager",
+				"onlineHost": "Voter Portal Host (ONLINE Mode only)",
+				"twoWaySSLLocation": "Two way SSL keystore location (.p12 file)",
+				"twoWaySSLPwdLocation": "Two way SSL password location (.txt file)"
+			},
+			"dataSection": {
+				"title": "Workspace & Data Exchange",
+				"workspaceFolder": "Workspace folder",
+				"outputFolder": "Output folder",
+				"exportPwd": "SDM Export/Import encryption password",
+				"verifierDatasetPwd": "Verifier dataset encryption password",
+				"databasePwd": "Database encryption password"
+			},
+			"directTrustSection": {
+				"title": "Direct Trust",
+				"directTrustLocation": "Direct Trust keystore location (.p12 file)",
+				"directTrustPwdLocation": "Direct Trust password location (.txt file)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Maximum number voting cards for each chunk to be computed",
+				"chunkSizePlaceholder": "Enter chunk size"
+			}
 		}
 	}
 }

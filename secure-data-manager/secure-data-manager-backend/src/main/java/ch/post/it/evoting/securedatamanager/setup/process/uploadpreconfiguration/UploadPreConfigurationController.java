@@ -50,7 +50,7 @@ public class UploadPreConfigurationController {
 		try (final InputStream configurationFileInputStream = configurationFile.getInputStream()) {
 			uploadPreConfigurationService.uploadConfiguration(configurationFileInputStream);
 		} catch (final Exception e) {
-			LOGGER.error("The upload of the configuration of the election event failed.");
+			LOGGER.error("The upload of the configuration of the election event failed.", e);
 			workflowService.notify(WorkflowStep.UPLOAD_PRE_CONFIGURATION, WorkflowStatus.ERROR);
 			return;
 		}

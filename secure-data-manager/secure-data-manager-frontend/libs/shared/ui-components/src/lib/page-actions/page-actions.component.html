@@ -4,10 +4,10 @@
 
 <!-- Message -->
 <div class="page-actions-message">
-    <ng-content *ngIf="isReady" select="[onReady]:not(.btn)"></ng-content>
-    <ng-content *ngIf="isInProgress" select="[onProgress]:not(.btn)"></ng-content>
-    <ng-content *ngIf="isComplete" select="[onComplete]:not(.btn)"></ng-content>
-    <ng-content *ngIf="isError" select="[on]:not(.btn)"></ng-content>
+	<ng-content *ngIf="isReady" select="[onReady]:not(.btn)"></ng-content>
+	<ng-content *ngIf="isInProgress" select="[onProgress]:not(.btn)"></ng-content>
+	<ng-content *ngIf="isComplete" select="[onComplete]:not(.btn)"></ng-content>
+	<ng-content *ngIf="isError" select="[onError]:not(.btn)"></ng-content>
 </div>
 
 <!-- Action buttons -->

@@ -4,6 +4,7 @@
 		"no": "Nein",
 		"outOf": "{{count}} von {{total}}",
 		"loading": "Wird geladen",
+		"previous": "Zurück",
 		"next": "Weiter",
 		"cancel": "Abbrechen",
 		"confirm": "Bestätigen"
@@ -122,7 +123,8 @@
 			"instruction": "Bitte laden Sie die Vor-Konfigurationsdatei hoch.",
 			"inProgress": "Vor-Konfigurationsdatei wird hochgeladen...",
 			"complete": "Vor-Konfigurationsdatei wurde erfolgreich hochgeladen!",
-			"upload": "Hochladen"
+			"upload": "Hochladen",
+			"error": "The upload of the preconfiguration file has failed. Please try again."
 		}
 	},
 	"preConfigure": {
@@ -152,7 +154,6 @@
 		},
 		"pageActions": {
 			"preConfigure": "Vorkonfigurieren",
-			"previous": "Zurück",
 			"instruction": "Bitte geben Sie einen Startwert ein und überprüfen Sie die Ereigniszusammenfassung.",
 			"inProgress": "Vorkonfiguration in Bearbeitung...",
 			"complete": "Vorkonfiguration wurde erfolgreich verarbeitet!"
@@ -391,6 +392,49 @@
 			"mixedAndDownloaded": "Gemischt und Heruntergeladen",
 			"decrypting": "Entschlüsseln...",
 			"decrypted": "Entschlüsselt"
+		}
+	},
+	"selectSettings": {
+		"title": "Einstellungen auswählen",
+		"instruction": "Bitte wählen Sie Ihre Einstellungen unten aus. Wenn Ihre Einstellungen nicht angezeigt werden, können Sie auch neue hinzufügen.",
+		"existingSettings": "Bestehende Einstellungen:",
+		"noSettings": "Keine bestehenden Einstellungen. Bitte fügen Sie neue hinzu.",
+		"add": "Neu hinzufügen",
+		"copy": "Kopieren",
+		"select": "Auswählen"
+	},
+	"manageSettings": {
+		"title": "Einstellungen verwalten",
+		"instruction": "Bitte füllen Sie die untenstehenden Einstellungen aus.",
+		"start": "Starten Sie SDM",
+		"starting": "SDM wird mit Ihren Einstellungen gestartet.",
+		"properties": {
+			"overallSection": {
+				"title": "Allgemein",
+				"alias": "Alias der Einstellungen",
+				"mode": "Modus des Secure Data Managers",
+				"onlineHost": "Host des Wählerportals (nur ONLINE-Modus)",
+				"twoWaySSLLocation": "Speicherort des Zweiwege-SSL-Keystore (.p12-Datei)",
+				"twoWaySSLPwdLocation": "Speicherort des Zweiwege-SSL-Passworts (.txt-Datei)"
+			},
+			"dataSection": {
+				"title": "Arbeitsbereich & Datenaustausch",
+				"workspaceFolder": "Arbeitsbereichsordner",
+				"outputFolder": "Ausgabeordner",
+				"exportPwd": "Verschlüsselungspasswort für SDM-Export/Import",
+				"verifierDatasetPwd": "Verschlüsselungspasswort für Prüfungsdatensatz",
+				"databasePwd": "Verschlüsselungspasswort für die Datenbank"
+			},
+			"directTrustSection": {
+				"title": "Direktes Vertrauen",
+				"directTrustLocation": "Speicherort des Direktvertrauens-Keystores (.p12-Datei)",
+				"directTrustPwdLocation": "Speicherort des Direktvertrauens-Passworts (.txt-Datei)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Maximale Anzahl von Stimmkarten für jeden Chunk, der berechnet werden soll",
+				"chunkSizePlaceholder": "Geben Sie die Chunk-Größe ein"
+			}
 		}
 	}
 }

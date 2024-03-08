@@ -4,6 +4,7 @@
 		"no": "Non",
 		"outOf": "{{count}} sur {{total}}",
 		"loading": "Chargement",
+		"previous": "Précédent",
 		"next": "Suivant",
 		"cancel": "Annuler",
 		"confirm": "Confirmer"
@@ -122,7 +123,8 @@
 			"instruction": "Veuillez télécharger le fichier de préconfiguration.",
 			"inProgress": "Téléchargement du fichier de préconfiguration en cours...",
 			"complete": "Le fichier de préconfiguration a été téléchargé avec succès !",
-			"upload": "Transférer"
+			"upload": "Transférer",
+			"error": "Le transfert du fichier de préconfiguration a échoué. Veuillez réessayer s'il vous plaît."
 		}
 	},
 	"preConfigure": {
@@ -152,7 +154,6 @@
 		},
 		"pageActions": {
 			"preConfigure": "Préconfigurer",
-			"previous": "Précédent",
 			"instruction": "Veuillez saisir une graine et vérifier le résumé de l'événement.",
 			"inProgress": "Préconfiguration en cours...",
 			"complete": "La préconfiguration a été traitée avec succès !"
@@ -391,6 +392,49 @@
 			"mixedAndDownloaded": "Mélangé et téléchargé",
 			"decrypting": "Décryptage...",
 			"decrypted": "Décrypté"
+		}
+	},
+	"selectSettings": {
+		"title": "Sélectionner les paramètres",
+		"instruction": "Veuillez sélectionner vos paramètres ci-dessous. Si vos paramètres n'apparaissent pas, vous pouvez également en ajouter de nouveaux.",
+		"existingSettings": "Paramètres existants :",
+		"noSettings": "Aucun paramètre existant. Veuillez en ajouter un nouveau.",
+		"add": "Ajouter nouveau",
+		"copy": "Copier",
+		"select": "Sélectionner"
+	},
+	"manageSettings": {
+		"title": "Gérer les paramètres",
+		"instruction": "Veuillez remplir les paramètres ci-dessous.",
+		"start": "Démarrer SDM",
+		"starting": "SDM démarre avec vos paramètres.",
+		"properties": {
+			"overallSection": {
+				"title": "Général",
+				"alias": "Alias des paramètres",
+				"mode": "Mode du SDM",
+				"onlineHost": "Hôte du portail électoral (mode ONLINE uniquement)",
+				"twoWaySSLLocation": "Emplacement du keystore SSL bidirectionnel (.p12)",
+				"twoWaySSLPwdLocation": "Emplacement du mot de passe SSL bidirectionnel (.txt)"
+			},
+			"dataSection": {
+				"title": "Espace de travail et échange de données",
+				"workspaceFolder": "Dossier de l'espace de travail",
+				"outputFolder": "Dossier de sortie",
+				"exportPwd": "Mot de passe de chiffrement de l'exportation/importation SDM",
+				"verifierDatasetPwd": "Mot de passe de chiffrement de l'ensemble de données du vérificateur",
+				"databasePwd": "Mot de passe de chiffrement de la base de données"
+			},
+			"directTrustSection": {
+				"title": "Confiance directe",
+				"directTrustLocation": "Emplacement du keystore de confiance directe (.p12)",
+				"directTrustPwdLocation": "Emplacement du mot de passe de confiance directe (.txt)"
+			},
+			"chunksSection": {
+				"title": "Chunks",
+				"choiceCodeGenerationChunkSize": "Nombre maximal de cartes de vote pour chaque chunk à calculer",
+				"chunkSizePlaceholder": "Entrez la taille du chunk"
+			}
 		}
 	}
 }
