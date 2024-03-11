@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.process.generatetallyfiles;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.COMPLETE;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.ERROR;
 import static ch.post.it.evoting.securedatamanager.shared.workflow.WorkflowStatus.IN_PROGRESS;
@@ -35,8 +36,10 @@ public class GenerateTallyFilesService {
 		this.tallyComponentFilesService = tallyComponentFilesService;
 	}
 
-	public void generatePrintFile(final String electionEventId) {
-		LOGGER.info("Generating the print file. [electionEventId: {}]", electionEventId);
+	public void generateTallyFiles(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		LOGGER.info("Generating the tally files... [electionEventId: {}]", electionEventId);
 
 		CompletableFuture.runAsync(() -> {
 					workflowService.notify(GENERATE_TALLY_FILES, IN_PROGRESS);
